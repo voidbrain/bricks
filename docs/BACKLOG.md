@@ -584,11 +584,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0.5 h | Planned | — | [F-018-T02](#f-018-t02) |
-| 🟡 Medium | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 2.5 h | Planned | [F-018-T01](#f-018-t01) | — |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0.5 h | Planned | — | [F-018-T02](#f-018-t02) | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan |
+| 🟡 Medium | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 2.5 h | Planned | [F-018-T01](#f-018-t01) | — | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan |
+| 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -597,7 +597,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: (pending) |
+| PR / evidence | Steps: F-018-T01: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan · F-018-T02: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan. Plan: [#39](https://github.com/voidbrain/bricks/pull/39) |
 | Opened | 2026-11-30 |
 | Verification | Pending |
 | Reviewed | 2026-11-30 |
