@@ -1,0 +1,195 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { BxTabPanel, BxTabs, type TabItem } from './tabs';
+
+const TABS: readonly TabItem[] = [
+  { id: 'status', label: 'Status' },
+  { id: 'queue', label: 'Queue' },
+  { id: 'log', label: 'Log', disabled: true },
+];
+
+@Component({
+  imports: [BxTabs, BxTabPanel],
+  template: `
+    <bx-tabs
+      label="Relay views"
+      [tabs]="tabs()"
+      [selected]="selected()"
+      (selectedChange)="onSelect($event)"
+    >
+      <ng-template bxTabPanel="status"><p>Status panel</p></ng-template>
+      <ng-template bxTabPanel="queue"><p>Queue panel</p></ng-template>
+      <ng-template bxTabPanel="log"><p>Log panel</p></ng-template>
+    </bx-tabs>
+  `,
+})
+class Host {
+  readonly tabs = signal<readonly TabItem[]>(TABS);
+  readonly selected = signal('status');
+  readonly emitted = signal<string | null>(null);
+  onSelect(id: string): void {
+    this.emitted.set(id);
+    this.selected.set(id);
+  }
+}
+
+@Component({
+  imports: [BxTabs, BxTabPanel],
+  template: `
+    <bx-tabs label="First" [tabs]="tabs" selected="a">
+      <ng-template bxTabPanel="a"><p>A</p></ng-template>
+    </bx-tabs>
+    <bx-tabs label="Second" [tabs]="tabs" selected="a">
+      <ng-template bxTabPanel="a"><p>A</p></ng-template>
+    </bx-tabs>
+  `,
+})
+class PairHost {
+  readonly tabs: readonly TabItem[] = [{ id: 'a', label: 'Alpha' }];
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el: HTMLElement = fixture.nativeElement;
+  const tab = (id: string) =>
+    el.querySelector<HTMLButtonElement>(`[role="tab"][id$="-tab-${id}"]`)!;
+  const panel = (id: string) =>
+    el.querySelector<HTMLElement>(`[role="tabpanel"][id$="-panel-${id}"]`)!;
+  const key = (target: HTMLElement, k: string) => {
+    const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  };
+  return { fixture, el, tab, panel, key };
+}
+
+describe('BxTabs (F-003-T02)', () => {
+  it('renders the ARIA tabs pattern: tablist, tabs and panels labelled by their tab', () => {
+    const { el, tab, panel } = setup();
+    const tablist = el.querySelector('[role="tablist"]')!;
+    expect(tablist.getAttribute('aria-label')).toBe('Relay views');
+    expect(el.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect(tab('status').getAttribute('aria-selected')).toBe('true');
+    expect(tab('status').tabIndex).toBe(0);
+    expect(tab('queue').getAttribute('aria-selected')).toBe('false');
+    expect(tab('queue').tabIndex).toBe(-1);
+    expect(tab('log').disabled).toBe(true);
+    expect(tab('status').textContent).toContain('Status');
+    expect(el.querySelectorAll('[role="tabpanel"]')).toHaveLength(3);
+    expect(panel('status').hidden).toBe(false);
+    expect(panel('queue').hidden).toBe(true);
+    expect(panel('log').hidden).toBe(true);
+    expect(panel('status').tabIndex).toBe(0);
+    expect(panel('status').getAttribute('aria-labelledby')).toBe(tab('status').id);
+    expect(tab('status').getAttribute('aria-controls')).toBe(panel('status').id);
+    expect(panel('status').textContent).toContain('Status panel');
+    expect(panel('queue').textContent).toContain('Queue panel');
+  });
+
+  it('a click selects the tab, emits selectedChange and switches the panel', () => {
+    const { fixture, el, tab, panel } = setup();
+    tab('queue').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBe('queue');
+    expect(tab('queue').getAttribute('aria-selected')).toBe('true');
+    expect(tab('queue').tabIndex).toBe(0);
+    expect(tab('status').tabIndex).toBe(-1);
+    expect(panel('queue').hidden).toBe(false);
+    expect(panel('status').hidden).toBe(true);
+    expect(el.querySelector('.tablist')!.getAttribute('aria-label')).toBe('Relay views');
+  });
+
+  it('clicking the selected tab or a disabled one emits nothing', () => {
+    const { fixture, tab } = setup();
+    tab('status').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    tab('log').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    expect(tab('status').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('ArrowRight and ArrowLeft move focus and select, skipping disabled tabs and wrapping', () => {
+    const { fixture, tab, panel, key } = setup();
+    tab('status').focus();
+    key(tab('status'), 'ArrowRight');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBe('queue');
+    expect(document.activeElement).toBe(tab('queue'));
+    expect(tab('queue').getAttribute('aria-selected')).toBe('true');
+    expect(panel('queue').hidden).toBe(false);
+
+    key(tab('queue'), 'ArrowRight');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBe('status');
+    expect(document.activeElement).toBe(tab('status'));
+
+    key(tab('status'), 'ArrowLeft');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBe('queue');
+    expect(document.activeElement).toBe(tab('queue'));
+  });
+
+  it('Home and End select the first and last enabled tab', () => {
+    const { fixture, tab, key } = setup();
+    tab('status').focus();
+    key(tab('status'), 'End');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBe('queue');
+    expect(document.activeElement).toBe(tab('queue'));
+    key(tab('queue'), 'Home');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBe('status');
+    expect(document.activeElement).toBe(tab('status'));
+  });
+
+  it('another key is left to the browser', () => {
+    const { fixture, tab, key } = setup();
+    const event = key(tab('status'), 'ArrowDown');
+    fixture.detectChanges();
+    expect(event.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  it('an arrow with every tab disabled does nothing', () => {
+    const { fixture, tab, key } = setup();
+    fixture.componentInstance.tabs.set(TABS.map((t) => ({ ...t, disabled: true })));
+    fixture.detectChanges();
+    const event = key(tab('status'), 'ArrowRight');
+    fixture.detectChanges();
+    expect(event.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  it('takes a new selected id from the consumer', () => {
+    const { fixture, tab, panel } = setup();
+    fixture.componentInstance.selected.set('queue');
+    fixture.detectChanges();
+    expect(tab('queue').getAttribute('aria-selected')).toBe('true');
+    expect(panel('queue').hidden).toBe(false);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  it('a tab without a panel template renders an empty panel', () => {
+    const { fixture, panel } = setup();
+    fixture.componentInstance.tabs.set([{ id: 'bare', label: 'Bare' }]);
+    fixture.componentInstance.selected.set('bare');
+    fixture.detectChanges();
+    expect(panel('bare').textContent?.trim()).toBe('');
+    expect(panel('bare').hidden).toBe(false);
+  });
+
+  it('two instances generate distinct tab and panel ids', () => {
+    const fixture = TestBed.createComponent(PairHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const ids = Array.from(el.querySelectorAll('[role="tab"]')).map((node) => node.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    const panels = Array.from(el.querySelectorAll('[role="tabpanel"]')).map((node) => node.id);
+    expect(new Set(panels).size).toBe(2);
+  });
+});

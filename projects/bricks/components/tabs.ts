@@ -1,0 +1,155 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  Directive,
+  ElementRef,
+  TemplateRef,
+  contentChildren,
+  inject,
+  input,
+  model,
+} from '@angular/core';
+
+export interface TabItem {
+  readonly id: string;
+  readonly label: string;
+  readonly disabled?: boolean;
+}
+
+/** Marks an `ng-template` as the panel of the `bx-tabs` tab with this id: `<ng-template bxTabPanel="list">`. */
+@Directive({ selector: 'ng-template[bxTabPanel]' })
+export class BxTabPanel {
+  readonly bxTabPanel = input.required<string>();
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+let nextTabsId = 0;
+
+/**
+ * The ARIA tabs pattern: a named tablist of tabs over one panel per tab, each panel labelled by its tab and hidden
+ * unless selected. Roving tabindex with automatic activation: ArrowLeft and ArrowRight (wrapping, past disabled
+ * tabs), Home and End move focus and select; a click selects. `[(selected)]` carries the selected tab id and emits
+ * `selectedChange`; panels come from `bxTabPanel` templates. The consumer decides what a selection does.
+ */
+@Component({
+  selector: 'bx-tabs',
+  imports: [NgTemplateOutlet],
+  template: `
+    <div class="tablist" role="tablist" [attr.aria-label]="label()">
+      @for (tab of tabs(); track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [id]="tabId(tab.id)"
+          [attr.aria-selected]="tab.id === selected()"
+          [attr.aria-controls]="panelId(tab.id)"
+          [tabindex]="tab.id === selected() ? 0 : -1"
+          [disabled]="tab.disabled ?? false"
+          (click)="choose(tab.id)"
+          (keydown)="onKey($event, tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+    @for (tab of tabs(); track tab.id) {
+      <div
+        role="tabpanel"
+        class="panel"
+        [id]="panelId(tab.id)"
+        [attr.aria-labelledby]="tabId(tab.id)"
+        [hidden]="tab.id !== selected()"
+        tabindex="0"
+      >
+        <ng-container *ngTemplateOutlet="panelFor(tab.id)" />
+      </div>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-inline-size: 0;
+    }
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-tabs-gap);
+    }
+    .tab {
+      padding: var(--bx-tabs-tab-padding);
+      border: var(--bx-line-width) solid var(--bx-tabs-tab-border);
+      border-radius: var(--bx-tabs-tab-radius);
+      background: var(--bx-tabs-tab-bg);
+      color: var(--bx-tabs-tab-fg);
+      font: inherit;
+      font-size: var(--bx-font-size-sm);
+      line-height: var(--bx-line-height-tight);
+      cursor: pointer;
+      transition: background var(--bx-duration-fast) var(--bx-easing-standard);
+    }
+    .tab[aria-selected='true'] {
+      background: var(--bx-tabs-active-bg);
+      border-color: var(--bx-tabs-active-border);
+      color: var(--bx-tabs-active-fg);
+      font-weight: var(--bx-font-weight-medium);
+    }
+    .tab:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .panel {
+      padding: var(--bx-tabs-panel-padding);
+      min-inline-size: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab {
+        transition: none;
+      }
+    }
+  `,
+})
+export class BxTabs {
+  readonly tabs = input.required<readonly TabItem[]>();
+  /** Names the tablist. */
+  readonly label = input.required<string>();
+  readonly selected = model.required<string>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly uid = nextTabsId++;
+  private readonly panels = contentChildren(BxTabPanel);
+
+  protected tabId(id: string): string {
+    return `bx-tabs-${this.uid}-tab-${id}`;
+  }
+
+  protected panelId(id: string): string {
+    return `bx-tabs-${this.uid}-panel-${id}`;
+  }
+
+  protected panelFor(id: string): TemplateRef<unknown> | null {
+    return this.panels().find((panel) => panel.bxTabPanel() === id)?.template ?? null;
+  }
+
+  protected choose(id: string): void {
+    const tab = this.tabs().find((item) => item.id === id);
+    if (!tab || tab.disabled || id === this.selected()) return;
+    this.selected.set(id);
+  }
+
+  protected onKey(event: KeyboardEvent, id: string): void {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const enabled = this.tabs().filter((tab) => !tab.disabled);
+    if (enabled.length === 0) return;
+    const i = enabled.findIndex((tab) => tab.id === id);
+    const next =
+      event.key === 'Home'
+        ? enabled[0]!
+        : event.key === 'End'
+          ? enabled[enabled.length - 1]!
+          : enabled[(i + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length]!;
+    this.choose(next.id);
+    this.host.querySelector<HTMLElement>(`#${CSS.escape(this.tabId(next.id))}`)?.focus();
+  }
+}
