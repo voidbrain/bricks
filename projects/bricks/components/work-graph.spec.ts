@@ -40,7 +40,12 @@ describe('layoutWorkGraph (F-017-T02)', () => {
   });
 
   it('lays out a diamond with two middle nodes stacked in layer 1', () => {
-    const nodes = [mkNode('A'), mkNode('B', { critical: true }), mkNode('C', { slack: 3 }), mkNode('D')];
+    const nodes = [
+      mkNode('A'),
+      mkNode('B', { critical: true }),
+      mkNode('C', { slack: 3 }),
+      mkNode('D'),
+    ];
     const edges: WorkGraphEdge[] = [
       { from: 'A', to: 'B' },
       { from: 'A', to: 'C' },
@@ -110,17 +115,38 @@ describe('layoutWorkGraph (F-017-T02)', () => {
   `,
 })
 class Host {
-  nodes = signal<WorkGraphNode[]>([
-    mkNode('A', { label: 'Spec', lane: 'agent', state: 'done', remainingHours: 0, actualHours: 1, slack: null }),
-    mkNode('B', { label: 'Build', lane: 'agent', state: 'available', critical: true, remainingHours: 3, slack: 0 }),
-    mkNode('C', { label: 'Verify', lane: 'owner', state: 'locked', critical: true, remainingHours: 1, slack: 0 }),
+  readonly nodes = signal<WorkGraphNode[]>([
+    mkNode('A', {
+      label: 'Spec',
+      lane: 'agent',
+      state: 'done',
+      remainingHours: 0,
+      actualHours: 1,
+      slack: null,
+    }),
+    mkNode('B', {
+      label: 'Build',
+      lane: 'agent',
+      state: 'available',
+      critical: true,
+      remainingHours: 3,
+      slack: 0,
+    }),
+    mkNode('C', {
+      label: 'Verify',
+      lane: 'owner',
+      state: 'locked',
+      critical: true,
+      remainingHours: 1,
+      slack: 0,
+    }),
   ]);
-  edges = signal<WorkGraphEdge[]>([
+  readonly edges = signal<WorkGraphEdge[]>([
     { from: 'A', to: 'B', critical: false },
     { from: 'B', to: 'C', critical: true },
   ]);
-  problems = signal<WorkGraphProblem[]>([]);
-  picked = signal('');
+  readonly problems = signal<WorkGraphProblem[]>([]);
+  readonly picked = signal('');
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
@@ -155,6 +181,8 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid="bx-wg-empty"]')?.textContent).toContain('No work items');
-    expect(el.querySelector('[data-testid="bx-wg-problems"]')?.textContent).toContain('Missing ref X');
+    expect(el.querySelector('[data-testid="bx-wg-problems"]')?.textContent).toContain(
+      'Missing ref X',
+    );
   });
 });

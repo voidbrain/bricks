@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Layout function for the work graph, failing test first",
   "goal": "A pure function places nodes in layers and lanes and routes the edges",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Input nodes and edges; output positions, edge paths and the size, deterministic for the same input",
     "Tests, committed failing first: a chain, a diamond, two lanes with a cross-lane edge, an isolated node, a cycle (rejected with the cycle named, not a hang), a graph of about 150 nodes laid out in under a second"
@@ -33,10 +33,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "One pure function (layering, lane rows, edge paths, crossing reduction kept simple) with tests; no rendering yet. Estimated 2026-11-27. Not a measurement.",
-    "reviewed": "2026-11-27",
-    "agentHours": 3,
+    "estimate": "0 h remaining",
+    "basis": "One pure function (layering, lane rows, edge paths, crossing reduction kept simple) with tests; no rendering yet. Estimated 2026-11-27. Not a measurement. 2026-12-01: implemented in projects/bricks/components/work-graph-layout.ts with failing-first tests in work-graph.spec.ts.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },

@@ -21,3 +21,4 @@ export * from './line-chart';
 export * from './bar-chart';
 export * from './stacked-bar-chart';
 export * from './donut-chart';
+export * from './work-graph';
