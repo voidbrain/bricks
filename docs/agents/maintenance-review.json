@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-01T07:59:42.552Z",
+  "reviewed": "2026-12-01T23:50:54.353Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "743c49886cb241fb43ababa41c8460b2defd954ad4cdcf527dc12a21e7a4ff8f",
     "docs/BACKLOG-RULES.md": "872efe6ea1ddcf00992aa42d94ea5e55eb7fc56f455f383b5bb47bfa675af83b",
     "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
-    "docs/agents/areas.md": "5903051f536eb88756dd128a7717ddc93fe076bbe3bfad439bf64638ae88ba00",
+    "docs/agents/areas.md": "9471f39f8465b32cd9a15b942b44584b2b50c719e5e67d7b79f64507909a3521",
     "docs/agents/audit.md": "e58480c21e8afe9a825df4726fa93b8a7f841557f4267f1fc2c61ac3dac8f642",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
@@ -96,45 +96,15 @@
   "outcomes": [
     {
       "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "Fresh review relayed by the coordinator 2026-11-25: Hobo privacy leftovers replaced with the npm trusted-publishing rule; patterns entry point added so AGENTS and README stay true; documentation ownership rewritten for a UI library; check:rules passes."
-    },
-    {
-      "kind": "rule",
       "disposition": "backlog",
-      "target": "F-005",
-      "evidence": "Release and versioning rules (changelog check, release procedure) planned in F-005."
+      "target": "F-010",
+      "evidence": "Inputs changed only because docs/agents/areas.md documents the new patterns entry point (F-003-T05, PR #50); reviewed coverage (functions 94.7% vs 94.6 baseline, no drop), browser axe in every theme and the catalogue demos; the next full audit is already owned by F-010-T01, so no rule change is justified now."
     },
     {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "docs/agents/areas.md",
-      "evidence": "2026-11-25, F-005-T01: Consumers and releases now names npm run check:changelog (CI and check:fast), its --version option and npm run test:tools; tools/check-changelog.test.mjs covers it. The release procedure stays planned in F-005-T02."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "docs/agents/areas.md",
-      "evidence": "2026-11-26, F-006-T02: Tokens and themes note replaced its stale 'light mode and accents not in bricks yet' line with how the variant attributes work (same element as data-bx-theme, light rule redefines every colour) and the browser suite's 20-combination axe and contrast check; no rule removed."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "2026-11-26: reconcile to project-harness v10.24.1: copied files byte-identical from the tag, behaviour-checks page registered, procedures table and agent-rule lines merged, project lines kept; owner authorised the reconcile in chat 2026-11-26 ('ok to all') although the template backlog is not empty."
-    },
-    {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "2026-11-26: reconcile to project-harness v10.24.2 (B-129): coordinator-only solution pages (and tools/solution.mjs where present) deleted and dropped from copied (the owner approved 2026-11-26, 'yep': coordinator-only harness files are not copied into ordinary projects); check-harness, reconcile-preview, maintenance, procedures and solution-profile copied byte-identical from the tag; AGENTS solution-profile row no longer promises the refresh page."
-    },
-    {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "tools/work-items.mjs",
-      "evidence": "2026-12-01: reconcile to project-harness v10.26.0 (from v10.24.2): copied tools/work-items.mjs, tools/behaviour.mjs, docs/agents/parallel-work.md and docs/agents/solution-profile.md byte-identically from tag v10.26.0; merged the optional step runner bullet into adapted docs/backlog/steps.md; coordinator-only files skipped as this repository is not a coordinator. check-harness --strict, check:fast and check:maintenance pass."
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "tools/coverage-table.mjs",
+      "evidence": "The enforced drop rule caught the F-015-T01 gap (#43) and passes with the new patterns unit-tested; behaviour verified by its own specs and by PR #50 local runs; no change needed."
     }
   ]
 }
