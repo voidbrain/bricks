@@ -154,3 +154,73 @@ describe('BxSortableList (F-015-T01)', () => {
     expect(ids()).toEqual(['c', 'a', 'b']);
   });
 });
+
+describe('bx-sortable-list pointer drag (F-015-T01)', () => {
+  function rects(el: HTMLElement, tops: number[]) {
+    const rows = Array.from(el.querySelectorAll<HTMLElement>('.item'));
+    rows.forEach((row, i) => {
+      row.getBoundingClientRect = () =>
+        ({ top: tops[i]!, height: 40, bottom: tops[i]! + 40 }) as DOMRect;
+    });
+  }
+  function pointer(target: HTMLElement, type: string, clientY: number, pointerId = 1) {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 });
+    Object.defineProperty(event, 'pointerId', { value: pointerId });
+    Object.defineProperty(event, 'clientY', { value: clientY });
+    target.dispatchEvent(event);
+  }
+  function arm(el: HTMLElement) {
+    for (const row of Array.from(el.querySelectorAll<HTMLElement>('.item')))
+      row.querySelector<HTMLButtonElement>('.handle')!.setPointerCapture = () => {};
+  }
+
+  it('drags a row to the drop position and emits on pointer up', () => {
+    const { fixture, el, ids, handle } = setup();
+    arm(el);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointerdown', 0);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointermove', 100);
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'c', 'a']);
+    pointer(handle('a'), 'pointerup', 100);
+    expect(fixture.componentInstance.emitted()).toEqual(['b', 'c', 'a']);
+  });
+
+  it('a pointer move above the first row drops the dragged row at the top', () => {
+    const { fixture, el, ids, handle } = setup();
+    arm(el);
+    rects(el, [0, 40, 80]);
+    pointer(handle('c'), 'pointerdown', 80);
+    rects(el, [0, 40, 80]);
+    pointer(handle('c'), 'pointermove', -10);
+    fixture.detectChanges();
+    expect(ids()).toEqual(['c', 'a', 'b']);
+  });
+
+  it('pointercancel restores the order and reports the cancel', () => {
+    const { fixture, el, ids, handle } = setup();
+    arm(el);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointerdown', 0);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointermove', 100);
+    pointer(handle('a'), 'pointercancel', 100);
+    fixture.detectChanges();
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(fixture.componentInstance.cancelled()).toBe(1);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  it('ignores a non-primary button and a foreign pointer id', () => {
+    const { el, ids, handle } = setup();
+    arm(el);
+    const secondary = new MouseEvent('pointerdown', { bubbles: true, button: 2 });
+    Object.defineProperty(secondary, 'pointerId', { value: 1 });
+    handle('a').dispatchEvent(secondary);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointerdown', 0);
+    pointer(handle('a'), 'pointermove', 100, 7);
+    expect(ids()).toEqual(['a', 'b', 'c']);
+  });
+});
