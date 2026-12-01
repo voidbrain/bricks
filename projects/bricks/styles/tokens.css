@@ -167,4 +167,12 @@
   --bx-chart-band-tint: 14%;
   --bx-icon-size: 1.25em;
   --bx-icon-stroke: 2;
+  --bx-status-row-gap: var(--bx-space-2);
+  --bx-approval-card-effect: var(--bx-text-muted);
+  --bx-approval-card-gap: var(--bx-space-2);
+  --bx-empty-state-gap: var(--bx-space-2);
+  --bx-empty-state-padding: var(--bx-space-6);
+  --bx-empty-state-fg: var(--bx-text);
+  --bx-empty-state-hint: var(--bx-text-muted);
+  --bx-empty-state-icon: var(--bx-text-muted);
 }

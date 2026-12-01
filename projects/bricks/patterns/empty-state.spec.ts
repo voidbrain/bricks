@@ -56,7 +56,8 @@ describe('BxEmptyState (F-003-T05)', () => {
     fixture.componentInstance.icon.set(false);
     fixture.detectChanges();
     expect(el.querySelector('.icon bx-icon')).toBeNull();
-    expect(el.querySelector('.icon')?.childNodes.length).toBe(0);
+    // ng-content leaves comment anchors; no element child means the slot is empty (:empty hides it).
+    expect(el.querySelector('.icon')?.children.length).toBe(0);
   });
 
   it('shows an action button only when a label is given, and emits action on press', () => {
