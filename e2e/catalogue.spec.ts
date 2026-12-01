@@ -866,9 +866,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const fields = page.locator(
-        `section[data-bx-theme="${theme}"] [data-testid="form-fields"]`,
-      );
+      const fields = page.locator(`section[data-bx-theme="${theme}"] [data-testid="form-fields"]`);
       await expect(fields.getByRole('textbox', { name: 'Station code' })).toBeVisible();
       await expect(fields.getByRole('textbox', { name: 'Port' })).toBeVisible();
       await expect(fields.getByRole('combobox', { name: 'Channel' })).toBeVisible();
@@ -900,24 +898,24 @@ test.describe('catalogue', () => {
     const section = page.locator('section[data-bx-theme="base"]');
     const rows = section.locator('[data-testid="list-rows"]');
     const emitted = section.locator('[data-testid="list-row-selected"]');
-    await expect(emitted).toHaveText('select: none');
+    await expect(emitted).toHaveText('rowSelect: none');
     const north = rows.locator('bx-list-row').nth(0);
     const south = rows.locator('bx-list-row').nth(1);
     await expect(north.locator('button.main')).toHaveAttribute('aria-pressed', 'false');
     await expect(rows.locator('bx-list-row').nth(2).locator('button')).toHaveCount(0);
     await south.locator('button.main').click();
-    await expect(emitted).toHaveText('select: south');
+    await expect(emitted).toHaveText('rowSelect: south');
     await expect(south.locator('button.main')).toHaveAttribute('aria-pressed', 'true');
 
     await north.locator('button.main').focus();
     await page.keyboard.press('Enter');
-    await expect(emitted).toHaveText('select: north');
+    await expect(emitted).toHaveText('rowSelect: north');
     await expect(north.locator('button.main')).toBeFocused();
-    expect(await north.locator('button.main').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe(
-      'none',
-    );
+    expect(
+      await north.locator('button.main').evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).not.toBe('none');
     await north.locator('.trailing button').click();
-    await expect(emitted).toHaveText('select: north');
+    await expect(emitted).toHaveText('rowSelect: north');
 
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"]')
@@ -979,13 +977,13 @@ test.describe('catalogue', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const section = page.locator('section[data-bx-theme="base"]');
     const tab = section.locator('[data-testid="tabs"] [role="tab"]').first();
-    expect(await tab.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThanOrEqual(
-      0.0001,
-    );
+    expect(
+      await tab.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+    ).toBeLessThanOrEqual(0.0001);
     const row = section.locator('[data-testid="list-rows"] .row').first();
-    expect(await row.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThanOrEqual(
-      0.0001,
-    );
+    expect(
+      await row.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+    ).toBeLessThanOrEqual(0.0001);
     await tab.focus();
     await page.keyboard.press('ArrowRight');
     await expect(section.locator('[data-testid="tabs"] [role="tab"]').nth(1)).toHaveAttribute(
@@ -993,6 +991,8 @@ test.describe('catalogue', () => {
       'true',
     );
     await section.locator('[data-testid="list-rows"] button.main').first().click();
-    await expect(section.locator('[data-testid="list-row-selected"]')).toHaveText('select: north');
+    await expect(section.locator('[data-testid="list-row-selected"]')).toHaveText(
+      'rowSelect: north',
+    );
   });
 });

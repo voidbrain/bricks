@@ -32,7 +32,7 @@ class SelectHost {
 }
 
 @Component({
-  imports: [BxFormField],
+  imports: [BxFormField, BxInput],
   template: `
     <bx-form-field label="First" hint="One."><bx-input /></bx-form-field>
     <bx-form-field label="Second" hint="Two."><bx-input /></bx-form-field>

@@ -11,16 +11,20 @@ import {
   BxCard,
   BxCombobox,
   BxDisclosure,
+  BxFormField,
   BxIcon,
   BxInput,
   BxBarChart,
   BxDonutChart,
   BxLineChart,
+  BxListRow,
   BxStackedBarChart,
   BxMeter,
   BxSelect,
   BxSortableList,
   BxStat,
+  BxTabPanel,
+  BxTabs,
   BxTag,
   BxTimeline,
   BxTimelineItem,
@@ -36,6 +40,7 @@ import {
   type StackedBarSeries,
   type SelectOption,
   type SortableItem,
+  type TabItem,
   type WorkGraphEdge,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
@@ -76,17 +81,21 @@ const SPRITE =
     BxCard,
     BxCombobox,
     BxDisclosure,
+    BxFormField,
     BxIcon,
     BxInput,
     BxBarChart,
     BxDonutChart,
     BxLineChart,
+    BxListRow,
     BxStackedBarChart,
     BxMeter,
     BxSelect,
     BxSortableList,
     BxStat,
     BxSurface,
+    BxTabPanel,
+    BxTabs,
     BxTag,
     BxTimeline,
     BxTimelineItem,
@@ -215,6 +224,19 @@ const SPRITE =
             [(sort)]="modelSort"
           />
         </div>
+      </div>
+
+      <h3>Form field</h3>
+      <div class="controls" data-testid="form-fields">
+        <bx-form-field label="Station code" hint="Letters and digits, up to 12 characters.">
+          <bx-input placeholder="relay-01" />
+        </bx-form-field>
+        <bx-form-field label="Port" [required]="true" error="Enter a number between 1 and 65535.">
+          <bx-input value="bad-port" />
+        </bx-form-field>
+        <bx-form-field label="Channel" hint="The relay listens on this channel.">
+          <bx-select [options]="channelOptions" [(value)]="selectedChannel" />
+        </bx-form-field>
       </div>
 
       <h3>Toggle</h3>
@@ -363,6 +385,48 @@ const SPRITE =
         (orderChange)="applySortableOrder($event)"
       />
       <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+
+      <h3>List row</h3>
+      <div class="bx-stack bx-gap-2" data-testid="list-rows">
+        <bx-list-row
+          label="Relay north"
+          detail="online · 12 ms"
+          icon="check"
+          [interactive]="true"
+          [active]="listRow() === 'north'"
+          (rowSelect)="listRow.set('north')"
+        >
+          <bx-button bx-list-row-trailing size="sm" variant="ghost">Details</bx-button>
+        </bx-list-row>
+        <bx-list-row
+          label="Relay south"
+          detail="offline since 09:10"
+          icon="warning"
+          [interactive]="true"
+          [active]="listRow() === 'south'"
+          (rowSelect)="listRow.set('south')"
+        />
+        <bx-list-row label="Relay east" detail="a static row, not selectable" />
+      </div>
+      <p class="hint" data-testid="list-row-selected">rowSelect: {{ listRow() || 'none' }}</p>
+
+      <h3>Tabs</h3>
+      <bx-tabs
+        [label]="'Relay views (' + key + ')'"
+        [tabs]="demoTabs"
+        [(selected)]="demoTab"
+        data-testid="tabs"
+      >
+        <ng-template bxTabPanel="status">
+          <p class="flush">Three relays online, one in maintenance.</p>
+        </ng-template>
+        <ng-template bxTabPanel="queue">
+          <p class="flush">Four messages waiting, oldest first.</p>
+        </ng-template>
+        <ng-template bxTabPanel="log">
+          <p class="flush">The log tab is disabled in this sample.</p>
+        </ng-template>
+      </bx-tabs>
 
       <h3>Charts</h3>
       <div class="bx-stack bx-gap-4" data-testid="charts">
@@ -687,6 +751,13 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  protected readonly listRow = signal('');
+  protected readonly demoTab = signal('status');
+  protected readonly demoTabs: readonly TabItem[] = [
+    { id: 'status', label: 'Status' },
+    { id: 'queue', label: 'Queue' },
+    { id: 'log', label: 'Log', disabled: true },
+  ];
   protected applySortableOrder(ids: readonly string[]): void {
     const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
     this.sortableItems.set(ids.map((id) => byId.get(id)!));

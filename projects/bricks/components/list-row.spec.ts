@@ -14,7 +14,7 @@ import { BxListRow } from './list-row';
       [icon]="icon()"
       [interactive]="interactive()"
       [active]="active()"
-      (select)="picked.set(picked() + 1)"
+      (rowSelect)="picked.set(picked() + 1)"
     >
       <bx-badge bx-list-row-leading tone="ok">ok</bx-badge>
       <bx-button bx-list-row-trailing size="sm">Details</bx-button>

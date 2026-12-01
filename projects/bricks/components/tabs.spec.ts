@@ -53,8 +53,10 @@ function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
-  const tab = (id: string) => el.querySelector<HTMLButtonElement>(`[role="tab"][id$="-tab-${id}"]`)!;
-  const panel = (id: string) => el.querySelector<HTMLElement>(`[role="tabpanel"][id$="-panel-${id}"]`)!;
+  const tab = (id: string) =>
+    el.querySelector<HTMLButtonElement>(`[role="tab"][id$="-tab-${id}"]`)!;
+  const panel = (id: string) =>
+    el.querySelector<HTMLElement>(`[role="tabpanel"][id$="-panel-${id}"]`)!;
   const key = (target: HTMLElement, k: string) => {
     const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
     target.dispatchEvent(event);
