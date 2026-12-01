@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -203,6 +204,21 @@ export class BxSortableList {
   private grabStart: readonly string[] | null = null;
   private dragStart: readonly string[] | null = null;
   private dragPointer = -1;
+
+  constructor() {
+    // Moving a row can drop the browser's focus; the grab keeps its handle focused across moves.
+    afterRenderEffect({
+      write: () => {
+        const id = this.grabbed();
+        const count = this.order().length;
+        if (id === null || count === 0) return;
+        const handle = this.host.querySelector<HTMLElement>(
+          `[data-item-id="${CSS.escape(id)}"] .handle`,
+        );
+        if (handle && this.host.ownerDocument.activeElement !== handle) handle.focus();
+      },
+    });
+  }
 
   protected moveBy(id: string, delta: number): void {
     if (this.applyMove(id, delta)) this.orderChange.emit(this.order());

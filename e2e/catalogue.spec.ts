@@ -779,11 +779,11 @@ test.describe('catalogue', () => {
     const row = (id: string) => list.locator(`.item[data-item-id="${id}"]`);
     const handle = (id: string) => row(id).locator('.handle');
     await expect(list.getByRole('list', { name: 'Build order (base)' })).toBeVisible();
-    expect(await ids()).toEqual(['survey', 'mount', 'cable', 'test']);
+    await expect.poll(ids).toEqual(['survey', 'mount', 'cable', 'test']);
 
     // A move button commits at once and the demo shows the emitted ids.
     await list.getByRole('button', { name: 'Move Site survey down' }).click();
-    expect(await ids()).toEqual(['mount', 'survey', 'cable', 'test']);
+    await expect.poll(ids).toEqual(['mount', 'survey', 'cable', 'test']);
     await expect(emitted).toHaveText('orderChange: mount, survey, cable, test');
     await expect(list.locator('[role="status"]')).toContainText(
       'Site survey moved to position 2 of 4',
@@ -794,7 +794,7 @@ test.describe('catalogue', () => {
     await page.keyboard.press('Space');
     await expect(handle('survey')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('ArrowDown');
-    expect(await ids()).toEqual(['mount', 'cable', 'survey', 'test']);
+    await expect.poll(ids).toEqual(['mount', 'cable', 'survey', 'test']);
     await expect(handle('survey')).toBeFocused();
     await expect(emitted).toHaveText('orderChange: mount, survey, cable, test');
     const results = await new AxeBuilder({ page })
@@ -809,9 +809,10 @@ test.describe('catalogue', () => {
     // Escape cancels the grab: the order returns and nothing is emitted.
     await page.keyboard.press('Space');
     await page.keyboard.press('ArrowUp');
-    expect(await ids()).toEqual(['mount', 'survey', 'cable', 'test']);
+    await expect.poll(ids).toEqual(['mount', 'survey', 'cable', 'test']);
+    await expect(handle('survey')).toBeFocused();
     await page.keyboard.press('Escape');
-    expect(await ids()).toEqual(['mount', 'cable', 'survey', 'test']);
+    await expect.poll(ids).toEqual(['mount', 'cable', 'survey', 'test']);
     await expect(emitted).toHaveText('orderChange: mount, cable, survey, test');
     await expect(list.locator('[role="status"]')).toContainText('Reorder cancelled');
 
@@ -821,7 +822,7 @@ test.describe('catalogue', () => {
     await page.mouse.move(grip!.x + grip!.width / 2, grip!.y + grip!.height / 2);
     await page.mouse.down();
     await page.mouse.move(grip!.x + grip!.width / 2, last!.y + last!.height - 2, { steps: 8 });
-    expect(await ids()).toEqual(['cable', 'survey', 'test', 'mount']);
+    await expect.poll(ids).toEqual(['cable', 'survey', 'test', 'mount']);
     await page.mouse.up();
     await expect(emitted).toHaveText('orderChange: cable, survey, test, mount');
 
@@ -842,7 +843,7 @@ test.describe('catalogue', () => {
     });
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await client.detach();
-    expect(await ids()).toEqual(['survey', 'cable', 'test', 'mount']);
+    await expect.poll(ids).toEqual(['survey', 'cable', 'test', 'mount']);
     await expect(emitted).toHaveText('orderChange: survey, cable, test, mount');
   });
 
@@ -854,8 +855,9 @@ test.describe('catalogue', () => {
     const duration = await list
       .locator('.item')
       .first()
-      .evaluate((el) => getComputedStyle(el).transitionDuration);
-    expect(duration).toBe('0s');
+      .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+    // Foundations stop motion at 0.01 ms under reduced motion (transition-duration !important).
+    expect(duration).toBeLessThanOrEqual(0.0001);
     await list.getByRole('button', { name: 'Move Site survey down' }).click();
     await expect(list.locator('.item').first()).toHaveAttribute('data-item-id', 'mount');
   });
