@@ -1151,4 +1151,115 @@ test.describe('catalogue', () => {
     await expect(dialog).not.toHaveAttribute('open', '');
     await expect(opener).toBeFocused();
   });
+
+  test('bx-status-row names a thing with a status badge, meta and actions in every theme (F-003)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const rows = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="status-rows"] bx-status-row`,
+      );
+      await expect(rows).toHaveCount(3);
+      const first = rows.nth(0);
+      await expect(first.locator('.label')).toHaveText('Relay north');
+      await expect(first.locator('.detail')).toHaveText('online · 12 ms');
+      await expect(first.locator('bx-badge')).toHaveAttribute('data-tone', 'ok');
+      await expect(first.locator('bx-badge .badge')).toHaveText('ok');
+      await expect(first.locator('[bx-status-row-actions] button')).toBeVisible();
+      await expect(rows.nth(1).locator('bx-badge')).toHaveAttribute('data-tone', 'danger');
+      await expect(rows.nth(1).locator('bx-badge .badge')).toHaveText('offline');
+      await expect(rows.nth(2).locator('.detail')).toHaveCount(0);
+      await expect(rows.nth(2).locator('[bx-status-row-actions]')).toHaveCount(0);
+    }
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-approval-card emits approved/rejected by keyboard and never acts itself (F-003)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const card = section.locator('[data-testid="approval-card"]');
+      await expect(
+        card.getByRole('region', { name: `Clear relay queue (${theme})` }),
+      ).toBeVisible();
+      await expect(card.locator('.body')).toContainText('Relay south asks to reset');
+      await expect(card.locator('.effect')).toHaveText(
+        "This clears the relay's queue and pairings.",
+      );
+      const approve = card.getByRole('button', { name: 'Approve' });
+      const reject = card.getByRole('button', { name: 'Reject' });
+      const result = section.locator('[data-testid="approval-result"]');
+
+      await approve.focus();
+      expect(
+        await approve.evaluate((el) => getComputedStyle(el).outlineStyle),
+      ).not.toBe('none');
+      await page.keyboard.press('Enter');
+      await expect(result).toHaveText(`${theme}: approved`);
+      await reject.focus();
+      await page.keyboard.press('Space');
+      await expect(result).toHaveText(`${theme}: rejected`);
+
+      // It never acts itself: the card, its text and both enabled buttons stay after a decision.
+      await expect(card).toBeVisible();
+      await expect(approve).toBeEnabled();
+      await expect(reject).toBeEnabled();
+      await expect(card.locator('.effect')).toBeVisible();
+    }
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-empty-state shows icon slot, title, hint and optional action in every theme (F-003)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const states = section.locator('[data-testid="empty-states"] bx-empty-state');
+      await expect(states).toHaveCount(2);
+      const first = states.nth(0);
+      await expect(first.locator('.title')).toHaveText('No relays yet');
+      await expect(first.locator('.hint')).toHaveText('Pair a relay to see it here.');
+      await expect(first.locator('.icon bx-icon svg')).toHaveAttribute('aria-hidden', 'true');
+      await first.getByRole('button', { name: 'Pair a relay' }).click();
+      await expect(section.locator('[data-testid="empty-action"]')).toHaveText(
+        `action: ${theme}`,
+      );
+      const second = states.nth(1);
+      await expect(second.locator('.title')).toHaveText('Nothing waits');
+      await expect(second.locator('button')).toHaveCount(0);
+      await expect(second.locator('.icon')).toBeHidden();
+    }
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('the patterns stop motion under reduced motion and still work (F-003)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const row = section.locator('[data-testid="status-rows"] .row').first();
+    expect(
+      await row.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+    ).toBeLessThanOrEqual(0.0001);
+    const approve = section
+      .locator('[data-testid="approval-card"]')
+      .getByRole('button', { name: 'Approve' });
+    expect(
+      await approve.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+    ).toBeLessThanOrEqual(0.0001);
+    await approve.focus();
+    await page.keyboard.press('Enter');
+    await expect(section.locator('[data-testid="approval-result"]')).toHaveText('base: approved');
+  });
 });
