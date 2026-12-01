@@ -264,7 +264,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-015-t01"></a>F-015-T01 — Sortable list component with keyboard, pointer and touch reorder | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-015-T02](#f-015-t02), [F-017-T04](#f-017-t04) | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan |
+| 🟢 Small | <a id="f-015-t01"></a>F-015-T01 — Sortable list component with keyboard, pointer and touch reorder | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-015-T02](#f-015-t02), [F-017-T04](#f-017-t04) | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 |
 | 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Release the sortable list | 0.5 h | 0 h | 0.5 h | Planned | [F-015-T01](#f-015-t01) | — | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan |
 | 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
 
@@ -275,7 +275,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI) |
+| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI); T01: [#43](https://github.com/voidbrain/bricks/pull/43) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
