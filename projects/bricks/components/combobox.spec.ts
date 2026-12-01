@@ -106,6 +106,19 @@ describe('bx-select option groups (F-018-T01)', () => {
   });
 });
 
+describe('bx-combobox popup overlay (B-002)', () => {
+  it('takes the open popup out of flow so opening it cannot move the page', async () => {
+    const fixture = TestBed.createComponent(ComboboxHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector<HTMLInputElement>('bx-combobox input[role="combobox"]')!;
+    input.dispatchEvent(new FocusEvent('focus'));
+    await fixture.whenStable();
+    const popup = el.querySelector<HTMLElement>('bx-combobox .popup')!;
+    expect(getComputedStyle(popup).position).toBe('absolute');
+  });
+});
+
 describe('bx-combobox groups, filter, sort and forms (F-018-T02)', () => {
   it('filters by label and group, skips group headers on arrow keys, selects with Enter, and closes with Escape', async () => {
     const fixture = TestBed.createComponent(ComboboxHost);

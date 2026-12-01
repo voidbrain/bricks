@@ -91,6 +91,7 @@ export const COMPONENT_TOKENS = [
   '--bx-listbox-border',
   '--bx-listbox-active',
   '--bx-listbox-max-height',
+  '--bx-combobox-popover-z',
   '--bx-sortable-item-bg',
   '--bx-sortable-border',
   '--bx-sortable-active',

@@ -61,6 +61,7 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-log-bg`, `--bx-log-border`, `--bx-log-padding`, `--bx-log-max-height` | message log (`bx-message-log`) well, border, padding and the height it scrolls past (300 px) |
 | `--bx-message-gap`, `--bx-message-muted`, `--bx-message-own-tint` | message (`bx-message`) gap after the avatar, time and context text, how much accent tints the person's own messages (7 %) |
 | `--bx-listbox-bg`, `--bx-listbox-border`, `--bx-listbox-active`, `--bx-listbox-max-height` | listbox popup (`bx-listbox`) well, border, the active option's border and 12 % tint, the height it scrolls past (180 px) |
+| `--bx-combobox-popover-z` | combobox (`bx-combobox`) popup overlay: its stack level above the page (10) |
 | `--bx-sortable-item-bg`, `--bx-sortable-border`, `--bx-sortable-active`, `--bx-sortable-gap` | sortable list (`bx-sortable-list`) row surface, border, the grabbed or dragged row's border and 12 % tint, gap between rows |
 | `--bx-composer-gap` | composer (`bx-composer`) gap between the menu, field and buttons |
 | `--bx-form-field-gap`, `--bx-form-field-label`, `--bx-form-field-hint`, `--bx-form-field-error`, `--bx-form-field-required` | form field (`bx-form-field`) gap between label, control and texts; label, hint, error and required-marker colours |
@@ -106,7 +107,7 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 | `bx-button` | `components` | action button (`primary`, `secondary`, `danger`, `ghost`), `size` `md` or compact `sm` (24 px target, for dense rows), emits `pressed` |
 | `bx-input` | `components` | single-line text input bound with `[(value)]`, `[formField]` or a reactive form control; sets `aria-invalid` when `invalid`; emits `touch` on blur |
 | `bx-select` | `components` | native select over `SelectOption[]` (with optional `group` rendered as `<optgroup>`), bound like `bx-input`; emits `touch` on blur |
-| `bx-combobox` | `components` | WAI-ARIA filterable select over `ComboboxOption[]` built on `bx-listbox`: optional `group`, `rank` and `hint`, type-to-filter by label and group, sort switch (`given`, `alpha`, `rank` highest first), empty-state text, bound like `bx-select`; emits `touch` on blur |
+| `bx-combobox` | `components` | WAI-ARIA filterable select over `ComboboxOption[]` built on `bx-listbox`: optional `group`, `rank` and `hint`, type-to-filter by label and group, sort switch (`given`, `alpha`, `rank` highest first), empty-state text, bound like `bx-select`; emits `touch` on blur. The popup is an overlay under the input at the control's width (`--bx-combobox-popover-z`): opening it never moves the page; it always opens downward |
 | `bx-toggle` | `components` | accessible binary switch (`role="switch"`) bound with `[(checked)]`, `[formField]` or a reactive form control; emits `touch` on blur |
 | `bx-form-field` | `components` | a labelled wrapper for one control: the label wraps it, `hint` and `error` are linked with `aria-describedby`, an error marks the control `aria-invalid` and is announced (`role="alert"`), `required` adds `aria-required` and a marker; the field owns the wiring, so do not also bind `ariaDescribedBy` or `invalid` on the control inside |
 | `bx-tag` | `components` | bordered chip for metadata or filters; `removable` adds an accessible remove button emitting `removed` |

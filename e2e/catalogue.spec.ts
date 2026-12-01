@@ -751,6 +751,50 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-combobox popup overlays: opening it moves nothing below and it paints above the following content (B-002)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const input = page.locator(`#model-${theme}`);
+      const below = section.locator('[data-testid="form-fields"]');
+      await input.scrollIntoViewIfNeeded();
+      const before = await below.boundingBox();
+      await input.click();
+      await expect(input).toHaveAttribute('aria-expanded', 'true');
+      // The popup is an overlay: the content below keeps its exact box.
+      expect(await below.boundingBox(), theme).toEqual(before);
+
+      const popup = section.locator('bx-combobox .popup');
+      await popup.scrollIntoViewIfNeeded();
+      const inputBox = (await input.boundingBox())!;
+      const popupBox = (await popup.boundingBox())!;
+      const belowBox = (await below.boundingBox())!;
+      // Control width, below the input, stacked above what follows.
+      expect(Math.abs(popupBox.width - inputBox.width), theme).toBeLessThanOrEqual(1);
+      expect(popupBox.y, theme).toBeGreaterThanOrEqual(inputBox.y + inputBox.height - 1);
+      expect(
+        Number(await popup.evaluate((el) => getComputedStyle(el).zIndex)),
+        theme,
+      ).toBeGreaterThan(0);
+      // The popup reaches over the following content and wins the paint at a shared point.
+      expect(popupBox.y + popupBox.height, theme).toBeGreaterThan(belowBox.y);
+      const hitsPopup = await page.evaluate(
+        ([x, y]) => !!document.elementFromPoint(x, y)?.closest('bx-combobox .popup'),
+        [popupBox.x + popupBox.width / 2, belowBox.y + 5],
+      );
+      expect(hitsPopup, theme).toBe(true);
+
+      // Keyboard path unchanged: arrows point with aria-activedescendant, focus stays in the input, Enter picks.
+      await input.press('ArrowDown');
+      await expect(input).toBeFocused();
+      await expect(input).toHaveAttribute('aria-activedescendant', /.+/);
+      await input.press('Enter');
+      await expect(input).toHaveAttribute('aria-expanded', 'false');
+      await expect(input).toBeFocused();
+    }
+  });
+
   test('bx-work-graph navigates a diamond by keyboard, toggles text list, and shows text list on phone width (F-017)', async ({
     page,
   }) => {
