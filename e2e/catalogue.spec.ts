@@ -750,4 +750,21 @@ test.describe('catalogue', () => {
       await expect(input).toHaveAttribute('aria-expanded', 'false');
     }
   });
+
+  test('bx-work-graph navigates a diamond by keyboard, toggles text list, and shows text list on phone width (F-017)', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] bx-work-graph');
+    const firstNode = graph.locator('.bx-wg-node').first();
+    await firstNode.focus();
+    await firstNode.press('ArrowRight');
+    await expect(graph.locator('.bx-wg-node').nth(1)).toBeFocused();
+    await graph.locator('[data-testid="bx-wg-view-text"]').click();
+    await expect(graph.locator('[data-testid="bx-wg-text-list"] li')).toHaveCount(4);
+    await graph.locator('[data-testid="bx-wg-view-draw"]').click();
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    await expect(graph.locator('[data-testid="bx-wg-canvas"]')).toBeHidden();
+    await expect(graph.locator('[data-testid="bx-wg-text-list"]')).toBeVisible();
+  });
 });

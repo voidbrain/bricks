@@ -24,6 +24,7 @@ import {
   BxTimeline,
   BxTimelineItem,
   BxToggle,
+  BxWorkGraph,
   type BarChartDatum,
   type ComboboxOption,
   type ComboboxSort,
@@ -33,6 +34,8 @@ import {
   type LineChartSeries,
   type StackedBarSeries,
   type SelectOption,
+  type WorkGraphEdge,
+  type WorkGraphNode,
 } from '@voidbrain/bricks/components';
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { ACCENTS, MODES, THEMES, VARIANT_THEMES, themeChoice } from '@voidbrain/bricks/themes';
@@ -85,6 +88,7 @@ const SPRITE =
     BxTimeline,
     BxTimelineItem,
     BxToggle,
+    BxWorkGraph,
     CommsDemo,
     LiveDemo,
     NgTemplateOutlet,
@@ -341,6 +345,13 @@ const SPRITE =
 
       <h3>Live-view helper</h3>
       <cat-live-demo />
+
+      <h3>Work graph</h3>
+      <bx-work-graph
+        [label]="'Work graph (' + key + ')'"
+        [nodes]="workGraphNodes"
+        [edges]="workGraphEdges"
+      />
 
       <h3>Charts</h3>
       <div class="bx-stack bx-gap-4" data-testid="charts">
@@ -609,6 +620,54 @@ export class App {
     { label: 'Charging', value: 3 },
     { label: 'Retired', value: 1 },
     { label: 'Lent out', value: 1 },
+  ];
+  protected readonly workGraphNodes: readonly WorkGraphNode[] = [
+    {
+      id: 'S-01',
+      label: 'Design contract',
+      lane: 'agent',
+      remainingHours: 0,
+      actualHours: 1,
+      slack: null,
+      state: 'done',
+      critical: false,
+    },
+    {
+      id: 'S-02',
+      label: 'Build core',
+      lane: 'agent',
+      remainingHours: 3,
+      actualHours: null,
+      slack: 0,
+      state: 'available',
+      critical: true,
+    },
+    {
+      id: 'S-03',
+      label: 'Write guide',
+      lane: 'night',
+      remainingHours: 1,
+      actualHours: null,
+      slack: 2,
+      state: 'available',
+      critical: false,
+    },
+    {
+      id: 'S-04',
+      label: 'Owner check',
+      lane: 'owner',
+      remainingHours: 0.5,
+      actualHours: null,
+      slack: 0,
+      state: 'locked',
+      critical: true,
+    },
+  ];
+  protected readonly workGraphEdges: readonly WorkGraphEdge[] = [
+    { from: 'S-01', to: 'S-02', critical: false },
+    { from: 'S-01', to: 'S-03', critical: false },
+    { from: 'S-02', to: 'S-04', critical: true },
+    { from: 'S-03', to: 'S-04', critical: false },
   ];
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   protected readonly variantThemeOptions = options(VARIANT_THEMES);

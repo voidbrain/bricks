@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "bx-work-graph: the drawing, the text list and node selection",
   "goal": "A tokened, accessible SVG graph with the critical path marked and a text list beside it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Draws the lanes with their labels, the nodes (label, remaining hours, slack) and the edges; critical nodes and edges are heavier and labelled \"critical\", done nodes are marked done; no literal colours, only bx tokens, light and dark",
     "Every node is a focusable control: arrows move between connected nodes, Enter emits nodeSelect with its id; the text list lists the same nodes in dependency order with Depends on and Unlocks, and replaces the drawing below a narrow width and on a toggle",
@@ -38,10 +38,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "One component over the layout function: SVG, a text list, selection output, themes. Interaction between nodes (drag) is the next step. Estimated 2026-11-27. Not a measurement.",
-    "reviewed": "2026-11-27",
-    "agentHours": 3,
+    "estimate": "0 h remaining",
+    "basis": "One component over the layout function: SVG, a text list, selection output, themes. Interaction between nodes (drag) is the next step. Estimated 2026-11-27. Not a measurement. 2026-12-01: implemented bx-work-graph in projects/bricks/components/work-graph.ts with catalogue demo, Playwright keyboard/mobile/axe test, and docs/STYLE-GUIDE.md.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },
@@ -49,6 +49,9 @@
     {
       "pr": 37,
       "note": "plan"
+    },
+    {
+      "pr": 42
     }
   ]
 }

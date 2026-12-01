@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Decision note: the work graph component's inputs, layout and skin hook",
   "goal": "One short page fixes what the component takes, draws and leaves to its consumer",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/decisions/work-graph.md: plain SVG, no graph library (as docs/decisions/charts.md); the input is generic (nodes with id, label, lane, remaining and actual hours, slack, state, critical flag, link; edges from to), not the coordinator's payload type, so any consumer can feed it",
     "Layout: layers left to right by dependency depth, one row per lane, a pure function; critical edges and nodes are marked by weight and a label, never by colour alone; slack is shown as a bar or number on the node",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "One decision page, stated; it follows the chart decision (plain SVG, no library). Estimated 2026-11-27. Not a measurement.",
-    "reviewed": "2026-11-27",
-    "agentHours": 0.5,
+    "estimate": "0 h remaining",
+    "basis": "One decision page, stated; it follows the chart decision (plain SVG, no library). Estimated 2026-11-27. Not a measurement. 2026-12-01: implemented in docs/decisions/work-graph.md.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },
@@ -43,6 +43,9 @@
     {
       "pr": 37,
       "note": "plan"
+    },
+    {
+      "pr": 42
     }
   ]
 }
