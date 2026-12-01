@@ -46,6 +46,7 @@ import {
   type WorkGraphEdge,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
+import { BxApprovalCard, BxEmptyState, BxStatusRow } from '@voidbrain/bricks/patterns';
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { ACCENTS, MODES, THEMES, VARIANT_THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
@@ -76,6 +77,7 @@ const SPRITE =
   selector: 'cat-root',
   imports: [
     BxAlert,
+    BxApprovalCard,
     BxAvatar,
     BxAvatarStack,
     BxBadge,
@@ -84,6 +86,7 @@ const SPRITE =
     BxCombobox,
     BxDialog,
     BxDisclosure,
+    BxEmptyState,
     BxFormField,
     BxIcon,
     BxInput,
@@ -96,6 +99,7 @@ const SPRITE =
     BxSelect,
     BxSortableList,
     BxStat,
+    BxStatusRow,
     BxSurface,
     BxTabPanel,
     BxTabs,
@@ -431,6 +435,44 @@ const SPRITE =
           <p class="flush">The log tab is disabled in this sample.</p>
         </ng-template>
       </bx-tabs>
+
+      <h3>Status row</h3>
+      <div class="bx-stack bx-gap-2" data-testid="status-rows">
+        <bx-status-row label="Relay north" status="ok" tone="ok" detail="online · 12 ms">
+          <bx-button bx-status-row-actions size="sm" variant="ghost">Details</bx-button>
+        </bx-status-row>
+        <bx-status-row label="Relay south" status="offline" tone="danger" detail="since 09:10" />
+        <bx-status-row label="Relay east" status="waiting" tone="accent" />
+      </div>
+
+      <h3>Approval card</h3>
+      <bx-approval-card
+        [heading]="'Clear relay queue (' + key + ')'"
+        [headingLevel]="3"
+        effect="This clears the relay's queue and pairings."
+        data-testid="approval-card"
+        (approved)="approval.set(key + ': approved')"
+        (rejected)="approval.set(key + ': rejected')"
+      >
+        <p class="flush">Relay south asks to reset to its defaults.</p>
+      </bx-approval-card>
+      <p class="hint" data-testid="approval-result">{{ approval() || 'no decision yet' }}</p>
+
+      <h3>Empty state</h3>
+      <div class="bx-stack bx-gap-2" data-testid="empty-states">
+        <bx-empty-state
+          title="No relays yet"
+          hint="Pair a relay to see it here."
+          actionLabel="Pair a relay"
+          (action)="emptyAction.set(key)"
+        >
+          <bx-icon bx-empty-state-icon name="search" />
+        </bx-empty-state>
+        <bx-empty-state title="Nothing waits" hint="Approvals appear here when a step needs you." />
+      </div>
+      <p class="hint" data-testid="empty-action">
+        {{ emptyAction() ? 'action: ' + emptyAction() : 'no action yet' }}
+      </p>
 
       <h3>Dialog</h3>
       <div class="row" data-testid="dialog-demo">
@@ -793,6 +835,8 @@ export class App {
   protected readonly demoTab = signal('status');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly timedToast = signal<string | null>(null);
+  protected readonly approval = signal('');
+  protected readonly emptyAction = signal('');
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },
