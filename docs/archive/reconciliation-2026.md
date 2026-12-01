@@ -35,3 +35,7 @@ PR #31 merged on green CI (run 45920237382): reconciled PRs #20–#30 and archiv
 ## 2026-11-27 — main `49230fe`
 
 PRs #29 to #34 merged on green CI. Closed F-014 (charts): 0.5.0 on npm (`npm view @voidbrain/bricks@0.5.0 version` prints 0.5.0; release run 45967712772, npm environment approved by the owner).
+
+## 2026-12-01 — main `eaffa4f`
+
+PRs #35–#39 merged on green CI (#35 F-014 close; #36 F-016 plan; #37 F-017 plan; #38 relative template path; #39 F-018 plan). Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
