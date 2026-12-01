@@ -1196,9 +1196,7 @@ test.describe('catalogue', () => {
       const result = section.locator('[data-testid="approval-result"]');
 
       await approve.focus();
-      expect(
-        await approve.evaluate((el) => getComputedStyle(el).outlineStyle),
-      ).not.toBe('none');
+      expect(await approve.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
       await page.keyboard.press('Enter');
       await expect(result).toHaveText(`${theme}: approved`);
       await reject.focus();
@@ -1230,9 +1228,7 @@ test.describe('catalogue', () => {
       await expect(first.locator('.hint')).toHaveText('Pair a relay to see it here.');
       await expect(first.locator('.icon bx-icon svg')).toHaveAttribute('aria-hidden', 'true');
       await first.getByRole('button', { name: 'Pair a relay' }).click();
-      await expect(section.locator('[data-testid="empty-action"]')).toHaveText(
-        `action: ${theme}`,
-      );
+      await expect(section.locator('[data-testid="empty-action"]')).toHaveText(`action: ${theme}`);
       const second = states.nth(1);
       await expect(second.locator('.title')).toHaveText('Nothing waits');
       await expect(second.locator('button')).toHaveCount(0);

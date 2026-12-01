@@ -63,7 +63,9 @@ describe('BxApprovalCard (F-003-T05)', () => {
 
   it('shows the what-will-happen text and omits it when empty', () => {
     const { fixture, el } = setup();
-    expect(el.querySelector('.effect')?.textContent).toContain('This clears the queue and pairings.');
+    expect(el.querySelector('.effect')?.textContent).toContain(
+      'This clears the queue and pairings.',
+    );
     fixture.componentInstance.effect.set('');
     fixture.detectChanges();
     expect(el.querySelector('.effect')).toBeNull();
@@ -122,7 +124,9 @@ describe('BxApprovalCard (F-003-T05)', () => {
     fixture.componentInstance.effect.set('<b>clears</b>');
     fixture.detectChanges();
     expect(el.querySelector('bx-card .title img')).toBeNull();
-    expect(el.querySelector('bx-card .title')?.textContent).toContain('<img src=x onerror=alert(1)>');
+    expect(el.querySelector('bx-card .title')?.textContent).toContain(
+      '<img src=x onerror=alert(1)>',
+    );
     expect(el.querySelector('.effect b')).toBeNull();
     expect(el.querySelector('.effect')?.textContent).toContain('<b>clears</b>');
   });
