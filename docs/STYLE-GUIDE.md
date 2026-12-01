@@ -99,7 +99,8 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 |---|---|---|
 | `bx-button` | `components` | action button (`primary`, `secondary`, `danger`, `ghost`), `size` `md` or compact `sm` (24 px target, for dense rows), emits `pressed` |
 | `bx-input` | `components` | single-line text input bound with `[(value)]`, `[formField]` or a reactive form control; sets `aria-invalid` when `invalid`; emits `touch` on blur |
-| `bx-select` | `components` | native select over `SelectOption[]`, bound like `bx-input`; emits `touch` on blur |
+| `bx-select` | `components` | native select over `SelectOption[]` (with optional `group` rendered as `<optgroup>`), bound like `bx-input`; emits `touch` on blur |
+| `bx-combobox` | `components` | WAI-ARIA filterable select over `ComboboxOption[]` built on `bx-listbox`: optional `group`, `rank` and `hint`, type-to-filter by label and group, sort switch (`given`, `alpha`, `rank` highest first), empty-state text, bound like `bx-select`; emits `touch` on blur |
 | `bx-toggle` | `components` | accessible binary switch (`role="switch"`) bound with `[(checked)]`, `[formField]` or a reactive form control; emits `touch` on blur |
 | `bx-tag` | `components` | bordered chip for metadata or filters; `removable` adds an accessible remove button emitting `removed` |
 | `bx-card` | `components` | a raised panel; `heading` adds a header row (an `h2` to `h6` by `headingLevel`, a meta slot for `[bx-card-meta]` content) and names the region by it; without a heading, `label` names the region |

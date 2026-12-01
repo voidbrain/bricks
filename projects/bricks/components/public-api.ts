@@ -3,6 +3,7 @@ export * from './button';
 export * from './card';
 export * from './input';
 export * from './select';
+export * from './combobox';
 export * from './tag';
 export * from './toggle';
 export * from './icon';
