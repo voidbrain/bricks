@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "Components: form field, list row, tabs",
   "goal": "Labelled fields, rows and tabs",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Form field with label, hint and error wiring; list row; tabs with the ARIA tabs pattern",
     "Catalogue and axe in every theme"
@@ -32,15 +32,12 @@
     "A material scope or effort increase goes to the owner"
   ],
   "effort": {
-    "size": "large",
-    "estimate": "5 h agent, 2 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 2 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 5,
-    "ownerHours": 0,
+    "size": "small",
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 2 focused day(s). Not a measurement. 2026-12-01: implemented bx-form-field, bx-list-row and bx-tabs with failing-first unit and browser tests, catalogue demos in every theme, component tokens and style-guide entries; the row output is rowSelect (the linter's no-output-native forbids select). No actual: the step is not closed, its PR and CI are pending.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
     "baselineAgentHours": 5,
-    "estimateAgentHours": 5,
-    "days": 2,
-    "baselineDays": 2
+    "estimateAgentHours": 5
   }
 }
