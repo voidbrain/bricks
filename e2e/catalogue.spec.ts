@@ -995,4 +995,116 @@ test.describe('catalogue', () => {
       'rowSelect: north',
     );
   });
+
+  test('bx-dialog opens modally, traps focus, returns it to the opener, closes on Escape, axe while open (F-003)', async ({
+    page,
+  }) => {
+    const inDialog = () => page.evaluate(() => document.activeElement?.closest('dialog') !== null);
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const demo = section.locator('[data-testid="dialog-demo"]');
+      const opener = demo.getByRole('button', { name: `Open dialog (${theme})` });
+      const dialog = demo.locator('dialog');
+      await expect(dialog).not.toHaveAttribute('open', '');
+
+      await opener.focus();
+      await opener.click();
+      await expect(dialog).toHaveAttribute('open', '');
+      const heading = dialog.locator('.heading');
+      await expect(heading).toHaveText(`Reset relay (${theme})`);
+      await expect(dialog).toHaveAttribute('aria-labelledby', (await heading.getAttribute('id'))!);
+      await expect(dialog.getByRole('button', { name: 'Confirm' })).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
+
+      // showModal puts focus in the dialog and the Tab cycle stays inside it (the native trap).
+      expect(await inDialog()).toBe(true);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      expect(await inDialog()).toBe(true);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+
+      // A backdrop click does not close it: the consumer did not opt in (dismissible defaults to false).
+      await page.mouse.click(5, 5);
+      await expect(dialog).toHaveAttribute('open', '');
+
+      // Escape closes it and focus returns to the opener.
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toHaveAttribute('open', '');
+      await expect(opener).toBeFocused();
+    }
+  });
+
+  test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const toasts = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="toasts"] bx-toast`,
+      );
+      await expect(toasts).toHaveCount(4);
+      expect(
+        await toasts.evaluateAll((els) =>
+          els.map((el) => [el.getAttribute('role'), el.getAttribute('aria-live')]),
+        ),
+      ).toEqual([
+        ['status', 'polite'],
+        ['status', 'polite'],
+        ['status', 'polite'],
+        ['status', 'polite'],
+      ]);
+    }
+
+    const section = page.locator('section[data-bx-theme="base"]');
+    const trigger = section.locator('[data-testid="timed-toast-demo"]').getByRole('button');
+    const first = section.locator('[data-testid="toasts"] bx-toast').first();
+    await first.locator('.dismiss').click();
+    await expect(first).toBeHidden();
+
+    // A toast appearing (and auto-dismissing) never takes focus from where the reader is.
+    await trigger.focus();
+    await trigger.click();
+    const timed = section.locator('[data-testid="timed-toast"]');
+    await expect(timed).toBeVisible();
+    await expect(timed).toContainText('Saved the relay settings.');
+    await expect(trigger).toBeFocused();
+    await expect(timed).toBeHidden({ timeout: 5000 });
+    await expect(trigger).toBeFocused();
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-dialog and bx-toast stop motion under reduced motion and still work (F-003)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const toast = section.locator('[data-testid="toasts"] bx-toast').first();
+    expect(
+      await toast.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration)),
+    ).toBeLessThanOrEqual(0.0001);
+
+    const demo = section.locator('[data-testid="dialog-demo"]');
+    const opener = demo.getByRole('button', { name: 'Open dialog (base)' });
+    const dialog = demo.locator('dialog');
+    await opener.click();
+    await expect(dialog).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toHaveAttribute('open', '');
+    await expect(opener).toBeFocused();
+  });
 });

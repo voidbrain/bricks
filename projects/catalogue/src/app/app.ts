@@ -10,6 +10,7 @@ import {
   BxButton,
   BxCard,
   BxCombobox,
+  BxDialog,
   BxDisclosure,
   BxFormField,
   BxIcon,
@@ -28,6 +29,7 @@ import {
   BxTag,
   BxTimeline,
   BxTimelineItem,
+  BxToast,
   BxToggle,
   BxWorkGraph,
   type BarChartDatum,
@@ -80,6 +82,7 @@ const SPRITE =
     BxButton,
     BxCard,
     BxCombobox,
+    BxDialog,
     BxDisclosure,
     BxFormField,
     BxIcon,
@@ -99,6 +102,7 @@ const SPRITE =
     BxTag,
     BxTimeline,
     BxTimelineItem,
+    BxToast,
     BxToggle,
     BxWorkGraph,
     CommsDemo,
@@ -428,6 +432,40 @@ const SPRITE =
         </ng-template>
       </bx-tabs>
 
+      <h3>Dialog</h3>
+      <div class="row" data-testid="dialog-demo">
+        <bx-button size="sm" (pressed)="openDialog.set(key)">Open dialog ({{ key }})</bx-button>
+        <bx-dialog
+          [open]="openDialog() === key"
+          [heading]="'Reset relay (' + key + ')'"
+          (closed)="openDialog.set(null)"
+        >
+          <p class="flush">Reset the relay to its defaults? This clears its queue and pairings.</p>
+          <bx-button bx-dialog-actions variant="primary" (pressed)="openDialog.set(null)">Confirm</bx-button>
+          <bx-button bx-dialog-actions variant="ghost" (pressed)="openDialog.set(null)">Cancel</bx-button>
+        </bx-dialog>
+      </div>
+
+      <h3>Toast</h3>
+      <div class="bx-stack bx-gap-2" data-testid="toasts">
+        <bx-toast message="Relay north joined the mesh." tone="ok" />
+        <bx-toast message="Queue depth above 40." tone="warn" />
+        <bx-toast message="Relay south unreachable." tone="danger" />
+        <bx-toast message="Sync scheduled for 09:30." />
+      </div>
+      <div class="row" data-testid="timed-toast-demo">
+        <bx-button size="sm" (pressed)="timedToast.set(key)">Show timed toast</bx-button>
+      </div>
+      @if (timedToast() === key) {
+        <bx-toast
+          message="Saved the relay settings."
+          tone="ok"
+          [duration]="600"
+          (dismissed)="timedToast.set(null)"
+          data-testid="timed-toast"
+        />
+      }
+
       <h3>Charts</h3>
       <div class="bx-stack bx-gap-4" data-testid="charts">
         <bx-line-chart
@@ -753,6 +791,8 @@ export class App {
   protected readonly sortableOrder = signal<readonly string[]>([]);
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
+  protected readonly openDialog = signal<string | null>(null);
+  protected readonly timedToast = signal<string | null>(null);
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },
