@@ -39,5 +39,11 @@
     "agentHours": 0,
     "baselineAgentHours": 5,
     "estimateAgentHours": 5
-  }
+  },
+  "prs": [
+    {
+      "pr": 47,
+      "note": "T02"
+    }
+  ]
 }
