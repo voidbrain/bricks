@@ -50,6 +50,10 @@
     {
       "pr": 44,
       "note": "release 0.6.0"
+    },
+    {
+      "pr": 46,
+      "note": "T02 close"
     }
   ]
 }

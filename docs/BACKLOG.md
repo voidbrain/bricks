@@ -271,7 +271,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
-| — | <a id="f-015-t02"></a>F-015-T02 — Release the sortable list | 0.5 h | 0 h | Completed | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #44](https://github.com/voidbrain/bricks/pull/44) release 0.6.0 |
+| — | <a id="f-015-t02"></a>F-015-T02 — Release the sortable list | 0.5 h | 0 h | Completed | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #44](https://github.com/voidbrain/bricks/pull/44) release 0.6.0; [PR #46](https://github.com/voidbrain/bricks/pull/46) T02 close |
 
 </details>
 
@@ -282,7 +282,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #44](https://github.com/voidbrain/bricks/pull/44) release 0.6.0. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI); T01: [#43](https://github.com/voidbrain/bricks/pull/43); release 0.6.0: [#44](https://github.com/voidbrain/bricks/pull/44) |
+| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #44](https://github.com/voidbrain/bricks/pull/44) release 0.6.0; [PR #46](https://github.com/voidbrain/bricks/pull/46) T02 close. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI); T01: [#43](https://github.com/voidbrain/bricks/pull/43); release 0.6.0: [#44](https://github.com/voidbrain/bricks/pull/44); T02 close: [#46](https://github.com/voidbrain/bricks/pull/46) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
