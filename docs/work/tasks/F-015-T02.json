@@ -4,7 +4,7 @@
   "parent": "F-015",
   "title": "Release the sortable list",
   "goal": "NERV can pin a bricks release with the sortable list",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A minor release with the component in the changelog (may share the release with F-014-T07)",
     "nerv:F-150 is told the version"
@@ -34,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Same as the 0.4.0 release. Estimated 2026-11-26. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 0.5,
+    "estimate": "0 h remaining",
+    "basis": "Same as the 0.4.0 release. Estimated 2026-11-26. Not a measurement. 2026-12-01: release prepared: version 0.6.0, changelog entry with bx-sortable-list; tag v0.6.0 pushed after the PR merges, release.yml publishes with trusted publishing.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },
@@ -45,6 +45,10 @@
     {
       "pr": 29,
       "note": "plan"
+    },
+    {
+      "pr": 44,
+      "note": "release 0.6.0"
     }
   ]
 }
