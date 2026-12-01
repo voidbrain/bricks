@@ -1,0 +1,156 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { BxSortableList, moveItem, type SortableItem } from './sortable-list';
+
+const ITEMS: readonly SortableItem[] = [
+  { id: 'a', label: 'Alpha', detail: 'first step' },
+  { id: 'b', label: 'Beta' },
+  { id: 'c', label: 'Gamma', detail: 'third step' },
+];
+
+@Component({
+  imports: [BxSortableList],
+  template: `
+    <bx-sortable-list
+      label="Build order"
+      [items]="items()"
+      (orderChange)="emitted.set($event)"
+      (reorderCancel)="cancelled.set(cancelled() + 1)"
+    />
+  `,
+})
+class Host {
+  readonly items = signal<readonly SortableItem[]>(ITEMS);
+  readonly emitted = signal<readonly string[] | null>(null);
+  readonly cancelled = signal(0);
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el: HTMLElement = fixture.nativeElement;
+  const ids = () =>
+    Array.from(el.querySelectorAll('.item')).map((row) => row.getAttribute('data-item-id'));
+  const handle = (id: string) =>
+    el.querySelector<HTMLButtonElement>(`.item[data-item-id="${id}"] .handle`)!;
+  const key = (target: HTMLElement, k: string) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  const status = () => el.querySelector('[role="status"]')!;
+  return { fixture, el, ids, handle, key, status };
+}
+
+describe('moveItem (F-015-T01)', () => {
+  it('moves an item down and up without mutating the input', () => {
+    const ids = ['a', 'b', 'c'];
+    expect(moveItem(ids, 0, 2)).toEqual(['b', 'c', 'a']);
+    expect(moveItem(ids, 2, 0)).toEqual(['c', 'a', 'b']);
+    expect(ids).toEqual(['a', 'b', 'c']);
+  });
+
+  it('clamps the target to the list and returns the same array when nothing moves', () => {
+    const ids = ['a', 'b', 'c'];
+    expect(moveItem(ids, 0, -1)).toBe(ids);
+    expect(moveItem(ids, 2, 9)).toBe(ids);
+    expect(moveItem(ids, 1, 1)).toBe(ids);
+    expect(moveItem(ids, -1, 0)).toBe(ids);
+    expect(moveItem([], 0, 1)).toEqual([]);
+  });
+});
+
+describe('BxSortableList (F-015-T01)', () => {
+  it('renders the items in order with label, optional detail, a handle and named move buttons', () => {
+    const { el, ids } = setup();
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(el.querySelector('ul')?.getAttribute('aria-label')).toBe('Build order');
+    expect(el.querySelector('.item[data-item-id="a"] .label')?.textContent).toContain('Alpha');
+    expect(el.querySelector('.item[data-item-id="a"] .detail')?.textContent).toContain(
+      'first step',
+    );
+    expect(el.querySelector('.item[data-item-id="b"] .detail')).toBeNull();
+    expect(el.querySelector('.item[data-item-id="a"] .handle')?.getAttribute('aria-label')).toBe(
+      'Reorder Alpha',
+    );
+    const up = el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .move-up')!;
+    const down = el.querySelector<HTMLButtonElement>('.item[data-item-id="c"] .move-down')!;
+    expect(up.getAttribute('aria-label')).toBe('Move Alpha up');
+    expect(up.disabled).toBe(true);
+    expect(down.disabled).toBe(true);
+  });
+
+  it('a move button reorders at once, emits orderChange and announces the move politely', () => {
+    const { fixture, el, ids, status } = setup();
+    el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .move-down')!.click();
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'a', 'c']);
+    expect(fixture.componentInstance.emitted()).toEqual(['b', 'a', 'c']);
+    expect(status().getAttribute('aria-live')).toBe('polite');
+    expect(status().textContent).toContain('Alpha moved to position 2 of 3');
+  });
+
+  it('Space grabs, arrows move without emitting, Space drops and emits the new order', () => {
+    const { fixture, el, ids, handle, key, status } = setup();
+    const grip = handle('a');
+    grip.focus();
+    key(grip, ' ');
+    fixture.detectChanges();
+    expect(grip.getAttribute('aria-pressed')).toBe('true');
+    expect(status().textContent).toContain('Alpha grabbed');
+
+    key(handle('a'), 'ArrowDown');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'a', 'c']);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    expect(status().textContent).toContain('Alpha moved to position 2 of 3');
+    expect(document.activeElement).toBe(handle('a'));
+
+    key(handle('a'), 'ArrowDown');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'c', 'a']);
+
+    key(handle('a'), ' ');
+    fixture.detectChanges();
+    expect(handle('a').getAttribute('aria-pressed')).toBe('false');
+    expect(fixture.componentInstance.emitted()).toEqual(['b', 'c', 'a']);
+    expect(status().textContent).toContain('Alpha dropped at position 3 of 3');
+  });
+
+  it('Escape cancels a grab: the order returns, reorderCancel emits and orderChange does not', () => {
+    const { fixture, ids, handle, key, status } = setup();
+    key(handle('c'), ' ');
+    fixture.detectChanges();
+    key(handle('c'), 'ArrowUp');
+    key(handle('c'), 'ArrowUp');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['c', 'a', 'b']);
+    key(handle('c'), 'Escape');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(fixture.componentInstance.cancelled()).toBe(1);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    expect(handle('c').getAttribute('aria-pressed')).toBe('false');
+    expect(status().textContent).toContain('Reorder cancelled');
+  });
+
+  it('Enter grabs and drops like Space, and an arrow at the edge moves nothing', () => {
+    const { fixture, ids, handle, key } = setup();
+    key(handle('a'), 'Enter');
+    fixture.detectChanges();
+    expect(handle('a').getAttribute('aria-pressed')).toBe('true');
+    key(handle('a'), 'ArrowUp');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    key(handle('a'), 'Enter');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    expect(handle('a').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('takes a new order from the consumer when items change', () => {
+    const { fixture, ids } = setup();
+    fixture.componentInstance.items.set([ITEMS[2]!, ITEMS[0]!, ITEMS[1]!]);
+    fixture.detectChanges();
+    expect(ids()).toEqual(['c', 'a', 'b']);
+  });
+});

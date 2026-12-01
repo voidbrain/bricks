@@ -767,4 +767,96 @@ test.describe('catalogue', () => {
     await expect(graph.locator('[data-testid="bx-wg-canvas"]')).toBeHidden();
     await expect(graph.locator('[data-testid="bx-wg-text-list"]')).toBeVisible();
   });
+
+  test('bx-sortable-list reorders by button, keyboard grab, pointer drag and touch, and emits the new order (F-015)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const list = section.locator('bx-sortable-list');
+    const emitted = section.locator('[data-testid="sortable-order"]');
+    const ids = () =>
+      list.locator('.item').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-item-id')));
+    const row = (id: string) => list.locator(`.item[data-item-id="${id}"]`);
+    const handle = (id: string) => row(id).locator('.handle');
+    await expect(list.getByRole('list', { name: 'Build order (base)' })).toBeVisible();
+    expect(await ids()).toEqual(['survey', 'mount', 'cable', 'test']);
+
+    // A move button commits at once and the demo shows the emitted ids.
+    await list.getByRole('button', { name: 'Move Site survey down' }).click();
+    expect(await ids()).toEqual(['mount', 'survey', 'cable', 'test']);
+    await expect(emitted).toHaveText('orderChange: mount, survey, cable, test');
+    await expect(list.locator('[role="status"]')).toContainText(
+      'Site survey moved to position 2 of 4',
+    );
+
+    // Keyboard: Space grabs, arrows move without emitting, Space drops and emits.
+    await handle('survey').focus();
+    await page.keyboard.press('Space');
+    await expect(handle('survey')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowDown');
+    expect(await ids()).toEqual(['mount', 'cable', 'survey', 'test']);
+    await expect(handle('survey')).toBeFocused();
+    await expect(emitted).toHaveText('orderChange: mount, survey, cable, test');
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press('Space');
+    await expect(handle('survey')).toHaveAttribute('aria-pressed', 'false');
+    await expect(emitted).toHaveText('orderChange: mount, cable, survey, test');
+
+    // Escape cancels the grab: the order returns and nothing is emitted.
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    expect(await ids()).toEqual(['mount', 'survey', 'cable', 'test']);
+    await page.keyboard.press('Escape');
+    expect(await ids()).toEqual(['mount', 'cable', 'survey', 'test']);
+    await expect(emitted).toHaveText('orderChange: mount, cable, survey, test');
+    await expect(list.locator('[role="status"]')).toContainText('Reorder cancelled');
+
+    // Pointer drag: the dragged row follows the pointer past the other rows' midpoints.
+    const grip = await handle('mount').boundingBox();
+    const last = await row('test').boundingBox();
+    await page.mouse.move(grip!.x + grip!.width / 2, grip!.y + grip!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(grip!.x + grip!.width / 2, last!.y + last!.height - 2, { steps: 8 });
+    expect(await ids()).toEqual(['cable', 'survey', 'test', 'mount']);
+    await page.mouse.up();
+    await expect(emitted).toHaveText('orderChange: cable, survey, test, mount');
+
+    // Touch drag: the handle keeps the browser from scrolling (touch-action) and reorders on touch moves.
+    expect(await handle('cable').evaluate((el) => getComputedStyle(el).touchAction)).toBe('none');
+    const client = await page.context().newCDPSession(page);
+    await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    const touchGrip = await handle('cable').boundingBox();
+    const below = await row('survey').boundingBox();
+    const x = touchGrip!.x + touchGrip!.width / 2;
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y: touchGrip!.y + touchGrip!.height / 2 }],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x, y: below!.y + below!.height * 0.75 }],
+    });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await client.detach();
+    expect(await ids()).toEqual(['survey', 'cable', 'test', 'mount']);
+    await expect(emitted).toHaveText('orderChange: survey, cable, test, mount');
+  });
+
+  test('bx-sortable-list stops its transitions under reduced motion and still reorders (F-015)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const list = page.locator('section[data-bx-theme="base"] bx-sortable-list');
+    const duration = await list
+      .locator('.item')
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(duration).toBe('0s');
+    await list.getByRole('button', { name: 'Move Site survey down' }).click();
+    await expect(list.locator('.item').first()).toHaveAttribute('data-item-id', 'mount');
+  });
 });
