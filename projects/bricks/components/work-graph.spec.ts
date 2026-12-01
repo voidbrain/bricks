@@ -185,4 +185,75 @@ describe('BxWorkGraph (F-017-T03)', () => {
       'Missing ref X',
     );
   });
+
+  it('handles keyboard arrow navigation, cycle problem reporting, view toggle back to draw, and missing-estimate / blocked states', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.set([
+      mkNode('A', {
+        label: 'Done no actual',
+        state: 'done',
+        remainingHours: 0,
+        actualHours: null,
+        slack: null,
+      }),
+      mkNode('B', {
+        label: 'Unestimated',
+        state: 'blocked',
+        remainingHours: null,
+        actualHours: null,
+        slack: null,
+      }),
+      mkNode('C', {
+        label: 'With slack',
+        state: 'locked',
+        remainingHours: 2,
+        actualHours: null,
+        slack: 4,
+      }),
+    ]);
+    f.componentInstance.edges.set([
+      { from: 'A', to: 'B' },
+      { from: 'B', to: 'A' },
+      { from: 'B', to: 'C' },
+    ]);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="bx-wg-problems"]')?.textContent).toContain(
+      'Dependency cycle',
+    );
+    const first = el.querySelector('.bx-wg-node') as HTMLButtonElement;
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    const rowBtn = el.querySelector('.bx-wg-row-btn') as HTMLButtonElement;
+    rowBtn.click();
+    expect(f.componentInstance.picked()).not.toBe('');
+    (el.querySelector('[data-testid="bx-wg-view-draw"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-wg-canvas"]')).not.toBeNull();
+  });
+
+  it('renders a custom nodeTemplate skin hook when provided', () => {
+    @Component({
+      imports: [BxWorkGraph],
+      template: `
+        <ng-template #custom let-node let-selected="selected">
+          <span class="custom-node">{{ node.id }}:{{ selected }}</span>
+        </ng-template>
+        <bx-work-graph [nodes]="nodes" [edges]="[]" [nodeTemplate]="custom" />
+      `,
+    })
+    class SkinHost {
+      readonly nodes = [mkNode('K-1', { label: 'Custom' })];
+    }
+    const f = TestBed.createComponent(SkinHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.custom-node')?.textContent).toBe('K-1:false');
+    (el.querySelector('.bx-wg-node') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(el.querySelector('.custom-node')?.textContent).toBe('K-1:true');
+  });
 });
