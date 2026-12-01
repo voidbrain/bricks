@@ -111,6 +111,10 @@
   --bx-listbox-border: var(--bx-border);
   --bx-listbox-active: var(--bx-accent);
   --bx-listbox-max-height: 180px;
+  --bx-sortable-item-bg: var(--bx-surface-raised);
+  --bx-sortable-border: var(--bx-border);
+  --bx-sortable-active: var(--bx-accent);
+  --bx-sortable-gap: var(--bx-space-1);
   --bx-composer-gap: var(--bx-space-2);
   --bx-tag-bg: var(--bx-surface-raised);
   --bx-tag-fg: var(--bx-text);

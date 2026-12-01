@@ -89,7 +89,7 @@ describe('BxSortableList (F-015-T01)', () => {
   });
 
   it('Space grabs, arrows move without emitting, Space drops and emits the new order', () => {
-    const { fixture, el, ids, handle, key, status } = setup();
+    const { fixture, ids, handle, key, status } = setup();
     const grip = handle('a');
     grip.focus();
     key(grip, ' ');
