@@ -861,4 +861,138 @@ test.describe('catalogue', () => {
     await list.getByRole('button', { name: 'Move Site survey down' }).click();
     await expect(list.locator('.item').first()).toHaveAttribute('data-item-id', 'mount');
   });
+
+  test('bx-form-field wires label, hint, error and required to its control in every theme (F-003)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const fields = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="form-fields"]`,
+      );
+      await expect(fields.getByRole('textbox', { name: 'Station code' })).toBeVisible();
+      await expect(fields.getByRole('textbox', { name: 'Port' })).toBeVisible();
+      await expect(fields.getByRole('combobox', { name: 'Channel' })).toBeVisible();
+      const hinted = fields.locator('bx-form-field').nth(0).locator('input');
+      const hintId = await fields.locator('bx-form-field .hint').first().getAttribute('id');
+      await expect(hinted).toHaveAttribute('aria-describedby', hintId!);
+      const invalid = fields.locator('bx-form-field').nth(1);
+      const bad = invalid.locator('input');
+      await expect(bad).toHaveAttribute('aria-invalid', 'true');
+      await expect(bad).toHaveAttribute('aria-required', 'true');
+      const error = invalid.locator('.error');
+      await expect(error).toHaveAttribute('role', 'alert');
+      await expect(bad).toHaveAttribute('aria-describedby', (await error.getAttribute('id'))!);
+      await expect(invalid.locator('.required')).toHaveAttribute('aria-hidden', 'true');
+    }
+
+    const input = page
+      .locator('section[data-bx-theme="eva"] [data-testid="form-fields"] bx-form-field input')
+      .first();
+    await input.focus();
+    await input.fill('relay-09');
+    await expect(input).toHaveValue('relay-09');
+    expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  });
+
+  test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const rows = section.locator('[data-testid="list-rows"]');
+    const emitted = section.locator('[data-testid="list-row-selected"]');
+    await expect(emitted).toHaveText('select: none');
+    const north = rows.locator('bx-list-row').nth(0);
+    const south = rows.locator('bx-list-row').nth(1);
+    await expect(north.locator('button.main')).toHaveAttribute('aria-pressed', 'false');
+    await expect(rows.locator('bx-list-row').nth(2).locator('button')).toHaveCount(0);
+    await south.locator('button.main').click();
+    await expect(emitted).toHaveText('select: south');
+    await expect(south.locator('button.main')).toHaveAttribute('aria-pressed', 'true');
+
+    await north.locator('button.main').focus();
+    await page.keyboard.press('Enter');
+    await expect(emitted).toHaveText('select: north');
+    await expect(north.locator('button.main')).toBeFocused();
+    expect(await north.locator('button.main').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe(
+      'none',
+    );
+    await north.locator('.trailing button').click();
+    await expect(emitted).toHaveText('select: north');
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-tabs: roving tabindex, automatic activation and labelled panels, axe while interacting (F-003)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const tabs = section.locator('[data-testid="tabs"]');
+    const tablist = tabs.getByRole('tablist', { name: 'Relay views (eva)' });
+    const status = tablist.getByRole('tab', { name: 'Status' });
+    const queue = tablist.getByRole('tab', { name: 'Queue' });
+    const log = tablist.getByRole('tab', { name: 'Log' });
+    await expect(status).toHaveAttribute('aria-selected', 'true');
+    await expect(status).toHaveAttribute('tabindex', '0');
+    await expect(queue).toHaveAttribute('tabindex', '-1');
+    await expect(log).toBeDisabled();
+    await expect(tabs.getByRole('tabpanel')).toHaveAttribute(
+      'aria-labelledby',
+      (await status.getAttribute('id'))!,
+    );
+    await expect(tabs.getByRole('tabpanel')).toContainText('Three relays online');
+    await expect(tabs.locator('[role="tabpanel"][hidden]')).toHaveCount(2);
+
+    await status.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(queue).toBeFocused();
+    await expect(queue).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.getByRole('tabpanel')).toContainText('Four messages waiting');
+    await expect(tabs.getByRole('tabpanel')).toHaveAttribute(
+      'aria-labelledby',
+      (await queue.getAttribute('id'))!,
+    );
+    // ArrowRight past the disabled Log wraps to Status; End and Home stay on enabled tabs.
+    await page.keyboard.press('ArrowRight');
+    await expect(status).toBeFocused();
+    await expect(status).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('End');
+    await expect(queue).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(status).toBeFocused();
+    await queue.click();
+    await expect(queue).toHaveAttribute('aria-selected', 'true');
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-tabs and bx-list-row stop transitions under reduced motion and still work (F-003)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const tab = section.locator('[data-testid="tabs"] [role="tab"]').first();
+    expect(await tab.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThanOrEqual(
+      0.0001,
+    );
+    const row = section.locator('[data-testid="list-rows"] .row').first();
+    expect(await row.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThanOrEqual(
+      0.0001,
+    );
+    await tab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(section.locator('[data-testid="tabs"] [role="tab"]').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await section.locator('[data-testid="list-rows"] button.main').first().click();
+    await expect(section.locator('[data-testid="list-row-selected"]')).toHaveText('select: north');
+  });
 });
