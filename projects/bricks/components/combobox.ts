@@ -160,11 +160,21 @@ function sortBucket(
       opacity: 0.5;
       cursor: not-allowed;
     }
+    /* An overlay, never in flow: opening the popup moves nothing below it (B-002). */
     .popup {
+      position: absolute;
+      inset-block-start: calc(100% + var(--bx-space-1));
+      inset-inline: 0;
+      z-index: var(--bx-combobox-popover-z);
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       gap: var(--bx-space-1);
       min-inline-size: 0;
+      padding: var(--bx-space-1);
+      border: var(--bx-line-width) solid var(--bx-listbox-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-listbox-bg);
     }
     .sort-bar {
       display: flex;
