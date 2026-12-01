@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "Patterns: status row, approval card, empty state",
   "goal": "The first patterns from NERV's dashboard",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Three patterns in a new patterns entry point, built from components",
     "Catalogue and axe"
@@ -33,14 +33,13 @@
   ],
   "effort": {
     "size": "large",
-    "estimate": "5 h agent, 2 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 2 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 5,
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 2 focused day(s). Not a measurement. 2026-12-02: implemented bx-status-row, bx-approval-card and bx-empty-state in the patterns entry point with failing-first unit and browser tests, component tokens, catalogue demos in every theme and style-guide entries. No actual: the step is not closed, its PR and CI are pending.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 5,
     "estimateAgentHours": 5,
-    "days": 2,
     "baselineDays": 2
   }
 }
