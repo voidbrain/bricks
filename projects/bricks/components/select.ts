@@ -1,9 +1,16 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 
 export interface SelectOption {
   readonly value: string;
   readonly label: string;
+  readonly group?: string;
   readonly disabled?: boolean;
+}
+
+interface SelectSection {
+  readonly key: string;
+  readonly group?: string;
+  readonly options: readonly SelectOption[];
 }
 
 /** Native select control bound with `[(value)]`, `[formField]` or a reactive form control. Pair with a `<label [for]="selectId">` or `ariaLabel`. */
@@ -21,10 +28,38 @@ export interface SelectOption {
       (change)="onChange($event)"
       (blur)="touch.emit()"
     >
-      @for (option of options(); track option.value) {
-        <option [value]="option.value" [disabled]="option.disabled ?? false" [selected]="option.value === value()">
-          {{ option.label }}
-        </option>
+      @if (hasGroups()) {
+        @for (section of sections(); track section.key) {
+          @if (section.group !== undefined) {
+            <optgroup [label]="section.group">
+              @for (option of section.options; track option.value) {
+                <option
+                  [value]="option.value"
+                  [disabled]="option.disabled ?? false"
+                  [selected]="option.value === value()"
+                >
+                  {{ option.label }}
+                </option>
+              }
+            </optgroup>
+          } @else {
+            @for (option of section.options; track option.value) {
+              <option
+                [value]="option.value"
+                [disabled]="option.disabled ?? false"
+                [selected]="option.value === value()"
+              >
+                {{ option.label }}
+              </option>
+            }
+          }
+        }
+      } @else {
+        @for (option of options(); track option.value) {
+          <option [value]="option.value" [disabled]="option.disabled ?? false" [selected]="option.value === value()">
+            {{ option.label }}
+          </option>
+        }
       }
     </select>
   `,
@@ -68,6 +103,31 @@ export class BxSelect {
   readonly invalid = input(false);
   /** Emitted on blur; Angular forms mark the bound field touched. */
   readonly touch = output<void>();
+
+  protected readonly hasGroups = computed(() =>
+    this.options().some((option) => Boolean(option.group?.trim())),
+  );
+
+  protected readonly sections = computed<readonly SelectSection[]>(() => {
+    const out: SelectSection[] = [];
+    const byGroup = new Map<string, SelectOption[]>();
+    let ungroupedIndex = 0;
+    for (const option of this.options()) {
+      const group = option.group?.trim();
+      if (group) {
+        let list = byGroup.get(group);
+        if (!list) {
+          list = [];
+          byGroup.set(group, list);
+          out.push({ key: `group:${group}`, group, options: list });
+        }
+        list.push(option);
+      } else {
+        out.push({ key: `item:${ungroupedIndex++}:${option.value}`, options: [option] });
+      }
+    }
+    return out;
+  });
 
   protected onChange(event: Event): void {
     this.value.set((event.target as HTMLSelectElement).value);

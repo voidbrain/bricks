@@ -9,6 +9,7 @@ import {
   BxBadge,
   BxButton,
   BxCard,
+  BxCombobox,
   BxDisclosure,
   BxIcon,
   BxInput,
@@ -24,6 +25,8 @@ import {
   BxTimelineItem,
   BxToggle,
   type BarChartDatum,
+  type ComboboxOption,
+  type ComboboxSort,
   type DonutChartSlice,
   type LineChartBand,
   type LineChartMarker,
@@ -66,6 +69,7 @@ const SPRITE =
     BxBadge,
     BxButton,
     BxCard,
+    BxCombobox,
     BxDisclosure,
     BxIcon,
     BxInput,
@@ -182,6 +186,26 @@ const SPRITE =
             [selectId]="'channel-' + key"
             [options]="channelOptions"
             [(value)]="selectedChannel"
+          />
+        </div>
+        <div class="field">
+          <label [for]="'grouped-channel-' + key">Grouped route ({{ key }})</label>
+          <bx-select
+            [selectId]="'grouped-channel-' + key"
+            [options]="groupedRouteOptions"
+            [(value)]="selectedRoute"
+          />
+        </div>
+        <div class="field">
+          <label [for]="'model-' + key">Model combobox ({{ key }})</label>
+          <bx-combobox
+            [inputId]="'model-' + key"
+            [listboxLabel]="'Models (' + key + ')'"
+            [sortLabel]="'Sort models (' + key + ')'"
+            placeholder="Filter by name or group"
+            [options]="modelOptions"
+            [(value)]="selectedModel"
+            [(sort)]="modelSort"
           />
         </div>
       </div>
@@ -515,6 +539,21 @@ export class App {
     { value: 'ch-1', label: 'Primary channel' },
     { value: 'ch-2', label: 'Backup channel' },
     { value: 'ch-3', label: 'Standby (offline)', disabled: true },
+  ];
+  protected readonly selectedRoute = signal('rt-alpha');
+  protected readonly groupedRouteOptions: readonly SelectOption[] = [
+    { value: 'rt-alpha', label: 'Alpha relay', group: 'Local' },
+    { value: 'rt-beta', label: 'Beta relay', group: 'Local' },
+    { value: 'rt-cloud', label: 'Fallback uplink', group: 'Remote' },
+  ];
+  protected readonly selectedModel = signal('north-7b');
+  protected readonly modelSort = signal<ComboboxSort>('given');
+  protected readonly modelOptions: readonly ComboboxOption[] = [
+    { value: 'north-7b', label: 'North 7B', group: 'General', rank: 82, hint: '7B · 82%' },
+    { value: 'south-4b', label: 'South 4B', group: 'General', rank: 64, hint: '4B · 64%' },
+    { value: 'forge-14b', label: 'Forge Coder 14B', group: 'Coding', rank: 94, hint: '14B · 94%' },
+    { value: 'anvil-7b', label: 'Anvil Coder 7B', group: 'Coding', rank: 79, hint: '7B · 79%' },
+    { value: 'optic-8b', label: 'Optic Vision 8B', group: 'Vision', rank: 76, hint: '8B · 76%' },
   ];
   protected readonly lineSeries: readonly LineChartSeries[] = [
     {

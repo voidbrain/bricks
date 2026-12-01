@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   afterRenderEffect,
+  computed,
   inject,
   input,
   model,
@@ -12,7 +13,19 @@ export interface ListboxOption {
   readonly value: string;
   readonly label: string;
   readonly description?: string;
+  readonly group?: string;
   readonly disabled?: boolean;
+}
+
+interface ListboxEntry {
+  readonly option: ListboxOption;
+  readonly index: number;
+}
+
+interface ListboxSection {
+  readonly key: string;
+  readonly group?: string;
+  readonly items: readonly ListboxEntry[];
 }
 
 let nextListboxId = 0;
@@ -27,21 +40,66 @@ let nextListboxId = 0;
   selector: 'bx-listbox',
   host: { role: 'listbox', '[attr.id]': 'id', '[attr.aria-label]': 'label()' },
   template: `
-    @for (option of options(); track option.value; let i = $index) {
-      <div
-        class="option"
-        role="option"
-        [id]="optionId(i)"
-        [attr.aria-selected]="i === active()"
-        [attr.aria-disabled]="option.disabled || null"
-        (pointerdown)="$event.preventDefault()"
-        (click)="choose(i)"
-      >
-        <span class="label">{{ option.label }}</span>
-        @if (option.description) {
-          <span class="description">{{ option.description }}</span>
+    @if (hasGroups()) {
+      @for (section of sections(); track section.key; let s = $index) {
+        @if (section.group !== undefined) {
+          <div class="group" role="group" [attr.aria-labelledby]="groupLabelId(s)">
+            <div class="group-heading" role="presentation" [id]="groupLabelId(s)">
+              {{ section.group }}
+            </div>
+            @for (entry of section.items; track entry.option.value) {
+              <div
+                class="option"
+                role="option"
+                [id]="optionId(entry.index)"
+                [attr.aria-selected]="entry.index === active()"
+                [attr.aria-disabled]="entry.option.disabled || null"
+                (pointerdown)="$event.preventDefault()"
+                (click)="choose(entry.index)"
+              >
+                <span class="label">{{ entry.option.label }}</span>
+                @if (entry.option.description) {
+                  <span class="description">{{ entry.option.description }}</span>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          @for (entry of section.items; track entry.option.value) {
+            <div
+              class="option"
+              role="option"
+              [id]="optionId(entry.index)"
+              [attr.aria-selected]="entry.index === active()"
+              [attr.aria-disabled]="entry.option.disabled || null"
+              (pointerdown)="$event.preventDefault()"
+              (click)="choose(entry.index)"
+            >
+              <span class="label">{{ entry.option.label }}</span>
+              @if (entry.option.description) {
+                <span class="description">{{ entry.option.description }}</span>
+              }
+            </div>
+          }
         }
-      </div>
+      }
+    } @else {
+      @for (option of options(); track option.value; let i = $index) {
+        <div
+          class="option"
+          role="option"
+          [id]="optionId(i)"
+          [attr.aria-selected]="i === active()"
+          [attr.aria-disabled]="option.disabled || null"
+          (pointerdown)="$event.preventDefault()"
+          (click)="choose(i)"
+        >
+          <span class="label">{{ option.label }}</span>
+          @if (option.description) {
+            <span class="description">{{ option.description }}</span>
+          }
+        </div>
+      }
     }
   `,
   styles: `
@@ -88,6 +146,19 @@ let nextListboxId = 0;
     .description {
       color: var(--bx-text-muted);
     }
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .group-heading {
+      padding: var(--bx-space-1) var(--bx-space-2) 0;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
   `,
 })
 export class BxListbox {
@@ -99,6 +170,36 @@ export class BxListbox {
 
   readonly id = `bx-listbox-${nextListboxId++}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  protected readonly hasGroups = computed(() =>
+    this.options().some((option) => Boolean(option.group?.trim())),
+  );
+
+  protected readonly sections = computed<readonly ListboxSection[]>(() => {
+    const out: ListboxSection[] = [];
+    const byGroup = new Map<string, ListboxEntry[]>();
+    let ungroupedIndex = 0;
+    const list = this.options();
+    for (let i = 0; i < list.length; i++) {
+      const option = list[i]!;
+      const group = option.group?.trim();
+      if (group) {
+        let bucket = byGroup.get(group);
+        if (!bucket) {
+          bucket = [];
+          byGroup.set(group, bucket);
+          out.push({ key: `group:${group}`, group, items: bucket });
+        }
+        bucket.push({ option, index: i });
+      } else {
+        out.push({
+          key: `item:${ungroupedIndex++}:${option.value}`,
+          items: [{ option, index: i }],
+        });
+      }
+    }
+    return out;
+  });
 
   constructor() {
     afterRenderEffect({
@@ -112,6 +213,10 @@ export class BxListbox {
 
   optionId(index: number): string {
     return `${this.id}-option-${index}`;
+  }
+
+  protected groupLabelId(index: number): string {
+    return `${this.id}-group-${index}`;
   }
 
   /**

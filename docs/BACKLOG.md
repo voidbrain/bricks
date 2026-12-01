@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 66 h agent + 0.25 h owner across 45 open steps of 17 features. Generated from the task files.
+**Remaining effort:** 63 h agent + 0.25 h owner across 45 open steps of 17 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -279,6 +279,45 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+### <a id="f-018"></a>[✨ F-018](#top)
+
+**Filterable select: groups, type-to-filter and sort in one control**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-018-T01 — bx-select: optional option groups (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-11-30 in the 𖣂 nerv chat: model menus should group models by category (general, coding, ...), filter as you type, and sort alphabetically or by strength. `bx-select` is a native select with flat options (no groups); `bx-listbox` (F-006-T07) is a keyboard listbox for slash commands, not a form control with groups. |
+| **Reproduce** | `projects/bricks/components/select.ts`: `SelectOption` has value, label and disabled only. |
+| **Check** | A `bx-combobox` form control (WAI-ARIA combobox with a listbox popup, built on the F-006-T07 listbox): options carry an optional group and sort keys; a text field filters by label and group; group headers are not selectable; sort switches between the order given, alphabetical and a caller-supplied rank; works with `[(value)]` and forms; catalogue demo passes axe in every theme; `bx-select` also gains optional groups (native optgroup) for short lists. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-018-T02](#f-018-t02) | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
+| 🟢 Small | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 0 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | — | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
+| 🟢 Small | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-018.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-018-T01: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented · F-018-T02: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented. Plan: [#39](https://github.com/voidbrain/bricks/pull/39); impl: [#41](https://github.com/voidbrain/bricks/pull/41) |
+| Opened | 2026-11-30 |
+| Verification | Unit/integration · Pending · Unit tests, build and Playwright/axe browser checks pass locally; CI pending |
+| Reviewed | 2026-12-01 |
 
 </details>
 
@@ -562,45 +601,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-27 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-### <a id="f-018"></a>[✨ F-018](#top)
-
-**Filterable select: groups, type-to-filter and sort in one control**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-018-T01 — bx-select: optional option groups (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-11-30 in the 𖣂 nerv chat: model menus should group models by category (general, coding, ...), filter as you type, and sort alphabetically or by strength. `bx-select` is a native select with flat options (no groups); `bx-listbox` (F-006-T07) is a keyboard listbox for slash commands, not a form control with groups. |
-| **Reproduce** | `projects/bricks/components/select.ts`: `SelectOption` has value, label and disabled only. |
-| **Check** | A `bx-combobox` form control (WAI-ARIA combobox with a listbox popup, built on the F-006-T07 listbox): options carry an optional group and sort keys; a text field filters by label and group; group headers are not selectable; sort switches between the order given, alphabetical and a caller-supplied rank; works with `[(value)]` and forms; catalogue demo passes axe in every theme; `bx-select` also gains optional groups (native optgroup) for short lists. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0.5 h | Planned | — | [F-018-T02](#f-018-t02) | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan |
-| 🟡 Medium | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 2.5 h | Planned | [F-018-T01](#f-018-t01) | — | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-018.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-018-T01: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan · F-018-T02: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan. Plan: [#39](https://github.com/voidbrain/bricks/pull/39) |
-| Opened | 2026-11-30 |
-| Verification | Pending |
-| Reviewed | 2026-11-30 |
 
 </details>
 

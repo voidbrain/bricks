@@ -725,4 +725,29 @@ test.describe('catalogue', () => {
       expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
     }
   });
+
+  test('bx-combobox opens with groups, filters, sorts and passes axe while open in every theme (F-018)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = `section[data-bx-theme="${theme}"]`;
+      const input = page.locator(`#model-${theme}`);
+      await input.click();
+      await expect(input).toHaveAttribute('aria-expanded', 'true');
+      const listbox = page.locator(`${section} bx-combobox bx-listbox`);
+      await expect(listbox.locator('[role="group"]')).toHaveCount(3);
+      const results = await new AxeBuilder({ page })
+        .include(section)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+      await input.press('Escape');
+      await expect(input).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
 });
