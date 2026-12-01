@@ -28,7 +28,7 @@ function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
-  const toast = () => el.querySelector('bx-toast')!;
+  const toast = () => el.querySelector<HTMLElement>('bx-toast')!;
   const dismiss = () => toast().querySelector<HTMLButtonElement>('.dismiss')!;
   return { fixture, el, toast, dismiss };
 }
