@@ -6,6 +6,14 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+One component: a list the consumer reorders (F-015). Nothing existing changes.
+
+### Added
+
+- `@voidbrain/bricks/components`: `bx-sortable-list` (`BxSortableList`, `SortableItem`, `moveItem`): pointer and touch drag with a live drop position, move up/down buttons, Space grab / arrows move / Space drop / Escape cancel, every move announced in a polite live region, `orderChange` (the ids in the new order) and `reorderCancel` outputs, never persists; CSS parts `item` and `handle`; component tokens `--bx-sortable-item-bg`, `--bx-sortable-border`, `--bx-sortable-active`, `--bx-sortable-gap` (F-015-T01). First consumer: nerv:F-150.
+
 ## [0.5.0] - 2026-11-27
 
 Four chart components in plain SVG, themed by tokens only (F-014). Nothing existing changes.
