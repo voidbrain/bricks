@@ -106,6 +106,17 @@ describe('BxToast (F-003-T04)', () => {
     expect(dismiss().getAttribute('aria-label')).toBe('Close notice');
   });
 
+  it('clears the pending timer when the duration changes', async () => {
+    const { fixture } = setup();
+    fixture.componentInstance.duration.set(50);
+    fixture.detectChanges();
+    fixture.componentInstance.duration.set(5000);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(fixture.componentInstance.dismissedCount()).toBe(0);
+  });
+
   it('a manual dismiss before the timeout does not emit twice when the timer fires', () => {
     vi.useFakeTimers();
     const { fixture, dismiss } = setup();

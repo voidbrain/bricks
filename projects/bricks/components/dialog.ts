@@ -1,4 +1,12 @@
-import { Component, ElementRef, afterRenderEffect, input, model, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
 
 let nextDialogId = 0;
 

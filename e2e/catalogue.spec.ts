@@ -999,8 +999,7 @@ test.describe('catalogue', () => {
   test('bx-dialog opens modally, traps focus, returns it to the opener, closes on Escape, axe while open (F-003)', async ({
     page,
   }) => {
-    const inDialog = () =>
-      page.evaluate(() => document.activeElement?.closest('dialog') !== null);
+    const inDialog = () => page.evaluate(() => document.activeElement?.closest('dialog') !== null);
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const demo = section.locator('[data-testid="dialog-demo"]');
@@ -1050,7 +1049,9 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const toasts = page.locator(`section[data-bx-theme="${theme}"] [data-testid="toasts"] bx-toast`);
+      const toasts = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="toasts"] bx-toast`,
+      );
       await expect(toasts).toHaveCount(4);
       expect(
         await toasts.evaluateAll((els) =>

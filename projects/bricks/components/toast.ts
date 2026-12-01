@@ -1,4 +1,13 @@
-import { Component, computed, effect, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxIcon } from './icon';
 
@@ -113,19 +122,29 @@ export class BxToast {
   protected readonly icon = computed(() => ICON[this.tone()] ?? 'info');
   protected readonly visible = linkedSignal({ source: this.message, computation: () => true });
 
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
   constructor() {
     effect(() => {
       const ms = this.duration();
       const shown = this.visible();
+      this.clearTimer();
       if (!shown || ms === undefined || ms <= 0) return;
-      const id = setTimeout(() => this.dismiss(), ms);
-      return () => clearTimeout(id);
+      this.timer = setTimeout(() => this.dismiss(), ms);
     });
+    inject(DestroyRef).onDestroy(() => this.clearTimer());
   }
 
   protected dismiss(): void {
     if (!this.visible()) return;
+    this.clearTimer();
     this.visible.set(false);
     this.dismissed.emit();
+  }
+
+  private clearTimer(): void {
+    if (this.timer === null) return;
+    clearTimeout(this.timer);
+    this.timer = null;
   }
 }
