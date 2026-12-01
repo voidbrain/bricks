@@ -4,7 +4,7 @@
   "parent": "F-015",
   "title": "Sortable list component with keyboard, pointer and touch reorder",
   "goal": "A list the user can reorder without a mouse, that emits the new order",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-sortable-list: items from the consumer (id, label, optional secondary text), pointer and touch drag with a visible drop position, and a keyboard path (move up/down buttons on each item; Space to grab, arrows to move, Space to drop, Escape to cancel)",
     "Each move is announced in a polite live region; the component emits orderChange (the ids in the new order) and never persists anything",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Keyboard and live-region work is most of it; no library (Angular CDK drag-drop is an option T01 may weigh against plain pointer events). Estimated 2026-11-26. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 3,
+    "estimate": "0 h remaining",
+    "basis": "Keyboard and live-region work is most of it; no library (Angular CDK drag-drop is an option T01 may weigh against plain pointer events). Estimated 2026-11-26. Not a measurement. 2026-12-01: implemented with plain pointer events, no CDK: projects/bricks/components/sortable-list.ts with failing-first unit and browser tests, catalogue demo, --bx-sortable-* tokens and style guide entry; actual not measured separately.",
+    "reviewed": "2026-12-01",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },
@@ -48,6 +48,10 @@
     {
       "pr": 29,
       "note": "plan"
+    },
+    {
+      "pr": 43,
+      "note": "T01"
     }
   ]
 }

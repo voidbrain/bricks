@@ -19,6 +19,7 @@ import {
   BxStackedBarChart,
   BxMeter,
   BxSelect,
+  BxSortableList,
   BxStat,
   BxTag,
   BxTimeline,
@@ -34,6 +35,7 @@ import {
   type LineChartSeries,
   type StackedBarSeries,
   type SelectOption,
+  type SortableItem,
   type WorkGraphEdge,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
@@ -82,6 +84,7 @@ const SPRITE =
     BxStackedBarChart,
     BxMeter,
     BxSelect,
+    BxSortableList,
     BxStat,
     BxSurface,
     BxTag,
@@ -352,6 +355,14 @@ const SPRITE =
         [nodes]="workGraphNodes"
         [edges]="workGraphEdges"
       />
+
+      <h3>Sortable list</h3>
+      <bx-sortable-list
+        [label]="'Build order (' + key + ')'"
+        [items]="sortableItems()"
+        (orderChange)="applySortableOrder($event)"
+      />
+      <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
 
       <h3>Charts</h3>
       <div class="bx-stack bx-gap-4" data-testid="charts">
@@ -669,6 +680,18 @@ export class App {
     { from: 'S-02', to: 'S-04', critical: true },
     { from: 'S-03', to: 'S-04', critical: false },
   ];
+  protected readonly sortableItems = signal<readonly SortableItem[]>([
+    { id: 'survey', label: 'Site survey', detail: 'roof access and power' },
+    { id: 'mount', label: 'Mount antenna', detail: 'mast and bracket' },
+    { id: 'cable', label: 'Run cable', detail: 'shielded, grounded' },
+    { id: 'test', label: 'Test link' },
+  ]);
+  protected readonly sortableOrder = signal<readonly string[]>([]);
+  protected applySortableOrder(ids: readonly string[]): void {
+    const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
+    this.sortableItems.set(ids.map((id) => byId.get(id)!));
+    this.sortableOrder.set(ids);
+  }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   protected readonly variantThemeOptions = options(VARIANT_THEMES);
   protected readonly modeOptions = options(MODES);

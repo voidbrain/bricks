@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 56.5 h agent + 0.25 h owner across 45 open steps of 17 features. Generated from the task files.
+**Remaining effort:** 53.5 h agent + 0.25 h owner across 45 open steps of 17 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -250,9 +250,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | [F-017-T04](#f-017-t04) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | [F-017-T04](#f-017-t04) | 🤖 | — | — |
 
-💻 **→** Next: F-015-T01 — Sortable list component with keyboard, pointer and touch reorder (Planned).
+💻 **→** Next: F-015-T01 — Sortable list component with keyboard, pointer and touch reorder (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -264,9 +264,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-015-t01"></a>F-015-T01 — Sortable list component with keyboard, pointer and touch reorder | 3 h | 0 h | 3 h | Planned | — | [F-015-T02](#f-015-t02), [F-017-T04](#f-017-t04) | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan |
+| 🟢 Small | <a id="f-015-t01"></a>F-015-T01 — Sortable list component with keyboard, pointer and touch reorder | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-015-T02](#f-015-t02), [F-017-T04](#f-017-t04) | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 |
 | 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Release the sortable list | 0.5 h | 0 h | 0.5 h | Planned | [F-015-T01](#f-015-t01) | — | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | |
+| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -275,10 +275,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI) |
+| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI); T01: [#43](https://github.com/voidbrain/bricks/pull/43) |
 | Opened | 2026-11-26 |
 | Verification | Pending |
-| Reviewed | 2026-11-27 |
+| Reviewed | 2026-12-01 |
 
 </details>
 
