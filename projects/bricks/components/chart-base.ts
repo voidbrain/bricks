@@ -134,11 +134,50 @@ export function linearScale(
   };
 }
 
-/** Evenly spaced tick values across `domain` (`count` >= 2). */
-export function linearTicks(domain: readonly [number, number], count = 4): number[] {
+/** Nice tick step for `count` ticks across `span` (B-003): 1/2/5 × 10ⁿ, never below 1 for integer values. */
+function niceStep(span: number, count: number, integerValues: boolean): number {
+  const raw = span / (count - 1);
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const error = raw / pow;
+  const step =
+    pow *
+    (error >= Math.sqrt(50) ? 10 : error >= Math.sqrt(10) ? 5 : error >= Math.sqrt(2) ? 2 : 1);
+  return integerValues ? Math.max(1, step) : step;
+}
+
+/** Drop float noise from a tick multiple without changing its value. */
+function niceRound(value: number): number {
+  return Number(value.toPrecision(12));
+}
+
+/**
+ * Nice 1/2/5 × 10ⁿ ticks across `domain` (`count` >= 2) with the domain extended to the first and last
+ * nice tick, like d3's `nice`, so axis labels are round and the round top tick covers the data (B-003).
+ * `integerValues` keeps the step at 1 or more when the plotted values are all integers, so a count axis
+ * never shows decimals. A zero-span domain stays safe: the domain is kept, with one tick at it.
+ */
+export function niceLinearTicks(
+  domain: readonly [number, number],
+  count = 4,
+  options?: { readonly integerValues?: boolean },
+): { readonly domain: readonly [number, number]; readonly ticks: number[] } {
   const n = Math.max(2, Math.trunc(count));
-  const [lo, hi] = domain;
-  return Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
+  let [lo, hi] = domain;
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { domain: [0, 1], ticks: [0, 1] };
+  if (hi < lo) [lo, hi] = [hi, lo];
+  const span = hi - lo;
+  if (span < 1e-12) return { domain: [lo, hi], ticks: [niceRound(lo)] };
+  const step = niceStep(span, n, options?.integerValues ?? false);
+  const start = Math.floor(niceRound(lo / step)) * step;
+  const stop = Math.ceil(niceRound(hi / step)) * step;
+  const k = Math.round((stop - start) / step);
+  const ticks = Array.from({ length: k + 1 }, (_, i) => niceRound(start + i * step));
+  return { domain: [ticks[0]!, ticks[k]!], ticks };
+}
+
+/** Nice (1/2/5 × 10ⁿ) tick values covering `domain` (`count` >= 2); use `niceLinearTicks` when the scale needs the extended domain too (B-003). */
+export function linearTicks(domain: readonly [number, number], count = 4): number[] {
+  return niceLinearTicks(domain, count).ticks;
 }
 
 /** Slots for `count` bars across `range`: the slot step, the bar width and each bar's start; `gap` (0–1) of a slot stays empty. */

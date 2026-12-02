@@ -19,7 +19,7 @@ import {
   formatChartShare,
   linearDomain,
   linearScale,
-  linearTicks,
+  niceLinearTicks,
   seriesPattern,
   seriesTone,
 } from './chart-base';
@@ -268,10 +268,13 @@ export class BxStackedBarChart {
     const rawH = this.height();
     const minH = horizontal ? pad.t + pad.b + cats.length * 24 : 120;
     const h = Math.max(minH, Number.isFinite(rawH) && rawH > 0 ? rawH : 200);
-    const dom = linearDomain(totals, { includeZero: true, padRatio: 0.08 });
+    // nice ticks set the value domain: the extended last tick keeps totals on round labels (B-003)
+    const axis = niceLinearTicks(linearDomain(totals, { includeZero: true }), 4, {
+      integerValues: totals.every((t) => Number.isInteger(t)),
+    });
     const value = horizontal
-      ? linearScale(dom, [pad.l, VIEW_WIDTH - pad.r])
-      : linearScale(dom, [h - pad.b, pad.t]);
+      ? linearScale(axis.domain, [pad.l, VIEW_WIDTH - pad.r])
+      : linearScale(axis.domain, [h - pad.b, pad.t]);
     const slots = horizontal
       ? bandScale(cats.length, [pad.t, h - pad.b])
       : bandScale(cats.length, [pad.l, VIEW_WIDTH - pad.r]);
@@ -319,7 +322,7 @@ export class BxStackedBarChart {
       };
     });
 
-    const ticks = linearTicks(dom, 4).map((v) => {
+    const ticks = axis.ticks.map((v) => {
       const at = value(v);
       const text = formatChartNumber(v);
       return horizontal

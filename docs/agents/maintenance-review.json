@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02T00:30:05.488Z",
+  "reviewed": "2026-12-02T20:49:56.034Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "743c49886cb241fb43ababa41c8460b2defd954ad4cdcf527dc12a21e7a4ff8f",
     "docs/BACKLOG-RULES.md": "872efe6ea1ddcf00992aa42d94ea5e55eb7fc56f455f383b5bb47bfa675af83b",
     "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
-    "docs/agents/areas.md": "119caa84e503f1f0d3be8035bc6526b58ac97bda6204880d0d879b5f0e9567c2",
+    "docs/agents/areas.md": "8ba7fd58f7addeb3b997f7779a7ff616a597ea224e36b0faaf23bc67a7e8b83f",
     "docs/agents/audit.md": "e58480c21e8afe9a825df4726fa93b8a7f841557f4267f1fc2c61ac3dac8f642",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
@@ -95,16 +95,9 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
-      "disposition": "backlog",
-      "target": "F-010",
-      "evidence": "Inputs changed only because docs/agents/areas.md documents the landed data table and filter bar patterns (F-003-T06); reviewed unit coverage (functions 94.8% vs 94.7% main baseline, no drop; the new pattern files 100% functions), browser axe in every theme and the catalogue demos in all four themes; the next full audit is already owned by F-010-T01, so no rule change is justified now."
-    },
-    {
       "kind": "none",
       "disposition": "no-change",
-      "target": "tools/coverage-table.mjs",
-      "evidence": "The enforced 2-point drop rule passes with the new patterns unit-tested (functions 94.8% vs 94.7% on origin/main); behaviour verified by this branch's coverage run and --check reading the origin/main baseline; no change needed."
+      "evidence": "The changed input is docs/agents/areas.md's new Charts bullet, added with B-003 (nice 1/2/5x10^n ticks, integer steps for counts, domain extended to the last nice tick); it documents the shipped behaviour accurately, so no rule change is justified. Reviewed against the code and tests: unit 241+1 pass, browser 61 pass with axe in every theme, coverage unchanged; no procedural conflicts seen on this branch."
     }
   ]
 }

@@ -12,6 +12,7 @@ import {
   linearDomain,
   linearScale,
   linearTicks,
+  niceLinearTicks,
   seriesDash,
   seriesShape,
   seriesTone,
@@ -123,6 +124,7 @@ describe('chart-base helpers', () => {
     expect(s(25)).toBe(100);
     expect(linearScale([3, 3], [10, 90])(3)).toBe(10);
     expect(linearTicks([0, 30], 4)).toEqual([0, 10, 20, 30]);
+    expect(niceLinearTicks([5, 5], 4).ticks).toEqual([5]);
 
     expect(formatChartNumber(Number.NaN)).toBe('—');
     expect(formatChartNumber(0)).toBe('0');
@@ -174,6 +176,121 @@ describe('chart-base helpers', () => {
     }
   });
 });
+
+describe('nice chart ticks (B-003)', () => {
+  it('picks 1/2/5 × 10ⁿ steps, whole ticks for integer data and extends the domain to the last tick', () => {
+    const counts = { integerValues: true };
+    // the owner's bug: a count axis up to 562 showed 168.48-style equal splits
+    expect(niceLinearTicks([0, 562], 4, counts)).toEqual({
+      domain: [0, 600],
+      ticks: [0, 200, 400, 600],
+    });
+    expect(niceLinearTicks([0, 9], 4, counts)).toEqual({
+      domain: [0, 10],
+      ticks: [0, 2, 4, 6, 8, 10],
+    });
+    expect(niceLinearTicks([0, 1], 4, counts)).toEqual({ domain: [0, 1], ticks: [0, 1] });
+    expect(niceLinearTicks([-37, 12], 4, counts)).toEqual({
+      domain: [-40, 20],
+      ticks: [-40, -20, 0, 20],
+    });
+    expect(niceLinearTicks([0, 30], 4)).toEqual({ domain: [0, 30], ticks: [0, 10, 20, 30] });
+    // decimals appear only where the step itself is fractional
+    expect(niceLinearTicks([0, 0.9], 4)).toEqual({
+      domain: [0, 1],
+      ticks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+    });
+    // linearTicks keeps its number[] return and gives the same nice ticks
+    expect(linearTicks([0, 562], 4)).toEqual([0, 200, 400, 600]);
+    expect(linearTicks([0, 0.9], 4)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
+    // tick counts stay sane: never twice the request
+    for (const [lo, hi] of [
+      [0, 137],
+      [0, 260],
+      [0, 480],
+      [0, 94],
+      [-73, 21],
+      [0, 1234567],
+    ] as const) {
+      expect(niceLinearTicks([lo, hi], 4, counts).ticks.length).toBeLessThanOrEqual(8);
+    }
+    // zero-span and single-value domains stay safe: the domain is kept, ticks are finite
+    for (const domain of [
+      [0, 0],
+      [5, 5],
+      [-2, -2],
+    ] as const) {
+      const axis = niceLinearTicks(domain, 4, counts);
+      expect(axis.domain).toEqual(domain);
+      expect(axis.ticks.every((t) => Number.isFinite(t))).toBe(true);
+    }
+  });
+
+  it('renders whole-number value labels on all three charts, with the scale reaching the top tick', async () => {
+    const fixture = TestBed.createComponent(CountAxisHost);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const valueLabels = (chart: string) =>
+      [...el.querySelectorAll(`${chart} svg.svg > text.tick[text-anchor="end"]`)].map((t) =>
+        t.textContent?.trim(),
+      );
+    // the line chart also labels its right end with x = 10 (text-anchor end)
+    expect(valueLabels('bx-line-chart')).toEqual(['0', '200', '400', '600', '10']);
+    expect(valueLabels('bx-bar-chart')).toEqual(['0', '200', '400', '600']);
+    expect(valueLabels('bx-stacked-bar-chart')).toEqual(['0', '200', '400', '600']);
+    for (const chart of ['bx-line-chart', 'bx-bar-chart', 'bx-stacked-bar-chart']) {
+      for (const text of valueLabels(chart)) expect(text, chart).toMatch(/^-?\d+$/);
+    }
+    // the line chart's yScale is not clipped: the top tick sits at the plot top, and no point is above it
+    const yTickEls = [
+      ...el.querySelectorAll<SVGTextElement>(
+        'bx-line-chart svg.svg > text.tick[text-anchor="end"]',
+      ),
+    ];
+    const tick600 = yTickEls.find((t) => t.textContent?.trim() === '600')!;
+    expect(Number(tick600.getAttribute('y'))).toBeCloseTo(20, 1); // PAD.t 16 + 4
+    const cys = [...el.querySelectorAll<SVGCircleElement>('bx-line-chart g.datum circle')].map(
+      (c) => Number(c.getAttribute('cy')),
+    );
+    expect(Math.min(...cys)).toBeGreaterThanOrEqual(15.9);
+  });
+});
+
+@Component({
+  imports: [BxLineChart, BxBarChart, BxStackedBarChart],
+  template: `
+    <bx-line-chart id="counts-line" label="Sessions per day" unit="sessions" [series]="line()" />
+    <bx-bar-chart label="Flights per month" unit="flights" [bars]="bars()" />
+    <bx-stacked-bar-chart
+      label="Records per status"
+      [categories]="cats()"
+      [series]="stacks()"
+    />
+  `,
+})
+class CountAxisHost {
+  readonly line = signal<readonly LineChartSeries[]>([
+    {
+      id: 's',
+      name: 'Sessions',
+      points: [
+        { x: 0, y: 0 },
+        { x: 5, y: 281 },
+        { x: 10, y: 562 },
+      ],
+    },
+  ]);
+  readonly bars = signal<readonly BarChartDatum[]>([
+    { label: 'Oct', value: 120 },
+    { label: 'Nov', value: 350 },
+    { label: 'Dec', value: 562 },
+  ]);
+  readonly cats = signal<readonly string[]>(['one', 'two']);
+  readonly stacks = signal<readonly StackedBarSeries[]>([
+    { name: 'Open', values: [400, 562] },
+    { name: 'Done', values: [100, 0] },
+  ]);
+}
 
 describe('bx-line-chart', () => {
   it('draws SVG with title/desc, band, marker, latest meta and data table, and handles empty and non-finite inputs', async () => {

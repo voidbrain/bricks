@@ -17,7 +17,7 @@ import {
   formatChartNumber,
   linearDomain,
   linearScale,
-  linearTicks,
+  niceLinearTicks,
 } from './chart-base';
 
 export interface BarChartDatum {
@@ -218,14 +218,15 @@ export class BxBarChart {
     const rawH = this.height();
     const minH = horizontal ? pad.t + pad.b + data.length * 24 : 120;
     const h = Math.max(minH, Number.isFinite(rawH) && rawH > 0 ? rawH : 200);
-    const dom = linearDomain(
-      data.map((d) => d.value),
-      { includeZero: true, padRatio: 0.08 },
-    );
+    const values = data.map((d) => d.value);
+    // nice ticks set the value domain: the extended last tick keeps a count axis on round labels (B-003)
+    const axis = niceLinearTicks(linearDomain(values, { includeZero: true }), 4, {
+      integerValues: values.every((v) => Number.isInteger(v)),
+    });
     // the value axis runs left to right when horizontal, bottom to top when vertical
     const value = horizontal
-      ? linearScale(dom, [pad.l, VIEW_WIDTH - pad.r])
-      : linearScale(dom, [h - pad.b, pad.t]);
+      ? linearScale(axis.domain, [pad.l, VIEW_WIDTH - pad.r])
+      : linearScale(axis.domain, [h - pad.b, pad.t]);
     const slots = horizontal
       ? bandScale(data.length, [pad.t, h - pad.b])
       : bandScale(data.length, [pad.l, VIEW_WIDTH - pad.r]);
@@ -267,7 +268,7 @@ export class BxBarChart {
           };
     });
 
-    const ticks = linearTicks(dom, 4).map((v) => {
+    const ticks = axis.ticks.map((v) => {
       const at = value(v);
       const text = formatChartNumber(v);
       return horizontal
