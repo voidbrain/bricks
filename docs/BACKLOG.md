@@ -478,7 +478,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Local-time labels for the line chart's time axis | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-016-T02](#f-016-t02) | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
+| 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Local-time labels for the line chart's time axis | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-016-T02](#f-016-t02) | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 |
 | 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Release the local-time axis | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T01](#f-016-t01) | — | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
 | 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
 
@@ -489,7 +489,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: branch `feat/f-016-t01-local-time` (PR not opened yet); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016) |
+| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: branch `feat/f-016-t01-local-time` (PR not opened yet); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016) |
 | Opened | 2026-11-27 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
