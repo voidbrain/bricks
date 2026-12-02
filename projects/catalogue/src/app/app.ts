@@ -46,7 +46,16 @@ import {
   type WorkGraphEdge,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
-import { BxApprovalCard, BxEmptyState, BxStatusRow } from '@voidbrain/bricks/patterns';
+import {
+  BxApprovalCard,
+  BxDataTable,
+  BxEmptyState,
+  BxFilterBar,
+  BxStatusRow,
+  type FilterDefinition,
+  type TableColumn,
+  type TableRow,
+} from '@voidbrain/bricks/patterns';
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { ACCENTS, MODES, THEMES, VARIANT_THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
@@ -58,6 +67,14 @@ import { samples } from './samples';
 function options(values: readonly string[]): readonly SelectOption[] {
   return values.map((value) => ({ value, label: value }));
 }
+
+/** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
+const TABLE_ROWS: readonly TableRow[] = [
+  { id: 'north', cells: { name: 'Relay north', channel: 'ch-1', queue: '12' } },
+  { id: 'south', cells: { name: 'Relay south', channel: 'ch-2', queue: '4' } },
+  { id: 'east', cells: { name: 'Relay east', channel: 'ch-1', queue: '9' } },
+  { id: 'west', cells: { name: 'Relay west', channel: 'ch-2', queue: '2' } },
+];
 
 const SPRITE =
   'data:image/svg+xml,' +
@@ -84,9 +101,11 @@ const SPRITE =
     BxButton,
     BxCard,
     BxCombobox,
+    BxDataTable,
     BxDialog,
     BxDisclosure,
     BxEmptyState,
+    BxFilterBar,
     BxFormField,
     BxIcon,
     BxInput,
@@ -474,6 +493,21 @@ const SPRITE =
         {{ emptyAction() ? 'action: ' + emptyAction() : 'no action yet' }}
       </p>
 
+      <h3>Filter bar and data table</h3>
+      <div class="bx-stack bx-gap-2" data-testid="table-demo">
+        <bx-filter-bar [filters]="tableFilters" [(values)]="filterValues" />
+        <bx-data-table
+          [label]="'Relays (' + key + ')'"
+          [columns]="tableColumns"
+          [rows]="tableRows()"
+          [selectable]="true"
+          (rowSelect)="tableSelected.set($event)"
+          (sortChange)="tableSort.set($event ? $event.column + ' ' + $event.direction : 'none')"
+        />
+      </div>
+      <p class="hint" data-testid="table-selected">rowSelect: {{ tableSelected() || 'none' }}</p>
+      <p class="hint" data-testid="table-sort">sortChange: {{ tableSort() }}</p>
+
       <h3>Dialog</h3>
       <div class="row" data-testid="dialog-demo">
         <bx-button size="sm" (pressed)="openDialog.set(key)">Open dialog ({{ key }})</bx-button>
@@ -837,6 +871,36 @@ export class App {
   protected readonly timedToast = signal<string | null>(null);
   protected readonly approval = signal('');
   protected readonly emptyAction = signal('');
+  protected readonly tableColumns: readonly TableColumn[] = [
+    { id: 'name', label: 'Relay', sortable: true },
+    { id: 'channel', label: 'Channel' },
+    { id: 'queue', label: 'Queue', sortable: true, align: 'end' },
+  ];
+  protected readonly tableFilters: readonly FilterDefinition[] = [
+    { id: 'q', kind: 'text', label: 'Search relays', placeholder: 'Type a relay name' },
+    {
+      id: 'channel',
+      kind: 'select',
+      label: 'Channel',
+      options: [
+        { value: '', label: 'All channels' },
+        { value: 'ch-1', label: 'Primary channel' },
+        { value: 'ch-2', label: 'Backup channel' },
+      ],
+    },
+  ];
+  protected readonly filterValues = signal<Readonly<Record<string, string>>>({});
+  protected readonly tableRows = computed(() => {
+    const q = (this.filterValues()['q'] ?? '').trim().toLowerCase();
+    const channel = this.filterValues()['channel'] ?? '';
+    return TABLE_ROWS.filter(
+      (row) =>
+        (!q || row.cells['name'].toLowerCase().includes(q)) &&
+        (!channel || row.cells['channel'] === channel),
+    );
+  });
+  protected readonly tableSelected = signal('');
+  protected readonly tableSort = signal('none');
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },

@@ -82,7 +82,7 @@ describe('BxDataTable (F-003-T06)', () => {
   });
 
   it('a header click cycles ascending, descending, none, reorders the rows and emits sortChange', () => {
-    const { fixture, el, headerButton, header, names } = setup();
+    const { fixture, headerButton, header, names } = setup();
     const queue = headerButton('Queue');
     queue.click();
     fixture.detectChanges();
@@ -178,6 +178,9 @@ describe('BxDataTable (F-003-T06)', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.selected()).toBe('south');
     expect(buttons[1]!.textContent!.trim()).toBe('Relay south');
+    fixture.componentInstance.rows.set([{ id: 'empty', cells: {} }]);
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLButtonElement>('tbody button')!.textContent!.trim()).toBe('');
   });
 
   it('renders column labels and cell values as text, never markup', () => {

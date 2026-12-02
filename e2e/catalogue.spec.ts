@@ -1263,9 +1263,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const demo = page.locator(
-        `section[data-bx-theme="${theme}"] [data-testid="table-demo"]`,
-      );
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="table-demo"]`);
       await expect(demo.locator('bx-filter-bar bx-form-field')).toHaveCount(2);
       await expect(demo.getByRole('textbox', { name: 'Search relays' })).toBeVisible();
       await expect(demo.getByRole('combobox', { name: 'Channel' })).toBeVisible();
@@ -1336,7 +1334,7 @@ test.describe('catalogue', () => {
     await expect.poll(names).toEqual(['Relay north', 'Relay south', 'Relay east', 'Relay west']);
 
     // Another column starts at ascending and clears the first; a click works too.
-    await table.getByRole('button', { name: 'Relay' }).click();
+    await table.getByRole('button', { name: 'Relay', exact: true }).click();
     await expect(nameTh).toHaveAttribute('aria-sort', 'ascending');
     await expect(queueTh).toHaveAttribute('aria-sort', 'none');
     await expect.poll(names).toEqual(['Relay east', 'Relay north', 'Relay south', 'Relay west']);

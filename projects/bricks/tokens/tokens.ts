@@ -155,6 +155,13 @@ export const COMPONENT_TOKENS = [
   '--bx-empty-state-fg',
   '--bx-empty-state-hint',
   '--bx-empty-state-icon',
+  '--bx-data-table-bg',
+  '--bx-data-table-fg',
+  '--bx-data-table-border',
+  '--bx-data-table-header-fg',
+  '--bx-data-table-padding',
+  '--bx-data-table-sort',
+  '--bx-filter-bar-gap',
 ] as const;
 export type ComponentToken = (typeof COMPONENT_TOKENS)[number];
 

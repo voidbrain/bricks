@@ -56,7 +56,7 @@ describe('BxFilterBar (F-003-T06)', () => {
     const select = el.querySelector('select')!;
     expect(fields[1]!.querySelector('label')!.contains(select)).toBe(true);
     expect([...select.options].map((o) => o.value)).toEqual(['', 'ch-1', 'ch-2']);
-    expect([...select.options].map((o) => o.textContent)).toEqual([
+    expect([...select.options].map((o) => o.textContent!.trim())).toEqual([
       'All channels',
       'Primary channel',
       'Backup channel',
@@ -99,6 +99,17 @@ describe('BxFilterBar (F-003-T06)', () => {
     expect(el.querySelector('select')!.value).toBe('');
   });
 
+  it('a minimal definition needs no options or placeholder: an empty select and a plain input', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.filters.set([
+      { id: 'q', kind: 'text', label: 'Search' },
+      { id: 'state', kind: 'select', label: 'State' },
+    ]);
+    fixture.detectChanges();
+    expect(el.querySelector('input')!.getAttribute('placeholder')).toBe('');
+    expect(el.querySelector('select')!.options.length).toBe(0);
+  });
+
   it('renders labels and placeholders as text, never markup', () => {
     const { fixture, el } = setup();
     fixture.componentInstance.filters.set([
@@ -106,7 +117,9 @@ describe('BxFilterBar (F-003-T06)', () => {
     ]);
     fixture.detectChanges();
     expect(el.querySelector('bx-form-field img')).toBeNull();
-    expect(el.querySelector('bx-form-field')!.textContent).toContain('<img src=x onerror=alert(1)>');
+    expect(el.querySelector('bx-form-field')!.textContent).toContain(
+      '<img src=x onerror=alert(1)>',
+    );
     expect(el.querySelector('input')!.getAttribute('placeholder')).toBe('<b>x</b>');
   });
 });
