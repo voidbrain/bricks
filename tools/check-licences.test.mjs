@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -132,4 +132,15 @@ test('the CLI exits 0 when every production licence is allowed', () => {
 
 test('the repository itself passes: every production dependency has an allowed licence', () => {
   assert.deepEqual(licenceErrors(join(import.meta.dirname, '..')), []);
+});
+
+test('F-012-T02: the licence check runs in the fast bundle and on every PR', () => {
+  const root = join(import.meta.dirname, '..');
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert.match(pkg.scripts['check:fast'], /check:licences/, 'check:fast runs the licence check');
+  assert.match(
+    readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8'),
+    /npm run check:licences/,
+    'CI runs the licence check on every PR',
+  );
 });
