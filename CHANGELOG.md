@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
+Column charts that sit side by side (F-019). The default orientation is unchanged; nothing breaks.
+
 ### Added
 
 - `bx-bar-chart` and `bx-stacked-bar-chart` now lean on their vertical (column) orientation as the side-by-side variant (F-019-T01, T02; requested by 𖣂 nerv, which pairs two charts): column category labels rotate −45° when the widest label's diagonal footprint fits the band step and −90° when it does not (`categoryLabelRotation` and `chartLabelWidth` in `@voidbrain/bricks/components`), the bottom pad and the height floor grow so rotated labels stay inside the plot, and the `orientation` input is guarded like the other transforms — a value that is neither `horizontal` nor `vertical` reads as the default. The value axis keeps its nice whole ticks (B-003), and the data table, point readout, `<desc>` and keyboard behaviour are the same as horizontal, so a screen-reader and a keyboard see one chart in two shapes. The catalogue shows the two column variants side by side, axe-checked in every theme and at 320 px. Nothing breaks: the `orientation` default stays `vertical`, as shipped since 0.5.0.
