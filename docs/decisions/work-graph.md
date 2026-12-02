@@ -23,10 +23,10 @@ Fixes the design of `bx-work-graph` (🧱 bricks:[F-017](../BACKLOG.md#f-017)) f
 ## Outputs and single-source-of-truth reorder rule
 
 - `bx-work-graph` **only proposes and never saves**:
-  - `nodeSelect`: emits the selected node's `id`.
+  - `nodeOpen`: the card title (or a text-list row) was activated; emits the node's `id`. Selecting is separate: `selectedIds` in, `selectionToggle` (`{ id, range }`, range with Shift) out; `menuRequest` (id) from the ⋯ button, the Menu key or Shift+F10.
   - The card's title opens, a checkbox selects, a ⋯ button asks for the menu and a handle slot holds the consumer's drag handle (F-017-T06); every state has an Eva glyph beside its word.
 
 ## Skin hook
 
 - Plain look is the default across all themes.
-- A consumer may supply an optional `nodeTemplate` (`TemplateRef<{ $implicit: WorkGraphNode; selected: boolean }>`) and style exposed CSS parts (`part="node"`, `part="edge"`) with theme tokens to draw a custom look (such as NERV's Eva skill tree in `nerv:F-160-T04`).
+- A consumer may supply an optional `nodeTemplate` (`TemplateRef<{ $implicit: WorkGraphNode; selected: boolean }>`, drawn inside the title button) and an optional `handleTemplate` (`TemplateRef<{ $implicit: WorkGraphNode }>`, the drag handle) and style exposed CSS parts (`part="node"`, `part="edge"`) with theme tokens to draw a custom look (such as NERV's Eva skill tree in `nerv:F-160-T04`).

@@ -19,6 +19,8 @@ import {
   type WorkGraphProblem,
 } from './work-graph-layout';
 
+import { BxIcon } from './icon';
+
 export * from './work-graph-layout';
 
 let nextId = 0;
@@ -30,7 +32,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'bx-work-graph',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, BxIcon],
   template: `
     <div class="bx-wg">
       <div class="bx-wg-head">
@@ -123,37 +125,94 @@ let nextId = 0;
               </svg>
 
               @for (p of layout().nodes; track p.node.id; let idx = $index) {
-                <button
-                  type="button"
+                <div
                   class="bx-wg-node"
                   part="node"
+                  role="group"
+                  [attr.aria-label]="p.node.id + ' ' + p.node.label"
                   [class.critical]="p.node.critical"
-                  [class.selected]="selectedId() === p.node.id"
+                  [class.selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
                   [attr.data-state]="p.node.state"
                   [style.left.px]="p.x"
                   [style.top.px]="p.y"
                   [style.width.px]="p.width"
                   [style.height.px]="p.height"
-                  (click)="pick(p.node.id)"
-                  (keydown)="onKey($event, idx)"
                 >
-                  @if (nodeTemplate(); as tpl) {
-                    <ng-container
-                      [ngTemplateOutlet]="tpl"
-                      [ngTemplateOutletContext]="{
-                        $implicit: p.node,
-                        selected: selectedId() === p.node.id,
-                      }"
+                  <span class="bx-wg-bar">
+                    @if (handleTemplate(); as handle) {
+                      <ng-container
+                        [ngTemplateOutlet]="handle"
+                        [ngTemplateOutletContext]="{ $implicit: p.node }"
+                      />
+                    }
+                    <input
+                      type="checkbox"
+                      class="bx-wg-check"
+                      [checked]="isSelected(p.node.id)"
+                      [attr.aria-label]="'Select ' + p.node.id + ' ' + p.node.label"
+                      (click)="toggle($event, p.node.id)"
                     />
-                  } @else {
-                    <span class="bx-wg-node-id"
-                      ><span class="bx-wg-rank">{{ p.index + 1 }}</span> {{ p.node.id }}</span
+                    <button
+                      type="button"
+                      class="bx-wg-more"
+                      aria-haspopup="menu"
+                      [attr.aria-label]="'More actions for ' + p.node.id + ' ' + p.node.label"
+                      (click)="menuRequest.emit(p.node.id)"
                     >
-                    <span class="bx-wg-node-label">{{ p.node.label }}</span>
-                    <span class="bx-wg-node-meta">{{ meta(p.node) }}</span>
-                  }
-                </button>
+                      <bx-icon name="more" />
+                    </button>
+                  </span>
+                  <button
+                    type="button"
+                    class="bx-wg-title"
+                    (click)="nodeOpen.emit(p.node.id)"
+                    (keydown)="onKey($event, idx, p.node.id)"
+                  >
+                    @if (nodeTemplate(); as tpl) {
+                      <ng-container
+                        [ngTemplateOutlet]="tpl"
+                        [ngTemplateOutletContext]="{
+                          $implicit: p.node,
+                          selected: isSelected(p.node.id),
+                        }"
+                      />
+                    } @else {
+                      <span class="bx-wg-node-id"
+                        ><span class="bx-wg-rank">{{ p.index + 1 }}</span> {{ p.node.id }}</span
+                      >
+                      <span class="bx-wg-node-label">{{ p.node.label }}</span>
+                    }
+                  </button>
+                  <span class="bx-wg-node-meta">
+                    <svg
+                      class="bx-wg-glyph"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      focusable="false"
+                      [attr.data-glyph]="p.node.state"
+                    >
+                      @switch (p.node.state) {
+                        @case ('done') {
+                          <rect x="1" y="1" width="14" height="14" rx="1" />
+                          <path d="M 4 8 L 7 11 L 12 5" />
+                        }
+                        @case ('available') {
+                          <polygon points="8,1 15,8 8,15 1,8" />
+                        }
+                        @case ('locked') {
+                          <rect x="2" y="6" width="12" height="9" rx="1" />
+                          <path d="M 5 6 V 4 A 3 3 0 0 1 11 4 V 6" />
+                        }
+                        @default {
+                          <polygon points="8,1 15,14 1,14" />
+                          <path d="M 8 5 V 10" />
+                        }
+                      }
+                    </svg>
+                    {{ meta(p.node) }}
+                  </span>
+                </div>
               }
             </div>
           </div>
@@ -170,7 +229,7 @@ let nextId = 0;
               [class.critical]="row.node.critical"
               [attr.data-node-id]="row.node.id"
             >
-              <button type="button" class="bx-wg-row-btn" (click)="pick(row.node.id)">
+              <button type="button" class="bx-wg-row-btn" (click)="nodeOpen.emit(row.node.id)">
                 <span class="bx-wg-row-head">
                   <span class="bx-wg-rank">{{ row.index + 1 }}</span>
                   <strong>{{ row.node.id }}</strong>
@@ -290,15 +349,13 @@ let nextId = 0;
       box-sizing: border-box;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      align-content: center;
+      align-content: start;
       gap: 2px;
       padding: var(--bx-space-1) var(--bx-space-2);
-      text-align: left;
       background: var(--bx-surface-raised);
       color: var(--bx-text);
       border: 1.5px solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
-      cursor: pointer;
       transition: border-color var(--bx-duration-base) ease;
     }
     .bx-wg-node.critical {
@@ -306,8 +363,49 @@ let nextId = 0;
       border-width: 2.5px;
     }
     .bx-wg-node.selected {
-      border-color: var(--bx-accent);
-      border-width: 3px;
+      outline: 3px solid var(--bx-accent);
+      outline-offset: 2px;
+    }
+    .bx-wg-bar,
+    .bx-wg-node-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-wg-check,
+    .bx-wg-more {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      margin: 0;
+    }
+    .bx-wg-more {
+      margin-inline-start: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--bx-space-1);
+      background: transparent;
+      color: var(--bx-text);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      cursor: pointer;
+    }
+    .bx-wg-title {
+      display: grid;
+      padding: 0;
+      text-align: left;
+      background: transparent;
+      color: var(--bx-text);
+      border: 0;
+      cursor: pointer;
+    }
+    .bx-wg-glyph {
+      inline-size: 14px;
+      block-size: 14px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
     }
     .bx-wg-node[data-state='done'] {
       border-color: var(--bx-ok);
@@ -428,10 +526,18 @@ export class BxWorkGraph {
     $implicit: WorkGraphNode;
     selected: boolean;
   }> | null>(null);
-  readonly nodeSelect = output<string>();
+  /** Ids of the selected cards; the consumer owns the selection. */
+  readonly selectedIds = input<readonly string[]>([]);
+  /** Room for the consumer's drag handle at the start of each card. */
+  readonly handleTemplate = input<TemplateRef<{ $implicit: WorkGraphNode }> | null>(null);
+  /** The card title was activated: open the step. */
+  readonly nodeOpen = output<string>();
+  /** A card's checkbox was pressed; `range` is true with Shift (add a range). */
+  readonly selectionToggle = output<{ id: string; range: boolean }>();
+  /** The ⋯ button, the Menu key or Shift+F10 asked for a card's menu. */
+  readonly menuRequest = output<string>();
 
   protected readonly display = signal<'draw' | 'text'>('draw');
-  protected readonly selectedId = signal('');
   protected readonly arrowId = `bx-wg-arrow-${++nextId}`;
   protected readonly arrowCritId = `bx-wg-arrow-crit-${nextId}`;
 
@@ -478,12 +584,20 @@ export class BxWorkGraph {
     }));
   });
 
-  protected pick(id: string): void {
-    this.selectedId.set(id);
-    this.nodeSelect.emit(id);
+  protected isSelected(id: string): boolean {
+    return this.selectedIds().includes(id);
   }
 
-  protected onKey(ev: KeyboardEvent, idx: number): void {
+  protected toggle(ev: MouseEvent, id: string): void {
+    this.selectionToggle.emit({ id, range: ev.shiftKey });
+  }
+
+  protected onKey(ev: KeyboardEvent, idx: number, id: string): void {
+    if (ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey)) {
+      ev.preventDefault();
+      this.menuRequest.emit(id);
+      return;
+    }
     const nodes = this.layout().nodes;
     const cols = this.layout().columns;
     const delta =
@@ -502,7 +616,9 @@ export class BxWorkGraph {
     const nextId = nodes[nextIdx]?.node.id;
     if (!nextId) return;
     const stage = (ev.currentTarget as Element | null)?.closest('.bx-wg-stage');
-    stage?.querySelector<HTMLButtonElement>(`[data-node-id="${CSS.escape(nextId)}"]`)?.focus();
+    stage
+      ?.querySelector<HTMLButtonElement>(`[data-node-id="${CSS.escape(nextId)}"] .bx-wg-title`)
+      ?.focus();
   }
 
   protected stateWord(state: WorkGraphNode['state']): string {

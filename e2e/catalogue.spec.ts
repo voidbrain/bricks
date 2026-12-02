@@ -940,15 +940,34 @@ test.describe('catalogue', () => {
     page,
   }) => {
     const graph = page.locator('section[data-bx-theme="base"] bx-work-graph');
-    const firstNode = graph.locator('.bx-wg-node').first();
+    const firstNode = graph.locator('.bx-wg-title').first();
     await firstNode.focus();
     await firstNode.press('ArrowRight');
-    await expect(graph.locator('.bx-wg-node').nth(1)).toBeFocused();
+    await expect(graph.locator('.bx-wg-title').nth(1)).toBeFocused();
     await graph.locator('[data-testid="bx-wg-view-text"]').click();
     await expect(graph.locator('[data-testid="bx-wg-text-list"] li')).toHaveCount(4);
     await graph.locator('[data-testid="bx-wg-view-draw"]').click();
 
     await expect(graph.locator('.bx-wg-node .bx-wg-rank')).toHaveText(['1', '2', '3', '4']);
+
+    // The Workshop v2 card (F-017-T06): the title opens, the checkbox selects, ⋯ asks for the menu.
+    const section = page.locator('section[data-bx-theme="base"]');
+    const events = section.locator('[data-testid="work-graph-events"]');
+    const card = graph.locator('.bx-wg-node[data-node-id="S-02"]');
+    await card.getByRole('button', { name: /^2 S-02/ }).click();
+    await expect(events).toHaveText('nodeOpen: S-02');
+    await card.getByRole('checkbox', { name: 'Select S-02 Build core' }).check();
+    await expect(card).toHaveClass(/selected/);
+    await card.getByRole('button', { name: 'More actions for S-02 Build core' }).click();
+    await expect(events).toHaveText('menuRequest: S-02');
+    await card.locator('.bx-wg-title').press('Shift+F10');
+    await expect(events).toHaveText('menuRequest: S-02');
+    await expect(card.locator('.bx-wg-glyph')).toHaveAttribute('data-glyph', 'available');
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] bx-work-graph')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
 
     await page.setViewportSize({ width: 320, height: 740 });
     await expect(graph.locator('[data-testid="bx-wg-canvas"]')).toBeVisible();

@@ -9,6 +9,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ### Changed (breaking)
 
 - `bx-work-graph` lays its cards out by queue order, not by dependency depth (F-017-T04; owner decision 2026-12-02 for 𖣂 nerv's Workshop v2): `WorkGraphNode` gains a required `rank` (1 first) and loses `lane`, `mustFollow` and `mustPrecede`; `layoutWorkGraph(nodes, edges, columns)` takes the column count (`workGraphColumns(width)` gives it) and returns `index`, `row` and `column` per card instead of lanes and layers. Cards flow left to right then down, one column on a phone, with a dependency line per edge and a rank number on every card. The `part="lane"` CSS part is gone. To move: pass `rank` instead of `lane`.
+- `bx-work-graph` cards follow the Workshop v2 card (F-017-T06): the title is a button that emits `nodeOpen` (replaces `nodeSelect`); a checkbox per card emits `selectionToggle` (`{ id, range }`) and the new `selectedIds` input shows the selection with an outline; a ⋯ button, the Menu key and Shift+F10 emit `menuRequest`; `handleTemplate` holds the consumer's drag handle; an Eva glyph per state sits beside the state word. Cards are 104 px tall. To move: listen to `nodeOpen` instead of `nodeSelect`, and pass `selectedIds` if you select.
 
 ## [0.8.0] - 2026-12-02
 
