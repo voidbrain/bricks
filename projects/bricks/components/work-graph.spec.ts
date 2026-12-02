@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BxWorkGraph,
   layoutWorkGraph,
+  workGraphColumns,
   type WorkGraphEdge,
   type WorkGraphNode,
   type WorkGraphProblem,
@@ -12,7 +13,7 @@ import {
 const mkNode = (id: string, extra: Partial<WorkGraphNode> = {}): WorkGraphNode => ({
   id,
   label: `Task ${id}`,
-  lane: 'agent',
+  rank: 1,
   remainingHours: 2,
   actualHours: null,
   slack: 0,
@@ -22,83 +23,86 @@ const mkNode = (id: string, extra: Partial<WorkGraphNode> = {}): WorkGraphNode =
   ...extra,
 });
 
-describe('layoutWorkGraph (F-017-T02)', () => {
-  it('lays out a chain deterministically left to right', () => {
-    const nodes = [mkNode('A'), mkNode('B'), mkNode('C')];
-    const edges: WorkGraphEdge[] = [
-      { from: 'A', to: 'B', critical: true },
-      { from: 'B', to: 'C', critical: true },
-    ];
-    const first = layoutWorkGraph(nodes, edges);
-    const second = layoutWorkGraph(nodes, edges);
-    expect(first).toEqual(second);
+describe('layoutWorkGraph (F-017-T04: queue order)', () => {
+  it('places cards by rank, left to right then down, ignoring dependency depth', () => {
+    const nodes = [mkNode('C', { rank: 3 }), mkNode('A', { rank: 1 }), mkNode('B', { rank: 2 })];
+    const edges: WorkGraphEdge[] = [{ from: 'A', to: 'C' }];
+    const first = layoutWorkGraph(nodes, edges, 2);
+    expect(first).toEqual(layoutWorkGraph(nodes, edges, 2));
     expect(first.cycle).toBeNull();
+    expect(first.nodes.map((n) => [n.node.id, n.row, n.column])).toEqual([
+      ['A', 0, 0],
+      ['B', 0, 1],
+      ['C', 1, 0],
+    ]);
     const byId = new Map(first.nodes.map((n) => [n.node.id, n]));
     expect(byId.get('A')!.x).toBeLessThan(byId.get('B')!.x);
-    expect(byId.get('B')!.x).toBeLessThan(byId.get('C')!.x);
-    expect(first.edges.length).toBe(2);
+    expect(byId.get('C')!.x).toBe(byId.get('A')!.x);
+    expect(byId.get('C')!.y).toBeGreaterThan(byId.get('A')!.y);
   });
 
-  it('lays out a diamond with two middle nodes stacked in layer 1', () => {
+  it('breaks rank ties by id and uses one column when told to', () => {
+    const nodes = [mkNode('B', { rank: 1 }), mkNode('A', { rank: 1 }), mkNode('C', { rank: 2 })];
+    const out = layoutWorkGraph(nodes, [], 1);
+    expect(out.nodes.map((n) => n.node.id)).toEqual(['A', 'B', 'C']);
+    expect(new Set(out.nodes.map((n) => n.x)).size).toBe(1);
+    expect(out.columns).toBe(1);
+  });
+
+  it('draws one line per dependency between the cards and marks the critical ones', () => {
     const nodes = [
-      mkNode('A'),
-      mkNode('B', { critical: true }),
-      mkNode('C', { slack: 3 }),
-      mkNode('D'),
+      mkNode('A', { rank: 1, critical: true }),
+      mkNode('B', { rank: 2, critical: true }),
+      mkNode('C', { rank: 3 }),
+      mkNode('D', { rank: 4 }),
     ];
-    const edges: WorkGraphEdge[] = [
-      { from: 'A', to: 'B' },
-      { from: 'A', to: 'C' },
-      { from: 'B', to: 'D' },
-      { from: 'C', to: 'D' },
-    ];
-    const out = layoutWorkGraph(nodes, edges);
-    const byId = new Map(out.nodes.map((n) => [n.node.id, n]));
-    expect(byId.get('A')!.layer).toBe(0);
-    expect(byId.get('B')!.layer).toBe(1);
-    expect(byId.get('C')!.layer).toBe(1);
-    expect(byId.get('D')!.layer).toBe(2);
-    expect(byId.get('B')!.y).not.toBe(byId.get('C')!.y);
-  });
-
-  it('places two lanes with a cross-lane edge and an isolated node', () => {
-    const nodes = [
-      mkNode('A', { lane: 'agent' }),
-      mkNode('B', { lane: 'owner' }),
-      mkNode('Z', { lane: 'night' }),
-    ];
-    const out = layoutWorkGraph(nodes, [{ from: 'A', to: 'B' }]);
-    expect(out.lanes.map((l) => l.id)).toEqual(['agent', 'night', 'owner']);
-    const byId = new Map(out.nodes.map((n) => [n.node.id, n]));
-    expect(byId.get('A')!.y).not.toBe(byId.get('B')!.y);
-    expect(byId.get('Z')!.layer).toBe(0);
-  });
-
-  it('rejects a cycle with the cycle named instead of hanging', () => {
-    const nodes = [mkNode('X'), mkNode('Y')];
-    const out = layoutWorkGraph(nodes, [
-      { from: 'X', to: 'Y' },
-      { from: 'Y', to: 'X' },
+    const out = layoutWorkGraph(
+      nodes,
+      [
+        { from: 'A', to: 'B' },
+        { from: 'A', to: 'C', critical: false },
+        { from: 'B', to: 'D' },
+        { from: 'A', to: 'missing' },
+      ],
+      3,
+    );
+    expect(out.edges.map((e) => [e.edge.from, e.edge.to, e.critical])).toEqual([
+      ['A', 'B', true],
+      ['A', 'C', false],
+      ['B', 'D', false],
     ]);
-    expect(out.cycle).not.toBeNull();
+    for (const e of out.edges) expect(e.path).toMatch(/^M [\d.]+ [\d.]+ [LC] /);
+  });
+
+  it('works out how many columns fit a width, at least one', () => {
+    expect(workGraphColumns(0)).toBe(1);
+    expect(workGraphColumns(320)).toBe(1);
+    expect(workGraphColumns(1200)).toBeGreaterThan(3);
+  });
+
+  it('names a cycle instead of hanging', () => {
+    const out = layoutWorkGraph(
+      [mkNode('X', { rank: 1 }), mkNode('Y', { rank: 2 })],
+      [
+        { from: 'X', to: 'Y' },
+        { from: 'Y', to: 'X' },
+      ],
+      4,
+    );
     expect(out.cycle).toContain('X');
     expect(out.cycle).toContain('Y');
   });
 
-  it('lays out 150 nodes in well under 1 second', () => {
-    const lanes = ['agent', 'owner', 'night', 'codex'];
-    const nodes = Array.from({ length: 150 }, (_, i) =>
-      mkNode(`N-${i}`, { lane: lanes[i % lanes.length]! }),
-    );
+  it('lays out 150 cards in well under 1 second', () => {
+    const nodes = Array.from({ length: 150 }, (_, i) => mkNode(`N-${i}`, { rank: i + 1 }));
     const edges: WorkGraphEdge[] = Array.from({ length: 140 }, (_, i) => ({
       from: `N-${i}`,
       to: `N-${i + 1}`,
     }));
     const start = performance.now();
-    const out = layoutWorkGraph(nodes, edges);
-    const elapsed = performance.now() - start;
+    const out = layoutWorkGraph(nodes, edges, 5);
     expect(out.nodes.length).toBe(150);
-    expect(elapsed).toBeLessThan(1000);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });
 
@@ -118,7 +122,7 @@ class Host {
   readonly nodes = signal<WorkGraphNode[]>([
     mkNode('A', {
       label: 'Spec',
-      lane: 'agent',
+      rank: 1,
       state: 'done',
       remainingHours: 0,
       actualHours: 1,
@@ -126,7 +130,7 @@ class Host {
     }),
     mkNode('B', {
       label: 'Build',
-      lane: 'agent',
+      rank: 2,
       state: 'available',
       critical: true,
       remainingHours: 3,
@@ -134,7 +138,7 @@ class Host {
     }),
     mkNode('C', {
       label: 'Verify',
-      lane: 'owner',
+      rank: 3,
       state: 'locked',
       critical: true,
       remainingHours: 1,
@@ -150,13 +154,24 @@ class Host {
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
-  it('draws lanes, nodes, critical labels, text list fallback, and emits nodeSelect', () => {
+  it('draws cards in queue order with their rank, critical labels, the text list, and emits nodeSelect', () => {
     const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [ns[2]!, ns[0]!, ns[1]!]);
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
 
-    expect(el.querySelectorAll('.bx-wg-lane').length).toBe(2);
-    expect(el.querySelectorAll('.bx-wg-node').length).toBe(3);
+    expect(el.querySelector('.bx-wg-lane')).toBeNull();
+    const cards = [...el.querySelectorAll('.bx-wg-node')];
+    expect(cards.map((c) => c.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
+    expect(cards.map((c) => c.querySelector('.bx-wg-rank')?.textContent?.trim())).toEqual([
+      '1',
+      '2',
+      '3',
+    ]);
+    expect(el.querySelectorAll('.bx-wg-edge').length).toBe(2);
+    expect(el.querySelectorAll('.bx-wg-edge.critical').length).toBe(1);
+    const rows = [...el.querySelectorAll('[data-testid="bx-wg-text-list"] li')];
+    expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
     expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('critical');
 
     // Click emits nodeSelect.
