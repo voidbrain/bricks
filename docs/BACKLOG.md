@@ -371,7 +371,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #7](https://github.com/voidbrain/bricks/pull/7) button, input, select, toggle and tag primitives (first consumer: NERV F-130 dashboard) · F-003-T02: [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 · F-003-T03: [PR #9](https://github.com/voidbrain/bricks/pull/9) framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views) · F-003-T04: [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 · F-003-T05: [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 · F-003-T06: [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 · F-003-T07: [PR #8](https://github.com/voidbrain/bricks/pull/8) layout classes, breakpoints, safe-area tokens and the icon set. [#7](https://github.com/voidbrain/bricks/pull/7) (F-003-T01), [#8](https://github.com/voidbrain/bricks/pull/8) (F-003-T07), [#9](https://github.com/voidbrain/bricks/pull/9) (F-003-T03): tests and independent reviews 2026-11-25/26 moved verbatim to the [2026 evidence archive](archive/evidence-2026.md#f-003); T02: PR #47; T04: PR #48; T05: PR #50 (their failing-first test details moved verbatim to the archive); T06: branch `feat/f-003-t06-table` (PR pending); Test: `data-table.spec.ts`, `filter-bar.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`e76f6a2`, failing first) |
+| PR / evidence | Steps: F-003-T01: [PR #7](https://github.com/voidbrain/bricks/pull/7) button, input, select, toggle and tag primitives (first consumer: NERV F-130 dashboard) · F-003-T02: [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 · F-003-T03: [PR #9](https://github.com/voidbrain/bricks/pull/9) framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views) · F-003-T04: [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 · F-003-T05: [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 · F-003-T06: [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 · F-003-T07: [PR #8](https://github.com/voidbrain/bricks/pull/8) layout classes, breakpoints, safe-area tokens and the icon set. [#7](https://github.com/voidbrain/bricks/pull/7) (F-003-T01), [#8](https://github.com/voidbrain/bricks/pull/8) (F-003-T07), [#9](https://github.com/voidbrain/bricks/pull/9) (F-003-T03): tests and independent reviews 2026-11-25/26 moved verbatim to the [2026 evidence archive](archive/evidence-2026.md#f-003); T02: PR #47; T04: PR #48; T05: PR #50 (their failing-first test details moved verbatim to the archive); T06: [#52](https://github.com/voidbrain/bricks/pull/52) (merged; named by the 2026-12-02 audit); Test: `data-table.spec.ts`, `filter-bar.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`e76f6a2`, failing first) |
 | Opened | 2026-11-25 |
 | Verification | Unit/integration & Browser/accessibility · 2026-11-26 · F-003-T01 (#7), F-003-T07 (#8) and F-003-T03 (#9) verified on green CI (#22 green CI); F-003-T02 · 2026-12-01 local unit and browser checks passed, CI pending; F-003-T04 · 2026-12-01 local unit and browser checks passed, CI pending; F-003-T05 · 2026-12-02 local unit and browser checks passed, CI pending; F-003-T06 · 2026-12-02 local unit and browser checks passed, CI pending |
 | Reviewed | 2026-12-02 |
@@ -450,7 +450,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-013-T01: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 · F-013-T02: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 · F-013-T03: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan. Plan: [#27](https://github.com/voidbrain/bricks/pull/27) (green CI); T01/T02: branch `feat/f-013-t01-image-choice` (PR pending); Test: `surface.spec.ts` (hostile payloads, failing first), `surfaces.spec.ts` (card selection, keyboard, pattern join), F-013 tests in `e2e/catalogue.spec.ts` |
+| PR / evidence | Steps: F-013-T01: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 · F-013-T02: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 · F-013-T03: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan. Plan: [#27](https://github.com/voidbrain/bricks/pull/27) (green CI); T01/T02: [#53](https://github.com/voidbrain/bricks/pull/53) (merged; named by the 2026-12-02 audit); Test: `surface.spec.ts` (hostile payloads, failing first), `surfaces.spec.ts` (card selection, keyboard, pattern join), F-013 tests in `e2e/catalogue.spec.ts` |
 | Opened | 2026-11-26 |
 | Verification | Unit/integration & Browser/accessibility · 2026-12-02 · T01 and T02 local unit (236 bricks + 1 catalogue) and browser (58: axe every theme and all 20 combinations, keyboard choice, reduced motion, 320 px) checks passed, CI pending; T03 release pending |
 | Reviewed | 2026-12-02 |
@@ -489,7 +489,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: branch `feat/f-016-t01-local-time` (PR not opened yet); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016) |
+| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: [#54](https://github.com/voidbrain/bricks/pull/54) (merged; named by the 2026-12-02 audit); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016) |
 | Opened | 2026-11-27 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
@@ -567,7 +567,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01. [Grover UI inventory](inventories/2026-12-02-grover-ui.md) on branch `docs/f-008-t01-grover-inventory` (PR pending) |
+| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01. [Grover UI inventory](inventories/2026-12-02-grover-ui.md) in [#56](https://github.com/voidbrain/bricks/pull/56) (merged; named by the 2026-12-02 audit) |
 | Opened | 2026-11-25 |
 | Verification | Documentation · 2026-12-02 · inventory written read-only (Grover `a860cb7`, bricks `c56e851`/`v0.5.0`/`v0.6.0` tags); local `check:fast`, `check:work`, `check:backlog` and unit tests green. Unit/browser checks: not applicable, docs-only |
 | Reviewed | 2026-12-02 |
@@ -775,7 +775,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-007-T01: [PR #55](https://github.com/voidbrain/bricks/pull/55) T01. [Hobo UI inventory](inventories/2026-12-02-hobo-ui.md) on branch `docs/f-007-t01-nerv-inventory` (PR pending); the mis-scoped NERV refresh (`c90289b`) was reverted (`e96890c`) and kept as [dated evidence](inventories/2026-12-02-nerv-ui.md) only |
+| PR / evidence | Steps: F-007-T01: [PR #55](https://github.com/voidbrain/bricks/pull/55) T01. [Hobo UI inventory](inventories/2026-12-02-hobo-ui.md) in [#55](https://github.com/voidbrain/bricks/pull/55) (merged; named by the 2026-12-02 audit); the mis-scoped NERV refresh (`c90289b`) was reverted (`e96890c`) and kept as [dated evidence](inventories/2026-12-02-nerv-ui.md) only |
 | Opened | 2026-11-25 |
 | Verification | Documentation · 2026-12-02 · inventory written read-only (Hobo `4d38f2e`, bricks `191a9f1`/`v0.6.0` tag); local `check:fast`, `check:work`, `check:backlog`, unit tests and build green. Unit/browser checks: not applicable, docs-only |
 | Reviewed | 2026-12-02 |
