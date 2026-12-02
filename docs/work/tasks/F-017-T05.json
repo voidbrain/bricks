@@ -9,7 +9,7 @@
     "The release is tagged; the changelog names bx-work-graph; nerv:F-160 can depend on the version"
   ],
   "dependsOn": [
-    "F-017-T04"
+    "F-017-T06"
   ],
   "resources": [
     "docs/**",

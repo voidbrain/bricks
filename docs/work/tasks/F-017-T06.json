@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-017-T06",
+  "parent": "F-017",
+  "title": "Work graph card: title opens, checkbox, ⋯ menu, drag-handle room, Eva state glyph",
+  "goal": "Each card follows nerv:F-164's card: the title opens the step, the rest holds a selection checkbox, a ⋯ menu button and room for a drag handle, with an Eva glyph per state",
+  "status": "planned",
+  "acceptance": [
+    "Added 2026-12-02 from the owner's Workshop v2 decision (nerv:F-164, section 5 \"The card\")",
+    "The card title is a button that emits nodeOpen (click or Enter); a checkbox per card emits selectionToggle and shows the consumer's selectedIds (outline and check mark, not colour alone); a ⋯ button, the Menu key and Shift+F10 emit menuRequest; a handleTemplate slot holds the consumer's drag handle; bricks never saves or reorders",
+    "An Eva glyph per state (done, ready, locked, blocked) beside the state word, decorative to screen readers",
+    "Tests first; keyboard and screen-reader names for every control; axe-clean in every theme; catalogue demo and STYLE-GUIDE line updated"
+  ],
+  "dependsOn": [
+    "F-017-T04"
+  ],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Added 2026-12-02 for the Workshop v2 card. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "prs": []
+}

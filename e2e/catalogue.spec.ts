@@ -936,7 +936,7 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bx-work-graph navigates a diamond by keyboard, toggles text list, and shows text list on phone width (F-017)', async ({
+  test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {
     const graph = page.locator('section[data-bx-theme="base"] bx-work-graph');
@@ -948,9 +948,17 @@ test.describe('catalogue', () => {
     await expect(graph.locator('[data-testid="bx-wg-text-list"] li')).toHaveCount(4);
     await graph.locator('[data-testid="bx-wg-view-draw"]').click();
 
+    await expect(graph.locator('.bx-wg-node .bx-wg-rank')).toHaveText(['1', '2', '3', '4']);
+
     await page.setViewportSize({ width: 320, height: 740 });
-    await expect(graph.locator('[data-testid="bx-wg-canvas"]')).toBeHidden();
-    await expect(graph.locator('[data-testid="bx-wg-text-list"]')).toBeVisible();
+    await expect(graph.locator('[data-testid="bx-wg-canvas"]')).toBeVisible();
+    await expect
+      .poll(() =>
+        graph
+          .locator('.bx-wg-node')
+          .evaluateAll((cards) => new Set(cards.map((c) => (c as HTMLElement).style.left)).size),
+      )
+      .toBe(1);
   });
 
   test('bx-sortable-list reorders by button, keyboard grab, pointer drag and touch, and emits the new order (F-015)', async ({

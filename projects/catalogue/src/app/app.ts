@@ -856,7 +856,7 @@ export class App {
     {
       id: 'S-01',
       label: 'Design contract',
-      lane: 'agent',
+      rank: 1,
       remainingHours: 0,
       actualHours: 1,
       slack: null,
@@ -866,7 +866,7 @@ export class App {
     {
       id: 'S-02',
       label: 'Build core',
-      lane: 'agent',
+      rank: 2,
       remainingHours: 3,
       actualHours: null,
       slack: 0,
@@ -876,7 +876,7 @@ export class App {
     {
       id: 'S-03',
       label: 'Write guide',
-      lane: 'night',
+      rank: 3,
       remainingHours: 1,
       actualHours: null,
       slack: 2,
@@ -886,7 +886,7 @@ export class App {
     {
       id: 'S-04',
       label: 'Owner check',
-      lane: 'owner',
+      rank: 4,
       remainingHours: 0.5,
       actualHours: null,
       slack: 0,
