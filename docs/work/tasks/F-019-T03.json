@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-019-T03",
+  "parent": "F-019",
+  "title": "Release the column charts in a version nerv can install",
+  "goal": "a published bricks minor carries the column variants for nerv's side-by-side charts",
+  "status": "planned",
+  "acceptance": [
+    "The orchestrator cuts the release from main after this branch lands: a minor version bump, the release heading over the [Unreleased] entries, the tag and the publish as for F-015-T02 and B-003",
+    "the changelog release names the column variants; nerv can depend on the version and pair its two charts"
+  ],
+  "dependsOn": [
+    "F-019-T01",
+    "F-019-T02"
+  ],
+  "resources": [
+    "CHANGELOG.md",
+    "docs/work/records/F-019.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run check:changelog",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Version bump, changelog heading, tag and publish as for F-017-T05. Estimated 2026-12-02. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0.75,
+    "baselineAgentHours": 0.75,
+    "estimateAgentHours": 0.75
+  },
+  "prs": []
+}

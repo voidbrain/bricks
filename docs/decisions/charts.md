@@ -24,3 +24,13 @@ Request from 🪴 Grover (grover:F-029): a time axis labelled in UTC reads "23:0
 - **Default: `utc`.** Existing consumers do not change; Grover's offset-shifted workaround (`localAxis`) would double-shift under a local default, so a consumer opts in when it drops the workaround.
 - **The data is never shifted:** x values, bands, markers, the domain and `pointSelect` keep real epoch milliseconds; only the labels change zone.
 - **DST:** local labels use the Date local getters (`getHours`, `getMinutes`, `getMonth`, `getDate`), which the engine resolves through the host IANA time-zone database, so transitions read the viewer's wall clock. No `Intl.DateTimeFormat` is needed for the fixed `HH:mm` / `MM-DD` shapes. Unit tests build expectations with the same local getters (they hold in any machine zone) and pin `TZ=Europe/Rome` with `vi.stubEnv` for the transition case; the browser suite pins a Rome `timezoneId` context.
+
+## Column labels (F-019-T01, 2026-12-02)
+
+Request from 𖣂 nerv (owner queue item 0f): pair two charts side by side, which needs the bar and stacked bar charts in their vertical (column) shape with legible category names. The orientation input itself shipped with F-014-T04/T05; what was missing was rotation.
+
+- **Fit rule:** `categoryLabelRotation(labels, bandStep)` rotates every column category label −45° when the widest label's diagonal footprint (`0.71 × chartLabelWidth`, the character count × 6.5 units — there are no SVG text metrics under jsdom, so the estimate is the honest rule, pinned by the specs) fits the band step, and −90° when it does not. The bottom pad becomes `max(28, 14 + depth)` and the height floor grows with it, so labels stay inside the viewBox; rotated labels carry class `cat` (the value ticks keep `tick`), which also keeps `text.tick` selectors meaning value-axis labels only.
+- **Both labels always rotate** in the column variant: horizontal centred labels collided at any narrow width, and one rule per orientation keeps pairing predictable.
+- **The default stays `vertical`,** as shipped since 0.5.0. The request said "horizontal stays the default", but the code default has been `vertical` since F-014; flipping it would silently restyle existing consumers. Assumption recorded here and in F-019: "stays" means "does not change in this release".
+- **Guard:** `toChartOrientation` (a transform like the `height` one) — anything that is not `horizontal` or `vertical` reads as the default.
+- **No new token:** the rotated labels reuse `--bx-chart-axis` and `--bx-font-size-xs`.
