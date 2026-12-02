@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Inventory Grover's UI against bricks",
   "goal": "What Grover needs from bricks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Grover tokens and components mapped to bricks and F-003 steps (read only)"
   ],
@@ -29,14 +29,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. 2026-12-02: implemented as the Grover UI inventory (docs/inventories/2026-12-02-grover-ui.md), read-only on Grover origin/main; gap candidates G1-G6 named in the F-008 record. No actual: not measured separately.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
-  }
+  },
+  "prs": [
+    {
+      "pr": 56,
+      "note": "T01"
+    }
+  ]
 }
