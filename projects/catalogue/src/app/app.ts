@@ -594,10 +594,15 @@ const SPRITE =
         @for (sample of samplesFor(key); track sample.name) {
           <div>
             <h4>{{ sample.name }}</h4>
-            <bx-surface [surface]="sample.surface" />
+            <bx-surface
+              [surface]="sample.surface"
+              [imageUrlPattern]="imagePattern"
+              (chosen)="imageChoice.set(key + ': ' + ($event.candidateId ?? 'none'))"
+            />
           </div>
         }
       </div>
+      <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
     </ng-template>
   `,
   styles: `
@@ -901,6 +906,9 @@ export class App {
   });
   protected readonly tableSelected = signal('');
   protected readonly tableSort = signal('none');
+  /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
+  protected readonly imagePattern = /^data:image\/svg\+xml,/;
+  protected readonly imageChoice = signal('');
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },

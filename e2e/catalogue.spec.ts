@@ -1392,4 +1392,120 @@ test.describe('catalogue', () => {
       'ascending',
     );
   });
+
+  test('bx-image-choice-card picks one image by keyboard and click and emits chosen (F-013)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const card = section.locator('bx-image-choice-card');
+    const hint = section.locator('[data-testid="image-choice-result"]');
+    const radio = (key: string) => card.locator(`[data-key="${key}"]`);
+    await expect(card).toBeVisible();
+    await expect(card.locator('[role=radiogroup]')).toHaveAttribute(
+      'aria-label',
+      'Recipe photo (base)',
+    );
+    await expect(card.locator('[role=radio]')).toHaveCount(4);
+    await expect(hint).toHaveText('chosen: none yet');
+
+    // Arrows move focus without selecting; Space/Enter selects and emits.
+    await radio('soup-base').focus();
+    expect(await radio('soup-base').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe(
+      'none',
+    );
+    await page.keyboard.press('ArrowRight');
+    await expect(radio('basil-base')).toBeFocused();
+    await expect(hint).toHaveText('chosen: none yet');
+    await page.keyboard.press('Enter');
+    await expect(hint).toHaveText('chosen: base: basil-base');
+    await expect(radio('basil-base')).toHaveAttribute('aria-checked', 'true');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(radio('tomato-base')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(hint).toHaveText('chosen: base: tomato-base');
+
+    // "none of these" emits candidateId null.
+    await page.keyboard.press('ArrowDown');
+    await expect(radio('none-of-these')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(hint).toHaveText('chosen: base: none');
+    await expect(radio('none-of-these')).toHaveAttribute('aria-checked', 'true');
+
+    // A click selects too; Home and End jump to the first and last radio.
+    await radio('soup-base').click();
+    await expect(hint).toHaveText('chosen: base: soup-base');
+    await radio('soup-base').focus();
+    await page.keyboard.press('End');
+    await expect(radio('none-of-these')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(radio('soup-base')).toBeFocused();
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-image-choice-card passes axe in every theme with a candidate selected (F-013)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const card = section.locator('bx-image-choice-card');
+      await expect(card).toBeVisible();
+      await expect(card.locator('[role=radio]')).toHaveCount(4);
+      await expect(card.locator('img').first()).toHaveAttribute('alt', 'A bowl of tomato soup');
+      await card.locator(`[data-key="basil-${theme}"]`).click();
+      await expect(card.locator(`[data-key="basil-${theme}"]`)).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('bx-image-choice-card stops motion under reduced motion and still selects (F-013)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const card = page.locator('section[data-bx-theme="base"] bx-image-choice-card');
+    const duration = await card
+      .locator('.candidate')
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+    expect(duration).toBeLessThanOrEqual(0.0001);
+    await card.locator('[data-key="basil-base"]').click();
+    await expect(
+      page.locator('section[data-bx-theme="base"] [data-testid="image-choice-result"]'),
+    ).toHaveText('chosen: base: basil-base');
+  });
+
+  test('bx-image-choice-card fits a 320 px phone and stays keyboard operable (F-013)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const card = page.locator('section[data-bx-theme="base"] bx-image-choice-card');
+    const choices = card.locator('.choices');
+    const box = await choices.evaluate((el) => ({
+      client: el.clientWidth,
+      scroll: el.scrollWidth,
+    }));
+    expect(box.scroll).toBeLessThanOrEqual(box.client);
+    await card.locator('[data-key="soup-base"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(
+      page.locator('section[data-bx-theme="base"] [data-testid="image-choice-result"]'),
+    ).toHaveText('chosen: base: basil-base');
+  });
 });

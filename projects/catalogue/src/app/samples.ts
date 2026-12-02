@@ -46,10 +46,60 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Image choice',
+      surface: {
+        version: 1,
+        component: 'nerv-image-choice-card',
+        props: {
+          title: `Recipe photo (${theme})`,
+          prompt: 'Choose one image for the recipe, or none.',
+          candidates: [
+            {
+              id: `soup-${theme}`,
+              imageUrl: placeholder('#b5651d'),
+              alt: 'A bowl of tomato soup',
+              author: 'A. Cook',
+              source: 'Openverse',
+              licence: 'CC0',
+              sourceUrl: 'https://openverse.test/photo/soup',
+            },
+            {
+              id: `basil-${theme}`,
+              imageUrl: placeholder('#3a7d44'),
+              alt: 'Fresh basil leaves',
+              author: 'B. Gardener',
+              source: 'Openverse',
+              licence: 'CC BY',
+              sourceUrl: 'https://openverse.test/photo/basil',
+            },
+            {
+              id: `tomato-${theme}`,
+              imageUrl: placeholder('#c0392b'),
+              alt: 'Ripe tomatoes on the vine',
+              author: 'Owner',
+              source: 'Chat',
+              licence: 'Owner photo',
+            },
+          ],
+          allowNone: true,
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },
   ];
+}
+
+/** An invented inline SVG placeholder; the catalogue loads nothing from another origin. */
+function placeholder(fill: string): string {
+  return (
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="${fill}"/><circle cx="2" cy="1.5" r="0.8" fill="#ffffff" opacity="0.5"/></svg>`,
+    )
+  );
 }
 
 function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
