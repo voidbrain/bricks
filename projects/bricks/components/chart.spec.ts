@@ -204,11 +204,22 @@ describe('nice chart ticks (B-003)', () => {
     expect(linearTicks([0, 562], 4)).toEqual([0, 200, 400, 600]);
     expect(linearTicks([0, 0.9], 4)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
     // tick counts stay sane: never twice the request
-    for (const [lo, hi] of [[0, 137], [0, 260], [0, 480], [0, 94], [-73, 21], [0, 1234567]] as const) {
+    for (const [lo, hi] of [
+      [0, 137],
+      [0, 260],
+      [0, 480],
+      [0, 94],
+      [-73, 21],
+      [0, 1234567],
+    ] as const) {
       expect(niceLinearTicks([lo, hi], 4, counts).ticks.length).toBeLessThanOrEqual(8);
     }
     // zero-span and single-value domains stay safe: the domain is kept, ticks are finite
-    for (const domain of [[0, 0], [5, 5], [-2, -2]] as const) {
+    for (const domain of [
+      [0, 0],
+      [5, 5],
+      [-2, -2],
+    ] as const) {
       const axis = niceLinearTicks(domain, 4, counts);
       expect(axis.domain).toEqual(domain);
       expect(axis.ticks.every((t) => Number.isFinite(t))).toBe(true);
@@ -232,12 +243,14 @@ describe('nice chart ticks (B-003)', () => {
     }
     // the line chart's yScale is not clipped: the top tick sits at the plot top, and no point is above it
     const yTickEls = [
-      ...el.querySelectorAll<SVGTextElement>('bx-line-chart svg.svg > text.tick[text-anchor="end"]'),
+      ...el.querySelectorAll<SVGTextElement>(
+        'bx-line-chart svg.svg > text.tick[text-anchor="end"]',
+      ),
     ];
     const tick600 = yTickEls.find((t) => t.textContent?.trim() === '600')!;
     expect(Number(tick600.getAttribute('y'))).toBeCloseTo(20, 1); // PAD.t 16 + 4
-    const cys = [...el.querySelectorAll<SVGCircleElement>('bx-line-chart g.datum circle')].map((c) =>
-      Number(c.getAttribute('cy')),
+    const cys = [...el.querySelectorAll<SVGCircleElement>('bx-line-chart g.datum circle')].map(
+      (c) => Number(c.getAttribute('cy')),
     );
     expect(Math.min(...cys)).toBeGreaterThanOrEqual(15.9);
   });
