@@ -4,14 +4,16 @@
   "parent": "F-007",
   "title": "Inventory Hobo's UI and map its tokens",
   "goal": "What Hobo needs from bricks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Hobo tokens and shared components mapped to bricks tokens and F-003 steps (read only)",
     "Options for Hobo's look written for the owner: base, or a hobo theme"
   ],
   "dependsOn": [],
   "resources": [
-    "docs/work/records/F-007.md"
+    "docs/work/records/F-007.md",
+    "docs/inventories/2026-12-02-hobo-ui.md",
+    "generated:backlog-views"
   ],
   "capabilities": [
     "typescript",
@@ -30,14 +32,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. 2026-12-02: implemented as the Hobo UI inventory (docs/inventories/2026-12-02-hobo-ui.md), read-only on Hobo origin/main; gap candidates H1-H7 named in the F-007 record. No actual: not measured separately.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
-  }
+  },
+  "prs": [
+    {
+      "pr": 55,
+      "note": "T01"
+    }
+  ]
 }
