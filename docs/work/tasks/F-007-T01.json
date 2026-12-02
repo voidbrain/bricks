@@ -2,16 +2,18 @@
   "version": 1,
   "id": "F-007-T01",
   "parent": "F-007",
-  "title": "Inventory Hobo's UI and map its tokens",
-  "goal": "What Hobo needs from bricks",
-  "status": "planned",
+  "title": "Inventory NERV's hand-rolled UI against bricks (refresh) and the mirror swap list",
+  "goal": "What NERV needs from bricks today, and the mirror swap plan for nerv:F-130-T18",
+  "status": "implemented",
   "acceptance": [
-    "Hobo tokens and shared components mapped to bricks tokens and F-003 steps (read only)",
-    "Options for Hobo's look written for the owner: base, or a hobo theme"
+    "NERV origin/main web/src, dashboard and palette read (read only); every hand-rolled surface mapped to the bricks piece that replaces it, or named as a gap candidate",
+    "Token mapping (NERV var(--…) against bricks semantic and component tokens) and the mirror list (combobox, sortable-list, work-graph) with the swap plan via nerv:F-130-T18, recorded with dates",
+    "Gaps named as owned backlog candidates in the F-007 record; no NERV record created from bricks"
   ],
   "dependsOn": [],
   "resources": [
-    "docs/work/records/F-007.md"
+    "docs/work/records/F-007.md",
+    "docs/inventories/2026-12-02-nerv-ui.md"
   ],
   "capabilities": [
     "typescript",
@@ -30,14 +32,14 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Re-scoped 2026-12-02 by the owner's directive (coordinator brief: inventory of NERV's hand-rolled UI against bricks plus the mirror/swap list for nerv:F-130-T18); the original Hobo inventory and look options stay owed before F-007-T02/T03, proposed as a new step in the record. Done 2026-12-02 on branch docs/f-007-t01-nerv-inventory (PR not opened yet). No actual: the step's start time was not recorded.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   }
 }

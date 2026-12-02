@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 26.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
+**Remaining effort:** 24.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -536,6 +536,46 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-007"></a>[✨ F-007](#top)
+
+**Hobo adoption: what bricks ships for Hobo**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h agent + 0.25 h owner | [F-004-T06](#f-004-t06) | — | 🤖 | — | — |
+
+💻 **→** Next: the PR and CI for the NERV inventory; the Hobo re-plan is proposed in details.
+
+| | |
+|---|---|
+| **Issue** | Hobo writes its shared components for bricks (Hobo F-010 tracks its move). This record owns bricks' side: what Hobo needs and a migration note. Hobo's look (warm off-white, teal accent) is either `base` or a new theme, decided with the owner when the inventory is done. |
+| **Reproduce** | Hobo has its own tokens in src/styles.scss. |
+| **Check** | An inventory of Hobo's tokens and components mapped to bricks; its look as a theme or `base` (owner's call); a migration note in a released version. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
+|---|---|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="f-007-t01"></a>F-007-T01 — Inventory NERV's hand-rolled UI against bricks (refresh) and the mirror swap list | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-007-T02](#f-007-t02) | 🤖 |
+| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Owner picks Hobo's look: base or a Hobo theme | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-007-T01](#f-007-t01) | [F-007-T03](#f-007-t03) | ⏳ 🤔 |
+| 🟡 Medium | <a id="f-007-t03"></a>F-007-T03 — Migration note for Hobo and the release that carries it | 3 h | 0 h | 3 h | Planned | [F-007-T02](#f-007-t02), [F-004-T06](#f-004-t06) | — | ⏳ 🤖 |
+| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h agent + 0.25 h owner | 0 of 3 completed | | | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/F-007.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [NERV UI inventory 2026-12-02](inventories/2026-12-02-nerv-ui.md) (F-007-T01, branch `docs/f-007-t01-nerv-inventory`, PR not opened yet) |
+| Opened | 2026-11-25 |
+| Verification | Documentation · 2026-12-02 · docs-only; local `check:fast`, `check:work`, `check:backlog`, `npm test` and `npm run build` green; PR CI (browser suite included) pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Grover adoption: what bricks ships for Grover**
@@ -739,46 +779,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-27 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-### <a id="f-007"></a>[✨ F-007](#top)
-
-**Hobo adoption: what bricks ships for Hobo**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h agent + 0.25 h owner | [F-004-T06](#f-004-t06) | — | 🤖 | — | — |
-
-💻 **→** Next: F-007-T01 — Inventory Hobo's UI and map its tokens (Planned).
-
-| | |
-|---|---|
-| **Issue** | Hobo writes its shared components for bricks (Hobo F-010 tracks its move). This record owns bricks' side: what Hobo needs and a migration note. Hobo's look (warm off-white, teal accent) is either `base` or a new theme, decided with the owner when the inventory is done. |
-| **Reproduce** | Hobo has its own tokens in src/styles.scss. |
-| **Check** | An inventory of Hobo's tokens and components mapped to bricks; its look as a theme or `base` (owner's call); a migration note in a released version. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟡 Medium | <a id="f-007-t01"></a>F-007-T01 — Inventory Hobo's UI and map its tokens | 2 h | 0 h | 2 h | Planned | — | [F-007-T02](#f-007-t02) | 🤖 |
-| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Owner picks Hobo's look: base or a Hobo theme | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-007-T01](#f-007-t01) | [F-007-T03](#f-007-t03) | ⏳ 🤔 |
-| 🟡 Medium | <a id="f-007-t03"></a>F-007-T03 — Migration note for Hobo and the release that carries it | 3 h | 0 h | 3 h | Planned | [F-007-T02](#f-007-t02), [F-004-T06](#f-004-t06) | — | ⏳ 🤖 |
-| 🔴 Large | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 5 h agent + 0.25 h owner | 0 of 3 completed | | | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-007.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
 
 </details>
 
