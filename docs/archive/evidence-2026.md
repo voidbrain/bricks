@@ -31,3 +31,21 @@ Next action / closure evidence (superseded by the 2026-12-02 PR lines in the rec
 PR / evidence (tests and independent reviews of the first steps):
 
 [#7](https://github.com/voidbrain/bricks/pull/7) (F-003-T01); Test: `projects/bricks/components/primitives.spec.ts` and `e2e/catalogue.spec.ts` (`bbe6399`); Review: independent review on PR #7 2026-11-25 (Claude Opus 5.5): tokens, themes, keyboard, focus and exports checked; added `touch` on blur so reactive and signal forms mark controls touched (`projects/bricks/components/forms.spec.ts`); [#8](https://github.com/voidbrain/bricks/pull/8) (F-003-T07); [#9](https://github.com/voidbrain/bricks/pull/9) (F-003-T03); Test: `projects/bricks/live/live.spec.ts` (`83a32d6`); Review: independent review on PR #9 2026-11-26 (Claude Opus 5.5): render-once, changed-value-only and keyed add/move/remove/patch checked against node identity and MutationObserver; exports, purity lint, three themes with axe checked; added duplicate-key, move, N to 0 to N tests and an `on*` attribute guard in `setAttr`, and documented the Angular hosting pattern in `docs/STYLE-GUIDE.md`.
+
+Moved 2026-12-02 (F-003-T06 record update, over the record budget): the superseded F-003-T05 implementation entry, the earlier estimates and the landed steps' test details, verbatim; the record keeps the current next action and links here.
+
+Estimates (superseded by the 2026-12-02 0 h line in the record):
+
+2026-12-02: 6 h agent remaining over 1 open step (F-003-T06) after F-003-T05 implemented. Not a measurement.
+
+2026-12-01: 11 h agent remaining over 2 open step(s) (F-003-T05, F-003-T06) after F-003-T04 implemented. Not a measurement.
+
+2026-12-01: 16 h agent remaining over 3 open step(s) (F-003-T04..T06) after F-003-T02 implemented. Not a measurement.
+
+Next action / closure evidence (superseded by PR #50 merged):
+
+2026-12-02: F-003-T05 implemented on branch `feat/f-003-t05-patterns` (PR not opened yet): `bx-status-row` (a `bx-list-row` naming a thing, a `bx-badge` saying the `status` on a `tone`, optional `detail` meta and a `[bx-status-row-actions]` slot), `bx-approval-card` (a `bx-card` named by its `heading`, body slot, `effect` what-will-happen text, approve/reject buttons emitting `approved`/`rejected`, never acting itself) and `bx-empty-state` (`[bx-empty-state-icon]` slot, `title`, `hint`, optional action button emitting `action`) in `@voidbrain/bricks/patterns`, named in `PATTERNS`. Component tokens `--bx-status-row-*`/`--bx-approval-card-*`/`--bx-empty-state-*` on every theme root, catalogue demos in all four themes, style-guide entries. Demand: nerv's dashboard hand-rolls status rows, approval cards (the Orange gate) and empty states today (`web/src/live-index-card.ts` rows and `li.empty`, `dashboard/shell.ts` approvals panel, `ui.ts` the thin layer bricks replaces); NERV mirrors bricks contracts until `nerv:F-130-T18`. Assumptions: the status row is not interactive (its actions are the consumer's own buttons); approve/reject and empty-state action labels are translatable inputs (defaults Approve/Reject); the empty-state action shows only when `actionLabel` is set. The patterns entry-point spec now expects the three names: a deliberate requirement change, patterns landed. Failing tests first (`cb142c1`). Local checks: unit 197+1, browser 50 (axe every theme, keyboard on the approval buttons, reduced motion), build, `check:fast`, `check:work` green; coverage functions 94.7 %, no drop (the new pattern files 100 %). Next: the PR and its CI.
+
+PR / evidence (tests of the landed steps T02, T04, T05):
+
+T02: branch `feat/f-003-t02-components` (PR #47); Test: `form-field.spec.ts`, `list-row.spec.ts`, `tabs.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`d9289d0`, failing first); T04: branch `feat/f-003-t04-dialog-toast` (PR #48); Test: `dialog.spec.ts`, `toast.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`7412abf`, failing first); T05: branch `feat/f-003-t05-patterns` (PR pending); Test: `status-row.spec.ts`, `approval-card.spec.ts`, `empty-state.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`cb142c1`, failing first)
