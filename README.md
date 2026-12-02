@@ -14,7 +14,7 @@ Status: first content (0.1.0, unpublished; it will be published on the public np
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | `bx-button`, `bx-input`, `bx-select`, `bx-toggle`, `bx-tag`, `bx-icon`, `bx-card`, `bx-badge` |
 | `@voidbrain/bricks/surfaces` | the genUI contract (schemas, `validateSurfaceResult`) and `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card`, `bx-surface` |
-| `@voidbrain/bricks/patterns` | `bx-status-row`, `bx-approval-card`, `bx-empty-state` (`PATTERNS`); data table and filters land on demand (F-003) |
+| `@voidbrain/bricks/patterns` | `bx-status-row`, `bx-approval-card`, `bx-empty-state`, `bx-data-table`, `bx-filter-bar` (`PATTERNS`) |
 
 Using it in a project (once published on npm, F-004):
 

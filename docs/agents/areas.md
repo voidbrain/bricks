@@ -12,7 +12,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 
 ## Components and patterns
 
-- Code: `projects/bricks/components/` (primitives and components), `patterns/` (status row, approval card, empty state; data table and filters still to come). Each component: a file, a spec, an export from `public-api.ts`, a catalogue entry in every theme, a style-guide line. A pattern composes components and imports them only by package name (`@voidbrain/bricks/components`).
+- Code: `projects/bricks/components/` (primitives and components), `patterns/` (status row, approval card, empty state, data table, filter bar). Each component: a file, a spec, an export from `public-api.ts`, a catalogue entry in every theme, a style-guide line. A pattern composes components and imports them only by package name (`@voidbrain/bricks/components`).
 - Inputs and outputs only: no injected services, no HTTP, routing, maps or storage. A project's behaviour stays in the project; shared domain logic belongs in 🧊 blocks (`voidbrain/blocks`), not here.
 - Added only on real demand (AGENTS.md); the planned set (button, input, select, toggle, tag, form field, list row, tabs, dialog, toast; status row, approval card, data table, filters, empty state) is in F-003, each step naming its first consumer.
 

@@ -74,6 +74,8 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-status-row-gap` | status row (`bx-status-row`) gap between the status badge and the actions |
 | `--bx-approval-card-effect`, `--bx-approval-card-gap` | approval card (`bx-approval-card`) what-will-happen text colour; gap between the approve and reject buttons |
 | `--bx-empty-state-gap`, `--bx-empty-state-padding`, `--bx-empty-state-fg`, `--bx-empty-state-hint`, `--bx-empty-state-icon` | empty state (`bx-empty-state`) gap between icon, title, hint and action; padding; title text, hint text and icon slot colours |
+| `--bx-data-table-bg`, `--bx-data-table-fg`, `--bx-data-table-border`, `--bx-data-table-header-fg`, `--bx-data-table-padding`, `--bx-data-table-sort` | data table (`bx-data-table`) surface, text, row lines, header text and cell padding; the sorted column's header text and chevron (the accent) |
+| `--bx-filter-bar-gap` | filter bar (`bx-filter-bar`) gap between the filter fields |
 
 ### Themes
 
@@ -137,6 +139,8 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 | `bx-status-row` | `patterns` | a row naming a thing with its status: a `bx-list-row` (the `label`, optional `detail` meta) with a `bx-badge` saying the `status` on a `tone` and a `[bx-status-row-actions]` slot for the consumer's own buttons; not interactive, emits nothing |
 | `bx-approval-card` | `patterns` | a card presenting one action for owner approval: a `bx-card` named by its `heading` (`headingLevel`), a body slot, the `effect` text saying what will happen, and approve/reject buttons (`approveLabel`, `rejectLabel`) emitting `approved`/`rejected`; it never acts itself, the consumer performs the action |
 | `bx-empty-state` | `patterns` | an empty state: a `[bx-empty-state-icon]` slot (a decorative icon or an illustration), a `title`, an optional `hint`, and an action button when `actionLabel` is set, emitting `action` |
+| `bx-data-table` | `patterns` | a data table named by `label`, with keyed rows (`track row.id`): `columns` (`TableColumn`: `id`, `label`, optional `sortable` and `align` `start`/`end`) and `rows` (`TableRow`: `id`, `cells` holding the text per column id). A sortable header is a button cycling none → ascending → descending → none, reported with `aria-sort` and a chevron; the table sorts its rows by the active column's cell text (numbers in text compare numerically) and emits `sortChange` (`TableSort`, or null when the sort clears). `selectable` makes the first cell of every row a button emitting `rowSelect` with the row id. Cells are text, never markup; the consumer shows its own empty state |
+| `bx-filter-bar` | `patterns` | a bar of filters bound by inputs and outputs: `filters` (`FilterDefinition`: `id`, `label`, `kind` `text` or `select`, `options` for a select, optional `placeholder`), one `bx-form-field` wrapping a `bx-input` or `bx-select` each; `[(values)]` holds the value per filter id (a missing id reads as empty) and emits `valuesChange` on every edit. The bar filters nothing itself: the consumer applies the values to its own rows |
 | `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card` | `surfaces` | NERV's four genUI cards, same component ids, schemas and validation |
 | `bx-surface` | `surfaces` | validates one surface payload and renders its card, or a rejection alert; emits `rejected` and `checklistToggle` |
 
