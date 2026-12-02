@@ -403,7 +403,14 @@ const SPRITE =
         [label]="'Work graph (' + key + ')'"
         [nodes]="workGraphNodes"
         [edges]="workGraphEdges"
+        [selectedIds]="workGraphSelected()"
+        [handleTemplate]="workGraphHandle"
+        (nodeOpen)="workGraphEvent.set('nodeOpen: ' + $event)"
+        (selectionToggle)="toggleWorkGraph($event.id)"
+        (menuRequest)="workGraphEvent.set('menuRequest: ' + $event)"
       />
+      <ng-template #workGraphHandle><span class="hint" aria-hidden="true">⠿</span></ng-template>
+      <p class="hint" data-testid="work-graph-events">{{ workGraphEvent() }}</p>
 
       <h3>Sortable list</h3>
       <bx-sortable-list
@@ -907,6 +914,13 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  protected readonly workGraphSelected = signal<readonly string[]>([]);
+  protected readonly workGraphEvent = signal('');
+  protected toggleWorkGraph(id: string): void {
+    this.workGraphSelected.update((ids) =>
+      ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
+    );
+  }
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly openDialog = signal<string | null>(null);

@@ -322,7 +322,9 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.componentInstance.menu.set('');
     title.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', bubbles: true }));
     expect(f.componentInstance.menu()).toBe('');
-    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true }));
+    title.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true }),
+    );
     expect(f.componentInstance.menu()).toBe('A');
   });
 

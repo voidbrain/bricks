@@ -57,7 +57,7 @@ export interface WorkGraphLayout {
 }
 
 export const WORK_GRAPH_CARD_WIDTH = 224;
-const CARD_H = 92;
+const CARD_H = 104;
 const COL_GAP = 40;
 const ROW_GAP = 40;
 const PAD = 12;

@@ -943,7 +943,7 @@ test.describe('catalogue', () => {
     const firstNode = graph.locator('.bx-wg-title').first();
     await firstNode.focus();
     await firstNode.press('ArrowRight');
-    await expect(graph.locator('.bx-wg-node').nth(1)).toBeFocused();
+    await expect(graph.locator('.bx-wg-title').nth(1)).toBeFocused();
     await graph.locator('[data-testid="bx-wg-view-text"]').click();
     await expect(graph.locator('[data-testid="bx-wg-text-list"] li')).toHaveCount(4);
     await graph.locator('[data-testid="bx-wg-view-draw"]').click();
