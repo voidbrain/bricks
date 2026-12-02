@@ -439,7 +439,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-012-t01"></a>F-012-T01 — Licence allow-list tool | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-012-T02](#f-012-t02) | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan; [PR #51](https://github.com/voidbrain/bricks/pull/51) T01 |
-| 🟢 Small | <a id="f-012-t02"></a>F-012-T02 — Run the licence check in CI | 0.5 h | 0 h | 0.5 h | Planned | [F-012-T01](#f-012-t01) | — | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan |
+| 🟢 Small | <a id="f-012-t02"></a>F-012-T02 — Run the licence check in CI | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-012-T01](#f-012-t01) | — | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan |
 | 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
 
 <details>
@@ -449,7 +449,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-012-T01: [PR #24](https://github.com/voidbrain/bricks/pull/24) plan; [PR #51](https://github.com/voidbrain/bricks/pull/51) T01 · F-012-T02: [PR #24](https://github.com/voidbrain/bricks/pull/24) plan. [#24](https://github.com/voidbrain/bricks/pull/24) (plan, green CI); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; 2026-12-02: T01 on branch `feat/f-012-t01-licence` (failing tests, then the check; no PR yet) ; T01: [#51](https://github.com/voidbrain/bricks/pull/51) |
+| PR / evidence | Steps: F-012-T01: [PR #24](https://github.com/voidbrain/bricks/pull/24) plan; [PR #51](https://github.com/voidbrain/bricks/pull/51) T01 · F-012-T02: [PR #24](https://github.com/voidbrain/bricks/pull/24) plan. [#24](https://github.com/voidbrain/bricks/pull/24) (plan, green CI); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; 2026-12-02: T01 on branch `feat/f-012-t01-licence` (failing tests, then the check; no PR yet) ; T01: [#51](https://github.com/voidbrain/bricks/pull/51); [#59](https://github.com/voidbrain/bricks/pull/59) |
 | Opened | 2026-11-26 |
 | Verification | Unit/integration: 2026-12-02, `npm run test:tools` (27 tests) and `npm run check:licences` pass locally. CI: pending (F-012-T02). |
 | Reviewed | 2026-12-02 |
