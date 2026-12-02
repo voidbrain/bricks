@@ -47,3 +47,7 @@ PRs #32–#60 green: 0.6.0 ships the sortable list (F-015); 0.7.0 ships image-ch
 ## 2026-12-02 — main `6f446af`
 
 Closed F-013 (image-choice surface) and F-016 (local-time chart axis): both ship in @voidbrain/bricks@0.7.0 — tag v0.7.0 on the release merge, publish green with the owner's npm approval, latest moved; consumers nerv:F-143 and grover:F-029 adopt from this version.
+
+## 2026-12-02 — main `541f0c0`
+
+Closed F-019 (side-by-side column charts): #65 shipped rotated labels and the guarded orientation input, released in 0.8.0 (tag v0.8.0 on the #66 merge, publish green with the owner approval, latest on npm). NERV's side-by-side layout consumes it next.

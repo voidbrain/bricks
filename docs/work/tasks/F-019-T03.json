@@ -4,7 +4,7 @@
   "parent": "F-019",
   "title": "Release the column charts in a version nerv can install",
   "goal": "a published bricks minor carries the column variants for nerv's side-by-side charts",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "The orchestrator cuts the release from main after this branch lands: a minor version bump, the release heading over the [Unreleased] entries, the tag and the publish as for F-015-T02 and B-003",
     "the changelog release names the column variants; nerv can depend on the version and pair its two charts"
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Version bump, changelog heading, tag and publish as for F-017-T05. Estimated 2026-12-02. Not a measurement.",
+    "estimate": "0 h remaining",
+    "basis": "Estimated 2026-12-02 at agent speed: version bump, changelog heading, tag and publish as for earlier releases. Not a measurement. 2026-12-02: released \u2014 tag v0.8.0, publish green with the owner approval; 0 h remaining.",
     "reviewed": "2026-12-02",
-    "agentHours": 0.75,
+    "agentHours": 0,
     "baselineAgentHours": 0.75,
     "estimateAgentHours": 0.75
   },

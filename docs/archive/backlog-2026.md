@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 3 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
 
@@ -185,6 +185,40 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | PR / evidence | Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: [#54](https://github.com/voidbrain/bricks/pull/54) (merged; named by the 2026-12-02 audit); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016); [#60](https://github.com/voidbrain/bricks/pull/60) |
 | Opened | 2026-11-27 |
 | Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### F-019
+
+**Vertical (column) bar and stacked charts with rotated category labels**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-02: T01/T02: #65 merged green CI (rotated column labels, guarded orientation, catalogue pair, axe every theme + 320 px); T03: release 0.8.0 — tag v0.8.0 on the #66 merge, publish green with the owner's npm approval, latest 0.8.0 on the registry.
+
+| | |
+|---|---|
+| **Issue** | Owner request 2026-12-02 (work-queue item 0f): "a vertical (column) variant of the bar and stacked bar charts … so a chart is narrow enough to sit beside another" — 𖣂 nerv puts its two charts side by side (stacked columns on the phone come later in nerv, not here). `bx-bar-chart` and `bx-stacked-bar-chart` already took `orientation` with a vertical default (F-014-T04/T05); what was missing were rotated column category labels (long names collided), the input guard, and tested, axe-clean side-by-side samples. |
+| **Reproduce** | `projects/bricks/components/bar-chart.ts` before the change: vertical bars drew centre-anchored horizontal category labels at the plot bottom; an `orientation` value that was neither name silently drew the column; the catalogue showed no column pair. |
+| **Check** | Columns rotate their category labels −45° when the widest label's estimated diagonal footprint fits the band step, −90° when it does not (both branches tested); the value axis stays on the left with nice whole ticks (counts integer); an invalid `orientation` reads as the default; the data table, aria labels, readout and desc are identical to horizontal; the catalogue pairs the two column variants, axe-clean in every theme and at 320 px (F-019-T01, T02), and ships in a release nerv can use (T03). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-02: T01/T02: #65 merged green CI (rotated column labels, guarded orientation, catalogue pair, axe every theme + 320 px); T03: release 0.8.0 — tag v0.8.0 on the #66 merge, publish green with the owner's npm approval, latest 0.8.0 on the registry. 2026-12-02: released in 0.8.0 (this PR); after merge: tag v0.8.0 and the npm publish, then the NERV side-by-side layout (nerv:F-161 or its own step) consumes it. 2026-12-02 (T01–T02 implemented on `feat/0f-vertical-charts`, not yet PR'd): failing tests committed first (`2c7c2a2`: unit rotation/guard/parity specs, browser column-sample test with axe in every theme and 320 px), then the implementation (`7e7a672`: `toChartOrientation`, `chartLabelWidth` and `categoryLabelRotation` in `chart-base.ts`; rotated `text.cat` labels with a grown bottom pad and height floor in both charts; the catalogue's side-by-side column pair). The request read "horizontal stays the default", but the shipped default has been `vertical` since F-014 — the default is unchanged (flipping it would silently restyle existing consumers, and the commit-1 specs pin today's behaviour). 2026-12-02: opened from the owner's request. T03 (the 0.8.0 release nerv installs) is the orchestrator's step; no version bump here.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | local: `2c7c2a2` (tests), `7e7a672` (implementation); PR — pending; [#65](https://github.com/voidbrain/bricks/pull/65) |
+| Opened | 2026-12-02 |
+| Verification | Unit/integration · Pending · Unit 245+1 pass, the chart browser tests pass locally; CI pending |
 | Reviewed | 2026-12-02 |
 
 </details>
