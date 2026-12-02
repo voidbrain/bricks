@@ -747,6 +747,11 @@ test.describe('catalogue', () => {
     await page.keyboard.press('End');
     await expect(bar.locator('g.datum').last()).toBeFocused();
 
+    // B-003: the counts chart's value-axis labels are nice whole numbers, not equal splits of the domain
+    const axisLabels = await bar.locator('svg.svg > text.tick[text-anchor="end"]').allTextContents();
+    expect(axisLabels.length).toBeGreaterThan(0);
+    for (const text of axisLabels) expect(text.trim()).toMatch(/^-?\d+$/);
+
     const stacked = eva.locator('bx-stacked-bar-chart');
     await stacked.locator('g.datum').first().focus();
     await page.keyboard.press('ArrowRight');
