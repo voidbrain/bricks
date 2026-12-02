@@ -724,15 +724,15 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const bars = section.locator('bx-bar-chart');
-      await expect(bars).toHaveCount(2);
+      await expect(bars).toHaveCount(3);
       await expect(bars.first().locator('svg.svg > title')).toHaveText(
         `Flights per month (${theme})`,
       );
       await expect(bars.first().locator('rect.bar')).toHaveCount(4);
       await expect(bars.nth(1).locator('svg.svg > desc')).toContainText('relay: 14');
       const stacked = section.locator('bx-stacked-bar-chart');
-      await expect(stacked.locator('rect.segment')).toHaveCount(9);
-      await expect(stacked.locator('rect.overlay')).toHaveCount(6);
+      await expect(stacked.locator('rect.segment')).toHaveCount(18);
+      await expect(stacked.locator('rect.overlay')).toHaveCount(12);
       const donut = section.locator('bx-donut-chart');
       await expect(donut.locator('path.slice')).toHaveCount(5);
       await expect(donut.locator('text.total')).toHaveText('19 packs');
@@ -754,7 +754,7 @@ test.describe('catalogue', () => {
     expect(axisLabels.length).toBeGreaterThan(0);
     for (const text of axisLabels) expect(text.trim()).toMatch(/^-?\d+$/);
 
-    const stacked = eva.locator('bx-stacked-bar-chart');
+    const stacked = eva.locator('bx-stacked-bar-chart').first();
     await stacked.locator('g.datum').first().focus();
     await page.keyboard.press('ArrowRight');
     await expect(stacked.locator('.readout')).toHaveText('In progress, relay: 3 (21.4 %)');
@@ -766,6 +766,52 @@ test.describe('catalogue', () => {
     await expect(donut.locator('.readout')).toHaveText('Other: 2 packs (10.5 %)');
     await donut.locator('summary').click();
     await expect(donut.locator('table.data-table tbody tr')).toHaveCount(6);
+  });
+
+  test('column charts (F-019): vertical bar and stacked variants show rotated category labels and whole ticks, axe-clean in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const columns = section.locator('[data-testid="bar-chart-columns"]');
+      const stackedColumns = section.locator('[data-testid="stacked-bar-columns"]');
+      await expect(columns.locator('svg.svg > title')).toHaveText(`Flights as columns (${theme})`);
+      await expect(columns.locator('g.datum rect.bar')).toHaveCount(4);
+      const cats = columns.locator('g.datum text.cat');
+      await expect(cats).toHaveCount(4);
+      expect((await cats.first().getAttribute('transform')) ?? '').toMatch(/^rotate\(-45 /);
+      await expect(stackedColumns.locator('svg.svg > title')).toHaveText(
+        `Records as columns (${theme})`,
+      );
+      await expect(stackedColumns.locator('svg.svg > text.cat')).toHaveCount(3);
+      await expect(stackedColumns.locator('rect.segment')).toHaveCount(9);
+      // the value axis keeps whole-number labels in the columns
+      const axis = await columns.locator('svg.svg > text.tick').allTextContents();
+      expect(axis.length).toBeGreaterThan(0);
+      for (const text of axis) expect(text.trim(), theme).toMatch(/^-?\d+$/);
+    }
+
+    for (const theme of THEMES) {
+      const section = `section[data-bx-theme="${theme}"]`;
+      const results = await new AxeBuilder({ page })
+        .include(`${section} [data-testid="bar-chart-columns"]`)
+        .include(`${section} [data-testid="stacked-bar-columns"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+
+    // a column chart is narrow enough to sit beside another: at 320 px the page holds without sideways scroll
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('the contrast check composites a translucent colour over its background instead of reading it as opaque', async ({

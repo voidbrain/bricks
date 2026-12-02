@@ -191,6 +191,40 @@ export function bandScale(
   return { step, width, start: (index) => range[0] + step * index + (step - width) / 2 };
 }
 
+/** The `orientation` inputs of `bx-bar-chart` and `bx-stacked-bar-chart` (F-019). */
+export const CHART_ORIENTATIONS = ['horizontal', 'vertical'] as const;
+export type ChartOrientation = (typeof CHART_ORIENTATIONS)[number];
+
+/** Input guard (F-019): an `orientation` that is neither value reads as `fallback`, like the other guard transforms. */
+export function toChartOrientation(
+  value: unknown,
+  fallback: ChartOrientation = 'vertical',
+): ChartOrientation {
+  return (CHART_ORIENTATIONS as readonly unknown[]).includes(value)
+    ? (value as ChartOrientation)
+    : fallback;
+}
+
+/** Estimated drawn width of a category label in axis units: characters × the advance of the 11 px tick font. */
+export function chartLabelWidth(label: string): number {
+  return label.length * 6.5;
+}
+
+/**
+ * Category-label rotation for a column chart (F-019-T01): −45° when the widest label's diagonal footprint
+ * (0.71 × its estimated width) fits inside the band step, −90° when it does not. `depth` is the space the
+ * labels need below the value axis. The width is an estimate on purpose: these SVG texts have no layout
+ * to measure in tests, so the fit rule is the character count against the step, pinned by the specs.
+ */
+export function categoryLabelRotation(
+  labels: readonly string[],
+  step: number,
+): { readonly angle: 45 | 90; readonly depth: number } {
+  const widest = labels.length ? Math.max(...labels.map(chartLabelWidth)) : 0;
+  const diagonal = widest * Math.SQRT1_2;
+  return diagonal <= step ? { angle: 45, depth: diagonal } : { angle: 90, depth: widest };
+}
+
 /** A share of a whole as text, `40 %`, one decimal at most. */
 export function formatChartShare(part: number, whole: number): string {
   if (!(whole > 0) || !Number.isFinite(part)) return '—';

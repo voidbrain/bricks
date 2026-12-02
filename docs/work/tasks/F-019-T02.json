@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-019-T02",
+  "parent": "F-019",
+  "title": "bx-stacked-bar-chart columns, the catalogue pair and the style guide",
+  "goal": "the stacked chart takes the same column treatment and the catalogue proves the pairing",
+  "status": "implemented",
+  "acceptance": [
+    "The stacked chart rotates its category labels with the same fit rule and guard as the bar chart, totals keep sitting above their stacks, and the data table, aria labels and readout match the horizontal orientation",
+    "the charts section shows both column variants side by side in every theme; the browser suite checks the rotated labels, whole value ticks, axe (every theme and the 20 Theme-Mode-Accent combinations) and 320 px",
+    "docs/STYLE-GUIDE.md names the rotation rule on the chart row; failing tests committed before the implementation"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/stacked-bar-chart.ts",
+    "projects/bricks/components/chart.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/agents/areas.md",
+    "docs/work/records/F-019.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h remaining",
+    "basis": "Implemented 2026-12-02 on feat/0f-vertical-charts after the committed failing specs (2c7c2a2 tests, 7e7a672 implementation). Estimated 2026-12-02. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "prs": []
+}

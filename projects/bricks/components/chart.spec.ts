@@ -685,6 +685,148 @@ describe('bx-stacked-bar-chart', () => {
   });
 });
 
+// F-019: the vertical (column) variant — bands run left to right, the value axis sits at the left with
+// nice whole ticks, and category labels rotate so columns can sit side by side (45° when the diagonal
+// footprint of the widest label fits the band step, 90° when it does not).
+const LONG_LABELS = [
+  'Hangar bay inspection roster A',
+  'Hangar bay inspection roster B',
+  'Hangar bay inspection roster C',
+  'Hangar bay inspection roster D',
+  'Hangar bay inspection roster E',
+  'Hangar bay inspection roster F',
+];
+
+describe('column charts (F-019)', () => {
+  it('orients the bar chart as columns: horizontal bands, whole value ticks at the left, 45° category labels', async () => {
+    const { fixture, host, el } = await renderCharts();
+    const chart = el.querySelector('bx-bar-chart')!;
+    const bars = [...chart.querySelectorAll<SVGRectElement>('rect.bar')];
+    expect(bars).toHaveLength(3);
+    // the bands run left to right, one equal slot per category
+    const xs = bars.map((r) => Number(r.getAttribute('x')));
+    expect(xs[1]!).toBeGreaterThan(xs[0]!);
+    expect(xs[2]!).toBeGreaterThan(xs[1]!);
+    expect(new Set(bars.map((r) => Number(r.getAttribute('width')))).size).toBe(1);
+    // short labels in wide bands rotate 45° and end-anchor under their bar
+    const cats = [...chart.querySelectorAll<SVGTextElement>('g.datum text.cat')];
+    expect(cats.map((t) => t.textContent?.trim())).toEqual(['Sep', 'Oct', 'Dec']);
+    expect(cats.map((t) => t.getAttribute('text-anchor'))).toEqual(['end', 'end', 'end']);
+    for (const t of cats) expect(t.getAttribute('transform')).toMatch(/^rotate\(-45 /);
+    // the value axis is the left tick column: untransformed, whole numbers on a counts axis
+    const ticks = [...chart.querySelectorAll<SVGTextElement>('svg.svg > text.tick')];
+    expect(ticks.length).toBeGreaterThan(0);
+    expect(ticks.every((t) => t.getAttribute('transform') === null)).toBe(true);
+    expect(ticks.map((t) => t.textContent?.trim())).toEqual(['0', '2', '4', '6', '8', '10']);
+    // horizontal bars keep their unrotated left-hand category labels
+    host.orientation.set('horizontal');
+    await fixture.whenStable();
+    expect(chart.querySelector('text.cat')).toBeNull();
+    // an invalid orientation reads as the default column, like the other input guards
+    host.orientation.set('sideways' as 'vertical');
+    await fixture.whenStable();
+    expect(chart.querySelector('g.datum text.cat')?.getAttribute('transform')).toMatch(
+      /^rotate\(-45 /,
+    );
+    const xAfter = Number(chart.querySelector<SVGRectElement>('rect.bar')!.getAttribute('x'));
+    expect(xAfter).toBeCloseTo(xs[0]!);
+  });
+
+  it('rotates long bar category labels upright (90°) and grows the plot so they stay inside the viewBox', async () => {
+    const { fixture, host, el } = await renderCharts();
+    const chart = el.querySelector('bx-bar-chart')!;
+    host.bars.set(LONG_LABELS.map((label) => ({ label, value: 3 })));
+    await fixture.whenStable();
+    const cats = [...chart.querySelectorAll<SVGTextElement>('g.datum text.cat')];
+    expect(cats).toHaveLength(6);
+    for (const t of cats) {
+      const m = /^rotate\(-90 ([\d.]+) ([\d.]+)\)$/.exec(t.getAttribute('transform')!);
+      expect(m, t.textContent?.trim()).not.toBeNull();
+      const x = Number(m![1]);
+      const y = Number(m![2]);
+      // inside the plot band horizontally; the whole label above the viewBox bottom (30 chars × 6.5 units)
+      expect(x).toBeGreaterThanOrEqual(48);
+      expect(x).toBeLessThanOrEqual(800 - 16);
+      expect(y + 30 * 6.5).toBeLessThanOrEqual(
+        Number(el.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]),
+      );
+    }
+    // the chart grows past the requested 240 to hold its rotated labels
+    const h = Number(chart.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]);
+    expect(h).toBeGreaterThan(240);
+  });
+
+  it('orients the stacked chart as columns with 45° category labels, totals above the stacks, and flips to 90° for long names', async () => {
+    const { fixture, host, el } = await renderCharts();
+    const stacked = el.querySelector('bx-stacked-bar-chart')!;
+    const segments = [...stacked.querySelectorAll<SVGRectElement>('rect.segment')];
+    expect(segments).toHaveLength(4);
+    // alpha's stack sits left of beta's: the bands run horizontally with equal slot widths
+    expect(Number(segments[2]!.getAttribute('x'))).toBeGreaterThan(
+      Number(segments[0]!.getAttribute('x')),
+    );
+    expect(new Set(segments.map((r) => Number(r.getAttribute('width')))).size).toBe(1);
+    const cats = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat')];
+    expect(cats.map((t) => t.textContent?.trim())).toEqual(['alpha', 'beta']);
+    expect(cats.map((t) => t.getAttribute('text-anchor'))).toEqual(['end', 'end']);
+    for (const t of cats) expect(t.getAttribute('transform')).toMatch(/^rotate\(-45 /);
+    // the value axis stays the untransformed left tick column; totals keep sitting above their stack
+    const ticks = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.tick')];
+    expect(ticks.every((t) => t.getAttribute('transform') === null)).toBe(true);
+    expect(
+      [...stacked.querySelectorAll('svg.svg > text.value')].map((t) => t.textContent?.trim()),
+    ).toEqual(['8', '3']);
+    // long category names flip the rotation branch to 90°
+    host.categories.set(LONG_LABELS);
+    host.stacks.set([{ name: 'Open', values: [1, 2, 3, 4, 5, 6] }]);
+    await fixture.whenStable();
+    const upright = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat')];
+    expect(upright).toHaveLength(6);
+    for (const t of upright) expect(t.getAttribute('transform')).toMatch(/^rotate\(-90 /);
+    // an invalid orientation reads as the default column; horizontal keeps no rotated labels
+    host.orientation.set('diagonal' as 'vertical');
+    await fixture.whenStable();
+    expect(stacked.querySelector('svg.svg > text.cat')?.getAttribute('transform')).toMatch(
+      /^rotate\(-90 /,
+    );
+    host.orientation.set('horizontal');
+    await fixture.whenStable();
+    expect(stacked.querySelector('text.cat')).toBeNull();
+  });
+
+  it('keeps the data table, aria labels, readout and desc identical between the orientations', async () => {
+    const { fixture, host, el, rows } = await renderCharts();
+    const chart = el.querySelector('bx-bar-chart')!;
+    const stacked = el.querySelector('bx-stacked-bar-chart')!;
+    const snapshot = () => ({
+      barRows: rows('bx-bar-chart'),
+      stackedRows: rows('bx-stacked-bar-chart'),
+      barLabels: [...chart.querySelectorAll('g.datum')].map((g) => g.getAttribute('aria-label')),
+      segmentLabels: [...stacked.querySelectorAll('g.datum')].map((g) =>
+        g.getAttribute('aria-label'),
+      ),
+      barDesc: chart.querySelector('svg desc')?.textContent,
+      stackedDesc: stacked.querySelector('svg desc')?.textContent,
+    });
+    host.orientation.set('vertical');
+    await fixture.whenStable();
+    const datums = [...chart.querySelectorAll<SVGGElement>('g.datum')];
+    datums[0]!.dispatchEvent(new FocusEvent('focus'));
+    await fixture.whenStable();
+    expect(chart.querySelector('.readout')?.textContent).toContain('Sep: 4 flights');
+    const vertical = snapshot();
+    const verticalReadout = chart.querySelector('.readout')?.textContent;
+
+    host.orientation.set('horizontal');
+    await fixture.whenStable();
+    expect(snapshot()).toEqual(vertical);
+    const horizontalDatums = [...chart.querySelectorAll<SVGGElement>('g.datum')];
+    horizontalDatums[0]!.dispatchEvent(new FocusEvent('focus'));
+    await fixture.whenStable();
+    expect(chart.querySelector('.readout')?.textContent).toBe(verticalReadout);
+  });
+});
+
 describe('bx-donut-chart', () => {
   it('draws shares with percentages and a centre total, and groups the smallest into Other past maxSlices', async () => {
     const { fixture, host, el, rows } = await renderCharts();
