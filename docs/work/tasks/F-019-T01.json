@@ -4,7 +4,7 @@
   "parent": "F-019",
   "title": "bx-bar-chart: vertical columns with rotated category labels and an orientation guard",
   "goal": "a bar chart is narrow enough to sit beside another, with legible column labels",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner request 2026-12-02 (work-queue item 0f), first consumer nerv's side-by-side charts.",
     "The vertical (default) orientation draws columns: horizontal bands, the value axis at the left with nice whole ticks (counts stay integers); category labels rotate -45 when the widest label's diagonal footprint (0.71 x the chartLabelWidth estimate) fits the band step and -90 when it does not, the bottom pad and height floor growing so labels stay inside the viewBox",
@@ -37,8 +37,8 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 h remaining",
-    "basis": "Implemented 2026-12-02 on feat/0f-vertical-charts after committed failing specs (2c7c2a2 tests, 7e7a672 implementation). Estimated 2026-12-02. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Implemented 2026-12-02 on feat/0f-vertical-charts after committed failing specs (2c7c2a2 tests, 7e7a672 implementation). Estimated 2026-12-02. Not a measurement. Closed 2026-12-02.",
     "reviewed": "2026-12-02",
     "agentHours": 0,
     "baselineAgentHours": 2,

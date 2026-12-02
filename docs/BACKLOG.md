@@ -1,9 +1,9 @@
 # <a id="top"></a>bricks backlog
 
-Current work ledger, reviewed 2 December 2026 against main `6f446af` ([log](archive/reconciliation-2026.md); PRs #32–#61 green; 0.7.0 published with image-choice (F-013) and the local-time axis (F-016), both closed here; 0.6.0 shipped the sortable list (F-015, closed); F-010 full audit with enforcement on (#57); F-011 first token and skills reviews (#58); F-012 licence CI gate (#59)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 18.75 h agent + 0.25 h owner across 43 open steps of 15 features and 2 other records. Generated from the task files.
+**Remaining effort:** 18 h agent + 0.25 h owner across 40 open steps of 14 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -484,46 +484,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-30 |
 | Verification | Unit/integration · Pending · Unit tests, build and Playwright/axe browser checks pass locally; CI pending |
 | Reviewed | 2026-12-01 |
-
-</details>
-
----
-### <a id="f-019"></a>[✨ F-019](#top)
-
-**Vertical (column) bar and stacked charts with rotated category labels**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-019-T01 — bx-bar-chart: vertical columns with rotated category labels and an orientation guard (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner request 2026-12-02 (work-queue item 0f): "a vertical (column) variant of the bar and stacked bar charts … so a chart is narrow enough to sit beside another" — 𖣂 nerv puts its two charts side by side (stacked columns on the phone come later in nerv, not here). `bx-bar-chart` and `bx-stacked-bar-chart` already took `orientation` with a vertical default (F-014-T04/T05); what was missing were rotated column category labels (long names collided), the input guard, and tested, axe-clean side-by-side samples. |
-| **Reproduce** | `projects/bricks/components/bar-chart.ts` before the change: vertical bars drew centre-anchored horizontal category labels at the plot bottom; an `orientation` value that was neither name silently drew the column; the catalogue showed no column pair. |
-| **Check** | Columns rotate their category labels −45° when the widest label's estimated diagonal footprint fits the band step, −90° when it does not (both branches tested); the value axis stays on the left with nice whole ticks (counts integer); an invalid `orientation` reads as the default; the data table, aria labels, readout and desc are identical to horizontal; the catalogue pairs the two column variants, axe-clean in every theme and at 320 px (F-019-T01, T02), and ships in a release nerv can use (T03). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-019-t01"></a>F-019-T01 — bx-bar-chart: vertical columns with rotated category labels and an orientation guard | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-019-T03](#f-019-t03) |
-| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — bx-stacked-bar-chart columns, the catalogue pair and the style guide | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-019-T03](#f-019-t03) |
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Release the column charts in a version nerv can install | 0.75 h | 0 h | 0.75 h | Planned | [F-019-T01](#f-019-t01), [F-019-T02](#f-019-t02) | — |
-| 🟢 Small | **Total** | 4.75 h | 0 h (0 of 3 steps recorded) | 0.75 h | 0 of 3 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-019.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | local: `2c7c2a2` (tests), `7e7a672` (implementation); PR — pending; [#65](https://github.com/voidbrain/bricks/pull/65) |
-| Opened | 2026-12-02 |
-| Verification | Unit/integration · Pending · Unit 245+1 pass, the chart browser tests pass locally; CI pending |
-| Reviewed | 2026-12-02 |
 
 </details>
 
