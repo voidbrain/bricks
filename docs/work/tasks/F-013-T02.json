@@ -4,7 +4,7 @@
   "parent": "F-013",
   "title": "image-choice card: gallery, selection, keyboard and screen reader",
   "goal": "The owner can pick one image with mouse, touch or keyboard",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner idea 2026-11-26 in chat: \"in future I will be able to recover a recipe or a hobo place, say it was without image, I will be able to put it in chat and tell to use that, or to find some on the web, propose (using genUI?) and save the accepted.\" The proposal is a bricks surface both NERV and the projects can use (nerv:F-143).",
     "bx-image-choice-card renders a grid of candidates as a radio group (arrow keys move, Space/Enter select, visible focus), each with its alt text and a source/licence line as text, and a \"none of these\" choice when allowNone; emits chosen {candidateId | null}; renders payload text as text",
@@ -37,10 +37,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-11-26: one card with radio-group keyboard handling and axe in three themes. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 2.0,
+    "estimate": "0 h remaining",
+    "basis": "Estimated 2026-11-26: one card with radio-group keyboard handling and axe in three themes. Not a measurement. 2026-12-02: implemented bx-image-choice-card (radio-group gallery, roving tabindex, manual activation, alt text and source/licence/author caption, sourceUrl as text, none-of-these when allowNone, emits chosen {candidateId | null}, never downloads or saves) and the bx-surface case forwarding imageUrlPattern, noneLabel and chosen; unit tests and browser tests (keyboard choice, axe every theme, reduced motion, 320 px). Delivered with T01 on branch feat/f-013-t01-image-choice. No actual: the step is not closed, its PR and CI are pending.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "ownerHours": 0,
     "baselineAgentHours": 2.0,
     "estimateAgentHours": 2.0
   },
