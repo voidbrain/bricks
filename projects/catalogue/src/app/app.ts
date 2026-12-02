@@ -554,6 +554,18 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <bx-line-chart
+          data-testid="line-chart-local"
+          [label]="'Probe readings, local time (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          timeZone="local"
+          [series]="lineSeries"
+          [bands]="lineBands"
+          [markers]="lineMarkers"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <bx-bar-chart
           [label]="'Flights per month (' + key + ')'"
           unit="flights"

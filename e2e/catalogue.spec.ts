@@ -653,7 +653,8 @@ test.describe('catalogue', () => {
       const ticks = chart.locator('svg.svg > text.tick');
       const n = await ticks.count();
       const xTicks: (string | undefined)[] = [];
-      for (const i of [n - 3, n - 2, n - 1]) xTicks.push((await ticks.nth(i).textContent())?.trim());
+      for (const i of [n - 3, n - 2, n - 1])
+        xTicks.push((await ticks.nth(i).textContent())?.trim());
       expect(xTicks, theme).toEqual([expected.start, expected.mid, expected.end]);
     }
 
@@ -662,9 +663,9 @@ test.describe('catalogue', () => {
     await expect(evaChart.locator('.readout')).toContainText(`Canopy, ${expected.start}: 21.4 °C`);
     await evaChart.locator('summary').click();
     await expect(evaChart.locator('table.data-table tbody tr')).toHaveCount(8);
-    await expect(evaChart.locator('table.data-table tbody tr').first().locator('th')).toHaveText(
-      expected.start,
-    );
+    // Two series: the row is [series name, local time, value].
+    const firstRow = evaChart.locator('table.data-table tbody tr').first();
+    await expect(firstRow.locator('th, td')).toHaveText(['Canopy', expected.start, '21.4']);
 
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"] [data-testid="line-chart-local"]')
@@ -686,7 +687,10 @@ test.describe('catalogue', () => {
       const pad = (n: number) => String(n).padStart(2, '0');
       const t0 = Date.UTC(2026, 10, 27, 6, 0);
       const d = new Date(t0);
-      return { local: `${pad(d.getHours())}:${pad(d.getMinutes())}`, offset: d.getTimezoneOffset() };
+      return {
+        local: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        offset: d.getTimezoneOffset(),
+      };
     });
     expect(labels.offset).toBe(-60); // the November data sits in CET, west of the DST boundary
     const ticks = chart.locator('svg.svg > text.tick');
