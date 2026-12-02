@@ -1,9 +1,9 @@
 # <a id="top"></a>bricks backlog
 
-Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 2 December 2026 against main `2c0c6ca` ([log](archive/reconciliation-2026.md); PRs #32–#60 green: 0.6.0 ships the sortable list (F-015); 0.7.0 ships image-choice (F-013) and the local-time axis (F-016); F-010 full audit, enforcement on (#57); F-011 token and skills reviews (#58); F-012 licence gate (#59); F-015 closed here; F-017 work-graph (#42); F-018 combobox (#41).) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 19 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
+**Remaining effort:** 19 h agent + 0.25 h owner across 44 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -278,52 +278,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Browser/accessibility · 2026-11-27 · F-006-T01 (#13), F-006-T02 (#20 CI 45788369718) and F-006-T04–T08 (#16–#19, #21 CI 45789916167) passed CI and catalogue browser suite, released in 0.4.0 (#25); Documentation · Pending (F-006-T03 migration note) |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-### <a id="f-015"></a>[✨ F-015](#top)
-
-**Sortable list component: reorder by drag and drop and by keyboard**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0 h | — | [F-017-T04](#f-017-t04) | 🤖 | — | — |
-
-💻 **→** Next: F-015-T01 — Sortable list component with keyboard, pointer and touch reorder (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner request 2026-11-26 (late evening): reorder the coordinator's solution order (`docs/solution-order.md`) by drag and drop in NERV's live index card (planned in 🚦 coordinator:F-025; the card side is 𖣂 nerv:F-150). Bricks has a listbox but nothing to reorder items. The component only proposes a new order (an output event); it never saves anything: the consumer decides what a reorder does (for the coordinator, a reviewed PR). |
-| **Reproduce** | `projects/bricks/components/listbox.ts` selects items; no component reorders them. |
-| **Check** | bx-sortable-list reorders by pointer drag, by touch and by keyboard (move up/down buttons and a grab-and-move mode with arrow keys), announces each move in a live region, emits the new order and a cancel, is axe-clean in every theme, and has a catalogue entry (F-015-T01); it ships in a release (F-015-T02). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-015-t01"></a>F-015-T01 — Sortable list component with keyboard, pointer and touch reorder | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-017-T04](#f-017-t04) | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 |
-| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-015-t02"></a>F-015-T02 — Release the sortable list | 0.5 h | 0 h | Completed | [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #44](https://github.com/voidbrain/bricks/pull/44) release 0.6.0; [PR #46](https://github.com/voidbrain/bricks/pull/46) T02 close |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-015.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-015-T01: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #43](https://github.com/voidbrain/bricks/pull/43) T01 · F-015-T02: [PR #29](https://github.com/voidbrain/bricks/pull/29) plan; [PR #44](https://github.com/voidbrain/bricks/pull/44) release 0.6.0; [PR #46](https://github.com/voidbrain/bricks/pull/46) T02 close. Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI); T01: [#43](https://github.com/voidbrain/bricks/pull/43); release 0.6.0: [#44](https://github.com/voidbrain/bricks/pull/44); T02 close: [#46](https://github.com/voidbrain/bricks/pull/46) |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-12-01 |
 
 </details>
 
@@ -707,7 +661,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.25 h | [F-015-T01](#f-015-t01) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-017-T01 — Decision note: the work graph component's inputs, layout and skin hook (Implemented; verification pending).
 
@@ -724,7 +678,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-017-t01"></a>F-017-T01 — Decision note: the work graph component's inputs, layout and skin hook | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-017-T02](#f-017-t02) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42) |
 | 🟢 Small | <a id="f-017-t02"></a>F-017-T02 — Layout function for the work graph, failing test first | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T01](#f-017-t01) | [F-017-T03](#f-017-t03) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42) |
 | 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — bx-work-graph: the drawing, the text list and node selection | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T02](#f-017-t02) | [F-017-T04](#f-017-t04) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42) |
-| 🟡 Medium | <a id="f-017-t04"></a>F-017-T04 — Reorder within a lane, only between nodes with no dependency | 2.5 h | 0 h | 2.5 h | Planned | [F-017-T03](#f-017-t03), [F-015-T01](#f-015-t01) | [F-017-T05](#f-017-t05) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan |
+| 🟡 Medium | <a id="f-017-t04"></a>F-017-T04 — Reorder within a lane, only between nodes with no dependency | 2.5 h | 0 h | 2.5 h | Planned | [F-017-T03](#f-017-t03) | [F-017-T05](#f-017-t05) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan |
 | 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | [F-017-T04](#f-017-t04) | — | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan |
 | 🟡 Medium | **Total** | 9.75 h | 0 h (0 of 5 steps recorded) | 3.25 h | 0 of 5 completed | | | |
 

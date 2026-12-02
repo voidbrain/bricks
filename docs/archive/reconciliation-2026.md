@@ -39,3 +39,7 @@ PRs #29 to #34 merged on green CI. Closed F-014 (charts): 0.5.0 on npm (`npm vie
 ## 2026-12-01 — main `eaffa4f`
 
 PRs #35–#39 merged on green CI (#35 F-014 close; #36 F-016 plan; #37 F-017 plan; #38 relative template path; #39 F-018 plan). Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
+
+## 2026-12-02 — main `2c0c6ca`
+
+PRs #32–#60 green: 0.6.0 ships the sortable list (F-015); 0.7.0 ships image-choice (F-013) and the local-time axis (F-016); F-010 full audit, enforcement on (#57); F-011 token and skills reviews (#58); F-012 licence gate (#59); F-017 work-graph (#42); F-018 combobox (#41).
