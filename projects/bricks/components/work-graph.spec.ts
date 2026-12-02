@@ -114,8 +114,15 @@ describe('layoutWorkGraph (F-017-T04: queue order)', () => {
       [nodes]="nodes()"
       [edges]="edges()"
       [problems]="problems()"
-      (nodeSelect)="picked.set($event)"
+      [selectedIds]="selectedIds()"
+      [handleTemplate]="withHandle() ? handle : null"
+      (nodeOpen)="picked.set($event)"
+      (selectionToggle)="toggled.set($event)"
+      (menuRequest)="menu.set($event)"
     />
+    <ng-template #handle let-node>
+      <span class="demo-handle">⠿{{ node.id }}</span>
+    </ng-template>
   `,
 })
 class Host {
@@ -151,10 +158,14 @@ class Host {
   ]);
   readonly problems = signal<WorkGraphProblem[]>([]);
   readonly picked = signal('');
+  readonly selectedIds = signal<readonly string[]>([]);
+  readonly withHandle = signal(false);
+  readonly toggled = signal<{ id: string; range: boolean } | null>(null);
+  readonly menu = signal('');
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
-  it('draws cards in queue order with their rank, critical labels, the text list, and emits nodeSelect', () => {
+  it('draws cards in queue order with their rank, critical labels, the text list, and emits nodeOpen from the title', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [ns[2]!, ns[0]!, ns[1]!]);
     f.detectChanges();
@@ -174,8 +185,8 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
     expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('critical');
 
-    // Click emits nodeSelect.
-    (el.querySelector('.bx-wg-node[data-node-id="B"]') as HTMLButtonElement).click();
+    // The title opens.
+    (el.querySelector('.bx-wg-node[data-node-id="B"] .bx-wg-title') as HTMLButtonElement).click();
     f.detectChanges();
     expect(f.componentInstance.picked()).toBe('B');
 
@@ -236,7 +247,7 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(el.querySelector('[data-testid="bx-wg-problems"]')?.textContent).toContain(
       'Dependency cycle',
     );
-    const first = el.querySelector('.bx-wg-node') as HTMLButtonElement;
+    const first = el.querySelector('.bx-wg-title') as HTMLButtonElement;
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -267,8 +278,69 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelector('.custom-node')?.textContent).toBe('K-1:false');
-    (el.querySelector('.bx-wg-node') as HTMLButtonElement).click();
+    expect(el.querySelector('.bx-wg-title .custom-node')).not.toBeNull();
+  });
+
+  it('selects with a checkbox, shows the selection, and never selects by opening (F-017-T06)', () => {
+    const f = TestBed.createComponent(Host);
     f.detectChanges();
-    expect(el.querySelector('.custom-node')?.textContent).toBe('K-1:true');
+    const el = f.nativeElement as HTMLElement;
+    const box = el.querySelector(
+      '.bx-wg-node[data-node-id="B"] input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(box.getAttribute('aria-label')).toBe('Select B Build');
+    box.click();
+    expect(f.componentInstance.toggled()).toEqual({ id: 'B', range: false });
+    box.dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true }));
+    expect(f.componentInstance.toggled()).toEqual({ id: 'B', range: true });
+
+    f.componentInstance.selectedIds.set(['B']);
+    f.detectChanges();
+    const card = el.querySelector('.bx-wg-node[data-node-id="B"]')!;
+    expect(card.classList).toContain('selected');
+    expect((card.querySelector('input[type="checkbox"]') as HTMLInputElement).checked).toBe(true);
+    expect(el.querySelector('.bx-wg-node[data-node-id="A"]')!.classList).not.toContain('selected');
+
+    (el.querySelector('.bx-wg-node[data-node-id="A"] .bx-wg-title') as HTMLButtonElement).click();
+    expect(f.componentInstance.picked()).toBe('A');
+    expect(f.componentInstance.toggled()).toEqual({ id: 'B', range: true });
+  });
+
+  it('asks for the menu from the ⋯ button, the Menu key and Shift+F10 (F-017-T06)', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const more = el.querySelector('.bx-wg-node[data-node-id="C"] .bx-wg-more') as HTMLButtonElement;
+    expect(more.getAttribute('aria-label')).toBe('More actions for C Verify');
+    expect(more.getAttribute('aria-haspopup')).toBe('menu');
+    more.click();
+    expect(f.componentInstance.menu()).toBe('C');
+
+    const title = el.querySelector('.bx-wg-node[data-node-id="A"] .bx-wg-title') as HTMLElement;
+    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true }));
+    expect(f.componentInstance.menu()).toBe('A');
+    f.componentInstance.menu.set('');
+    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', bubbles: true }));
+    expect(f.componentInstance.menu()).toBe('');
+    title.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true }));
+    expect(f.componentInstance.menu()).toBe('A');
+  });
+
+  it('shows an Eva glyph per state beside the state word, and the consumer handle (F-017-T06)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { rank: 4, state: 'blocked' })]);
+    f.componentInstance.withHandle.set(true);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const glyphs = [...el.querySelectorAll('.bx-wg-node .bx-wg-glyph')];
+    expect(glyphs.map((g) => g.getAttribute('data-glyph'))).toEqual([
+      'done',
+      'available',
+      'locked',
+      'blocked',
+    ]);
+    for (const g of glyphs) expect(g.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('ready');
+    expect(el.querySelector('.bx-wg-node[data-node-id="D"] .demo-handle')?.textContent).toBe('⠿D');
   });
 });
