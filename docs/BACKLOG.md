@@ -1,9 +1,9 @@
 # <a id="top"></a>bricks backlog
 
-Current work ledger, reviewed 2 December 2026 against main `2c0c6ca` ([log](archive/reconciliation-2026.md); PRs #32–#60 green: 0.6.0 ships the sortable list (F-015); 0.7.0 ships image-choice (F-013) and the local-time axis (F-016); F-010 full audit, enforcement on (#57); F-011 token and skills reviews (#58); F-012 licence gate (#59); F-015 closed here; F-017 work-graph (#42); F-018 combobox (#41).) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 2 December 2026 against main `6f446af` ([log](archive/reconciliation-2026.md); PRs #32–#61 green; 0.7.0 published with image-choice (F-013) and the local-time axis (F-016), both closed here; 0.6.0 shipped the sortable list (F-015, closed); F-010 full audit with enforcement on (#57); F-011 first token and skills reviews (#58); F-012 licence CI gate (#59)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 19 h agent + 0.25 h owner across 45 open steps of 16 features and 2 other records. Generated from the task files.
+**Remaining effort:** 18 h agent + 0.25 h owner across 40 open steps of 14 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -444,85 +444,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | PR / evidence | Steps: F-012-T01: [PR #24](https://github.com/voidbrain/bricks/pull/24) plan; [PR #51](https://github.com/voidbrain/bricks/pull/51) T01 · F-012-T02: [PR #24](https://github.com/voidbrain/bricks/pull/24) plan. [#24](https://github.com/voidbrain/bricks/pull/24) (plan, green CI); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26; 2026-12-02: T01 on branch `feat/f-012-t01-licence` (failing tests, then the check; no PR yet) ; T01: [#51](https://github.com/voidbrain/bricks/pull/51); [#59](https://github.com/voidbrain/bricks/pull/59) |
 | Opened | 2026-11-26 |
 | Verification | Unit/integration: 2026-12-02, `npm run test:tools` (27 tests) and `npm run check:licences` pass locally. CI: pending (F-012-T02). |
-| Reviewed | 2026-12-02 |
-
-</details>
-
----
-### <a id="f-013"></a>[✨ F-013](#top)
-
-**image-choice surface: pick one image from candidates, with source and licence**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-013-T01 — image-choice surface: schema and validator (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner idea 2026-11-26 in chat: "in future I will be able to recover a recipe or a hobo place, say it was without image, I will be able to put it in chat and tell to use that, or to find some on the web, propose (using genUI?) and save the accepted." NERV shows proposals as genUI surface cards rendered with bricks surfaces; the surfaces today are status, notice, checklist and recipe, none of which offers a choice between images. |
-| **Reproduce** | `projects/bricks/surfaces/surface.ts` registered four surfaces with no image choice; since F-013-T01/T02 it registers `nerv-image-choice-card` and `bx-image-choice-card` renders a candidate gallery (branch `feat/f-013-t01-image-choice`, PR pending). |
-| **Check** | An image-choice surface type with a schema that accepts only consumer-allowed image URLs (F-013-T01); a card showing a gallery of candidates with a source/licence line, single selection and "none of these", keyboard and screen-reader accessible, axe-clean in every theme (F-013-T02); in the catalogue and a release usable by NERV (nerv:F-143) and any project (F-013-T03). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-013-t01"></a>F-013-T01 — image-choice surface: schema and validator | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-013-T02](#f-013-t02) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 |
-| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — image-choice card: gallery, selection, keyboard and screen reader | 2 h | 0 h | 0 h | Implemented; verification pending | [F-013-T01](#f-013-t01) | [F-013-T03](#f-013-t03) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 |
-| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Catalogue entry, release and a note for consumers | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-013-T02](#f-013-t02) | — | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan |
-| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 0.5 h | 0 of 3 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-013.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-013-T01: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 · F-013-T02: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 · F-013-T03: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan. Plan: [#27](https://github.com/voidbrain/bricks/pull/27) (green CI); T01/T02: [#53](https://github.com/voidbrain/bricks/pull/53) (merged; named by the 2026-12-02 audit); Test: `surface.spec.ts` (hostile payloads, failing first), `surfaces.spec.ts` (card selection, keyboard, pattern join), F-013 tests in `e2e/catalogue.spec.ts`; [#60](https://github.com/voidbrain/bricks/pull/60) |
-| Opened | 2026-11-26 |
-| Verification | Unit/integration & Browser/accessibility · 2026-12-02 · T01 and T02 local unit (236 bricks + 1 catalogue) and browser (58: axe every theme and all 20 combinations, keyboard choice, reduced motion, 320 px) checks passed, CI pending; T03 release pending |
-| Reviewed | 2026-12-02 |
-
-</details>
-
----
-### <a id="f-016"></a>[✨ F-016](#top)
-
-**Chart time axes in the viewer's local time**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-016-T01 — Local-time labels for the line chart's time axis (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Request from 🪴 Grover (grover:F-029, 2026-11-27) on adopting 0.5.0: `bx-line-chart` with `axisMode="time"` labels its axis, readout, `<desc>` and data table through `formatChartTime`, which reads UTC (`getUTCHours`, `getUTCDate`). A grow on a Pi in Italy reads "23:00" for local midnight. Grover works around it by shifting every instant by the browser's offset and labelling each point itself (`apps/client/src/app/plant/plant-charts.ts`, `localAxis`, `localStamp`); a consumer should not have to. |
-| **Reproduce** | `projects/bricks/components/chart-base.ts` `formatChartTime` uses the UTC getters; `line-chart.ts` `formatX` calls it for the axis ticks (`xStart`, `xMid`, `xEnd`) and for every point without a `label`; no input chooses the zone. |
-| **Check** | A time-axis line chart can label in the viewer's local time (an input such as `timeZone: 'utc' \| 'local'`, or a consumer formatter; the choice and the default recorded in docs/decisions/charts.md), with unit tests that hold in any test-machine zone and a catalogue example (F-016-T01); it ships in a release and Grover is told the version, so grover:F-029's workaround can go (F-016-T02). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Local-time labels for the line chart's time axis | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-016-T02](#f-016-t02) | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 |
-| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Release the local-time axis | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-016-T01](#f-016-t01) | — | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
-| 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-016.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: [#54](https://github.com/voidbrain/bricks/pull/54) (merged; named by the 2026-12-02 audit); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016); [#60](https://github.com/voidbrain/bricks/pull/60) |
-| Opened | 2026-11-27 |
-| Verification | Pending |
 | Reviewed | 2026-12-02 |
 
 </details>
