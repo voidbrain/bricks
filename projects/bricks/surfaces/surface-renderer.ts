@@ -1,6 +1,7 @@
 import { Component, computed, effect, input, output, untracked } from '@angular/core';
 import { BxBadge } from '@voidbrain/bricks/components';
 import { BxChecklistCard, type ChecklistToggle } from './checklist-card';
+import { BxImageChoiceCard, type ImageChoice } from './image-choice-card';
 import { BxNoticeCard } from './notice-card';
 import { BxRecipeCard } from './recipe-card';
 import { BxStatusCard } from './status-card';
@@ -12,7 +13,7 @@ import { validateSurfaceResult } from './surface';
  */
 @Component({
   selector: 'bx-surface',
-  imports: [BxStatusCard, BxNoticeCard, BxChecklistCard, BxRecipeCard, BxBadge],
+  imports: [BxStatusCard, BxNoticeCard, BxChecklistCard, BxRecipeCard, BxImageChoiceCard, BxBadge],
   template: `
     @let r = result();
     @if (r.ok) {
@@ -28,6 +29,14 @@ import { validateSurfaceResult } from './surface';
         }
         @case ('nerv-recipe-card') {
           <bx-recipe-card [surface]="r.surface" />
+        }
+        @case ('nerv-image-choice-card') {
+          <bx-image-choice-card
+            [surface]="r.surface"
+            [imageUrlPattern]="imageUrlPattern()"
+            [noneLabel]="noneLabel()"
+            (chosen)="chosen.emit($event)"
+          />
         }
       }
     } @else {
@@ -60,10 +69,17 @@ export class BxSurface {
   readonly surface = input<unknown>();
   readonly rejectedLabel = input('REJECTED');
   readonly rejectedText = input('Invalid or unauthorized surface payload rejected.');
+  /** The consumer's imageUrl pattern for the image-choice surface; default relative paths only. */
+  readonly imageUrlPattern = input<RegExp | undefined>(undefined);
+  /** The image-choice "none of these" label; English default, the consumer passes its own. */
+  readonly noneLabel = input('None of these');
   readonly rejected = output<string>();
   readonly checklistToggle = output<ChecklistToggle>();
+  readonly chosen = output<ImageChoice>();
 
-  protected readonly result = computed(() => validateSurfaceResult(this.surface()));
+  protected readonly result = computed(() =>
+    validateSurfaceResult(this.surface(), { imageUrlPattern: this.imageUrlPattern() }),
+  );
 
   constructor() {
     effect(() => {
