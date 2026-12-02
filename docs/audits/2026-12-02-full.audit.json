@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-02T18:42:29.000Z",
+  "baseline": "20b0813d0766a859fb336df37f54ca2e57c6414d",
+  "report": "docs/audits/2026-12-02-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: greps clean (TODO, ::ng-deep, literal colours outside styles/themes, XSS APIs); check:fast, typecheck, conventions, build exit 0; toast/sortable-list cleanup and strict configs read",
+      "limits": "Targeted reads of newest files plus repo checks, not a line-by-line review of all 50 library sources; FD-4 build budget warning recorded under F-017"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: surface contract ids/schemas and imageUrlPattern read; npm test 239+1 exit 0; themes/variant mechanics and F-016 timeZone reviewed",
+      "limits": "NERV shared/surface.ts equality inherited from the 2026-11-25 scoped audit and the version-1 freeze, not re-diffed (other repository out of scope)"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: unit 239+1, browser 61 Playwright (axe every theme, 20 combinations, keyboard, 320 px, B-002 overlay), coverage 96.8 % lines no drop under enforced table, 27 tool tests; no skipped/focused tests",
+      "limits": "Chromium only; merge-time CI run logs for #47–#56 unreadable (GitHub Actions down); unit/browser green locally proves the checks it ran, not consumer-page acceptance"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: README/AGENTS/areas/style-guide/decisions/inventories read against code and registry; findings FD-1, FD-2 (stale published-state and theme list) recorded on F-004/F-006; FD-3 stale PR wording reconciled in five records",
+      "limits": "Style-guide token tables not re-derived line by line from the CSS; fixes recorded, not applied (AGENTS changes need rule review)"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: .harness.json settings and file inventory reviewed; check:freshness, check:maintenance, check:rules, check:tooling, check:work, check:queue, check:dependencies, check:integrations exit 0; template drift v10.26.0→v10.27.1 recorded (FD-7)",
+      "limits": "Template comparison bounded by what check:freshness reads from the local clone; owner-side repository settings not re-verified (GitHub API)"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: secret greps clean, .npmrc and allowScripts reviewed; release workflow OIDC/pinning/permissions read with its invariant tests; npm audit 0 vulnerabilities; licences pass; payload text binding-only rendering",
+      "limits": "Design/contents review, not a penetration or code-scanning audit: CodeQL and Dependabot org state unreadable (Actions/API down); npm provenance signatures not verified; orphan 0.0.0-stage noted (FD-6)"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: build exit 0; npm view confirms 0.1.0/0.3.0–0.6.0 published with times matching records; CI/release/maintenance workflow structure and Node/npm pins reviewed; branch merges #41–#56 mapped to records",
+      "limits": "Individual CI run logs not re-inspected (GitHub Actions down): merge commits under branch protection stand in for green-run evidence; root-vs-library version drift (FD-5) recorded under F-005-T02"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-02-full.md: all active records F-001–F-013, F-015–F-018 and B-002 reviewed against task JSONs, archives and local git; check:backlog/check:work/check:queue/check:dependencies exit 0; work:build no diff; findings FD-1–FD-8 mapped to owning records, no new B- needed",
+      "limits": "Merged-PR CI claims from merge commits only (Actions down); consumer-side acceptance (NERV/Grover/Hobo/FPVBuddy) out of this repository's ownership scope"
+    }
+  }
+}
