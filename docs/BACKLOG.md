@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 24.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
+**Remaining effort:** 22.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -542,9 +542,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | [F-004-T06](#f-004-t06) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [F-004-T06](#f-004-t06) | — | 🤖 | — | — |
 
-💻 **→** Next: F-008-T01 — Inventory Grover's UI against bricks (Planned).
+💻 **→** Next: F-008-T01 — Inventory Grover's UI against bricks (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -556,9 +556,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-008-t01"></a>F-008-T01 — Inventory Grover's UI against bricks | 2 h | 0 h | 2 h | Planned | — | [F-008-T02](#f-008-t02) |
+| 🟢 Small | <a id="f-008-t01"></a>F-008-T01 — Inventory Grover's UI against bricks | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-008-T02](#f-008-t02) |
 | 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-008-T01](#f-008-t01), [F-004-T06](#f-004-t06) | — |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -567,10 +567,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | [Grover UI inventory](inventories/2026-12-02-grover-ui.md) on branch `docs/f-008-t01-grover-inventory` (PR pending) |
 | Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
+| Verification | Documentation · 2026-12-02 · inventory written read-only (Grover `a860cb7`, bricks `c56e851`/`v0.5.0`/`v0.6.0` tags); local `check:fast`, `check:work`, `check:backlog` and unit tests green. Unit/browser checks: not applicable, docs-only |
+| Reviewed | 2026-12-02 |
 
 </details>
 
