@@ -24,6 +24,8 @@ describe('catalogue', () => {
         ICON_NAMES.length + 1,
       );
       expect(section.querySelector('[data-testid=layout-columns].bx-columns')).not.toBeNull();
+      expect(section.querySelector('[data-testid=table-demo] bx-filter-bar')).not.toBeNull();
+      expect(section.querySelector('[data-testid=table-demo] bx-data-table')).not.toBeNull();
     }
   });
 });
