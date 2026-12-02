@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 27.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
+**Remaining effort:** 26.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -458,6 +458,45 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-016"></a>[✨ F-016](#top)
+
+**Chart time axes in the viewer's local time**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-016-T01 — Local-time labels for the line chart's time axis (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Request from 🪴 Grover (grover:F-029, 2026-11-27) on adopting 0.5.0: `bx-line-chart` with `axisMode="time"` labels its axis, readout, `<desc>` and data table through `formatChartTime`, which reads UTC (`getUTCHours`, `getUTCDate`). A grow on a Pi in Italy reads "23:00" for local midnight. Grover works around it by shifting every instant by the browser's offset and labelling each point itself (`apps/client/src/app/plant/plant-charts.ts`, `localAxis`, `localStamp`); a consumer should not have to. |
+| **Reproduce** | `projects/bricks/components/chart-base.ts` `formatChartTime` uses the UTC getters; `line-chart.ts` `formatX` calls it for the axis ticks (`xStart`, `xMid`, `xEnd`) and for every point without a `label`; no input chooses the zone. |
+| **Check** | A time-axis line chart can label in the viewer's local time (an input such as `timeZone: 'utc' \| 'local'`, or a consumer formatter; the choice and the default recorded in docs/decisions/charts.md), with unit tests that hold in any test-machine zone and a catalogue example (F-016-T01); it ships in a release and Grover is told the version, so grover:F-029's workaround can go (F-016-T02). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Local-time labels for the line chart's time axis | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-016-T02](#f-016-t02) | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 |
+| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Release the local-time axis | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T01](#f-016-t01) | — | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
+| 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/F-016.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: branch `feat/f-016-t01-local-time` (PR not opened yet); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016) |
+| Opened | 2026-11-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
 ### <a id="f-018"></a>[✨ F-018](#top)
 
 **Filterable select: groups, type-to-filter and sort in one control**
@@ -657,45 +696,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | PR / evidence | Steps: F-011-T01: [PR #23](https://github.com/voidbrain/bricks/pull/23) settings on · F-011-T02: [PR #23](https://github.com/voidbrain/bricks/pull/23) first architecture review. [#23](https://github.com/voidbrain/bricks/pull/23) (CI 45799175183 green) |
 | Opened | 2026-11-26 |
 | Verification | Unit/integration · 2026-11-27 · F-011-T01 and F-011-T02 verified in #23 CI 45799175183 (coverage enforced, architecture review current); manual maintenance run 45798439293 and 2026-11-26 schedule run 45878730658 green; Pending: F-011-T03 and 2026-11-27 schedule run (F-011-T04) |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-### <a id="f-016"></a>[✨ F-016](#top)
-
-**Chart time axes in the viewer's local time**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-016-T01 — Local-time labels for the line chart's time axis (Planned).
-
-| | |
-|---|---|
-| **Issue** | Request from 🪴 Grover (grover:F-029, 2026-11-27) on adopting 0.5.0: `bx-line-chart` with `axisMode="time"` labels its axis, readout, `<desc>` and data table through `formatChartTime`, which reads UTC (`getUTCHours`, `getUTCDate`). A grow on a Pi in Italy reads "23:00" for local midnight. Grover works around it by shifting every instant by the browser's offset and labelling each point itself (`apps/client/src/app/plant/plant-charts.ts`, `localAxis`, `localStamp`); a consumer should not have to. |
-| **Reproduce** | `projects/bricks/components/chart-base.ts` `formatChartTime` uses the UTC getters; `line-chart.ts` `formatX` calls it for the axis ticks (`xStart`, `xMid`, `xEnd`) and for every point without a `label`; no input chooses the zone. |
-| **Check** | A time-axis line chart can label in the viewer's local time (an input such as `timeZone: 'utc' \| 'local'`, or a consumer formatter; the choice and the default recorded in docs/decisions/charts.md), with unit tests that hold in any test-machine zone and a catalogue example (F-016-T01); it ships in a release and Grover is told the version, so grover:F-029's workaround can go (F-016-T02). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Local-time labels for the line chart's time axis | 1 h | 0 h | 1 h | Planned | — | [F-016-T02](#f-016-t02) | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
-| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Release the local-time axis | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T01](#f-016-t01) | — | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-016.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-016-T01: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan · F-016-T02: [PR #36](https://github.com/voidbrain/bricks/pull/36) plan. Plan: [#36](https://github.com/voidbrain/bricks/pull/36) |
-| Opened | 2026-11-27 |
-| Verification | Pending |
 | Reviewed | 2026-11-27 |
 
 </details>

@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+
+- `bx-line-chart` `timeZone` input (`utc` by default, `local` for the viewer's zone): a time axis, its point readout and the data table label in local time, DST-correct, without shifting the data (x, bands, markers, domain and `pointSelect` keep real instants). `formatChartTime` takes the zone as an optional third argument; new `ChartTimeZone` type (F-016-T01). Requested by grover:F-029 so its offset-shift workaround can go.
+
 ## [0.6.0] - 2026-12-01
 
 One component: a list the consumer reorders (F-015). Nothing existing changes.

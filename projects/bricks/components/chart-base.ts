@@ -168,15 +168,27 @@ export function formatChartNumber(value: number): string {
   return String(rounded);
 }
 
-/** Formats a UTC timestamp (`ms`) as `HH:mm` within a 48 h span, otherwise `MM-DD`. */
-export function formatChartTime(ms: number, spanMs: number): string {
+/** The zone a chart's time axis reads: UTC (the default) or the viewer's local zone (F-016-T01). */
+export type ChartTimeZone = 'utc' | 'local';
+
+/**
+ * Formats a timestamp (`ms`) as `HH:mm` within a 48 h span, otherwise `MM-DD`, in `zone` (UTC by default).
+ * Local labels use the Date local getters, which the engine resolves through the host IANA time-zone database,
+ * so DST transitions read the viewer's wall clock; the instant itself is never shifted.
+ */
+export function formatChartTime(ms: number, spanMs: number, zone: ChartTimeZone = 'utc'): string {
   if (!Number.isFinite(ms)) return '—';
   const d = new Date(ms);
   const pad = (n: number) => String(n).padStart(2, '0');
+  const local = zone === 'local';
   if (spanMs <= 48 * 3_600_000) {
-    return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+    const hours = local ? d.getHours() : d.getUTCHours();
+    const minutes = local ? d.getMinutes() : d.getUTCMinutes();
+    return `${pad(hours)}:${pad(minutes)}`;
   }
-  return `${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  const month = local ? d.getMonth() : d.getUTCMonth();
+  const day = local ? d.getDate() : d.getUTCDate();
+  return `${pad(month + 1)}-${pad(day)}`;
 }
 
 /** Roving-tabindex keyboard step across `count` focusable chart items; returns the next index or `null`. */

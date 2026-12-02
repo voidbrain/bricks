@@ -13,6 +13,7 @@ import {
   type ChartLegendItem,
   type ChartShape,
   type ChartTable,
+  type ChartTimeZone,
   type ChartTone,
   chartToneColor,
   formatChartNumber,
@@ -81,9 +82,10 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
 }
 
 /**
- * Plain-SVG line chart (`bx-line-chart`, F-014-T03): one or more series over a number or UTC-time axis,
- * optional target bands and vertical markers, non-colour series dashes and point shapes, roving keyboard
- * focus across points, `<title>` + `<desc>`, and a `<bx-disclosure>` data-table fallback.
+ * Plain-SVG line chart (`bx-line-chart`, F-014-T03): one or more series over a number or time axis
+ * (UTC by default, `timeZone="local"` for the viewer's zone, F-016-T01), optional target bands and vertical
+ * markers, non-colour series dashes and point shapes, roving keyboard focus across points, `<title>` + `<desc>`,
+ * and a `<bx-disclosure>` data-table fallback.
  */
 @Component({
   selector: 'bx-line-chart',
@@ -316,6 +318,8 @@ export class BxLineChart {
   readonly description = input('');
   readonly unit = input('');
   readonly axisMode = input<'number' | 'time'>('number');
+  /** The zone a time axis reads: UTC (default) or the viewer's local zone; the data is never shifted. */
+  readonly timeZone = input<ChartTimeZone>('utc');
   readonly series = input<readonly LineChartSeries[]>([]);
   readonly bands = input<readonly LineChartBand[]>([]);
   readonly markers = input<readonly LineChartMarker[]>([]);
@@ -338,7 +342,9 @@ export class BxLineChart {
   private readonly datumEls = viewChildren<ElementRef<SVGGElement>>('datumEl');
 
   private formatX(x: number, span: number): string {
-    return this.axisMode() === 'time' ? formatChartTime(x, span) : formatChartNumber(x);
+    return this.axisMode() === 'time'
+      ? formatChartTime(x, span, this.timeZone())
+      : formatChartNumber(x);
   }
 
   private formatY(y: number): string {

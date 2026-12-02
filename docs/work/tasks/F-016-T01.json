@@ -4,7 +4,7 @@
   "parent": "F-016",
   "title": "Local-time labels for the line chart's time axis",
   "goal": "A consumer gets time labels in the viewer's zone without shifting its data",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-line-chart can format a time axis in local time (axis ticks, point readout, desc and data table); the default and the option are recorded in docs/decisions/charts.md",
     "Unit tests that hold in any test-machine time zone (expectations built with the local Date getters)",
@@ -28,6 +28,7 @@
     "npm run check:fast",
     "npm test",
     "npm run build",
+    "npm run test:browser",
     "npm run check:work"
   ],
   "escalation": [
@@ -35,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "One formatter and one input on an existing component. Estimated 2026-11-27. Not a measurement.",
-    "reviewed": "2026-11-27",
-    "agentHours": 1,
+    "estimate": "0 h remaining",
+    "basis": "One formatter and one input on an existing component. Estimated 2026-11-27. Not a measurement. 2026-12-02: implemented with the Date local getters and a utc-default timeZone input; failing-first unit and browser tests, catalogue demo, decision and style guide recorded. No actual: not measured separately.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },
@@ -46,6 +47,10 @@
     {
       "pr": 36,
       "note": "plan"
+    },
+    {
+      "pr": 54,
+      "note": "T01"
     }
   ]
 }

@@ -608,14 +608,14 @@ test.describe('catalogue', () => {
   }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const chart = section.locator('bx-line-chart');
+      const chart = section.locator('bx-line-chart').first();
       await expect(chart.locator('svg.svg > title')).toHaveText(`Probe readings (${theme})`);
       await expect(chart.locator('svg.svg > desc')).toContainText('Canopy (4 points');
       await expect(chart.locator('svg.svg path.line')).toHaveCount(2);
       await expect(chart.locator('svg.svg rect.band')).toHaveCount(1);
     }
 
-    const evaChart = page.locator('section[data-bx-theme="eva"] bx-line-chart');
+    const evaChart = page.locator('section[data-bx-theme="eva"] bx-line-chart').first();
     const firstPoint = evaChart.locator('g.datum').first();
     await firstPoint.focus();
     await expect(evaChart.locator('.readout')).toContainText('Canopy, 06:00: 21.4 °C');
@@ -628,6 +628,94 @@ test.describe('catalogue', () => {
     await disclosure.locator('summary').click();
     await expect(disclosure).toHaveAttribute('open', '');
     await expect(disclosure.locator('table.data-table tbody tr')).toHaveCount(8);
+  });
+
+  test('line chart local time axis: every theme labels in the viewer zone, readout and data table included (F-016)', async ({
+    page,
+  }) => {
+    // Expectations are built in the page with the local Date getters, so they hold in any machine zone.
+    const expected = await page.evaluate(() => {
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const f = (ms: number) => {
+        const d = new Date(ms);
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      const t0 = Date.UTC(2026, 10, 27, 6, 0);
+      return { start: f(t0), mid: f(t0 + 4.5 * 3_600_000), end: f(t0 + 9 * 3_600_000) };
+    });
+    for (const theme of THEMES) {
+      const chart = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="line-chart-local"]`,
+      );
+      await expect(chart.locator('svg.svg > title')).toHaveText(
+        `Probe readings, local time (${theme})`,
+      );
+      const ticks = chart.locator('svg.svg > text.tick');
+      const n = await ticks.count();
+      const xTicks: (string | undefined)[] = [];
+      for (const i of [n - 3, n - 2, n - 1])
+        xTicks.push((await ticks.nth(i).textContent())?.trim());
+      expect(xTicks, theme).toEqual([expected.start, expected.mid, expected.end]);
+    }
+
+    const evaChart = page.locator('section[data-bx-theme="eva"] [data-testid="line-chart-local"]');
+    await evaChart.locator('g.datum').first().focus();
+    await expect(evaChart.locator('.readout')).toContainText(`Canopy, ${expected.start}: 21.4 °C`);
+    await evaChart.locator('summary').click();
+    await expect(evaChart.locator('table.data-table tbody tr')).toHaveCount(8);
+    // Two series: the row is [series name, local time, value].
+    const firstRow = evaChart.locator('table.data-table tbody tr').first();
+    await expect(firstRow.locator('th, td')).toHaveText(['Canopy', expected.start, '21.4']);
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] [data-testid="line-chart-local"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('local time axis reads the viewer zone: a Rome context labels CET, not UTC (F-016)', async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({ timezoneId: 'Europe/Rome' });
+    const page = await context.newPage();
+    await page.goto(baseURL ?? 'http://127.0.0.1:4300');
+    const chart = page.locator('section[data-bx-theme="base"] [data-testid="line-chart-local"]');
+    await expect(chart.locator('svg.svg > title')).toHaveText('Probe readings, local time (base)');
+    const labels = await page.evaluate(() => {
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const t0 = Date.UTC(2026, 10, 27, 6, 0);
+      const d = new Date(t0);
+      return {
+        local: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        offset: d.getTimezoneOffset(),
+      };
+    });
+    expect(labels.offset).toBe(-60); // the November data sits in CET, west of the DST boundary
+    const ticks = chart.locator('svg.svg > text.tick');
+    const n = await ticks.count();
+    const first = (await ticks.nth(n - 3).textContent())?.trim();
+    expect(first).toBe(labels.local);
+    expect(first).not.toBe('06:00');
+    await context.close();
+  });
+
+  test('line chart local time axis keeps its labels and keyboard readout under reduced motion (F-016)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const chart = page.locator('section[data-bx-theme="base"] [data-testid="line-chart-local"]');
+    await expect(chart.locator('svg.svg path.line')).toHaveCount(2);
+    const duration = await chart
+      .locator('g.datum')
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+    expect(duration).toBeLessThanOrEqual(0.0001);
+    await chart.locator('g.datum').first().focus();
+    await expect(chart.locator('.readout')).toContainText('Canopy,');
+    await page.keyboard.press('ArrowRight');
+    await expect(chart.locator('.readout')).toContainText('Canopy,');
   });
 
   test('bar, stacked bar and donut charts: SVG title and desc, keyboard across items, non-colour patterns and a data table in every theme', async ({
