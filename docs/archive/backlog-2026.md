@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 1 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
 
@@ -78,6 +79,43 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-26 |
 | Verification | Release verified on npm 2026-11-27: npm view @voidbrain/bricks@0.5.0 version prints 0.5.0 |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-11-30"></a>
+## Closed 2026-12-02
+
+### F-015
+
+**Sortable list component: reorder by drag and drop and by keyboard**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-02: T01: #43 merged green CI (component, catalogue, axe every theme, browser suite); T02: release 0.6.0 — tag v0.6.0, release.yml publish green after the owner's npm-environment approval, @voidbrain/bricks@0.6.0 installable; first consumer nerv:F-150 shipped in nerv #902.
+
+| | |
+|---|---|
+| **Issue** | Owner request 2026-11-26 (late evening): reorder the coordinator's solution order (`docs/solution-order.md`) by drag and drop in NERV's live index card (planned in 🚦 coordinator:F-025; the card side is 𖣂 nerv:F-150). Bricks has a listbox but nothing to reorder items. The component only proposes a new order (an output event); it never saves anything: the consumer decides what a reorder does (for the coordinator, a reviewed PR). |
+| **Reproduce** | `projects/bricks/components/listbox.ts` selects items; no component reorders them. |
+| **Check** | bx-sortable-list reorders by pointer drag, by touch and by keyboard (move up/down buttons and a grab-and-move mode with arrow keys), announces each move in a live region, emits the new order and a cancel, is axe-clean in every theme, and has a catalogue entry (F-015-T01); it ships in a release (F-015-T02). |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-02: T01: #43 merged green CI (component, catalogue, axe every theme, browser suite); T02: release 0.6.0 — tag v0.6.0, release.yml publish green after the owner's npm-environment approval, @voidbrain/bricks@0.6.0 installable; first consumer nerv:F-150 shipped in nerv #902. 2026-12-01: F-015-T02 closed: v0.6.0 published to npm (release.yml publish green after the owner approved the npm environment); @voidbrain/bricks@0.6.0 installable. nerv:F-150 mirrors its bx-sortable-list contract until nerv:F-130-T18 consumes the package. 2026-12-01: F-015-T01 closed (#43 merged on green CI, after unit tests for the pointer paths kept the enforced coverage table within its drop rule); F-015-T02 prepared: 0.6.0 with the component in the changelog, tag v0.6.0 on merge, publish via release.yml (npm trusted publishing). nerv:F-150 is told the version in its own record when its card lands. 2026-12-01: implemented F-015-T01 on branch `feat/f-015-sortable-list` (PR not opened yet): `bx-sortable-list` in `projects/bricks/components/sortable-list.ts`, exported from `public-api.ts`, `--bx-sortable-*` component tokens, catalogue demo, style guide entry. Failing tests first: `sortable-list.spec.ts` and the F-015 tests in `e2e/catalogue.spec.ts` were committed before the component and failed without it (`7350ae1`). Local checks 2026-12-01: `npm test` (128 bricks, 1 catalogue), `npm run test:browser` (38 passed: axe in every theme and all 20 light/dark combinations, keyboard, pointer and touch reorder, reduced motion), `npm run build`, `npm run check:fast`, `npm run check:work` passed. Next: F-015-T02, the release. 2026-11-26: opened from the owner's request, planning only: no code changed. Not urgent: its first consumer, nerv:F-150, waits on coordinator:F-025 and the live index phase (coordinator:F-024).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#29](https://github.com/voidbrain/bricks/pull/29) (green CI); T01: [#43](https://github.com/voidbrain/bricks/pull/43); release 0.6.0: [#44](https://github.com/voidbrain/bricks/pull/44); T02 close: [#46](https://github.com/voidbrain/bricks/pull/46) |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-12-01 |
 
 </details>
 
