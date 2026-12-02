@@ -81,6 +81,10 @@ jobs:
       - name: Changelog entry for the library version, and project tool tests
         run: npm run check:changelog && npm run test:tools
 
+      # Project step (F-012-T02): the licences of production dependencies reach every consumer of @voidbrain/bricks.
+      - name: Production dependency licences
+        run: npm run check:licences
+
       - name: Harness template, for the release check below
         # check-harness compares this project with the template's release tags; the template is public, so no token.
         run: |
