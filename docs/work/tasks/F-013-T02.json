@@ -42,13 +42,17 @@
     "reviewed": "2026-12-02",
     "agentHours": 0,
     "ownerHours": 0,
-    "baselineAgentHours": 2.0,
-    "estimateAgentHours": 2.0
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
   },
   "prs": [
     {
       "pr": 27,
       "note": "plan"
+    },
+    {
+      "pr": 53,
+      "note": "F-013-T02"
     }
   ]
 }

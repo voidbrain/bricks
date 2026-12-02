@@ -438,8 +438,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-013-t01"></a>F-013-T01 — image-choice surface: schema and validator | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-013-T02](#f-013-t02) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan |
-| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — image-choice card: gallery, selection, keyboard and screen reader | 2 h | 0 h | 0 h | Implemented; verification pending | [F-013-T01](#f-013-t01) | [F-013-T03](#f-013-t03) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan |
+| 🟢 Small | <a id="f-013-t01"></a>F-013-T01 — image-choice surface: schema and validator | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-013-T02](#f-013-t02) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 |
+| 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — image-choice card: gallery, selection, keyboard and screen reader | 2 h | 0 h | 0 h | Implemented; verification pending | [F-013-T01](#f-013-t01) | [F-013-T03](#f-013-t03) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 |
 | 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Catalogue entry, release and a note for consumers | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan |
 | 🟢 Small | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 0.5 h | 0 of 3 completed | | | |
 
@@ -450,7 +450,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-013-T01: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan · F-013-T02: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan · F-013-T03: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan. Plan: [#27](https://github.com/voidbrain/bricks/pull/27) (green CI); T01/T02: branch `feat/f-013-t01-image-choice` (PR pending); Test: `surface.spec.ts` (hostile payloads, failing first), `surfaces.spec.ts` (card selection, keyboard, pattern join), F-013 tests in `e2e/catalogue.spec.ts` |
+| PR / evidence | Steps: F-013-T01: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 · F-013-T02: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 · F-013-T03: [PR #27](https://github.com/voidbrain/bricks/pull/27) plan. Plan: [#27](https://github.com/voidbrain/bricks/pull/27) (green CI); T01/T02: branch `feat/f-013-t01-image-choice` (PR pending); Test: `surface.spec.ts` (hostile payloads, failing first), `surfaces.spec.ts` (card selection, keyboard, pattern join), F-013 tests in `e2e/catalogue.spec.ts` |
 | Opened | 2026-11-26 |
 | Verification | Unit/integration & Browser/accessibility · 2026-12-02 · T01 and T02 local unit (236 bricks + 1 catalogue) and browser (58: axe every theme and all 20 combinations, keyboard choice, reduced motion, 320 px) checks passed, CI pending; T03 release pending |
 | Reviewed | 2026-12-02 |
