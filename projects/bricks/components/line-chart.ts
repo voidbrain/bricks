@@ -20,7 +20,7 @@ import {
   formatChartTime,
   linearDomain,
   linearScale,
-  linearTicks,
+  niceLinearTicks,
   seriesDash,
   seriesShape,
   seriesTone,
@@ -385,7 +385,10 @@ export class BxLineChart {
       ...cleaned.flatMap((s) => s.points.map((p) => p.y)),
       ...visibleBands.flatMap((b) => [b.min, b.max]),
     ];
-    const yDom = validDomain(this.domainY()) ?? linearDomain(allY, { padRatio: 0.08 });
+    const yAxis = niceLinearTicks(validDomain(this.domainY()) ?? linearDomain(allY), 4, {
+      integerValues: allY.every((v) => Number.isInteger(v)),
+    });
+    const yDom = yAxis.domain;
 
     const scaleX = linearScale([x0, x1], [PAD.l, VIEW_WIDTH - PAD.r], true);
     const scaleY = linearScale(yDom, [h - PAD.b, PAD.t]);
@@ -432,7 +435,7 @@ export class BxLineChart {
       };
     });
 
-    const yTicks = linearTicks(yDom, 4).map((v) => ({
+    const yTicks = yAxis.ticks.map((v) => ({
       v,
       y: Number(scaleY(v).toFixed(1)),
       text: formatChartNumber(v),

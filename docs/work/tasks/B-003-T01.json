@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "B-003-T01",
+  "parent": "B-003",
+  "title": "Nice 1/2/5 × 10ⁿ chart ticks with a domain extended to the last tick",
+  "goal": "Chart value axes label counts with round numbers and cover the data, not equal domain splits",
+  "status": "implemented",
+  "acceptance": [
+    "niceLinearTicks(domain, count, { integerValues }) returns 1/2/5 × 10ⁿ ticks and the domain extended to the first and last tick (d3-style nice); linearTicks keeps its number[] signature and returns the same nice ticks",
+    "Integer data gets whole ticks (step never below 1); decimals appear only where the step itself is fractional; negative, zero-span and single-value domains stay safe; the tick count never doubles the request",
+    "bx-line-chart, bx-bar-chart and bx-stacked-bar-chart build their value scale from the extended domain (no clipping of the top tick) and render round value labels; the 0.08 value-domain padRatio is replaced by the nice extension",
+    "Failing tests committed before the fix: unit tests pinning the API and the charts' rendered labels, and a browser assertion that the catalogue counts bar chart's y labels are integers; coverage gates unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/components/chart.spec.ts",
+    "projects/bricks/components/line-chart.ts",
+    "projects/bricks/components/bar-chart.ts",
+    "projects/bricks/components/stacked-bar-chart.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/agents/areas.md",
+    "docs/work/records/B-003.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h remaining",
+    "basis": "One helper with the d3-style step choice plus three call sites, failing-first unit and browser tests. Estimated 2026-12-02. Not a measurement. 2026-12-02: implemented on fix/0e-nice-ticks (6e07f0d tests, fix next commit); actual not measured separately.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": []
+}

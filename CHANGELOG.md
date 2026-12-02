@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+
+- Chart value axes show nice ticks (B-003): `linearTicks` (the 1/2/5 × 10ⁿ step) picks round values instead of splitting the domain into equal parts (no more 0, 168.48, 336.96 labels on count axes), and the new `niceLinearTicks` helper returns those ticks with the domain extended to the first and last tick (like d3's `nice`); `bx-line-chart`, `bx-bar-chart` and `bx-stacked-bar-chart` now scale to that extended domain, so the round top tick covers the data. With `integerValues` (what the charts pass when every plotted value is a whole number) the step never drops below 1, so a counts axis never shows decimals.
+
 ## [0.7.0] - 2026-12-02
 
 A surface and an axis: an image-choice card for genUI (F-013) and a viewer-local time axis for the charts (F-016). Nothing existing changes; the surface contract stays version 1 (additive component id).
