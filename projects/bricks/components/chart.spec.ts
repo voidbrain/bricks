@@ -40,6 +40,7 @@ import {
       [description]="description()"
       [unit]="unit()"
       [axisMode]="axisMode()"
+      [timeZone]="timeZone()"
       [series]="series()"
       [bands]="bands()"
       [markers]="markers()"
@@ -57,6 +58,7 @@ class LineHost {
   readonly description = signal('');
   readonly unit = signal('mΩ');
   readonly axisMode = signal<'number' | 'time'>('number');
+  readonly timeZone = signal<'utc' | 'local'>('utc');
   readonly height = signal(200);
   readonly series = signal<readonly LineChartSeries[]>([
     {
@@ -81,6 +83,17 @@ async function renderLine() {
   await fixture.whenStable();
   return { fixture, host: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
 }
+
+// Local-zone expectations are built with the local Date getters, so they hold in any test-machine zone (F-016).
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const localTime = (ms: number) => {
+  const d = new Date(ms);
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+};
+const localDate = (ms: number) => {
+  const d = new Date(ms);
+  return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
 
 describe('chart-base helpers', () => {
   it('maps every chart tone to a semantic token variable and cycles defaults, dashes and shapes', () => {
@@ -127,6 +140,38 @@ describe('chart-base helpers', () => {
     expect(stepChartIndex('End', 0, 3)).toBe(2);
     expect(stepChartIndex('Tab', 0, 3)).toBeNull();
     expect(stepChartIndex('ArrowRight', 0, 0)).toBeNull();
+  });
+
+  it('formats a time axis in the viewer local zone, holding in any machine zone (F-016)', () => {
+    const ms = Date.UTC(2026, 10, 27, 9, 5);
+    expect(formatChartTime(ms, 6 * 3_600_000, 'local')).toBe(localTime(ms));
+    expect(formatChartTime(ms, 7 * 86_400_000, 'local')).toBe(localDate(ms));
+    // The default and the explicit utc zone keep the existing UTC labels.
+    expect(formatChartTime(ms, 6 * 3_600_000)).toBe('09:05');
+    expect(formatChartTime(ms, 6 * 3_600_000, 'utc')).toBe('09:05');
+    expect(formatChartTime(ms, 7 * 86_400_000, 'utc')).toBe('11-27');
+    expect(formatChartTime(Number.NaN, 1000, 'local')).toBe('—');
+  });
+
+  it('reads local midnight across a DST transition when the viewer zone is pinned to Rome (F-016)', () => {
+    vi.stubEnv('TZ', 'Europe/Rome');
+    try {
+      const winter = Date.UTC(2026, 0, 15, 23, 0); // 00:00 CET on 01-16
+      const summer = Date.UTC(2026, 6, 15, 22, 0); // 00:00 CEST on 07-16
+      expect(new Date(winter).getTimezoneOffset()).toBe(-60);
+      expect(new Date(summer).getTimezoneOffset()).toBe(-120);
+      expect(formatChartTime(winter, 3_600_000, 'local')).toBe(localTime(winter));
+      expect(formatChartTime(summer, 3_600_000, 'local')).toBe(localTime(summer));
+      expect(localTime(winter)).toBe('00:00');
+      expect(localTime(summer)).toBe('00:00');
+      // UTC mode still reads the previous evening: the label Grover reported.
+      expect(formatChartTime(winter, 3_600_000)).toBe('23:00');
+      expect(formatChartTime(winter, 7 * 86_400_000, 'local')).toBe(localDate(winter));
+      expect(localDate(winter)).toBe('01-16');
+      expect(formatChartTime(summer, 7 * 86_400_000, 'local')).toBe('07-16');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
@@ -258,6 +303,62 @@ describe('bx-line-chart', () => {
     await fixture.whenStable();
     expect(el.querySelector('.readout')).toBeNull();
     expect(points[1]!.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('labels axis, readout and data table in local time without shifting the data, and keeps UTC on demand (F-016)', async () => {
+    vi.stubEnv('TZ', 'Europe/Rome');
+    try {
+      const { fixture, host, el } = await renderLine();
+      const t0 = Date.UTC(2026, 10, 27, 6, 0);
+      const t1 = Date.UTC(2026, 10, 27, 12, 0);
+      const t2 = Date.UTC(2026, 10, 27, 18, 0);
+      host.axisMode.set('time');
+      host.timeZone.set('local');
+      host.series.set([
+        {
+          name: 'Cell 1',
+          points: [
+            { x: t0, y: 11 },
+            { x: t1, y: 12 },
+            { x: t2, y: 13 },
+          ],
+        },
+      ]);
+      await fixture.whenStable();
+
+      const xTicks = () => {
+        const ticks = [...el.querySelectorAll('svg.svg > text.tick')];
+        return ticks.slice(-3).map((t) => t.textContent?.trim());
+      };
+      expect(xTicks()).toEqual([localTime(t0), localTime(t1), localTime(t2)]);
+      expect(xTicks()).toEqual(['07:00', '13:00', '19:00']); // Rome winter: UTC+1
+
+      const points = [...el.querySelectorAll<SVGGElement>('g.datum')];
+      expect(points[0]!.getAttribute('aria-label')).toBe(`Cell 1, ${localTime(t0)}: 11 mΩ`);
+      points[0]!.focus();
+      points[0]!.dispatchEvent(new FocusEvent('focus'));
+      await fixture.whenStable();
+      expect(el.querySelector('.readout')?.textContent).toContain(`Cell 1, ${localTime(t0)}: 11 mΩ`);
+
+      const rows = [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+        [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
+      );
+      expect(rows).toEqual([
+        [localTime(t0), '11'],
+        [localTime(t1), '12'],
+        [localTime(t2), '13'],
+      ]);
+
+      // Selection keeps the real instant: no offset shift reaches the consumer.
+      points[1]!.dispatchEvent(new MouseEvent('click'));
+      expect(host.picked()).toEqual({ series: 'Cell 1', x: t1, y: 12 });
+
+      host.timeZone.set('utc');
+      await fixture.whenStable();
+      expect(xTicks()).toEqual(['06:00', '12:00', '18:00']);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
