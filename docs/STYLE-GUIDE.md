@@ -71,6 +71,9 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-toast-bg`, `--bx-toast-fg`, `--bx-toast-radius`, `--bx-toast-padding`, `--bx-toast-gap`, `--bx-toast-tint`, `--bx-toast-max-width` | transient message (`bx-toast`) surface, text, radius, padding and gap; how much of the tone tints its ground (10 %) and its width (24 rem) |
 | `--bx-tag-bg`, `--bx-tag-fg`, `--bx-tag-border`, `--bx-tag-radius` | tag chip (`bx-tag`) surface, text, border and radius |
 | `--bx-chart-bg`, `--bx-chart-fg`, `--bx-chart-axis`, `--bx-chart-grid`, `--bx-chart-border`, `--bx-chart-radius`, `--bx-chart-band-tint` | charts (`bx-chart-frame` and every `bx-*-chart`): plot surface, value text, axis and tick labels, grid lines, frame border, corner radius and target-band tint (14 %) |
+| `--bx-status-row-gap` | status row (`bx-status-row`) gap between the status badge and the actions |
+| `--bx-approval-card-effect`, `--bx-approval-card-gap` | approval card (`bx-approval-card`) what-will-happen text colour; gap between the approve and reject buttons |
+| `--bx-empty-state-gap`, `--bx-empty-state-padding`, `--bx-empty-state-fg`, `--bx-empty-state-hint`, `--bx-empty-state-icon` | empty state (`bx-empty-state`) gap between icon, title, hint and action; padding; title text, hint text and icon slot colours |
 
 ### Themes
 
@@ -131,6 +134,9 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 | `bx-tabs`, `bxTabPanel` | `components` | the ARIA tabs pattern: a named tablist over `TabItem[]` (`id`, `label`, optional `disabled`), one panel per tab labelled by its tab and hidden unless selected; roving tabindex with automatic activation (ArrowLeft/Right wrap past disabled tabs, Home/End), `[(selected)]` emits `selectedChange`; panels are `ng-template bxTabPanel="<id>"` content |
 | `bx-dialog` | `components` | a modal on the native `<dialog>` (`showModal`/`close`): focus trap, inert page and Escape from the browser, focus returned to the opener on close; `[(open)]`, named by its `heading` (or `label`), a body and a `[bx-dialog-actions]` slot, emits `closed`; a backdrop click closes only with `dismissible` (default false) |
 | `bx-toast` | `components` | a transient message as a polite live region (`role="status"`, `aria-live="polite"`): `message`, a `tone` hint, an optional `duration` (ms) that auto-dismisses, and a dismiss button (`dismissLabel`); hides and emits `dismissed`, never steals focus, a new message shows it again; motion stops under reduced motion |
+| `bx-status-row` | `patterns` | a row naming a thing with its status: a `bx-list-row` (the `label`, optional `detail` meta) with a `bx-badge` saying the `status` on a `tone` and a `[bx-status-row-actions]` slot for the consumer's own buttons; not interactive, emits nothing |
+| `bx-approval-card` | `patterns` | a card presenting one action for owner approval: a `bx-card` named by its `heading` (`headingLevel`), a body slot, the `effect` text saying what will happen, and approve/reject buttons (`approveLabel`, `rejectLabel`) emitting `approved`/`rejected`; it never acts itself, the consumer performs the action |
+| `bx-empty-state` | `patterns` | an empty state: a `[bx-empty-state-icon]` slot (a decorative icon or an illustration), a `title`, an optional `hint`, and an action button when `actionLabel` is set, emitting `action` |
 | `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card` | `surfaces` | NERV's four genUI cards, same component ids, schemas and validation |
 | `bx-surface` | `surfaces` | validates one surface payload and renders its card, or a rejection alert; emits `rejected` and `checklistToggle` |
 

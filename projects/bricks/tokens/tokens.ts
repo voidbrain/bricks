@@ -147,6 +147,14 @@ export const COMPONENT_TOKENS = [
   '--bx-chart-band-tint',
   '--bx-icon-size',
   '--bx-icon-stroke',
+  '--bx-status-row-gap',
+  '--bx-approval-card-effect',
+  '--bx-approval-card-gap',
+  '--bx-empty-state-gap',
+  '--bx-empty-state-padding',
+  '--bx-empty-state-fg',
+  '--bx-empty-state-hint',
+  '--bx-empty-state-icon',
 ] as const;
 export type ComponentToken = (typeof COMPONENT_TOKENS)[number];
 

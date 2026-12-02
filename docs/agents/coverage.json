@@ -1,14 +1,14 @@
 {
  "projects/bricks/": {
-  "lines": 96.7,
-  "statements": 95.3,
-  "branches": 90.7,
-  "functions": 94.6
+  "lines": 96.8,
+  "statements": 95.6,
+  "branches": 90.9,
+  "functions": 94.7
  },
  "all": {
-  "lines": 96.7,
-  "statements": 95.3,
-  "branches": 90.7,
-  "functions": 94.6
+  "lines": 96.8,
+  "statements": 95.6,
+  "branches": 90.9,
+  "functions": 94.7
  }
 }
