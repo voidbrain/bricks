@@ -10,6 +10,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 - `bx-bar-chart` and `bx-stacked-bar-chart` now lean on their vertical (column) orientation as the side-by-side variant (F-019-T01, T02; requested by 𖣂 nerv, which pairs two charts): column category labels rotate −45° when the widest label's diagonal footprint fits the band step and −90° when it does not (`categoryLabelRotation` and `chartLabelWidth` in `@voidbrain/bricks/components`), the bottom pad and the height floor grow so rotated labels stay inside the plot, and the `orientation` input is guarded like the other transforms — a value that is neither `horizontal` nor `vertical` reads as the default. The value axis keeps its nice whole ticks (B-003), and the data table, point readout, `<desc>` and keyboard behaviour are the same as horizontal, so a screen-reader and a keyboard see one chart in two shapes. The catalogue shows the two column variants side by side, axe-checked in every theme and at 320 px. Nothing breaks: the `orientation` default stays `vertical`, as shipped since 0.5.0.
 
+## [0.7.1] - 2026-12-02
+
+One axis fix (B-003). Nothing changes for consumers that do not read tick labels; the charts just stop inventing decimals.
+
 ### Fixed
 
 - Chart value axes show nice ticks (B-003): `linearTicks` (the 1/2/5 × 10ⁿ step) picks round values instead of splitting the domain into equal parts (no more 0, 168.48, 336.96 labels on count axes), and the new `niceLinearTicks` helper returns those ticks with the domain extended to the first and last tick (like d3's `nice`); `bx-line-chart`, `bx-bar-chart` and `bx-stacked-bar-chart` now scale to that extended domain, so the round top tick covers the data. With `integerValues` (what the charts pass when every plotted value is a whole number) the step never drops below 1, so a counts axis never shows decimals.
