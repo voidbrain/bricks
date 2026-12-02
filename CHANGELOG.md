@@ -6,8 +6,13 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+A surface and an axis: an image-choice card for genUI (F-013) and a viewer-local time axis for the charts (F-016). Nothing existing changes; the surface contract stays version 1 (additive component id).
+
 ### Added
 
+- `@voidbrain/bricks/surfaces` + `components`: the `nerv-image-choice-card` surface — `imageChoiceSurfaceSchema` (title, prompt, 1–12 candidates with required `alt`, source, licence, author; optional `allowNone`) and `bx-image-choice-card`: a radio-group gallery with roving-tabindex keyboard choice (arrows/Home/End, Space/Enter or click), a "none of these" option, a source/licence line per candidate and a `chosen` event; `imageUrl` is validated against the consumer-passed `SurfaceValidationOptions.imageUrlPattern` (default: relative paths only, no scheme), so no third-party image loads unasked; `bx-surface` forwards the pattern, the none label and the event (F-013-T01/T02). First consumer: nerv:F-143.
 - `bx-line-chart` `timeZone` input (`utc` by default, `local` for the viewer's zone): a time axis, its point readout and the data table label in local time, DST-correct, without shifting the data (x, bands, markers, domain and `pointSelect` keep real instants). `formatChartTime` takes the zone as an optional third argument; new `ChartTimeZone` type (F-016-T01). Requested by grover:F-029 so its offset-shift workaround can go.
 
 ## [0.6.0] - 2026-12-01

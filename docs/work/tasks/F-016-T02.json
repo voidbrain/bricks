@@ -4,7 +4,7 @@
   "parent": "F-016",
   "title": "Release the local-time axis",
   "goal": "Grover can pin a bricks release with local-time chart labels",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A minor release with F-016-T01 in the changelog (may share a release with other work)",
     "grover:F-029 is told the version"
