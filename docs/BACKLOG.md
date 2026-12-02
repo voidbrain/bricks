@@ -479,7 +479,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-013-t01"></a>F-013-T01 — image-choice surface: schema and validator | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-013-T02](#f-013-t02) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T01 |
 | 🟢 Small | <a id="f-013-t02"></a>F-013-T02 — image-choice card: gallery, selection, keyboard and screen reader | 2 h | 0 h | 0 h | Implemented; verification pending | [F-013-T01](#f-013-t01) | [F-013-T03](#f-013-t03) | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan; [PR #53](https://github.com/voidbrain/bricks/pull/53) F-013-T02 |
-| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Catalogue entry, release and a note for consumers | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan |
+| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Catalogue entry, release and a note for consumers | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-013-T02](#f-013-t02) | — | [PR #27](https://github.com/voidbrain/bricks/pull/27) plan |
 | 🟢 Small | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 0.5 h | 0 of 3 completed | | | |
 
 <details>
@@ -518,7 +518,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Local-time labels for the line chart's time axis | 1 h | 0 h | 0 h | Implemented; verification pending | — | [F-016-T02](#f-016-t02) | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan; [PR #54](https://github.com/voidbrain/bricks/pull/54) T01 |
-| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Release the local-time axis | 0.5 h | 0 h | 0.5 h | Planned | [F-016-T01](#f-016-t01) | — | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
+| 🟢 Small | <a id="f-016-t02"></a>F-016-T02 — Release the local-time axis | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-016-T01](#f-016-t01) | — | [PR #36](https://github.com/voidbrain/bricks/pull/36) plan |
 | 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
 
 <details>
