@@ -2,17 +2,17 @@
   "version": 1,
   "id": "F-017-T04",
   "parent": "F-017",
-  "title": "Reorder within a lane, only between nodes with no dependency",
-  "goal": "A drag or keyboard move inside a lane proposes a new order, or is refused with its reason",
-  "status": "planned",
+  "title": "Lay the work graph out by queue order, with dependency lines",
+  "goal": "Cards flow in queue order (rank) left to right then down, one column on a phone, with dependency lines and the critical path; no lanes, no dependency-depth columns",
+  "status": "implemented",
   "acceptance": [
-    "Uses the sortable interaction of bx-sortable-list (F-015-T01): pointer, touch and keyboard (grab, arrows, drop, Escape), inside one lane only; no second implementation of it",
-    "A move that would cross a node it may not pass is refused: the node returns to place, a polite live region and a visible message give the reason from the input (\"X depends on Y\"), and the component emits reorderRefused; an allowed move emits reorderRequest with the ids in the new order, and the component never persists it",
-    "Tests: allowed move, refused move with its reason, Escape cancels, keyboard-only reorder; axe-clean in every theme"
+    "Changed 2026-12-02 by the owner's Workshop v2 decision (nerv:F-164, docs/decisions/workshop-v2.md there; NERV#931 one queue order): the graph is laid out by queue order, not by dependency depth; the old in-lane reorder is dropped (reordering is the consumer's order list)",
+    "WorkGraphNode carries a rank; layoutWorkGraph(nodes, edges, columns) places cards by rank (ties by id) left to right then down, and the component fits the columns to its width, one column at 320 px with no horizontal scroll",
+    "One dependency line per edge between the cards; critical lines and cards are heavier and say \"critical\" (not colour alone); each card and text-list row shows its rank number",
+    "Keyboard: Left/Right move to the previous/next card in queue order, Up/Down a row; the text list is in queue order; tests first, axe-clean in every theme"
   ],
   "dependsOn": [
-    "F-017-T03",
-    "F-015-T01"
+    "F-017-T03"
   ],
   "resources": [
     "projects/bricks/components/**",
@@ -37,8 +37,8 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent",
-    "basis": "The sortable interaction already exists (F-015); this step restricts it by the input's may-not-pass lists and adds the refusal. Estimated 2026-11-27. Not a measurement.",
-    "reviewed": "2026-11-27",
+    "basis": "Re-planned 2026-12-02 for the queue-order design: a new pure layout and the component's drawing; estimate unchanged. Not a measurement.",
+    "reviewed": "2026-12-02",
     "agentHours": 2.5,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
@@ -47,6 +47,9 @@
     {
       "pr": 37,
       "note": "plan"
+    },
+    {
+      "pr": 68
     }
   ]
 }

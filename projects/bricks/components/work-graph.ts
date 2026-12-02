@@ -1,7 +1,19 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, output, signal, type TemplateRef } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  type TemplateRef,
+} from '@angular/core';
 import {
   layoutWorkGraph,
+  workGraphColumns,
   type WorkGraphEdge,
   type WorkGraphNode,
   type WorkGraphProblem,
@@ -12,8 +24,9 @@ export * from './work-graph-layout';
 let nextId = 0;
 
 /**
- * F-017-T03: tokened, keyboard-accessible plain-SVG work graph in swimlanes with critical path, slack, text list
- * fallback (on narrow widths and by toggle), empty & problems states, and optional custom `nodeTemplate` skin hook.
+ * F-017-T03, reworked in F-017-T04: tokened, keyboard-accessible work graph. Cards flow in queue order (rank), left
+ * to right then down (one column when narrow), with plain-SVG dependency lines, the critical path, slack, a text
+ * list by toggle, empty & problems states, and an optional custom `nodeTemplate` skin hook.
  */
 @Component({
   selector: 'bx-work-graph',
@@ -98,18 +111,6 @@ let nextId = 0;
                   </marker>
                 </defs>
 
-                @for (lane of layout().lanes; track lane.id) {
-                  <rect
-                    class="bx-wg-lane-bg"
-                    part="lane"
-                    x="4"
-                    [attr.y]="lane.y"
-                    [attr.width]="layout().width - 8"
-                    [attr.height]="lane.height"
-                    rx="6"
-                  />
-                }
-
                 @for (e of layout().edges; track e.edge.from + '->' + e.edge.to) {
                   <path
                     class="bx-wg-edge"
@@ -120,17 +121,6 @@ let nextId = 0;
                   />
                 }
               </svg>
-
-              @for (lane of layout().lanes; track lane.id) {
-                <span
-                  class="bx-wg-lane"
-                  [attr.data-lane]="lane.id"
-                  [style.left.px]="12"
-                  [style.top.px]="lane.y + 8"
-                >
-                  {{ lane.label }}
-                </span>
-              }
 
               @for (p of layout().nodes; track p.node.id; let idx = $index) {
                 <button
@@ -157,7 +147,9 @@ let nextId = 0;
                       }"
                     />
                   } @else {
-                    <span class="bx-wg-node-id">{{ p.node.id }}</span>
+                    <span class="bx-wg-node-id"
+                      ><span class="bx-wg-rank">{{ p.index + 1 }}</span> {{ p.node.id }}</span
+                    >
                     <span class="bx-wg-node-label">{{ p.node.label }}</span>
                     <span class="bx-wg-node-meta">{{ meta(p.node) }}</span>
                   }
@@ -180,15 +172,16 @@ let nextId = 0;
             >
               <button type="button" class="bx-wg-row-btn" (click)="pick(row.node.id)">
                 <span class="bx-wg-row-head">
+                  <span class="bx-wg-rank">{{ row.index + 1 }}</span>
                   <strong>{{ row.node.id }}</strong>
-                  <span class="bx-wg-pill">{{ row.node.state }}</span>
+                  <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
                   @if (row.node.critical) {
                     <span class="bx-wg-pill crit">critical</span>
                   }
                 </span>
                 <span class="bx-wg-row-title">{{ row.node.label }}</span>
                 <span class="bx-wg-row-meta">
-                  {{ row.node.lane }} · {{ meta(row.node) }}
+                  {{ meta(row.node) }}
                   @if (row.dependsOn.length) {
                     · Depends on: {{ row.dependsOn.join(', ') }}
                   }
@@ -276,23 +269,6 @@ let nextId = 0;
     .bx-wg-svg {
       display: block;
       pointer-events: none;
-    }
-    .bx-wg-lane-bg {
-      fill: var(--bx-surface);
-      stroke: var(--bx-border);
-      stroke-width: 1;
-    }
-    .bx-wg-lane {
-      position: absolute;
-      background: var(--bx-surface);
-      color: var(--bx-text);
-      font-size: var(--bx-font-size-xs);
-      font-weight: var(--bx-font-weight-bold);
-      padding: var(--bx-space-1);
-      max-width: 92px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .bx-wg-edge {
       fill: none;
@@ -410,6 +386,17 @@ let nextId = 0;
       color: var(--bx-text-muted);
       overflow-wrap: anywhere;
     }
+    .bx-wg-rank {
+      display: inline-block;
+      min-inline-size: 1.5em;
+      padding: 0 var(--bx-space-1);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-text);
+      color: var(--bx-surface);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      text-align: center;
+    }
     .bx-wg-pill {
       padding: 1px var(--bx-space-1);
       border-radius: var(--bx-radius-sm);
@@ -423,15 +410,6 @@ let nextId = 0;
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
-    }
-    @media (max-width: 640px) {
-      .bx-wg-canvas {
-        display: none;
-      }
-      .bx-wg-list {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       .bx-wg-node {
@@ -457,7 +435,23 @@ export class BxWorkGraph {
   protected readonly arrowId = `bx-wg-arrow-${++nextId}`;
   protected readonly arrowCritId = `bx-wg-arrow-crit-${nextId}`;
 
-  protected readonly layout = computed(() => layoutWorkGraph(this.nodes(), this.edges()));
+  private readonly columns = signal(4);
+  protected readonly layout = computed(() =>
+    layoutWorkGraph(this.nodes(), this.edges(), this.columns()),
+  );
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const fit = () => this.columns.set(workGraphColumns(host.clientWidth));
+      fit();
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(fit);
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
   protected readonly allProblems = computed(() => {
     const out = [...this.problems()];
     const cyc = this.layout().cycle;
@@ -476,13 +470,12 @@ export class BxWorkGraph {
       s.push(e.to);
       succs.set(e.from, s);
     }
-    return [...this.layout().nodes]
-      .sort((a, b) => a.layer - b.layer || a.node.id.localeCompare(b.node.id))
-      .map((p) => ({
-        node: p.node,
-        dependsOn: (preds.get(p.node.id) ?? []).sort(),
-        unlocks: (succs.get(p.node.id) ?? []).sort(),
-      }));
+    return this.layout().nodes.map((p) => ({
+      index: p.index,
+      node: p.node,
+      dependsOn: (preds.get(p.node.id) ?? []).sort(),
+      unlocks: (succs.get(p.node.id) ?? []).sort(),
+    }));
   });
 
   protected pick(id: string): void {
@@ -492,19 +485,28 @@ export class BxWorkGraph {
 
   protected onKey(ev: KeyboardEvent, idx: number): void {
     const nodes = this.layout().nodes;
+    const cols = this.layout().columns;
     const delta =
-      ev.key === 'ArrowRight' || ev.key === 'ArrowDown'
+      ev.key === 'ArrowRight'
         ? 1
-        : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp'
+        : ev.key === 'ArrowLeft'
           ? -1
-          : 0;
+          : ev.key === 'ArrowDown'
+            ? cols
+            : ev.key === 'ArrowUp'
+              ? -cols
+              : 0;
     if (!delta) return;
     ev.preventDefault();
-    const nextIdx = (idx + delta + nodes.length) % nodes.length;
+    const nextIdx = Math.min(nodes.length - 1, Math.max(0, idx + delta));
     const nextId = nodes[nextIdx]?.node.id;
     if (!nextId) return;
     const stage = (ev.currentTarget as Element | null)?.closest('.bx-wg-stage');
     stage?.querySelector<HTMLButtonElement>(`[data-node-id="${CSS.escape(nextId)}"]`)?.focus();
+  }
+
+  protected stateWord(state: WorkGraphNode['state']): string {
+    return state === 'available' ? 'ready' : state;
   }
 
   protected meta(n: WorkGraphNode): string {
@@ -516,7 +518,8 @@ export class BxWorkGraph {
         : n.remainingHours !== null
           ? `${n.remainingHours}h`
           : '?';
-    const slack = n.critical ? 'critical' : n.slack !== null ? `+${n.slack}h slack` : n.state;
-    return `${n.state} · ${hrs} · ${slack}`;
+    const state = this.stateWord(n.state);
+    const slack = n.critical ? 'critical' : n.slack !== null ? `+${n.slack}h slack` : state;
+    return `${state} · ${hrs} · ${slack}`;
   }
 }

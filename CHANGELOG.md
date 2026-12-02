@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- `bx-work-graph` lays its cards out by queue order, not by dependency depth (F-017-T04; owner decision 2026-12-02 for 𖣂 nerv's Workshop v2): `WorkGraphNode` gains a required `rank` (1 first) and loses `lane`, `mustFollow` and `mustPrecede`; `layoutWorkGraph(nodes, edges, columns)` takes the column count (`workGraphColumns(width)` gives it) and returns `index`, `row` and `column` per card instead of lanes and layers. Cards flow left to right then down, one column on a phone, with a dependency line per edge and a rank number on every card. The `part="lane"` CSS part is gone. To move: pass `rank` instead of `lane`.
+
 ## [0.8.0] - 2026-12-02
 
 Column charts that sit side by side (F-019). The default orientation is unchanged; nothing breaks.
