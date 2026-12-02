@@ -1258,4 +1258,138 @@ test.describe('catalogue', () => {
     await page.keyboard.press('Enter');
     await expect(section.locator('[data-testid="approval-result"]')).toHaveText('base: approved');
   });
+
+  test('bx-filter-bar filters the data table by text and select, bound by inputs and outputs (F-003)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="table-demo"]`);
+      await expect(demo.locator('bx-filter-bar bx-form-field')).toHaveCount(2);
+      await expect(demo.getByRole('textbox', { name: 'Search relays' })).toBeVisible();
+      await expect(demo.getByRole('combobox', { name: 'Channel' })).toBeVisible();
+      await expect(demo.locator('bx-data-table table')).toHaveAttribute(
+        'aria-label',
+        `Relays (${theme})`,
+      );
+      await expect(demo.locator('bx-data-table tbody tr')).toHaveCount(4);
+    }
+
+    const section = page.locator('section[data-bx-theme="base"]');
+    const demo = section.locator('[data-testid="table-demo"]');
+    const search = demo.getByRole('textbox', { name: 'Search relays' });
+    const channel = demo.getByRole('combobox', { name: 'Channel' });
+    await search.fill('north');
+    await expect(demo.locator('bx-data-table tbody tr')).toHaveCount(1);
+    await expect(demo.locator('bx-data-table tbody tr').first()).toContainText('Relay north');
+    await search.fill('');
+    await channel.selectOption('ch-2');
+    await expect(demo.locator('bx-data-table tbody tr')).toHaveCount(2);
+    // The values model round-trips: the controls keep what the consumer bound.
+    await expect(search).toHaveValue('');
+    await expect(channel).toHaveValue('ch-2');
+    await channel.selectOption('');
+    await expect(demo.locator('bx-data-table tbody tr')).toHaveCount(4);
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-data-table cycles aria-sort by keyboard, sorts rows, emits sortChange and rowSelect (F-003)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const demo = section.locator('[data-testid="table-demo"]');
+    const table = demo.locator('bx-data-table');
+    const sortHint = section.locator('[data-testid="table-sort"]');
+    const selectHint = section.locator('[data-testid="table-selected"]');
+    const queueTh = table.locator('thead th').filter({ hasText: 'Queue' });
+    const nameTh = table.locator('thead th').filter({ hasText: 'Relay' });
+    const queueSort = table.getByRole('button', { name: 'Queue' });
+    const names = () =>
+      table
+        .locator('tbody tr td:first-child')
+        .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+
+    await expect(sortHint).toHaveText('sortChange: none');
+    await expect(table.locator('th[aria-sort="none"]')).toHaveCount(2);
+    await expect(selectHint).toHaveText('rowSelect: none');
+
+    // Keyboard: Enter and Space on the native header button cycle ascending, descending, none.
+    await queueSort.focus();
+    expect(await queueSort.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Enter');
+    await expect(queueTh).toHaveAttribute('aria-sort', 'ascending');
+    await expect(sortHint).toHaveText('sortChange: queue ascending');
+    await expect.poll(names).toEqual(['Relay west', 'Relay south', 'Relay east', 'Relay north']);
+    await page.keyboard.press('Enter');
+    await expect(queueTh).toHaveAttribute('aria-sort', 'descending');
+    await expect(sortHint).toHaveText('sortChange: queue descending');
+    await expect.poll(names).toEqual(['Relay north', 'Relay east', 'Relay south', 'Relay west']);
+    await page.keyboard.press('Space');
+    await expect(queueTh).toHaveAttribute('aria-sort', 'none');
+    await expect(sortHint).toHaveText('sortChange: none');
+    await expect.poll(names).toEqual(['Relay north', 'Relay south', 'Relay east', 'Relay west']);
+
+    // Another column starts at ascending and clears the first; a click works too.
+    await table.getByRole('button', { name: 'Relay', exact: true }).click();
+    await expect(nameTh).toHaveAttribute('aria-sort', 'ascending');
+    await expect(queueTh).toHaveAttribute('aria-sort', 'none');
+    await expect.poll(names).toEqual(['Relay east', 'Relay north', 'Relay south', 'Relay west']);
+
+    // rowSelect: the first cell is a button, operable by keyboard, emitting the row id.
+    const firstRowButton = table.locator('tbody tr').first().locator('button');
+    await firstRowButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(selectHint).toHaveText('rowSelect: east');
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-data-table fits a 320 px phone: it scrolls in its own container, not the page (F-003)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="table-demo"]');
+    const scroll = demo.locator('bx-data-table .scroll');
+    await expect(scroll).toBeVisible();
+    const box = await scroll.evaluate((el) => ({
+      client: el.clientWidth,
+      scroll: el.scrollWidth,
+    }));
+    expect(box.scroll).toBeGreaterThanOrEqual(box.client);
+    const columns = await demo
+      .locator('bx-filter-bar .filters')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(columns).toBe(1);
+  });
+
+  test('bx-data-table stops motion under reduced motion and still sorts (F-003)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const table = page.locator(
+      'section[data-bx-theme="base"] [data-testid="table-demo"] bx-data-table',
+    );
+    const queueSort = table.getByRole('button', { name: 'Queue' });
+    expect(
+      await queueSort.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+    ).toBeLessThanOrEqual(0.0001);
+    await queueSort.focus();
+    await page.keyboard.press('Enter');
+    await expect(table.locator('thead th').filter({ hasText: 'Queue' })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
+  });
 });

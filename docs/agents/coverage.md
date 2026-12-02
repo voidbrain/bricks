@@ -6,8 +6,8 @@ How much of the code the unit tests run, per folder. It says what ran, not that 
 
 | Folder | Files | Lines | Statements | Branches | Functions |
 |---|---|---|---|---|---|
-| `projects/bricks/` | 47 | 96.8 % | 95.6 % | 90.9 % | 94.7 % |
-| **all** | 47 | 96.8 % | 95.6 % | 90.9 % | 94.7 % |
+| `projects/bricks/` | 49 | 96.9 % | 95.7 % | 91.2 % | 94.8 % |
+| **all** | 49 | 96.9 % | 95.7 % | 91.2 % | 94.8 % |
 
 ## Files no unit test runs
 

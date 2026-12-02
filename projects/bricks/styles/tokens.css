@@ -175,4 +175,11 @@
   --bx-empty-state-fg: var(--bx-text);
   --bx-empty-state-hint: var(--bx-text-muted);
   --bx-empty-state-icon: var(--bx-text-muted);
+  --bx-data-table-bg: var(--bx-surface-raised);
+  --bx-data-table-fg: var(--bx-text);
+  --bx-data-table-border: var(--bx-border);
+  --bx-data-table-header-fg: var(--bx-text-muted);
+  --bx-data-table-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-data-table-sort: var(--bx-accent);
+  --bx-filter-bar-gap: var(--bx-space-3);
 }
