@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 1 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 3 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
 
@@ -116,6 +116,76 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-12-01 |
+
+</details>
+
+---
+
+### F-013
+
+**image-choice surface: pick one image from candidates, with source and licence**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-02: T01/T02: #53 merged green CI (contract + card, axe every theme); T03: release 0.7.0 — PR #60 merged, tag v0.7.0, release.yml publish green with the owner's npm approval, @voidbrain/bricks@0.7.0 latest on npm with the image-choice surface; first consumer nerv:F-143 adopts from this version.
+
+| | |
+|---|---|
+| **Issue** | Owner idea 2026-11-26 in chat: "in future I will be able to recover a recipe or a hobo place, say it was without image, I will be able to put it in chat and tell to use that, or to find some on the web, propose (using genUI?) and save the accepted." NERV shows proposals as genUI surface cards rendered with bricks surfaces; the surfaces today are status, notice, checklist and recipe, none of which offers a choice between images. |
+| **Reproduce** | `projects/bricks/surfaces/surface.ts` registered four surfaces with no image choice; since F-013-T01/T02 it registers `nerv-image-choice-card` and `bx-image-choice-card` renders a candidate gallery (branch `feat/f-013-t01-image-choice`, PR pending). |
+| **Check** | An image-choice surface type with a schema that accepts only consumer-allowed image URLs (F-013-T01); a card showing a gallery of candidates with a source/licence line, single selection and "none of these", keyboard and screen-reader accessible, axe-clean in every theme (F-013-T02); in the catalogue and a release usable by NERV (nerv:F-143) and any project (F-013-T03). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-02: T01/T02: #53 merged green CI (contract + card, axe every theme); T03: release 0.7.0 — PR #60 merged, tag v0.7.0, release.yml publish green with the owner's npm approval, @voidbrain/bricks@0.7.0 latest on npm with the image-choice surface; first consumer nerv:F-143 adopts from this version. 2026-12-02: F-013-T03 released — version 0.7.0 (`projects/bricks/package.json`) with a CHANGELOG entry naming nerv:F-143-T06 as first consumer and the `imageUrlPattern` option and `chosen` event; the catalogue already shows the card in every theme (sample landed with T01/T02 in #53). Next after merge: tag v0.7.0, release.yml publishes to npm (owner's npm-environment approval), then NERV adopts. 2026-12-02: F-013-T01 and F-013-T02 implemented on branch `feat/f-013-t01-image-choice` (PR not opened yet). The delegation's acceptance spanned both steps: the schema/validator (T01) and the card, `bx-surface` case, catalogue sample, style-guide rows and browser tests (T02); both are marked implemented. T03's release (version bump and CHANGELOG) is out of scope here (no push/PR/version) and stays planned; its catalogue sample landed early in this change. Contract: `nerv-image-choice-card` added to `REGISTERED_COMPONENTS`, `Surface` and `SURFACE_SCHEMAS` with `imageChoiceSurfaceSchema` (title, prompt, 1–12 candidates `{id, imageUrl, alt required, source, licence, author, sourceUrl as text}`, optional `allowNone`); version 1 unchanged for the existing four surfaces (the sanctioned additive component id). `imageUrl` is checked against a consumer-passed `SurfaceValidationOptions.imageUrlPattern`, default `DEFAULT_IMAGE_URL_PATTERN` (relative paths only, no scheme, no protocol-relative), so no third-party image loads. Card `bx-image-choice-card`: a radio-group gallery, roving tabindex with manual activation (arrows/Home/End move focus, Space/Enter or click selects), a "none of these" radio when `allowNone`, emits `chosen {candidateId | null}`; selection is an accent border plus a check mark on a constant tile background (only `border-color` transitions) so caption contrast stays AA in every theme/mode/accent; it never downloads or saves. `bx-surface` forwards `imageUrlPattern`, `noneLabel` and `chosen`. Assumptions: the component id follows the `nerv-*` family (`nerv-image-choice-card`, selector `bx-image-choice-card`); the consumer decision file `docs/decisions/item-image-attach.md` is not yet written in coordinator (nerv:F-143-T01), so the contract row in coordinator `docs/DOMAINS.md` ("Item image attach": NERV proposes from chat or Openverse, shows candidates in the bricks image-choice surface, saves only the accepted one after approval) is the input read. Failing tests first (`surface.spec.ts` hostile payloads failed before the contract). Local checks: unit 236 bricks + 1 catalogue, browser 58 (axe every theme and all 20 combinations, keyboard choice, reduced motion, 320 px), build, `check:fast`, `check:work` green; coverage functions 95.0 % (was 94.8 %), no drop. Next: the PR and its CI, then T03's release.
+
+2026-11-26: opened from the owner's idea in chat, as the shared surface for nerv:F-143. Planning only: no code changed. Not model-facing (UI only; Gauntlet skip recorded in coordinator `docs/DOMAINS.md`); labels come from the consumer so NERV passes Italian text. Contract row "Item image attach" in coordinator `docs/DOMAINS.md`, "Distributed contracts".
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#27](https://github.com/voidbrain/bricks/pull/27) (green CI); T01/T02: [#53](https://github.com/voidbrain/bricks/pull/53) (merged; named by the 2026-12-02 audit); Test: `surface.spec.ts` (hostile payloads, failing first), `surfaces.spec.ts` (card selection, keyboard, pattern join), F-013 tests in `e2e/catalogue.spec.ts`; [#60](https://github.com/voidbrain/bricks/pull/60) |
+| Opened | 2026-11-26 |
+| Verification | Unit/integration & Browser/accessibility · 2026-12-02 · T01 and T02 local unit (236 bricks + 1 catalogue) and browser (58: axe every theme and all 20 combinations, keyboard choice, reduced motion, 320 px) checks passed, CI pending; T03 release pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### F-016
+
+**Chart time axes in the viewer's local time**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-02: T01: #36/#54 merged green CI (bx-line-chart timeZone input + formatChartTime zone, catalogue demo, decision file); T02: release 0.7.0 — tag v0.7.0 published to npm (release.yml publish green, owner's npm approval), CHANGELOG names grover:F-029's workaround removal.
+
+| | |
+|---|---|
+| **Issue** | Request from 🪴 Grover (grover:F-029, 2026-11-27) on adopting 0.5.0: `bx-line-chart` with `axisMode="time"` labels its axis, readout, `<desc>` and data table through `formatChartTime`, which reads UTC (`getUTCHours`, `getUTCDate`). A grow on a Pi in Italy reads "23:00" for local midnight. Grover works around it by shifting every instant by the browser's offset and labelling each point itself (`apps/client/src/app/plant/plant-charts.ts`, `localAxis`, `localStamp`); a consumer should not have to. |
+| **Reproduce** | `projects/bricks/components/chart-base.ts` `formatChartTime` uses the UTC getters; `line-chart.ts` `formatX` calls it for the axis ticks (`xStart`, `xMid`, `xEnd`) and for every point without a `label`; no input chooses the zone. |
+| **Check** | A time-axis line chart can label in the viewer's local time (an input such as `timeZone: 'utc' \| 'local'`, or a consumer formatter; the choice and the default recorded in docs/decisions/charts.md), with unit tests that hold in any test-machine zone and a catalogue example (F-016-T01); it ships in a release and Grover is told the version, so grover:F-029's workaround can go (F-016-T02). |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-02: T01: #36/#54 merged green CI (bx-line-chart timeZone input + formatChartTime zone, catalogue demo, decision file); T02: release 0.7.0 — tag v0.7.0 published to npm (release.yml publish green, owner's npm approval), CHANGELOG names grover:F-029's workaround removal. 2026-12-02: F-016-T02 released with 0.7.0 (CHANGELOG entry says grover:F-029 can drop its offset workaround on this version). Next after merge: tag v0.7.0 and the npm publish; then tell grover to adopt. 2026-12-02: implemented F-016-T01 on branch `feat/f-016-t01-local-time` (PR not opened yet): `timeZone` input (`utc` default, `local` opt-in) on `bx-line-chart` and a zone argument on `formatChartTime`, using the Date local getters (IANA DST-correct); axis ticks, point readout and data table follow the zone, the data is never shifted. Catalogue demo in every theme, style-guide row, choice and default recorded in `docs/decisions/charts.md`, changelog under Unreleased. Failing tests first: the F-016 tests in `chart.spec.ts` and `e2e/catalogue.spec.ts` were committed before the implementation and failed without it (`2c3a9ef`). Local checks 2026-12-02: `npm test` (239 bricks, 1 catalogue), `npm run test:browser` (61 passed: axe in every theme, a Rome timezone context, reduced motion), `npm run build`, `npm run coverage` (functions 95.0 → 95.2 %, no drop; page and baseline refreshed), `npm run check:fast` and `npm run check:work` passed. Next: F-016-T02, the release that tells Grover the version so grover:F-029's workaround can go. 2026-11-27: opened from Grover's request, planning only: no code changed.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#36](https://github.com/voidbrain/bricks/pull/36); T01: [#54](https://github.com/voidbrain/bricks/pull/54) (merged; named by the 2026-12-02 audit); Test: `projects/bricks/components/chart.spec.ts`, `e2e/catalogue.spec.ts` (F-016); [#60](https://github.com/voidbrain/bricks/pull/60) |
+| Opened | 2026-11-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 

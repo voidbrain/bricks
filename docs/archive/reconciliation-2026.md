@@ -43,3 +43,7 @@ PRs #35–#39 merged on green CI (#35 F-014 close; #36 F-016 plan; #37 F-017 pla
 ## 2026-12-02 — main `2c0c6ca`
 
 PRs #32–#60 green: 0.6.0 ships the sortable list (F-015); 0.7.0 ships image-choice (F-013) and the local-time axis (F-016); F-010 full audit, enforcement on (#57); F-011 token and skills reviews (#58); F-012 licence gate (#59); F-017 work-graph (#42); F-018 combobox (#41).
+
+## 2026-12-02 — main `6f446af`
+
+Closed F-013 (image-choice surface) and F-016 (local-time chart axis): both ship in @voidbrain/bricks@0.7.0 — tag v0.7.0 on the release merge, publish green with the owner's npm approval, latest moved; consumers nerv:F-143 and grover:F-029 adopt from this version.
