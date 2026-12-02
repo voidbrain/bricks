@@ -325,7 +325,8 @@ describe('image-choice card', () => {
 
   it('honours the consumer imageUrl pattern: a data: image is rejected by default and accepted with a pattern', () => {
     const { fixture, el } = choiceSetup();
-    const dataImage = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2F%3E';
+    const dataImage =
+      'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2F%3E';
     fixture.componentInstance.surface.set(
       imageChoice([{ id: 'c1', imageUrl: dataImage, alt: 'Placeholder' }]),
     );

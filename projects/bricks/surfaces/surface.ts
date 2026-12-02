@@ -78,11 +78,7 @@ export interface ImageChoiceSurface {
 }
 
 export type Surface =
-  | StatusSurface
-  | NoticeSurface
-  | ChecklistSurface
-  | RecipeSurface
-  | ImageChoiceSurface;
+  StatusSurface | NoticeSurface | ChecklistSurface | RecipeSurface | ImageChoiceSurface;
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
@@ -652,7 +648,11 @@ export function validateSurfaceResult(
     if ('allowNone' in p && p['allowNone'] !== undefined && typeof p['allowNone'] !== 'boolean') {
       return { ok: false, reason: 'Invalid surface props: allowNone must be a boolean.' };
     }
-    if (!Array.isArray(p['candidates']) || p['candidates'].length < 1 || p['candidates'].length > 12) {
+    if (
+      !Array.isArray(p['candidates']) ||
+      p['candidates'].length < 1 ||
+      p['candidates'].length > 12
+    ) {
       return {
         ok: false,
         reason: 'Invalid surface props: candidates must be an array of 1 to 12 items.',
@@ -678,7 +678,15 @@ export function validateSurfaceResult(
           return { ok: false, reason: `Forbidden candidate key: '${k}' is not permitted.` };
         }
       }
-      const allowedCandidateKeys = ['id', 'imageUrl', 'alt', 'source', 'licence', 'author', 'sourceUrl'];
+      const allowedCandidateKeys = [
+        'id',
+        'imageUrl',
+        'alt',
+        'source',
+        'licence',
+        'author',
+        'sourceUrl',
+      ];
       if (
         candidateKeys.some((k) => !allowedCandidateKeys.includes(k)) ||
         !('id' in raw) ||
@@ -694,11 +702,15 @@ export function validateSurfaceResult(
       if (typeof raw['id'] !== 'string' || raw['id'].length === 0 || raw['id'].length > 120) {
         return {
           ok: false,
-          reason: 'Invalid surface props: candidate id must be a non-empty string up to 120 characters.',
+          reason:
+            'Invalid surface props: candidate id must be a non-empty string up to 120 characters.',
         };
       }
       if (seen.has(raw['id'])) {
-        return { ok: false, reason: `Invalid surface props: duplicate candidate id '${raw['id']}'.` };
+        return {
+          ok: false,
+          reason: `Invalid surface props: duplicate candidate id '${raw['id']}'.`,
+        };
       }
       seen.add(raw['id']);
       if (
@@ -708,7 +720,8 @@ export function validateSurfaceResult(
       ) {
         return {
           ok: false,
-          reason: 'Invalid surface props: imageUrl must be a non-empty string up to 2000 characters.',
+          reason:
+            'Invalid surface props: imageUrl must be a non-empty string up to 2000 characters.',
         };
       }
       if (!imageUrlPattern.test(raw['imageUrl'])) {
@@ -749,9 +762,15 @@ export function validateSurfaceResult(
         id: raw['id'],
         imageUrl: raw['imageUrl'],
         alt: raw['alt'],
-        ...(typeof raw['source'] === 'string' && raw['source'].length > 0 ? { source: raw['source'] } : {}),
-        ...(typeof raw['licence'] === 'string' && raw['licence'].length > 0 ? { licence: raw['licence'] } : {}),
-        ...(typeof raw['author'] === 'string' && raw['author'].length > 0 ? { author: raw['author'] } : {}),
+        ...(typeof raw['source'] === 'string' && raw['source'].length > 0
+          ? { source: raw['source'] }
+          : {}),
+        ...(typeof raw['licence'] === 'string' && raw['licence'].length > 0
+          ? { licence: raw['licence'] }
+          : {}),
+        ...(typeof raw['author'] === 'string' && raw['author'].length > 0
+          ? { author: raw['author'] }
+          : {}),
         ...(typeof raw['sourceUrl'] === 'string' && raw['sourceUrl'].length > 0
           ? { sourceUrl: raw['sourceUrl'] }
           : {}),
