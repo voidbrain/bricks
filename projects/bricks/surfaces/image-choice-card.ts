@@ -1,5 +1,13 @@
-import { Component, ElementRef, computed, inject, input, linkedSignal, output } from '@angular/core';
-import { BxCard } from '@voidbrain/bricks/components';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
+import { BxCard, BxIcon } from '@voidbrain/bricks/components';
 import {
   validateSurfaceResult,
   type ImageChoiceCandidate,
@@ -33,7 +41,7 @@ interface ChoiceOption {
  */
 @Component({
   selector: 'bx-image-choice-card',
-  imports: [BxCard],
+  imports: [BxCard, BxIcon],
   template: `
     @let v = view();
     <bx-card [label]="v.title">
@@ -66,6 +74,9 @@ interface ChoiceOption {
               } @else {
                 <span class="none-label">{{ noneLabel() }}</span>
               }
+              @if (isSelected(option.key)) {
+                <span class="mark" aria-hidden="true"><bx-icon name="check" /></span>
+              }
             </div>
           }
         </div>
@@ -95,6 +106,7 @@ interface ChoiceOption {
       gap: var(--bx-space-3);
     }
     .candidate {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--bx-space-2);
@@ -103,18 +115,25 @@ interface ChoiceOption {
       border-radius: var(--bx-radius);
       background: var(--bx-surface-sunken);
       cursor: pointer;
-      transition:
-        border-color var(--bx-duration-fast) var(--bx-easing-standard),
-        background var(--bx-duration-fast) var(--bx-easing-standard);
+      transition: border-color var(--bx-duration-fast) var(--bx-easing-standard);
     }
     .candidate[aria-checked='true'] {
       border-color: var(--bx-accent);
-      background: color-mix(in srgb, var(--bx-accent) 12%, var(--bx-surface-sunken));
     }
     .candidate.none {
       align-items: center;
       justify-content: center;
       min-block-size: 6rem;
+    }
+    .mark {
+      position: absolute;
+      inset-block-start: var(--bx-space-1);
+      inset-inline-end: var(--bx-space-1);
+      display: inline-flex;
+      padding: var(--bx-space-1);
+      border-radius: var(--bx-radius-badge);
+      background: var(--bx-surface-sunken);
+      color: var(--bx-accent);
     }
     img {
       display: block;

@@ -142,7 +142,8 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 | `bx-data-table` | `patterns` | a data table named by `label`, with keyed rows (`track row.id`): `columns` (`TableColumn`: `id`, `label`, optional `sortable` and `align` `start`/`end`) and `rows` (`TableRow`: `id`, `cells` holding the text per column id). A sortable header is a button cycling none → ascending → descending → none, reported with `aria-sort` and a chevron; the table sorts its rows by the active column's cell text (numbers in text compare numerically) and emits `sortChange` (`TableSort`, or null when the sort clears). `selectable` makes the first cell of every row a button emitting `rowSelect` with the row id. Cells are text, never markup; the consumer shows its own empty state |
 | `bx-filter-bar` | `patterns` | a bar of filters bound by inputs and outputs: `filters` (`FilterDefinition`: `id`, `label`, `kind` `text` or `select`, `options` for a select, optional `placeholder`), one `bx-form-field` wrapping a `bx-input` or `bx-select` each; `[(values)]` holds the value per filter id (a missing id reads as empty) and emits `valuesChange` on every edit. The bar filters nothing itself: the consumer applies the values to its own rows |
 | `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card` | `surfaces` | NERV's four genUI cards, same component ids, schemas and validation |
-| `bx-surface` | `surfaces` | validates one surface payload and renders its card, or a rejection alert; emits `rejected` and `checklistToggle` |
+| `bx-image-choice-card` | `surfaces` | the image-choice genUI surface (`nerv-image-choice-card`, added in bricks): a radio-group gallery of candidate images, each with required alt text and a source/licence/author caption (`sourceUrl` shown as text, never a link). Roving tabindex, manual activation: arrows and Home/End move focus, Space/Enter or a click selects; a "none of these" radio when `allowNone`. Emits `chosen` (`{candidateId | null}`); `imageUrlPattern` (default: relative paths only) and `noneLabel` come from the consumer. It never downloads or saves — the consumer saves the accepted image after approval |
+| `bx-surface` | `surfaces` | validates one surface payload and renders its card, or a rejection alert; emits `rejected`, `checklistToggle` and `chosen`; forwards `imageUrlPattern` and `noneLabel` to the image-choice card |
 
 Each component is shown in every theme in the catalogue (`npm start`). Components are added only on real demand: the record that adds one names the project or surface that needs it.
 
@@ -155,7 +156,7 @@ Render once, then update only what changed; lists are keyed rows (`@for … trac
 - Every interactive element is reachable and operable by keyboard, with a visible focus and an accessible name.
 - Colour never carries meaning alone: a status badge also says the status in text.
 - Text from a payload is always text: never `innerHTML`, never parsed as markup (unit-tested with hostile payloads).
-- Images that carry meaning have alt text (a recipe photo uses its caption, or the recipe title).
+- Images that carry meaning have alt text (a recipe photo uses its caption, or the recipe title; an image-choice candidate requires alt).
 
 ## Writing in this repository
 
