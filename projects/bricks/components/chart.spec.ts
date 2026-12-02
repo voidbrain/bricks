@@ -338,7 +338,9 @@ describe('bx-line-chart', () => {
       points[0]!.focus();
       points[0]!.dispatchEvent(new FocusEvent('focus'));
       await fixture.whenStable();
-      expect(el.querySelector('.readout')?.textContent).toContain(`Cell 1, ${localTime(t0)}: 11 mΩ`);
+      expect(el.querySelector('.readout')?.textContent).toContain(
+        `Cell 1, ${localTime(t0)}: 11 mΩ`,
+      );
 
       const rows = [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
         [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
