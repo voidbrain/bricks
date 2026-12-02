@@ -9,6 +9,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-notice-card',
   'nerv-checklist-card',
   'nerv-recipe-card',
+  'nerv-image-choice-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -55,7 +56,40 @@ export interface RecipeSurface {
   };
 }
 
-export type Surface = StatusSurface | NoticeSurface | ChecklistSurface | RecipeSurface;
+export interface ImageChoiceCandidate {
+  id: string;
+  imageUrl: string;
+  alt: string;
+  source?: string;
+  licence?: string;
+  author?: string;
+  sourceUrl?: string;
+}
+
+export interface ImageChoiceSurface {
+  version: 1;
+  component: 'nerv-image-choice-card';
+  props: {
+    title: string;
+    prompt: string;
+    candidates: ImageChoiceCandidate[];
+    allowNone?: boolean;
+  };
+}
+
+export type Surface =
+  | StatusSurface
+  | NoticeSurface
+  | ChecklistSurface
+  | RecipeSurface
+  | ImageChoiceSurface;
+
+/**
+ * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
+ * scheme (`https:`, `javascript:`, `data:`) and never protocol-relative (`//host`). A consumer passes its own
+ * pattern through SurfaceValidationOptions (NERV: same-origin `/api/…`), so the card loads no third-party image.
+ */
+export const DEFAULT_IMAGE_URL_PATTERN = /^(?!\/\/)(?![A-Za-z][A-Za-z0-9+.-]*:)\S+$/;
 
 export const statusSurfaceSchema = {
   type: 'object',
@@ -166,12 +200,58 @@ export const recipeSurfaceSchema = {
   },
 } as const;
 
+/** Added in bricks (F-013): the image-choice surface. imageUrl uses the default relative-only pattern. */
+export const imageChoiceSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-image-choice-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'prompt', 'candidates'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 160 },
+        prompt: { type: 'string', minLength: 1, maxLength: 500 },
+        candidates: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 12,
+          items: {
+            type: 'object',
+            required: ['id', 'imageUrl', 'alt'],
+            additionalProperties: false,
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 120 },
+              imageUrl: {
+                type: 'string',
+                minLength: 1,
+                maxLength: 2000,
+                pattern: DEFAULT_IMAGE_URL_PATTERN.source,
+              },
+              alt: { type: 'string', minLength: 1, maxLength: 500 },
+              source: { type: 'string', maxLength: 200 },
+              licence: { type: 'string', maxLength: 200 },
+              author: { type: 'string', maxLength: 200 },
+              sourceUrl: { type: 'string', maxLength: 500 },
+            },
+          },
+        },
+        allowNone: { type: 'boolean' },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
   'nerv-notice-card': noticeSurfaceSchema,
   'nerv-checklist-card': checklistSurfaceSchema,
   'nerv-recipe-card': recipeSurfaceSchema,
+  'nerv-image-choice-card': imageChoiceSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -198,7 +278,15 @@ const record = (v: unknown): v is Record<string, unknown> =>
 export type SurfaceValidationResult =
   { ok: true; surface: Surface } | { ok: false; reason: string };
 
-export function validateSurfaceResult(value: unknown): SurfaceValidationResult {
+/** Consumer options. imageUrlPattern narrows (or widens) the image-choice imageUrl check; the default is relative paths only. */
+export interface SurfaceValidationOptions {
+  imageUrlPattern?: RegExp;
+}
+
+export function validateSurfaceResult(
+  value: unknown,
+  options?: SurfaceValidationOptions,
+): SurfaceValidationResult {
   if (!record(value)) {
     return { ok: false, reason: 'Surface payload must be a non-null plain object.' };
   }
@@ -533,11 +621,162 @@ export function validateSurfaceResult(value: unknown): SurfaceValidationResult {
     };
   }
 
+  if (comp === 'nerv-image-choice-card') {
+    const allowedKeys = ['title', 'prompt', 'candidates', 'allowNone'];
+    if (
+      propKeys.length < 3 ||
+      propKeys.length > 4 ||
+      propKeys.some((k) => !allowedKeys.includes(k)) ||
+      !('title' in p) ||
+      !('prompt' in p) ||
+      !('candidates' in p)
+    ) {
+      return {
+        ok: false,
+        reason:
+          'Invalid surface props: image-choice card requires [title, prompt, candidates] and optional [allowNone].',
+      };
+    }
+    if (typeof p['title'] !== 'string' || p['title'].length === 0 || p['title'].length > 160) {
+      return {
+        ok: false,
+        reason: 'Invalid surface props: title must be a non-empty string up to 160 characters.',
+      };
+    }
+    if (typeof p['prompt'] !== 'string' || p['prompt'].length === 0 || p['prompt'].length > 500) {
+      return {
+        ok: false,
+        reason: 'Invalid surface props: prompt must be a non-empty string up to 500 characters.',
+      };
+    }
+    if ('allowNone' in p && p['allowNone'] !== undefined && typeof p['allowNone'] !== 'boolean') {
+      return { ok: false, reason: 'Invalid surface props: allowNone must be a boolean.' };
+    }
+    if (!Array.isArray(p['candidates']) || p['candidates'].length < 1 || p['candidates'].length > 12) {
+      return {
+        ok: false,
+        reason: 'Invalid surface props: candidates must be an array of 1 to 12 items.',
+      };
+    }
+    const imageUrlPattern = options?.imageUrlPattern ?? DEFAULT_IMAGE_URL_PATTERN;
+    const candidates: ImageChoiceCandidate[] = [];
+    const seen = new Set<string>();
+    for (const raw of p['candidates']) {
+      if (!record(raw)) {
+        return {
+          ok: false,
+          reason: 'Invalid surface props: each candidate must be a plain object.',
+        };
+      }
+      const candidateKeys = Object.keys(raw);
+      for (const k of candidateKeys) {
+        if (
+          FORBIDDEN_SURFACE_KEYS.includes(k as (typeof FORBIDDEN_SURFACE_KEYS)[number]) ||
+          k.startsWith('on') ||
+          k.startsWith('data-')
+        ) {
+          return { ok: false, reason: `Forbidden candidate key: '${k}' is not permitted.` };
+        }
+      }
+      const allowedCandidateKeys = ['id', 'imageUrl', 'alt', 'source', 'licence', 'author', 'sourceUrl'];
+      if (
+        candidateKeys.some((k) => !allowedCandidateKeys.includes(k)) ||
+        !('id' in raw) ||
+        !('imageUrl' in raw) ||
+        !('alt' in raw)
+      ) {
+        return {
+          ok: false,
+          reason:
+            'Invalid surface props: candidate requires [id, imageUrl, alt] and optional [source, licence, author, sourceUrl].',
+        };
+      }
+      if (typeof raw['id'] !== 'string' || raw['id'].length === 0 || raw['id'].length > 120) {
+        return {
+          ok: false,
+          reason: 'Invalid surface props: candidate id must be a non-empty string up to 120 characters.',
+        };
+      }
+      if (seen.has(raw['id'])) {
+        return { ok: false, reason: `Invalid surface props: duplicate candidate id '${raw['id']}'.` };
+      }
+      seen.add(raw['id']);
+      if (
+        typeof raw['imageUrl'] !== 'string' ||
+        raw['imageUrl'].length === 0 ||
+        raw['imageUrl'].length > 2000
+      ) {
+        return {
+          ok: false,
+          reason: 'Invalid surface props: imageUrl must be a non-empty string up to 2000 characters.',
+        };
+      }
+      if (!imageUrlPattern.test(raw['imageUrl'])) {
+        return {
+          ok: false,
+          reason: 'Invalid surface props: imageUrl does not match the allowed pattern.',
+        };
+      }
+      if (typeof raw['alt'] !== 'string' || raw['alt'].length === 0 || raw['alt'].length > 500) {
+        return {
+          ok: false,
+          reason: 'Invalid surface props: alt must be a non-empty string up to 500 characters.',
+        };
+      }
+      for (const key of ['source', 'licence', 'author'] as const) {
+        if (
+          key in raw &&
+          raw[key] !== undefined &&
+          (typeof raw[key] !== 'string' || (raw[key] as string).length > 200)
+        ) {
+          return {
+            ok: false,
+            reason: `Invalid surface props: ${key} must be a string up to 200 characters.`,
+          };
+        }
+      }
+      if (
+        'sourceUrl' in raw &&
+        raw['sourceUrl'] !== undefined &&
+        (typeof raw['sourceUrl'] !== 'string' || raw['sourceUrl'].length > 500)
+      ) {
+        return {
+          ok: false,
+          reason: 'Invalid surface props: sourceUrl must be a string up to 500 characters.',
+        };
+      }
+      candidates.push({
+        id: raw['id'],
+        imageUrl: raw['imageUrl'],
+        alt: raw['alt'],
+        ...(typeof raw['source'] === 'string' && raw['source'].length > 0 ? { source: raw['source'] } : {}),
+        ...(typeof raw['licence'] === 'string' && raw['licence'].length > 0 ? { licence: raw['licence'] } : {}),
+        ...(typeof raw['author'] === 'string' && raw['author'].length > 0 ? { author: raw['author'] } : {}),
+        ...(typeof raw['sourceUrl'] === 'string' && raw['sourceUrl'].length > 0
+          ? { sourceUrl: raw['sourceUrl'] }
+          : {}),
+      });
+    }
+    return {
+      ok: true,
+      surface: {
+        version: 1,
+        component: 'nerv-image-choice-card',
+        props: {
+          title: p['title'],
+          prompt: p['prompt'],
+          candidates,
+          ...(p['allowNone'] === true ? { allowNone: true } : {}),
+        },
+      },
+    };
+  }
+
   return { ok: false, reason: `Unknown component: ${String(comp)}.` };
 }
 
-export function validateSurface(value: unknown): Surface {
-  const result = validateSurfaceResult(value);
+export function validateSurface(value: unknown, options?: SurfaceValidationOptions): Surface {
+  const result = validateSurfaceResult(value, options);
   if (!result.ok) {
     throw new Error(result.reason);
   }
