@@ -4,7 +4,7 @@
   "parent": "F-010",
   "title": "Next audit as kind full",
   "goal": "A full audit report with a valid manifest",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The next audit (due 2026-12-02, 7 days after the scoped baseline of 2026-11-25) is run as `kind: full` per docs/agents/audit.md: all eight areas checked, report and manifest in docs/audits/",
     "Actionable findings are recorded on the owning backlog"
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
-    "basis": "Planned 2026-11-26 from cross-project audit proposal 16, accepted by the owner in chat 2026-11-26 (\"accept all 17 proposals\"). Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 3,
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-26 from cross-project audit proposal 16, accepted by the owner in chat 2026-11-26 (\"accept all 17 proposals\"). Not a measurement. 2026-12-02: implemented the full audit at baseline 20b0813: docs/audits/2026-12-02-full.md with its kind:full manifest, all eight areas checked, findings FD-1..FD-8 recorded on owning records, check-audits green with the new report.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,

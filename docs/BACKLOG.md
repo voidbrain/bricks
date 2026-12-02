@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `d76419f` ([log](archive/reconciliation-2026.md); PRs #1 to #31 merged, CI green, #10, #12 and #25 are the 0.2.0, 0.3.0 and 0.4.0 releases). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 22.5 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
+**Remaining effort:** 19 h agent + 0.25 h owner across 45 open steps of 17 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -379,6 +379,45 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-010"></a>[✨ F-010](#top)
+
+**Full audit and audit enforcement**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-010-T01 — Next audit as kind full (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | bricks has only a scoped audit (2026-11-25, which checked all eight areas), so no report of kind `full` exists and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
+| **Reproduce** | `docs/audits/2026-11-25-baseline.audit.json` has `"kind": "scoped"`; `.harness.json` has `"audit": {"enforce": false}`. |
+| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-010-t01"></a>F-010-T01 — Next audit as kind full | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-010-T02](#f-010-t02) |
+| 🟢 Small | <a id="f-010-t02"></a>F-010-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-010-T01](#f-010-t01) | — |
+| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/F-010.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#22](https://github.com/voidbrain/bricks/pull/22) (green CI) |
+| Opened | 2026-11-26 |
+| Verification | Documentation · 2026-12-02 · full report and manifest pass `node tools/check-audits.mjs` locally with `audit.enforce` true (exit 0); GitHub Actions down, this PR's CI pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
 ### <a id="f-012"></a>[✨ F-012](#top)
 
 **Licence allow-list check for production dependencies**
@@ -610,45 +649,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
-
-</details>
-
----
-### <a id="f-010"></a>[✨ F-010](#top)
-
-**Full audit and audit enforcement**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-010-T01 — Next audit as kind full (Planned).
-
-| | |
-|---|---|
-| **Issue** | bricks has only a scoped audit (2026-11-25, which checked all eight areas), so no report of kind `full` exists and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
-| **Reproduce** | `docs/audits/2026-11-25-baseline.audit.json` has `"kind": "scoped"`; `.harness.json` has `"audit": {"enforce": false}`. |
-| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-010-t01"></a>F-010-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Planned | — | [F-010-T02](#f-010-t02) |
-| 🟢 Small | <a id="f-010-t02"></a>F-010-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-010-T01](#f-010-t01) | — |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-010.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | [#22](https://github.com/voidbrain/bricks/pull/22) (green CI) |
-| Opened | 2026-11-26 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
