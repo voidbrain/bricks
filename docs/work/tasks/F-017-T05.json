@@ -6,7 +6,8 @@
   "goal": "bx-work-graph is in a released bricks version a consumer can install",
   "status": "planned",
   "acceptance": [
-    "The release is tagged; the changelog names bx-work-graph; nerv:F-160 can depend on the version"
+    "The release is tagged; the changelog names bx-work-graph; nerv:F-160 can depend on the version",
+    "Owner 2026-12-03 in the 𖣂 NERV chat: \"0.9.0\" (approves releasing the queue-order work graph as 0.9.0)"
   ],
   "dependsOn": [
     "F-017-T06"
@@ -41,6 +42,10 @@
   "prs": [
     {
       "pr": 37,
+      "note": "plan"
+    },
+    {
+      "pr": 70,
       "note": "plan"
     }
   ]
