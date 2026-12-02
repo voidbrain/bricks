@@ -10,10 +10,13 @@ import {
 import {
   BxChartFrame,
   type ChartLegendItem,
+  type ChartOrientation,
   type ChartTable,
   type ChartTone,
   ChartRoving,
   bandScale,
+  categoryLabelRotation,
+  chartLabelWidth,
   chartToneColor,
   formatChartNumber,
   formatChartShare,
@@ -22,6 +25,7 @@ import {
   niceLinearTicks,
   seriesPattern,
   seriesTone,
+  toChartOrientation,
 } from './chart-base';
 
 export interface StackedBarSeries {
@@ -55,6 +59,10 @@ interface RenderedSegment {
 const VIEW_WIDTH = 800;
 const PAD_VERTICAL = { l: 48, r: 16, t: 20, b: 28 };
 const PAD_HORIZONTAL = { l: 140, r: 56, t: 8, b: 24 };
+// rotated category labels (F-019), same geometry as bx-bar-chart
+const LABEL_ANCHOR_DROP = 10;
+const LABEL_PAD_EXTRA = 4;
+const LABEL_DEPTH_HALF = 5.5;
 
 let nextStackedId = 0;
 
@@ -66,6 +74,7 @@ const part = (v: number | undefined): number =>
  * Plain-SVG stacked bar chart (`bx-stacked-bar-chart`, F-014-T05): several series stacked per category,
  * vertical or horizontal, a total on every bar, segments told apart by colour and a fill pattern (legend
  * included), roving keyboard focus across segments, `<title>` + `<desc>`, and the shared frame's data table.
+ * In the vertical (column) variant the category labels rotate −45° or −90° to fit their band (F-019).
  */
 @Component({
   selector: 'bx-stacked-bar-chart',
@@ -107,7 +116,13 @@ const part = (v: number | undefined): number =>
           }
 
           @for (c of m.categories; track $index) {
-            <text class="tick" [attr.x]="c.cx" [attr.y]="c.cy" [attr.text-anchor]="c.cAnchor">
+            <text
+              [attr.class]="c.rot ? 'cat' : 'tick'"
+              [attr.x]="c.cx"
+              [attr.y]="c.cy"
+              [attr.text-anchor]="c.cAnchor"
+              [attr.transform]="c.rot"
+            >
               {{ c.label }}
             </text>
             <text class="value" [attr.x]="c.tx" [attr.y]="c.ty" [attr.text-anchor]="c.tAnchor">
@@ -185,7 +200,8 @@ const part = (v: number | undefined): number =>
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick {
+    .tick,
+    .cat {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-xs);
       font-family: var(--bx-font);
@@ -225,7 +241,9 @@ export class BxStackedBarChart {
   /** Optional translated override for the SVG `<desc>` summary. */
   readonly description = input('');
   readonly unit = input('');
-  readonly orientation = input<'vertical' | 'horizontal'>('vertical');
+  readonly orientation = input<ChartOrientation, unknown>('vertical', {
+    transform: toChartOrientation,
+  });
   readonly categories = input<readonly string[]>([]);
   readonly series = input<readonly StackedBarSeries[]>([]);
   readonly height = input(200, { transform: (v: unknown) => numberAttribute(v, 200) });
@@ -266,7 +284,18 @@ export class BxStackedBarChart {
     const horizontal = this.orientation() === 'horizontal';
     const pad = horizontal ? PAD_HORIZONTAL : PAD_VERTICAL;
     const rawH = this.height();
-    const minH = horizontal ? pad.t + pad.b + cats.length * 24 : 120;
+    // a column rotates its category labels (F-019): the band step picks the angle, the rotated width
+    // the space below the axis, and that space the height floor
+    const rotation = horizontal
+      ? null
+      : categoryLabelRotation(
+          cats,
+          bandScale(cats.length, [PAD_VERTICAL.l, VIEW_WIDTH - PAD_VERTICAL.r]).step,
+        );
+    const padB = rotation
+      ? Math.max(pad.b, LABEL_ANCHOR_DROP + LABEL_PAD_EXTRA + rotation.depth)
+      : pad.b;
+    const minH = horizontal ? pad.t + pad.b + cats.length * 24 : Math.max(120, pad.t + padB + 72);
     const h = Math.max(minH, Number.isFinite(rawH) && rawH > 0 ? rawH : 200);
     // nice ticks set the value domain: the extended last tick keeps totals on round labels (B-003)
     const axis = niceLinearTicks(linearDomain(totals, { includeZero: true }), 4, {
@@ -274,7 +303,7 @@ export class BxStackedBarChart {
     });
     const value = horizontal
       ? linearScale(axis.domain, [pad.l, VIEW_WIDTH - pad.r])
-      : linearScale(axis.domain, [h - pad.b, pad.t]);
+      : linearScale(axis.domain, [h - padB, pad.t]);
     const slots = horizontal
       ? bandScale(cats.length, [pad.t, h - pad.b])
       : bandScale(cats.length, [pad.l, VIEW_WIDTH - pad.r]);
@@ -306,19 +335,35 @@ export class BxStackedBarChart {
         });
       }
       const end = value(totals[c]!);
+      if (horizontal) {
+        return {
+          label: category,
+          totalText: this.formatValue(totals[c]!),
+          cx: pad.l - 6,
+          cy: mid + 4,
+          cAnchor: 'end',
+          rot: null,
+          tx: end + 4,
+          ty: mid + 4,
+          tAnchor: 'start',
+        };
+      }
+      const cx =
+        mid +
+        (rotation!.angle === 45
+          ? (chartLabelWidth(category) * Math.SQRT1_2) / 2
+          : LABEL_DEPTH_HALF);
+      const cy = h - padB + LABEL_ANCHOR_DROP;
       return {
         label: category,
         totalText: this.formatValue(totals[c]!),
-        ...(horizontal
-          ? {
-              cx: pad.l - 6,
-              cy: mid + 4,
-              cAnchor: 'end',
-              tx: end + 4,
-              ty: mid + 4,
-              tAnchor: 'start',
-            }
-          : { cx: mid, cy: h - 8, cAnchor: 'middle', tx: mid, ty: end - 4, tAnchor: 'middle' }),
+        cx,
+        cy,
+        cAnchor: 'end',
+        rot: `rotate(-${rotation!.angle} ${cx} ${cy})`,
+        tx: mid,
+        ty: end - 4,
+        tAnchor: 'middle',
       };
     });
 

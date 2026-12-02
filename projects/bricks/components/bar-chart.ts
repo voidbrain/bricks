@@ -9,15 +9,19 @@ import {
 } from '@angular/core';
 import {
   BxChartFrame,
+  type ChartOrientation,
   type ChartTable,
   type ChartTone,
   ChartRoving,
   bandScale,
+  categoryLabelRotation,
+  chartLabelWidth,
   chartToneColor,
   formatChartNumber,
   linearDomain,
   linearScale,
   niceLinearTicks,
+  toChartOrientation,
 } from './chart-base';
 
 export interface BarChartDatum {
@@ -36,9 +40,10 @@ interface RenderedBar {
   readonly vx: number;
   readonly vy: number;
   readonly vAnchor: 'start' | 'middle' | 'end';
-  /** Where the category label sits. */
+  /** Where the category label sits, and its rotation transform (columns rotate theirs, F-019). */
   readonly cx: number;
   readonly cy: number;
+  readonly rot: string | null;
   readonly valueText: string;
   readonly ariaLabel: string;
 }
@@ -46,13 +51,19 @@ interface RenderedBar {
 const VIEW_WIDTH = 800;
 const PAD_VERTICAL = { l: 48, r: 16, t: 20, b: 28 };
 const PAD_HORIZONTAL = { l: 140, r: 56, t: 8, b: 24 };
+// rotated category labels (F-019): the anchor sits this far below the plot, the pad below the axis
+// holds the label depth plus these gaps, and a 90° label is centred this far right of the band mid
+const LABEL_ANCHOR_DROP = 10;
+const LABEL_PAD_EXTRA = 4;
+const LABEL_DEPTH_HALF = 5.5;
 
 let nextBarChartId = 0;
 
 /**
  * Plain-SVG bar chart (`bx-bar-chart`, F-014-T04): one series of values per category or period, vertical or
  * horizontal, from a zero baseline, a value label on every bar, roving keyboard focus across bars, `<title>` +
- * `<desc>`, and the shared frame's data table.
+ * `<desc>`, and the shared frame's data table. In the vertical (column) variant the category labels rotate
+ * −45° or −90° to fit their band, so columns can sit side by side (F-019).
  */
 @Component({
   selector: 'bx-bar-chart',
@@ -111,10 +122,11 @@ let nextBarChartId = 0;
                 {{ b.valueText }}
               </text>
               <text
-                class="tick"
+                [attr.class]="m.horizontal ? 'tick' : 'cat'"
                 [attr.x]="b.cx"
                 [attr.y]="b.cy"
-                [attr.text-anchor]="m.horizontal ? 'end' : 'middle'"
+                text-anchor="end"
+                [attr.transform]="b.rot"
               >
                 {{ b.datum.label }}
               </text>
@@ -155,7 +167,8 @@ let nextBarChartId = 0;
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick {
+    .tick,
+    .cat {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-xs);
       font-family: var(--bx-font);
@@ -186,7 +199,9 @@ export class BxBarChart {
   /** Optional translated override for the SVG `<desc>` summary. */
   readonly description = input('');
   readonly unit = input('');
-  readonly orientation = input<'vertical' | 'horizontal'>('vertical');
+  readonly orientation = input<ChartOrientation, unknown>('vertical', {
+    transform: toChartOrientation,
+  });
   readonly bars = input<readonly BarChartDatum[]>([]);
   readonly tone = input<ChartTone>('accent');
   readonly height = input(200, { transform: (v: unknown) => numberAttribute(v, 200) });
@@ -216,7 +231,18 @@ export class BxBarChart {
     const horizontal = this.orientation() === 'horizontal';
     const pad = horizontal ? PAD_HORIZONTAL : PAD_VERTICAL;
     const rawH = this.height();
-    const minH = horizontal ? pad.t + pad.b + data.length * 24 : 120;
+    // a column rotates its category labels (F-019): the band step picks the angle, the rotated width
+    // the space below the axis, and that space the height floor
+    const rotation = horizontal
+      ? null
+      : categoryLabelRotation(
+          data.map((d) => d.label),
+          bandScale(data.length, [PAD_VERTICAL.l, VIEW_WIDTH - PAD_VERTICAL.r]).step,
+        );
+    const padB = rotation
+      ? Math.max(pad.b, LABEL_ANCHOR_DROP + LABEL_PAD_EXTRA + rotation.depth)
+      : pad.b;
+    const minH = horizontal ? pad.t + pad.b + data.length * 24 : Math.max(120, pad.t + padB + 72);
     const h = Math.max(minH, Number.isFinite(rawH) && rawH > 0 ? rawH : 200);
     const values = data.map((d) => d.value);
     // nice ticks set the value domain: the extended last tick keeps a count axis on round labels (B-003)
@@ -226,7 +252,7 @@ export class BxBarChart {
     // the value axis runs left to right when horizontal, bottom to top when vertical
     const value = horizontal
       ? linearScale(axis.domain, [pad.l, VIEW_WIDTH - pad.r])
-      : linearScale(axis.domain, [h - pad.b, pad.t]);
+      : linearScale(axis.domain, [h - padB, pad.t]);
     const slots = horizontal
       ? bandScale(data.length, [pad.t, h - pad.b])
       : bandScale(data.length, [pad.l, VIEW_WIDTH - pad.r]);
@@ -241,31 +267,40 @@ export class BxBarChart {
       const valueText = this.formatValue(datum.value);
       const neg = datum.value < 0;
       const common = { index, datum, valueText, ariaLabel: `${datum.label}: ${valueText}` };
-      return horizontal
-        ? {
-            ...common,
-            x: lo,
-            y: s,
-            w: len,
-            h: slots.width,
-            vx: neg ? lo - 4 : lo + len + 4,
-            vy: mid + 4,
-            vAnchor: neg ? 'end' : 'start',
-            cx: pad.l - 6,
-            cy: mid + 4,
-          }
-        : {
-            ...common,
-            x: s,
-            y: lo,
-            w: slots.width,
-            h: len,
-            vx: mid,
-            vy: neg ? lo + len + 14 : lo - 4,
-            vAnchor: 'middle',
-            cx: mid,
-            cy: h - 8,
-          };
+      if (horizontal) {
+        return {
+          ...common,
+          x: lo,
+          y: s,
+          w: len,
+          h: slots.width,
+          vx: neg ? lo - 4 : lo + len + 4,
+          vy: mid + 4,
+          vAnchor: neg ? ('end' as const) : ('start' as const),
+          cx: pad.l - 6,
+          cy: mid + 4,
+          rot: null,
+        };
+      }
+      const cx =
+        mid +
+        (rotation!.angle === 45
+          ? (chartLabelWidth(datum.label) * Math.SQRT1_2) / 2
+          : LABEL_DEPTH_HALF);
+      const cy = h - padB + LABEL_ANCHOR_DROP;
+      return {
+        ...common,
+        x: s,
+        y: lo,
+        w: slots.width,
+        h: len,
+        vx: mid,
+        vy: neg ? lo + len + 14 : lo - 4,
+        vAnchor: 'middle' as const,
+        cx,
+        cy,
+        rot: `rotate(-${rotation!.angle} ${cx} ${cy})`,
+      };
     });
 
     const ticks = axis.ticks.map((v) => {

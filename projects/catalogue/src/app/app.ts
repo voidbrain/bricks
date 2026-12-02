@@ -585,6 +585,24 @@ const SPRITE =
           [series]="stackSeries"
           categoryHeader="Repository"
         />
+        <div class="columns-pair" data-testid="column-charts">
+          <bx-bar-chart
+            data-testid="bar-chart-columns"
+            [label]="'Flights as columns (' + key + ')'"
+            orientation="vertical"
+            unit="flights"
+            [bars]="barData"
+            categoryHeader="Month"
+          />
+          <bx-stacked-bar-chart
+            data-testid="stacked-bar-columns"
+            [label]="'Records as columns (' + key + ')'"
+            orientation="vertical"
+            [categories]="stackCategories"
+            [series]="stackSeries"
+            categoryHeader="Repository"
+          />
+        </div>
         <bx-donut-chart
           [label]="'Battery states (' + key + ')'"
           unit="packs"
@@ -689,6 +707,13 @@ const SPRITE =
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
+    }
+    /* two column charts side by side (F-019): they pair up when there is room and stack on a phone */
+    .columns-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: var(--bx-space-4);
+      min-inline-size: 0;
     }
     .controls {
       display: grid;
