@@ -49,5 +49,8 @@
       "pr": 1,
       "note": "tokens and themes"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

@@ -56,5 +56,8 @@
       "pr": 3,
       "note": "patterns entry point, Hobo leftovers removed"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

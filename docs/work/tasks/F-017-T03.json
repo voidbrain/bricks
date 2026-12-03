@@ -57,5 +57,8 @@
       "pr": 70,
       "note": "plan"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

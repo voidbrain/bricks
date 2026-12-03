@@ -53,5 +53,8 @@
       "pr": 3,
       "note": "nested-theme test, review fixes"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

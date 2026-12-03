@@ -28,11 +28,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-004-t01"></a>F-004-T01 — Registry decision: public npm with trusted publishing | 0 h | 0 h | 0 h | Implemented; verification pending | — | — | 🤖 | [PR #1](https://github.com/voidbrain/bricks/pull/1) registry decision recorded |
-| 🟢 Small | <a id="f-004-t06"></a>F-004-T06 — First trusted publish (0.3.0) and an install check | 1 h | 0 h | 1 h | Planned | — | [F-006-T03](#f-006-t03), [F-007-T03](#f-007-t03), [F-008-T02](#f-008-t02), [F-009-T02](#f-009-t02) | 🤖 | — |
-| 🟢 Small | **Total** | 4 h | 0 h (0 of 6 steps recorded) | 1 h | 4 of 6 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-004-t01"></a>F-004-T01 — Registry decision: public npm with trusted publishing | 0 h | 0 h | 0 h | Implemented; verification pending | — | — | library | 🤖 | [PR #1](https://github.com/voidbrain/bricks/pull/1) registry decision recorded |
+| 🟢 Small | <a id="f-004-t06"></a>F-004-T06 — First trusted publish (0.3.0) and an install check | 1 h | 0 h | 1 h | Planned | — | [F-006-T03](#f-006-t03), [F-007-T03](#f-007-t03), [F-008-T02](#f-008-t02), [F-009-T02](#f-009-t02) | library | 🤖 | — |
+| 🟢 Small | **Total** | 4 h | 0 h (0 of 6 steps recorded) | 1 h | 4 of 6 completed | | | | | |
 
 <details><summary>Done steps (4)</summary>
 
@@ -78,10 +78,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-002-t01"></a>B-002-T01 — Combobox popup as an overlay that never moves the page | 1 h | 0 h | 0 h | Implemented; verification pending | [PR #49](https://github.com/voidbrain/bricks/pull/49) B-002 fix |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-002-t01"></a>B-002-T01 — Combobox popup as an overlay that never moves the page | 1 h | 0 h | 0 h | Implemented; verification pending | library | [PR #49](https://github.com/voidbrain/bricks/pull/49) B-002 fix |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -116,10 +116,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-001-t01"></a>F-001-T01 — Scaffold the workspace and apply harness v10.21.3 | 4 h | 0 h | 0 h | Implemented; verification pending | 🤖 | [PR #1](https://github.com/voidbrain/bricks/pull/1) workspace, harness and first content; [PR #3](https://github.com/voidbrain/bricks/pull/3) patterns entry point, Hobo leftovers removed |
-| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-001-t01"></a>F-001-T01 — Scaffold the workspace and apply harness v10.21.3 | 4 h | 0 h | 0 h | Implemented; verification pending | library | 🤖 | [PR #1](https://github.com/voidbrain/bricks/pull/1) workspace, harness and first content; [PR #3](https://github.com/voidbrain/bricks/pull/3) patterns entry point, Hobo leftovers removed |
+| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 0 h | 1 of 2 completed | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -162,12 +162,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-002-t01"></a>F-002-T01 — Tokens, foundations and the base, plain and eva themes | 3 h | 0 h | 0 h | Implemented; verification pending | [PR #1](https://github.com/voidbrain/bricks/pull/1) tokens and themes |
-| 🟢 Small | <a id="f-002-t02"></a>F-002-T02 — Port the four genUI surface cards with their schemas and validation | 4 h | 0 h | 0 h | Implemented; verification pending | [PR #1](https://github.com/voidbrain/bricks/pull/1) genUI surfaces |
-| 🟢 Small | <a id="f-002-t03"></a>F-002-T03 — Catalogue in all three themes with axe in CI | 2 h | 0 h | 0 h | Implemented; verification pending | [PR #1](https://github.com/voidbrain/bricks/pull/1) catalogue and axe; [PR #3](https://github.com/voidbrain/bricks/pull/3) nested-theme test, review fixes |
-| 🟢 Small | **Total** | 9 h | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-002-t01"></a>F-002-T01 — Tokens, foundations and the base, plain and eva themes | 3 h | 0 h | 0 h | Implemented; verification pending | library | [PR #1](https://github.com/voidbrain/bricks/pull/1) tokens and themes |
+| 🟢 Small | <a id="f-002-t02"></a>F-002-T02 — Port the four genUI surface cards with their schemas and validation | 4 h | 0 h | 0 h | Implemented; verification pending | library | [PR #1](https://github.com/voidbrain/bricks/pull/1) genUI surfaces |
+| 🟢 Small | <a id="f-002-t03"></a>F-002-T03 — Catalogue in all three themes with axe in CI | 2 h | 0 h | 0 h | Implemented; verification pending | library | [PR #1](https://github.com/voidbrain/bricks/pull/1) catalogue and axe; [PR #3](https://github.com/voidbrain/bricks/pull/3) nested-theme test, review fixes |
+| 🟢 Small | **Total** | 9 h | 0 h (0 of 3 steps recorded) | 0 h | 0 of 3 completed | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -202,10 +202,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-005-t02"></a>F-005-T02 — Release procedure: version, changelog, tag | 1 h | 0 h | 1 h | Planned |
-| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-005-t02"></a>F-005-T02 — Release procedure: version, changelog, tag | 1 h | 0 h | 1 h | Planned | library |
+| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -248,10 +248,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t03"></a>F-006-T03 — Migration note for NERV and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-004-T06](#f-004-t06) | — | — |
-| 🟡 Medium | **Total** | 19.5 h | 0 h (0 of 8 steps recorded) | 2 h | 7 of 8 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-006-t03"></a>F-006-T03 — Migration note for NERV and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-004-T06](#f-004-t06) | — | adoption | — |
+| 🟡 Medium | **Total** | 19.5 h | 0 h (0 of 8 steps recorded) | 2 h | 7 of 8 completed | | | | |
 
 <details><summary>Done steps (7)</summary>
 
@@ -300,10 +300,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-003-t01"></a>B-003-T01 — Nice 1/2/5 × 10ⁿ chart ticks with a domain extended to the last tick | 1 h | 0 h | 0 h | Implemented; verification pending |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-003-t01"></a>B-003-T01 — Nice 1/2/5 × 10ⁿ chart ticks with a domain extended to the last tick | 1 h | 0 h | 0 h | Implemented; verification pending | library |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -338,13 +338,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Components: form field, list row, tabs | 5 h | 0 h | 0 h | Implemented; verification pending | — | [F-003-T06](#f-003-t06) | [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 |
-| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Dialog and toast | 5 h | 0 h | 0 h | Implemented; verification pending | — | — | [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Patterns: status row, approval card, empty state | 5 h | 0 h | 0 h | Implemented; verification pending | — | — | [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 |
-| 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Patterns: data table and filters | 6 h | 0 h | 0 h | Implemented; verification pending | [F-003-T02](#f-003-t02) | — | [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 |
-| 🟢 Small | **Total** | 35 h | 0 h (0 of 7 steps recorded) | 0 h | 3 of 7 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Components: form field, list row, tabs | 5 h | 0 h | 0 h | Implemented; verification pending | — | [F-003-T06](#f-003-t06) | library | [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 |
+| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Dialog and toast | 5 h | 0 h | 0 h | Implemented; verification pending | — | — | library | [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 |
+| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Patterns: status row, approval card, empty state | 5 h | 0 h | 0 h | Implemented; verification pending | — | — | library | [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 |
+| 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Patterns: data table and filters | 6 h | 0 h | 0 h | Implemented; verification pending | [F-003-T02](#f-003-t02) | — | library | [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 |
+| 🟢 Small | **Total** | 35 h | 0 h (0 of 7 steps recorded) | 0 h | 3 of 7 completed | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -389,11 +389,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-010-t01"></a>F-010-T01 — Next audit as kind full | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-010-T02](#f-010-t02) |
-| 🟢 Small | <a id="f-010-t02"></a>F-010-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-010-T01](#f-010-t01) | — |
-| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-010-t01"></a>F-010-T01 — Next audit as kind full | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-010-T02](#f-010-t02) | maintenance |
+| 🟢 Small | <a id="f-010-t02"></a>F-010-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0 h | Implemented; verification pending | [F-010-T01](#f-010-t01) | — | maintenance |
+| 🟢 Small | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -428,11 +428,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-012-t01"></a>F-012-T01 — Licence allow-list tool | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-012-T02](#f-012-t02) | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan; [PR #51](https://github.com/voidbrain/bricks/pull/51) T01 |
-| 🟢 Small | <a id="f-012-t02"></a>F-012-T02 — Run the licence check in CI | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-012-T01](#f-012-t01) | — | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-012-t01"></a>F-012-T01 — Licence allow-list tool | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-012-T02](#f-012-t02) | maintenance | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan; [PR #51](https://github.com/voidbrain/bricks/pull/51) T01 |
+| 🟢 Small | <a id="f-012-t02"></a>F-012-T02 — Run the licence check in CI | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-012-T01](#f-012-t01) | — | maintenance | [PR #24](https://github.com/voidbrain/bricks/pull/24) plan |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -467,11 +467,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-018-T02](#f-018-t02) | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
-| 🟢 Small | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 0 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | — | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
-| 🟢 Small | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-018-T02](#f-018-t02) | library | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
+| 🟢 Small | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 0 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | — | library | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
+| 🟢 Small | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -506,10 +506,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-004-t01"></a>B-004-T01 — Readable bar charts: fixed text size, capped bar thickness, steady outline on hover | 2 h | 0 h | 2 h | Implemented; verification pending | [PR #73](https://github.com/voidbrain/bricks/pull/73) failing tests first (1f36073), then the fix: chartWidth 1:1 layout, CHART&#95;BAR&#95;MAX, fitChartLabel with &lt;title&gt;, hover fill opacity, outline focus ring |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-004-t01"></a>B-004-T01 — Readable bar charts: fixed text size, capped bar thickness, steady outline on hover | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #73](https://github.com/voidbrain/bricks/pull/73) failing tests first (1f36073), then the fix: chartWidth 1:1 layout, CHART&#95;BAR&#95;MAX, fitChartLabel with &lt;title&gt;, hover fill opacity, outline focus ring |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -544,11 +544,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-008-t01"></a>F-008-T01 — Inventory Grover's UI against bricks | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-008-T02](#f-008-t02) | [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 |
-| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-008-T01](#f-008-t01), [F-004-T06](#f-004-t06) | — | — |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-008-t01"></a>F-008-T01 — Inventory Grover's UI against bricks | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-008-T02](#f-008-t02) | adoption | [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 |
+| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-008-T01](#f-008-t01), [F-004-T06](#f-004-t06) | — | adoption | — |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -583,11 +583,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-009-t01"></a>F-009-T01 — Inventory FPVBuddy's UI against bricks | 2 h | 0 h | 2 h | Planned | — | [F-009-T02](#f-009-t02) |
-| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-009-T01](#f-009-t01), [F-004-T06](#f-004-t06) | — |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-009-t01"></a>F-009-T01 — Inventory FPVBuddy's UI against bricks | 2 h | 0 h | 2 h | Planned | — | [F-009-T02](#f-009-t02) | adoption |
+| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-009-T01](#f-009-t01), [F-004-T06](#f-004-t06) | — | adoption |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -622,11 +622,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-011-t03"></a>F-011-T03 — First token and skills reviews | 1 h | 0 h | 1 h | Implemented; verification pending | — |
-| 🟢 Small | <a id="f-011-t04"></a>F-011-T04 — Confirm the scheduled maintenance run | 0.25 h | 0 h | 0.25 h | Planned | — |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 4 steps recorded) | 1.25 h | 2 of 4 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-011-t03"></a>F-011-T03 — First token and skills reviews | 1 h | 0 h | 1 h | Implemented; verification pending | maintenance | — |
+| 🟢 Small | <a id="f-011-t04"></a>F-011-T04 — Confirm the scheduled maintenance run | 0.25 h | 0 h | 0.25 h | Planned | maintenance | — |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 4 steps recorded) | 1.25 h | 2 of 4 completed | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -670,16 +670,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-017-t01"></a>F-017-T01 — Decision note: the work graph component's inputs, layout and skin hook | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-017-T02](#f-017-t02) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟢 Small | <a id="f-017-t02"></a>F-017-T02 — Layout function for the work graph, failing test first | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T01](#f-017-t01) | [F-017-T03](#f-017-t03) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — bx-work-graph: the drawing, the text list and node selection | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T02](#f-017-t02) | [F-017-T04](#f-017-t04) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟡 Medium | <a id="f-017-t04"></a>F-017-T04 — Lay the work graph out by queue order, with dependency lines | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-017-T03](#f-017-t03) | [F-017-T06](#f-017-t06) | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #68](https://github.com/voidbrain/bricks/pull/68); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟡 Medium | <a id="f-017-t06"></a>F-017-T06 — Work graph card: title opens, checkbox, ⋯ menu, drag-handle room, Eva state glyph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05), [F-017-T07](#f-017-t07) | [PR #69](https://github.com/voidbrain/bricks/pull/69); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | [F-017-T06](#f-017-t06) | — | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟡 Medium | <a id="f-017-t07"></a>F-017-T07 — Work graph: translatable text, a focus output for lineage, and optional card controls | 2.5 h | 0 h | 2.5 h | Planned | [F-017-T06](#f-017-t06) | — | [PR #71](https://github.com/voidbrain/bricks/pull/71) plan |
-| 🔴 Large | **Total** | 14.25 h | 0 h (0 of 7 steps recorded) | 7.75 h | 0 of 7 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-017-t01"></a>F-017-T01 — Decision note: the work graph component's inputs, layout and skin hook | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-017-T02](#f-017-t02) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟢 Small | <a id="f-017-t02"></a>F-017-T02 — Layout function for the work graph, failing test first | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T01](#f-017-t01) | [F-017-T03](#f-017-t03) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — bx-work-graph: the drawing, the text list and node selection | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T02](#f-017-t02) | [F-017-T04](#f-017-t04) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟡 Medium | <a id="f-017-t04"></a>F-017-T04 — Lay the work graph out by queue order, with dependency lines | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-017-T03](#f-017-t03) | [F-017-T06](#f-017-t06) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #68](https://github.com/voidbrain/bricks/pull/68); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟡 Medium | <a id="f-017-t06"></a>F-017-T06 — Work graph card: title opens, checkbox, ⋯ menu, drag-handle room, Eva state glyph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05), [F-017-T07](#f-017-t07) | library | [PR #69](https://github.com/voidbrain/bricks/pull/69); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | [F-017-T06](#f-017-t06) | — | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟡 Medium | <a id="f-017-t07"></a>F-017-T07 — Work graph: translatable text, a focus output for lineage, and optional card controls | 2.5 h | 0 h | 2.5 h | Planned | [F-017-T06](#f-017-t06) | — | library | [PR #71](https://github.com/voidbrain/bricks/pull/71) plan |
+| 🔴 Large | **Total** | 14.25 h | 0 h (0 of 7 steps recorded) | 7.75 h | 0 of 7 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -714,12 +714,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
-|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-007-t01"></a>F-007-T01 — Inventory Hobo's UI and map its tokens | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-007-T02](#f-007-t02) | 🤖 | [PR #55](https://github.com/voidbrain/bricks/pull/55) T01 |
-| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Owner picks Hobo's look: base or a Hobo theme | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-007-T01](#f-007-t01) | [F-007-T03](#f-007-t03) | ⏳ 🤔 | — |
-| 🟡 Medium | <a id="f-007-t03"></a>F-007-T03 — Migration note for Hobo and the release that carries it | 3 h | 0 h | 3 h | Planned | [F-007-T02](#f-007-t02), [F-004-T06](#f-004-t06) | — | ⏳ 🤖 | — |
-| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h agent + 0.25 h owner | 0 of 3 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-007-t01"></a>F-007-T01 — Inventory Hobo's UI and map its tokens | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-007-T02](#f-007-t02) | adoption | 🤖 | [PR #55](https://github.com/voidbrain/bricks/pull/55) T01 |
+| 🟢 Small | <a id="f-007-t02"></a>F-007-T02 — Owner picks Hobo's look: base or a Hobo theme | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-007-T01](#f-007-t01) | [F-007-T03](#f-007-t03) | adoption | ⏳ 🤔 | — |
+| 🟡 Medium | <a id="f-007-t03"></a>F-007-T03 — Migration note for Hobo and the release that carries it | 3 h | 0 h | 3 h | Planned | [F-007-T02](#f-007-t02), [F-004-T06](#f-004-t06) | — | adoption | ⏳ 🤖 | — |
+| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h agent + 0.25 h owner | 0 of 3 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>

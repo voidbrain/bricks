@@ -47,5 +47,8 @@
       "pr": 1,
       "note": "genUI surfaces"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }
