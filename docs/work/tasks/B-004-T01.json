@@ -51,5 +51,8 @@
       "pr": 73,
       "note": "failing tests first (1f36073), then the fix: chartWidth 1:1 layout, CHART_BAR_MAX, fitChartLabel with <title>, hover fill opacity, outline focus ring"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

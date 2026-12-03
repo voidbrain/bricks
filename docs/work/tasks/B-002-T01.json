@@ -51,5 +51,8 @@
       "pr": 49,
       "note": "B-002 fix"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

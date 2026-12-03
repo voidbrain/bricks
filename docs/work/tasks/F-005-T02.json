@@ -42,5 +42,8 @@
     "estimateAgentHours": 1,
     "days": 1,
     "baselineDays": 1
-  }
+  },
+  "areas": [
+    "library"
+  ]
 }

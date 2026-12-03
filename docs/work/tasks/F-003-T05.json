@@ -47,5 +47,8 @@
       "pr": 50,
       "note": "T05"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

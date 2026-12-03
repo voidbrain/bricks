@@ -44,5 +44,8 @@
       "pr": 1,
       "note": "registry decision recorded"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }

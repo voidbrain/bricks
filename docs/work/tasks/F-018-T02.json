@@ -48,5 +48,8 @@
       "pr": 41,
       "note": "implemented"
     }
+  ],
+  "areas": [
+    "library"
   ]
 }
