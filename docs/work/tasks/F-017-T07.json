@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-017-T07",
+  "parent": "F-017",
+  "title": "Work graph: translatable text, a focus output for lineage, and optional card controls",
+  "goal": "𖣂 nerv can render its Workshop graph through bx-work-graph without losing Italian, the lineage highlight or a card with no dead controls",
+  "status": "planned",
+  "acceptance": [
+    "Added 2026-12-03 from 𖣂 nerv:F-130-T21 (swap NERV's own work graph for bx-work-graph, found blocked)",
+    "Every visible or spoken string (Graph, Text list, Select, More actions for, Depends on, Unlocks, the state words and the card meta) comes from a text input with the English default, so a consumer can pass Italian",
+    "A nodeFocus output (id or null on focus, hover and leave) and a per-card highlight input (e.g. a map id -> 'lineage' | 'dim') let the consumer mark a card's upstream and downstream and dim the rest with a border, never by fading below text contrast",
+    "The checkbox and the ⋯ button can be switched off (inputs), so a consumer that has no selection or menu yet shows no dead control; a focusNode(id) method returns focus to a card's title after a consumer's dialog closes",
+    "Tests first; axe-clean in every theme; catalogue demo, STYLE-GUIDE and CHANGELOG updated"
+  ],
+  "dependsOn": [
+    "F-017-T06"
+  ],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2.5 h agent",
+    "basis": "Added 2026-12-03 from nerv:F-130-T21's comparison of NERV's graph with bx-work-graph 0.9.0. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5
+  },
+  "prs": [
+    {
+      "pr": 71,
+      "note": "plan"
+    }
+  ]
+}
