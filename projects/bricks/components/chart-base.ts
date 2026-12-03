@@ -1,10 +1,13 @@
 import {
   Component,
+  type ElementRef,
   type Signal,
   type WritableSignal,
   computed,
+  effect,
   input,
   linkedSignal,
+  signal,
 } from '@angular/core';
 import { cssVar } from '@voidbrain/bricks/tokens';
 import { BxDisclosure } from './disclosure';
@@ -180,14 +183,21 @@ export function linearTicks(domain: readonly [number, number], count = 4): numbe
   return niceLinearTicks(domain, count).ticks;
 }
 
-/** Slots for `count` bars across `range`: the slot step, the bar width and each bar's start; `gap` (0–1) of a slot stays empty. */
+/** The thickest a bar or stacked column is drawn, in CSS pixels (B-004): a few categories leave space. */
+export const CHART_BAR_MAX = 40;
+
+/**
+ * Slots for `count` bars across `range`: the slot step, the bar width and each bar's start; `gap` (0–1) of a slot
+ * stays empty, and a bar is never thicker than `max` (centred in its slot).
+ */
 export function bandScale(
   count: number,
   range: readonly [number, number],
   gap = 0.3,
+  max = Number.POSITIVE_INFINITY,
 ): { readonly step: number; readonly width: number; readonly start: (index: number) => number } {
   const step = count > 0 ? (range[1] - range[0]) / count : 0;
-  const width = step * (1 - gap);
+  const width = Math.min(step * (1 - gap), max);
   return { step, width, start: (index) => range[0] + step * index + (step - width) / 2 };
 }
 
@@ -205,9 +215,41 @@ export function toChartOrientation(
     : fallback;
 }
 
-/** Estimated drawn width of a category label in axis units: characters × the advance of the 11 px tick font. */
+/** Estimated drawn width of a category label in CSS pixels: characters × the advance of the 11 px tick font. */
 export function chartLabelWidth(label: string): number {
   return label.length * 6.5;
+}
+
+/** The widest a category label is drawn, in CSS pixels (B-004); a longer name is cut by `fitChartLabel`. */
+export const CHART_LABEL_MAX = 128;
+
+/** A category label cut to `CHART_LABEL_MAX` with an ellipsis (B-004); the chart shows the full name as a tooltip. */
+export function fitChartLabel(label: string): string {
+  if (chartLabelWidth(label) <= CHART_LABEL_MAX) return label;
+  return `${label.slice(0, Math.floor(CHART_LABEL_MAX / 6.5) - 1).trimEnd()}…`;
+}
+
+/** The width a chart lays out in before its SVG is measured (and in tests without layout). */
+const CHART_DEFAULT_WIDTH = 800;
+
+/**
+ * The drawn content width of a chart's `<svg>` in CSS pixels (B-004), followed with a `ResizeObserver`: a chart
+ * lays out in that width so its viewBox maps one unit to one pixel and its text keeps the theme size, whatever
+ * the card's width. Call it in an injection context.
+ */
+export function chartWidth(svg: Signal<ElementRef<SVGSVGElement> | undefined>): Signal<number> {
+  const width = signal(CHART_DEFAULT_WIDTH);
+  effect((onCleanup) => {
+    const el = svg()?.nativeElement;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry!.contentRect.width);
+      if (w > 0) width.set(w);
+    });
+    observer.observe(el);
+    onCleanup(() => observer.disconnect());
+  });
+  return width.asReadonly();
 }
 
 /**

@@ -165,6 +165,7 @@
   --bx-chart-border: var(--bx-border);
   --bx-chart-radius: var(--bx-radius);
   --bx-chart-band-tint: 14%;
+  --bx-chart-hover-opacity: 0.75;
   --bx-icon-size: 1.25em;
   --bx-icon-stroke: 2;
   --bx-status-row-gap: var(--bx-space-2);

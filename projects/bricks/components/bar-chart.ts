@@ -5,6 +5,7 @@ import {
   input,
   numberAttribute,
   output,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import {
@@ -12,11 +13,14 @@ import {
   type ChartOrientation,
   type ChartTable,
   type ChartTone,
+  CHART_BAR_MAX,
   ChartRoving,
   bandScale,
   categoryLabelRotation,
   chartLabelWidth,
   chartToneColor,
+  chartWidth,
+  fitChartLabel,
   formatChartNumber,
   linearDomain,
   linearScale,
@@ -44,11 +48,13 @@ interface RenderedBar {
   readonly cx: number;
   readonly cy: number;
   readonly rot: string | null;
+  /** The drawn category label, cut to `CHART_LABEL_MAX` (B-004); `cut` adds the full name as a tooltip. */
+  readonly text: string;
+  readonly cut: boolean;
   readonly valueText: string;
   readonly ariaLabel: string;
 }
 
-const VIEW_WIDTH = 800;
 const PAD_VERTICAL = { l: 48, r: 16, t: 20, b: 28 };
 const PAD_HORIZONTAL = { l: 140, r: 56, t: 8, b: 24 };
 // rotated category labels (F-019): the anchor sits this far below the plot, the pad below the axis
@@ -79,8 +85,9 @@ let nextBarChartId = 0;
     >
       @if (model(); as m) {
         <svg
+          #svgEl
           class="svg"
-          [attr.viewBox]="'0 0 ' + viewWidth + ' ' + m.h"
+          [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
           [attr.aria-describedby]="svgDescId"
@@ -128,7 +135,10 @@ let nextBarChartId = 0;
                 text-anchor="end"
                 [attr.transform]="b.rot"
               >
-                {{ b.datum.label }}
+                {{ b.text }}
+                @if (b.cut) {
+                  <title>{{ b.datum.label }}</title>
+                }
               </text>
             </g>
           }
@@ -184,13 +194,12 @@ let nextBarChartId = 0;
       outline: none;
     }
     .datum[data-hovered] .bar {
-      stroke: var(--bx-chart-axis);
-      stroke-width: 1;
+      fill-opacity: var(--bx-chart-hover-opacity);
     }
     .datum:focus-visible .bar,
     .datum:focus .bar {
-      stroke: var(--bx-focus);
-      stroke-width: var(--bx-focus-width);
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
     }
   `,
 })
@@ -212,11 +221,12 @@ export class BxBarChart {
 
   readonly barSelect = output<BarChartDatum>();
 
-  protected readonly viewWidth = VIEW_WIDTH;
   private readonly uid = nextBarChartId++;
   protected readonly svgTitleId = `bx-bar-title-${this.uid}`;
   protected readonly svgDescId = `bx-bar-desc-${this.uid}`;
   private readonly barEls = viewChildren<ElementRef<SVGGElement>>('barEl');
+  private readonly svgEl = viewChild<ElementRef<SVGSVGElement>>('svgEl');
+  private readonly width = chartWidth(this.svgEl);
 
   protected readonly color = computed(() => chartToneColor(this.tone()));
 
@@ -228,6 +238,7 @@ export class BxBarChart {
   protected readonly model = computed(() => {
     const data = this.bars().filter((d) => Number.isFinite(d.value));
     if (!data.length) return null;
+    const W = this.width();
     const horizontal = this.orientation() === 'horizontal';
     const pad = horizontal ? PAD_HORIZONTAL : PAD_VERTICAL;
     const rawH = this.height();
@@ -236,8 +247,8 @@ export class BxBarChart {
     const rotation = horizontal
       ? null
       : categoryLabelRotation(
-          data.map((d) => d.label),
-          bandScale(data.length, [PAD_VERTICAL.l, VIEW_WIDTH - PAD_VERTICAL.r]).step,
+          data.map((d) => fitChartLabel(d.label)),
+          bandScale(data.length, [PAD_VERTICAL.l, W - PAD_VERTICAL.r]).step,
         );
     const padB = rotation
       ? Math.max(pad.b, LABEL_ANCHOR_DROP + LABEL_PAD_EXTRA + rotation.depth)
@@ -251,11 +262,11 @@ export class BxBarChart {
     });
     // the value axis runs left to right when horizontal, bottom to top when vertical
     const value = horizontal
-      ? linearScale(axis.domain, [pad.l, VIEW_WIDTH - pad.r])
+      ? linearScale(axis.domain, [pad.l, W - pad.r])
       : linearScale(axis.domain, [h - padB, pad.t]);
     const slots = horizontal
-      ? bandScale(data.length, [pad.t, h - pad.b])
-      : bandScale(data.length, [pad.l, VIEW_WIDTH - pad.r]);
+      ? bandScale(data.length, [pad.t, h - pad.b], 0.3, CHART_BAR_MAX)
+      : bandScale(data.length, [pad.l, W - pad.r], 0.3, CHART_BAR_MAX);
     const zero = value(0);
 
     const bars: RenderedBar[] = data.map((datum, index) => {
@@ -266,7 +277,15 @@ export class BxBarChart {
       const mid = s + slots.width / 2;
       const valueText = this.formatValue(datum.value);
       const neg = datum.value < 0;
-      const common = { index, datum, valueText, ariaLabel: `${datum.label}: ${valueText}` };
+      const text = fitChartLabel(datum.label);
+      const common = {
+        index,
+        datum,
+        text,
+        cut: text !== datum.label,
+        valueText,
+        ariaLabel: `${datum.label}: ${valueText}`,
+      };
       if (horizontal) {
         return {
           ...common,
@@ -284,9 +303,7 @@ export class BxBarChart {
       }
       const cx =
         mid +
-        (rotation!.angle === 45
-          ? (chartLabelWidth(datum.label) * Math.SQRT1_2) / 2
-          : LABEL_DEPTH_HALF);
+        (rotation!.angle === 45 ? (chartLabelWidth(text) * Math.SQRT1_2) / 2 : LABEL_DEPTH_HALF);
       const cy = h - padB + LABEL_ANCHOR_DROP;
       return {
         ...common,
@@ -310,7 +327,7 @@ export class BxBarChart {
         ? { x1: at, x2: at, y1: pad.t, y2: h - pad.b, tx: at, ty: h - 6, anchor: 'middle', text }
         : {
             x1: pad.l,
-            x2: VIEW_WIDTH - pad.r,
+            x2: W - pad.r,
             y1: at,
             y2: at,
             tx: pad.l - 6,
@@ -321,9 +338,10 @@ export class BxBarChart {
     });
     const base = horizontal
       ? { x1: zero, x2: zero, y1: pad.t, y2: h - pad.b }
-      : { x1: pad.l, x2: VIEW_WIDTH - pad.r, y1: zero, y2: zero };
+      : { x1: pad.l, x2: W - pad.r, y1: zero, y2: zero };
 
     return {
+      w: W,
       h,
       horizontal,
       bars,

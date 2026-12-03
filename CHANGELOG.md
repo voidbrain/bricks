@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+
+- `bx-bar-chart` and `bx-stacked-bar-chart` stay readable in a narrow card (B-004; owner feedback on 𖣂 NERV's "Steps by repository and state"): the chart lays out in its measured width (`chartWidth`, a `ResizeObserver` on the `<svg>`), so its viewBox maps one unit to one CSS pixel and tick, category and value labels keep `--bx-font-size-xs` instead of shrinking with the chart. Bars and stacked columns are at most `CHART_BAR_MAX` (40 px) thick, centred in their slot (`bandScale` takes an optional `max`), so a few categories leave space. Category labels longer than `CHART_LABEL_MAX` (128 px) are cut with an ellipsis by `fitChartLabel`, the full name in a `<title>` tooltip (the aria labels, `<desc>` and data table keep the full name). Hover lowers the fill opacity (new token `--bx-chart-hover-opacity`) instead of drawing an axis-coloured stroke, and focus draws an outline ring (`--bx-focus`, `--bx-focus-width`, `--bx-focus-offset`) instead of widening the stroke: neither changes a mark's outline or box. Nothing breaks; a chart is as tall as before and may be narrower in its bars.
+
 ## [0.9.0] - 2026-12-03
 
 ### Changed (breaking)

@@ -145,6 +145,7 @@ export const COMPONENT_TOKENS = [
   '--bx-chart-border',
   '--bx-chart-radius',
   '--bx-chart-band-tint',
+  '--bx-chart-hover-opacity',
   '--bx-icon-size',
   '--bx-icon-stroke',
   '--bx-status-row-gap',
