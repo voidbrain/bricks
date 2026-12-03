@@ -2,8 +2,12 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BxBarChart, type BarChartDatum } from './bar-chart';
 import {
+  CHART_BAR_MAX,
+  CHART_LABEL_MAX,
   CHART_TONES,
   bandScale,
+  chartLabelWidth,
+  fitChartLabel,
   formatChartShare,
   seriesPattern,
   chartToneColor,
@@ -685,6 +689,51 @@ describe('bx-stacked-bar-chart', () => {
   });
 });
 
+describe('readable bar charts (B-004)', () => {
+  it('caps the bar thickness, centred in its slot, so a few categories leave space', () => {
+    const b = bandScale(2, [0, 800], 0.3, CHART_BAR_MAX);
+    expect(b.width).toBe(CHART_BAR_MAX);
+    expect(b.start(0)).toBe((400 - CHART_BAR_MAX) / 2);
+    // many categories keep the gap between bars: the cap only ever narrows a bar
+    expect(bandScale(40, [0, 800], 0.3, CHART_BAR_MAX).width).toBeCloseTo(14);
+  });
+
+  it('cuts a long category label to CHART_LABEL_MAX with an ellipsis and keeps short ones whole', () => {
+    expect(fitChartLabel('relay')).toBe('relay');
+    const cut = fitChartLabel('Hangar bay inspection roster A');
+    expect(cut.endsWith('…')).toBe(true);
+    expect(chartLabelWidth(cut)).toBeLessThanOrEqual(CHART_LABEL_MAX);
+  });
+
+  it('draws bars and segments no thicker than the cap, and long names cut with the full name as a tooltip, in both orientations', async () => {
+    const { fixture, host, el } = await renderCharts();
+    const bar = el.querySelector('bx-bar-chart')!;
+    const stacked = el.querySelector('bx-stacked-bar-chart')!;
+    for (const orientation of ['vertical', 'horizontal'] as const) {
+      host.orientation.set(orientation);
+      host.bars.set(LONG_LABELS.slice(0, 2).map((label) => ({ label, value: 3 })));
+      host.categories.set(LONG_LABELS.slice(0, 2));
+      host.stacks.set([{ name: 'Open', values: [1, 2] }]);
+      await fixture.whenStable();
+      const side = orientation === 'vertical' ? 'width' : 'height';
+      for (const r of [...el.querySelectorAll<SVGRectElement>('rect.bar, rect.segment')]) {
+        expect(Number(r.getAttribute(side)), orientation).toBeLessThanOrEqual(CHART_BAR_MAX);
+      }
+      const labels = [
+        ...bar.querySelectorAll<SVGTextElement>('g.datum text.cat, g.datum text.tick'),
+        ...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat, svg.svg > text.tick'),
+      ].filter((t) => t.querySelector('title'));
+      expect(labels, orientation).toHaveLength(4);
+      for (const t of labels) {
+        expect(t.querySelector('title')?.textContent).toMatch(
+          /^Hangar bay inspection roster [AB]$/,
+        );
+        expect(t.firstChild?.textContent?.trim().endsWith('…')).toBe(true);
+      }
+    }
+  });
+});
+
 // F-019: the vertical (column) variant — bands run left to right, the value axis sits at the left with
 // nice whole ticks, and category labels rotate so columns can sit side by side (45° when the diagonal
 // footprint of the widest label fits the band step, 90° when it does not).
@@ -695,6 +744,11 @@ const LONG_LABELS = [
   'Hangar bay inspection roster D',
   'Hangar bay inspection roster E',
   'Hangar bay inspection roster F',
+];
+// B-004 cuts long names to CHART_LABEL_MAX, so twelve of them make the band narrow enough to need 90°
+const MANY_LONG_LABELS = [
+  ...LONG_LABELS,
+  ...LONG_LABELS.map((label) => label.replace('roster', 'ledger')),
 ];
 
 describe('column charts (F-019)', () => {
@@ -735,25 +789,24 @@ describe('column charts (F-019)', () => {
   it('rotates long bar category labels upright (90°) and grows the plot so they stay inside the viewBox', async () => {
     const { fixture, host, el } = await renderCharts();
     const chart = el.querySelector('bx-bar-chart')!;
-    host.bars.set(LONG_LABELS.map((label) => ({ label, value: 3 })));
+    host.bars.set(MANY_LONG_LABELS.map((label) => ({ label, value: 3 })));
     await fixture.whenStable();
     const cats = [...chart.querySelectorAll<SVGTextElement>('g.datum text.cat')];
-    expect(cats).toHaveLength(6);
+    expect(cats).toHaveLength(12);
+    const h = Number(chart.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]);
     for (const t of cats) {
       const m = /^rotate\(-90 ([\d.]+) ([\d.]+)\)$/.exec(t.getAttribute('transform')!);
       expect(m, t.textContent?.trim()).not.toBeNull();
       const x = Number(m![1]);
       const y = Number(m![2]);
-      // inside the plot band horizontally; the whole label above the viewBox bottom (30 chars × 6.5 units)
+      // inside the plot band horizontally; the whole drawn label above the viewBox bottom. B-004 changed the
+      // requirement: a 30-character name is cut to CHART_LABEL_MAX with an ellipsis instead of growing the chart
+      const drawn = t.firstChild?.textContent?.trim() ?? '';
+      expect(drawn.endsWith('…')).toBe(true);
       expect(x).toBeGreaterThanOrEqual(48);
       expect(x).toBeLessThanOrEqual(800 - 16);
-      expect(y + 30 * 6.5).toBeLessThanOrEqual(
-        Number(el.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]),
-      );
+      expect(y + chartLabelWidth(drawn)).toBeLessThanOrEqual(h);
     }
-    // the chart grows past the requested 240 to hold its rotated labels
-    const h = Number(chart.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]);
-    expect(h).toBeGreaterThan(240);
   });
 
   it('orients the stacked chart as columns with 45° category labels, totals above the stacks, and flips to 90° for long names', async () => {
@@ -777,11 +830,11 @@ describe('column charts (F-019)', () => {
       [...stacked.querySelectorAll('svg.svg > text.value')].map((t) => t.textContent?.trim()),
     ).toEqual(['8', '3']);
     // long category names flip the rotation branch to 90°
-    host.categories.set(LONG_LABELS);
-    host.stacks.set([{ name: 'Open', values: [1, 2, 3, 4, 5, 6] }]);
+    host.categories.set(MANY_LONG_LABELS);
+    host.stacks.set([{ name: 'Open', values: [1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6] }]);
     await fixture.whenStable();
     const upright = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat')];
-    expect(upright).toHaveLength(6);
+    expect(upright).toHaveLength(12);
     for (const t of upright) expect(t.getAttribute('transform')).toMatch(/^rotate\(-90 /);
     // an invalid orientation reads as the default column; horizontal keeps no rotated labels
     host.orientation.set('diagonal' as 'vertical');
