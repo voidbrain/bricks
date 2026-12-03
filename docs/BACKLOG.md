@@ -798,7 +798,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-021-t04"></a>F-021-T04 — Proposal surface: Accept, Decline, Postpone until a date, Re-evaluate, with a diff or preview | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟢 Small | <a id="f-021-t05"></a>F-021-T05 — Owner check surface: commands to paste, expected result, Pass or Fail with a note | 1 h | 0 h | 1 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟡 Medium | <a id="f-021-t06"></a>F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
-| 🔴 Large | <a id="f-021-t07"></a>F-021-T07 — Board surface: boxes, notes, arrows and groups both the owner and a model edit | 6 h | 0 h | 6 h | Planned | library | — |
+| 🔴 Large | <a id="f-021-t07"></a>F-021-T07 — Board surface: boxes, notes, arrows and groups both the owner and a model edit | 6 h | 0 h | 6 h | Planned | library | [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan |
 | 🟣 Very large | **Total** | 14 h | 0 h (0 of 7 steps recorded) | 14 h | 0 of 7 completed | | |
 
 <details>
@@ -808,7 +808,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #81](https://github.com/voidbrain/bricks/pull/81) Plan · F-021-T02: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T03: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T04: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T05: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82) |
+| PR / evidence | Steps: F-021-T01: [PR #81](https://github.com/voidbrain/bricks/pull/81) Plan · F-021-T02: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T03: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T04: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T05: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
