@@ -603,6 +603,27 @@ test.describe('catalogue', () => {
     expect((await read()).radius).toBe('0px');
   });
 
+  test('chart text is readable: labels and values at 14 px, ticks and legends at 12 px or more, in every theme (B-005)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const sizes = await section.evaluate((root) => {
+        const px = (sel: string) =>
+          [...root.querySelectorAll(sel)].map((el) => parseFloat(getComputedStyle(el).fontSize));
+        const charts = 'bx-bar-chart, bx-stacked-bar-chart, bx-donut-chart, bx-line-chart';
+        return {
+          labels: px(`:is(${charts}) svg text:is(.cat, .value, .total-label)`),
+          small: px(`:is(${charts}) svg text.tick, :is(${charts}) .legend`),
+        };
+      });
+      expect(sizes.labels.length).toBeGreaterThan(0);
+      expect(sizes.small.length).toBeGreaterThan(0);
+      expect(new Set(sizes.labels), `${theme} labels and values`).toEqual(new Set([14]));
+      expect(Math.min(...sizes.small), `${theme} ticks and legends`).toBeGreaterThanOrEqual(12);
+    }
+  });
+
   test('line chart: renders inline SVG with title/desc, roving keyboard focus on points and a data table in every theme', async ({
     page,
   }) => {
@@ -838,7 +859,7 @@ test.describe('catalogue', () => {
           .locator('text.tick')
           .first()
           .evaluate((t) => ({
-            theme: parseFloat(getComputedStyle(t).getPropertyValue('--bx-font-size-xs')),
+            theme: parseFloat(getComputedStyle(t).getPropertyValue('--bx-font-size-sm')),
             size: parseFloat(getComputedStyle(t).fontSize),
             height: t.getBoundingClientRect().height,
           }));

@@ -156,7 +156,7 @@ function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): string 
     }
     .total-label {
       fill: var(--bx-chart-axis);
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
     }
     .total {

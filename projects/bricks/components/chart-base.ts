@@ -215,18 +215,21 @@ export function toChartOrientation(
     : fallback;
 }
 
-/** Estimated drawn width of a category label in CSS pixels: characters × the advance of the 11 px tick font. */
+/** Average advance of one character of the 14 px category label font (B-005), in CSS pixels. */
+const CHART_LABEL_ADVANCE = 8.3;
+
+/** Estimated drawn width of a category label in CSS pixels: characters × the advance of the 14 px label font. */
 export function chartLabelWidth(label: string): number {
-  return label.length * 6.5;
+  return label.length * CHART_LABEL_ADVANCE;
 }
 
-/** The widest a category label is drawn, in CSS pixels (B-004); a longer name is cut by `fitChartLabel`. */
-export const CHART_LABEL_MAX = 128;
+/** The widest a category label is drawn, in CSS pixels (B-004, B-005); a longer name is cut by `fitChartLabel`. */
+export const CHART_LABEL_MAX = 160;
 
 /** A category label cut to `CHART_LABEL_MAX` with an ellipsis (B-004); the chart shows the full name as a tooltip. */
 export function fitChartLabel(label: string): string {
   if (chartLabelWidth(label) <= CHART_LABEL_MAX) return label;
-  return `${label.slice(0, Math.floor(CHART_LABEL_MAX / 6.5) - 1).trimEnd()}…`;
+  return `${label.slice(0, Math.floor(CHART_LABEL_MAX / CHART_LABEL_ADVANCE) - 1).trimEnd()}…`;
 }
 
 /** The width a chart lays out in before its SVG is measured (and in tests without layout). */
@@ -570,7 +573,7 @@ let nextFrameId = 0;
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2) var(--bx-space-4);
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-font-size-sm);
       color: var(--bx-chart-fg);
     }
     .legend-item {

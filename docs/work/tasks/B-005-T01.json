@@ -4,7 +4,7 @@
   "parent": "B-005",
   "title": "Chart labels and values at 14 px, ticks and legends at 12 px",
   "goal": "Chart text reads comfortably in NERV",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Labels and values at --bx-font-size-md, ticks and legends at least --bx-font-size-sm, in bx-bar-chart, bx-stacked-bar-chart, bx-donut-chart and bx-line-chart; label room and truncation adjusted so nothing overlaps",
     "A browser test fails first on the rendered label size; axe clean in every theme",
@@ -52,6 +52,10 @@
     {
       "pr": 78,
       "note": "Plan"
+    },
+    {
+      "pr": 79,
+      "note": "Implemented"
     }
   ]
 }

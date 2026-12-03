@@ -33,4 +33,4 @@ Request from 𖣂 nerv (owner queue item 0f): pair two charts side by side, whic
 - **Both labels always rotate** in the column variant: horizontal centred labels collided at any narrow width, and one rule per orientation keeps pairing predictable.
 - **The default stays `vertical`,** as shipped since 0.5.0. The request said "horizontal stays the default", but the code default has been `vertical` since F-014; flipping it would silently restyle existing consumers. Assumption recorded here and in F-019: "stays" means "does not change in this release".
 - **Guard:** `toChartOrientation` (a transform like the `height` one) — anything that is not `horizontal` or `vertical` reads as the default.
-- **No new token:** the rotated labels reuse `--bx-chart-axis` and `--bx-font-size-xs`.
+- **No new token:** the rotated labels reuse `--bx-chart-axis` and `--bx-font-size-md` (B-005: category labels and values at 14 px, ticks and legends at `--bx-font-size-sm`, 12 px).
