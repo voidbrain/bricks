@@ -47,5 +47,11 @@
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 78,
+      "note": "Plan"
+    }
   ]
 }
