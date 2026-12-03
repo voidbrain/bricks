@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-005-T01",
+  "parent": "B-005",
+  "title": "Chart labels and values at 14 px, ticks and legends at 12 px",
+  "goal": "Chart text reads comfortably in NERV",
+  "status": "planned",
+  "acceptance": [
+    "Labels and values at --bx-font-size-md, ticks and legends at least --bx-font-size-sm, in bx-bar-chart, bx-stacked-bar-chart, bx-donut-chart and bx-line-chart; label room and truncation adjusted so nothing overlaps",
+    "A browser test fails first on the rendered label size; axe clean in every theme",
+    "A patch release for NERV to pick up"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/components/bar-chart.ts",
+    "projects/bricks/components/stacked-bar-chart.ts",
+    "projects/bricks/components/chart.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-004.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-03",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ]
+}
