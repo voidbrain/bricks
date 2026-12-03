@@ -859,7 +859,7 @@ test.describe('catalogue', () => {
           .locator('text.tick')
           .first()
           .evaluate((t) => ({
-            theme: parseFloat(getComputedStyle(t).getPropertyValue('--bx-font-size-xs')),
+            theme: parseFloat(getComputedStyle(t).getPropertyValue('--bx-font-size-sm')),
             size: parseFloat(getComputedStyle(t).fontSize),
             height: t.getBoundingClientRect().height,
           }));

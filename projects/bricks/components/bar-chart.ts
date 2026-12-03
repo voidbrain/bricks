@@ -55,13 +55,13 @@ interface RenderedBar {
   readonly ariaLabel: string;
 }
 
-const PAD_VERTICAL = { l: 48, r: 16, t: 20, b: 28 };
-const PAD_HORIZONTAL = { l: 140, r: 56, t: 8, b: 24 };
+const PAD_VERTICAL = { l: 48, r: 16, t: 24, b: 32 };
+const PAD_HORIZONTAL = { l: 172, r: 64, t: 8, b: 24 };
 // rotated category labels (F-019): the anchor sits this far below the plot, the pad below the axis
 // holds the label depth plus these gaps, and a 90° label is centred this far right of the band mid
 const LABEL_ANCHOR_DROP = 10;
 const LABEL_PAD_EXTRA = 4;
-const LABEL_DEPTH_HALF = 5.5;
+const LABEL_DEPTH_HALF = 7;
 
 let nextBarChartId = 0;
 
@@ -177,15 +177,19 @@ let nextBarChartId = 0;
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick,
+    .tick {
+      fill: var(--bx-chart-axis);
+      font-size: var(--bx-font-size-sm);
+      font-family: var(--bx-font);
+    }
     .cat {
       fill: var(--bx-chart-axis);
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
     }
     .value {
       fill: var(--bx-chart-fg);
-      font-size: var(--bx-font-size-xs);
+      font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
       font-variant-numeric: tabular-nums;
     }
