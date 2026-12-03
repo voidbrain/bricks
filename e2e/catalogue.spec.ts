@@ -814,6 +814,88 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('bar charts (B-004): theme-size text at any width, capped bar thickness, a steady outline under hover and focus', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const charts = [
+      { chart: section.locator('[data-testid="bar-chart-columns"]'), mark: 'rect.bar' },
+      { chart: section.locator('[data-testid="stacked-bar-columns"]'), mark: 'rect.segment' },
+    ];
+    for (const width of [360, 900]) {
+      for (const { chart, mark } of charts) {
+        await chart.evaluate((el, w) => {
+          (el as HTMLElement).style.inlineSize = `${w}px`;
+        }, width);
+        const svg = chart.locator('svg.svg');
+        // the SVG draws one unit per CSS pixel, so its labels are not scaled by the viewBox
+        await expect
+          .poll(() => svg.evaluate((el) => (el as SVGSVGElement).getScreenCTM()!.a), {
+            message: `scale at ${width} px`,
+          })
+          .toBeCloseTo(1, 2);
+        const text = await svg
+          .locator('text.tick')
+          .first()
+          .evaluate((t) => ({
+            theme: parseFloat(getComputedStyle(t).getPropertyValue('--bx-font-size-xs')),
+            size: parseFloat(getComputedStyle(t).fontSize),
+            height: t.getBoundingClientRect().height,
+          }));
+        expect(text.size, `font at ${width} px`).toBe(text.theme);
+        expect(text.height, `drawn label at ${width} px`).toBeGreaterThanOrEqual(text.theme);
+        // a few categories leave space: no bar is thicker than the cap, however wide the chart
+        const widths = await chart
+          .locator(mark)
+          .evaluateAll((rects) => rects.map((r) => r.getBoundingClientRect().width));
+        for (const w of widths) expect(w, `bar width at ${width} px`).toBeLessThanOrEqual(40.5);
+      }
+    }
+
+    for (const { chart, mark } of charts) {
+      const datum = chart.locator('g.datum').nth(1);
+      const rect = datum.locator(mark);
+      const read = () =>
+        rect.evaluate((r) => {
+          const s = getComputedStyle(r);
+          const b = r.getBoundingClientRect();
+          // relative to the SVG, so a scroll to reach the mark does not read as a moved box
+          const o = (r as SVGGraphicsElement).ownerSVGElement!.getBoundingClientRect();
+          return {
+            outline: `${s.stroke} ${s.strokeWidth}`,
+            box: [b.x - o.x, b.y - o.y, b.width, b.height].map((v) => Math.round(v * 10) / 10),
+            fillOpacity: s.fillOpacity,
+          };
+        });
+      const before = await read();
+      await rect.hover();
+      await expect(datum).toHaveAttribute('data-hovered', '');
+      const hovered = await read();
+      // hover highlights the fill and leaves the outline and the box as they were
+      expect(hovered.outline, mark).toBe(before.outline);
+      expect(hovered.box, mark).toEqual(before.box);
+      expect(hovered.fillOpacity, mark).not.toBe(before.fillOpacity);
+      await page.mouse.move(0, 0);
+      await datum.focus();
+      const focused = await read();
+      expect(focused.outline, mark).toBe(before.outline);
+      expect(focused.box, mark).toEqual(before.box);
+      // focus keeps a visible ring, drawn as an outline that does not resize the mark
+      const ring = await datum.evaluate((g) =>
+        [g, g.querySelector('rect')!]
+          .map((el) => getComputedStyle(el))
+          .some((s) => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2),
+      );
+      expect(ring, mark).toBe(true);
+    }
+
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] [data-testid="column-charts"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('the contrast check composites a translucent colour over its background instead of reading it as opaque', async ({
     page,
   }) => {

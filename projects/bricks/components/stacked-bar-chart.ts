@@ -5,6 +5,7 @@ import {
   input,
   numberAttribute,
   output,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import {
@@ -13,11 +14,14 @@ import {
   type ChartOrientation,
   type ChartTable,
   type ChartTone,
+  CHART_BAR_MAX,
   ChartRoving,
   bandScale,
   categoryLabelRotation,
   chartLabelWidth,
   chartToneColor,
+  chartWidth,
+  fitChartLabel,
   formatChartNumber,
   formatChartShare,
   linearDomain,
@@ -56,7 +60,6 @@ interface RenderedSegment {
   readonly ariaLabel: string;
 }
 
-const VIEW_WIDTH = 800;
 const PAD_VERTICAL = { l: 48, r: 16, t: 20, b: 28 };
 const PAD_HORIZONTAL = { l: 140, r: 56, t: 8, b: 24 };
 // rotated category labels (F-019), same geometry as bx-bar-chart
@@ -92,8 +95,9 @@ const part = (v: number | undefined): number =>
     >
       @if (model(); as m) {
         <svg
+          #svgEl
           class="svg"
-          [attr.viewBox]="'0 0 ' + viewWidth + ' ' + m.h"
+          [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
           [attr.aria-describedby]="svgDescId"
@@ -123,7 +127,10 @@ const part = (v: number | undefined): number =>
               [attr.text-anchor]="c.cAnchor"
               [attr.transform]="c.rot"
             >
-              {{ c.label }}
+              {{ c.text }}
+              @if (c.text !== c.label) {
+                <title>{{ c.label }}</title>
+              }
             </text>
             <text class="value" [attr.x]="c.tx" [attr.y]="c.ty" [attr.text-anchor]="c.tAnchor">
               {{ c.totalText }}
@@ -227,12 +234,12 @@ const part = (v: number | undefined): number =>
       outline: none;
     }
     .datum[data-hovered] .segment {
-      stroke: var(--bx-chart-axis);
+      fill-opacity: var(--bx-chart-hover-opacity);
     }
-    .datum:focus-visible .segment,
-    .datum:focus .segment {
-      stroke: var(--bx-focus);
-      stroke-width: var(--bx-focus-width);
+    .datum:focus-visible,
+    .datum:focus {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
     }
   `,
 })
@@ -255,11 +262,12 @@ export class BxStackedBarChart {
 
   readonly segmentSelect = output<StackedBarSelection>();
 
-  protected readonly viewWidth = VIEW_WIDTH;
   private readonly uid = nextStackedId++;
   protected readonly svgTitleId = `bx-stacked-title-${this.uid}`;
   protected readonly svgDescId = `bx-stacked-desc-${this.uid}`;
   private readonly segmentEls = viewChildren<ElementRef<SVGGElement>>('segmentEl');
+  private readonly svgEl = viewChild<ElementRef<SVGSVGElement>>('svgEl');
+  private readonly width = chartWidth(this.svgEl);
 
   private formatValue(v: number): string {
     const u = this.unit();
@@ -281,6 +289,7 @@ export class BxStackedBarChart {
     const totals = cats.map((_, c) => series.reduce((sum, s) => sum + part(s.values[c]), 0));
     if (!series.length || !totals.some((t) => t > 0)) return null;
 
+    const W = this.width();
     const horizontal = this.orientation() === 'horizontal';
     const pad = horizontal ? PAD_HORIZONTAL : PAD_VERTICAL;
     const rawH = this.height();
@@ -289,8 +298,8 @@ export class BxStackedBarChart {
     const rotation = horizontal
       ? null
       : categoryLabelRotation(
-          cats,
-          bandScale(cats.length, [PAD_VERTICAL.l, VIEW_WIDTH - PAD_VERTICAL.r]).step,
+          cats.map(fitChartLabel),
+          bandScale(cats.length, [PAD_VERTICAL.l, W - PAD_VERTICAL.r]).step,
         );
     const padB = rotation
       ? Math.max(pad.b, LABEL_ANCHOR_DROP + LABEL_PAD_EXTRA + rotation.depth)
@@ -302,14 +311,15 @@ export class BxStackedBarChart {
       integerValues: totals.every((t) => Number.isInteger(t)),
     });
     const value = horizontal
-      ? linearScale(axis.domain, [pad.l, VIEW_WIDTH - pad.r])
+      ? linearScale(axis.domain, [pad.l, W - pad.r])
       : linearScale(axis.domain, [h - padB, pad.t]);
     const slots = horizontal
-      ? bandScale(cats.length, [pad.t, h - pad.b])
-      : bandScale(cats.length, [pad.l, VIEW_WIDTH - pad.r]);
+      ? bandScale(cats.length, [pad.t, h - pad.b], 0.3, CHART_BAR_MAX)
+      : bandScale(cats.length, [pad.l, W - pad.r], 0.3, CHART_BAR_MAX);
 
     const segments: RenderedSegment[] = [];
     const categories = cats.map((category, c) => {
+      const text = fitChartLabel(category);
       const s0 = slots.start(c);
       const mid = s0 + slots.width / 2;
       let acc = 0;
@@ -338,6 +348,7 @@ export class BxStackedBarChart {
       if (horizontal) {
         return {
           label: category,
+          text,
           totalText: this.formatValue(totals[c]!),
           cx: pad.l - 6,
           cy: mid + 4,
@@ -350,12 +361,11 @@ export class BxStackedBarChart {
       }
       const cx =
         mid +
-        (rotation!.angle === 45
-          ? (chartLabelWidth(category) * Math.SQRT1_2) / 2
-          : LABEL_DEPTH_HALF);
+        (rotation!.angle === 45 ? (chartLabelWidth(text) * Math.SQRT1_2) / 2 : LABEL_DEPTH_HALF);
       const cy = h - padB + LABEL_ANCHOR_DROP;
       return {
         label: category,
+        text,
         totalText: this.formatValue(totals[c]!),
         cx,
         cy,
@@ -374,7 +384,7 @@ export class BxStackedBarChart {
         ? { x1: at, x2: at, y1: pad.t, y2: h - pad.b, tx: at, ty: h - 6, anchor: 'middle', text }
         : {
             x1: pad.l,
-            x2: VIEW_WIDTH - pad.r,
+            x2: W - pad.r,
             y1: at,
             y2: at,
             tx: pad.l - 6,
@@ -386,9 +396,10 @@ export class BxStackedBarChart {
     const zero = value(0);
     const base = horizontal
       ? { x1: zero, x2: zero, y1: pad.t, y2: h - pad.b }
-      : { x1: pad.l, x2: VIEW_WIDTH - pad.r, y1: zero, y2: zero };
+      : { x1: pad.l, x2: W - pad.r, y1: zero, y2: zero };
 
     return {
+      w: W,
       h,
       totals,
       segments,

@@ -494,9 +494,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-004-T01.
+💻 **→** Next: tag v0.9.1 and the npm publish, then NERV's dependency update closes the consumer leg.
 
 | | |
 |---|---|
@@ -506,10 +506,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status |
-|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-004-t01"></a>B-004-T01 — Readable bar charts: fixed text size, capped bar thickness, steady outline on hover | 2 h | 0 h | 2 h | Planned |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-004-t01"></a>B-004-T01 — Readable bar charts: fixed text size, capped bar thickness, steady outline on hover | 2 h | 0 h | 2 h | Implemented; verification pending | [PR #73](https://github.com/voidbrain/bricks/pull/73) failing tests first (1f36073), then the fix: chartWidth 1:1 layout, CHART&#95;BAR&#95;MAX, fitChartLabel with &lt;title&gt;, hover fill opacity, outline focus ring |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -518,7 +518,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#72](https://github.com/voidbrain/bricks/pull/72) |
+| PR / evidence | Steps: B-004-T01: [PR #73](https://github.com/voidbrain/bricks/pull/73) failing tests first (1f36073), then the fix: chartWidth 1:1 layout, CHART&#95;BAR&#95;MAX, fitChartLabel with &lt;title&gt;, hover fill opacity, outline focus ring. [#72](https://github.com/voidbrain/bricks/pull/72) (record); [#73](https://github.com/voidbrain/bricks/pull/73) (B-004-T01 fix); [#74](https://github.com/voidbrain/bricks/pull/74) (release 0.9.1) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |

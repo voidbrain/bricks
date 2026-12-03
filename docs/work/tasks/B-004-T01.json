@@ -4,7 +4,7 @@
   "parent": "B-004",
   "title": "Readable bar charts: fixed text size, capped bar thickness, steady outline on hover",
   "goal": "Bar chart labels read at the theme size on any width, and hover moves nothing",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-bar-chart and bx-stacked-bar-chart draw text at the theme text size whatever their width (no viewBox scaling of labels); long category labels wrap or truncate with a tooltip",
     "A maximum bar thickness so a few categories leave space and many do not crowd",
@@ -46,5 +46,10 @@
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 73,
+      "note": "failing tests first (1f36073), then the fix: chartWidth 1:1 layout, CHART_BAR_MAX, fitChartLabel with <title>, hover fill opacity, outline focus ring"
+    }
+  ]
 }
