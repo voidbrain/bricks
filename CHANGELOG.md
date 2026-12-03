@@ -6,6 +6,14 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-03
+
+Chart text at readable sizes (B-005). Nothing breaks.
+
+### Fixed
+
+- `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-line-chart` and `bx-donut-chart` draw category labels and values at `--bx-font-size-md` (14 px) and ticks and legends at `--bx-font-size-sm` (12 px), up from `--bx-font-size-xs` (B-005; owner feedback on 𖣂 NERV's charts: "text and numbers aren't still too small?"). Category labels are cut at 160 px (`CHART_LABEL_MAX`, was 128) with the full name as a tooltip, and the plot padding and rotated label depth grow with the font so nothing overlaps. The catalogue's browser test checks the sizes in every theme.
+
 ## [0.9.1] - 2026-12-03
 
 Readable bar charts (B-004). Nothing breaks.

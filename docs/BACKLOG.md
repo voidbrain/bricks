@@ -328,7 +328,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-005-T01 — Chart labels and values at 14 px, ticks and legends at 12 px (Implemented; verification pending).
+💻 **→** Next: tag v0.9.2 and the npm publish, then NERV's dependency update closes the consumer leg.
 
 | | |
 |---|---|
