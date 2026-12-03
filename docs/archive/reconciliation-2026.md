@@ -51,3 +51,7 @@ Closed F-013 (image-choice surface) and F-016 (local-time chart axis): both ship
 ## 2026-12-02 — main `541f0c0`
 
 Closed F-019 (side-by-side column charts): #65 shipped rotated labels and the guarded orientation input, released in 0.8.0 (tag v0.8.0 on the #66 merge, publish green with the owner approval, latest on npm). NERV's side-by-side layout consumes it next.
+
+## 2026-12-03 — harness v10.27.0
+
+PR [#75](https://github.com/voidbrain/bricks/pull/75) reconciles `project-harness` to v10.27.0 (from v10.26.0: optional step `areas` field in work-items/parallel-work/steps). One-time owner exception (🚦 Coordinator:F-035-T01): reconciled although the harness backlog is not empty; 10.27.1 and 11.0.0 skipped.
