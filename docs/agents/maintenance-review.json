@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-02T21:16:54.804Z",
+  "reviewed": "2026-12-03T12:15:28.532Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "743c49886cb241fb43ababa41c8460b2defd954ad4cdcf527dc12a21e7a4ff8f",
     "docs/BACKLOG-RULES.md": "872efe6ea1ddcf00992aa42d94ea5e55eb7fc56f455f383b5bb47bfa675af83b",
     "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
-    "docs/agents/areas.md": "b132e109adcd7ab37ff8b78ca97a0740c639a68c315b92b3b31928823a30af7d",
+    "docs/agents/areas.md": "0e6050748dc1b188d2e47bbc24cc1c0dbc010c6cf61ec0e24fcf1b0522d445c7",
     "docs/agents/audit.md": "e58480c21e8afe9a825df4726fa93b8a7f841557f4267f1fc2c61ac3dac8f642",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
@@ -97,7 +97,7 @@
     {
       "kind": "none",
       "disposition": "no-change",
-      "evidence": "The changed input is docs/agents/areas.md's Charts bullet, extended with the F-019 column-label rule (categoryLabelRotation: -45 when the widest label's diagonal footprint fits the band step, -90 otherwise; guard transform on orientation; bottom pad and height floor grow). It documents the shipped behaviour and tests on feat/0f-vertical-charts; no procedural rule change is justified. Reviewed against the code: unit 245+1 pass, the chart browser tests pass locally with axe in every theme and at 320 px, coverage unchanged; no procedural conflicts seen on this branch."
+      "evidence": "The changed input is docs/agents/areas.md's Charts bullet, extended with B-004 (bar charts lay out in their measured width so the viewBox maps 1:1 and text keeps the theme size; CHART_BAR_MAX, fitChartLabel with a <title> tooltip, hover by fill opacity and an outline focus ring). It documents the shipped behaviour, so no rule change is justified. Reviewed against the code and tests: unit 252+1 pass, browser 63 pass with axe; no procedural conflicts seen on this branch."
     }
   ]
 }
