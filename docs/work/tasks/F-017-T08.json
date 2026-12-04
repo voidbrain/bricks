@@ -56,6 +56,10 @@
     {
       "pr": 92,
       "note": "visible-lines rule"
+    },
+    {
+      "pr": 97,
+      "note": "line modes"
     }
   ]
 }
