@@ -50,6 +50,10 @@
     {
       "pr": 85,
       "note": "recorded"
+    },
+    {
+      "pr": 92,
+      "note": "visible-lines rule"
     }
   ]
 }
