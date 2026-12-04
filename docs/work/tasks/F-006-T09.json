@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-006-T09",
+  "parent": "F-006",
+  "title": "Chat element: bx-chat inline, and a floating button that opens it as a popover",
+  "goal": "NERV's Workshop can talk to Misato without leaving the page",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-04 in chat: \"a chat (float button click to expand popover?) in the workshop too, to talk to misato? (ex: what step is the counter panel? when will be the fix on?)\"",
+    "bx-chat-popover: a floating button in a corner; click or Enter opens a panel anchored to it (on the phone a bottom sheet); Escape and the button close it and focus returns to the button; the page behind stays usable",
+    "NERV owner 2026-12-04: \"chat bricks element?\" Yes: one bx-chat (message list, input, context chip) used inline by NERV's Home (nerv:F-130-T16) and inside bx-chat-popover by the Workshop (nerv:F-164-T57); assistant messages can hold surface cards (nerv:F-130-T19)",
+    "The panel: a message list (user and assistant, a pending state, an error line), an input with send, an optional context chip the host sets (\"About: nerv:F-164-T49\") the user can clear; the host owns sending and receiving (inputs and outputs only, no HTTP)",
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented messages; tests committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-006.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 3.5,
+    "ownerHours": 0,
+    "baselineAgentHours": 3.5,
+    "estimateAgentHours": 3.5
+  },
+  "prs": [
+    {
+      "pr": 94,
+      "note": "recorded"
+    }
+  ]
+}
