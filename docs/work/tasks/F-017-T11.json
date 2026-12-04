@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 NERV session: \"bricks is the shared ui and should be always the base for components … calendar? gantt? kanban? don't loose the domains of things\" (nerv:F-178)",
     "The layouts NERV built locally in web/src/work-graph-layout.ts move here as pure functions with their tests: situation tree (rows by dependency depth, queue order inside), matrix (rows by area or project; columns by state, Kanban (in progress, in PR, planned, done) or forecast week), treemap, tree rows to a goal, list rows; catalogue page per layout; failing tests first; axe clean",
-    "No calendar or Gantt: the work graph decision excludes calendar dates"
+    "The graph's controls (view, layout, line switches, zoom) stay together at the top while the view scrolls (NERV owner 2026-12-04: \"should stay together?\"); queues as matrix rows and a queue mark on cards (nerv:F-164-T12)",
+    "Calendar and Gantt are not graph layouts: they are F-024"
   ],
   "dependsOn": [
     "F-017-T04"

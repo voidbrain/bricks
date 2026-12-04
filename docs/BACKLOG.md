@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 58 h agent + 0.25 h owner across 60 open steps of 18 features and 4 other records. Generated from the task files.
+**Remaining effort:** 65.5 h agent + 0.25 h owner across 63 open steps of 19 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -799,6 +799,46 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Recorded in [#87](https://github.com/voidbrain/bricks/pull/87) |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
+### <a id="f-024"></a>[✨ F-024](#top)
+
+**Gantt-style timeline and calendar components, for NERV's forecast**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-024-T01 — Gantt-style timeline: one bar per item, grouped rows, zoom levels (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-04 (Bricks first, nerv:F-178), for nerv:F-170's forecast: "calendar? gantt?". NERV plans a Gantt-style timeline and week view (nerv:F-170-T02) and a calendar of owner sessions and night slots (nerv:F-170-T03); by the Bricks-first rule they are built here, not in NERV. bx-timeline is a vertical list, not a time axis. |
+| **Reproduce** | No time-axis or calendar component in projects/bricks/components. |
+| **Check** | F-024-T01 and T02 tests and catalogue pages; NERV's F-170 uses them. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-024-t01"></a>F-024-T01 — Gantt-style timeline: one bar per item, grouped rows, zoom levels | 4 h | 0 h | 4 h | Planned | — | [F-024-T03](#f-024-t03) | library |
+| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Calendar: sessions and night slots on days | 3 h | 0 h | 3 h | Planned | — | [F-024-T03](#f-024-t03) | library |
+| 🟢 Small | <a id="f-024-t03"></a>F-024-T03 — Release the timeline and calendar | 0.5 h | 0 h | 0.5 h | Planned | [F-024-T01](#f-024-t01), [F-024-T02](#f-024-t02) | — | library |
+| 🔴 Large | **Total** | 7.5 h | 0 h (0 of 3 steps recorded) | 7.5 h | 0 of 3 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-024.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#88](https://github.com/voidbrain/bricks/pull/88) |
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
