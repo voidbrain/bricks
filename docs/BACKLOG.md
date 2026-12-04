@@ -513,7 +513,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-018-T02](#f-018-t02) | library | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
 | 🟢 Small | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 0 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | — | library | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
-| 🟢 Small | <a id="f-018-t03"></a>F-018-T03 — bx-combobox: type-to-filter also matches each option's description | 1 h | 0 h | 1 h | Planned | — | — | library | — |
+| 🟢 Small | <a id="f-018-t03"></a>F-018-T03 — bx-combobox: type-to-filter also matches each option's description | 1 h | 0 h | 1 h | Planned | — | — | library | [PR #96](https://github.com/voidbrain/bricks/pull/96) recorded |
 | 🟢 Small | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 1 h | 0 of 3 completed | | | | |
 
 <details>
@@ -523,7 +523,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-018-T01: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented · F-018-T02: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented. Plan: [#39](https://github.com/voidbrain/bricks/pull/39); impl: [#41](https://github.com/voidbrain/bricks/pull/41) |
+| PR / evidence | Steps: F-018-T01: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented · F-018-T02: [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented · F-018-T03: [PR #96](https://github.com/voidbrain/bricks/pull/96) recorded. Plan: [#39](https://github.com/voidbrain/bricks/pull/39); impl: [#41](https://github.com/voidbrain/bricks/pull/41) |
 | Opened | 2026-11-30 |
 | Verification | Unit/integration · Pending · Unit tests, build and Playwright/axe browser checks pass locally; CI pending |
 | Reviewed | 2026-12-01 |
