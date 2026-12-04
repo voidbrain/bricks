@@ -746,11 +746,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-022-t01"></a>F-022-T01 — bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing | 2 h | 0 h | 2 h | Planned | — | [F-022-T02](#f-022-t02) | library |
-| 🟢 Small | <a id="f-022-t02"></a>F-022-T02 — Agent: release the sortable list drag | 0.5 h | 0 h | 0.5 h | Planned | [F-022-T01](#f-022-t01) | — | library |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-022-t01"></a>F-022-T01 — bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing | 2 h | 0 h | 2 h | Planned | — | [F-022-T02](#f-022-t02) | library | [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded |
+| 🟢 Small | <a id="f-022-t02"></a>F-022-T02 — Agent: release the sortable list drag | 0.5 h | 0 h | 0.5 h | Planned | [F-022-T01](#f-022-t01) | — | library | [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded |
+| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -759,7 +759,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Plan: pending |
+| PR / evidence | Steps: F-022-T01: [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded · F-022-T02: [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded. Plan: [#84](https://github.com/voidbrain/bricks/pull/84) |
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |

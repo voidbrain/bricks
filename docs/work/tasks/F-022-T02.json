@@ -41,7 +41,12 @@
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 84,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]
