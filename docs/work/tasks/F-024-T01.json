@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-024-T01",
+  "parent": "F-024",
+  "title": "Gantt-style timeline: one bar per item, grouped rows, zoom levels",
+  "goal": "nerv:F-170-T02's forecast view",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-04 (Bricks first, nerv:F-178), for nerv:F-170's forecast: \"calendar? gantt?\"",
+    "Rows grouped (area, queue) and collapsible to one summary bar; markers for goals and milestones; zoom week, month, 3 and 6 months, whole range; weekends shown as working days; keyboard and table fallback; catalogue page; failing tests first; axe clean"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 4,
+    "baselineAgentHours": 4,
+    "estimateAgentHours": 4
+  },
+  "areas": [
+    "library"
+  ]
+}
