@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-022-T01",
+  "parent": "F-022",
+  "title": "bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing",
+  "goal": "Consumers keep 𖣂 NERV drag behaviour when they swap to bx-sortable-list",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"you must and should not ask\"): recorded when 𖣂 NERV:B-206 found its local list ahead of bricks",
+    "Port from 𖣂 NERV web/src/sortable-list.ts (nerv#1004): the dragged row follows the pointer above the others (B-194); the passed rows slide to open the gap (B-197); the drop slot comes from layout boxes measured at grab time, never from rows mid-slide, so nothing flips back and forth (B-206); a dashed placeholder the size of the dragged row marks the landing slot (B-206)",
+    "--bx tokens only; reduced motion respected; keyboard, move buttons and touch unchanged; browser test committed failing first (passed row changes once inside one slot; placeholder size and place); axe clean in every theme, light and dark"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-022.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
