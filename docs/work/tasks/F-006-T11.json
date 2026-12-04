@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-006-T11",
+  "parent": "F-006",
+  "title": "bx-code-view: highlighted code and diffs, editable on request",
+  "goal": "NERV's Coding page shows files and diffs with code styles",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
+    "Built on Monaco (the VS Code editor) loaded lazily: read-only by default, an editable input with a change event, a side-by-side or inline diff of two texts, language from the file name, colours from the theme tokens; the bundle stays out of pages that do not use it",
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-006.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 3,
+    "ownerHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  },
+  "prs": [
+    {
+      "pr": 95,
+      "note": "recorded"
+    }
+  ]
+}
