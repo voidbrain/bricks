@@ -8,7 +8,9 @@
   "acceptance": [
     "NERV owner 2026-12-04 (nerv:B-213): \"what if colored zone includes project icon, so name / icon can be removed from title line. same area in different projects keep the same color\"",
     "The card's leading edge becomes a zone holding the project icon (its name as tooltip and accessible name); its colour follows the area ID across projects, from the chart palette without state colours, with a pattern as a second channel past the palette (6 colours by 6 patterns); assignment stable by the caller's area order; a legend helper gives each area's swatch for an areas list; text contrast kept in every theme",
-    "Failing tests first; catalogue page; axe clean"
+    "Failing tests first; catalogue page; axe clean",
+    "NERV owner 2026-12-04: \"icon on colored band of areas too\": the legend helper renders each area's band with its pattern and project icon, the same as on its cards, for an areas list",
+    "NERV owner 2026-12-04 (nerv:B-214, \"eva theme all cards are orange. no area color\"): every skin keeps the area zone; a state frame (Eva) colours only the other sides"
   ],
   "dependsOn": [
     "F-017-T09"
@@ -49,6 +51,10 @@
     {
       "pr": 89,
       "note": "recorded"
+    },
+    {
+      "pr": 90,
+      "note": "band and skins recorded"
     }
   ]
 }
