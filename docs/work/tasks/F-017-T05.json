@@ -7,10 +7,14 @@
   "status": "planned",
   "acceptance": [
     "The release is tagged; the changelog names bx-work-graph; nerv:F-160 can depend on the version",
-    "Owner 2026-12-03 in the 𖣂 NERV chat: \"0.9.0\" (approves releasing the queue-order work graph as 0.9.0)"
+    "Owner 2026-12-03 in the 𖣂 NERV chat: \"0.9.0\" (approves releasing the queue-order work graph as 0.9.0)",
+    "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47): the release includes F-017-T08 to F-017-T10, so NERV adopts one component for the Workshop, the Sephirot and Boards"
   ],
   "dependsOn": [
-    "F-017-T06"
+    "F-017-T06",
+    "F-017-T08",
+    "F-017-T09",
+    "F-017-T10"
   ],
   "resources": [
     "docs/**",
