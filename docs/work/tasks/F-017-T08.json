@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47)",
     "The layout routes a line between cards that are not neighbours through the gaps between rows and columns, never behind a card; lines sharing a gap are spaced apart; a dependency and an order line between the same two cards never share one route; every arrowhead shows at its target in every highlight state (nerv:B-210 builds it first in NERV as a self-contained layout function, moved here as is)",
-    "Failing layout test first; axe clean"
+    "Failing layout test first; axe clean",
+    "From nerv:B-217 (2026-12-04): the lines draw only what can be seen plus a margin, never a canvas or layer the size of the whole graph; NERV measured about 400 ms a hover with a 1004 x 22,070 px canvas on 720 cards and about 55 ms after the fix"
   ],
   "dependsOn": [
     "F-017-T04"
@@ -49,6 +50,10 @@
     {
       "pr": 85,
       "note": "recorded"
+    },
+    {
+      "pr": 92,
+      "note": "visible-lines rule"
     }
   ]
 }
