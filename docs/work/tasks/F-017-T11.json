@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-017-T11",
+  "parent": "F-017",
+  "title": "The work graph's layouts: situation tree, matrix with Kanban columns, treemap, tree and list rows",
+  "goal": "Every view of the graph lives in Bricks",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-04 in a 𖣂 NERV session: \"bricks is the shared ui and should be always the base for components … calendar? gantt? kanban? don't loose the domains of things\" (nerv:F-178)",
+    "The layouts NERV built locally in web/src/work-graph-layout.ts move here as pure functions with their tests: situation tree (rows by dependency depth, queue order inside), matrix (rows by area or project; columns by state, Kanban (in progress, in PR, planned, done) or forecast week), treemap, tree rows to a goal, list rows; catalogue page per layout; failing tests first; axe clean",
+    "No calendar or Gantt: the work graph decision excludes calendar dates"
+  ],
+  "dependsOn": [
+    "F-017-T04"
+  ],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 86,
+      "note": "recorded"
+    }
+  ]
+}
