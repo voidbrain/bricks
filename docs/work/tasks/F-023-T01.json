@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-023-T01",
+  "parent": "F-023",
+  "title": "Category icons on the column charts, the name on hover",
+  "goal": "Columns need no rotated labels",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-04 in a 𖣂 NERV session, on the Workshop's steps chart: \"new variant, can use just the proj icon so dont need to rotate (proper proj name on hover)\"",
+    "bx-bar-chart and bx-stacked-bar-chart take an optional icon per category: the axis shows the icon, unrotated; the category's name is its tooltip on hover and focus, its accessible name, and stays in the table and legend; a category without an icon shows its name as today",
+    "Catalogue example; failing tests first; axe clean in every theme"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "library"
+  ]
+}
