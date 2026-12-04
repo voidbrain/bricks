@@ -798,7 +798,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Pending |
+| PR / evidence | Recorded in [#87](https://github.com/voidbrain/bricks/pull/87) |
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
