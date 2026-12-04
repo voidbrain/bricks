@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-017-T12",
+  "parent": "F-017",
+  "title": "A card's coloured area zone holding the project icon; one colour and pattern per area",
+  "goal": "An area looks the same everywhere and the title line has room",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-04 (nerv:B-213): \"what if colored zone includes project icon, so name / icon can be removed from title line. same area in different projects keep the same color\"",
+    "The card's leading edge becomes a zone holding the project icon (its name as tooltip and accessible name); its colour follows the area ID across projects, from the chart palette without state colours, with a pattern as a second channel past the palette (6 colours by 6 patterns); assignment stable by the caller's area order; a legend helper gives each area's swatch for an areas list; text contrast kept in every theme",
+    "Failing tests first; catalogue page; axe clean"
+  ],
+  "dependsOn": [
+    "F-017-T09"
+  ],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "library"
+  ]
+}
