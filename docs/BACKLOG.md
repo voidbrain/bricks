@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 86 h across 71 open steps of 20 features and 4 other records. Generated from the task files.
+**Remaining effort:** 87 h across 72 open steps of 20 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -497,7 +497,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-018-T01 — bx-select: optional option groups (Implemented; verification pending).
 
@@ -513,7 +513,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — bx-select: optional option groups | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-018-T02](#f-018-t02) | library | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
 | 🟢 Small | <a id="f-018-t02"></a>F-018-T02 — bx-combobox: groups, type-to-filter and sort | 2.5 h | 0 h | 0 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | — | library | [PR #39](https://github.com/voidbrain/bricks/pull/39) plan; [PR #41](https://github.com/voidbrain/bricks/pull/41) implemented |
-| 🟢 Small | **Total** | 3 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | | | |
+| 🟢 Small | <a id="f-018-t03"></a>F-018-T03 — bx-combobox: type-to-filter also matches each option's description | 1 h | 0 h | 1 h | Planned | — | — | library | — |
+| 🟢 Small | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 1 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
