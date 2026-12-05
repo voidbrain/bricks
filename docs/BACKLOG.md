@@ -551,7 +551,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-020-t01"></a>F-020-T01 — bx-sunburst-chart: rings per depth, sized by value, keyboard and zoom | 3 h | 1.5 h so far (stated) | 0.25 h | Implemented; verification pending | library | [PR #77](https://github.com/voidbrain/bricks/pull/77) Plan |
+| 🟢 Small | <a id="f-020-t01"></a>F-020-T01 — bx-sunburst-chart: rings per depth, sized by value, keyboard and zoom | 3 h | 1.5 h so far (stated) | 0.25 h | Implemented; verification pending | library | [PR #99](https://github.com/voidbrain/bricks/pull/99) implemented |
 | 🟢 Small | **Total** | 3 h | 1.5 h | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -561,7 +561,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #77](https://github.com/voidbrain/bricks/pull/77) Plan. Plan: [#77](https://github.com/voidbrain/bricks/pull/77); [#99](https://github.com/voidbrain/bricks/pull/99) |
+| PR / evidence | Steps: F-020-T01: [PR #99](https://github.com/voidbrain/bricks/pull/99) implemented. Plan: [#77](https://github.com/voidbrain/bricks/pull/77); [#99](https://github.com/voidbrain/bricks/pull/99) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
