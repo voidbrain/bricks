@@ -162,6 +162,18 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Owner check',
+      surface: {
+        version: 1,
+        component: 'nerv-owner-check-card',
+        props: {
+          title: `Relay answers on the network (${theme})`,
+          commands: ['ping -c 1 relay.example.test', 'curl -s http://relay.example.test/health'],
+          expected: 'One reply, then {"ok":true}.',
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },

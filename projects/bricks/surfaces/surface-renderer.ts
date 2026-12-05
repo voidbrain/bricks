@@ -5,6 +5,7 @@ import { BxImageChoiceCard, type ImageChoice } from './image-choice-card';
 import { BxNoticeCard } from './notice-card';
 import { BxRecipeCard } from './recipe-card';
 import { BxRunwayCard, type RunwayLabels } from './runway-card';
+import { BxOwnerCheckCard, type OwnerCheckAnswer, type OwnerCheckLabels } from './owner-check-card';
 import { BxProposalCard, type ProposalAnswer, type ProposalLabels } from './proposal-card';
 import { BxOrderCard, type OrderAnswer, type OrderLabels } from './order-card';
 import { BxChoiceCard, type ChoiceAnswer, type ChoiceLabels } from './choice-card';
@@ -14,6 +15,7 @@ import { validateSurfaceResult } from './surface';
 /** The words of the cards added from F-021 on, per card; English defaults, the consumer passes its own. */
 export interface SurfaceLabels {
   runway?: Partial<RunwayLabels>;
+  ownerCheck?: Partial<OwnerCheckLabels>;
   proposal?: Partial<ProposalLabels>;
   order?: Partial<OrderLabels>;
   choice?: Partial<ChoiceLabels>;
@@ -21,6 +23,7 @@ export interface SurfaceLabels {
 
 /** An input surface's validated answer, with the component that gave it (F-021). */
 export type SurfaceAnswer =
+  | { component: 'nerv-owner-check-card'; answer: OwnerCheckAnswer }
   | { component: 'nerv-proposal-card'; answer: ProposalAnswer }
   | { component: 'nerv-order-card'; answer: OrderAnswer }
   | { component: 'nerv-choice-card'; answer: ChoiceAnswer };
@@ -38,6 +41,7 @@ export type SurfaceAnswer =
     BxRecipeCard,
     BxImageChoiceCard,
     BxRunwayCard,
+    BxOwnerCheckCard,
     BxProposalCard,
     BxOrderCard,
     BxChoiceCard,
@@ -69,6 +73,13 @@ export type SurfaceAnswer =
         }
         @case ('nerv-runway-card') {
           <bx-runway-card [surface]="r.surface" [labels]="labels().runway ?? {}" />
+        }
+        @case ('nerv-owner-check-card') {
+          <bx-owner-check-card
+            [surface]="r.surface"
+            [labels]="labels().ownerCheck ?? {}"
+            (answered)="answered.emit({ component: 'nerv-owner-check-card', answer: $event })"
+          />
         }
         @case ('nerv-proposal-card') {
           <bx-proposal-card

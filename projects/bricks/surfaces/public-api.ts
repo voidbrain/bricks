@@ -5,6 +5,7 @@ export * from './checklist-card';
 export * from './recipe-card';
 export * from './image-choice-card';
 export * from './runway-card';
+export * from './owner-check-card';
 export * from './proposal-card';
 export * from './order-card';
 export * from './choice-card';

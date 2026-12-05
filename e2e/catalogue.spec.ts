@@ -1069,6 +1069,25 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('owner check surface (F-021-T05): keyboard and axe in every theme', async ({ page }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-owner-check-card`);
+      await expect(card.locator('ol.commands code')).toHaveCount(2);
+      await card.locator('input[type=radio][value="pass"]').check();
+      await expect(card.locator('bx-button.send button')).toBeEnabled();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-owner-check-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('runway surface (F-021-T01): projects, blocks and idle ones in every theme, axe clean', async ({
     page,
   }) => {
