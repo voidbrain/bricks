@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-05
+
+A sunburst chart, description search in the combobox and five genUI surfaces: runway, choice, order, proposal and owner check (F-018-T03, F-020-T01, F-021-T01 to T05). Nothing breaks: the surface contract stays version 1 with new component ids only, and every new input has a default.
+
 ### Added
 
 - The owner check surface `nerv-owner-check-card` with `bx-owner-check-card` (F-021-T05; for 𖣂 NERV:F-004-T11's owner checks): commands to copy, the expected result, Pass or Fail with a note, the answer validated by `ownerCheckAnswer`. Nothing breaks.

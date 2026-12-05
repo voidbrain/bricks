@@ -10,7 +10,8 @@
     "One component renders it as a panel and inside bx-surface; the model fills data only",
     "Catalogue demo in every theme passes axe; unit and browser tests committed failing first",
     "Released in a minor version; consumers 𖣂 nerv:F-164-T31 (panel) and nerv's surface catalogue (chat answer)",
-    "2026-12-05, implemented in #100 (queue 2 batch 8): nerv-runway-card in surface.ts (types, runwaySurfaceSchema, validation with size limits through small shared checks the later surfaces reuse) and bx-runway-card (projects/bricks/surfaces/runway-card.ts), a bx-surface case and the labels input (SurfaceLabels) for the consumer's words; catalogue sample in every theme. Tests committed first: runway-card.spec.ts (valid payload, ten invalid ones, the card, Italian labels, hostile text, fallback, bx-surface forwarding) and e2e/catalogue.spec.ts (every theme, axe clean). Looked at in eva (screenshot on this Mac). In CHANGELOG Unreleased: the minor release is still to do"
+    "2026-12-05, implemented in #100 (queue 2 batch 8): nerv-runway-card in surface.ts (types, runwaySurfaceSchema, validation with size limits through small shared checks the later surfaces reuse) and bx-runway-card (projects/bricks/surfaces/runway-card.ts), a bx-surface case and the labels input (SurfaceLabels) for the consumer's words; catalogue sample in every theme. Tests committed first: runway-card.spec.ts (valid payload, ten invalid ones, the card, Italian labels, hostile text, fallback, bx-surface forwarding) and e2e/catalogue.spec.ts (every theme, axe clean). Looked at in eva (screenshot on this Mac). In CHANGELOG Unreleased: the minor release is still to do",
+    "2026-12-05: in the 0.10.0 release (version and changelog in the release PR; the agent tags v0.10.0 once it merges on green CI; the npm publish then waits for the owner's approval of the npm environment)"
   ],
   "dependsOn": [],
   "resources": [
