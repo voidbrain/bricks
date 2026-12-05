@@ -561,7 +561,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #77](https://github.com/voidbrain/bricks/pull/77) Plan. Plan: [#77](https://github.com/voidbrain/bricks/pull/77) |
+| PR / evidence | Steps: F-020-T01: [PR #77](https://github.com/voidbrain/bricks/pull/77) Plan. Plan: [#77](https://github.com/voidbrain/bricks/pull/77); [#99](https://github.com/voidbrain/bricks/pull/99) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
