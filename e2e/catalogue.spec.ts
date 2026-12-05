@@ -995,6 +995,30 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-combobox filters by an option description and marks the match, axe clean in every theme (F-018-T03)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = `section[data-bx-theme="${theme}"]`;
+      const input = page.locator(`#model-${theme}`);
+      await input.fill('quick');
+      const options = page.locator(`${section} bx-combobox bx-listbox [role="option"]`);
+      await expect(options).toHaveCount(2);
+      await expect(options.locator('.description mark').first()).toHaveText('Quick');
+      const results = await new AxeBuilder({ page })
+        .include(section)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+      await input.press('Escape');
+    }
+  });
+
   test('bx-combobox popup overlays: opening it moves nothing below and it paints above the following content (B-002)', async ({
     page,
   }) => {

@@ -245,7 +245,7 @@ const SPRITE =
             [inputId]="'model-' + key"
             [listboxLabel]="'Models (' + key + ')'"
             [sortLabel]="'Sort models (' + key + ')'"
-            placeholder="Filter by name or group"
+            placeholder="Filter by name, group or description"
             [options]="modelOptions"
             [(value)]="selectedModel"
             [(sort)]="modelSort"
@@ -798,11 +798,41 @@ export class App {
   protected readonly selectedModel = signal('north-7b');
   protected readonly modelSort = signal<ComboboxSort>('given');
   protected readonly modelOptions: readonly ComboboxOption[] = [
-    { value: 'north-7b', label: 'North 7B', group: 'General', rank: 82, hint: '7B · 82%' },
-    { value: 'south-4b', label: 'South 4B', group: 'General', rank: 64, hint: '4B · 64%' },
-    { value: 'forge-14b', label: 'Forge Coder 14B', group: 'Coding', rank: 94, hint: '14B · 94%' },
-    { value: 'anvil-7b', label: 'Anvil Coder 7B', group: 'Coding', rank: 79, hint: '7B · 79%' },
-    { value: 'optic-8b', label: 'Optic Vision 8B', group: 'Vision', rank: 76, hint: '8B · 76%' },
+    {
+      value: 'north-7b',
+      label: 'North 7B',
+      group: 'General',
+      rank: 82,
+      hint: 'Quick replies · 7B · 82%',
+    },
+    {
+      value: 'south-4b',
+      label: 'South 4B',
+      group: 'General',
+      rank: 64,
+      hint: 'Short summaries · 4B · 64%',
+    },
+    {
+      value: 'forge-14b',
+      label: 'Forge Coder 14B',
+      group: 'Coding',
+      rank: 94,
+      hint: 'Long refactors · 14B · 94%',
+    },
+    {
+      value: 'anvil-7b',
+      label: 'Anvil Coder 7B',
+      group: 'Coding',
+      rank: 79,
+      hint: 'Quick fixes · 7B · 79%',
+    },
+    {
+      value: 'optic-8b',
+      label: 'Optic Vision 8B',
+      group: 'Vision',
+      rank: 76,
+      hint: 'Reads screenshots · 8B · 76%',
+    },
   ];
   protected readonly lineSeries: readonly LineChartSeries[] = [
     {
