@@ -47,9 +47,8 @@ describe('proposal surface validation (F-021-T04)', () => {
     ['an extra line key', { diff: [{ kind: 'add', text: 'x', html: '<b>' }] }],
     ['an extra prop', { decision: 'accept' }],
   ])('rejects %s', (_, props) => {
-    const payload = proposal(props);
-    for (const [k, v] of Object.entries(payload.props))
-      if (v === undefined) delete payload.props[k as 'diff'];
+    // JSON drops a key set to undefined, as a model's payload would not carry it
+    const payload: unknown = JSON.parse(JSON.stringify(proposal(props)));
     expect(validateSurfaceResult(payload).ok).toBe(false);
   });
 });
