@@ -1,0 +1,178 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BxSunburstChart, layoutSunburst, type SunburstNode } from './public-api';
+
+// An invented tree: two projects, areas under them, records under one area.
+const TREE: SunburstNode = {
+  label: 'Solution',
+  children: [
+    {
+      label: 'Alpha',
+      children: [
+        {
+          label: 'Frontend',
+          children: [
+            { label: 'F-001', value: 3 },
+            { label: 'F-002', value: 1 },
+          ],
+        },
+        { label: 'Backend', value: 2 },
+      ],
+    },
+    { label: 'Beta', value: 2 },
+    { label: 'Empty', value: 0 },
+  ],
+};
+
+@Component({
+  imports: [BxSunburstChart],
+  template: `<bx-sunburst-chart label="Hours left" unit="h" [data]="data()" zoomOutLabel="Indietro" />`,
+})
+class SunburstHost {
+  readonly data = signal<SunburstNode | null>(TREE);
+}
+
+async function render() {
+  const fixture = TestBed.createComponent(SunburstHost);
+  await fixture.whenStable();
+  const el: HTMLElement = fixture.nativeElement;
+  const arcs = () => [...el.querySelectorAll<SVGGElement>('g.datum')];
+  const labels = () => arcs().map((a) => a.getAttribute('aria-label'));
+  const readout = () => el.querySelector('.readout')?.textContent?.trim() ?? null;
+  const rows = () =>
+    [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+      [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
+    );
+  const key = async (target: Element, k: string) => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+  };
+  return { fixture, el, arcs, labels, readout, rows, key };
+}
+
+describe('layoutSunburst (F-020-T01)', () => {
+  it('sums a parent from its children, sizes angles by value and puts each depth on its own ring', () => {
+    const arcs = layoutSunburst(TREE);
+    expect(arcs.map((a) => [a.path.join(' › '), a.depth, a.value])).toEqual([
+      ['Alpha', 1, 6],
+      ['Alpha › Frontend', 2, 4],
+      ['Alpha › Frontend › F-001', 3, 3],
+      ['Alpha › Frontend › F-002', 3, 1],
+      ['Alpha › Backend', 2, 2],
+      ['Beta', 1, 2],
+    ]);
+    const alpha = arcs[0]!;
+    expect(alpha.a1 - alpha.a0).toBeCloseTo((6 / 8) * 2 * Math.PI);
+    expect(arcs[1]!.a0).toBeCloseTo(alpha.a0);
+    expect(arcs[4]!.a1).toBeCloseTo(alpha.a1);
+    expect(arcs.map((a) => a.branch)).toEqual([0, 0, 0, 0, 0, 1]);
+  });
+
+  it('lays out a zoomed branch as the whole circle, keeping its branch colour', () => {
+    const arcs = layoutSunburst(TREE, ['Alpha']);
+    expect(arcs.map((a) => [a.path.join(' › '), a.depth])).toEqual([
+      ['Alpha › Frontend', 1],
+      ['Alpha › Frontend › F-001', 2],
+      ['Alpha › Frontend › F-002', 2],
+      ['Alpha › Backend', 1],
+    ]);
+    expect(arcs[0]!.a1 - arcs[0]!.a0).toBeCloseTo((4 / 6) * 2 * Math.PI);
+    expect(arcs.every((a) => a.branch === 0)).toBe(true);
+  });
+
+  it('draws nothing for an empty or zero tree', () => {
+    expect(layoutSunburst({ label: 'None', children: [{ label: 'Zero', value: 0 }] })).toEqual([]);
+    expect(layoutSunburst({ label: 'Leaf', value: -1 })).toEqual([]);
+  });
+});
+
+describe('bx-sunburst-chart (F-020-T01)', () => {
+  it('names every arc with its path, value and share, and lists them in the data table', async () => {
+    const { el, labels, rows } = await render();
+    expect(labels()).toEqual([
+      'Alpha: 6 h (75 %)',
+      'Alpha › Frontend: 4 h (50 %)',
+      'Alpha › Frontend › F-001: 3 h (37.5 %)',
+      'Alpha › Frontend › F-002: 1 h (12.5 %)',
+      'Alpha › Backend: 2 h (25 %)',
+      'Beta: 2 h (25 %)',
+    ]);
+    expect(rows()[0]).toEqual(['Alpha', '6', '75 %']);
+    expect(rows().at(-1)).toEqual(['Total', '8', '100 %']);
+    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('8 h');
+  });
+
+  it('shows a label only where it fits; the rest read from the tooltip', async () => {
+    const { fixture, arcs } = await render();
+    fixture.componentInstance.data.set({
+      label: 'Root',
+      children: [
+        { label: 'Big', value: 99 },
+        { label: 'A long name that cannot fit in a sliver', value: 1 },
+      ],
+    });
+    await fixture.whenStable();
+    expect(
+      arcs().map((a) => a.querySelector('text.arc-label')?.textContent?.trim() ?? null),
+    ).toEqual(['Big', null]);
+    expect(arcs()[1]!.querySelector('title')?.textContent).toBe(
+      'A long name that cannot fit in a sliver: 1 h (1 %)',
+    );
+  });
+
+  it('moves between siblings and levels with arrows, zooms with Enter and goes back with Escape', async () => {
+    const { el, arcs, labels, readout, key } = await render();
+    const alpha = arcs()[0]!;
+    expect(alpha.getAttribute('tabindex')).toBe('0');
+    alpha.dispatchEvent(new FocusEvent('focus'));
+    await key(alpha, 'ArrowRight');
+    expect(document.activeElement).toBe(arcs()[5]);
+    expect(readout()).toBe('Beta: 2 h (25 %)');
+    await key(arcs()[5]!, 'ArrowRight');
+    expect(document.activeElement).toBe(arcs()[0]);
+    await key(arcs()[0]!, 'ArrowDown');
+    expect(document.activeElement).toBe(arcs()[1]);
+    await key(arcs()[1]!, 'ArrowRight');
+    expect(document.activeElement).toBe(arcs()[4]);
+    await key(arcs()[4]!, 'ArrowUp');
+    expect(document.activeElement).toBe(arcs()[0]);
+
+    await key(arcs()[0]!, 'Enter');
+    expect(labels()[0]).toBe('Alpha › Frontend: 4 h (66.7 %)');
+    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('6 h');
+    expect(document.activeElement).toBe(arcs()[0]);
+    // a leaf does not zoom
+    await key(arcs()[3]!, 'Enter');
+    expect(labels()).toHaveLength(4);
+    await key(arcs()[0]!, 'Escape');
+    expect(labels()).toHaveLength(6);
+    expect(document.activeElement).toBe(arcs()[0]);
+  });
+
+  it('zooms out from the centre button, named in the given language', async () => {
+    const { fixture, el, arcs, labels } = await render();
+    expect(el.querySelector('g.centre[role="button"]')).toBeNull();
+    arcs()[0]!.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    const centre = el.querySelector<SVGGElement>('g.centre[role="button"]')!;
+    expect(centre.getAttribute('aria-label')).toBe('Indietro: Solution');
+    centre.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(labels()).toHaveLength(6);
+  });
+
+  it('renders labels as text, never markup, and shows the empty state', async () => {
+    const { fixture, el } = await render();
+    fixture.componentInstance.data.set({
+      label: 'Root',
+      children: [{ label: '<img src=x onerror=alert(1)>', value: 1 }],
+    });
+    await fixture.whenStable();
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('g.datum')?.getAttribute('aria-label')).toContain('<img');
+    fixture.componentInstance.data.set(null);
+    await fixture.whenStable();
+    expect(el.querySelector('svg')).toBeNull();
+    expect(el.textContent).toContain('No data');
+  });
+});

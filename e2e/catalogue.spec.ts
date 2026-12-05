@@ -739,6 +739,42 @@ test.describe('catalogue', () => {
     await expect(chart.locator('.readout')).toContainText('Canopy,');
   });
 
+  test('sunburst chart: rings, keyboard across siblings and levels, zoom and back, axe while zoomed in every theme (F-020-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const chart = section.locator('bx-sunburst-chart');
+      await expect(chart.locator('path.arc')).toHaveCount(9);
+      await chart.locator('g.datum').first().focus();
+      await expect(chart.locator('.readout')).toHaveText('Relay: 13 h (61.9 %)');
+      await page.keyboard.press('ArrowRight');
+      await expect(chart.locator('.readout')).toHaveText('Garden: 7 h (33.3 %)');
+      await page.keyboard.press('ArrowDown');
+      await expect(chart.locator('.readout')).toHaveText('Garden › Sensors: 5 h (23.8 %)');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('Enter');
+      await expect(chart.locator('path.arc')).toHaveCount(2);
+      await expect(chart.locator('g.centre[role="button"]')).toHaveAttribute(
+        'aria-label',
+        'Back: Solution',
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-sunburst-chart`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(chart.locator('path.arc')).toHaveCount(9);
+      await expect(chart.locator('g.datum').nth(5)).toBeFocused();
+    }
+  });
+
   test('bar, stacked bar and donut charts: SVG title and desc, keyboard across items, non-colour patterns and a data table in every theme', async ({
     page,
   }) => {
