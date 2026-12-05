@@ -112,10 +112,9 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
       ],
     });
     await fixture.whenStable();
-    expect(arcs().map((a) => a.querySelector('text.arc-label')?.textContent?.trim() ?? null)).toEqual([
-      'Big',
-      null,
-    ]);
+    expect(
+      arcs().map((a) => a.querySelector('text.arc-label')?.textContent?.trim() ?? null),
+    ).toEqual(['Big', null]);
     expect(arcs()[1]!.querySelector('title')?.textContent).toBe(
       'A long name that cannot fit in a sliver: 1 h (1 %)',
     );
