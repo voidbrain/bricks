@@ -4,8 +4,14 @@ import { BxChecklistCard, type ChecklistToggle } from './checklist-card';
 import { BxImageChoiceCard, type ImageChoice } from './image-choice-card';
 import { BxNoticeCard } from './notice-card';
 import { BxRecipeCard } from './recipe-card';
+import { BxRunwayCard, type RunwayLabels } from './runway-card';
 import { BxStatusCard } from './status-card';
 import { validateSurfaceResult } from './surface';
+
+/** The words of the cards added from F-021 on, per card; English defaults, the consumer passes its own. */
+export interface SurfaceLabels {
+  runway?: Partial<RunwayLabels>;
+}
 
 /**
  * Renders one genUI surface from the registered catalogue, or a rejection notice. The payload is validated here;
@@ -13,7 +19,15 @@ import { validateSurfaceResult } from './surface';
  */
 @Component({
   selector: 'bx-surface',
-  imports: [BxStatusCard, BxNoticeCard, BxChecklistCard, BxRecipeCard, BxImageChoiceCard, BxBadge],
+  imports: [
+    BxStatusCard,
+    BxNoticeCard,
+    BxChecklistCard,
+    BxRecipeCard,
+    BxImageChoiceCard,
+    BxRunwayCard,
+    BxBadge,
+  ],
   template: `
     @let r = result();
     @if (r.ok) {
@@ -37,6 +51,9 @@ import { validateSurfaceResult } from './surface';
             [noneLabel]="noneLabel()"
             (chosen)="chosen.emit($event)"
           />
+        }
+        @case ('nerv-runway-card') {
+          <bx-runway-card [surface]="r.surface" [labels]="labels().runway ?? {}" />
         }
       }
     } @else {
@@ -73,6 +90,8 @@ export class BxSurface {
   readonly imageUrlPattern = input<RegExp | undefined>(undefined);
   /** The image-choice "none of these" label; English default, the consumer passes its own. */
   readonly noneLabel = input('None of these');
+  /** The words of the newer cards (runway and on), per card. */
+  readonly labels = input<SurfaceLabels>({});
   readonly rejected = output<string>();
   readonly checklistToggle = output<ChecklistToggle>();
   readonly chosen = output<ImageChoice>();
