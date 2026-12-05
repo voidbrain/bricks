@@ -103,13 +103,22 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
   });
 
   it('shows a label only where it fits; the rest read from the tooltip', async () => {
-    const { arcs } = await render();
-    const shown = arcs()
-      .filter((a) => a.querySelector('text.arc-label'))
-      .map((a) => a.querySelector('text.arc-label')!.textContent!.trim());
-    expect(shown).toContain('Alpha');
-    expect(shown).not.toContain('F-002');
-    expect(arcs().every((a) => a.querySelector('title')?.textContent)).toBe(true);
+    const { fixture, arcs } = await render();
+    fixture.componentInstance.data.set({
+      label: 'Root',
+      children: [
+        { label: 'Big', value: 99 },
+        { label: 'A long name that cannot fit in a sliver', value: 1 },
+      ],
+    });
+    await fixture.whenStable();
+    expect(arcs().map((a) => a.querySelector('text.arc-label')?.textContent?.trim() ?? null)).toEqual([
+      'Big',
+      null,
+    ]);
+    expect(arcs()[1]!.querySelector('title')?.textContent).toBe(
+      'A long name that cannot fit in a sliver: 1 h (1 %)',
+    );
   });
 
   it('moves between siblings and levels with arrows, zooms with Enter and goes back with Escape', async () => {

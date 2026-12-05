@@ -46,8 +46,11 @@ const INNER = 58;
 
 let nextDonutId = 0;
 
-/** The SVG path of a ring sector from angle `a0` to `a1` (radians, clockwise from twelve o'clock). */
-function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): string {
+/**
+ * The SVG path of a ring sector from angle `a0` to `a1` (radians, clockwise from twelve o'clock) in a 200-unit
+ * square; `bx-sunburst-chart` draws its rings with it too.
+ */
+export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): string {
   const full = a1 - a0 >= 2 * Math.PI - 1e-9;
   // a whole ring is drawn as two halves: one arc cannot start and end at the same point
   if (full)

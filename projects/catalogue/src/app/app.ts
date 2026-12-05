@@ -17,6 +17,7 @@ import {
   BxInput,
   BxBarChart,
   BxDonutChart,
+  BxSunburstChart,
   BxLineChart,
   BxListRow,
   BxStackedBarChart,
@@ -36,6 +37,7 @@ import {
   type ComboboxOption,
   type ComboboxSort,
   type DonutChartSlice,
+  type SunburstNode,
   type LineChartBand,
   type LineChartMarker,
   type LineChartSeries,
@@ -111,6 +113,7 @@ const SPRITE =
     BxInput,
     BxBarChart,
     BxDonutChart,
+    BxSunburstChart,
     BxLineChart,
     BxListRow,
     BxStackedBarChart,
@@ -616,6 +619,11 @@ const SPRITE =
           [slices]="donutSlices"
           [maxSlices]="5"
         />
+        <bx-sunburst-chart
+          [label]="'Hours left by project (' + key + ')'"
+          unit="h"
+          [data]="sunburstTree"
+        />
       </div>
 
       @if (key === 'eva') {
@@ -859,6 +867,32 @@ export class App {
     { label: 'Retired', value: 1 },
     { label: 'Lent out', value: 1 },
   ];
+  protected readonly sunburstTree: SunburstNode = {
+    label: 'Solution',
+    children: [
+      {
+        label: 'Relay',
+        children: [
+          {
+            label: 'Radio',
+            children: [
+              { label: 'Pairing', value: 6 },
+              { label: 'Range test', value: 3 },
+            ],
+          },
+          { label: 'Power', value: 4 },
+        ],
+      },
+      {
+        label: 'Garden',
+        children: [
+          { label: 'Sensors', value: 5 },
+          { label: 'Watering', value: 2 },
+        ],
+      },
+      { label: 'Docs', value: 1 },
+    ],
+  };
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
       id: 'S-01',
