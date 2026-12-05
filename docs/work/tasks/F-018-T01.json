@@ -4,7 +4,7 @@
   "parent": "F-018",
   "title": "bx-select: optional option groups",
   "goal": "Short lists can show groups with the native select",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner request 2026-11-30 (𖣂 nerv chat).",
     "SelectOption gains an optional group; options with a group render inside an optgroup in the order given; unchanged output when no option has a group; a failing test first"
@@ -30,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Implemented 2026-12-01 in projects/bricks/components/select.ts after committed failing spec in combobox.spec.ts.",
+    "basis": "Implemented 2026-12-01 in projects/bricks/components/select.ts after committed failing spec in combobox.spec.ts. Closed 2026-12-05.",
     "reviewed": "2026-12-01",
     "agentHours": 0,
     "baselineAgentHours": 0.5,

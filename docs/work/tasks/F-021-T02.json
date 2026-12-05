@@ -4,13 +4,14 @@
   "parent": "F-021",
   "title": "Choice surface: single or multiple choice with an Other text",
   "goal": "A registered input surface the model fills and the owner answers",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-03 in the 𖣂 NERV chat (\"expand to generally useful / nerv case ui elements. dnd tasks to? what else?\", then \"ok to all\"). Uses: Agent questions in the inbox, decisions on owner steps; the image choice of F-013 becomes its variant",
     "Input surface rule: the answer returns as validated data (option ids, numbers, an order, text), never markup; any action it leads to goes through the consumer's approval cards; schema with size limits and tests for invalid input",
     "Keyboard alternative for every pointer action; Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-004-T11",
     "2026-12-05, implemented in #101 (queue 2 batch 8): nerv-choice-card in surface.ts (types, choiceSurfaceSchema, validation with size limits and unique ids) and bx-choice-card (choice-card.ts) with choiceAnswer; a bx-surface case, the choice labels and the answered output (SurfaceAnswer); catalogue sample in every theme. Tests committed first: choice-card.spec.ts (valid payload, eight invalid ones, the answer rules, radios, Other, checkboxes, Italian labels, hostile text, fallback, bx-surface) and e2e/catalogue.spec.ts (keyboard pick, axe in every theme). Keyboard alternative for every pointer action; the consumer's words through labels (Italian tested). In CHANGELOG Unreleased: the minor release is still to do",
-    "2026-12-05: in the 0.10.0 release (version and changelog in the release PR; the agent tags v0.10.0 once it merges on green CI; the npm publish then waits for the owner's approval of the npm environment)"
+    "2026-12-05: in the 0.10.0 release (version and changelog in the release PR; the agent tags v0.10.0 once it merges on green CI; the npm publish then waits for the owner's approval of the npm environment)",
+    "2026-12-05: closed on @voidbrain/bricks 0.10.0, published on npm (release run 47545249181; the owner approved the publish)"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,7 +33,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining (the release is a separate step)",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-05: about 1 h, stated.",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-05: about 1 h, stated. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
     "baselineAgentHours": 1.5,
