@@ -10,6 +10,9 @@ export const REGISTERED_COMPONENTS = [
   'nerv-checklist-card',
   'nerv-recipe-card',
   'nerv-image-choice-card',
+  'nerv-runway-card',
+  'nerv-choice-card',
+  'nerv-order-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -77,8 +80,71 @@ export interface ImageChoiceSurface {
   };
 }
 
+export const RUNWAY_BLOCK_KINDS = [
+  'owner',
+  'unknown',
+  'unavailable',
+  'cycle',
+  'record-blocked',
+] as const;
+export type RunwayBlockKind = (typeof RUNWAY_BLOCK_KINDS)[number];
+
+/** One project's agent runway (F-021-T01), as the coordinator's runway tool gives it. */
+export interface RunwayProject {
+  name: string;
+  /** Agent hours that can run before work reaches a block. */
+  agentHours: number;
+  /** Some steps have no estimate, so the hours are a lower bound. */
+  atLeast: boolean;
+  blocks: { kind: RunwayBlockKind; id: string }[];
+  /** Owner hours that unblock the next layer; null when none would. */
+  unblockOwnerHours: number | null;
+}
+
+export interface RunwaySurface {
+  version: 1;
+  component: 'nerv-runway-card';
+  props: {
+    title: string;
+    projects: RunwayProject[];
+    /** Projects with nothing to do, and why. */
+    idle: { name: string; reason: string }[];
+  };
+}
+
+export interface ChoiceSurface {
+  version: 1;
+  component: 'nerv-choice-card';
+  props: {
+    title: string;
+    prompt: string;
+    /** Several options may be picked (checkboxes) instead of one (radios). */
+    multiple: boolean;
+    /** An Other choice with a text field. */
+    allowOther: boolean;
+    options: { id: string; label: string; hint?: string }[];
+  };
+}
+
+export interface OrderSurface {
+  version: 1;
+  component: 'nerv-order-card';
+  props: {
+    title: string;
+    prompt: string;
+    items: { id: string; label: string; detail?: string }[];
+  };
+}
+
 export type Surface =
-  StatusSurface | NoticeSurface | ChecklistSurface | RecipeSurface | ImageChoiceSurface;
+  | StatusSurface
+  | NoticeSurface
+  | ChecklistSurface
+  | RecipeSurface
+  | ImageChoiceSurface
+  | RunwaySurface
+  | OrderSurface
+  | ChoiceSurface;
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
@@ -241,6 +307,135 @@ export const imageChoiceSurfaceSchema = {
   },
 } as const;
 
+const hours = { type: 'number', minimum: 0, maximum: 100000 } as const;
+const name = { type: 'string', minLength: 1, maxLength: 80 } as const;
+
+export const runwaySurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-runway-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'projects', 'idle'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        projects: {
+          type: 'array',
+          maxItems: 30,
+          items: {
+            type: 'object',
+            required: ['name', 'agentHours', 'atLeast', 'blocks', 'unblockOwnerHours'],
+            additionalProperties: false,
+            properties: {
+              name,
+              agentHours: hours,
+              atLeast: { type: 'boolean' },
+              blocks: {
+                type: 'array',
+                maxItems: 20,
+                items: {
+                  type: 'object',
+                  required: ['kind', 'id'],
+                  additionalProperties: false,
+                  properties: {
+                    kind: { enum: RUNWAY_BLOCK_KINDS },
+                    id: { type: 'string', minLength: 1, maxLength: 120 },
+                  },
+                },
+              },
+              unblockOwnerHours: { anyOf: [hours, { type: 'null' }] },
+            },
+          },
+        },
+        idle: {
+          type: 'array',
+          maxItems: 30,
+          items: {
+            type: 'object',
+            required: ['name', 'reason'],
+            additionalProperties: false,
+            properties: { name, reason: { type: 'string', minLength: 1, maxLength: 300 } },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+export const choiceSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-choice-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'prompt', 'multiple', 'allowOther', 'options'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        prompt: { type: 'string', minLength: 1, maxLength: 500 },
+        multiple: { type: 'boolean' },
+        allowOther: { type: 'boolean' },
+        options: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 20,
+          items: {
+            type: 'object',
+            required: ['id', 'label'],
+            additionalProperties: false,
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 120 },
+              label: { type: 'string', minLength: 1, maxLength: 200 },
+              hint: { type: 'string', maxLength: 300 },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+export const orderSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-order-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'prompt', 'items'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        prompt: { type: 'string', minLength: 1, maxLength: 500 },
+        items: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 50,
+          items: {
+            type: 'object',
+            required: ['id', 'label'],
+            additionalProperties: false,
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 120 },
+              label: { type: 'string', minLength: 1, maxLength: 200 },
+              detail: { type: 'string', maxLength: 300 },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -248,6 +443,9 @@ export const SURFACE_SCHEMAS = {
   'nerv-checklist-card': checklistSurfaceSchema,
   'nerv-recipe-card': recipeSurfaceSchema,
   'nerv-image-choice-card': imageChoiceSurfaceSchema,
+  'nerv-runway-card': runwaySurfaceSchema,
+  'nerv-choice-card': choiceSurfaceSchema,
+  'nerv-order-card': orderSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -270,6 +468,152 @@ export const FORBIDDEN_SURFACE_KEYS = [
 
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** A props check failed; its message is the rejection reason (the surfaces added from F-021 on). */
+class PropsError extends Error {}
+
+const forbidden = (k: string) =>
+  FORBIDDEN_SURFACE_KEYS.includes(k as (typeof FORBIDDEN_SURFACE_KEYS)[number]) ||
+  k.startsWith('on') ||
+  k.startsWith('data-');
+
+/** `v` as a plain object holding every `required` key, any `optional` one and nothing else. */
+function fields(
+  v: unknown,
+  what: string,
+  required: readonly string[],
+  optional: readonly string[] = [],
+): Record<string, unknown> {
+  if (!record(v)) throw new PropsError(`Invalid surface props: ${what} must be a plain object.`);
+  for (const k of Object.keys(v)) {
+    if (forbidden(k)) throw new PropsError(`Forbidden key: '${k}' is not permitted.`);
+    if (!required.includes(k) && !optional.includes(k))
+      throw new PropsError(`Invalid surface props: ${what} has an unknown key '${k}'.`);
+  }
+  const missing = required.find((k) => !(k in v));
+  if (missing) throw new PropsError(`Invalid surface props: ${what} needs '${missing}'.`);
+  return v;
+}
+
+function text(v: unknown, what: string, min: number, max: number): string {
+  if (typeof v !== 'string' || v.length < min || v.length > max)
+    throw new PropsError(
+      `Invalid surface props: ${what} must be a string of ${min} to ${max} characters.`,
+    );
+  return v;
+}
+
+function count(v: unknown, what: string, max: number): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > max)
+    throw new PropsError(`Invalid surface props: ${what} must be a number from 0 to ${max}.`);
+  return v;
+}
+
+function flag(v: unknown, what: string): boolean {
+  if (typeof v !== 'boolean')
+    throw new PropsError(`Invalid surface props: ${what} must be a boolean.`);
+  return v;
+}
+
+function list(v: unknown, what: string, min: number, max: number): unknown[] {
+  if (!Array.isArray(v) || v.length < min || v.length > max)
+    throw new PropsError(
+      `Invalid surface props: ${what} must be a list of ${min} to ${max} items.`,
+    );
+  return v;
+}
+
+function oneOf<T extends string>(v: unknown, what: string, allowed: readonly T[]): T {
+  if (!allowed.includes(v as T))
+    throw new PropsError(`Invalid surface props: ${what} must be one of [${allowed.join(', ')}].`);
+  return v as T;
+}
+
+function unique(ids: readonly string[], what: string): void {
+  if (new Set(ids).size !== ids.length)
+    throw new PropsError(`Invalid surface props: each ${what} must be unique.`);
+}
+
+function runwayProps(p: unknown): RunwaySurface['props'] {
+  const props = fields(p, 'runway', ['title', 'projects', 'idle']);
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    projects: list(props['projects'], 'projects', 0, 30).map((raw) => {
+      const project = fields(raw, 'project', [
+        'name',
+        'agentHours',
+        'atLeast',
+        'blocks',
+        'unblockOwnerHours',
+      ]);
+      const unblock = project['unblockOwnerHours'];
+      return {
+        name: text(project['name'], 'project name', 1, 80),
+        agentHours: count(project['agentHours'], 'agentHours', 100000),
+        atLeast: flag(project['atLeast'], 'atLeast'),
+        blocks: list(project['blocks'], 'blocks', 0, 20).map((rawBlock) => {
+          const block = fields(rawBlock, 'block', ['kind', 'id']);
+          return {
+            kind: oneOf(block['kind'], 'block kind', RUNWAY_BLOCK_KINDS),
+            id: text(block['id'], 'block id', 1, 120),
+          };
+        }),
+        unblockOwnerHours: unblock === null ? null : count(unblock, 'unblockOwnerHours', 100000),
+      };
+    }),
+    idle: list(props['idle'], 'idle', 0, 30).map((raw) => {
+      const idle = fields(raw, 'idle project', ['name', 'reason']);
+      return {
+        name: text(idle['name'], 'idle name', 1, 80),
+        reason: text(idle['reason'], 'idle reason', 1, 300),
+      };
+    }),
+  };
+}
+
+function choiceProps(p: unknown): ChoiceSurface['props'] {
+  const props = fields(p, 'choice', ['title', 'prompt', 'multiple', 'allowOther', 'options']);
+  const options = list(props['options'], 'options', 2, 20).map((raw) => {
+    const option = fields(raw, 'option', ['id', 'label'], ['hint']);
+    return {
+      id: text(option['id'], 'option id', 1, 120),
+      label: text(option['label'], 'option label', 1, 200),
+      ...('hint' in option ? { hint: text(option['hint'], 'option hint', 0, 300) } : {}),
+    };
+  });
+  unique(
+    options.map((o) => o.id),
+    'option id',
+  );
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    prompt: text(props['prompt'], 'prompt', 1, 500),
+    multiple: flag(props['multiple'], 'multiple'),
+    allowOther: flag(props['allowOther'], 'allowOther'),
+    options,
+  };
+}
+
+function orderProps(p: unknown): OrderSurface['props'] {
+  const props = fields(p, 'order', ['title', 'prompt', 'items']);
+  const items = list(props['items'], 'items', 2, 50).map((raw) => {
+    const item = fields(raw, 'item', ['id', 'label'], ['detail']);
+    return {
+      id: text(item['id'], 'item id', 1, 120),
+      label: text(item['label'], 'item label', 1, 200),
+      ...('detail' in item ? { detail: text(item['detail'], 'item detail', 0, 300) } : {}),
+    };
+  });
+  unique(
+    items.map((i) => i.id),
+    'item id',
+  );
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    prompt: text(props['prompt'], 'prompt', 1, 500),
+    items,
+  };
+}
 
 export type SurfaceValidationResult =
   { ok: true; surface: Surface } | { ok: false; reason: string };
@@ -789,6 +1133,18 @@ export function validateSurfaceResult(
         },
       },
     };
+  }
+
+  try {
+    if (comp === 'nerv-runway-card')
+      return { ok: true, surface: { version: 1, component: comp, props: runwayProps(p) } };
+    if (comp === 'nerv-choice-card')
+      return { ok: true, surface: { version: 1, component: comp, props: choiceProps(p) } };
+    if (comp === 'nerv-order-card')
+      return { ok: true, surface: { version: 1, component: comp, props: orderProps(p) } };
+  } catch (e) {
+    if (e instanceof PropsError) return { ok: false, reason: e.message };
+    throw e;
   }
 
   return { ok: false, reason: `Unknown component: ${String(comp)}.` };

@@ -28,6 +28,32 @@ export function moveItem(ids: readonly string[], from: number, to: number): read
   return next;
 }
 
+/**
+ * The list's words (F-021-T03); English defaults, the consumer passes its own. `{item}` is the item's label,
+ * `{position}` and `{count}` its new place and the length of the list.
+ */
+export interface SortableLabels {
+  reorder: string;
+  moveUp: string;
+  moveDown: string;
+  instructions: string;
+  grabbed: string;
+  moved: string;
+  dropped: string;
+  cancelled: string;
+}
+
+const ENGLISH: SortableLabels = {
+  reorder: 'Reorder {item}',
+  moveUp: 'Move {item} up',
+  moveDown: 'Move {item} down',
+  instructions: 'Press Space to grab, arrow keys to move, Space to drop, Escape to cancel.',
+  grabbed: '{item} grabbed. Arrow keys move it, Space drops it, Escape cancels.',
+  moved: '{item} moved to position {position} of {count}.',
+  dropped: '{item} dropped at position {position} of {count}.',
+  cancelled: 'Reorder cancelled. {item} returned to position {position} of {count}.',
+};
+
 let nextSortableId = 0;
 
 /**
@@ -52,7 +78,7 @@ let nextSortableId = 0;
             type="button"
             class="handle"
             part="handle"
-            [attr.aria-label]="'Reorder ' + item.label"
+            [attr.aria-label]="say('reorder', item.id)"
             [attr.aria-pressed]="item.id === grabbed()"
             [attr.aria-describedby]="instructionsId"
             (keydown)="onHandleKey($event, item.id)"
@@ -72,7 +98,7 @@ let nextSortableId = 0;
           <button
             type="button"
             class="move move-up"
-            [attr.aria-label]="'Move ' + item.label + ' up'"
+            [attr.aria-label]="say('moveUp', item.id)"
             [disabled]="i === 0"
             (click)="moveBy(item.id, -1)"
           >
@@ -81,7 +107,7 @@ let nextSortableId = 0;
           <button
             type="button"
             class="move move-down"
-            [attr.aria-label]="'Move ' + item.label + ' down'"
+            [attr.aria-label]="say('moveDown', item.id)"
             [disabled]="i === rows().length - 1"
             (click)="moveBy(item.id, 1)"
           >
@@ -90,9 +116,7 @@ let nextSortableId = 0;
         </li>
       }
     </ul>
-    <p class="bx-sr-only" [id]="instructionsId">
-      Press Space to grab, arrow keys to move, Space to drop, Escape to cancel.
-    </p>
+    <p class="bx-sr-only" [id]="instructionsId">{{ words().instructions }}</p>
     <div class="bx-sr-only" role="status" aria-live="polite">{{ announcement() }}</div>
   `,
   styles: `
@@ -181,11 +205,13 @@ let nextSortableId = 0;
 export class BxSortableList {
   readonly items = input.required<readonly SortableItem[]>();
   readonly label = input.required<string>();
+  readonly labels = input<Partial<SortableLabels>>({});
   /** The ids in the new order, on a committed move; the consumer decides what to do with them. */
   readonly orderChange = output<readonly string[]>();
   /** A grab (keyboard) or drag (pointer) was cancelled and the order returned to what it was. */
   readonly reorderCancel = output<void>();
 
+  protected readonly words = computed<SortableLabels>(() => ({ ...ENGLISH, ...this.labels() }));
   protected readonly instructionsId = `bx-sortable-${nextSortableId++}-instructions`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -235,9 +261,7 @@ export class BxSortableList {
       } else {
         this.grabStart = [...this.order()];
         this.grabbed.set(id);
-        this.announcement.set(
-          `${this.labelOf(id)} grabbed. Arrow keys move it, Space drops it, Escape cancels.`,
-        );
+        this.announcement.set(this.say('grabbed', id));
       }
       return;
     }
@@ -309,28 +333,35 @@ export class BxSortableList {
     const next = moveItem(order, from, to);
     if (next === order) return false;
     this.order.set(next);
-    this.announcement.set(`${this.labelOf(id)} moved to position ${to + 1} of ${next.length}.`);
+    this.announcement.set(this.say('moved', id, to + 1, next.length));
     return true;
   }
 
   private commit(id: string, start: readonly string[] | null): void {
     const order = this.order();
     if (start && start.some((value, i) => value !== order[i])) this.orderChange.emit(order);
-    this.announcement.set(
-      `${this.labelOf(id)} dropped at position ${order.indexOf(id) + 1} of ${order.length}.`,
-    );
+    this.announcement.set(this.say('dropped', id, order.indexOf(id) + 1, order.length));
   }
 
   private cancel(id: string, start: readonly string[] | null): void {
     const order = start ?? this.order();
     this.order.set(order);
     this.reorderCancel.emit();
-    this.announcement.set(
-      `Reorder cancelled. ${this.labelOf(id)} returned to position ${order.indexOf(id) + 1} of ${order.length}.`,
-    );
+    this.announcement.set(this.say('cancelled', id, order.indexOf(id) + 1, order.length));
   }
 
-  private labelOf(id: string): string {
-    return this.items().find((item) => item.id === id)!.label;
+  /** One of the list's words with the item's label, position and count filled in. */
+  protected say(
+    word: Exclude<keyof SortableLabels, 'instructions'>,
+    id: string,
+    position = 0,
+    count = 0,
+  ): string {
+    const label = this.items().find((item) => item.id === id)!.label;
+    // the label last, through a function: its own text is never read as a placeholder or a `$` pattern
+    return this.words()
+      [word].replaceAll('{position}', String(position))
+      .replaceAll('{count}', String(count))
+      .replaceAll('{item}', () => label);
   }
 }
