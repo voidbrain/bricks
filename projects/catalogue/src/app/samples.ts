@@ -86,6 +86,50 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Runway',
+      surface: {
+        version: 1,
+        component: 'nerv-runway-card',
+        props: {
+          title: `Agent runway (${theme})`,
+          projects: [
+            {
+              name: 'Relay',
+              agentHours: 6.5,
+              atLeast: true,
+              blocks: [{ kind: 'owner', id: 'relay:F-002-T03' }],
+              unblockOwnerHours: 0.5,
+            },
+            {
+              name: 'Garden',
+              agentHours: 3,
+              atLeast: false,
+              blocks: [{ kind: 'cycle', id: 'garden:F-004' }],
+              unblockOwnerHours: null,
+            },
+          ],
+          idle: [{ name: 'Docs', reason: 'Every open step waits for the owner.' }],
+        },
+      },
+    },
+    {
+      name: 'Choice',
+      surface: {
+        version: 1,
+        component: 'nerv-choice-card',
+        props: {
+          title: `Tonight's step (${theme})`,
+          prompt: 'Which step should run tonight?',
+          multiple: false,
+          allowOther: true,
+          options: [
+            { id: 'relay', label: 'Relay pairing', hint: '2 h agent' },
+            { id: 'garden', label: 'Garden sensors' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },
