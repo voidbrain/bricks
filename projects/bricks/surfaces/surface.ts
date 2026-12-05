@@ -13,6 +13,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-runway-card',
   'nerv-choice-card',
   'nerv-order-card',
+  'nerv-proposal-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -136,6 +137,22 @@ export interface OrderSurface {
   };
 }
 
+export const PROPOSAL_DECISIONS = ['accept', 'decline', 'postpone', 'reevaluate'] as const;
+export type ProposalDecision = (typeof PROPOSAL_DECISIONS)[number];
+
+export interface ProposalSurface {
+  version: 1;
+  component: 'nerv-proposal-card';
+  props: {
+    title: string;
+    summary: string;
+    /** Lines of a diff: added, removed or unchanged. */
+    diff?: { kind: 'add' | 'remove' | 'same'; text: string }[];
+    /** A text preview of the result. */
+    preview?: string;
+  };
+}
+
 export type Surface =
   | StatusSurface
   | NoticeSurface
@@ -143,6 +160,7 @@ export type Surface =
   | RecipeSurface
   | ImageChoiceSurface
   | RunwaySurface
+  | ProposalSurface
   | OrderSurface
   | ChoiceSurface;
 
@@ -436,6 +454,40 @@ export const orderSurfaceSchema = {
   },
 } as const;
 
+export const proposalSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-proposal-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'summary'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        summary: { type: 'string', minLength: 1, maxLength: 1000 },
+        diff: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 200,
+          items: {
+            type: 'object',
+            required: ['kind', 'text'],
+            additionalProperties: false,
+            properties: {
+              kind: { enum: ['add', 'remove', 'same'] },
+              text: { type: 'string', maxLength: 500 },
+            },
+          },
+        },
+        preview: { type: 'string', minLength: 1, maxLength: 4000 },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -446,6 +498,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-runway-card': runwaySurfaceSchema,
   'nerv-choice-card': choiceSurfaceSchema,
   'nerv-order-card': orderSurfaceSchema,
+  'nerv-proposal-card': proposalSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -612,6 +665,26 @@ function orderProps(p: unknown): OrderSurface['props'] {
     title: text(props['title'], 'title', 1, 120),
     prompt: text(props['prompt'], 'prompt', 1, 500),
     items,
+  };
+}
+
+function proposalProps(p: unknown): ProposalSurface['props'] {
+  const props = fields(p, 'proposal', ['title', 'summary'], ['diff', 'preview']);
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    summary: text(props['summary'], 'summary', 1, 1000),
+    ...('diff' in props
+      ? {
+          diff: list(props['diff'], 'diff', 1, 200).map((raw) => {
+            const line = fields(raw, 'diff line', ['kind', 'text']);
+            return {
+              kind: oneOf(line['kind'], 'diff line kind', ['add', 'remove', 'same'] as const),
+              text: text(line['text'], 'diff line text', 0, 500),
+            };
+          }),
+        }
+      : {}),
+    ...('preview' in props ? { preview: text(props['preview'], 'preview', 1, 4000) } : {}),
   };
 }
 
@@ -1142,6 +1215,8 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: choiceProps(p) } };
     if (comp === 'nerv-order-card')
       return { ok: true, surface: { version: 1, component: comp, props: orderProps(p) } };
+    if (comp === 'nerv-proposal-card')
+      return { ok: true, surface: { version: 1, component: comp, props: proposalProps(p) } };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;

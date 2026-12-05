@@ -5,6 +5,7 @@ import { BxImageChoiceCard, type ImageChoice } from './image-choice-card';
 import { BxNoticeCard } from './notice-card';
 import { BxRecipeCard } from './recipe-card';
 import { BxRunwayCard, type RunwayLabels } from './runway-card';
+import { BxProposalCard, type ProposalAnswer, type ProposalLabels } from './proposal-card';
 import { BxOrderCard, type OrderAnswer, type OrderLabels } from './order-card';
 import { BxChoiceCard, type ChoiceAnswer, type ChoiceLabels } from './choice-card';
 import { BxStatusCard } from './status-card';
@@ -13,12 +14,14 @@ import { validateSurfaceResult } from './surface';
 /** The words of the cards added from F-021 on, per card; English defaults, the consumer passes its own. */
 export interface SurfaceLabels {
   runway?: Partial<RunwayLabels>;
+  proposal?: Partial<ProposalLabels>;
   order?: Partial<OrderLabels>;
   choice?: Partial<ChoiceLabels>;
 }
 
 /** An input surface's validated answer, with the component that gave it (F-021). */
 export type SurfaceAnswer =
+  | { component: 'nerv-proposal-card'; answer: ProposalAnswer }
   | { component: 'nerv-order-card'; answer: OrderAnswer }
   | { component: 'nerv-choice-card'; answer: ChoiceAnswer };
 
@@ -35,6 +38,7 @@ export type SurfaceAnswer =
     BxRecipeCard,
     BxImageChoiceCard,
     BxRunwayCard,
+    BxProposalCard,
     BxOrderCard,
     BxChoiceCard,
     BxBadge,
@@ -65,6 +69,13 @@ export type SurfaceAnswer =
         }
         @case ('nerv-runway-card') {
           <bx-runway-card [surface]="r.surface" [labels]="labels().runway ?? {}" />
+        }
+        @case ('nerv-proposal-card') {
+          <bx-proposal-card
+            [surface]="r.surface"
+            [labels]="labels().proposal ?? {}"
+            (answered)="answered.emit({ component: 'nerv-proposal-card', answer: $event })"
+          />
         }
         @case ('nerv-order-card') {
           <bx-order-card

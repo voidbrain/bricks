@@ -146,6 +146,22 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Proposal',
+      surface: {
+        version: 1,
+        component: 'nerv-proposal-card',
+        props: {
+          title: `Move Garden sensors first (${theme})`,
+          summary: 'The relay waits for hardware, so the sensors step can run tonight.',
+          diff: [
+            { kind: 'remove', text: '1. Relay pairing' },
+            { kind: 'add', text: '1. Garden sensors' },
+            { kind: 'same', text: '2. Docs pass' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },

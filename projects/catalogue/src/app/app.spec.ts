@@ -17,7 +17,7 @@ describe('catalogue', () => {
     expect(preview.getAttribute('data-bx-mode')).toBe('dark');
     expect(preview.getAttribute('data-bx-accent')).toBe('orange');
     for (const section of [...el.querySelectorAll('section.theme'), preview]) {
-      expect(section.querySelectorAll('bx-surface').length).toBe(13);
+      expect(section.querySelectorAll('bx-surface').length).toBe(14);
       expect(section.querySelectorAll('bx-surface [role=alert]').length).toBe(1);
       expect(section.querySelectorAll('[data-testid=alerts] bx-alert[role=alert]').length).toBe(1);
       expect(section.querySelectorAll('[data-testid=icons] bx-icon svg').length).toBe(
