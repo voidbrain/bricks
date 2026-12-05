@@ -9,7 +9,7 @@
     "Owner 2026-12-03 in the 𖣂 NERV chat (\"expand to generally useful / nerv case ui elements. dnd tasks to? what else?\", then \"ok to all\"). Uses: Gap proposals, approval cards, reorder PRs; returns the decision, the date and an optional reason",
     "Input surface rule: the answer returns as validated data (option ids, numbers, an order, text), never markup; any action it leads to goes through the consumer's approval cards; schema with size limits and tests for invalid input",
     "Keyboard alternative for every pointer action; Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-004-T11",
-    "2026-12-05, implemented (queue 2 batch 8): nerv-proposal-card in surface.ts (types, PROPOSAL_DECISIONS, proposalSurfaceSchema, validation with size limits) and bx-proposal-card (proposal-card.ts) with proposalAnswer; a bx-surface case; catalogue sample in every theme. Tests committed first: proposal-card.spec.ts and e2e/catalogue.spec.ts (keyboard, Postpone needs a date, axe in every theme). Keyboard alternative for every pointer action; the consumer's words through labels (Italian tested). In CHANGELOG Unreleased: the minor release is still to do"
+    "2026-12-05, implemented in #103 (queue 2 batch 8): nerv-proposal-card in surface.ts (types, PROPOSAL_DECISIONS, proposalSurfaceSchema, validation with size limits) and bx-proposal-card (proposal-card.ts) with proposalAnswer; a bx-surface case; catalogue sample in every theme. Tests committed first: proposal-card.spec.ts and e2e/catalogue.spec.ts (keyboard, Postpone needs a date, axe in every theme). Keyboard alternative for every pointer action; the consumer's words through labels (Italian tested). In CHANGELOG Unreleased: the minor release is still to do"
   ],
   "dependsOn": [],
   "resources": [
@@ -44,8 +44,8 @@
   ],
   "prs": [
     {
-      "pr": 82,
-      "note": "Plan"
+      "pr": 103,
+      "note": "implemented"
     }
   ]
 }
