@@ -8,6 +8,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 
+- The runway surface `nerv-runway-card` with `bx-runway-card` (F-021-T01; for 𖣂 NERV:F-164-T31's runway panel and a model's chat answer): per project agent hours, blocks and the owner hours that unblock, then the idle projects; `runwaySurfaceSchema` and validation with size limits. `bx-surface` gains a `labels` input (`SurfaceLabels`) that carries each newer card's words, so a consumer passes Italian. The surface contract stays version 1: a new component id only. Nothing breaks.
+
+### Added
+
 - `bx-combobox` filters by each option's `hint` too, besides its label and group, and marks the typed text in the label and the hint (F-018-T03; requested by 𖣂 NERV for the Workshop's Project, Lane, Area and Goal filters: "search in the dropdowns also in description?"). `bx-listbox` gains the `highlight` input that does the marking. Nothing breaks.
 
 ## [0.9.2] - 2026-12-03

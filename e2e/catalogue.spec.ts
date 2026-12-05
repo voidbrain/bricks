@@ -970,6 +970,27 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('runway surface (F-021-T01): projects, blocks and idle ones in every theme, axe clean', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-runway-card`);
+      await expect(card.locator('.project')).toHaveCount(2);
+      await expect(card.locator('.hours').first()).toHaveText('at least 6.5 h agent');
+      await expect(card.locator('.idle')).toContainText('Docs');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-runway-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('bx-combobox opens with groups, filters, sorts and passes axe while open in every theme (F-018)', async ({
     page,
   }) => {
