@@ -43,7 +43,8 @@ function sortBucket(
 
 /**
  * Filterable WAI-ARIA combobox form control built on `bx-listbox` (F-018-T02).
- * Supports option groups (skipped by keyboard navigation), type-to-filter by label and group,
+ * Supports option groups (skipped by keyboard navigation), type-to-filter by label, hint and group
+ * (the match highlighted in label and hint; F-018-T03),
  * caller- or user-switched sort (`given`, `alpha`, `rank`), hints, and `[(value)]` / `[formField]` /
  * reactive form binding.
  */
@@ -112,6 +113,7 @@ function sortBucket(
             <bx-listbox
               [options]="listboxOptions()"
               [label]="listboxLabel()"
+              [highlight]="filtering() ? query().trim() : ''"
               [(active)]="active"
               (pick)="pickOption($event)"
             />
@@ -234,8 +236,8 @@ export class BxCombobox {
   protected readonly listbox = viewChild(BxListbox);
 
   protected readonly open = signal(false);
-  private readonly filtering = signal(false);
-  private readonly query = signal('');
+  protected readonly filtering = signal(false);
+  protected readonly query = signal('');
 
   protected readonly hasRanks = computed(() =>
     this.options().some(
@@ -258,6 +260,7 @@ export class BxCombobox {
       ? this.options().filter(
           (option) =>
             option.label.toLowerCase().includes(rawQuery) ||
+            (option.hint?.toLowerCase().includes(rawQuery) ?? false) ||
             (option.group?.toLowerCase().includes(rawQuery) ?? false),
         )
       : this.options();

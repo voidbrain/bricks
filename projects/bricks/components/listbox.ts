@@ -8,6 +8,7 @@ import {
   model,
   output,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 
 export interface ListboxOption {
   readonly value: string;
@@ -15,6 +16,27 @@ export interface ListboxOption {
   readonly description?: string;
   readonly group?: string;
   readonly disabled?: boolean;
+}
+
+interface TextPart {
+  readonly text: string;
+  readonly match: boolean;
+}
+
+/** `text` cut into parts, each occurrence of `query` (ignoring case) marked as a match. */
+function highlightParts(text: string, query: string): readonly TextPart[] {
+  const q = query.toLowerCase();
+  if (!q) return [{ text, match: false }];
+  const parts: TextPart[] = [];
+  const lower = text.toLowerCase();
+  let from = 0;
+  for (let at = lower.indexOf(q); at >= 0; at = lower.indexOf(q, from)) {
+    if (at > from) parts.push({ text: text.slice(from, at), match: false });
+    parts.push({ text: text.slice(at, at + q.length), match: true });
+    from = at + q.length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from), match: false });
+  return parts;
 }
 
 interface ListboxEntry {
@@ -39,7 +61,12 @@ let nextListboxId = 0;
 @Component({
   selector: 'bx-listbox',
   host: { role: 'listbox', '[attr.id]': 'id', '[attr.aria-label]': 'label()' },
+  imports: [NgTemplateOutlet],
   template: `
+    <!-- One line: whitespace between the parts would show inside the option text. -->
+    <ng-template #marked let-text
+      >@for (part of parts(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</ng-template
+    >
     @if (hasGroups()) {
       @for (section of sections(); track section.key; let s = $index) {
         @if (section.group !== undefined) {
@@ -57,9 +84,9 @@ let nextListboxId = 0;
                 (pointerdown)="$event.preventDefault()"
                 (click)="choose(entry.index)"
               >
-                <span class="label">{{ entry.option.label }}</span>
+                <span class="label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
                 @if (entry.option.description) {
-                  <span class="description">{{ entry.option.description }}</span>
+                  <span class="description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
                 }
               </div>
             }
@@ -75,9 +102,9 @@ let nextListboxId = 0;
               (pointerdown)="$event.preventDefault()"
               (click)="choose(entry.index)"
             >
-              <span class="label">{{ entry.option.label }}</span>
+              <span class="label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
               @if (entry.option.description) {
-                <span class="description">{{ entry.option.description }}</span>
+                <span class="description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
               }
             </div>
           }
@@ -94,9 +121,9 @@ let nextListboxId = 0;
           (pointerdown)="$event.preventDefault()"
           (click)="choose(i)"
         >
-          <span class="label">{{ option.label }}</span>
+          <span class="label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.label }" /></span>
           @if (option.description) {
-            <span class="description">{{ option.description }}</span>
+            <span class="description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.description }" /></span>
           }
         </div>
       }
@@ -146,6 +173,12 @@ let nextListboxId = 0;
     .description {
       color: var(--bx-text-muted);
     }
+    mark {
+      background: none;
+      color: inherit;
+      font-weight: var(--bx-font-weight-bold);
+      text-decoration: underline;
+    }
     .group {
       display: flex;
       flex-direction: column;
@@ -165,11 +198,17 @@ export class BxListbox {
   readonly options = input.required<readonly ListboxOption[]>();
   readonly label = input.required<string>();
   /** The active option's index, or -1 for none. */
+  /** Text to mark in each option's label and description (F-018-T03); empty marks nothing. */
+  readonly highlight = input('');
   readonly active = model(-1);
   readonly pick = output<ListboxOption>();
 
   readonly id = `bx-listbox-${nextListboxId++}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  protected parts(text: string): readonly TextPart[] {
+    return highlightParts(text, this.highlight());
+  }
 
   protected readonly hasGroups = computed(() =>
     this.options().some((option) => Boolean(option.group?.trim())),
