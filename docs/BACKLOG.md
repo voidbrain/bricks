@@ -1008,7 +1008,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-021-t01"></a>F-021-T01 — Runway surface type: schema, validation and bx-surface rendering | 1 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #81](https://github.com/voidbrain/bricks/pull/81) Plan |
+| 🟢 Small | <a id="f-021-t01"></a>F-021-T01 — Runway surface type: schema, validation and bx-surface rendering | 1 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented |
 | 🟡 Medium | <a id="f-021-t02"></a>F-021-T02 — Choice surface: single or multiple choice with an Other text | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟡 Medium | <a id="f-021-t03"></a>F-021-T03 — Order surface: reorder a list by drag and drop or up and down keys | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟡 Medium | <a id="f-021-t04"></a>F-021-T04 — Proposal surface: Accept, Decline, Postpone until a date, Re-evaluate, with a diff or preview | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
@@ -1024,7 +1024,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #81](https://github.com/voidbrain/bricks/pull/81) Plan · F-021-T02: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T03: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T04: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T05: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100) |
+| PR / evidence | Steps: F-021-T01: [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented · F-021-T02: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T03: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T04: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T05: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
