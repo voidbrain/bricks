@@ -4,10 +4,11 @@
   "parent": "F-018",
   "title": "bx-combobox: type-to-filter also matches each option's description",
   "goal": "Find an option by words in its description, not only its label",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the Workshop's Project, Lane, Area and Goal filters: \"search in the dropdowns\"; \"search in the dropdowns also in description?\"",
-    "Today the filter matches the label and the group only (combobox.ts filteredAndSorted); an option's hint now matches too, the matching words highlighted in label and hint; tests committed failing first; catalogue example with descriptions"
+    "Today the filter matches the label and the group only (combobox.ts filteredAndSorted); an option's hint now matches too, the matching words highlighted in label and hint; tests committed failing first; catalogue example with descriptions",
+    "2026-12-05, implemented in #98 (queue 2 batch 8): bx-combobox filters by label, hint and group; bx-listbox's new highlight input marks the typed text in label and description (mark, bold and underlined, rendered as text). Tests committed first: combobox.spec.ts (F-018-T03: hint filter and marks; a hint renders as text, never markup) and e2e/catalogue.spec.ts (filter by description, axe clean in every theme). Catalogue model combobox hints now carry descriptions. In CHANGELOG Unreleased; ships in the next minor release for 𖣂 nerv:F-164-T62"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,18 +30,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 1,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Implemented 2026-12-05: about 45 min, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
-    "ownerHours": 0
+    "ownerHours": 0,
+    "actualAgentHours": 0.75,
+    "actualSource": "stated"
   },
   "prs": [
     {
-      "pr": 96,
-      "note": "recorded"
+      "pr": 98,
+      "note": "implemented"
     }
   ],
   "areas": [

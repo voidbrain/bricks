@@ -236,3 +236,44 @@ describe('bx-combobox groups, filter, sort and forms (F-018-T02)', () => {
     expect(host.sigForm.model().touched()).toBe(true);
   });
 });
+
+describe('bx-combobox matches option hints (F-018-T03)', () => {
+  it('filters by an option hint too and highlights the match in label and hint', async () => {
+    const fixture = TestBed.createComponent(ComboboxHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector<HTMLInputElement>('bx-combobox input[role="combobox"]')!;
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'offline';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    const options = Array.from(el.querySelectorAll('bx-listbox [role="option"]'));
+    expect(options.map((o) => o.querySelector('.label')?.textContent?.trim())).toEqual([
+      'Beta Draft',
+    ]);
+    expect(options[0]!.querySelector('.description mark')?.textContent).toBe('offline');
+
+    input.value = '14b';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    const dev = el.querySelector('bx-listbox [role="option"]')!;
+    expect(dev.querySelector('.label mark')?.textContent).toBe('14B');
+    expect(dev.querySelector('.description mark')?.textContent).toBe('14B');
+    expect(dev.querySelector('.label')?.textContent?.trim()).toBe('Dev 14B');
+  });
+
+  it('renders a hint as text, never markup', async () => {
+    const fixture = TestBed.createComponent(ComboboxHost);
+    Object.assign(fixture.componentInstance, {
+      options: [{ value: 'x', label: 'Invented', hint: '<img src=x onerror=alert(1)> plain' }],
+    });
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector<HTMLInputElement>('bx-combobox input[role="combobox"]')!;
+    input.value = 'plain';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.querySelector('bx-listbox img')).toBeNull();
+    expect(el.querySelector('bx-listbox .description')?.textContent).toContain('<img');
+  });
+});

@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+
+- `bx-combobox` filters by each option's `hint` too, besides its label and group, and marks the typed text in the label and the hint (F-018-T03; requested by 𖣂 NERV for the Workshop's Project, Lane, Area and Goal filters: "search in the dropdowns also in description?"). `bx-listbox` gains the `highlight` input that does the marking. Nothing breaks.
+
 ## [0.9.2] - 2026-12-03
 
 Chart text at readable sizes (B-005). Nothing breaks.
