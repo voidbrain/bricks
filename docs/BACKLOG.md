@@ -1024,7 +1024,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #81](https://github.com/voidbrain/bricks/pull/81) Plan · F-021-T02: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T03: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T04: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T05: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82) |
+| PR / evidence | Steps: F-021-T01: [PR #81](https://github.com/voidbrain/bricks/pull/81) Plan · F-021-T02: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T03: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T04: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T05: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
