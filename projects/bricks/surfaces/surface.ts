@@ -14,6 +14,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-choice-card',
   'nerv-order-card',
   'nerv-proposal-card',
+  'nerv-owner-check-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -153,6 +154,18 @@ export interface ProposalSurface {
   };
 }
 
+export interface OwnerCheckSurface {
+  version: 1;
+  component: 'nerv-owner-check-card';
+  props: {
+    title: string;
+    /** Commands the owner pastes, in order. */
+    commands: string[];
+    /** What the owner should see. */
+    expected: string;
+  };
+}
+
 export type Surface =
   | StatusSurface
   | NoticeSurface
@@ -160,6 +173,7 @@ export type Surface =
   | RecipeSurface
   | ImageChoiceSurface
   | RunwaySurface
+  | OwnerCheckSurface
   | ProposalSurface
   | OrderSurface
   | ChoiceSurface;
@@ -488,6 +502,31 @@ export const proposalSurfaceSchema = {
   },
 } as const;
 
+export const ownerCheckSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-owner-check-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'commands', 'expected'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        commands: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 10,
+          items: { type: 'string', minLength: 1, maxLength: 500 },
+        },
+        expected: { type: 'string', minLength: 1, maxLength: 1000 },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -499,6 +538,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-choice-card': choiceSurfaceSchema,
   'nerv-order-card': orderSurfaceSchema,
   'nerv-proposal-card': proposalSurfaceSchema,
+  'nerv-owner-check-card': ownerCheckSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -685,6 +725,15 @@ function proposalProps(p: unknown): ProposalSurface['props'] {
         }
       : {}),
     ...('preview' in props ? { preview: text(props['preview'], 'preview', 1, 4000) } : {}),
+  };
+}
+
+function ownerCheckProps(p: unknown): OwnerCheckSurface['props'] {
+  const props = fields(p, 'owner check', ['title', 'commands', 'expected']);
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    commands: list(props['commands'], 'commands', 1, 10).map((c) => text(c, 'command', 1, 500)),
+    expected: text(props['expected'], 'expected', 1, 1000),
   };
 }
 
@@ -1217,6 +1266,8 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: orderProps(p) } };
     if (comp === 'nerv-proposal-card')
       return { ok: true, surface: { version: 1, component: comp, props: proposalProps(p) } };
+    if (comp === 'nerv-owner-check-card')
+      return { ok: true, surface: { version: 1, component: comp, props: ownerCheckProps(p) } };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;

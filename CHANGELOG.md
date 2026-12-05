@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 
+- The owner check surface `nerv-owner-check-card` with `bx-owner-check-card` (F-021-T05; for 𖣂 NERV:F-004-T11's owner checks): commands to copy, the expected result, Pass or Fail with a note, the answer validated by `ownerCheckAnswer`. Nothing breaks.
 - The proposal surface `nerv-proposal-card` with `bx-proposal-card` (F-021-T04; for 𖣂 NERV:F-004-T11's gap proposals, approval cards and reorder PRs): a diff or preview, Accept, Decline, Postpone until a date or Re-evaluate with an optional reason, the answer validated by `proposalAnswer`. Nothing breaks.
 - The order surface `nerv-order-card` with `bx-order-card` (F-021-T03; for 𖣂 NERV:F-004-T11's solution order, priorities and night queue): reorder by drag and drop or keys, the answer validated by `orderAnswer`. `bx-sortable-list` gains `labels` (`SortableLabels`): its handle, move buttons, instructions and announcements come from the consumer, English by default. Nothing breaks.
 - The choice surface `nerv-choice-card` with `bx-choice-card` (F-021-T02; for 𖣂 NERV:F-004-T11's Agent questions and owner decisions): single or multiple choice with an Other text, the answer validated by `choiceAnswer`. `bx-surface` gains the `answered` output (`SurfaceAnswer`: the component and its validated answer) for every input surface. Nothing breaks.
