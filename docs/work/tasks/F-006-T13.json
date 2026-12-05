@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-006-T13",
+  "parent": "F-006",
+  "title": "bx-button takes aria-expanded and aria-controls for buttons that show or hide a panel",
+  "goal": "NERV's Workshop side-panel button (nerv:F-164-T72) uses bx-button instead of a plain styled button",
+  "status": "planned",
+  "acceptance": [
+    "Found by NERV queue 1 on 2026-12-05: bx-button has no aria-expanded input, so nerv#1104 used a plain button",
+    "bx-button takes optional expanded (boolean, sets aria-expanded) and controls (id, sets aria-controls); neither attribute is rendered when unset",
+    "Catalogue example of a show/hide button; axe clean; tests committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-006.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-05",
+    "agentHours": 1,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": []
+}
