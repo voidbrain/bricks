@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxSortableList, moveItem, type SortableItem } from './sortable-list';
+import { BxSortableList, moveItem, type SortableItem, type SortableLabels } from './sortable-list';
 
 const ITEMS: readonly SortableItem[] = [
   { id: 'a', label: 'Alpha', detail: 'first step' },
@@ -222,5 +222,52 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('a'), 'pointerdown', 0);
     pointer(handle('a'), 'pointermove', 100, 7);
     expect(ids()).toEqual(['a', 'b', 'c']);
+  });
+});
+
+@Component({
+  imports: [BxSortableList],
+  template: `<bx-sortable-list label="Ordine" [items]="items" [labels]="labels" />`,
+})
+class ItalianHost {
+  readonly items = ITEMS;
+  readonly labels: Partial<SortableLabels> = {
+    reorder: 'Riordina {item}',
+    moveUp: 'Sposta {item} su',
+    moveDown: 'Sposta {item} giù',
+    instructions: 'Spazio afferra, frecce spostano, Spazio rilascia, Esc annulla.',
+    grabbed: '{item} afferrato.',
+    moved: '{item} in posizione {position} di {count}.',
+    dropped: '{item} rilasciato in posizione {position} di {count}.',
+    cancelled: 'Annullato. {item} torna in posizione {position} di {count}.',
+  };
+}
+
+describe('BxSortableList words (F-021-T03)', () => {
+  it('takes every word from the consumer, Italian included', () => {
+    const fixture = TestBed.createComponent(ItalianHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const grip = el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .handle')!;
+    expect(grip.getAttribute('aria-label')).toBe('Riordina Alpha');
+    expect(el.querySelector('.item[data-item-id="a"] .move-up')?.getAttribute('aria-label')).toBe(
+      'Sposta Alpha su',
+    );
+    expect(el.querySelector('.item[data-item-id="a"] .move-down')?.getAttribute('aria-label')).toBe(
+      'Sposta Alpha giù',
+    );
+    expect(el.textContent).toContain('Spazio afferra');
+    const key = (k: string) =>
+      grip.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    const status = () => el.querySelector('[role="status"]')!.textContent;
+    key(' ');
+    fixture.detectChanges();
+    expect(status()).toContain('Alpha afferrato.');
+    key('ArrowDown');
+    fixture.detectChanges();
+    expect(status()).toContain('Alpha in posizione 2 di 3.');
+    key('Escape');
+    fixture.detectChanges();
+    expect(status()).toContain('Annullato. Alpha torna in posizione 1 di 3.');
   });
 });
