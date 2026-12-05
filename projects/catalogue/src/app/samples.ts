@@ -86,6 +86,82 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Runway',
+      surface: {
+        version: 1,
+        component: 'nerv-runway-card',
+        props: {
+          title: `Agent runway (${theme})`,
+          projects: [
+            {
+              name: 'Relay',
+              agentHours: 6.5,
+              atLeast: true,
+              blocks: [{ kind: 'owner', id: 'relay:F-002-T03' }],
+              unblockOwnerHours: 0.5,
+            },
+            {
+              name: 'Garden',
+              agentHours: 3,
+              atLeast: false,
+              blocks: [{ kind: 'cycle', id: 'garden:F-004' }],
+              unblockOwnerHours: null,
+            },
+          ],
+          idle: [{ name: 'Docs', reason: 'Every open step waits for the owner.' }],
+        },
+      },
+    },
+    {
+      name: 'Choice',
+      surface: {
+        version: 1,
+        component: 'nerv-choice-card',
+        props: {
+          title: `Tonight's step (${theme})`,
+          prompt: 'Which step should run tonight?',
+          multiple: false,
+          allowOther: true,
+          options: [
+            { id: 'relay', label: 'Relay pairing', hint: '2 h agent' },
+            { id: 'garden', label: 'Garden sensors' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Order',
+      surface: {
+        version: 1,
+        component: 'nerv-order-card',
+        props: {
+          title: `Night queue (${theme})`,
+          prompt: 'Put tonight\u2019s steps in order',
+          items: [
+            { id: 'relay', label: 'Relay pairing', detail: '2 h agent' },
+            { id: 'garden', label: 'Garden sensors' },
+            { id: 'docs', label: 'Docs pass' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Proposal',
+      surface: {
+        version: 1,
+        component: 'nerv-proposal-card',
+        props: {
+          title: `Move Garden sensors first (${theme})`,
+          summary: 'The relay waits for hardware, so the sensors step can run tonight.',
+          diff: [
+            { kind: 'remove', text: '1. Relay pairing' },
+            { kind: 'add', text: '1. Garden sensors' },
+            { kind: 'same', text: '2. Docs pass' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },
