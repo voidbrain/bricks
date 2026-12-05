@@ -8,7 +8,7 @@
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the Workshop's Project, Lane, Area and Goal filters: \"search in the dropdowns\"; \"search in the dropdowns also in description?\"",
     "Today the filter matches the label and the group only (combobox.ts filteredAndSorted); an option's hint now matches too, the matching words highlighted in label and hint; tests committed failing first; catalogue example with descriptions",
-    "2026-12-05, implemented (queue 2 batch 8): bx-combobox filters by label, hint and group; bx-listbox's new highlight input marks the typed text in label and description (mark, bold and underlined, rendered as text). Tests committed first: combobox.spec.ts (F-018-T03: hint filter and marks; a hint renders as text, never markup) and e2e/catalogue.spec.ts (filter by description, axe clean in every theme). Catalogue model combobox hints now carry descriptions. In CHANGELOG Unreleased; ships in the next minor release for 𖣂 nerv:F-164-T62"
+    "2026-12-05, implemented in #98 (queue 2 batch 8): bx-combobox filters by label, hint and group; bx-listbox's new highlight input marks the typed text in label and description (mark, bold and underlined, rendered as text). Tests committed first: combobox.spec.ts (F-018-T03: hint filter and marks; a hint renders as text, never markup) and e2e/catalogue.spec.ts (filter by description, axe clean in every theme). Catalogue model combobox hints now carry descriptions. In CHANGELOG Unreleased; ships in the next minor release for 𖣂 nerv:F-164-T62"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,8 +42,8 @@
   },
   "prs": [
     {
-      "pr": 96,
-      "note": "recorded"
+      "pr": 98,
+      "note": "implemented"
     }
   ],
   "areas": [
