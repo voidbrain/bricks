@@ -11,6 +11,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-recipe-card',
   'nerv-image-choice-card',
   'nerv-runway-card',
+  'nerv-choice-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -110,13 +111,28 @@ export interface RunwaySurface {
   };
 }
 
+export interface ChoiceSurface {
+  version: 1;
+  component: 'nerv-choice-card';
+  props: {
+    title: string;
+    prompt: string;
+    /** Several options may be picked (checkboxes) instead of one (radios). */
+    multiple: boolean;
+    /** An Other choice with a text field. */
+    allowOther: boolean;
+    options: { id: string; label: string; hint?: string }[];
+  };
+}
+
 export type Surface =
   | StatusSurface
   | NoticeSurface
   | ChecklistSurface
   | RecipeSurface
   | ImageChoiceSurface
-  | RunwaySurface;
+  | RunwaySurface
+  | ChoiceSurface;
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
@@ -338,6 +354,42 @@ export const runwaySurfaceSchema = {
   },
 } as const;
 
+export const choiceSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-choice-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'prompt', 'multiple', 'allowOther', 'options'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        prompt: { type: 'string', minLength: 1, maxLength: 500 },
+        multiple: { type: 'boolean' },
+        allowOther: { type: 'boolean' },
+        options: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 20,
+          items: {
+            type: 'object',
+            required: ['id', 'label'],
+            additionalProperties: false,
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 120 },
+              label: { type: 'string', minLength: 1, maxLength: 200 },
+              hint: { type: 'string', maxLength: 300 },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -346,6 +398,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-recipe-card': recipeSurfaceSchema,
   'nerv-image-choice-card': imageChoiceSurfaceSchema,
   'nerv-runway-card': runwaySurfaceSchema,
+  'nerv-choice-card': choiceSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -429,6 +482,11 @@ function oneOf<T extends string>(v: unknown, what: string, allowed: readonly T[]
   return v as T;
 }
 
+function unique(ids: readonly string[], what: string): void {
+  if (new Set(ids).size !== ids.length)
+    throw new PropsError(`Invalid surface props: each ${what} must be unique.`);
+}
+
 function runwayProps(p: unknown): RunwaySurface['props'] {
   const props = fields(p, 'runway', ['title', 'projects', 'idle']);
   return {
@@ -463,6 +521,29 @@ function runwayProps(p: unknown): RunwaySurface['props'] {
         reason: text(idle['reason'], 'idle reason', 1, 300),
       };
     }),
+  };
+}
+
+function choiceProps(p: unknown): ChoiceSurface['props'] {
+  const props = fields(p, 'choice', ['title', 'prompt', 'multiple', 'allowOther', 'options']);
+  const options = list(props['options'], 'options', 2, 20).map((raw) => {
+    const option = fields(raw, 'option', ['id', 'label'], ['hint']);
+    return {
+      id: text(option['id'], 'option id', 1, 120),
+      label: text(option['label'], 'option label', 1, 200),
+      ...('hint' in option ? { hint: text(option['hint'], 'option hint', 0, 300) } : {}),
+    };
+  });
+  unique(
+    options.map((o) => o.id),
+    'option id',
+  );
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    prompt: text(props['prompt'], 'prompt', 1, 500),
+    multiple: flag(props['multiple'], 'multiple'),
+    allowOther: flag(props['allowOther'], 'allowOther'),
+    options,
   };
 }
 
@@ -989,6 +1070,8 @@ export function validateSurfaceResult(
   try {
     if (comp === 'nerv-runway-card')
       return { ok: true, surface: { version: 1, component: comp, props: runwayProps(p) } };
+    if (comp === 'nerv-choice-card')
+      return { ok: true, surface: { version: 1, component: comp, props: choiceProps(p) } };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;

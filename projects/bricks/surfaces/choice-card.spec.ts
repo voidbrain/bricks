@@ -108,7 +108,7 @@ async function card() {
   const fixture = TestBed.createComponent(CardHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const send = () => el.querySelector<HTMLButtonElement>('button.send')!;
+  const send = () => el.querySelector<HTMLButtonElement>('bx-button.send button')!;
   return { fixture, el, host: fixture.componentInstance, send };
 }
 
@@ -197,7 +197,7 @@ describe('bx-surface choice (F-021-T02)', () => {
     const el: HTMLElement = fixture.nativeElement;
     el.querySelector<HTMLInputElement>('input[type=radio]')!.click();
     await fixture.whenStable();
-    const send = el.querySelector<HTMLButtonElement>('button.send')!;
+    const send = el.querySelector<HTMLButtonElement>('bx-button.send button')!;
     expect(send.textContent?.trim()).toBe('Invia');
     send.click();
     expect(fixture.componentInstance.answers).toEqual([

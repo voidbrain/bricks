@@ -5,13 +5,18 @@ import { BxImageChoiceCard, type ImageChoice } from './image-choice-card';
 import { BxNoticeCard } from './notice-card';
 import { BxRecipeCard } from './recipe-card';
 import { BxRunwayCard, type RunwayLabels } from './runway-card';
+import { BxChoiceCard, type ChoiceAnswer, type ChoiceLabels } from './choice-card';
 import { BxStatusCard } from './status-card';
 import { validateSurfaceResult } from './surface';
 
 /** The words of the cards added from F-021 on, per card; English defaults, the consumer passes its own. */
 export interface SurfaceLabels {
   runway?: Partial<RunwayLabels>;
+  choice?: Partial<ChoiceLabels>;
 }
+
+/** An input surface's validated answer, with the component that gave it (F-021). */
+export type SurfaceAnswer = { component: 'nerv-choice-card'; answer: ChoiceAnswer };
 
 /**
  * Renders one genUI surface from the registered catalogue, or a rejection notice. The payload is validated here;
@@ -26,6 +31,7 @@ export interface SurfaceLabels {
     BxRecipeCard,
     BxImageChoiceCard,
     BxRunwayCard,
+    BxChoiceCard,
     BxBadge,
   ],
   template: `
@@ -54,6 +60,13 @@ export interface SurfaceLabels {
         }
         @case ('nerv-runway-card') {
           <bx-runway-card [surface]="r.surface" [labels]="labels().runway ?? {}" />
+        }
+        @case ('nerv-choice-card') {
+          <bx-choice-card
+            [surface]="r.surface"
+            [labels]="labels().choice ?? {}"
+            (answered)="answered.emit({ component: 'nerv-choice-card', answer: $event })"
+          />
         }
       }
     } @else {
@@ -95,6 +108,8 @@ export class BxSurface {
   readonly rejected = output<string>();
   readonly checklistToggle = output<ChecklistToggle>();
   readonly chosen = output<ImageChoice>();
+  /** An input surface's validated answer (F-021); the consumer acts on it through its approval cards. */
+  readonly answered = output<SurfaceAnswer>();
 
   protected readonly result = computed(() =>
     validateSurfaceResult(this.surface(), { imageUrlPattern: this.imageUrlPattern() }),

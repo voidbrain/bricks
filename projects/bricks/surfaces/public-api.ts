@@ -5,4 +5,5 @@ export * from './checklist-card';
 export * from './recipe-card';
 export * from './image-choice-card';
 export * from './runway-card';
+export * from './choice-card';
 export * from './surface-renderer';

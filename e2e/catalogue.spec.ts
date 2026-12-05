@@ -1006,6 +1006,27 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('choice surface (F-021-T02): keyboard and axe in every theme', async ({ page }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-choice-card`);
+      await card.locator('input[type=radio]').first().press('Space');
+      await expect(card.locator('input[type=radio]').first()).toBeChecked();
+      await card.locator('input[type=radio]').first().press('ArrowDown');
+      await expect(card.locator('input[type=radio]').nth(1)).toBeChecked();
+      await expect(card.locator('bx-button.send button')).toBeEnabled();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-choice-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('runway surface (F-021-T01): projects, blocks and idle ones in every theme, axe clean', async ({
     page,
   }) => {

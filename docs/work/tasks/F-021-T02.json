@@ -4,11 +4,12 @@
   "parent": "F-021",
   "title": "Choice surface: single or multiple choice with an Other text",
   "goal": "A registered input surface the model fills and the owner answers",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-03 in the 𖣂 NERV chat (\"expand to generally useful / nerv case ui elements. dnd tasks to? what else?\", then \"ok to all\"). Uses: Agent questions in the inbox, decisions on owner steps; the image choice of F-013 becomes its variant",
     "Input surface rule: the answer returns as validated data (option ids, numbers, an order, text), never markup; any action it leads to goes through the consumer's approval cards; schema with size limits and tests for invalid input",
-    "Keyboard alternative for every pointer action; Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-004-T11"
+    "Keyboard alternative for every pointer action; Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-004-T11",
+    "2026-12-05, implemented (queue 2 batch 8): nerv-choice-card in surface.ts (types, choiceSurfaceSchema, validation with size limits and unique ids) and bx-choice-card (choice-card.ts) with choiceAnswer; a bx-surface case, the choice labels and the answered output (SurfaceAnswer); catalogue sample in every theme. Tests committed first: choice-card.spec.ts (valid payload, eight invalid ones, the answer rules, radios, Other, checkboxes, Italian labels, hostile text, fallback, bx-surface) and e2e/catalogue.spec.ts (keyboard pick, axe in every theme). Keyboard alternative for every pointer action; the consumer's words through labels (Italian tested). In CHANGELOG Unreleased: the minor release is still to do"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-03",
-    "agentHours": 1.5,
+    "estimate": "0 remaining (the release is a separate step)",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-05: about 1 h, stated.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
-    "estimateAgentHours": 1.5
+    "estimateAgentHours": 1.5,
+    "actualAgentHours": 1,
+    "actualSource": "stated"
   },
   "areas": [
     "library"
