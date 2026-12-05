@@ -1027,6 +1027,27 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('order surface (F-021-T03): keyboard and axe in every theme', async ({ page }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-order-card`);
+      const grip = card.locator('.item').first().locator('.handle');
+      await grip.press('Space');
+      await grip.press('ArrowDown');
+      await card.locator('.item').nth(1).locator('.handle').press('Space');
+      await expect(card.locator('.item').first()).toHaveAttribute('data-item-id', 'garden');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-order-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('runway surface (F-021-T01): projects, blocks and idle ones in every theme, axe clean', async ({
     page,
   }) => {
@@ -1189,7 +1210,10 @@ test.describe('catalogue', () => {
     page,
   }) => {
     const section = page.locator('section[data-bx-theme="base"]');
-    const list = section.locator('bx-sortable-list');
+    // the demo list, not the one inside the order surface sample (F-021-T03)
+    const list = section
+      .locator('bx-sortable-list')
+      .filter({ has: page.getByRole('list', { name: 'Build order (base)' }) });
     const emitted = section.locator('[data-testid="sortable-order"]');
     const ids = () =>
       list.locator('.item').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-item-id')));

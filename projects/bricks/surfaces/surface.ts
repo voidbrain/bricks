@@ -12,6 +12,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-image-choice-card',
   'nerv-runway-card',
   'nerv-choice-card',
+  'nerv-order-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -125,6 +126,16 @@ export interface ChoiceSurface {
   };
 }
 
+export interface OrderSurface {
+  version: 1;
+  component: 'nerv-order-card';
+  props: {
+    title: string;
+    prompt: string;
+    items: { id: string; label: string; detail?: string }[];
+  };
+}
+
 export type Surface =
   | StatusSurface
   | NoticeSurface
@@ -132,6 +143,7 @@ export type Surface =
   | RecipeSurface
   | ImageChoiceSurface
   | RunwaySurface
+  | OrderSurface
   | ChoiceSurface;
 
 /**
@@ -390,6 +402,40 @@ export const choiceSurfaceSchema = {
   },
 } as const;
 
+export const orderSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-order-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'prompt', 'items'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        prompt: { type: 'string', minLength: 1, maxLength: 500 },
+        items: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 50,
+          items: {
+            type: 'object',
+            required: ['id', 'label'],
+            additionalProperties: false,
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 120 },
+              label: { type: 'string', minLength: 1, maxLength: 200 },
+              detail: { type: 'string', maxLength: 300 },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -399,6 +445,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-image-choice-card': imageChoiceSurfaceSchema,
   'nerv-runway-card': runwaySurfaceSchema,
   'nerv-choice-card': choiceSurfaceSchema,
+  'nerv-order-card': orderSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -544,6 +591,27 @@ function choiceProps(p: unknown): ChoiceSurface['props'] {
     multiple: flag(props['multiple'], 'multiple'),
     allowOther: flag(props['allowOther'], 'allowOther'),
     options,
+  };
+}
+
+function orderProps(p: unknown): OrderSurface['props'] {
+  const props = fields(p, 'order', ['title', 'prompt', 'items']);
+  const items = list(props['items'], 'items', 2, 50).map((raw) => {
+    const item = fields(raw, 'item', ['id', 'label'], ['detail']);
+    return {
+      id: text(item['id'], 'item id', 1, 120),
+      label: text(item['label'], 'item label', 1, 200),
+      ...('detail' in item ? { detail: text(item['detail'], 'item detail', 0, 300) } : {}),
+    };
+  });
+  unique(
+    items.map((i) => i.id),
+    'item id',
+  );
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    prompt: text(props['prompt'], 'prompt', 1, 500),
+    items,
   };
 }
 
@@ -1072,6 +1140,8 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: runwayProps(p) } };
     if (comp === 'nerv-choice-card')
       return { ok: true, surface: { version: 1, component: comp, props: choiceProps(p) } };
+    if (comp === 'nerv-order-card')
+      return { ok: true, surface: { version: 1, component: comp, props: orderProps(p) } };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;

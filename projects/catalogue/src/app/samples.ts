@@ -130,6 +130,22 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Order',
+      surface: {
+        version: 1,
+        component: 'nerv-order-card',
+        props: {
+          title: `Night queue (${theme})`,
+          prompt: 'Put tonight\u2019s steps in order',
+          items: [
+            { id: 'relay', label: 'Relay pairing', detail: '2 h agent' },
+            { id: 'garden', label: 'Garden sensors' },
+            { id: 'docs', label: 'Docs pass' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },

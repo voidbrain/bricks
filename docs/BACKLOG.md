@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 82.25 h across 72 open steps of 20 features and 4 other records. 4.25 h of actual effort recorded on 4 steps. Generated from the task files.
+**Remaining effort:** 80.75 h across 72 open steps of 20 features and 4 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -994,7 +994,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 11.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 10 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-021-T01 — Runway surface type: schema, validation and bx-surface rendering (Implemented; verification pending).
 
@@ -1010,12 +1010,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-021-t01"></a>F-021-T01 — Runway surface type: schema, validation and bx-surface rendering | 1 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented |
 | 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Choice surface: single or multiple choice with an Other text | 1.5 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #101](https://github.com/voidbrain/bricks/pull/101) implemented |
-| 🟡 Medium | <a id="f-021-t03"></a>F-021-T03 — Order surface: reorder a list by drag and drop or up and down keys | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
+| 🟢 Small | <a id="f-021-t03"></a>F-021-T03 — Order surface: reorder a list by drag and drop or up and down keys | 1.5 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟡 Medium | <a id="f-021-t04"></a>F-021-T04 — Proposal surface: Accept, Decline, Postpone until a date, Re-evaluate, with a diff or preview | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟢 Small | <a id="f-021-t05"></a>F-021-T05 — Owner check surface: commands to paste, expected result, Pass or Fail with a note | 1 h | 0 h | 1 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🟡 Medium | <a id="f-021-t06"></a>F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
 | 🔴 Large | <a id="f-021-t07"></a>F-021-T07 — Board surface: boxes, notes, arrows and groups both the owner and a model edit | 6 h | 0 h | 6 h | Planned | library | [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan |
-| 🟣 Very large | **Total** | 14 h | 2 h (2 of 7 steps recorded) | 11.5 h | 0 of 7 completed | | |
+| 🟣 Very large | **Total** | 14 h | 3 h (3 of 7 steps recorded) | 10 h | 0 of 7 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
