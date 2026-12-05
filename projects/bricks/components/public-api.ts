@@ -21,6 +21,7 @@ export * from './line-chart';
 export * from './bar-chart';
 export * from './stacked-bar-chart';
 export * from './donut-chart';
+export * from './sunburst-chart';
 export * from './work-graph';
 export * from './sortable-list';
 export * from './form-field';
