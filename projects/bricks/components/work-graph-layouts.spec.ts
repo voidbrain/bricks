@@ -8,7 +8,11 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  workGraphAreaLegend,
+  workGraphAreaStyle,
   workGraphColorLegend,
+  WORK_GRAPH_AREA_COLORS,
+  WORK_GRAPH_AREA_PATTERNS,
   type WorkGraphEdge,
   type WorkGraphLayoutMode,
   type WorkGraphMatrixColumnBy,
@@ -227,5 +231,78 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
     f.componentInstance.mode.set('list');
     f.detectChanges();
     expect(el.querySelectorAll('[data-testid="bx-wg-text-list"] [data-node-id]').length).toBe(2);
+  });
+
+  it('F-017-T12: assigns 6 non-state colours × 6 patterns stably by areaOrder and renders area zone with project icon', () => {
+    expect(WORK_GRAPH_AREA_COLORS.length).toBe(6);
+    expect(WORK_GRAPH_AREA_PATTERNS.length).toBe(6);
+    // No state colours (ok/warn/danger) in the area palette
+    for (const c of WORK_GRAPH_AREA_COLORS) {
+      expect(['ok', 'warn', 'danger']).not.toContain(c);
+    }
+    const order = ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const s0 = workGraphAreaStyle('a0', order);
+    const s6 = workGraphAreaStyle('a6', order);
+    // Same colour slot wraps at 6, pattern advances to second channel
+    expect(s0.colorSlot).toBe(s6.colorSlot);
+    expect(s0.pattern).not.toBe(s6.pattern);
+    // Same area in different projects gets identical colour & pattern
+    const legend = workGraphAreaLegend(
+      [
+        node('N1', { area: 'a1', project: 'bricks', projectIcon: '🧱' }),
+        node('N2', { area: 'a1', project: 'nerv', projectIcon: '𖣂' }),
+      ],
+      order,
+    );
+    expect(legend.length).toBe(1);
+    expect(legend[0].colorSlot).toBe(workGraphAreaStyle('a1', order).colorSlot);
+    expect(legend[0].projectIcon).toBe('🧱');
+
+    const f = TestBed.createComponent(LayoutHost);
+    f.componentInstance.nodes[0].project = 'bricks';
+    f.componentInstance.nodes[0].projectIcon = '🧱';
+    f.detectChanges();
+    const zone = (f.nativeElement as HTMLElement).querySelector('.bx-wg-area-zone');
+    expect(zone).not.toBeNull();
+    expect(zone!.textContent).toContain('🧱');
+    expect(zone!.getAttribute('aria-label')).toContain('bricks');
+
+    // Cover remaining branch paths: legend without areaOrder, unknown area in areaOrder, zoom/select/empty treemap
+    expect(
+      workGraphAreaLegend([node('Z', { area: 'zeta' }), node('A', { area: 'alpha' })]).map(
+        (i) => i.area,
+      ),
+    ).toEqual(['alpha', 'zeta']);
+    expect(
+      workGraphAreaLegend(
+        [node('U', { area: 'unlisted' }), node('K', { area: 'known' })],
+        ['known'],
+      ).map((i) => i.area),
+    ).toEqual(['known', 'unlisted']);
+    expect(layoutTreemap([], 100, 100)).toEqual([]);
+    expect(layoutTreemap([node('X')], 0, 100)).toEqual([]);
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'project' })[0].tone).toBeNull();
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'area' })[0].tone).toBeNull();
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'project-area' })[0].tone).toBeNull();
+    expect(
+      workGraphColorLegend([node('P', { project: 'solo' })], 'project')[0].icon,
+    ).toBeUndefined();
+    const zoomIn = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="bx-wg-zoom-in"]',
+    )!;
+    const zoomOut = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="bx-wg-zoom-out"]',
+    )!;
+    zoomIn.click();
+    zoomOut.click();
+    const sel = (f.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      '[data-testid="bx-wg-layout-select"]',
+    )!;
+    sel.value = 'tree';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    expect(
+      (f.nativeElement as HTMLElement).querySelector('[data-testid="bx-wg-tree"]'),
+    ).not.toBeNull();
   });
 });

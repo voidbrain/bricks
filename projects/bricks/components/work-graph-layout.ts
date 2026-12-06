@@ -606,6 +606,75 @@ export function layoutMatrix(
   return { columns, rows };
 }
 
+/** F-017-T12: 6 non-state theme tokens × 6 patterns so area colours never collide with ok/warn/danger state colours. */
+export const WORK_GRAPH_AREA_COLORS = [
+  'series-blue',
+  'series-green',
+  'series-orange',
+  'info',
+  'accent',
+  'text-muted',
+] as const;
+export type WorkGraphAreaColor = (typeof WORK_GRAPH_AREA_COLORS)[number];
+
+export const WORK_GRAPH_AREA_PATTERNS = [
+  'solid',
+  'stripe',
+  'dots',
+  'diag',
+  'grid',
+  'band',
+] as const;
+export type WorkGraphAreaPattern = (typeof WORK_GRAPH_AREA_PATTERNS)[number];
+
+export interface WorkGraphAreaStyle {
+  area: string;
+  colorSlot: WorkGraphAreaColor;
+  pattern: WorkGraphAreaPattern;
+}
+
+export interface WorkGraphAreaLegendItem extends WorkGraphAreaStyle {
+  projectIcon?: string;
+  projectLabel?: string;
+}
+
+/** Stable colour + pattern for an area ID across projects, ordered by the caller's `areaOrder`. */
+export function workGraphAreaStyle(area: string, areaOrder: readonly string[]): WorkGraphAreaStyle {
+  const idx = Math.max(0, areaOrder.indexOf(area));
+  return {
+    area,
+    colorSlot: WORK_GRAPH_AREA_COLORS[idx % WORK_GRAPH_AREA_COLORS.length]!,
+    pattern:
+      WORK_GRAPH_AREA_PATTERNS[
+        Math.floor(idx / WORK_GRAPH_AREA_COLORS.length) % WORK_GRAPH_AREA_PATTERNS.length
+      ]!,
+  };
+}
+
+/** Legend helper: one band per area on screen with its colour, pattern and optional project icon. */
+export function workGraphAreaLegend(
+  nodes: readonly WorkGraphNode[],
+  areaOrder?: readonly string[],
+): WorkGraphAreaLegendItem[] {
+  const present = [...new Set(nodes.map((n) => n.area).filter((v): v is string => !!v))];
+  const order = areaOrder?.length ? areaOrder : [...present].sort();
+  return present
+    .sort((a, b) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib) || a.localeCompare(b);
+    })
+    .map((area) => {
+      const sample =
+        nodes.find((n) => n.area === area && n.projectIcon) ?? nodes.find((n) => n.area === area);
+      return {
+        ...workGraphAreaStyle(area, order),
+        ...(sample?.projectIcon ? { projectIcon: sample.projectIcon } : {}),
+        ...(sample?.project ? { projectLabel: sample.project } : {}),
+      };
+    });
+}
+
 export type WorkGraphTreemapColorBy = 'project' | 'area' | 'project-area';
 export const WORK_GRAPH_COLOR_SLOTS = [
   'accent',
