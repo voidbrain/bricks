@@ -4,12 +4,13 @@
   "parent": "F-017",
   "title": "The work graph colours treemap boxes by project or area, with a colour legend",
   "goal": "NERV's Workshop takes its treemap colours and area legend from Bricks instead of a local copy",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-05 by NERV queue 1 (nerv:F-164-T74, nerv:F-164-T40): NERV built them locally as a recorded interim (nerv:F-178)",
     "In the treemap layout (F-017-T11) an input chooses what boxes are coloured by: project (every level) or first-level area (from the area level down; a project box holds many, so none); a box shows its colour as a stripe on its leading edge and keeps its name, never colour alone",
     "A legend lists each colour on screen with what it stands for (the project's icon and label, or the area); the same legend names the area colours of the cards in the other layouts",
-    "Colours from theme tokens only, distinguishable in light and dark; catalogue entries and tests; axe clean"
+    "Colours from theme tokens only, distinguishable in light and dark; catalogue entries and tests; axe clean",
+    "2026-12-06, implemented (Antigravity queue): workGraphColorLegend and layoutTreemap colorBy ('project' | 'area' | 'project-area', matching NERV#1192) using theme tokens only; treemap boxes show a leading-edge colour stripe and keep their label; legend renders in treemap and when showLegend is set; unit tests added."
   ],
   "dependsOn": [
     "F-017-T11"
@@ -47,5 +48,10 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 143,
+      "note": "implemented"
+    }
+  ]
 }

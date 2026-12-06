@@ -20,7 +20,9 @@ import {
   layoutTreeRows,
   layoutTreemap,
   layoutWorkGraph,
+  workGraphColorLegend,
   workGraphColumns,
+  type WorkGraphColorSlot,
   type WorkGraphEdge,
   type WorkGraphLayoutMode,
   type WorkGraphLineMode,
@@ -29,6 +31,7 @@ import {
   type WorkGraphMatrixRowBy,
   type WorkGraphNode,
   type WorkGraphProblem,
+  type WorkGraphTreemapColorBy,
 } from './work-graph-layout';
 
 import { BxIcon } from './icon';
@@ -353,6 +356,9 @@ const VIEW_MARGIN = 400;
                 <div
                   class="bx-wg-tm-tile"
                   [attr.data-node-id]="r.node.id"
+                  [attr.data-tone]="r.tone"
+                  [attr.data-project-tone]="r.projectTone"
+                  [style.--bx-wg-tone]="toneVar(r.tone)"
                   [style.left.%]="(r.x / 600) * 100"
                   [style.top.%]="(r.y / 320) * 100"
                   [style.width.%]="(r.width / 600) * 100"
@@ -420,6 +426,23 @@ const VIEW_MARGIN = 400;
             </li>
           }
         </ul>
+        @if ((layoutMode() === 'treemap' || showLegend()) && legend().length) {
+          <ul class="bx-wg-legend" data-testid="bx-wg-legend" [attr.aria-label]="label() + ' legend'">
+            @for (item of legend(); track item.key) {
+              <li class="bx-wg-legend-item" [attr.data-tone]="item.tone">
+                <span
+                  class="bx-wg-swatch"
+                  [style.background]="toneVar(item.tone)"
+                  aria-hidden="true"
+                ></span>
+                @if (item.icon) {
+                  <span aria-hidden="true">{{ item.icon }}</span>
+                }
+                <span>{{ item.label }}</span>
+              </li>
+            }
+          </ul>
+        }
       }
     </div>
 
@@ -549,9 +572,29 @@ const VIEW_MARGIN = 400;
       position: absolute;
       box-sizing: border-box;
       border: var(--bx-line-width) solid var(--bx-border);
-      background: var(--bx-surface-raised);
+      border-inline-start: 4px solid var(--bx-wg-tone, var(--bx-border));
+      background: color-mix(in srgb, var(--bx-wg-tone, transparent) 12%, var(--bx-surface-raised));
       padding: var(--bx-space-1);
       overflow: hidden;
+    }
+    .bx-wg-legend {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-2);
+      font-size: var(--bx-font-size-xs);
+    }
+    .bx-wg-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-wg-swatch {
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: var(--bx-radius-sm);
     }
     .bx-wg-label {
       font-size: var(--bx-font-size-sm);
@@ -883,6 +926,10 @@ export class BxWorkGraph {
   readonly showControls = input(false);
   /** Stage zoom multiplier (0.5 to 2). */
   readonly zoom = model(1);
+  /** How treemap boxes are coloured: project, area, or project-area (outer project, inner area). */
+  readonly treemapColorBy = input<WorkGraphTreemapColorBy>('project-area');
+  /** Show the area/project colour legend in non-treemap layouts too. */
+  readonly showLegend = input(false);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
@@ -908,10 +955,19 @@ export class BxWorkGraph {
       columnsBy: this.matrixColumnsBy(),
     }),
   );
-  protected readonly treemap = computed(() => layoutTreemap(this.nodes(), 600, 320));
+  protected readonly treemap = computed(() =>
+    layoutTreemap(this.nodes(), 600, 320, { colorBy: this.treemapColorBy() }),
+  );
+  protected readonly legend = computed(() =>
+    workGraphColorLegend(this.nodes(), this.treemapColorBy() === 'project' ? 'project' : 'area'),
+  );
   protected readonly treeRows = computed(() =>
     layoutTreeRows(this.nodes(), this.edges(), this.goalId()),
   );
+
+  protected toneVar(slot: WorkGraphColorSlot | null): string | null {
+    return slot ? `var(--bx-${slot})` : null;
+  }
   protected readonly hovered = signal<string | null>(null);
   /** The part of the stage on screen, in stage pixels; null until measured. */
   private readonly onScreen = signal<{
