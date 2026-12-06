@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-06
+
+Icon buttons, a ring meter, the form and board surfaces, category icons on column charts, a translatable work graph with kept focus, and a smoother sortable drag (F-006-T14, F-017-T07, F-017-T09, F-021-T06, F-021-T07, F-022-T01, F-023-T01, F-026-T01). Nothing breaks: every new input has a default; `bx-sortable-list` now changes the order on the drop, and hovering a work-graph card lights its whole chain.
+
 ### Added
 
 - `bx-work-graph` kept focus (F-017-T09; for 𖣂 NERV:F-164-T46): `[(focus)]` keeps a clicked card focused while the view scrolls (Escape or a click on the empty stage lets it go); the cards it needs and the cards that wait on it are told apart by colour, line style and a word (`labels.needs`, `labels.waits`), and the rest dim without fading. Hovering a card now lights its whole chain and dims the other cards. Nothing breaks.
