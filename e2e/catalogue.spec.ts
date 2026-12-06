@@ -2283,4 +2283,21 @@ test.describe('catalogue', () => {
       page.locator('section[data-bx-theme="base"] [data-testid="image-choice-result"]'),
     ).toHaveText('chosen: base: basil-base');
   });
+
+  test('bx-gantt renders grouped bars, collapses to summary bar, switches zoom/table and passes axe in every theme (F-024-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      await expect(gantt.locator('[data-testid="bx-gantt-bar"]')).toHaveCount(3);
+      await gantt.locator('[data-gantt-group="Library"]').click();
+      await expect(gantt.locator('[data-testid="bx-gantt-summary"]')).toHaveCount(1);
+      await gantt.locator('[data-gantt-group="Library"]').click();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
 });

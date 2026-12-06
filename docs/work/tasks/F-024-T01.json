@@ -4,10 +4,11 @@
   "parent": "F-024",
   "title": "Gantt-style timeline: one bar per item, grouped rows, zoom levels",
   "goal": "nerv:F-170-T02's forecast view",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 (Bricks first, nerv:F-178), for nerv:F-170's forecast: \"calendar? gantt?\"",
-    "Rows grouped (area, queue) and collapsible to one summary bar; markers for goals and milestones; zoom week, month, 3 and 6 months, whole range; weekends shown as working days; keyboard and table fallback; catalogue page; failing tests first; axe clean"
+    "Rows grouped (area, queue) and collapsible to one summary bar; markers for goals and milestones; zoom week, month, 3 and 6 months, whole range; weekends shown as working days; keyboard and table fallback; catalogue page; failing tests first; axe clean",
+    "2026-12-06, implemented (Antigravity queue): bx-gantt component with grouped collapsible rows (summary bar when collapsed), goal/milestone markers, zoom levels (week, month, 3m, 6m, all), working weekends, keyboard & table fallback, catalogue demo, unit tests (committed failing first) and Playwright axe check across all themes."
   ],
   "dependsOn": [],
   "resources": [
