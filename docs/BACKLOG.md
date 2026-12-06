@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 85.25 h across 70 open steps of 19 features and 5 other records. 8.5 h of actual effort recorded on 8 steps. Generated from the task files.
+**Remaining effort:** 83.25 h across 70 open steps of 19 features and 5 other records. 9.5 h of actual effort recorded on 9 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -572,6 +572,45 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-023"></a>[✨ F-023](#top)
+
+**Column charts: category icons with the name on hover**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-023-T01 — Category icons on the column charts, the name on hover (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-04 in a 𖣂 NERV session, on the Workshop's steps chart: "new variant, can use just the proj icon so dont need to rotate (proper proj name on hover)". Rotated project names are hard to read; each project already has an icon (the coordinator's .solution.json). |
+| **Reproduce** | NERV Workshop, Charts: the steps chart rotates its project names. |
+| **Check** | F-023-T01's tests and catalogue page; NERV shows icons after F-149-T05. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-023-t01"></a>F-023-T01 — Category icons on the column charts, the name on hover | 2 h | 1 h so far (stated) | 0 h | Implemented; verification pending | — | [F-023-T02](#f-023-t02) | library | [PR #122](https://github.com/voidbrain/bricks/pull/122) icons |
+| 🟢 Small | <a id="f-023-t02"></a>F-023-T02 — Release the icon axis in a version NERV can install | 0.5 h | 0 h | 0.5 h | Planned | [F-023-T01](#f-023-t01) | — | library | — |
+| 🟢 Small | **Total** | 2.5 h | 1 h (1 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-023.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-023-T01: [PR #122](https://github.com/voidbrain/bricks/pull/122) icons. Recorded in [#87](https://github.com/voidbrain/bricks/pull/87); [#122](https://github.com/voidbrain/bricks/pull/122) |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
 ### <a id="f-026"></a>[✨ F-026](#top)
 
 **A ring meter: a small donut gauge with a letter inside and a pace mark, for NERV's usage bar**
@@ -817,45 +856,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Unit/integration · 2026-12-02 · F-011-T01 and F-011-T02 verified in #23 CI 45799175183 (coverage enforced, architecture review current); manual maintenance run 45798439293 and 2026-11-26 schedule run 45878730658 green; F-011-T04 VERIFIED: schedule runs 2026-11-27, 2026-11-28, 2026-11-29, 2026-11-30 and 2026-12-02 all `success` (`gh run list --workflow maintenance.yml`, 2026-12-02); Pending: F-011-T03 (implemented on this branch, reviews dated 2026-12-02; verified once this PR's CI is green) |
 | Reviewed | 2026-12-02 |
-
-</details>
-
----
-### <a id="f-023"></a>[✨ F-023](#top)
-
-**Column charts: category icons with the name on hover**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-023-T01 — Category icons on the column charts, the name on hover (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-04 in a 𖣂 NERV session, on the Workshop's steps chart: "new variant, can use just the proj icon so dont need to rotate (proper proj name on hover)". Rotated project names are hard to read; each project already has an icon (the coordinator's .solution.json). |
-| **Reproduce** | NERV Workshop, Charts: the steps chart rotates its project names. |
-| **Check** | F-023-T01's tests and catalogue page; NERV shows icons after F-149-T05. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-023-t01"></a>F-023-T01 — Category icons on the column charts, the name on hover | 2 h | 0 h | 2 h | Planned | — | [F-023-T02](#f-023-t02) | library |
-| 🟢 Small | <a id="f-023-t02"></a>F-023-T02 — Release the icon axis in a version NERV can install | 0.5 h | 0 h | 0.5 h | Planned | [F-023-T01](#f-023-t01) | — | library |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-023.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Recorded in [#87](https://github.com/voidbrain/bricks/pull/87) |
-| Opened | 2026-12-04 |
-| Verification | Pending |
-| Reviewed | 2026-12-04 |
 
 </details>
 

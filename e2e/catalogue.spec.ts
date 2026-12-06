@@ -850,15 +850,15 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const bars = section.locator('bx-bar-chart');
-      await expect(bars).toHaveCount(3);
+      await expect(bars).toHaveCount(4);
       await expect(bars.first().locator('svg.svg > title')).toHaveText(
         `Flights per month (${theme})`,
       );
       await expect(bars.first().locator('rect.bar')).toHaveCount(4);
       await expect(bars.nth(1).locator('svg.svg > desc')).toContainText('relay: 14');
       const stacked = section.locator('bx-stacked-bar-chart');
-      await expect(stacked.locator('rect.segment')).toHaveCount(18);
-      await expect(stacked.locator('rect.overlay')).toHaveCount(12);
+      await expect(stacked.locator('rect.segment')).toHaveCount(27);
+      await expect(stacked.locator('rect.overlay')).toHaveCount(18);
       const donut = section.locator('bx-donut-chart');
       await expect(donut.locator('path.slice')).toHaveCount(5);
       await expect(donut.locator('text.total')).toHaveText('19 packs');
@@ -1478,6 +1478,29 @@ test.describe('catalogue', () => {
     await client.detach();
     await expect.poll(ids).toEqual(['survey', 'cable', 'test', 'mount']);
     await expect(emitted).toHaveText('orderChange: survey, cable, test, mount');
+  });
+
+  test('column charts show category icons unrotated, the name on hover and in the table, axe in every theme (F-023-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const pair = page.locator(`section[data-bx-theme="${theme}"] [data-testid="icon-charts"]`);
+      const icons = pair.locator('text.icon');
+      await expect(icons).toHaveCount(6);
+      for (const t of await icons.all()) expect(await t.getAttribute('transform')).toBeNull();
+      await expect(icons.first().locator('title')).toHaveText('relay');
+      await expect(pair.locator('text.cat')).toHaveCount(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="icon-charts"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
   });
 
   test('bx-sortable-list drag: the row follows the pointer, passed rows slide once, a placeholder marks the landing (F-022-T01)', async ({
