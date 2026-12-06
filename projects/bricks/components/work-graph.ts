@@ -20,8 +20,12 @@ import {
   layoutTreeRows,
   layoutTreemap,
   layoutWorkGraph,
+  workGraphAreaLegend,
+  workGraphAreaStyle,
   workGraphColorLegend,
   workGraphColumns,
+  type WorkGraphAreaColor,
+  type WorkGraphAreaStyle,
   type WorkGraphColorSlot,
   type WorkGraphEdge,
   type WorkGraphLayoutMode,
@@ -220,6 +224,20 @@ const VIEW_MARGIN = 400;
                   (focusin)="enter(p.node.id)"
                   (focusout)="enter(null)"
                 >
+                  @if (areaStyle(p.node); as az) {
+                    <span
+                      class="bx-wg-area-zone"
+                      [attr.data-area-pattern]="az.pattern"
+                      [style.--bx-area-bg]="toneVar(az.colorSlot)"
+                      [attr.title]="p.node.project || az.area"
+                      [attr.aria-label]="(p.node.project ? p.node.project + ' · ' : '') + az.area"
+                      role="img"
+                    >
+                      @if (p.node.projectIcon) {
+                        <span aria-hidden="true">{{ p.node.projectIcon }}</span>
+                      }
+                    </span>
+                  }
                   @if (handleTemplate() || selectable() || menu()) {
                     <span class="bx-wg-bar">
                       @if (handleTemplate(); as handle) {
@@ -596,6 +614,36 @@ const VIEW_MARGIN = 400;
       block-size: 10px;
       border-radius: var(--bx-radius-sm);
     }
+    .bx-wg-area-zone {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 20px;
+      display: grid;
+      place-items: center;
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-on-accent);
+      background: var(--bx-area-bg, var(--bx-accent));
+      border-start-start-radius: var(--bx-radius-sm);
+      border-end-start-radius: var(--bx-radius-sm);
+    }
+    .bx-wg-area-zone[data-area-pattern='stripe'] {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-wg-area-zone[data-area-pattern='diag'] {
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-wg-node:has(.bx-wg-area-zone) {
+      padding-inline-start: calc(var(--bx-space-2) + 20px);
+    }
     .bx-wg-label {
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
@@ -930,6 +978,8 @@ export class BxWorkGraph {
   readonly treemapColorBy = input<WorkGraphTreemapColorBy>('project-area');
   /** Show the area/project colour legend in non-treemap layouts too. */
   readonly showLegend = input(false);
+  /** Caller's stable area order for 6×6 area colour/pattern assignment (F-017-T12). */
+  readonly areaOrder = input<readonly string[]>([]);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
@@ -965,8 +1015,19 @@ export class BxWorkGraph {
     layoutTreeRows(this.nodes(), this.edges(), this.goalId()),
   );
 
-  protected toneVar(slot: WorkGraphColorSlot | null): string | null {
+  protected toneVar(slot: WorkGraphColorSlot | WorkGraphAreaColor | null): string | null {
     return slot ? `var(--bx-${slot})` : null;
+  }
+
+  protected readonly resolvedAreaOrder = computed(() =>
+    this.areaOrder().length
+      ? this.areaOrder()
+      : workGraphAreaLegend(this.nodes()).map((i) => i.area),
+  );
+
+  protected areaStyle(node: WorkGraphNode): WorkGraphAreaStyle | null {
+    if (!node.area) return null;
+    return workGraphAreaStyle(node.area, this.resolvedAreaOrder());
   }
   protected readonly hovered = signal<string | null>(null);
   /** The part of the stage on screen, in stage pixels; null until measured. */
