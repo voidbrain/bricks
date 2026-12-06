@@ -757,7 +757,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-009-T01 — Inventory FPVBuddy's UI against bricks (Planned).
+💻 **→** Next: F-009-T01 — Inventory FPVBuddy's UI against bricks (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -769,7 +769,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-009-t01"></a>F-009-T01 — Inventory FPVBuddy's UI against bricks | 2 h | 0 h | 2 h | Planned | — | [F-009-T02](#f-009-t02) | adoption |
+| 🟡 Medium | <a id="f-009-t01"></a>F-009-T01 — Inventory FPVBuddy's UI against bricks | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-009-T02](#f-009-t02) | adoption |
 | 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-009-T01](#f-009-t01) | — | adoption |
 | 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | |
 
