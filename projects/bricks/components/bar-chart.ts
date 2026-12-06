@@ -31,6 +31,11 @@ import {
 export interface BarChartDatum {
   readonly label: string;
   readonly value: number;
+  /**
+   * A short glyph (a project's icon) drawn unrotated on a column chart's axis in place of the name, which becomes its
+   * tooltip and stays the accessible name and in the table (F-023). Horizontal bars show the name.
+   */
+  readonly icon?: string;
 }
 
 interface RenderedBar {
@@ -51,6 +56,8 @@ interface RenderedBar {
   /** The drawn category label, cut to `CHART_LABEL_MAX` (B-004); `cut` adds the full name as a tooltip. */
   readonly text: string;
   readonly cut: boolean;
+  /** The category's icon on a column chart (F-023), drawn instead of `text`. */
+  readonly icon: string | null;
   readonly valueText: string;
   readonly ariaLabel: string;
 }
@@ -62,6 +69,8 @@ const PAD_HORIZONTAL = { l: 172, r: 64, t: 8, b: 24 };
 const LABEL_ANCHOR_DROP = 10;
 const LABEL_PAD_EXTRA = 4;
 const LABEL_DEPTH_HALF = 7;
+// a category icon's baseline sits this far below the plot (F-023)
+const ICON_DROP = 20;
 
 let nextBarChartId = 0;
 
@@ -128,18 +137,25 @@ let nextBarChartId = 0;
               <text class="value" [attr.x]="b.vx" [attr.y]="b.vy" [attr.text-anchor]="b.vAnchor">
                 {{ b.valueText }}
               </text>
-              <text
-                [attr.class]="m.horizontal ? 'tick' : 'cat'"
-                [attr.x]="b.cx"
-                [attr.y]="b.cy"
-                text-anchor="end"
-                [attr.transform]="b.rot"
-              >
-                {{ b.text }}
-                @if (b.cut) {
+              @if (b.icon) {
+                <text class="icon" [attr.x]="b.cx" [attr.y]="b.cy" text-anchor="middle">
+                  {{ b.icon }}
                   <title>{{ b.datum.label }}</title>
-                }
-              </text>
+                </text>
+              } @else {
+                <text
+                  [attr.class]="m.horizontal ? 'tick' : 'cat'"
+                  [attr.x]="b.cx"
+                  [attr.y]="b.cy"
+                  text-anchor="end"
+                  [attr.transform]="b.rot"
+                >
+                  {{ b.text }}
+                  @if (b.cut) {
+                    <title>{{ b.datum.label }}</title>
+                  }
+                </text>
+              }
             </g>
           }
 
@@ -185,6 +201,10 @@ let nextBarChartId = 0;
     .cat {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-md);
+      font-family: var(--bx-font);
+    }
+    .icon {
+      font-size: var(--bx-font-size-lg);
       font-family: var(--bx-font);
     }
     .value {
@@ -248,12 +268,15 @@ export class BxBarChart {
     const rawH = this.height();
     // a column rotates its category labels (F-019): the band step picks the angle, the rotated width
     // the space below the axis, and that space the height floor
-    const rotation = horizontal
-      ? null
-      : categoryLabelRotation(
-          data.map((d) => fitChartLabel(d.label)),
-          bandScale(data.length, [PAD_VERTICAL.l, W - PAD_VERTICAL.r]).step,
-        );
+    // a category with an icon (F-023) needs no rotated label
+    const named = data.filter((d) => !d.icon);
+    const rotation =
+      horizontal || !named.length
+        ? null
+        : categoryLabelRotation(
+            named.map((d) => fitChartLabel(d.label)),
+            bandScale(data.length, [PAD_VERTICAL.l, W - PAD_VERTICAL.r]).step,
+          );
     const padB = rotation
       ? Math.max(pad.b, LABEL_ANCHOR_DROP + LABEL_PAD_EXTRA + rotation.depth)
       : pad.b;
@@ -287,6 +310,7 @@ export class BxBarChart {
         datum,
         text,
         cut: text !== datum.label,
+        icon: horizontal ? null : (datum.icon ?? null),
         valueText,
         ariaLabel: `${datum.label}: ${valueText}`,
       };
@@ -305,6 +329,10 @@ export class BxBarChart {
           rot: null,
         };
       }
+      const column = { x: s, y: lo, w: slots.width, h: len, vx: mid, vAnchor: 'middle' as const };
+      const vy = neg ? lo + len + 14 : lo - 4;
+      if (datum.icon)
+        return { ...common, ...column, vy, cx: mid, cy: h - padB + ICON_DROP, rot: null };
       const cx =
         mid +
         (rotation!.angle === 45 ? (chartLabelWidth(text) * Math.SQRT1_2) / 2 : LABEL_DEPTH_HALF);

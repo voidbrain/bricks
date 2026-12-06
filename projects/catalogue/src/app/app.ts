@@ -650,6 +650,23 @@ const SPRITE =
             categoryHeader="Repository"
           />
         </div>
+        <div class="columns-pair" data-testid="icon-charts">
+          <bx-bar-chart
+            [label]="'Open steps by project icon (' + key + ')'"
+            orientation="vertical"
+            [bars]="barIconData"
+            categoryHeader="Repository"
+            valueHeader="Open steps"
+          />
+          <bx-stacked-bar-chart
+            [label]="'Records by project icon (' + key + ')'"
+            orientation="vertical"
+            [categories]="stackCategories"
+            [categoryIcons]="stackIcons"
+            [series]="stackSeries"
+            categoryHeader="Repository"
+          />
+        </div>
         <bx-donut-chart
           [label]="'Battery states (' + key + ')'"
           unit="packs"
@@ -920,6 +937,17 @@ export class App {
     { label: 'garden', value: 6 },
     { label: 'hangar', value: 9 },
   ];
+  /** F-023: a project's icon on the axis, its name on hover and in the table. */
+  protected readonly barIconData: readonly BarChartDatum[] = [
+    { label: 'relay', value: 14, icon: '📡' },
+    { label: 'garden', value: 6, icon: '🪴' },
+    { label: 'hangar', value: 9, icon: '🛩' },
+  ];
+  protected readonly stackIcons: Readonly<Record<string, string>> = {
+    relay: '📡',
+    garden: '🪴',
+    hangar: '🛩',
+  };
   protected readonly stackCategories: readonly string[] = ['relay', 'garden', 'hangar'];
   protected readonly stackSeries: readonly StackedBarSeries[] = [
     { name: 'Open', values: [5, 2, 4] },
