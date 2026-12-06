@@ -4,9 +4,10 @@
   "parent": "F-009",
   "title": "Inventory FPVBuddy's UI against bricks",
   "goal": "What FPVBuddy needs from bricks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "FPVBuddy tokens and components mapped to bricks and F-003 steps (read only)"
+    "FPVBuddy tokens and components mapped to bricks and F-003 steps (read only)",
+    "2026-12-06, implemented (Antigravity queue): read-only inventory written to docs/inventories/2026-12-06-fpvbuddy-ui.md (FPVBuddy origin/main 7d8c38d against bricks 07aa708 / v0.12.0), mapping tokens and components to bricks exports and F-003 steps and listing gaps G1-G3."
   ],
   "dependsOn": [],
   "resources": [
@@ -41,5 +42,11 @@
   },
   "areas": [
     "adoption"
+  ],
+  "prs": [
+    {
+      "pr": 136,
+      "note": "implemented"
+    }
   ]
 }
