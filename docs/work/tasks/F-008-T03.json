@@ -49,6 +49,12 @@
     "days": 0,
     "baselineDays": 0.5
   },
+  "prs": [
+    {
+      "pr": 148,
+      "note": "F-008-T03"
+    }
+  ],
   "areas": [
     "adoption"
   ]
