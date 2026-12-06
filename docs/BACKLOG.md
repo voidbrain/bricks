@@ -935,7 +935,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-025-T01 — base gains a dark mode and plain a light mode (Planned).
+💻 **→** Next: F-025-T01 — base gains a dark mode and plain a light mode (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -947,7 +947,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — base gains a dark mode and plain a light mode | 3 h | 0 h | 3 h | Planned | — | [F-025-T02](#f-025-t02) | library |
+| 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — base gains a dark mode and plain a light mode | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-025-T02](#f-025-t02) | library |
 | 🟡 Medium | <a id="f-025-t02"></a>F-025-T02 — Auto mode: a theme follows the device's light or dark setting | 1.5 h | 0 h | 1.5 h | Planned | [F-025-T01](#f-025-t01) | [F-025-T03](#f-025-t03) | library |
 | 🟢 Small | <a id="f-025-t03"></a>F-025-T03 — Release light and dark for every theme, with Auto | 0.5 h | 0 h | 0.5 h | Planned | [F-025-T02](#f-025-t02) | — | library |
 | 🔴 Large | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 5 h | 0 of 3 completed | | | |

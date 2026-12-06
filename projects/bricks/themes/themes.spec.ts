@@ -14,17 +14,20 @@ import {
 } from './themes';
 
 describe('themes', () => {
-  it('ships base, plain, eva and simple; simple and eva take a mode and an accent', () => {
+  // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
+  it('ships base, plain, eva and simple; every theme takes a mode and an accent', () => {
     expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple']);
-    expect([...VARIANT_THEMES]).toEqual(['simple', 'eva']);
+    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva']);
     expect([...MODES]).toEqual(['dark', 'light']);
     expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre']);
   });
 
-  it('lists all 20 variant combinations once (NERV Theme · Mode · Accent)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(20);
+  it('lists all 40 variant combinations once (4 themes × 2 modes × 5 accents)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(40);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(20);
+    expect(new Set(keys).size).toBe(40);
+    expect(keys).toContain('base·dark·blue');
+    expect(keys).toContain('plain·light·blue');
     expect(keys).toContain('simple·dark·orange');
     expect(keys).toContain('eva·light·ochre');
   });
@@ -37,7 +40,7 @@ describe('themes', () => {
   });
 
   it('checks a stored choice part by part', () => {
-    expect(themeChoice(null)).toEqual({ theme: 'base' });
+    expect(themeChoice(null)).toEqual({ theme: 'base', mode: 'light', accent: 'blue' });
     expect(themeChoice({ theme: 'eva', mode: 'light', accent: 'violet' })).toEqual({
       theme: 'eva',
       mode: 'light',
@@ -50,19 +53,32 @@ describe('themes', () => {
     });
     expect(themeChoice({ theme: 'plain', mode: 'light', accent: 'green' })).toEqual({
       theme: 'plain',
+      mode: 'light',
+      accent: 'green',
     });
-    expect(themeChoice({ theme: 'neon' })).toEqual({ theme: 'base' });
+    expect(themeChoice({ theme: 'base', mode: 'dark' })).toEqual({
+      theme: 'base',
+      mode: 'dark',
+      accent: 'blue',
+    });
+    expect(themeChoice({ theme: 'neon' })).toEqual({
+      theme: 'base',
+      mode: 'light',
+      accent: 'blue',
+    });
   });
 
   it('sets the theme attribute and falls back to base for an unknown name', () => {
     const el = document.createElement('div');
     expect(applyTheme(el, 'plain')).toBe('plain');
     expect(el.getAttribute(THEME_ATTRIBUTE)).toBe('plain');
+    expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('dark');
     expect(applyTheme(el, 'neon')).toBe('base');
     expect(el.getAttribute(THEME_ATTRIBUTE)).toBe('base');
+    expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('light');
   });
 
-  it('puts theme, mode and accent on one element and clears them for a single palette', () => {
+  it('puts theme, mode and accent on one element for every theme', () => {
     const el = document.createElement('div');
     expect(applyThemeChoice(el, { theme: 'eva', mode: 'light', accent: 'green' })).toEqual({
       theme: 'eva',
@@ -76,7 +92,7 @@ describe('themes', () => {
     expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('dark');
     expect(el.getAttribute(ACCENT_ATTRIBUTE)).toBe('orange');
     applyTheme(el, 'base');
-    expect(el.hasAttribute(MODE_ATTRIBUTE)).toBe(false);
-    expect(el.hasAttribute(ACCENT_ATTRIBUTE)).toBe(false);
+    expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('light');
+    expect(el.getAttribute(ACCENT_ATTRIBUTE)).toBe('blue');
   });
 });
