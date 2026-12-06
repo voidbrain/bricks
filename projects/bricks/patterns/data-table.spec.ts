@@ -204,3 +204,111 @@ describe('BxDataTable (F-003-T06)', () => {
     expect(el.querySelectorAll('tbody tr').length).toBe(0);
   });
 });
+
+@Component({
+  imports: [BxDataTable],
+  template: `
+    <bx-data-table
+      label="Solution checks"
+      [columns]="cols"
+      [rows]="rows"
+      [rowPanel]="panel"
+      (cellAction)="actions.push($event)"
+    />
+    <ng-template #panel let-row let-col="columnId">
+      <div class="detail-body">
+        Panel for {{ row.id }} ({{ col }})
+        <button type="button" class="inside-btn">Inside</button>
+      </div>
+    </ng-template>
+  `,
+})
+class RichHost {
+  readonly actions: { rowId: string; columnId: string; actionId: string }[] = [];
+  readonly cols: TableColumn[] = [
+    { id: 'proj', label: 'Project', hint: 'Repository icon and name', sortable: true },
+    { id: 'audit', label: 'Audit', hint: 'Weekly audit freshness' },
+    { id: 'doc', label: 'Link' },
+    { id: 'act', label: 'Actions' },
+  ];
+  readonly rows: TableRow[] = [
+    {
+      id: 'bricks',
+      cells: {
+        proj: { kind: 'icon', icon: '🧱', name: 'Bricks' },
+        audit: { kind: 'mark', state: 'fine', hint: 'Last run 2026-12-05', expandable: true },
+        doc: { kind: 'link', label: 'Open', href: '#bricks' },
+        act: { kind: 'actions', actions: [{ id: 'accept', label: 'Accept' }] },
+      },
+    },
+    {
+      id: 'grover',
+      cells: {
+        proj: { kind: 'icon', icon: '🪴', name: 'Grover' },
+        audit: { kind: 'mark', state: 'overdue', label: 'Overdue', expandable: true },
+        doc: { kind: 'link', label: 'Open', href: '#grover' },
+        act: { kind: 'actions', actions: [{ id: 'dismiss', label: 'Dismiss', tone: 'danger' }] },
+      },
+    },
+  ];
+}
+
+describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15)', () => {
+  it('renders header hints, icon/mark/link/action cells, emits cellAction and manages one in-place panel with Escape focus return', () => {
+    const f = TestBed.createComponent(RichHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+
+    // Header hints: title + screen-reader aria-describedby
+    const projBtn = el.querySelector<HTMLElement>('thead th:first-child button')!;
+    expect(projBtn.getAttribute('title')).toBe('Repository icon and name');
+    const descId = projBtn.getAttribute('aria-describedby')!;
+    expect(descId).toBeTruthy();
+    expect(el.querySelector(`#${CSS.escape(descId)}`)?.textContent).toContain('Repository icon and name');
+
+    // Icon cell: icon + accessible name + hover title
+    const iconCell = el.querySelector<HTMLElement>('.icon-cell')!;
+    expect(iconCell.getAttribute('title')).toBe('Bricks');
+    expect(iconCell.textContent).toContain('Bricks');
+
+    // Mark cell: ✓ for fine, ✗ for overdue, with accessible word
+    const marks = [...el.querySelectorAll<HTMLButtonElement>('.mark-btn')];
+    expect(marks[0].textContent).toContain('✓');
+    expect(marks[0].textContent).toContain('fine');
+    expect(marks[1].textContent).toContain('✗');
+    expect(marks[1].textContent).toContain('Overdue');
+
+    // Link cell
+    expect(el.querySelector<HTMLAnchorElement>('a.link')?.getAttribute('href')).toBe('#bricks');
+
+    // Action cell emits { rowId, columnId, actionId }
+    el.querySelector<HTMLButtonElement>('.action')!.click();
+    expect(f.componentInstance.actions).toEqual([
+      { rowId: 'bricks', columnId: 'act', actionId: 'accept' },
+    ]);
+
+    // In-place row panel: aria-expanded, only one open at a time, Escape closes and returns focus
+    expect(marks[0].getAttribute('aria-expanded')).toBe('false');
+    marks[0].click();
+    f.detectChanges();
+    expect(marks[0].getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelectorAll('[data-testid="bx-dt-panel"]').length).toBe(1);
+    expect(el.querySelector('[data-testid="bx-dt-panel"]')!.textContent).toContain('Panel for bricks (audit)');
+
+    // Opening second row closes first
+    marks[1].click();
+    f.detectChanges();
+    expect(marks[0].getAttribute('aria-expanded')).toBe('false');
+    expect(marks[1].getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelectorAll('[data-testid="bx-dt-panel"]').length).toBe(1);
+
+    // Escape closes panel and returns focus to marks[1]
+    const inside = el.querySelector<HTMLButtonElement>('.inside-btn')!;
+    inside.focus();
+    inside.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-dt-panel"]')).toBeNull();
+    expect(marks[1].getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(marks[1]);
+  });
+});
