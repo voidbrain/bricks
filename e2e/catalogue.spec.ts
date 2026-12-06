@@ -1386,6 +1386,48 @@ test.describe('catalogue', () => {
     await expect(emitted).toHaveText('orderChange: survey, cable, test, mount');
   });
 
+  test('bx-sortable-list drag: the row follows the pointer, passed rows slide once, a placeholder marks the landing (F-022-T01)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const list = section
+      .locator('bx-sortable-list')
+      .filter({ has: page.getByRole('list', { name: 'Build order (base)' }) });
+    const ids = () =>
+      list.locator('.item').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-item-id')));
+    const row = (id: string) => list.locator(`.item[data-item-id="${id}"]`);
+    const grip = (await row('survey').locator('.handle').boundingBox())!;
+    const start = (await row('survey').boundingBox())!;
+    const mount = (await row('mount').boundingBox())!;
+    const x = grip.x + grip.width / 2;
+    const y0 = grip.y + grip.height / 2;
+    await page.mouse.move(x, y0);
+    await page.mouse.down();
+    // Down through the mount row's slot, 2 px at a time: mount slides up once and never back.
+    const seen: string[] = [];
+    let y = y0;
+    for (; y <= mount.y + mount.height * 0.9; y += 2) {
+      await page.mouse.move(x, y);
+      seen.push(await row('mount').evaluate((el) => (el as HTMLElement).style.transform));
+    }
+    const changes = seen.filter((t, i) => i > 0 && t !== seen[i - 1]).length;
+    expect(changes).toBe(1);
+    expect(seen.at(-1)).toMatch(/^translateY\(-\d/);
+    // The dragged row stays under the pointer; the order is unchanged until the drop.
+    const now = (await row('survey').boundingBox())!;
+    expect(Math.abs(now.y - (start.y + (y - 2 - y0)))).toBeLessThan(2);
+    await expect.poll(ids).toEqual(['survey', 'mount', 'cable', 'test']);
+    // A dashed placeholder the size of the dragged row, where it will land (the mount row's old place).
+    const slot = list.locator('.placeholder');
+    const box = (await slot.boundingBox())!;
+    expect(Math.abs(box.height - start.height)).toBeLessThan(1);
+    expect(Math.abs(box.y - (mount.y + mount.height - start.height))).toBeLessThan(1);
+    expect(await slot.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+    await page.mouse.up();
+    await expect.poll(ids).toEqual(['mount', 'survey', 'cable', 'test']);
+    await expect(slot).toHaveCount(0);
+  });
+
   test('bx-sortable-list stops its transitions under reduced motion and still reorders (F-015)', async ({
     page,
   }) => {
