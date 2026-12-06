@@ -4,10 +4,11 @@
   "parent": "F-025",
   "title": "Auto mode: a theme follows the device's light or dark setting",
   "goal": "Dark mode without a choice",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
-    "applyThemeChoice takes mode auto (the default for a new choice), following prefers-color-scheme and its changes; light and dark stay explicit choices; tests for both and for a change while open"
+    "applyThemeChoice takes mode auto (the default for a new choice), following prefers-color-scheme and its changes; light and dark stay explicit choices; tests for both and for a change while open",
+    "2026-12-06, implemented (Antigravity queue): MODE_CHOICES ('auto' | 'dark' | 'light'), themeChoice defaults mode to 'auto', applyThemeChoice follows prefers-color-scheme and live change events with WeakMap cleanup (stopAutoTheme); unit tests cover explicit light/dark, auto, and live scheme changes."
   ],
   "dependsOn": [
     "F-025-T01"

@@ -1025,7 +1025,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-025-T02 — Auto mode: a theme follows the device's light or dark setting (Planned).
+💻 **→** Next: F-025-T02 — Auto mode: a theme follows the device's light or dark setting (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1037,7 +1037,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-025-t02"></a>F-025-T02 — Auto mode: a theme follows the device's light or dark setting | 1.5 h | 0 h | 1.5 h | Planned | — | [F-025-T03](#f-025-t03) | library | — |
+| 🟡 Medium | <a id="f-025-t02"></a>F-025-T02 — Auto mode: a theme follows the device's light or dark setting | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-025-T03](#f-025-t03) | library | — |
 | 🟢 Small | <a id="f-025-t03"></a>F-025-T03 — Release light and dark for every theme, with Auto | 0.5 h | 0 h | 0.5 h | Planned | [F-025-T02](#f-025-t02) | — | library | — |
 | 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 2 h | 1 of 3 completed | | | | |
 
