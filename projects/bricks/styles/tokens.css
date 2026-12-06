@@ -120,6 +120,7 @@
   --bx-sortable-border: var(--bx-border);
   --bx-sortable-active: var(--bx-accent);
   --bx-sortable-gap: var(--bx-space-1);
+  --bx-board-height: 420px;
   --bx-composer-gap: var(--bx-space-2);
   --bx-form-field-gap: var(--bx-space-1);
   --bx-form-field-label: var(--bx-text);
