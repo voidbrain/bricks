@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- Auto theme mode (`mode: 'auto'`, F-025-T02): `themeChoice` defaults omitted/unknown `mode` to `'auto'`, and `applyThemeChoice` follows `prefers-color-scheme` and its live changes (with `stopAutoTheme` cleanup); explicit `'light'` and `'dark'` choices stay explicit.
 - `bx-work-graph` card area zone and 6×6 area palette (F-017-T12): cards with `area` render a leading-edge coloured area zone holding `projectIcon` (accessible name + tooltip), assigned stably by `areaOrder` from 6 non-state theme tokens × 6 patterns (`workGraphAreaStyle`, `workGraphAreaLegend`), preserved across all skins. Nothing breaks.
 
 - `bx-work-graph` treemap colours and colour legend (F-017-T14): `treemapColorBy` (`project`, `area`, or `project-area` matching 𖣂 NERV#1192), `workGraphColorLegend`, leading-edge semantic-token stripe on treemap boxes, and `showLegend` to show the colour legend in other layouts. Nothing breaks.

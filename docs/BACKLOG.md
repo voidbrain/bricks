@@ -1025,7 +1025,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-025-T02 — Auto mode: a theme follows the device's light or dark setting (Planned).
+💻 **→** Next: F-025-T02 — Auto mode: a theme follows the device's light or dark setting (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1037,7 +1037,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-025-t02"></a>F-025-T02 — Auto mode: a theme follows the device's light or dark setting | 1.5 h | 0 h | 1.5 h | Planned | — | [F-025-T03](#f-025-t03) | library | — |
+| 🟡 Medium | <a id="f-025-t02"></a>F-025-T02 — Auto mode: a theme follows the device's light or dark setting | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-025-T03](#f-025-t03) | library | [PR #145](https://github.com/voidbrain/bricks/pull/145) implemented |
 | 🟢 Small | <a id="f-025-t03"></a>F-025-T03 — Release light and dark for every theme, with Auto | 0.5 h | 0 h | 0.5 h | Planned | [F-025-T02](#f-025-t02) | — | library | — |
 | 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 2 h | 1 of 3 completed | | | | |
 
@@ -1056,7 +1056,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-025-T01: [PR #135](https://github.com/voidbrain/bricks/pull/135) implemented. Recorded in [#91](https://github.com/voidbrain/bricks/pull/91) |
+| PR / evidence | Steps: F-025-T01: [PR #135](https://github.com/voidbrain/bricks/pull/135) implemented · F-025-T02: [PR #145](https://github.com/voidbrain/bricks/pull/145) implemented. Recorded in [#91](https://github.com/voidbrain/bricks/pull/91) |
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
