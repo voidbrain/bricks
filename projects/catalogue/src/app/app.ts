@@ -35,8 +35,11 @@ import {
   BxToggle,
   BxIconButton,
   BxGantt,
+  BxCalendar,
   BxWorkGraph,
   type BarChartDatum,
+  type CalendarNightSlot,
+  type CalendarSession,
   type GanttItem,
   type GanttMarker,
   type ComboboxOption,
@@ -140,6 +143,7 @@ const SPRITE =
     BxToggle,
     BxIconButton,
     BxGantt,
+    BxCalendar,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -515,6 +519,15 @@ const SPRITE =
         (itemSelect)="ganttSelected.set($event)"
       />
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
+
+      <h3>Calendar</h3>
+      <bx-calendar
+        [label]="'Schedule (' + key + ')'"
+        anchorDate="2026-12-07"
+        [sessions]="calendarSessions()"
+        [nightSlots]="calendarNightSlots"
+        (sessionMove)="moveCalendarSession($event)"
+      />
 
       <h3>Sortable list</h3>
       <bx-sortable-list
@@ -1142,6 +1155,17 @@ export class App {
     { id: 'M-1', label: 'Beta', date: '2026-12-14', kind: 'milestone' },
     { id: 'M-2', label: 'Launch', date: '2026-12-18', kind: 'goal' },
   ];
+  protected readonly calendarSessions = signal<CalendarSession[]>([
+    { id: 'SES-1', date: '2026-12-07', label: 'Owner check', items: ['F-01', 'F-02'] },
+  ]);
+  protected readonly calendarNightSlots: CalendarNightSlot[] = [
+    { id: 'N-1', date: '2026-12-08', items: ['F-03'], hours: 4, model: 'gemma4:12b' },
+  ];
+  protected moveCalendarSession(ev: { id: string; date: string }): void {
+    this.calendarSessions.update((list) =>
+      list.map((s) => (s.id === ev.id ? { ...s, date: ev.date } : s)),
+    );
+  }
   protected readonly workGraphVisible = signal<readonly string[]>([]);
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');

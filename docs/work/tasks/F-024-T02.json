@@ -4,10 +4,11 @@
   "parent": "F-024",
   "title": "Calendar: sessions and night slots on days",
   "goal": "nerv:F-170-T03's owner sessions and night queue",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 (Bricks first, nerv:F-178), for nerv:F-170's forecast: \"calendar? gantt?\"",
-    "A week and month calendar placing sessions (with their items) and night slots (items, hours, model); a session can be moved by drag and keyboard; catalogue page; failing tests first; axe clean"
+    "A week and month calendar placing sessions (with their items) and night slots (items, hours, model); a session can be moved by drag and keyboard; catalogue page; failing tests first; axe clean",
+    "2026-12-06, implemented (Antigravity queue): bx-calendar (BxCalendar) week and month calendar placing sessions (with items) and night slots (items, hours, model) on days, moving sessions by drag-and-drop or arrow keys (sessionMove); catalogue demo, failing-first unit tests and Playwright axe check across all themes."
   ],
   "dependsOn": [],
   "resources": [
