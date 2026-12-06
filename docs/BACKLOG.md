@@ -155,7 +155,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-004-t01"></a>F-004-T01 — Registry decision: public npm with trusted publishing | 0 h | 0 h | 0 h | Implemented; verification pending | library | 🤖 | [PR #1](https://github.com/voidbrain/bricks/pull/1) registry decision recorded |
-| 🟢 Small | <a id="f-004-t07"></a>F-004-T07 — AGENTS.md says the package is published | 0.25 h | 0 h | 0.25 h | Planned | library | 🤖 | [PR #123](https://github.com/voidbrain/bricks/pull/123) recorded |
+| 🟢 Small | <a id="f-004-t07"></a>F-004-T07 — AGENTS.md says the package is published | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | library | 🤖 | [PR #123](https://github.com/voidbrain/bricks/pull/123) recorded |
 | 🟢 Small | **Total** | 4.25 h | 0.25 h (1 of 7 steps recorded) | 0.25 h | 5 of 7 completed | | | |
 
 <details><summary>Done steps (5)</summary>
