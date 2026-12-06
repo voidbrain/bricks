@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 7 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
 
@@ -290,6 +290,46 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+
+## Closed 2026-12-06
+
+### F-005
+
+**Semantic versioning and a changelog**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-06: F-005-T02: release procedure and breaking-change rule in docs/agents/areas.md, as done for 0.10.0 (#105) and 0.11.0 (#117); F-005-T01 #5.
+
+| | |
+|---|---|
+| **Issue** | Consumers pin a version of `@voidbrain/bricks`, so every release needs a semantic version and a changelog entry saying what changed and what breaks. Before 1.0.0 a minor version may break, and the changelog says so. |
+| **Reproduce** | There is no CHANGELOG.md and no rule tying a package version to an entry. |
+| **Check** | CHANGELOG.md (Keep a Changelog layout) with 0.1.0; a project check fails CI when `projects/bricks/package.json` changes version without a matching changelog heading; the release procedure (version, changelog, tag `vX.Y.Z`) is written in docs/agents/areas.md. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-06: F-005-T02: release procedure and breaking-change rule in docs/agents/areas.md, as done for 0.10.0 (#105) and 0.11.0 (#117); F-005-T01 #5. 2026-12-02 (F-010 full audit): release 0.6.0 (#44, commit `26f2255`) bumped only `projects/bricks/package.json`; the workspace root `package.json` stayed at 0.5.0 (the 0.5.0 release, `2d43458`, bumped both). Nothing reads the root version (grep of `tools/` and the workflows). T02's release procedure should state what a release versions — or the root `version` should go.
+
+2026-11-25: step plan adopted with the record (owner-approved project setup, `workItems.featurePlans`): F-005-T01, F-005-T02.
+
+2026-11-25: F-005-T01 implemented: CHANGELOG.md with 0.1.0, `tools/check-changelog.mjs` (a dated `## [X.Y.Z] - YYYY-MM-DD` heading with lines under it for the library version; `--version` for a tag) with its test committed first, `npm run check:changelog` and `npm run test:tools` in CI and `check:fast`. The 0.1.0 date is a placeholder the release procedure (F-005-T02) sets to the release day.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#5](https://github.com/voidbrain/bricks/pull/5) (CI 45712544876 green); [#123](https://github.com/voidbrain/bricks/pull/123) |
+| Opened | 2026-11-25 |
+| Verification | 2026-12-06: the procedure matches the 0.10.0 and 0.11.0 releases (release PRs, tags, release runs 47545249181 and 47621990159). |
+| Reviewed | 2026-11-27 |
 
 </details>
 

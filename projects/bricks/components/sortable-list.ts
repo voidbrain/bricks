@@ -28,6 +28,59 @@ export function moveItem(ids: readonly string[], from: number, to: number): read
   return next;
 }
 
+/** A row's place in the list's layout, unmoved by any drag transform, relative to the list's top. */
+interface SlotBox {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * The insertion index among the other rows for a pointer at `y` (relative to the list's top), from their layout
+ * boxes measured once when the drag starts, so a row still sliding never moves the boundary back (F-022, NERV B-206).
+ */
+function dropSlot(others: readonly SlotBox[], y: number): number {
+  const i = others.findIndex((b) => y < (b.top + b.bottom) / 2);
+  return i === -1 ? others.length : i;
+}
+
+/**
+ * How far each other row moves while `dragged` is held over position `to` (an index among the other rows): the
+ * rows between its slot and `to` shift by its height to open the gap where it will land (F-022, NERV B-197).
+ */
+function gapShifts(
+  ids: readonly string[],
+  dragged: string,
+  to: number,
+  height: number,
+): Record<string, number> {
+  const from = ids.indexOf(dragged);
+  const shifts: Record<string, number> = {};
+  ids
+    .filter((id) => id !== dragged)
+    .forEach((id, k) => {
+      const was = k < from ? k : k + 1;
+      const now = k < to ? k : k + 1;
+      shifts[id] = (now - was) * height;
+    });
+  return shifts;
+}
+
+/**
+ * Where the dragged row lands, relative to the list's top: the top of the row it goes before when it moves up, else
+ * just under the row it goes after once that row slid up by the dragged row's height (F-022, NERV B-206).
+ */
+function landingTop(
+  others: readonly SlotBox[],
+  from: number,
+  to: number,
+  draggedTop: number,
+  draggedHeight: number,
+): number {
+  if (to === from) return draggedTop;
+  if (to < from) return others[to]!.top;
+  return others[to - 1]!.bottom - draggedHeight;
+}
+
 /**
  * The list's words (F-021-T03); English defaults, the consumer passes its own. `{item}` is the item's label,
  * `{position}` and `{count}` its new place and the length of the list.
@@ -58,7 +111,9 @@ let nextSortableId = 0;
 
 /**
  * F-015-T01: a list the user reorders by pointer or touch drag, by move up/down buttons, or by a keyboard grab
- * (Space grabs, arrows move, Space drops, Escape cancels). Every move is announced in a polite live region;
+ * (Space grabs, arrows move, Space drops, Escape cancels). While a row is dragged it follows the pointer above
+ * the others, the rows it passes slide to open the gap, and a dashed placeholder marks where it will land; the order
+ * changes on the drop (F-022-T01, ported from 𖣂 NERV's list). Every move is announced in a polite live region;
  * `orderChange` carries the ids in the new order and `reorderCancel` reports a cancelled grab. Nothing is persisted:
  * the consumer decides what a reorder does.
  */
@@ -72,6 +127,9 @@ let nextSortableId = 0;
           class="item"
           part="item"
           [class.active]="item.id === grabbed() || item.id === dragging()"
+          [class.dragging]="item.id === dragging()"
+          [class.shifting]="dragging() !== null && item.id !== dragging()"
+          [style.transform]="transformOf(item.id)"
           [attr.data-item-id]="item.id"
         >
           <button
@@ -116,12 +174,31 @@ let nextSortableId = 0;
         </li>
       }
     </ul>
+    @if (placeholder(); as p) {
+      <div
+        class="placeholder"
+        aria-hidden="true"
+        [style.top.px]="p.top"
+        [style.height.px]="p.height"
+      ></div>
+    }
     <p class="bx-sr-only" [id]="instructionsId">{{ words().instructions }}</p>
     <div class="bx-sr-only" role="status" aria-live="polite">{{ announcement() }}</div>
   `,
   styles: `
     :host {
       display: block;
+      position: relative;
+    }
+    /* Where the dragged row lands, the size of the row, under the row that follows the pointer. */
+    .placeholder {
+      position: absolute;
+      inset-inline: 0;
+      box-sizing: border-box;
+      border: var(--bx-line-width) dashed var(--bx-sortable-active);
+      border-radius: var(--bx-radius);
+      background: color-mix(in srgb, var(--bx-sortable-active) 8%, transparent);
+      pointer-events: none;
     }
     .list {
       list-style: none;
@@ -143,6 +220,16 @@ let nextSortableId = 0;
     .item.active {
       border-color: var(--bx-sortable-active);
       background: color-mix(in srgb, var(--bx-sortable-active) 12%, var(--bx-sortable-item-bg));
+    }
+    /* The dragged row follows the pointer above the others; the others slide to open the gap. */
+    .item.dragging {
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--bx-text) 25%, transparent);
+      transition: none;
+    }
+    .item.shifting {
+      transition: transform var(--bx-duration-fast) var(--bx-easing-standard);
     }
     .handle {
       display: inline-flex;
@@ -196,7 +283,8 @@ let nextSortableId = 0;
       cursor: not-allowed;
     }
     @media (prefers-reduced-motion: reduce) {
-      .item {
+      .item,
+      .item.shifting {
         transition: none;
       }
     }
@@ -226,6 +314,19 @@ export class BxSortableList {
   protected readonly grabbed = signal<string | null>(null);
   protected readonly dragging = signal<string | null>(null);
   protected readonly announcement = signal('');
+  /** How far the dragged row has moved from its slot, so it stays under the pointer. */
+  private readonly dragOffset = signal(0);
+  /** How far each other row slides out of the way during a pointer drag. */
+  private readonly shifts = signal<Record<string, number>>({});
+  protected readonly placeholder = signal<{ top: number; height: number } | null>(null);
+  /** The dragged row's height plus the list gap: how far a passed row slides. */
+  private dragHeight = 0;
+  /** Where in the row the pointer grabbed it. */
+  private grabInRow = 0;
+  private dropAt = -1;
+  /** The other rows' layout boxes and the dragged row's, relative to the host, measured when the drag starts. */
+  private slots: SlotBox[] = [];
+  private draggedBox: SlotBox = { top: 0, bottom: 0 };
 
   private grabStart: readonly string[] | null = null;
   private dragStart: readonly string[] | null = null;
@@ -284,46 +385,78 @@ export class BxSortableList {
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     this.dragPointer = event.pointerId;
     this.dragStart = [...this.order()];
+    const rows = Array.from(this.host.querySelectorAll<HTMLElement>('.item'));
+    const row = (event.currentTarget as HTMLElement).closest<HTMLElement>('.item')!;
+    const rect = row.getBoundingClientRect();
+    this.grabInRow = event.clientY - rect.top;
+    this.dropAt = this.order().indexOf(id);
+    const at = rows.indexOf(row);
+    const next = rows[at + 1] ?? rows[at - 1];
+    this.dragHeight = next ? Math.abs(next.getBoundingClientRect().top - rect.top) : rect.height;
+    const origin = this.host.getBoundingClientRect().top;
+    const boxOf = (r: HTMLElement): SlotBox => {
+      const b = r.getBoundingClientRect();
+      return { top: b.top - origin, bottom: b.bottom - origin };
+    };
+    this.slots = rows.filter((r) => r !== row).map(boxOf);
+    this.draggedBox = boxOf(row);
+    this.shifts.set({});
+    this.dragOffset.set(0);
     this.dragging.set(id);
   }
 
   protected onPointerMove(event: PointerEvent): void {
     const id = this.dragging();
     if (id === null || event.pointerId !== this.dragPointer) return;
-    const rows = Array.from(this.host.querySelectorAll<HTMLElement>('.item'));
-    const dragged = rows.find((row) => row.dataset['itemId'] === id);
-    if (!dragged) return;
-    // The insertion index counts only the other rows: the dragged row keeps its old slot until it moves.
-    const others = rows.filter((row) => row !== dragged);
-    let to = others.length;
-    for (let i = 0; i < others.length; i++) {
-      const box = others[i]!.getBoundingClientRect();
-      if (event.clientY < box.top + box.height / 2) {
-        to = i;
-        break;
-      }
-    }
-    if (to !== this.order().indexOf(id)) this.applyMove(id, to - this.order().indexOf(id));
+    const origin = this.host.getBoundingClientRect().top;
+    this.dragOffset.set(event.clientY - this.grabInRow - origin - this.draggedBox.top);
+    // The insertion index counts only the other rows, from their boxes at grab time.
+    const to = dropSlot(this.slots, event.clientY - origin);
+    if (to === this.dropAt && this.placeholder()) return;
+    this.dropAt = to;
+    this.shifts.set(gapShifts(this.order(), id, to, this.dragHeight));
+    const height = this.draggedBox.bottom - this.draggedBox.top;
+    const from = this.order().indexOf(id);
+    this.placeholder.set({
+      top: landingTop(this.slots, from, to, this.draggedBox.top, height),
+      height,
+    });
+    this.announcement.set(this.say('moved', id, to + 1, this.order().length));
   }
 
   protected onPointerUp(event: PointerEvent): void {
     const id = this.dragging();
     if (id === null || event.pointerId !== this.dragPointer) return;
-    this.dragging.set(null);
-    this.dragPointer = -1;
+    const to = this.dropAt;
+    this.endDrag();
     const start = this.dragStart;
     this.dragStart = null;
+    this.applyMove(id, to - this.order().indexOf(id));
     this.commit(id, start);
   }
 
   protected onPointerCancel(): void {
     const id = this.dragging();
     if (id === null) return;
-    this.dragging.set(null);
-    this.dragPointer = -1;
+    this.endDrag();
     const start = this.dragStart;
     this.dragStart = null;
     this.cancel(id, start);
+  }
+
+  protected transformOf(id: string): string | null {
+    if (id === this.dragging()) return `translateY(${this.dragOffset()}px)`;
+    const shift = this.shifts()[id];
+    return shift ? `translateY(${shift}px)` : null;
+  }
+
+  private endDrag(): void {
+    this.dragging.set(null);
+    this.dragPointer = -1;
+    this.dragOffset.set(0);
+    this.shifts.set({});
+    this.placeholder.set(null);
+    this.slots = [];
   }
 
   private applyMove(id: string, delta: number): boolean {
