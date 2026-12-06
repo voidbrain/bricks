@@ -6,6 +6,18 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-06
+
+Work graph lines routed in the gaps between cards, and listbox rows that never overlap (F-017-T08, B-006-T01). No input or output is removed; the work graph's lines look different by default.
+
+### Added
+
+- `bx-work-graph` routes its lines through the gaps between rows and columns, never across a card (F-017-T08; for 𖣂 NERV's Workshop, owner: "should turn around cards better"): straight segments with rounded corners, lines that share a gap spaced apart, row gaps that grow with the lines in them, and only the lines near the screen drawn. New inputs `lines` (`WorkGraphLineMode`: `'gaps'`, the default, or `'under'`, straight lines under the cards raised for the hovered or selected card) and `lineShape` (`WorkGraphLineShape`: `'rounded'`, the default, or `'square'`); each line is a keyboard-reachable button that emits `lineSelect` (`{ from, to }`). The layout exports `WorkGraphPoint`, `WorkGraphBox` and `WorkGraphLayoutOptions`. To move: nothing to change; a host that wants lines under the cards sets `lines="under"`.
+
+### Fixed
+
+- `bx-listbox` (and so `bx-combobox`) options keep their content height when the list scrolls, so a wrapped name or description no longer spills over the next option, and the description always sits on its own line under the name (B-006-T01; from 𖣂 NERV:B-234, owner: "issues on rich ui selects"). Nothing breaks.
+
 ## [0.10.0] - 2026-12-05
 
 A sunburst chart, description search in the combobox and five genUI surfaces: runway, choice, order, proposal and owner check (F-018-T03, F-020-T01, F-021-T01 to T05). Nothing breaks: the surface contract stays version 1 with new component ids only, and every new input has a default.

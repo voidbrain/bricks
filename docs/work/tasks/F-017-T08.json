@@ -13,7 +13,8 @@
     "NERV owner 2026-12-04: \"also curved vs rect angles lines, since sephiroth has no curves\": a line shape switch, curved or right-angled (horizontal and vertical segments with square corners), independent of the line mode; the Sephirot uses right angles",
     "Failing layout test first; axe clean",
     "From nerv:B-217 (2026-12-04): the lines draw only what can be seen plus a margin, never a canvas or layer the size of the whole graph; NERV measured about 400 ms a hover with a 1004 x 22,070 px canvas on 720 cards and about 55 ms after the fix",
-    "𖣂 NERV owner 2026-12-05 in chat, with a screenshot of dotted lines running behind a row of cards: \"arrow still behind cards, yet to come? maybe more vertical space would help with arrows / lines and rounded angles instead of full curves? should turn around cards better.\": lines are straight segments with small rounded corners (no long Bézier curves); the gap between rows grows with the number of lines that run in it, so lines never squeeze behind a card; a layout unit test measures that no segment crosses a card"
+    "𖣂 NERV owner 2026-12-05 in chat, with a screenshot of dotted lines running behind a row of cards: \"arrow still behind cards, yet to come? maybe more vertical space would help with arrows / lines and rounded angles instead of full curves? should turn around cards better.\": lines are straight segments with small rounded corners (no long Bézier curves); the gap between rows grows with the number of lines that run in it, so lines never squeeze behind a card; a layout unit test measures that no segment crosses a card",
+    "2026-12-06: in the 0.11.0 release (version and changelog in the release PR; the agent tags v0.11.0 once it merges on green CI; the npm publish then runs through the npm environment)"
   ],
   "dependsOn": [
     "F-017-T04"
