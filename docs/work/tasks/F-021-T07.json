@@ -4,7 +4,7 @@
   "parent": "F-021",
   "title": "Board surface: boxes, notes, arrows and groups both the owner and a model edit",
   "goal": "One canvas for planning, brainstorming, flowcharts and code views",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-03 in the 𖣂 NERV chat (\"flow chart elements for planning, brainstorming ... etc? other? human and agent create, genui chat\", \"can also be used to visualize code?\", then \"ok\")",
     "A board schema (boxes, sticky notes, arrows, groups, labels) with size limits; pan and zoom; editing by pointer and by keys (move, connect, group) with a keyboard path for every drag; a read-only mode for generated views such as code graphs",
@@ -44,6 +44,10 @@
     {
       "pr": 83,
       "note": "Plan"
+    },
+    {
+      "pr": 124,
+      "note": "surface"
     }
   ]
 }
