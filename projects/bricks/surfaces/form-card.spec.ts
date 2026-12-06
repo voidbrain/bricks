@@ -127,18 +127,18 @@ async function render() {
 }
 
 describe('bx-form-card (F-021-T06)', () => {
-  it('labels every field, with its unit and range, and marks the optional ones', async () => {
+  it('labels every field (bx-form-field), with its unit and range, and marks the required ones', async () => {
     const { el, input } = await render();
-    for (const id of ['dose', 'note', 'from']) {
-      const label = el.querySelector(`label[for="${input(id).id}"]`);
-      expect(label).not.toBeNull();
-    }
+    expect(input('dose').closest('label')?.textContent).toContain('Dose');
+    expect(input('note').closest('label')?.textContent).toContain('Note');
+    expect(input('from').closest('label')?.textContent).toContain('From');
+    expect(input('dose').getAttribute('aria-required')).toBe('true');
+    expect(input('note').getAttribute('aria-required')).toBeNull();
     expect(input('dose').getAttribute('inputmode')).toBe('decimal');
     expect(input('from').type).toBe('date');
     expect(input('from').min).toBe('2026-01-01');
     expect(input('note').maxLength).toBe(20);
     expect(el.textContent).toContain('0 – 50 mL');
-    expect(el.querySelector(`label[for="${input('note').id}"]`)?.textContent).toContain('optional');
   });
 
   it('shows what is wrong next to each field on Send, and sends nothing', async () => {
@@ -170,12 +170,11 @@ describe('bx-form-card (F-021-T06)', () => {
 
   it('takes Italian labels, shows hostile text as text and a fallback for another payload', async () => {
     const { el, fixture, host, send } = await render();
-    host.labels.set({ send: 'Invia', required: 'Obbligatorio', optional: 'facoltativo' });
+    host.labels.set({ send: 'Invia', required: 'Obbligatorio' });
     await fixture.whenStable();
     await send();
     expect(el.querySelector('bx-button.send')?.textContent?.trim()).toBe('Invia');
     expect(el.textContent).toContain('Obbligatorio');
-    expect(el.textContent).toContain('facoltativo');
     host.surface.set(form({ title: '<img src=x onerror=alert(1)>' }));
     await fixture.whenStable();
     expect(el.querySelector('img')).toBeNull();
