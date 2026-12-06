@@ -33,6 +33,7 @@ import {
   BxTimelineItem,
   BxToast,
   BxToggle,
+  BxIconButton,
   BxWorkGraph,
   type BarChartDatum,
   type ComboboxOption,
@@ -134,6 +135,7 @@ const SPRITE =
     BxTimelineItem,
     BxToast,
     BxToggle,
+    BxIconButton,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -210,6 +212,24 @@ const SPRITE =
         <bx-button size="sm">compact</bx-button>
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
+      </div>
+
+      <h3>Icon buttons</h3>
+      <div class="row" role="toolbar" aria-label="Workshop tools" data-testid="icon-buttons">
+        <bx-icon-button icon="collapse-all" label="Collapse all" size="sm" />
+        <bx-icon-button icon="expand-all" label="Expand all" size="sm" />
+        <bx-icon-button icon="show-done" label="Show done" size="sm" kind="switch" />
+        <bx-icon-button icon="hide-to-verify" label="Hide to verify" size="sm" kind="toggle" [on]="true" />
+        <bx-icon-button icon="dependency-lines" label="Dependency lines" size="sm" kind="toggle" />
+        <bx-icon-button icon="flow-lines" label="Flow lines" size="sm" kind="toggle" [on]="true" />
+        <bx-icon-button icon="chain" label="Chain" size="sm" [disabled]="true" />
+        <bx-icon-button icon="area" label="Area" size="sm" />
+        <bx-icon-button icon="record" label="Record" size="sm" />
+      </div>
+      <div class="row" role="group" aria-label="Workshop views">
+        @for (view of workshopViews; track view.icon) {
+          <bx-icon-button [icon]="view.icon" [label]="view.label" kind="toggle" [on]="view.icon === 'graph'" />
+        }
       </div>
 
       <h3>Input and select</h3>
@@ -860,6 +880,14 @@ export class App {
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;
   protected readonly icons = ICON_NAMES;
+  protected readonly workshopViews = [
+    { icon: 'graph', label: 'Graph' },
+    { icon: 'tree', label: 'Tree' },
+    { icon: 'kanban', label: 'Kanban' },
+    { icon: 'treemap', label: 'Treemap' },
+    { icon: 'list', label: 'List' },
+    { icon: 'timeline', label: 'Timeline' },
+  ];
   protected readonly buttonVariants = BUTTON_VARIANTS;
   protected readonly filterText = signal('relay-01');
   protected readonly selectedChannel = signal('ch-1');

@@ -4,7 +4,7 @@ describe('icon foundations', () => {
   it('ships a small set, each drawn on the same 24 px box', () => {
     expect(ICON_VIEWBOX).toBe('0 0 24 24');
     expect(ICON_NAMES.length).toBeGreaterThanOrEqual(10);
-    expect(ICON_NAMES.length).toBeLessThanOrEqual(24);
+    expect(ICON_NAMES.length).toBeLessThanOrEqual(40);
     expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
   });
 
@@ -13,6 +13,28 @@ describe('icon foundations', () => {
       const paths = iconPaths(name);
       expect(paths.length).toBeGreaterThan(0);
       for (const d of paths) expect(d).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/);
+    }
+  });
+
+  it('has the Workshop toolbar and view icons (F-006-T14)', () => {
+    for (const name of [
+      'collapse-all',
+      'expand-all',
+      'show-done',
+      'hide-to-verify',
+      'dependency-lines',
+      'flow-lines',
+      'chain',
+      'area',
+      'record',
+      'graph',
+      'tree',
+      'kanban',
+      'treemap',
+      'list',
+      'timeline',
+    ]) {
+      expect(isIconName(name)).toBe(true);
     }
   });
 
