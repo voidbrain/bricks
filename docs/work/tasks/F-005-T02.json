@@ -4,10 +4,11 @@
   "parent": "F-005",
   "title": "Release procedure: version, changelog, tag",
   "goal": "A written, repeatable release",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Release steps in docs/agents/areas.md (\"Consumers and releases\"): bump, changelog, PR, tag vX.Y.Z on main",
-    "Breaking-change rule before and after 1.0.0"
+    "Breaking-change rule before and after 1.0.0",
+    "2026-12-06, done (queue 2 batch 9): docs/agents/areas.md, \"Consumers and releases\": the release as done for 0.10.0 (#105, tag v0.10.0, release run 47545249181) and 0.11.0 (#117, tag v0.11.0, release run 47621990159): owner approval, release PR (only projects/bricks/package.json versions a release; the root package.json version is not read, F-010 audit note), landing, annotated tag on the green main commit by the agent the owner named (never by a batch agent), release.yml with the owner approving the npm environment, then the records; the breaking-change rule before and after 1.0.0."
   ],
   "dependsOn": [
     "F-005-T01"
@@ -33,15 +34,17 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. Implemented 2026-12-06: about 30 min, stated. Closed 2026-12-06.",
     "reviewed": "2026-11-25",
-    "agentHours": 1,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
-    "days": 1,
-    "baselineDays": 1
+    "days": 0,
+    "baselineDays": 1,
+    "actualAgentHours": 0.5,
+    "actualSource": "stated"
   },
   "areas": [
     "library"
