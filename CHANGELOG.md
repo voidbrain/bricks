@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+
+- `bx-ring-meter`: a small ring meter for a header line (F-026-T01; for 𖣂 NERV:F-170-T06, owner: "small donut for each metric"). The full circle is `max`, the filled arc is `value`, an optional `threshold` tick, one or two letters of `text` inside, a `tone` and a `size` (`md` 32 px, `sm` 24 px); the required `label` is its accessible name and tooltip. A `null` value draws an empty ring. New tokens `--bx-ring-meter-size`, `--bx-ring-meter-size-sm`, `--bx-ring-meter-font-size`, `--bx-ring-meter-track`. Nothing breaks.
+
 ## [0.11.0] - 2026-12-06
 
 Work graph lines routed in the gaps between cards, and listbox rows that never overlap (F-017-T08, B-006-T01). No input or output is removed; the work graph's lines look different by default.
