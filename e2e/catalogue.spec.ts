@@ -1134,6 +1134,48 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-listbox options keep their height and put the description under the name, at desktop and 390 px (B-006)', async ({
+    page,
+  }) => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const section = page.locator('section[data-bx-theme="base"]');
+      const input = section.getByRole('combobox', { name: 'Message the agent (base)' });
+      await input.fill('/');
+      await expect(input).toHaveAttribute('aria-expanded', 'true');
+      const listbox = section.locator('bx-listbox');
+      // A narrow field and a short list: the options wrap and the list must scroll, never squeeze them.
+      await listbox.evaluate((el: HTMLElement) => {
+        el.style.setProperty('--bx-listbox-max-height', '72px');
+        el.style.inlineSize = '320px';
+      });
+      const boxes = await listbox.locator('[role="option"]').evaluateAll((options) =>
+        options.map((o) => {
+          const r = o.getBoundingClientRect();
+          const label = o.querySelector('.label')!.getBoundingClientRect();
+          const description = o.querySelector('.description')?.getBoundingClientRect() ?? null;
+          return {
+            top: r.top,
+            bottom: r.bottom,
+            fits: o.scrollHeight <= o.clientHeight + 1,
+            under: description ? description.top >= label.bottom - 1 : true,
+          };
+        }),
+      );
+      expect(boxes.length).toBeGreaterThan(2);
+      boxes.forEach((b, i) => {
+        expect(b.fits, `option ${i} keeps its content height at ${width}`).toBe(true);
+        expect(b.under, `option ${i} description under its name at ${width}`).toBe(true);
+        if (i)
+          expect(b.top, `option ${i} below option ${i - 1} at ${width}`).toBeGreaterThanOrEqual(
+            boxes[i - 1]!.bottom - 1,
+          );
+      });
+      expect(await listbox.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await input.press('Escape');
+    }
+  });
+
   test('bx-combobox filters by an option description and marks the match, axe clean in every theme (F-018-T03)', async ({
     page,
   }) => {
@@ -1229,6 +1271,22 @@ test.describe('catalogue', () => {
     await card.locator('.bx-wg-title').press('Shift+F10');
     await expect(events).toHaveText('menuRequest: S-02');
     await expect(card.locator('.bx-wg-glyph')).toHaveAttribute('data-glyph', 'available');
+    // F-017-T08: a line is a button naming both ends, by pointer and by key, in both line modes.
+    const mid = await graph
+      .getByRole('button', { name: 'Line from S-02 to S-04' })
+      .locator('.bx-wg-hit')
+      .evaluate((path: SVGPathElement) => {
+        const p = path.getPointAtLength(path.getTotalLength() / 2);
+        const m = path.getScreenCTM()!;
+        return { x: p.x * m.a + m.e + 5, y: p.y * m.d + m.f + 5 };
+      });
+    await page.mouse.click(mid.x, mid.y);
+    await expect(events).toHaveText('lineSelect: S-02 -> S-04');
+    await graph.getByRole('button', { name: 'Line from S-01 to S-03' }).press('Enter');
+    await expect(events).toHaveText('lineSelect: S-01 -> S-03');
+    await section.locator('[data-testid="work-graph-lines"]').click();
+    await section.locator('[data-testid="work-graph-shape"]').click();
+    await expect(graph.locator('.bx-wg-svg').nth(1).locator('.bx-wg-line.lit')).not.toHaveCount(0);
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"] bx-work-graph')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])

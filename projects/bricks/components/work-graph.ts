@@ -15,6 +15,8 @@ import {
   layoutWorkGraph,
   workGraphColumns,
   type WorkGraphEdge,
+  type WorkGraphLineMode,
+  type WorkGraphLineShape,
   type WorkGraphNode,
   type WorkGraphProblem,
 } from './work-graph-layout';
@@ -24,6 +26,8 @@ import { BxIcon } from './icon';
 export * from './work-graph-layout';
 
 let nextId = 0;
+/** Lines are drawn for what is on screen plus this margin, never for the whole graph. */
+const VIEW_MARGIN = 400;
 
 /**
  * F-017-T03, reworked in F-017-T04: tokened, keyboard-accessible work graph. Cards flow in queue order (rank), left
@@ -81,48 +85,10 @@ let nextId = 0;
               [style.width.px]="layout().width"
               [style.height.px]="layout().height"
             >
-              <svg
-                class="bx-wg-svg"
-                aria-hidden="true"
-                [attr.width]="layout().width"
-                [attr.height]="layout().height"
-                [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height"
-              >
-                <defs>
-                  <marker
-                    [attr.id]="arrowId"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow" />
-                  </marker>
-                  <marker
-                    [attr.id]="arrowCritId"
-                    viewBox="0 0 10 10"
-                    refX="8"
-                    refY="5"
-                    markerWidth="6"
-                    markerHeight="6"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow-crit" />
-                  </marker>
-                </defs>
-
-                @for (e of layout().edges; track e.edge.from + '->' + e.edge.to) {
-                  <path
-                    class="bx-wg-edge"
-                    part="edge"
-                    [class.critical]="e.critical"
-                    [attr.d]="e.path"
-                    [attr.marker-end]="'url(#' + (e.critical ? arrowCritId : arrowId) + ')'"
-                  />
-                }
-              </svg>
+              <ng-container
+                [ngTemplateOutlet]="lineLayer"
+                [ngTemplateOutletContext]="{ $implicit: lowLines(), defs: true }"
+              />
 
               @for (p of layout().nodes; track p.node.id; let idx = $index) {
                 <div
@@ -138,6 +104,10 @@ let nextId = 0;
                   [style.top.px]="p.y"
                   [style.width.px]="p.width"
                   [style.height.px]="p.height"
+                  (pointerenter)="hovered.set(p.node.id)"
+                  (pointerleave)="hovered.set(null)"
+                  (focusin)="hovered.set(p.node.id)"
+                  (focusout)="hovered.set(null)"
                 >
                   <span class="bx-wg-bar">
                     @if (handleTemplate(); as handle) {
@@ -214,6 +184,12 @@ let nextId = 0;
                   </span>
                 </div>
               }
+              @if (raisedLines().length) {
+                <ng-container
+                  [ngTemplateOutlet]="lineLayer"
+                  [ngTemplateOutletContext]="{ $implicit: raisedLines(), defs: false }"
+                />
+              }
             </div>
           </div>
         }
@@ -254,6 +230,77 @@ let nextId = 0;
         </ul>
       }
     </div>
+
+    <ng-template #lineLayer let-lines let-defs="defs">
+      <svg
+        class="bx-wg-svg"
+        [style.left.px]="view().x"
+        [style.top.px]="view().y"
+        [attr.width]="view().width"
+        [attr.height]="view().height"
+        [attr.viewBox]="view().x + ' ' + view().y + ' ' + view().width + ' ' + view().height"
+      >
+        @if (defs) {
+          <defs>
+            <marker
+              [attr.id]="arrowId"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow" />
+            </marker>
+            <marker
+              [attr.id]="arrowCritId"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow-crit" />
+            </marker>
+          </defs>
+        }
+        @for (e of lines; track e) {
+          <g
+            class="bx-wg-line"
+            part="line"
+            role="button"
+            cursor="pointer"
+            tabindex="0"
+            [class.lit]="isLit(e.edge)"
+            [attr.data-line]="e.edge.from + '->' + e.edge.to"
+            [attr.aria-label]="'Line from ' + e.edge.from + ' to ' + e.edge.to"
+            (click)="selectLine(e.edge)"
+            (keydown.enter)="selectLine(e.edge)"
+            (keydown.space)="$event.preventDefault(); selectLine(e.edge)"
+          >
+            <path
+              class="bx-wg-hit"
+              fill="none"
+              stroke="transparent"
+              stroke-width="12"
+              pointer-events="stroke"
+              [attr.d]="e.path"
+            />
+            <path
+              class="bx-wg-edge"
+              part="edge"
+              [class.critical]="e.critical"
+              [attr.d]="e.path"
+              [attr.marker-end]="
+                'url(#' + (e.critical || isLit(e.edge) ? arrowCritId : arrowId) + ')'
+              "
+            />
+          </g>
+        }
+      </svg>
+    </ng-template>
   `,
   styles: `
     :host {
@@ -326,8 +373,12 @@ let nextId = 0;
       position: relative;
     }
     .bx-wg-svg {
-      display: block;
+      position: absolute;
       pointer-events: none;
+    }
+    .bx-wg-line:is(.lit, :hover, :focus-visible) .bx-wg-edge {
+      stroke: var(--bx-accent);
+      stroke-width: 2.5;
     }
     .bx-wg-edge {
       fill: none;
@@ -536,6 +587,12 @@ export class BxWorkGraph {
   readonly selectionToggle = output<{ id: string; range: boolean }>();
   /** The ⋯ button, the Menu key or Shift+F10 asked for a card's menu. */
   readonly menuRequest = output<string>();
+  /** `gaps`: lines routed between the cards; `under`: straight lines under the cards, raised when lit. */
+  readonly lines = input<WorkGraphLineMode>('gaps');
+  /** `rounded` corners, or `square` right angles. */
+  readonly lineShape = input<WorkGraphLineShape>('rounded');
+  /** A line was clicked or pressed: the host selects it and its two cards. */
+  readonly lineSelect = output<{ from: string; to: string }>();
 
   protected readonly display = signal<'draw' | 'text'>('draw');
   protected readonly arrowId = `bx-wg-arrow-${++nextId}`;
@@ -543,14 +600,79 @@ export class BxWorkGraph {
 
   private readonly columns = signal(4);
   protected readonly layout = computed(() =>
-    layoutWorkGraph(this.nodes(), this.edges(), this.columns()),
+    layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
+      lines: this.lines(),
+      shape: this.lineShape(),
+    }),
   );
+  protected readonly hovered = signal<string | null>(null);
+  /** The part of the stage on screen, in stage pixels; null until measured. */
+  private readonly onScreen = signal<{
+    top: number;
+    left: number;
+    bottom: number;
+    right: number;
+  } | null>(null);
+  protected readonly view = computed(() => {
+    const l = this.layout();
+    const w = this.onScreen() ?? { top: 0, left: 0, bottom: 800, right: l.width };
+    const x = Math.max(0, w.left - VIEW_MARGIN);
+    const y = Math.max(0, w.top - VIEW_MARGIN);
+    return {
+      x,
+      y,
+      width: Math.max(0, Math.min(l.width, w.right + VIEW_MARGIN) - x),
+      height: Math.max(0, Math.min(l.height, w.bottom + VIEW_MARGIN) - y),
+    };
+  });
+  private readonly visibleLines = computed(() => {
+    const v = this.view();
+    return this.layout().edges.filter(
+      (e) =>
+        e.box.x <= v.x + v.width &&
+        e.box.x + e.box.width >= v.x &&
+        e.box.y <= v.y + v.height &&
+        e.box.y + e.box.height >= v.y,
+    );
+  });
+  protected readonly raisedLines = computed(() =>
+    this.lines() === 'under' ? this.visibleLines().filter((e) => this.isLit(e.edge)) : [],
+  );
+  protected readonly lowLines = computed(() => {
+    const raised = new Set(this.raisedLines());
+    return this.visibleLines().filter((e) => !raised.has(e));
+  });
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      const fit = () => this.columns.set(workGraphColumns(host.clientWidth));
+      const measure = () => {
+        const stage = host.querySelector('.bx-wg-stage');
+        if (!stage) return;
+        const r = stage.getBoundingClientRect();
+        this.onScreen.set({
+          top: -r.top,
+          left: -r.left,
+          bottom: window.innerHeight - r.top,
+          right: window.innerWidth - r.left,
+        });
+      };
+      let frame = 0;
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(() => ((frame = 0), measure()));
+      };
+      window.addEventListener('scroll', schedule, { capture: true, passive: true });
+      window.addEventListener('resize', schedule);
+      destroyRef.onDestroy(() => {
+        window.removeEventListener('scroll', schedule, { capture: true });
+        window.removeEventListener('resize', schedule);
+        cancelAnimationFrame(frame);
+      });
+      const fit = () => {
+        this.columns.set(workGraphColumns(host.clientWidth));
+        schedule();
+      };
       fit();
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(fit);
@@ -584,6 +706,14 @@ export class BxWorkGraph {
     }));
   });
 
+  /** A line is lit when one of its cards is hovered, focused or selected. */
+  protected isLit(e: WorkGraphEdge): boolean {
+    const h = this.hovered();
+    return e.from === h || e.to === h || this.isSelected(e.from) || this.isSelected(e.to);
+  }
+  protected selectLine(e: WorkGraphEdge): void {
+    this.lineSelect.emit({ from: e.from, to: e.to });
+  }
   protected isSelected(id: string): boolean {
     return this.selectedIds().includes(id);
   }

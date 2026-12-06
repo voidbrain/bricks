@@ -145,11 +145,11 @@ let nextListboxId = 0;
       color: var(--bx-text);
       font-size: var(--bx-font-size-sm);
     }
+    /* An option never shrinks below its content (the list scrolls instead); the description on its own line. */
     .option {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0 var(--bx-space-2);
+      flex-direction: column;
+      flex-shrink: 0;
       min-block-size: 24px;
       padding: var(--bx-space-1) var(--bx-space-2);
       border: var(--bx-line-width) solid transparent;

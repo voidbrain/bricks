@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-006-T01",
+  "parent": "B-006",
+  "title": "Listbox options keep their height; the description on its own line",
+  "goal": "A rich select menu reads cleanly in NERV, however long the names",
+  "status": "implemented",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-05, a screenshot of NERV's Area filter: \"issues on rich ui selects\"",
+    "bx-listbox options never shrink below their content (flex-shrink 0, or no explicit min-block-size on a flex item) and the list scrolls inside --bx-listbox-max-height; the description always on its own line under the name, in bx-listbox and so in bx-combobox and bx-select",
+    "A browser test fails first: option boxes do not overlap and the description starts below the name, at desktop and 390 px; axe clean in every theme",
+    "A patch release for 𖣂 NERV:B-234-T02 to adopt"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/listbox.ts",
+    "projects/bricks/components/combobox.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-006.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}

@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "bx-sunburst-chart: rings per depth, sized by value, keyboard and zoom",
   "goal": "A hierarchy chart for the NERV Workshop",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "bx-sunburst-chart as in F-020 Check: tree input, rings, value-sized angles, theme colours, hover and focus details, keyboard navigation, zoom into a branch and back, labels only where they fit, table alternative",
     "Catalogue demo in every theme passes axe; unit and browser tests committed failing first",
@@ -33,7 +33,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-05: about 1.5 h, stated.",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-05: about 1.5 h, stated. Closed 2026-12-05.",
     "reviewed": "2026-12-05",
     "agentHours": 0,
     "baselineAgentHours": 3,

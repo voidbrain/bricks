@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 4 | 0 |
+| [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 6 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
 
@@ -220,6 +220,76 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-02 |
 | Verification | Unit/integration · Pending · Unit 245+1 pass, the chart browser tests pass locally; CI pending |
 | Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+## Closed 2026-12-05
+
+### F-018
+
+**Filterable select: groups, type-to-filter and sort in one control**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v0.10.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-11-30 in the 𖣂 nerv chat: model menus should group models by category (general, coding, ...), filter as you type, and sort alphabetically or by strength. `bx-select` is a native select with flat options (no groups); `bx-listbox` (F-006-T07) is a keyboard listbox for slash commands, not a form control with groups. |
+| **Reproduce** | `projects/bricks/components/select.ts`: `SelectOption` has value, label and disabled only. |
+| **Check** | A `bx-combobox` form control (WAI-ARIA combobox with a listbox popup, built on the F-006-T07 listbox): options carry an optional group and sort keys; a text field filters by label and group; group headers are not selectable; sort switches between the order given, alphabetical and a caller-supplied rank; works with `[(value)]` and forms; catalogue demo passes axe in every theme; `bx-select` also gains optional groups (native optgroup) for short lists. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: published as @voidbrain/bricks 0.10.0 on npm 2026-12-05 (release run 47545249181; the owner approved the publish); released in v0.10.0. 2026-12-05: release 0.10.0 prepared (queue 2 batch 8); next tag v0.10.0, the owner approves the npm publish, then NERV adopts. 2026-12-05: F-018-T03 implemented: bx-combobox matches option hints and marks the match (CHANGELOG Unreleased, next minor release). 2026-12-04: added F-018-T03 (type-to-filter matches descriptions, 1 h) for 𖣂 nerv:F-164-T62. 2026-12-01 (T01–T02 implemented): added optional `group` (`<optgroup>`) to `bx-select` (`projects/bricks/components/select.ts`), optional `group` (`role="group"`) to `bx-listbox` (`listbox.ts`), and `bx-combobox` (`combobox.ts`: WAI-ARIA combobox over `bx-listbox`, type-to-filter by label and group, arrow keys skipping group headers, Enter/Escape, `given`/`alpha`/`rank` sort highest-first, hints, empty-state text, `[(value)]`/`[formField]`/`formControlName`) after committed failing tests first (`combobox.spec.ts`); added catalogue demo in every theme (`projects/catalogue/src/app/app.ts`) and updated `docs/STYLE-GUIDE.md`. First consumer 𖣂 nerv:F-161.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#39](https://github.com/voidbrain/bricks/pull/39); impl: [#41](https://github.com/voidbrain/bricks/pull/41); [#98](https://github.com/voidbrain/bricks/pull/98) |
+| Opened | 2026-11-30 |
+| Verification | Unit/integration · Pending · Unit tests, build and Playwright/axe browser checks pass locally; CI pending |
+| Reviewed | 2026-12-01 |
+
+</details>
+
+---
+
+### F-020
+
+**Sunburst chart: a hierarchy as rings, sized by value**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-05: released in v0.10.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-03 in the 𖣂 NERV chat: a sunburst in the Workshop charts (solution → project → area → record, sized by hours left). Bricks has bar, donut and line charts, no hierarchy chart. |
+| **Reproduce** | `projects/bricks/components/`: no component renders nested rings from a tree. |
+| **Check** | A `bx-sunburst-chart` takes a tree of `{label, value?, children?}` (a parent's value is the sum of its children when absent): rings per depth, angles by value, colours by top-level branch from theme tokens; hover and focus show label, value and share; arrow keys move between siblings and levels, Enter zooms into a branch, Escape goes back up; labels shown only where they fit, the rest via tooltip; an accessible table alternative; catalogue demo passes axe in every theme; tests committed failing first. First consumer 𖣂 NERV:F-149-T04. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-05: published as @voidbrain/bricks 0.10.0 on npm 2026-12-05 (release run 47545249181; the owner approved the publish); released in v0.10.0. 2026-12-05: release 0.10.0 prepared (queue 2 batch 8); next tag v0.10.0, the owner approves the npm publish, then NERV adopts. 2026-12-05: F-020-T01 implemented: bx-sunburst-chart (CHANGELOG Unreleased); next the minor release, then nerv:F-149-T04. 2026-12-03: opened on the owner's approval ("ok"). F-020-T01 first.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Plan: [#77](https://github.com/voidbrain/bricks/pull/77); [#99](https://github.com/voidbrain/bricks/pull/99) |
+| Opened | 2026-12-03 |
+| Verification | Pending |
+| Reviewed | 2026-12-03 |
 
 </details>
 
