@@ -4,10 +4,11 @@
   "parent": "F-009",
   "title": "Inventory FPVBuddy's UI against bricks",
   "goal": "What FPVBuddy needs from bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "FPVBuddy tokens and components mapped to bricks and F-003 steps (read only)",
-    "2026-12-06, implemented (Antigravity queue): read-only inventory written to docs/inventories/2026-12-06-fpvbuddy-ui.md (FPVBuddy origin/main 7d8c38d against bricks 07aa708 / v0.12.0), mapping tokens and components to bricks exports and F-003 steps and listing gaps G1-G3."
+    "2026-12-06, implemented (Antigravity queue): read-only inventory written to docs/inventories/2026-12-06-fpvbuddy-ui.md (FPVBuddy origin/main 7d8c38d against bricks 07aa708 / v0.12.0), mapping tokens and components to bricks exports and F-003 steps and listing gaps G1-G3.",
+    "Closed 2026-12-06 (closing sweep): merged in PR #136 on green CI run 47646040019; all acceptance checks automated, no failing CI run since."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,14 +31,14 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent, 1 d",
+    "estimate": "0 remaining",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "areas": [
