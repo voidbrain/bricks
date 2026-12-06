@@ -250,10 +250,10 @@ const VIEW_MARGIN = 400;
                         }
                       }
                     </svg>
-                    {{ meta(p.node) }}
                     @if (roleWord(p.node.id); as word) {
                       <span class="bx-wg-role">{{ word }}</span>
                     }
+                    {{ meta(p.node) }}
                   </span>
                 </div>
               }
@@ -493,6 +493,7 @@ const VIEW_MARGIN = 400;
       stroke-dasharray: 6 3;
     }
     .bx-wg-role {
+      flex: none;
       padding: 0 var(--bx-space-1);
       border: var(--bx-line-width) solid currentColor;
       border-radius: var(--bx-radius-sm);
