@@ -9,5 +9,6 @@ export * from './owner-check-card';
 export * from './proposal-card';
 export * from './order-card';
 export * from './choice-card';
+export * from './form-card';
 export * from './board-card';
 export * from './surface-renderer';

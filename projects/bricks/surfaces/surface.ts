@@ -15,6 +15,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-order-card',
   'nerv-proposal-card',
   'nerv-owner-check-card',
+  'nerv-form-card',
   'nerv-board-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
@@ -167,6 +168,47 @@ export interface OwnerCheckSurface {
   };
 }
 
+/** One typed field of a form surface (F-021-T06). Bounds are optional; a date is `YYYY-MM-DD`. */
+export type FormField =
+  | {
+      kind: 'number';
+      id: string;
+      label: string;
+      required: boolean;
+      hint?: string;
+      unit?: string;
+      min?: number;
+      max?: number;
+    }
+  | {
+      kind: 'text';
+      id: string;
+      label: string;
+      required: boolean;
+      hint?: string;
+      /** At most this many characters (default 500). */
+      maxLength?: number;
+    }
+  | {
+      kind: 'date';
+      id: string;
+      label: string;
+      required: boolean;
+      hint?: string;
+      min?: string;
+      max?: string;
+    };
+export const FORM_FIELD_KINDS = ['number', 'text', 'date'] as const;
+
+export interface FormSurface {
+  version: 1;
+  component: 'nerv-form-card';
+  props: {
+    title: string;
+    fields: FormField[];
+  };
+}
+
 export const BOARD_ITEM_KINDS = ['box', 'note', 'group'] as const;
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS)[number];
 
@@ -225,6 +267,7 @@ export type Surface =
   | ProposalSurface
   | OrderSurface
   | ChoiceSurface
+  | FormSurface
   | BoardSurface;
 
 /**
@@ -576,6 +619,71 @@ export const ownerCheckSurfaceSchema = {
   },
 } as const;
 
+const fieldBase = {
+  id: { type: 'string', minLength: 1, maxLength: 120 },
+  label: { type: 'string', minLength: 1, maxLength: 200 },
+  required: { type: 'boolean' },
+  hint: { type: 'string', maxLength: 300 },
+} as const;
+const bound = { type: 'number', minimum: -1e9, maximum: 1e9 } as const;
+const day = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' } as const;
+
+/** Also checked in code: unique ids, min not above max, real calendar days. */
+export const formSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-form-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'fields'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        fields: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 12,
+          items: {
+            oneOf: [
+              {
+                type: 'object',
+                required: ['kind', 'id', 'label', 'required'],
+                additionalProperties: false,
+                properties: {
+                  kind: { const: 'number' },
+                  ...fieldBase,
+                  unit: { type: 'string', minLength: 1, maxLength: 20 },
+                  min: bound,
+                  max: bound,
+                },
+              },
+              {
+                type: 'object',
+                required: ['kind', 'id', 'label', 'required'],
+                additionalProperties: false,
+                properties: {
+                  kind: { const: 'text' },
+                  ...fieldBase,
+                  maxLength: { type: 'integer', minimum: 1, maximum: 2000 },
+                },
+              },
+              {
+                type: 'object',
+                required: ['kind', 'id', 'label', 'required'],
+                additionalProperties: false,
+                properties: { kind: { const: 'date' }, ...fieldBase, min: day, max: day },
+              },
+            ],
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 const boardId = { type: 'string', minLength: 1, maxLength: 120 } as const;
 const author = { type: 'string', minLength: 1, maxLength: 60 } as const;
 const place = { type: 'number', minimum: -20000, maximum: 20000 } as const;
@@ -649,6 +757,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-order-card': orderSurfaceSchema,
   'nerv-proposal-card': proposalSurfaceSchema,
   'nerv-owner-check-card': ownerCheckSurfaceSchema,
+  'nerv-form-card': formSurfaceSchema,
   'nerv-board-card': boardSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
@@ -846,6 +955,91 @@ function ownerCheckProps(p: unknown): OwnerCheckSurface['props'] {
     commands: list(props['commands'], 'commands', 1, 10).map((c) => text(c, 'command', 1, 500)),
     expected: text(props['expected'], 'expected', 1, 1000),
   };
+}
+
+/** A real calendar day as `YYYY-MM-DD`. */
+export function isFormDate(v: unknown): v is string {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+
+function bounded(v: unknown, what: string): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 1e9)
+    throw new PropsError(`Invalid surface props: ${what} must be a number from -1e9 to 1e9.`);
+  return v;
+}
+
+function formField(raw: unknown): FormField {
+  const kind = oneOf(
+    fields(
+      raw,
+      'field',
+      ['kind'],
+      ['id', 'label', 'required', 'hint', 'unit', 'min', 'max', 'maxLength'],
+    )['kind'],
+    'field kind',
+    FORM_FIELD_KINDS,
+  );
+  const extra = { number: ['unit', 'min', 'max'], text: ['maxLength'], date: ['min', 'max'] }[kind];
+  const f = fields(raw, `${kind} field`, ['kind', 'id', 'label', 'required'], ['hint', ...extra]);
+  const base = {
+    id: text(f['id'], 'field id', 1, 120),
+    label: text(f['label'], 'field label', 1, 200),
+    required: flag(f['required'], 'required'),
+    ...('hint' in f ? { hint: text(f['hint'], 'field hint', 0, 300) } : {}),
+  };
+  const order = (min: number | string | undefined, max: number | string | undefined) => {
+    if (min !== undefined && max !== undefined && min > max)
+      throw new PropsError('Invalid surface props: a field minimum must not be above its maximum.');
+  };
+  if (kind === 'number') {
+    const min = 'min' in f ? bounded(f['min'], 'min') : undefined;
+    const max = 'max' in f ? bounded(f['max'], 'max') : undefined;
+    order(min, max);
+    return {
+      kind,
+      ...base,
+      ...('unit' in f ? { unit: text(f['unit'], 'unit', 1, 20) } : {}),
+      ...(min !== undefined ? { min } : {}),
+      ...(max !== undefined ? { max } : {}),
+    };
+  }
+  if (kind === 'text') {
+    const limit = f['maxLength'];
+    if (
+      'maxLength' in f &&
+      !(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 2000)
+    )
+      throw new PropsError(
+        'Invalid surface props: maxLength must be a whole number from 1 to 2000.',
+      );
+    return { kind, ...base, ...('maxLength' in f ? { maxLength: limit as number } : {}) };
+  }
+  const date = (v: unknown, what: string) => {
+    if (!isFormDate(v))
+      throw new PropsError(`Invalid surface props: ${what} must be a day as YYYY-MM-DD.`);
+    return v;
+  };
+  const min = 'min' in f ? date(f['min'], 'min') : undefined;
+  const max = 'max' in f ? date(f['max'], 'max') : undefined;
+  order(min, max);
+  return {
+    kind,
+    ...base,
+    ...(min !== undefined ? { min } : {}),
+    ...(max !== undefined ? { max } : {}),
+  };
+}
+
+function formProps(p: unknown): FormSurface['props'] {
+  const props = fields(p, 'form', ['title', 'fields']);
+  const formFields = list(props['fields'], 'fields', 1, 12).map(formField);
+  unique(
+    formFields.map((f) => f.id),
+    'field id',
+  );
+  return { title: text(props['title'], 'title', 1, 120), fields: formFields };
 }
 
 function boardNumber(v: unknown, what: string, min: number, max: number): number {
@@ -1534,6 +1728,8 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: proposalProps(p) } };
     if (comp === 'nerv-owner-check-card')
       return { ok: true, surface: { version: 1, component: comp, props: ownerCheckProps(p) } };
+    if (comp === 'nerv-form-card')
+      return { ok: true, surface: { version: 1, component: comp, props: formProps(p) } };
     if (comp === 'nerv-board-card')
       return { ok: true, surface: { version: 1, component: comp, props: boardProps(p) } };
   } catch (e) {

@@ -9,6 +9,7 @@ import { BxOwnerCheckCard, type OwnerCheckAnswer, type OwnerCheckLabels } from '
 import { BxProposalCard, type ProposalAnswer, type ProposalLabels } from './proposal-card';
 import { BxOrderCard, type OrderAnswer, type OrderLabels } from './order-card';
 import { BxChoiceCard, type ChoiceAnswer, type ChoiceLabels } from './choice-card';
+import { BxFormCard, type FormAnswer, type FormLabels } from './form-card';
 import { BxBoardCard, type BoardLabels } from './board-card';
 import { BxStatusCard } from './status-card';
 import { validateSurfaceResult, type BoardOp } from './surface';
@@ -20,6 +21,7 @@ export interface SurfaceLabels {
   proposal?: Partial<ProposalLabels>;
   order?: Partial<OrderLabels>;
   choice?: Partial<ChoiceLabels>;
+  form?: Partial<FormLabels>;
   board?: Partial<BoardLabels>;
 }
 
@@ -29,6 +31,7 @@ export type SurfaceAnswer =
   | { component: 'nerv-proposal-card'; answer: ProposalAnswer }
   | { component: 'nerv-order-card'; answer: OrderAnswer }
   | { component: 'nerv-choice-card'; answer: ChoiceAnswer }
+  | { component: 'nerv-form-card'; answer: FormAnswer }
   | { component: 'nerv-board-card'; answer: BoardOp };
 
 /**
@@ -48,6 +51,7 @@ export type SurfaceAnswer =
     BxProposalCard,
     BxOrderCard,
     BxChoiceCard,
+    BxFormCard,
     BxBoardCard,
     BxBadge,
   ],
@@ -97,6 +101,13 @@ export type SurfaceAnswer =
             [surface]="r.surface"
             [labels]="labels().order ?? {}"
             (answered)="answered.emit({ component: 'nerv-order-card', answer: $event })"
+          />
+        }
+        @case ('nerv-form-card') {
+          <bx-form-card
+            [surface]="r.surface"
+            [labels]="labels().form ?? {}"
+            (answered)="answered.emit({ component: 'nerv-form-card', answer: $event })"
           />
         }
         @case ('nerv-board-card') {
