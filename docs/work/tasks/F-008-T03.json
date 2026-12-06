@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Date, time and checkbox inputs for Grover (Gap G1)",
   "goal": "bx-input supports date and time types with min/max/step and bx-checkbox provides an accessible checkbox primitive",
-  "status": "in_progress",
+  "status": "implemented",
   "acceptance": [
     "bx-input accepts type 'date' and 'time' and forwards optional min, max and step attributes",
     "bx-checkbox binds [(checked)], reactive formControlName and signal [formField], supports disabled, invalid, inputId, name, ariaLabel, ariaDescribedBy and touch",
@@ -39,14 +39,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Recorded 2026-12-06 (owner approved: Bricks adds G1 inputs first); scoped to one PR.",
+    "estimate": "0 remaining",
+    "basis": "Recorded and implemented 2026-12-06 (owner approved: Bricks adds G1 inputs first); scoped to one PR.",
     "reviewed": "2026-12-06",
-    "agentHours": 1,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
-    "days": 0.5,
+    "days": 0,
     "baselineDays": 0.5
   },
   "areas": [

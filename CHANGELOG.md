@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- Date, time and checkbox inputs (F-008-T03, Gap G1): `bx-input` accepts `type="date"` and `type="time"` and forwards optional `min`, `max` and `step` attributes; `bx-checkbox` (`BxCheckbox`) provides an accessible token-styled checkbox bound with `[(checked)]`, `formControlName` or `[formField]`. Nothing breaks.
 - `bx-work-graph` typed nodes/edges, fixed-map and free-placement layouts (F-017-T10): `WorkGraphNode.kind` (`data-kind`), `WorkGraphEdge.kind` (`data-edge-kind`) and `label`, plus `layoutFixedMap` (`fixed`, for Sephirot) and `layoutFreePlacement` (`free`, for Boards); treemap tile labels now sit bottom-left with a compact contrast pill behind the text only. Nothing breaks.
 - `bx-data-table` header hints, rich cells and in-place row panel (F-006-T15): columns accept `hint` (hover/focus tooltip + `aria-describedby` description); cells accept structured `icon`, `mark` (`✓`/`•`/`✗`/`?` with accessible word and hint), `link`, and `actions` (`cellAction` output); rows/mark cells can expand one in-place consumer-projected panel (`rowPanel`, `panelOpen`, `aria-expanded`, Escape closes and returns focus); headers and marks never wrap mid-word. Nothing breaks.
 - Auto theme mode (`mode: 'auto'`, F-025-T02): `themeChoice` defaults omitted/unknown `mode` to `'auto'`, and `applyThemeChoice` follows `prefers-color-scheme` and its live changes (with `stopAutoTheme` cleanup); explicit `'light'` and `'dark'` choices stay explicit.

@@ -9,6 +9,7 @@ import {
   BxBadge,
   BxButton,
   BxCard,
+  BxCheckbox,
   BxCombobox,
   BxDialog,
   BxDisclosure,
@@ -112,6 +113,7 @@ const SPRITE =
     BxBadge,
     BxButton,
     BxCard,
+    BxCheckbox,
     BxCombobox,
     BxDataTable,
     BxDialog,
@@ -306,6 +308,21 @@ const SPRITE =
         <bx-toggle>Telemetry relay</bx-toggle>
         <bx-toggle [checked]="true">Auto reconnect</bx-toggle>
         <bx-toggle [disabled]="true">Maintenance lock</bx-toggle>
+      </div>
+
+      <h3>Date, time and checkbox</h3>
+      <div class="controls" data-testid="date-time-checkbox">
+        <bx-form-field label="Cycle date">
+          <bx-input type="date" value="2026-06-15" min="2026-01-01" max="2026-12-31" />
+        </bx-form-field>
+        <bx-form-field label="Cycle time">
+          <bx-input type="time" value="08:30" min="06:00" max="22:00" [step]="900" />
+        </bx-form-field>
+        <div class="row">
+          <bx-checkbox>Active schedule</bx-checkbox>
+          <bx-checkbox [checked]="true">Repeat daily</bx-checkbox>
+          <bx-checkbox [disabled]="true">Locked</bx-checkbox>
+        </div>
       </div>
 
       <h3>Tag</h3>
