@@ -326,7 +326,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#5](https://github.com/voidbrain/bricks/pull/5) (CI 45712544876 green) |
+| PR / evidence | [#5](https://github.com/voidbrain/bricks/pull/5) (CI 45712544876 green); [#123](https://github.com/voidbrain/bricks/pull/123) |
 | Opened | 2026-11-25 |
 | Verification | 2026-12-06: the procedure matches the 0.10.0 and 0.11.0 releases (release PRs, tags, release runs 47545249181 and 47621990159). |
 | Reviewed | 2026-11-27 |
