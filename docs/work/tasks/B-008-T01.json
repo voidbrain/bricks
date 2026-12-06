@@ -4,11 +4,12 @@
   "parent": "B-008",
   "title": "Reserve chart readout height so hovering never shifts layout",
   "goal": "Hovering or focusing a datum in any Bricks chart never pushes the legend or content below down",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-06 (screenshots of NERV's Merged PRs over time): hovering any chart inserts the readout line between the chart and the legend, pushing the legend and everything below down",
     "BxChartFrame reserves the readout line's height even when idle so hovering or focusing a datum in bx-bar-chart, bx-stacked-bar-chart, bx-donut-chart, bx-line-chart, and bx-sunburst-chart causes zero vertical shift of the legend or disclosure below",
-    "Failing Playwright test committed first across all chart types; axe clean in every theme; changelog entry under ## [Unreleased]"
+    "Failing Playwright test committed first across all chart types; axe clean in every theme; changelog entry under ## [Unreleased]",
+    "2026-12-06, implemented: BxChartFrame now keeps <p class=\"readout\"> mounted with line-height: 1.5 and min-block-size: 1.5em (aria-hidden when empty) so hovering/focusing any chart datum produces zero vertical shift; failing Playwright test committed first in e2e/catalogue.spec.ts; updated two deliberate idle-readout assertions in chart.spec.ts"
   ],
   "dependsOn": [],
   "resources": [

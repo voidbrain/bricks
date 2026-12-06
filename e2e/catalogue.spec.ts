@@ -2374,7 +2374,10 @@ test.describe('catalogue', () => {
           const disc = chart.querySelector('bx-disclosure')!;
           const cr = chart.getBoundingClientRect();
           const dr = disc.getBoundingClientRect();
-          return { offsetTop: Math.round((dr.top - cr.top) * 10) / 10, height: Math.round(cr.height * 10) / 10 };
+          return {
+            offsetTop: Math.round((dr.top - cr.top) * 10) / 10,
+            height: Math.round(cr.height * 10) / 10,
+          };
         });
       const before = await measure();
       await c.loc.locator(c.datum).first().focus();

@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟠 Open | 🟧 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
 💻 **→** `B-008-T01`: reserve the readout line's height in `bx-chart-frame` so hovering or focusing a datum never shifts the legend or anything below.
 
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Reserve chart readout height so hovering never shifts layout | 0.5 h | 0 h | 0.5 h | Planned | library |
+| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Reserve chart readout height so hovering never shifts layout | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library |
 | 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
 
 <details>
