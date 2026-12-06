@@ -1079,6 +1079,8 @@ export class App {
     available: 'pronto',
     locked: 'in attesa',
     blocked: 'bloccato',
+    needs: 'serve',
+    waits: 'attende',
   };
   protected readonly workGraphFocus = signal<string | null>(null);
   /** The focused card's upstream and downstream are its lineage; every other card is dimmed. */
