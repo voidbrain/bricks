@@ -62,6 +62,7 @@ function contrastFailures(root: Element): string[] {
     '--bx-series-green',
     '--bx-series-orange',
     '--bx-series-blue',
+    '--bx-series-violet',
   ];
   for (const fg of text)
     for (const bg of ['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken']) need(fg, bg);

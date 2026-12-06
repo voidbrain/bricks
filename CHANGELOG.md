@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 
+- One colour per category in every chart (F-027-T01; for 𖣂 NERV:F-164-T85): a top-level `SunburstNode` takes an optional `tone`, used by its whole branch and its legend entry; a new `violet` chart tone drawn with the token `--bx-series-violet` in every theme, light and dark. Nothing breaks: a branch without a tone keeps the colour of its place.
 - Light and dark modes for `base` and `plain` themes (F-025-T01): `base` gains `data-bx-mode="dark"` and `plain` gains `data-bx-mode="light"` with all semantic tokens defined in both modes; both join `VARIANT_THEMES` (`THEME_COMBINATIONS` now covers all 40 theme × mode × accent combinations). Defaults unchanged (`base` light/blue, `plain` dark/blue).
 - `bx-calendar` schedule calendar (F-024-T02): week and month views placing sessions (with items) and night slots (items, hours, model) on days; sessions move by drag-and-drop or arrow keys (`sessionMove`). Nothing breaks.
 - `bx-gantt` Gantt-style timeline (F-024-T01): one bar per item, collapsible grouped rows summarised to one span bar, goal/milestone markers, zoom levels (`week`, `month`, `3m`, `6m`, `all`), weekends treated as working days, keyboard navigation, and a semantic table fallback. Nothing breaks.
