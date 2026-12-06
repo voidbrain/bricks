@@ -860,7 +860,16 @@ function bounded(v: unknown, what: string): number {
 }
 
 function formField(raw: unknown): FormField {
-  const kind = oneOf(fields(raw, 'field', ['kind'], ['id', 'label', 'required', 'hint', 'unit', 'min', 'max', 'maxLength'])['kind'], 'field kind', FORM_FIELD_KINDS);
+  const kind = oneOf(
+    fields(
+      raw,
+      'field',
+      ['kind'],
+      ['id', 'label', 'required', 'hint', 'unit', 'min', 'max', 'maxLength'],
+    )['kind'],
+    'field kind',
+    FORM_FIELD_KINDS,
+  );
   const extra = { number: ['unit', 'min', 'max'], text: ['maxLength'], date: ['min', 'max'] }[kind];
   const f = fields(raw, `${kind} field`, ['kind', 'id', 'label', 'required'], ['hint', ...extra]);
   const base = {
@@ -887,18 +896,29 @@ function formField(raw: unknown): FormField {
   }
   if (kind === 'text') {
     const limit = f['maxLength'];
-    if ('maxLength' in f && !(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 2000))
-      throw new PropsError('Invalid surface props: maxLength must be a whole number from 1 to 2000.');
+    if (
+      'maxLength' in f &&
+      !(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 2000)
+    )
+      throw new PropsError(
+        'Invalid surface props: maxLength must be a whole number from 1 to 2000.',
+      );
     return { kind, ...base, ...('maxLength' in f ? { maxLength: limit as number } : {}) };
   }
   const date = (v: unknown, what: string) => {
-    if (!isFormDate(v)) throw new PropsError(`Invalid surface props: ${what} must be a day as YYYY-MM-DD.`);
+    if (!isFormDate(v))
+      throw new PropsError(`Invalid surface props: ${what} must be a day as YYYY-MM-DD.`);
     return v;
   };
   const min = 'min' in f ? date(f['min'], 'min') : undefined;
   const max = 'max' in f ? date(f['max'], 'max') : undefined;
   order(min, max);
-  return { kind, ...base, ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) };
+  return {
+    kind,
+    ...base,
+    ...(min !== undefined ? { min } : {}),
+    ...(max !== undefined ? { max } : {}),
+  };
 }
 
 function formProps(p: unknown): FormSurface['props'] {

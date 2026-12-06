@@ -1006,6 +1006,31 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-form-card`);
+      const grow = card.locator('[data-field="grow"]');
+      await grow.focus();
+      await page.keyboard.type('80');
+      await card.locator('bx-button.send button').press('Enter');
+      await expect(grow).toBeFocused();
+      await expect(grow).toHaveAttribute('aria-invalid', 'true');
+      await expect(card.getByRole('alert').first()).toHaveText('Out of range');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-form-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('choice surface (F-021-T02): keyboard and axe in every theme', async ({ page }) => {
     for (const theme of THEMES) {
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-choice-card`);

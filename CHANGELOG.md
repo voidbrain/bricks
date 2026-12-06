@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+
+- The form surface `nerv-form-card` with `bx-form-card` (F-021-T06; for 𖣂 NERV:F-004-T11, uses such as Grover doses and estimate edits): typed fields (number with a unit, text, date) with bounds, the answer typed and validated by `formAnswer` (a decimal comma or point; errors shown next to each field). `bx-surface` forwards `labels.form` and emits its answer through `answered`. Nothing breaks.
+
 ## [0.11.0] - 2026-12-06
 
 Work graph lines routed in the gaps between cards, and listbox rows that never overlap (F-017-T08, B-006-T01). No input or output is removed; the work graph's lines look different by default.

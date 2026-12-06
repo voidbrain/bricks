@@ -113,6 +113,36 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Form',
+      surface: {
+        version: 1,
+        component: 'nerv-form-card',
+        props: {
+          title: `Tank doses (${theme})`,
+          fields: [
+            {
+              kind: 'number',
+              id: 'grow',
+              label: 'Grow',
+              required: true,
+              unit: 'mL',
+              min: 0,
+              max: 50,
+            },
+            { kind: 'date', id: 'from', label: 'Starting', required: true, min: '2026-01-01' },
+            {
+              kind: 'text',
+              id: 'note',
+              label: 'Note',
+              required: false,
+              maxLength: 200,
+              hint: 'Optional',
+            },
+          ],
+        },
+      },
+    },
+    {
       name: 'Choice',
       surface: {
         version: 1,
