@@ -28,10 +28,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Reserve chart readout height so hovering never shifts layout | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Reserve chart readout height so hovering never shifts layout | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #151](https://github.com/voidbrain/bricks/pull/151) implemented |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -40,7 +40,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Owner screenshots 2026-12-06 |
+| PR / evidence | Steps: B-008-T01: [PR #151](https://github.com/voidbrain/bricks/pull/151) implemented. [#151](https://github.com/voidbrain/bricks/pull/151); Owner screenshots 2026-12-06 |
 | Opened | 2026-12-06 |
 | Verification | Pending · 2026-12-06 |
 | Reviewed | 2026-12-06 |
