@@ -9,6 +9,7 @@ import { BxOwnerCheckCard, type OwnerCheckAnswer, type OwnerCheckLabels } from '
 import { BxProposalCard, type ProposalAnswer, type ProposalLabels } from './proposal-card';
 import { BxOrderCard, type OrderAnswer, type OrderLabels } from './order-card';
 import { BxChoiceCard, type ChoiceAnswer, type ChoiceLabels } from './choice-card';
+import { BxFormCard, type FormAnswer, type FormLabels } from './form-card';
 import { BxStatusCard } from './status-card';
 import { validateSurfaceResult } from './surface';
 
@@ -19,6 +20,7 @@ export interface SurfaceLabels {
   proposal?: Partial<ProposalLabels>;
   order?: Partial<OrderLabels>;
   choice?: Partial<ChoiceLabels>;
+  form?: Partial<FormLabels>;
 }
 
 /** An input surface's validated answer, with the component that gave it (F-021). */
@@ -26,7 +28,8 @@ export type SurfaceAnswer =
   | { component: 'nerv-owner-check-card'; answer: OwnerCheckAnswer }
   | { component: 'nerv-proposal-card'; answer: ProposalAnswer }
   | { component: 'nerv-order-card'; answer: OrderAnswer }
-  | { component: 'nerv-choice-card'; answer: ChoiceAnswer };
+  | { component: 'nerv-choice-card'; answer: ChoiceAnswer }
+  | { component: 'nerv-form-card'; answer: FormAnswer };
 
 /**
  * Renders one genUI surface from the registered catalogue, or a rejection notice. The payload is validated here;
@@ -45,6 +48,7 @@ export type SurfaceAnswer =
     BxProposalCard,
     BxOrderCard,
     BxChoiceCard,
+    BxFormCard,
     BxBadge,
   ],
   template: `
@@ -93,6 +97,13 @@ export type SurfaceAnswer =
             [surface]="r.surface"
             [labels]="labels().order ?? {}"
             (answered)="answered.emit({ component: 'nerv-order-card', answer: $event })"
+          />
+        }
+        @case ('nerv-form-card') {
+          <bx-form-card
+            [surface]="r.surface"
+            [labels]="labels().form ?? {}"
+            (answered)="answered.emit({ component: 'nerv-form-card', answer: $event })"
           />
         }
         @case ('nerv-choice-card') {

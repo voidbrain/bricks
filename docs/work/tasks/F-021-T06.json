@@ -4,11 +4,12 @@
   "parent": "F-021",
   "title": "Form surface: typed fields (number with unit, text, date) with validation",
   "goal": "A registered input surface the model fills and the owner answers",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-03 in the 𖣂 NERV chat (\"expand to generally useful / nerv case ui elements. dnd tasks to? what else?\", then \"ok to all\"). Uses: Grover doses, Blueprint quantities, estimate edits; returns typed values",
     "Input surface rule: the answer returns as validated data (option ids, numbers, an order, text), never markup; any action it leads to goes through the consumer's approval cards; schema with size limits and tests for invalid input",
-    "Keyboard alternative for every pointer action; Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-004-T11"
+    "Keyboard alternative for every pointer action; Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-004-T11",
+    "2026-12-06, implemented (queue 2 batch 9): `nerv-form-card` in the surface contract (version 1 gains a component id, as T01-T05 did): 1 to 12 fields, kinds number (unit, min, max within ±1e9), text (maxLength 1-2000, default 500) and date (min, max as real days), unique ids, min not above max, unknown keys refused per kind; `formAnswer` returns typed values (decimal comma or point, trimmed text, YYYY-MM-DD, null for an empty optional) or an error per field; `bx-form-card` uses bx-form-field per field (required marked, hint with bounds, error announced, focus to the first error on Send); words from FormLabels (Italian passed by the consumer, tested). Specs committed failing first (form-card.spec.ts), catalogue sample, browser test with keyboard and axe in every theme; STYLE-GUIDE and CHANGELOG (Unreleased). Release in the next minor version."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,12 +30,14 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-03",
-    "agentHours": 1.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-06: about 1.5 h, stated.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
-    "estimateAgentHours": 1.5
+    "estimateAgentHours": 1.5,
+    "actualAgentHours": 1.5,
+    "actualSource": "stated"
   },
   "areas": [
     "library"
@@ -43,6 +46,10 @@
     {
       "pr": 82,
       "note": "Plan"
+    },
+    {
+      "pr": 120,
+      "note": "surface"
     }
   ]
 }

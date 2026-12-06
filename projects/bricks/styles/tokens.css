@@ -82,6 +82,10 @@
   --bx-meter-border: var(--bx-border);
   --bx-meter-radius: var(--bx-radius-badge);
   --bx-meter-mark: var(--bx-text);
+  --bx-ring-meter-size: 32px;
+  --bx-ring-meter-size-sm: 24px;
+  --bx-ring-meter-font-size: var(--bx-font-size-xs);
+  --bx-ring-meter-track: var(--bx-border);
   --bx-disclosure-fg: var(--bx-text);
   --bx-disclosure-indent: var(--bx-space-5);
   --bx-alert-fg: var(--bx-text);

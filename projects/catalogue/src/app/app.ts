@@ -22,6 +22,7 @@ import {
   BxListRow,
   BxStackedBarChart,
   BxMeter,
+  BxRingMeter,
   BxSelect,
   BxSortableList,
   BxStat,
@@ -118,6 +119,7 @@ const SPRITE =
     BxListRow,
     BxStackedBarChart,
     BxMeter,
+    BxRingMeter,
     BxSelect,
     BxSortableList,
     BxStat,
@@ -304,6 +306,20 @@ const SPRITE =
         <bx-meter label="Sync" [value]="62" [threshold]="75" tone="warn" valueText="62 percent, below the 75 percent threshold" />
         <span class="hint">Storage 92 %</span>
         <bx-meter label="Storage" [value]="92" tone="danger" />
+      </div>
+
+      <h3>Ring meter</h3>
+      <div class="bx-cluster bx-gap-2" data-testid="ring-meters">
+        <bx-ring-meter label="Session 64% used, resets 14:00" text="S" [value]="64" />
+        <bx-ring-meter
+          label="Week 27% used, 30% expected, resets Tue 01:00"
+          text="W"
+          [value]="27"
+          [threshold]="30"
+          tone="warn"
+        />
+        <bx-ring-meter label="Month 91% used" text="M" [value]="91" tone="danger" size="sm" />
+        <bx-ring-meter label="Opus week usage unknown" text="O" [value]="null" size="sm" />
       </div>
 
       <h3>Disclosure</h3>
