@@ -1033,6 +1033,59 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`);
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      const x = (id: string) => item(id).locator('rect').getAttribute('x');
+      // Move by keys
+      await item('ask').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(() => x('ask')).toBe('30');
+      // Connect by keys: Space selects, C on another item connects
+      await page.keyboard.press('Space');
+      await expect(item('ask')).toHaveAttribute('aria-pressed', 'true');
+      await item('review').focus();
+      await page.keyboard.press('c');
+      await expect(card.locator('line.link')).toHaveCount(2);
+      // Group by keys and the Group button
+      await item('ask').focus();
+      await page.keyboard.press('Space');
+      await card.getByRole('button', { name: 'Group', exact: true }).click();
+      await expect(item('ask')).toHaveAttribute('aria-label', /, in Group$/);
+      // Pointer drag moves an item
+      const box = (await item('review').locator('rect').boundingBox())!;
+      await page.mouse.move(box.x + 10, box.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 60, box.y + 40, { steps: 5 });
+      await page.mouse.up();
+      expect(Number(await x('review'))).toBeGreaterThan(220);
+      // Zoom and pan change the view
+      const board = card.locator('svg.board');
+      const view = await board.getAttribute('viewBox');
+      await card.getByRole('button', { name: 'Zoom in' }).click();
+      await expect(board).not.toHaveAttribute('viewBox', view!);
+      await card.getByRole('button', { name: 'Reset view' }).click();
+      await expect(board).toHaveAttribute('viewBox', view!);
+      await board.focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(board).not.toHaveAttribute('viewBox', view!);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
     page,
   }) => {
