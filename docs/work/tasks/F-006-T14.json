@@ -43,5 +43,11 @@
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 125,
+      "note": "failing tests first (8fc84b8), then bx-icon-button and the Workshop icons"
+    }
   ]
 }
