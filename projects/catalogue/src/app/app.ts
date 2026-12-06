@@ -1244,7 +1244,10 @@ export class App {
     const channel = this.filterValues()['channel'] ?? '';
     return TABLE_ROWS.filter(
       (row) =>
-        (!q || row.cells['name'].toLowerCase().includes(q)) &&
+        (!q ||
+          String(row.cells['name'] ?? '')
+            .toLowerCase()
+            .includes(q)) &&
         (!channel || row.cells['channel'] === channel),
     );
   });

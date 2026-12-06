@@ -1,21 +1,59 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
 import { BxIcon } from '@voidbrain/bricks/components';
 
 export type TableAlignment = 'start' | 'end';
 export type SortDirection = 'ascending' | 'descending';
+export type TableMarkState = 'fine' | 'due' | 'overdue' | 'unknown';
 
-/** One column: its `id` keys the cells, `label` heads it; `sortable` adds a sort button, `align` places the text. */
+export interface TableIconCell {
+  readonly kind: 'icon';
+  readonly icon: string;
+  readonly name: string;
+}
+
+export interface TableMarkCell {
+  readonly kind: 'mark';
+  readonly state: TableMarkState;
+  readonly label?: string;
+  readonly hint?: string;
+  readonly expandable?: boolean;
+}
+
+export interface TableLinkCell {
+  readonly kind: 'link';
+  readonly label: string;
+  readonly href: string;
+  readonly external?: boolean;
+}
+
+export interface TableActionItem {
+  readonly id: string;
+  readonly label: string;
+  readonly tone?: 'accent' | 'danger' | 'neutral';
+}
+
+export interface TableActionsCell {
+  readonly kind: 'actions';
+  readonly actions: readonly TableActionItem[];
+}
+
+export type TableCell = string | TableIconCell | TableMarkCell | TableLinkCell | TableActionsCell;
+
+/** One column: its `id` keys the cells, `label` heads it; `sortable` adds a sort button, `align` places the text, `hint` explains the column on hover/focus and for screen readers. */
 export interface TableColumn {
   readonly id: string;
   readonly label: string;
   readonly sortable?: boolean;
   readonly align?: TableAlignment;
+  readonly hint?: string;
 }
 
-/** One row, keyed by `id`; `cells` holds the text value per column id (a missing cell reads as empty). */
+/** One row, keyed by `id`; `cells` holds a string or structured cell per column id. */
 export interface TableRow {
   readonly id: string;
-  readonly cells: Readonly<Record<string, string>>;
+  readonly cells: Readonly<Record<string, TableCell>>;
+  readonly expandable?: boolean;
 }
 
 /** The active sort: a column id and a direction. */
@@ -24,16 +62,38 @@ export interface TableSort {
   readonly direction: SortDirection;
 }
 
+export interface TableCellActionEvent {
+  readonly rowId: string;
+  readonly columnId: string;
+  readonly actionId: string;
+}
+
+const MARK_GLYPHS: Readonly<Record<TableMarkState, string>> = {
+  fine: '✓',
+  due: '•',
+  overdue: '✗',
+  unknown: '?',
+};
+
+let nextTableId = 0;
+
+function cellSortText(cell: TableCell | undefined): string {
+  if (cell === undefined) return '';
+  if (typeof cell === 'string') return cell;
+  if (cell.kind === 'icon') return cell.name;
+  if (cell.kind === 'mark') return cell.label ?? cell.state;
+  if (cell.kind === 'link') return cell.label;
+  return cell.actions.map((a) => a.label).join(' ');
+}
+
 /**
- * A data table with keyed rows (`track row.id`) and sortable headers. A sortable header is a button cycling
- * none → ascending → descending → none, reported with `aria-sort` and a chevron; the table sorts its rows by the
- * active column's cell text (numbers in text compare numerically) and emits `sortChange` with the new state, or
- * null when the sort clears. With `selectable` the first cell of every row is a button emitting `rowSelect` with
- * the row id. Cells are text, never markup; the consumer decides what a select does and shows its own empty state.
+ * A data table with keyed rows (`track row.id`), sortable headers, optional header hints, rich cell
+ * kinds (icon, mark, link, actions), and an optional in-place row panel projected by the consumer
+ * (one open at a time, Escape closes and returns focus).
  */
 @Component({
   selector: 'bx-data-table',
-  imports: [BxIcon],
+  imports: [BxIcon, NgTemplateOutlet],
   template: `
     <div class="scroll">
       <table class="table" [attr.aria-label]="label()">
@@ -46,7 +106,13 @@ export interface TableSort {
                 [style.text-align]="column.align ?? 'start'"
               >
                 @if (column.sortable) {
-                  <button type="button" class="sort" (click)="cycleSort(column)">
+                  <button
+                    type="button"
+                    class="sort"
+                    [attr.title]="column.hint ?? null"
+                    [attr.aria-describedby]="column.hint ? hintId(column.id) : null"
+                    (click)="cycleSort(column)"
+                  >
                     {{ column.label }}
                     @if (sort()?.column === column.id) {
                       <bx-icon
@@ -54,8 +120,20 @@ export interface TableSort {
                       />
                     }
                   </button>
+                } @else if (column.hint) {
+                  <span
+                    class="hint-head"
+                    tabindex="0"
+                    [attr.title]="column.hint"
+                    [attr.aria-describedby]="hintId(column.id)"
+                  >
+                    {{ column.label }}
+                  </span>
                 } @else {
                   {{ column.label }}
+                }
+                @if (column.hint) {
+                  <span class="sr-only" [id]="hintId(column.id)">{{ column.hint }}</span>
                 }
               </th>
             }
@@ -66,16 +144,108 @@ export interface TableSort {
             <tr>
               @for (column of columns(); track column.id) {
                 <td [style.text-align]="column.align ?? 'start'">
-                  @if (selectable() && $first) {
+                  @let cell = row.cells[column.id];
+                  @if (cell && typeof cell !== 'string') {
+                    @switch (cell.kind) {
+                      @case ('icon') {
+                        <span class="icon-cell" [attr.title]="cell.name">
+                          <span aria-hidden="true">{{ cell.icon }}</span>
+                          <span class="sr-only">{{ cell.name }}</span>
+                        </span>
+                      }
+                      @case ('mark') {
+                        @if (cell.expandable || row.expandable) {
+                          <button
+                            type="button"
+                            class="mark-btn"
+                            [attr.data-state]="cell.state"
+                            [attr.title]="cell.hint ?? cell.label ?? cell.state"
+                            [attr.aria-expanded]="isPanelOpen(row.id, column.id)"
+                            (click)="togglePanel(row.id, column.id, $event)"
+                          >
+                            <span aria-hidden="true">{{ glyph(cell.state) }}</span>
+                            <span class="sr-only">{{ cell.label ?? cell.state }}</span>
+                          </button>
+                        } @else {
+                          <span
+                            class="mark"
+                            [attr.data-state]="cell.state"
+                            [attr.title]="cell.hint ?? cell.label ?? cell.state"
+                          >
+                            <span aria-hidden="true">{{ glyph(cell.state) }}</span>
+                            <span class="sr-only">{{ cell.label ?? cell.state }}</span>
+                          </span>
+                        }
+                      }
+                      @case ('link') {
+                        <a
+                          class="link"
+                          [href]="cell.href"
+                          [attr.target]="cell.external ? '_blank' : null"
+                          [attr.rel]="cell.external ? 'noopener noreferrer' : null"
+                        >
+                          {{ cell.label }}
+                        </a>
+                      }
+                      @case ('actions') {
+                        <span class="actions">
+                          @for (a of cell.actions; track a.id) {
+                            <button
+                              type="button"
+                              class="action"
+                              [attr.data-tone]="a.tone ?? 'neutral'"
+                              (click)="
+                                cellAction.emit({
+                                  rowId: row.id,
+                                  columnId: column.id,
+                                  actionId: a.id,
+                                })
+                              "
+                            >
+                              {{ a.label }}
+                            </button>
+                          }
+                        </span>
+                      }
+                    }
+                  } @else if (selectable() && $first) {
                     <button type="button" class="select" (click)="rowSelect.emit(row.id)">
-                      {{ row.cells[column.id] ?? '' }}
+                      {{ cell ?? '' }}
+                    </button>
+                  } @else if (row.expandable && $first && rowPanel()) {
+                    <button
+                      type="button"
+                      class="select"
+                      [attr.aria-expanded]="isPanelOpen(row.id, null)"
+                      (click)="togglePanel(row.id, null, $event)"
+                    >
+                      {{ cell ?? '' }}
                     </button>
                   } @else {
-                    {{ row.cells[column.id] ?? '' }}
+                    {{ cell ?? '' }}
                   }
                 </td>
               }
             </tr>
+            @if (rowPanel(); as tpl) {
+              @if (panelOpen()?.rowId === row.id) {
+                <tr
+                  class="panel-row"
+                  data-testid="bx-dt-panel"
+                  (keydown.escape)="closePanel()"
+                >
+                  <td [attr.colspan]="columns().length">
+                    <ng-container
+                      [ngTemplateOutlet]="tpl"
+                      [ngTemplateOutletContext]="{
+                        $implicit: row,
+                        columnId: panelOpen()!.columnId,
+                      }"
+                    />
+                  </td>
+                </tr>
+              }
+            }
           }
         </tbody>
       </table>
@@ -100,12 +270,17 @@ export interface TableSort {
       padding: var(--bx-data-table-padding);
       border-bottom: var(--bx-line-width) solid var(--bx-data-table-border);
       text-align: start;
-      overflow-wrap: anywhere;
     }
     thead th {
       color: var(--bx-data-table-header-fg);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
+      white-space: nowrap;
+    }
+    .hint-head {
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+      cursor: help;
     }
     .sort {
       display: inline-flex;
@@ -132,6 +307,87 @@ export interface TableSort {
       text-align: start;
       cursor: pointer;
     }
+    .icon-cell {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .mark,
+    .mark-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      white-space: nowrap;
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .mark-btn {
+      border: var(--bx-line-width) solid transparent;
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      cursor: pointer;
+    }
+    .mark-btn[aria-expanded='true'] {
+      border-color: var(--bx-accent);
+      background: var(--bx-surface-sunken);
+    }
+    [data-state='fine'] {
+      color: var(--bx-ok);
+    }
+    [data-state='due'] {
+      color: var(--bx-warn);
+    }
+    [data-state='overdue'] {
+      color: var(--bx-danger);
+    }
+    [data-state='unknown'] {
+      color: var(--bx-text-muted);
+    }
+    .link {
+      color: var(--bx-accent);
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+    }
+    .action {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      padding: 2px var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+      cursor: pointer;
+    }
+    .action[data-tone='accent'] {
+      background: var(--bx-accent);
+      border-color: var(--bx-accent);
+      color: var(--bx-on-accent);
+    }
+    .action[data-tone='danger'] {
+      border-color: var(--bx-danger);
+      color: var(--bx-danger);
+    }
+    .panel-row td {
+      background: var(--bx-surface-sunken);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     @media (prefers-reduced-motion: reduce) {
       .sort {
         transition: none;
@@ -146,11 +402,21 @@ export class BxDataTable {
   readonly rows = input.required<readonly TableRow[]>();
   /** The first cell of every row becomes a button that emits `rowSelect` with the row id. */
   readonly selectable = input(false);
+  /** Optional consumer-projected panel rendered in place below the expanded row (one open at a time). */
+  readonly rowPanel = input<TemplateRef<{
+    $implicit: TableRow;
+    columnId: string | null;
+  }> | null>(null);
+  readonly panelOpen = model<{ rowId: string; columnId: string | null } | null>(null);
   readonly rowSelect = output<string>();
   /** The new sort after a header cycle, or null when the sort clears. */
   readonly sortChange = output<TableSort | null>();
+  /** Emitted when a button in an `actions` cell is clicked. */
+  readonly cellAction = output<TableCellActionEvent>();
 
   protected readonly sort = signal<TableSort | null>(null);
+  private readonly tableUid = `bx-dt-${++nextTableId}`;
+  private panelTrigger: HTMLElement | null = null;
 
   protected readonly sortedRows = computed<readonly TableRow[]>(() => {
     const active = this.sort();
@@ -160,11 +426,42 @@ export class BxDataTable {
     return [...rows].sort(
       (a, b) =>
         direction *
-        (a.cells[active.column] ?? '').localeCompare(b.cells[active.column] ?? '', undefined, {
-          numeric: true,
-        }),
+        cellSortText(a.cells[active.column]).localeCompare(
+          cellSortText(b.cells[active.column]),
+          undefined,
+          { numeric: true },
+        ),
     );
   });
+
+  protected hintId(columnId: string): string {
+    return `${this.tableUid}-hint-${columnId}`;
+  }
+
+  protected glyph(state: TableMarkState): string {
+    return MARK_GLYPHS[state];
+  }
+
+  protected isPanelOpen(rowId: string, columnId: string | null): boolean {
+    const cur = this.panelOpen();
+    return cur !== null && cur.rowId === rowId && cur.columnId === columnId;
+  }
+
+  protected togglePanel(rowId: string, columnId: string | null, ev: MouseEvent): void {
+    if (this.isPanelOpen(rowId, columnId)) {
+      this.panelOpen.set(null);
+      this.panelTrigger = null;
+      return;
+    }
+    this.panelTrigger = ev.currentTarget as HTMLElement | null;
+    this.panelOpen.set({ rowId, columnId });
+  }
+
+  protected closePanel(): void {
+    this.panelOpen.set(null);
+    this.panelTrigger?.focus();
+    this.panelTrigger = null;
+  }
 
   /** `aria-sort` for a sortable column: its direction when active, `none` otherwise; null when not sortable. */
   protected ariaSort(column: TableColumn): SortDirection | 'none' | null {

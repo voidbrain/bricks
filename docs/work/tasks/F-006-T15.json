@@ -4,14 +4,15 @@
   "parent": "F-006",
   "title": "bx-data-table: header hints, icon and mark cells, link and action cells, a row panel in place",
   "goal": "NERV's Summary tables (projects, solution checks, Gap review) stay on bx-data-table",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For 𖣂 NERV:F-166-T14, F-166-T16 and F-166-T17 (NERV decision docs/decisions/summary-v2.md, owner 2026-12-05: \"too dense. you can use just icons for projects, name on hover\", \"a green check if ... done and in time, x if due. details on hover\", \"a tooltip on columns to explain?\", \"i need to click on project on table to go down\", \"maybe a accept button?\")",
     "A column may carry a hint: its header explains on hover and focus what the column holds, and the hint is its description for screen readers",
     "A cell may be an icon with a name (the name on hover and as the accessible text), a mark (✓ fine, • due, ✗ overdue, ? unknown, with its word for screen readers and an optional hint, never colour alone), a link, or a set of action buttons the consumer handles (an output with the row and action ids)",
     "A row (or a mark cell) can open a panel in place under its row, projected by the consumer, with aria-expanded on its control; Escape closes it and focus returns; one panel open at a time",
     "No word broken across lines in headers and marks; fits 1440 px; scrolls sideways inside itself on the phone",
-    "Catalogue example; failing tests first; axe clean in every theme and mode; a release NERV can install"
+    "Catalogue example; failing tests first; axe clean in every theme and mode; a release NERV can install",
+    "2026-12-06, implemented (Antigravity queue): bx-data-table supports TableColumn.hint (title + aria-describedby), structured TableCell kinds (icon, mark, link, actions + cellAction output), in-place consumer-projected rowPanel (panelOpen, aria-expanded, single open panel, Escape closes and returns focus), nowrap headers/marks; failing tests committed first."
   ],
   "dependsOn": [],
   "resources": [
@@ -45,5 +46,11 @@
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 146,
+      "note": "implemented"
+    }
   ]
 }
