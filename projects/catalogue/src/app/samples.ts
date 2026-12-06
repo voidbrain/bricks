@@ -113,6 +113,52 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Board',
+      surface: {
+        version: 1,
+        component: 'nerv-board-card',
+        props: {
+          title: `Release plan (${theme})`,
+          readOnly: false,
+          items: [
+            { id: 'week', kind: 'group', x: 0, y: 0, w: 380, h: 130, label: 'Week 1' },
+            {
+              id: 'draft',
+              kind: 'box',
+              x: 20,
+              y: 40,
+              w: 140,
+              h: 60,
+              label: 'Draft the relay',
+              group: 'week',
+              by: 'owner',
+            },
+            {
+              id: 'review',
+              kind: 'box',
+              x: 220,
+              y: 40,
+              w: 140,
+              h: 60,
+              label: 'Review',
+              group: 'week',
+            },
+            {
+              id: 'ask',
+              kind: 'note',
+              x: 20,
+              y: 170,
+              w: 180,
+              h: 70,
+              label: 'Ask about the antenna',
+              by: 'agent',
+            },
+          ],
+          links: [{ id: 'next', from: 'draft', to: 'review', label: 'then', by: 'agent' }],
+        },
+      },
+    },
+    {
       name: 'Form',
       surface: {
         version: 1,
