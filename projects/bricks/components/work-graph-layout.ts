@@ -22,6 +22,7 @@ export interface WorkGraphNode {
   subtitle?: string;
   area?: string;
   project?: string;
+  projectIcon?: string;
   queue?: string;
   kanban?: WorkGraphKanbanColumn;
   week?: string;
@@ -605,6 +606,26 @@ export function layoutMatrix(
   return { columns, rows };
 }
 
+export type WorkGraphTreemapColorBy = 'project' | 'area' | 'project-area';
+export const WORK_GRAPH_COLOR_SLOTS = [
+  'accent',
+  'ok',
+  'warn',
+  'info',
+  'series-green',
+  'series-orange',
+  'series-blue',
+  'danger',
+] as const;
+export type WorkGraphColorSlot = (typeof WORK_GRAPH_COLOR_SLOTS)[number];
+
+export interface WorkGraphLegendItem {
+  key: string;
+  label: string;
+  icon?: string;
+  tone: WorkGraphColorSlot;
+}
+
 export interface WorkGraphTreemapRect {
   node: WorkGraphNode;
   x: number;
@@ -612,15 +633,53 @@ export interface WorkGraphTreemapRect {
   width: number;
   height: number;
   weight: number;
+  /** Colour key (project or area) and semantic token slot, or null when uncoloured. */
+  colorKey: string | null;
+  tone: WorkGraphColorSlot | null;
+  /** Top-level project colour slot when colouring projects on the outer box and areas inside (NERV#1192). */
+  projectTone: WorkGraphColorSlot | null;
 }
 
-/** Deterministic slice-and-dice treemap over nodes weighted by hours (minimum 1). */
+/** Deterministic colour legend mapping each distinct project or area on screen to a theme token slot. */
+export function workGraphColorLegend(
+  nodes: readonly WorkGraphNode[],
+  by: 'project' | 'area',
+): WorkGraphLegendItem[] {
+  const keys = [
+    ...new Set(
+      nodes.map((n) => (by === 'project' ? n.project : n.area)).filter((v): v is string => !!v),
+    ),
+  ].sort();
+  return keys.map((key, idx) => {
+    const sample = nodes.find((n) => (by === 'project' ? n.project : n.area) === key);
+    return {
+      key,
+      label: key,
+      ...(by === 'project' && sample?.projectIcon ? { icon: sample.projectIcon } : {}),
+      tone: WORK_GRAPH_COLOR_SLOTS[idx % WORK_GRAPH_COLOR_SLOTS.length]!,
+    };
+  });
+}
+
+/** Deterministic slice-and-dice treemap over nodes weighted by hours (minimum 1), coloured by project, area, or project-then-area. */
 export function layoutTreemap(
   nodes: readonly WorkGraphNode[],
   width: number,
   height: number,
+  options: { colorBy?: WorkGraphTreemapColorBy } = {},
 ): WorkGraphTreemapRect[] {
   if (!nodes.length || width <= 0 || height <= 0) return [];
+  const colorBy = options.colorBy ?? 'project';
+  const projectLegend = new Map(workGraphColorLegend(nodes, 'project').map((i) => [i.key, i.tone]));
+  const areaLegend = new Map(workGraphColorLegend(nodes, 'area').map((i) => [i.key, i.tone]));
+  const colorFor = (n: WorkGraphNode) => {
+    const projectTone = n.project ? (projectLegend.get(n.project) ?? null) : null;
+    if (colorBy === 'project')
+      return { colorKey: n.project ?? null, tone: projectTone, projectTone };
+    const areaTone = n.area ? (areaLegend.get(n.area) ?? null) : null;
+    if (colorBy === 'area') return { colorKey: n.area ?? null, tone: areaTone, projectTone: null };
+    return { colorKey: n.area ?? n.project ?? null, tone: areaTone ?? projectTone, projectTone };
+  };
   const items = [...nodes]
     .map((node) => ({ node, weight: Math.max(1, node.remainingHours ?? node.actualHours ?? 1) }))
     .sort(
@@ -630,7 +689,8 @@ export function layoutTreemap(
   const out: WorkGraphTreemapRect[] = [];
   const split = (list: typeof items, x: number, y: number, w: number, h: number): void => {
     if (list.length === 1) {
-      out.push({ node: list[0]!.node, x, y, width: w, height: h, weight: list[0]!.weight });
+      const c = colorFor(list[0]!.node);
+      out.push({ node: list[0]!.node, x, y, width: w, height: h, weight: list[0]!.weight, ...c });
       return;
     }
     const total = list.reduce((s, i) => s + i.weight, 0);

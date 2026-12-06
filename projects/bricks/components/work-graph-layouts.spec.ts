@@ -8,6 +8,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  workGraphColorLegend,
   type WorkGraphEdge,
   type WorkGraphLayoutMode,
   type WorkGraphMatrixColumnBy,
@@ -194,6 +195,30 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
     f.componentInstance.mode.set('treemap');
     f.detectChanges();
     expect(el.querySelectorAll('[data-testid="bx-wg-treemap"] [data-node-id]').length).toBe(2);
+    // F-017-T14: treemap tiles carry semantic tone and legend lists every area on screen
+    expect(
+      el
+        .querySelector('[data-testid="bx-wg-treemap"] [data-node-id="A"]')
+        ?.getAttribute('data-tone'),
+    ).toBeTruthy();
+    expect(el.querySelectorAll('[data-testid="bx-wg-legend"] li').length).toBe(2);
+
+    const projLegend = workGraphColorLegend(
+      [
+        node('P1', { project: 'bricks', projectIcon: '🧱', area: 'ui' }),
+        node('P2', { project: 'nerv', projectIcon: '𖣂', area: 'core' }),
+      ],
+      'project',
+    );
+    expect(projLegend.map((i) => [i.key, i.icon])).toEqual([
+      ['bricks', '🧱'],
+      ['nerv', '𖣂'],
+    ]);
+    const pa = layoutTreemap([node('P1', { project: 'bricks', area: 'ui' })], 200, 100, {
+      colorBy: 'project-area',
+    });
+    expect(pa[0].colorKey).toBe('ui');
+    expect(pa[0].projectTone).toBeTruthy();
 
     f.componentInstance.mode.set('tree');
     f.detectChanges();
