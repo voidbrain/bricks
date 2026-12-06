@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 
+- `bx-gantt` Gantt-style timeline (F-024-T01): one bar per item, collapsible grouped rows summarised to one span bar, goal/milestone markers, zoom levels (`week`, `month`, `3m`, `6m`, `all`), weekends treated as working days, keyboard navigation, and a semantic table fallback. Nothing breaks.
 - `bx-work-graph` layouts and sticky controls (F-017-T11): pure layout functions (`layoutSituationTree`, `layoutMatrix`, `layoutTreemap`, `layoutTreeRows`, `layoutListRows`) and `layoutMode` (`queue`, `situation`, `matrix`, `treemap`, `tree`, `list`), matrix rows by area/project/queue and columns by state/Kanban/week, queue marks on cards, and sticky controls (`showControls`, `zoom`) staying together at the top while scrolling. Nothing breaks.
 - `bx-work-graph` visible window and `scrollTo(id)` + `bx-list-row` `inView` (F-017-T13): `bx-work-graph` emits `visibleNodes` (node ids currently on screen from the same visible window, at most once per animation frame) and exposes `scrollTo(id)` to bring a step into view and focus it; `bx-list-row` accepts `inView` (`aria-current="location"` and a token-only leading accent bar distinct from `active`). Nothing breaks.
 

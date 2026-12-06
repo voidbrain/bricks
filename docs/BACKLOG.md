@@ -895,7 +895,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-024-T01 — Gantt-style timeline: one bar per item, grouped rows, zoom levels (Planned).
+💻 **→** Next: F-024-T01 — Gantt-style timeline: one bar per item, grouped rows, zoom levels (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -905,12 +905,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-024-t01"></a>F-024-T01 — Gantt-style timeline: one bar per item, grouped rows, zoom levels | 4 h | 0 h | 4 h | Planned | — | [F-024-T03](#f-024-t03) | library |
-| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Calendar: sessions and night slots on days | 3 h | 0 h | 3 h | Planned | — | [F-024-T03](#f-024-t03) | library |
-| 🟢 Small | <a id="f-024-t03"></a>F-024-T03 — Release the timeline and calendar | 0.5 h | 0 h | 0.5 h | Planned | [F-024-T01](#f-024-t01), [F-024-T02](#f-024-t02) | — | library |
-| 🔴 Large | **Total** | 7.5 h | 0 h (0 of 3 steps recorded) | 7.5 h | 0 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-024-t01"></a>F-024-T01 — Gantt-style timeline: one bar per item, grouped rows, zoom levels | 4 h | 0 h | 4 h | Implemented; verification pending | — | [F-024-T03](#f-024-t03) | library | [PR #133](https://github.com/voidbrain/bricks/pull/133) implemented |
+| 🟡 Medium | <a id="f-024-t02"></a>F-024-T02 — Calendar: sessions and night slots on days | 3 h | 0 h | 3 h | Planned | — | [F-024-T03](#f-024-t03) | library | — |
+| 🟢 Small | <a id="f-024-t03"></a>F-024-T03 — Release the timeline and calendar | 0.5 h | 0 h | 0.5 h | Planned | [F-024-T01](#f-024-t01), [F-024-T02](#f-024-t02) | — | library | — |
+| 🔴 Large | **Total** | 7.5 h | 0 h (0 of 3 steps recorded) | 7.5 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -919,7 +919,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Recorded in [#88](https://github.com/voidbrain/bricks/pull/88) |
+| PR / evidence | Steps: F-024-T01: [PR #133](https://github.com/voidbrain/bricks/pull/133) implemented. Recorded in [#88](https://github.com/voidbrain/bricks/pull/88) |
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |

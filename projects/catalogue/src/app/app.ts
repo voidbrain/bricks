@@ -34,8 +34,11 @@ import {
   BxToast,
   BxToggle,
   BxIconButton,
+  BxGantt,
   BxWorkGraph,
   type BarChartDatum,
+  type GanttItem,
+  type GanttMarker,
   type ComboboxOption,
   type ComboboxSort,
   type DonutChartSlice,
@@ -136,6 +139,7 @@ const SPRITE =
     BxToast,
     BxToggle,
     BxIconButton,
+    BxGantt,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -502,6 +506,15 @@ const SPRITE =
         [highlight]="workGraphLineage()"
         (nodeFocus)="workGraphFocus.set($event)"
       />
+
+      <h3>Gantt timeline</h3>
+      <bx-gantt
+        [label]="'Forecast (' + key + ')'"
+        [items]="ganttItems"
+        [markers]="ganttMarkers"
+        (itemSelect)="ganttSelected.set($event)"
+      />
+      <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
 
       <h3>Sortable list</h3>
       <bx-sortable-list
@@ -1105,6 +1118,30 @@ export class App {
   protected readonly sortableOrder = signal<readonly string[]>([]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
+  protected readonly ganttSelected = signal('');
+  protected readonly ganttItems: GanttItem[] = [
+    {
+      id: 'G-01',
+      label: 'Core tokens',
+      group: 'Library',
+      start: '2026-12-07',
+      end: '2026-12-10',
+      tone: 'accent',
+    },
+    {
+      id: 'G-02',
+      label: 'Weekend build',
+      group: 'Library',
+      start: '2026-12-12',
+      end: '2026-12-14',
+      tone: 'ok',
+    },
+    { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
+  ];
+  protected readonly ganttMarkers: GanttMarker[] = [
+    { id: 'M-1', label: 'Beta', date: '2026-12-14', kind: 'milestone' },
+    { id: 'M-2', label: 'Launch', date: '2026-12-18', kind: 'goal' },
+  ];
   protected readonly workGraphVisible = signal<readonly string[]>([]);
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
