@@ -507,11 +507,6 @@ const VIEW_MARGIN = 400;
       gap: var(--bx-space-3);
     }
     .bx-wg-head {
-      position: sticky;
-      top: 0;
-      z-index: 4;
-      background: var(--bx-surface);
-      padding-block: var(--bx-space-1);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -568,6 +563,7 @@ const VIEW_MARGIN = 400;
       gap: var(--bx-space-1);
     }
     .bx-wg-btn {
+      box-sizing: border-box;
       min-inline-size: 24px;
       min-block-size: 24px;
       background: var(--bx-surface-raised);
