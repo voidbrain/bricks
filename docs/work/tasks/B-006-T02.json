@@ -4,11 +4,12 @@
   "parent": "B-006",
   "title": "Ship the listbox fix in the next Bricks release the owner approves",
   "goal": "NERV can adopt options that keep their height (𖣂 NERV:B-234-T02)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Split from B-006-T01 on 2026-12-06: the fix landed, but a release waits for the owner (Bricks 0.11.0 was not approved yet)",
     "The listbox fix ships in the next release the owner approves; 𖣂 NERV:B-234-T02 is told the version",
-    "2026-12-06: in the 0.11.0 release (version and changelog in the release PR, owner approval in chat 2026-12-06: \"bricks approved\"); the agent tags v0.11.0 once it merges on green CI; the npm publish then runs through the npm environment"
+    "2026-12-06: in the 0.11.0 release (version and changelog in the release PR, owner approval in chat 2026-12-06: \"bricks approved\"); the agent tags v0.11.0 once it merges on green CI; the npm publish then runs through the npm environment",
+    "2026-12-06, implemented: release PR #117 merged; tag v0.11.0 on its merge commit 24922eb; the Release v0.11.0 workflow (actions run 47621990159) published @voidbrain/bricks 0.11.0 to npm after the owner approved the npm environment (`npm view @voidbrain/bricks version` → 0.11.0). 𖣂 NERV:B-234-T02 adopts it (nerv#1164)"
   ],
   "dependsOn": [
     "B-006-T01"
