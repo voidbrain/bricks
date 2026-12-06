@@ -55,6 +55,10 @@
     {
       "pr": 121,
       "note": "drag"
+    },
+    {
+      "pr": 127,
+      "note": "closed"
     }
   ],
   "areas": [
