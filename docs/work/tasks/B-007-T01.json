@@ -4,11 +4,12 @@
   "parent": "B-007",
   "title": "A column chart's category icon takes the chart text colour",
   "goal": "An icon under a column reads in every theme",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-06 in 𖣂 NERV:F-149-T05: `text.icon` in bx-stacked-bar-chart and bx-bar-chart has no fill, so a text glyph is black (contrast 1.06 on the dark chart)",
     "`.icon` fills with the chart text colour (--bx-chart-fg) in both charts; a test fails first (fill and text contrast in every theme); axe clean",
-    "In the next release; 𖣂 NERV then drops its `fill: var(--text)` workaround in web/src/summary-panel.ts"
+    "In the next release; 𖣂 NERV then drops its `fill: var(--text)` workaround in web/src/summary-panel.ts",
+    "2026-12-06, implemented (Antigravity queue): added fill: var(--bx-chart-fg) to .icon in both bar-chart.ts and stacked-bar-chart.ts; failing Playwright test committed first asserting computed fill equals --bx-chart-fg and AA contrast in every theme."
   ],
   "dependsOn": [],
   "resources": [

@@ -367,7 +367,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-007-T01 — A column chart's category icon takes the chart text colour (Planned).
+💻 **→** Next: B-007-T01 — A column chart's category icon takes the chart text colour (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -379,7 +379,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — A column chart's category icon takes the chart text colour | 0.5 h | 0 h | 0.5 h | Planned | library |
+| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — A column chart's category icon takes the chart text colour | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library |
 | 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
 
 <details>
