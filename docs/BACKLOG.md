@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 87 h across 69 open steps of 18 features and 5 other records. 6.25 h of actual effort recorded on 7 steps. Generated from the task files.
+**Remaining effort:** 81.5 h across 69 open steps of 18 features and 5 other records. 9.75 h of actual effort recorded on 10 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -488,6 +488,84 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-022"></a>[✨ F-022](#top)
+
+**bx-sortable-list drag catches up with 𖣂 NERV: the row follows the pointer, a gap opens, a drop placeholder**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-022-T01 — bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-04, from 𖣂 NERV:B-206 (nerv#1004): 𖣂 NERV keeps a local copy of bx-sortable-list (bricks 0.6.0) until nerv:F-130-T20 swaps to it, and that copy gained drag behaviour bricks lacks: the dragged row follows the pointer (B-194), passed rows slide to open a gap (B-197), the drop slot is measured at grab time so nothing flips (B-206), and a placeholder the size of the row marks the landing (B-206, the owner idea). bricks moves rows in the DOM on each pointer move instead. The swap would lose all four. |
+| **Reproduce** | Catalogue, sortable list: drag a row: rows jump instantly to the new order on each move; no row follows the pointer and no placeholder shows the landing. |
+| **Check** | bx-sortable-list drags as 𖣂 NERV does after nerv#1004, with a browser test committed failing first; released; nerv:F-130-T20 told the version. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-022-t01"></a>F-022-T01 — bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing | 2 h | 1 h so far (stated) | 0 h | Implemented; verification pending | — | [F-022-T02](#f-022-t02) | library | [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded; [PR #121](https://github.com/voidbrain/bricks/pull/121) drag |
+| 🟢 Small | <a id="f-022-t02"></a>F-022-T02 — Agent: release the sortable list drag | 0.5 h | 0 h | 0.5 h | Planned | [F-022-T01](#f-022-t01) | — | library | [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded |
+| 🟢 Small | **Total** | 2.5 h | 1 h (1 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-022.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-022-T01: [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded; [PR #121](https://github.com/voidbrain/bricks/pull/121) drag · F-022-T02: [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded. Plan: [#84](https://github.com/voidbrain/bricks/pull/84); [#121](https://github.com/voidbrain/bricks/pull/121) |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
+### <a id="f-023"></a>[✨ F-023](#top)
+
+**Column charts: category icons with the name on hover**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-023-T01 — Category icons on the column charts, the name on hover (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-04 in a 𖣂 NERV session, on the Workshop's steps chart: "new variant, can use just the proj icon so dont need to rotate (proper proj name on hover)". Rotated project names are hard to read; each project already has an icon (the coordinator's .solution.json). |
+| **Reproduce** | NERV Workshop, Charts: the steps chart rotates its project names. |
+| **Check** | F-023-T01's tests and catalogue page; NERV shows icons after F-149-T05. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-023-t01"></a>F-023-T01 — Category icons on the column charts, the name on hover | 2 h | 1 h so far (stated) | 0 h | Implemented; verification pending | — | [F-023-T02](#f-023-t02) | library | [PR #122](https://github.com/voidbrain/bricks/pull/122) icons |
+| 🟢 Small | <a id="f-023-t02"></a>F-023-T02 — Release the icon axis in a version NERV can install | 0.5 h | 0 h | 0.5 h | Planned | [F-023-T01](#f-023-t01) | — | library | — |
+| 🟢 Small | **Total** | 2.5 h | 1 h (1 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-023.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-023-T01: [PR #122](https://github.com/voidbrain/bricks/pull/122) icons. Recorded in [#87](https://github.com/voidbrain/bricks/pull/87); [#122](https://github.com/voidbrain/bricks/pull/122) |
+| Opened | 2026-12-04 |
+| Verification | Pending |
+| Reviewed | 2026-12-04 |
+
+</details>
+
+---
 ### <a id="f-026"></a>[✨ F-026](#top)
 
 **A ring meter: a small donut gauge with a letter inside and a pace mark, for NERV's usage bar**
@@ -737,93 +815,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="f-022"></a>[✨ F-022](#top)
-
-**bx-sortable-list drag catches up with 𖣂 NERV: the row follows the pointer, a gap opens, a drop placeholder**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-022-T01 — bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing (Planned).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-04, from 𖣂 NERV:B-206 (nerv#1004): 𖣂 NERV keeps a local copy of bx-sortable-list (bricks 0.6.0) until nerv:F-130-T20 swaps to it, and that copy gained drag behaviour bricks lacks: the dragged row follows the pointer (B-194), passed rows slide to open a gap (B-197), the drop slot is measured at grab time so nothing flips (B-206), and a placeholder the size of the row marks the landing (B-206, the owner idea). bricks moves rows in the DOM on each pointer move instead. The swap would lose all four. |
-| **Reproduce** | Catalogue, sortable list: drag a row: rows jump instantly to the new order on each move; no row follows the pointer and no placeholder shows the landing. |
-| **Check** | bx-sortable-list drags as 𖣂 NERV does after nerv#1004, with a browser test committed failing first; released; nerv:F-130-T20 told the version. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-022-t01"></a>F-022-T01 — bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing | 2 h | 0 h | 2 h | Planned | — | [F-022-T02](#f-022-t02) | library | [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded |
-| 🟢 Small | <a id="f-022-t02"></a>F-022-T02 — Agent: release the sortable list drag | 0.5 h | 0 h | 0.5 h | Planned | [F-022-T01](#f-022-t01) | — | library | [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-022.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-022-T01: [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded · F-022-T02: [PR #84](https://github.com/voidbrain/bricks/pull/84) recorded. Plan: [#84](https://github.com/voidbrain/bricks/pull/84) |
-| Opened | 2026-12-04 |
-| Verification | Pending |
-| Reviewed | 2026-12-04 |
-
-</details>
-
----
-### <a id="f-023"></a>[✨ F-023](#top)
-
-**Column charts: category icons with the name on hover**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-023-T01 — Category icons on the column charts, the name on hover (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-04 in a 𖣂 NERV session, on the Workshop's steps chart: "new variant, can use just the proj icon so dont need to rotate (proper proj name on hover)". Rotated project names are hard to read; each project already has an icon (the coordinator's .solution.json). |
-| **Reproduce** | NERV Workshop, Charts: the steps chart rotates its project names. |
-| **Check** | F-023-T01's tests and catalogue page; NERV shows icons after F-149-T05. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-023-t01"></a>F-023-T01 — Category icons on the column charts, the name on hover | 2 h | 0 h | 2 h | Planned | — | [F-023-T02](#f-023-t02) | library |
-| 🟢 Small | <a id="f-023-t02"></a>F-023-T02 — Release the icon axis in a version NERV can install | 0.5 h | 0 h | 0.5 h | Planned | [F-023-T01](#f-023-t01) | — | library |
-| 🟡 Medium | **Total** | 2.5 h | 0 h (0 of 2 steps recorded) | 2.5 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-023.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Recorded in [#87](https://github.com/voidbrain/bricks/pull/87) |
-| Opened | 2026-12-04 |
-| Verification | Pending |
-| Reviewed | 2026-12-04 |
-
-</details>
-
----
 ### <a id="f-021"></a>[✨ F-021](#top)
 
 **Panel surfaces: dashboard panels also registered as genUI surface types**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 7.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation (Planned).
+💻 **→** Next: F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -835,9 +835,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-021-t06"></a>F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan |
+| 🟢 Small | <a id="f-021-t06"></a>F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation | 1.5 h | 1.5 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan; [PR #120](https://github.com/voidbrain/bricks/pull/120) surface |
 | 🔴 Large | <a id="f-021-t07"></a>F-021-T07 — Board surface: boxes, notes, arrows and groups both the owner and a model edit | 6 h | 0 h | 6 h | Planned | library | [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan |
-| 🔴 Large | **Total** | 14 h | 5 h (5 of 7 steps recorded) | 7.5 h | 5 of 7 completed | | |
+| 🔴 Large | **Total** | 14 h | 6.5 h (6 of 7 steps recorded) | 6 h | 5 of 7 completed | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -858,7 +858,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented · F-021-T02: [PR #101](https://github.com/voidbrain/bricks/pull/101) implemented · F-021-T03: [PR #102](https://github.com/voidbrain/bricks/pull/102) implemented · F-021-T04: [PR #103](https://github.com/voidbrain/bricks/pull/103) implemented · F-021-T05: [PR #104](https://github.com/voidbrain/bricks/pull/104) implemented · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100); [#101](https://github.com/voidbrain/bricks/pull/101); [#102](https://github.com/voidbrain/bricks/pull/102); [#103](https://github.com/voidbrain/bricks/pull/103); [#104](https://github.com/voidbrain/bricks/pull/104); [#105](https://github.com/voidbrain/bricks/pull/105); [#107](https://github.com/voidbrain/bricks/pull/107) |
+| PR / evidence | Steps: F-021-T01: [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented · F-021-T02: [PR #101](https://github.com/voidbrain/bricks/pull/101) implemented · F-021-T03: [PR #102](https://github.com/voidbrain/bricks/pull/102) implemented · F-021-T04: [PR #103](https://github.com/voidbrain/bricks/pull/103) implemented · F-021-T05: [PR #104](https://github.com/voidbrain/bricks/pull/104) implemented · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan; [PR #120](https://github.com/voidbrain/bricks/pull/120) surface · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100); [#101](https://github.com/voidbrain/bricks/pull/101); [#102](https://github.com/voidbrain/bricks/pull/102); [#103](https://github.com/voidbrain/bricks/pull/103); [#104](https://github.com/voidbrain/bricks/pull/104); [#105](https://github.com/voidbrain/bricks/pull/105); [#107](https://github.com/voidbrain/bricks/pull/107); [#120](https://github.com/voidbrain/bricks/pull/120) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |

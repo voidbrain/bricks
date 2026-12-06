@@ -66,6 +66,8 @@ const PAD_HORIZONTAL = { l: 172, r: 64, t: 8, b: 24 };
 const LABEL_ANCHOR_DROP = 10;
 const LABEL_PAD_EXTRA = 4;
 const LABEL_DEPTH_HALF = 7;
+// a category icon's baseline sits this far below the plot (F-023)
+const ICON_DROP = 20;
 
 let nextStackedId = 0;
 
@@ -120,18 +122,25 @@ const part = (v: number | undefined): number =>
           }
 
           @for (c of m.categories; track $index) {
-            <text
-              [attr.class]="c.rot ? 'cat' : 'tick'"
-              [attr.x]="c.cx"
-              [attr.y]="c.cy"
-              [attr.text-anchor]="c.cAnchor"
-              [attr.transform]="c.rot"
-            >
-              {{ c.text }}
-              @if (c.text !== c.label) {
+            @if (c.icon) {
+              <text class="icon" [attr.x]="c.cx" [attr.y]="c.cy" text-anchor="middle">
+                {{ c.icon }}
                 <title>{{ c.label }}</title>
-              }
-            </text>
+              </text>
+            } @else {
+              <text
+                [attr.class]="c.rot ? 'cat' : 'tick'"
+                [attr.x]="c.cx"
+                [attr.y]="c.cy"
+                [attr.text-anchor]="c.cAnchor"
+                [attr.transform]="c.rot"
+              >
+                {{ c.text }}
+                @if (c.text !== c.label) {
+                  <title>{{ c.label }}</title>
+                }
+              </text>
+            }
             <text class="value" [attr.x]="c.tx" [attr.y]="c.ty" [attr.text-anchor]="c.tAnchor">
               {{ c.totalText }}
             </text>
@@ -212,6 +221,10 @@ const part = (v: number | undefined): number =>
       font-size: var(--bx-font-size-sm);
       font-family: var(--bx-font);
     }
+    .icon {
+      font-size: var(--bx-font-size-lg);
+      font-family: var(--bx-font);
+    }
     .cat {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-md);
@@ -256,6 +269,11 @@ export class BxStackedBarChart {
     transform: toChartOrientation,
   });
   readonly categories = input<readonly string[]>([]);
+  /**
+   * A short glyph per category name (a project's icon), drawn unrotated on a column chart's axis in place of the
+   * name, which becomes its tooltip and stays in the table (F-023). Horizontal bars show the name.
+   */
+  readonly categoryIcons = input<Readonly<Record<string, string>>>({});
   readonly series = input<readonly StackedBarSeries[]>([]);
   readonly height = input(200, { transform: (v: unknown) => numberAttribute(v, 200) });
   readonly emptyText = input('No data');
@@ -299,12 +317,17 @@ export class BxStackedBarChart {
     const rawH = this.height();
     // a column rotates its category labels (F-019): the band step picks the angle, the rotated width
     // the space below the axis, and that space the height floor
-    const rotation = horizontal
-      ? null
-      : categoryLabelRotation(
-          cats.map(fitChartLabel),
-          bandScale(cats.length, [PAD_VERTICAL.l, W - PAD_VERTICAL.r]).step,
-        );
+    // a category with an icon (F-023) needs no rotated label
+    const icons = this.categoryIcons();
+    const iconOf = (category: string) => (!horizontal && icons[category]) || null;
+    const named = cats.filter((c) => !iconOf(c));
+    const rotation =
+      horizontal || !named.length
+        ? null
+        : categoryLabelRotation(
+            named.map(fitChartLabel),
+            bandScale(cats.length, [PAD_VERTICAL.l, W - PAD_VERTICAL.r]).step,
+          );
     const padB = rotation
       ? Math.max(pad.b, LABEL_ANCHOR_DROP + LABEL_PAD_EXTRA + rotation.depth)
       : pad.b;
@@ -353,6 +376,7 @@ export class BxStackedBarChart {
         return {
           label: category,
           text,
+          icon: null,
           totalText: this.formatValue(totals[c]!),
           cx: pad.l - 6,
           cy: mid + 4,
@@ -363,6 +387,20 @@ export class BxStackedBarChart {
           tAnchor: 'start',
         };
       }
+      const total = { tx: mid, ty: end - 4, tAnchor: 'middle' };
+      const icon = iconOf(category);
+      if (icon) {
+        const cy = h - padB + ICON_DROP;
+        const at = { cx: mid, cy, cAnchor: 'middle', rot: null };
+        return {
+          label: category,
+          text,
+          icon,
+          totalText: this.formatValue(totals[c]!),
+          ...at,
+          ...total,
+        };
+      }
       const cx =
         mid +
         (rotation!.angle === 45 ? (chartLabelWidth(text) * Math.SQRT1_2) / 2 : LABEL_DEPTH_HALF);
@@ -370,6 +408,7 @@ export class BxStackedBarChart {
       return {
         label: category,
         text,
+        icon: null,
         totalText: this.formatValue(totals[c]!),
         cx,
         cy,
