@@ -3,6 +3,10 @@
 // No framework imports, no graph library, no calendar dates, no three-point (PERT) estimates.
 
 export type WorkGraphNodeState = 'done' | 'available' | 'locked' | 'blocked';
+export type WorkGraphKanbanColumn = 'in-progress' | 'in-pr' | 'planned' | 'done';
+export type WorkGraphLayoutMode = 'queue' | 'situation' | 'matrix' | 'treemap' | 'tree' | 'list';
+export type WorkGraphMatrixRowBy = 'area' | 'project' | 'queue';
+export type WorkGraphMatrixColumnBy = 'state' | 'kanban' | 'week';
 
 export interface WorkGraphNode {
   id: string;
@@ -16,6 +20,11 @@ export interface WorkGraphNode {
   critical: boolean;
   link?: string | null;
   subtitle?: string;
+  area?: string;
+  project?: string;
+  queue?: string;
+  kanban?: WorkGraphKanbanColumn;
+  week?: string;
 }
 
 export interface WorkGraphEdge {
@@ -277,6 +286,19 @@ export function layoutWorkGraph(
       height: CARD_H,
     };
   });
+  return routePlacedNodes(placedNodes, edges, cols, rows, cycle, mode, shape);
+}
+
+function routePlacedNodes(
+  placedNodes: WorkGraphPlacedNode[],
+  edges: readonly WorkGraphEdge[],
+  cols: number,
+  rows: number,
+  cycle: string[] | null,
+  mode: WorkGraphLineMode,
+  shape: WorkGraphLineShape,
+): WorkGraphLayout {
+  const colX = (c: number) => PAD + c * (WORK_GRAPH_CARD_WIDTH + COL_GAP);
   const placedById = new Map(placedNodes.map((p) => [p.node.id, p]));
 
   const routes: Route[] = [];
@@ -455,4 +477,257 @@ export function layoutWorkGraph(
     edges: placedEdges,
     cycle,
   };
+}
+
+// --- F-017-T11: additional pure graph layouts ---
+
+/** Situation tree: rows by dependency depth (roots at row 0), queue order (`rank`, then `id`) inside each row. */
+export function layoutSituationTree(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  options: WorkGraphLayoutOptions = {},
+): WorkGraphLayout {
+  const mode = options.lines ?? 'gaps';
+  const shape = options.shape ?? 'rounded';
+  if (!nodes.length) {
+    return { width: 320, height: 120, columns: 1, nodes: [], edges: [], cycle: null };
+  }
+  const ids = new Set(nodes.map((n) => n.id));
+  const preds = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  const succs = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  for (const e of edges) {
+    if (ids.has(e.from) && ids.has(e.to)) {
+      preds.get(e.to)!.push(e.from);
+      succs.get(e.from)!.push(e.to);
+    }
+  }
+  const cycle = detectCycle([...ids], succs);
+
+  const depth = new Map<string, number>();
+  const visiting = new Set<string>();
+  const depthOf = (id: string): number => {
+    if (depth.has(id)) return depth.get(id)!;
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    const ps = preds.get(id) ?? [];
+    const d = ps.length ? Math.max(...ps.map((p) => depthOf(p) + 1)) : 0;
+    visiting.delete(id);
+    depth.set(id, d);
+    return d;
+  };
+  for (const n of nodes) depthOf(n.id);
+
+  const byRow = new Map<number, WorkGraphNode[]>();
+  for (const n of nodes) {
+    const d = depth.get(n.id) ?? 0;
+    const list = byRow.get(d) ?? [];
+    list.push(n);
+    byRow.set(d, list);
+  }
+  const maxRow = Math.max(...byRow.keys());
+  const rows = maxRow + 1;
+  let maxCols = 1;
+  const colX = (c: number) => PAD + c * (WORK_GRAPH_CARD_WIDTH + COL_GAP);
+  const placedNodes: WorkGraphPlacedNode[] = [];
+  let index = 0;
+  for (let r = 0; r < rows; r++) {
+    const list = (byRow.get(r) ?? []).sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+    maxCols = Math.max(maxCols, list.length);
+    list.forEach((node, column) => {
+      placedNodes.push({
+        node,
+        index: index++,
+        row: r,
+        column,
+        x: colX(column),
+        y: 0,
+        width: WORK_GRAPH_CARD_WIDTH,
+        height: CARD_H,
+      });
+    });
+  }
+  return routePlacedNodes(placedNodes, edges, maxCols, rows, cycle, mode, shape);
+}
+
+export interface WorkGraphMatrixCell {
+  column: string;
+  nodes: WorkGraphNode[];
+}
+
+export interface WorkGraphMatrixRow {
+  key: string;
+  cells: WorkGraphMatrixCell[];
+}
+
+export interface WorkGraphMatrix {
+  columns: string[];
+  rows: WorkGraphMatrixRow[];
+}
+
+const STATE_COLUMNS: readonly WorkGraphNodeState[] = ['available', 'locked', 'blocked', 'done'];
+const KANBAN_COLUMNS: readonly WorkGraphKanbanColumn[] = [
+  'in-progress',
+  'in-pr',
+  'planned',
+  'done',
+];
+
+/** Matrix: rows by area, project or queue; columns by state, Kanban or forecast week. */
+export function layoutMatrix(
+  nodes: readonly WorkGraphNode[],
+  options: { rowsBy: WorkGraphMatrixRowBy; columnsBy: WorkGraphMatrixColumnBy },
+): WorkGraphMatrix {
+  const ordered = [...nodes].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+  const rowKey = (n: WorkGraphNode): string => n[options.rowsBy] ?? 'unassigned';
+  const colKey = (n: WorkGraphNode): string => {
+    if (options.columnsBy === 'state') return n.state;
+    if (options.columnsBy === 'kanban')
+      return n.kanban ?? (n.state === 'done' ? 'done' : 'planned');
+    return n.week ?? 'unscheduled';
+  };
+  const columns: string[] =
+    options.columnsBy === 'state'
+      ? [...STATE_COLUMNS]
+      : options.columnsBy === 'kanban'
+        ? [...KANBAN_COLUMNS]
+        : [...new Set(ordered.map(colKey))].sort();
+  const rowKeys = [...new Set(ordered.map(rowKey))].sort();
+  const rows: WorkGraphMatrixRow[] = rowKeys.map((key) => {
+    const inRow = ordered.filter((n) => rowKey(n) === key);
+    return {
+      key,
+      cells: columns.map((column) => ({
+        column,
+        nodes: inRow.filter((n) => colKey(n) === column),
+      })),
+    };
+  });
+  return { columns, rows };
+}
+
+export interface WorkGraphTreemapRect {
+  node: WorkGraphNode;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  weight: number;
+}
+
+/** Deterministic slice-and-dice treemap over nodes weighted by hours (minimum 1). */
+export function layoutTreemap(
+  nodes: readonly WorkGraphNode[],
+  width: number,
+  height: number,
+): WorkGraphTreemapRect[] {
+  if (!nodes.length || width <= 0 || height <= 0) return [];
+  const items = [...nodes]
+    .map((node) => ({ node, weight: Math.max(1, node.remainingHours ?? node.actualHours ?? 1) }))
+    .sort(
+      (a, b) =>
+        b.weight - a.weight || a.node.rank - b.node.rank || a.node.id.localeCompare(b.node.id),
+    );
+  const out: WorkGraphTreemapRect[] = [];
+  const split = (list: typeof items, x: number, y: number, w: number, h: number): void => {
+    if (list.length === 1) {
+      out.push({ node: list[0]!.node, x, y, width: w, height: h, weight: list[0]!.weight });
+      return;
+    }
+    const total = list.reduce((s, i) => s + i.weight, 0);
+    let acc = 0;
+    let cut = 1;
+    for (let i = 0; i < list.length - 1; i++) {
+      acc += list[i]!.weight;
+      cut = i + 1;
+      if (acc >= total / 2) break;
+    }
+    const left = list.slice(0, cut);
+    const right = list.slice(cut);
+    const ratio = left.reduce((s, i) => s + i.weight, 0) / total;
+    if (w >= h) {
+      const lw = w * ratio;
+      split(left, x, y, lw, h);
+      split(right, x + lw, y, w - lw, h);
+    } else {
+      const lh = h * ratio;
+      split(left, x, y, w, lh);
+      split(right, x, y + lh, w, h - lh);
+    }
+  };
+  split(items, 0, 0, width, height);
+  return out;
+}
+
+export interface WorkGraphTreeRow {
+  node: WorkGraphNode;
+  depth: number;
+  parentId: string | null;
+  hasChildren: boolean;
+}
+
+/** Indented tree rows: prerequisites leading to `goalId`, or downstream from roots when `goalId` is omitted. */
+export function layoutTreeRows(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  goalId?: string | null,
+): WorkGraphTreeRow[] {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const byRank = (a: string, b: string) =>
+    (byId.get(a)!.rank ?? 0) - (byId.get(b)!.rank ?? 0) || a.localeCompare(b);
+  const childrenOf = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  const hasParent = new Set<string>();
+  for (const e of edges) {
+    if (!byId.has(e.from) || !byId.has(e.to)) continue;
+    if (goalId) {
+      childrenOf.get(e.to)!.push(e.from);
+    } else {
+      childrenOf.get(e.from)!.push(e.to);
+      hasParent.add(e.to);
+    }
+  }
+  const roots =
+    goalId && byId.has(goalId)
+      ? [goalId]
+      : nodes
+          .filter((n) => !hasParent.has(n.id))
+          .map((n) => n.id)
+          .sort(byRank);
+  const out: WorkGraphTreeRow[] = [];
+  const seen = new Set<string>();
+  const walk = (id: string, depth: number, parentId: string | null) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const kids = [...new Set(childrenOf.get(id) ?? [])].sort(byRank);
+    out.push({ node: byId.get(id)!, depth, parentId, hasChildren: kids.length > 0 });
+    for (const k of kids) walk(k, depth + 1, id);
+  };
+  for (const r of roots) walk(r, 0, null);
+  return out;
+}
+
+export interface WorkGraphListRow {
+  index: number;
+  node: WorkGraphNode;
+  dependsOn: string[];
+  unlocks: string[];
+}
+
+/** Flat queue-ordered list rows with each step's upstream dependencies and downstream unlocks. */
+export function layoutListRows(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): WorkGraphListRow[] {
+  const ordered = [...nodes].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+  const preds = new Map<string, string[]>();
+  const succs = new Map<string, string[]>();
+  for (const e of edges) {
+    preds.set(e.to, [...(preds.get(e.to) ?? []), e.from]);
+    succs.set(e.from, [...(succs.get(e.from) ?? []), e.to]);
+  }
+  return ordered.map((node, index) => ({
+    index,
+    node,
+    dependsOn: (preds.get(node.id) ?? []).sort(),
+    unlocks: (succs.get(node.id) ?? []).sort(),
+  }));
 }
