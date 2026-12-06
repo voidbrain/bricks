@@ -1,0 +1,206 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import {
+  BxWorkGraph,
+  layoutListRows,
+  layoutMatrix,
+  layoutSituationTree,
+  layoutTreeRows,
+  layoutTreemap,
+  type WorkGraphEdge,
+  type WorkGraphLayoutMode,
+  type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixRowBy,
+  type WorkGraphNode,
+} from './work-graph';
+
+function node(id: string, over: Partial<WorkGraphNode> = {}): WorkGraphNode {
+  return {
+    id,
+    label: `Step ${id}`,
+    rank: 1,
+    remainingHours: 2,
+    actualHours: null,
+    slack: 0,
+    state: 'available',
+    critical: false,
+    ...over,
+  };
+}
+
+describe('Work graph pure layouts (F-017-T11)', () => {
+  const sampleNodes: WorkGraphNode[] = [
+    node('A', {
+      rank: 2,
+      area: 'ui',
+      project: 'bricks',
+      queue: 'Q1',
+      kanban: 'done',
+      state: 'done',
+      week: '2026-W50',
+      remainingHours: 0,
+      actualHours: 3,
+    }),
+    node('B', {
+      rank: 1,
+      area: 'core',
+      project: 'nerv',
+      queue: 'Q1',
+      kanban: 'in-progress',
+      state: 'available',
+      week: '2026-W50',
+      remainingHours: 4,
+    }),
+    node('C', {
+      rank: 3,
+      area: 'ui',
+      project: 'bricks',
+      queue: 'Q2',
+      kanban: 'in-pr',
+      state: 'locked',
+      week: '2026-W51',
+      remainingHours: 2,
+    }),
+    node('D', {
+      rank: 4,
+      area: 'core',
+      project: 'nerv',
+      queue: 'Q2',
+      kanban: 'planned',
+      state: 'blocked',
+      week: '2026-W51',
+      remainingHours: 6,
+    }),
+  ];
+  const sampleEdges: WorkGraphEdge[] = [
+    { from: 'A', to: 'C' },
+    { from: 'B', to: 'C' },
+    { from: 'C', to: 'D' },
+  ];
+
+  it('layoutSituationTree puts each dependency depth on its own row, sorted by queue rank inside', () => {
+    const res = layoutSituationTree(sampleNodes, sampleEdges);
+    const byId = new Map(res.nodes.map((p) => [p.node.id, p]));
+    expect(byId.get('B')!.row).toBe(0);
+    expect(byId.get('A')!.row).toBe(0);
+    // B has rank 1, A has rank 2 -> B comes before A in depth 0
+    expect(byId.get('B')!.column).toBe(0);
+    expect(byId.get('A')!.column).toBe(1);
+    expect(byId.get('C')!.row).toBe(1);
+    expect(byId.get('D')!.row).toBe(2);
+    expect(res.edges.length).toBe(3);
+    expect(res.cycle).toBeNull();
+  });
+
+  it('layoutMatrix groups rows by area, project or queue and columns by state, kanban or week', () => {
+    const kanban = layoutMatrix(sampleNodes, { rowsBy: 'area', columnsBy: 'kanban' });
+    expect(kanban.columns).toEqual(['in-progress', 'in-pr', 'planned', 'done']);
+    expect(kanban.rows.map((r) => r.key)).toEqual(['core', 'ui']);
+    const uiRow = kanban.rows.find((r) => r.key === 'ui')!;
+    expect(uiRow.cells.find((c) => c.column === 'done')!.nodes.map((n) => n.id)).toEqual(['A']);
+    expect(uiRow.cells.find((c) => c.column === 'in-pr')!.nodes.map((n) => n.id)).toEqual(['C']);
+
+    const byQueue = layoutMatrix(sampleNodes, { rowsBy: 'queue', columnsBy: 'week' });
+    expect(byQueue.rows.map((r) => r.key)).toEqual(['Q1', 'Q2']);
+    expect(byQueue.columns).toEqual(['2026-W50', '2026-W51']);
+
+    const byProject = layoutMatrix(sampleNodes, { rowsBy: 'project', columnsBy: 'state' });
+    expect(byProject.rows.map((r) => r.key)).toEqual(['bricks', 'nerv']);
+    expect(byProject.columns).toEqual(['available', 'locked', 'blocked', 'done']);
+  });
+
+  it('layoutTreemap fits every node inside the box with positive area and no overlap', () => {
+    const rects = layoutTreemap(sampleNodes, 400, 200);
+    expect(rects.length).toBe(4);
+    for (const r of rects) {
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.y).toBeGreaterThanOrEqual(0);
+      expect(r.width).toBeGreaterThan(0);
+      expect(r.height).toBeGreaterThan(0);
+      expect(r.x + r.width).toBeLessThanOrEqual(400.01);
+      expect(r.y + r.height).toBeLessThanOrEqual(200.01);
+    }
+    const totalArea = rects.reduce((s, r) => s + r.width * r.height, 0);
+    expect(Math.round(totalArea)).toBe(400 * 200);
+  });
+
+  it('layoutTreeRows builds indented rows to a goal (prerequisites) and from roots', () => {
+    const toGoal = layoutTreeRows(sampleNodes, sampleEdges, 'D');
+    expect(toGoal.map((r) => [r.node.id, r.depth])).toEqual([
+      ['D', 0],
+      ['C', 1],
+      ['B', 2],
+      ['A', 2],
+    ]);
+    const fromRoots = layoutTreeRows(sampleNodes, sampleEdges);
+    expect(fromRoots[0].node.id).toBe('B');
+    expect(fromRoots[0].depth).toBe(0);
+  });
+
+  it('layoutListRows orders nodes by rank with dependsOn and unlocks', () => {
+    const rows = layoutListRows(sampleNodes, sampleEdges);
+    expect(rows.map((r) => r.node.id)).toEqual(['B', 'A', 'C', 'D']);
+    const c = rows.find((r) => r.node.id === 'C')!;
+    expect(c.dependsOn).toEqual(['A', 'B']);
+    expect(c.unlocks).toEqual(['D']);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [nodes]="nodes"
+      [edges]="edges"
+      [(layoutMode)]="mode"
+      [matrixRowsBy]="rowsBy()"
+      [matrixColumnsBy]="colsBy()"
+      [goalId]="goal()"
+      [showControls]="true"
+    />
+  `,
+})
+class LayoutHost {
+  readonly mode = signal<WorkGraphLayoutMode>('situation');
+  readonly rowsBy = signal<WorkGraphMatrixRowBy>('queue');
+  readonly colsBy = signal<WorkGraphMatrixColumnBy>('kanban');
+  readonly goal = signal<string | null>('B');
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, queue: 'Q1', area: 'core', kanban: 'in-progress' }),
+    node('B', { rank: 2, queue: 'Q2', area: 'ui', kanban: 'planned' }),
+  ];
+  readonly edges: WorkGraphEdge[] = [{ from: 'A', to: 'B' }];
+}
+
+describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
+  it('renders situation, matrix (with queue rows), treemap, tree, list and queue mark on cards', () => {
+    const f = TestBed.createComponent(LayoutHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+
+    // Controls stay together in the sticky bar
+    expect(el.querySelector('[data-testid="bx-wg-layout-select"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="bx-wg-zoom-in"]')).not.toBeNull();
+    // Queue mark on cards
+    expect(el.querySelector('.bx-wg-queue')?.textContent?.trim()).toBe('Q1');
+
+    f.componentInstance.mode.set('matrix');
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-wg-matrix"]')).not.toBeNull();
+    expect(el.textContent).toContain('Q1');
+    expect(el.textContent).toContain('in-progress');
+
+    f.componentInstance.mode.set('treemap');
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-wg-treemap"] [data-node-id]').length).toBe(2);
+
+    f.componentInstance.mode.set('tree');
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-wg-tree"] [data-node-id]').length).toBe(2);
+
+    f.componentInstance.mode.set('list');
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-wg-text-list"] [data-node-id]').length).toBe(2);
+  });
+});
