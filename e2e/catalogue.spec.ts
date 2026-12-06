@@ -171,6 +171,48 @@ test.describe('catalogue', () => {
     expect(outline).not.toBe('none');
   });
 
+  test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const bar = page.locator(`section[data-bx-theme="${theme}"] [data-testid="icon-buttons"]`);
+      await expect(bar.locator('bx-icon-button')).toHaveCount(9);
+      const first = bar.locator('bx-icon-button button').first();
+      await first.focus();
+      const tip = bar.locator('bx-icon-button [role="tooltip"]').first();
+      await expect(tip).toBeVisible();
+      await expect(tip).toHaveText('Collapse all');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="icon-buttons"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(tip).toBeHidden();
+    }
+
+    const bar = page.locator('section[data-bx-theme="eva"] [data-testid="icon-buttons"]');
+    const lines = bar.getByRole('button', { name: 'Dependency lines' });
+    await expect(lines).toHaveAttribute('aria-pressed', 'false');
+    await lines.focus();
+    await page.keyboard.press('Space');
+    await expect(lines).toHaveAttribute('aria-pressed', 'true');
+    expect(await lines.evaluate((el) => getComputedStyle(el, '::after').content)).not.toBe('none');
+    const box = await lines.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(24);
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+
+    const done = bar.getByRole('switch', { name: 'Show done' });
+    await done.focus();
+    await page.keyboard.press('Enter');
+    await expect(done).toHaveAttribute('aria-checked', 'true');
+
+    const chain = bar.getByRole('button', { name: 'Chain' });
+    await expect(chain).toHaveAttribute('aria-disabled', 'true');
+    await chain.focus();
+    await expect(chain).toBeFocused();
+  });
+
   test('live-view demo renders in every theme, keeps DOM nodes on unchanged updates, and patches single values', async ({
     page,
   }) => {

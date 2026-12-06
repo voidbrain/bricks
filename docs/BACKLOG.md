@@ -294,7 +294,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-006-t11"></a>F-006-T11 — bx-code-view: highlighted code and diffs, editable on request | 3 h | 0 h | 3 h | Planned | — | — | — | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟡 Medium | <a id="f-006-t12"></a>F-006-T12 — bx-git-graph: commits in lanes with branch chips | 3 h | 0 h | 3 h | Planned | — | — | — | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟢 Small | <a id="f-006-t13"></a>F-006-T13 — bx-button takes aria-expanded and aria-controls for buttons that show or hide a panel | 1 h | 0 h | 1 h | Planned | — | — | — | — |
-| 🟡 Medium | <a id="f-006-t14"></a>F-006-T14 — Icon buttons and icon toggles with a name on hover, and the Workshop toolbar icons | 2.5 h | 0 h | 2.5 h | Planned | — | — | library | — |
+| 🟡 Medium | <a id="f-006-t14"></a>F-006-T14 — Icon buttons and icon toggles with a name on hover, and the Workshop toolbar icons | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | — | library | — |
 | 🟡 Medium | <a id="f-006-t15"></a>F-006-T15 — bx-data-table: header hints, icon and mark cells, link and action cells, a row panel in place | 4 h | 0 h | 4 h | Planned | — | — | library | — |
 | 🟡 Medium | <a id="f-006-t03"></a>F-006-T03 — Migration note for NERV and the release that carries it | 2 h | 0 h | 2 h | Planned | [F-004-T06](#f-004-t06) | — | adoption | — |
 | 🟣 Very large | **Total** | 38.5 h | 0 h (0 of 15 steps recorded) | 21 h | 7 of 15 completed | | | | |

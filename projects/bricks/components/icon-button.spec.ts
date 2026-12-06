@@ -40,7 +40,7 @@ describe('bx-icon-button', () => {
     const b = button('plain');
     expect(b.getAttribute('type')).toBe('button');
     expect(b.getAttribute('aria-label')).toBe('Collapse all');
-    expect(b.textContent?.replace(/\s+/g, '')).toBe('Collapseall');
+    expect(b.textContent?.trim()).toBe('');
     const svg = el.querySelector('#plain button svg') as SVGElement;
     expect(svg.getAttribute('aria-hidden')).toBe('true');
   });
