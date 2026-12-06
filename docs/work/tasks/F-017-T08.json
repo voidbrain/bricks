@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Lines routed in the gaps between cards, with an arrowhead at each target",
   "goal": "Every line visibly joins the two cards it names, in every layout",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47)",
     "The layout routes a line between cards that are not neighbours through the gaps between rows and columns, never behind a card; lines sharing a gap are spaced apart; a dependency and an order line between the same two cards never share one route; every arrowhead shows at its target in every highlight state (nerv:B-210 builds it first in NERV as a self-contained layout function, moved here as is)",

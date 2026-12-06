@@ -106,6 +106,128 @@ describe('layoutWorkGraph (F-017-T04: queue order)', () => {
   });
 });
 
+type Pt = { x: number; y: number };
+type Box = { x: number; y: number; width: number; height: number };
+
+/** True when the segment p-q passes through the inside of the box (touching its border is fine). */
+function crossesBox(p: Pt, q: Pt, b: Box): boolean {
+  const minX = Math.min(p.x, q.x);
+  const maxX = Math.max(p.x, q.x);
+  const minY = Math.min(p.y, q.y);
+  const maxY = Math.max(p.y, q.y);
+  return minX < b.x + b.width && maxX > b.x && minY < b.y + b.height && maxY > b.y;
+}
+
+function onBorder(p: Pt, b: Box): boolean {
+  const inX = p.x >= b.x && p.x <= b.x + b.width;
+  const inY = p.y >= b.y && p.y <= b.y + b.height;
+  return (
+    (inX && (p.y === b.y || p.y === b.y + b.height)) ||
+    (inY && (p.x === b.x || p.x === b.x + b.width))
+  );
+}
+
+describe('layoutWorkGraph lines (F-017-T08: routed in the gaps)', () => {
+  const nine = Array.from({ length: 9 }, (_, i) => mkNode(`N${i + 1}`, { rank: i + 1 }));
+  const tangle: WorkGraphEdge[] = [
+    { from: 'N1', to: 'N2' },
+    { from: 'N1', to: 'N3' },
+    { from: 'N1', to: 'N9' },
+    { from: 'N3', to: 'N7' },
+    { from: 'N8', to: 'N2' },
+    { from: 'N6', to: 'N4' },
+    { from: 'N2', to: 'N5' },
+    { from: 'N5', to: 'N2' },
+    { from: 'N4', to: 'N6' },
+    { from: 'N7', to: 'N1' },
+  ];
+
+  it('runs every line in straight segments through the gaps, never across a card, ending on its target', () => {
+    const out = layoutWorkGraph(nine, tangle, 3);
+    const byId = new Map(out.nodes.map((n) => [n.node.id, n]));
+    expect(out.edges.length).toBe(tangle.length);
+    for (const e of out.edges) {
+      const pts = e.points;
+      expect(pts.length).toBeGreaterThanOrEqual(2);
+      for (let i = 1; i < pts.length; i++) {
+        const [p, q] = [pts[i - 1]!, pts[i]!];
+        expect(
+          p.x === q.x || p.y === q.y,
+          `${e.edge.from}->${e.edge.to} segment ${i} is straight`,
+        ).toBe(true);
+        for (const card of out.nodes) {
+          expect(
+            crossesBox(p, q, card),
+            `${e.edge.from}->${e.edge.to} crosses ${card.node.id}`,
+          ).toBe(false);
+        }
+      }
+      expect(onBorder(pts[0]!, byId.get(e.edge.from)!)).toBe(true);
+      expect(onBorder(pts[pts.length - 1]!, byId.get(e.edge.to)!)).toBe(true);
+    }
+  });
+
+  it('never lets two lines share a stretch, even both ways between the same two cards', () => {
+    const out = layoutWorkGraph(nine, tangle, 3);
+    const segs = out.edges.flatMap((e, k) =>
+      e.points.slice(1).map((q, i) => ({ k, p: e.points[i]!, q })),
+    );
+    for (const a of segs) {
+      for (const b of segs) {
+        if (a.k === b.k) continue;
+        const bothH = a.p.y === a.q.y && b.p.y === b.q.y && a.p.y === b.p.y;
+        const bothV = a.p.x === a.q.x && b.p.x === b.q.x && a.p.x === b.p.x;
+        if (bothH) {
+          const overlap =
+            Math.min(Math.max(a.p.x, a.q.x), Math.max(b.p.x, b.q.x)) -
+            Math.max(Math.min(a.p.x, a.q.x), Math.min(b.p.x, b.q.x));
+          expect(overlap, 'horizontal stretches overlap').toBeLessThanOrEqual(0);
+        }
+        if (bothV) {
+          const overlap =
+            Math.min(Math.max(a.p.y, a.q.y), Math.max(b.p.y, b.q.y)) -
+            Math.max(Math.min(a.p.y, a.q.y), Math.min(b.p.y, b.q.y));
+          expect(overlap, 'vertical stretches overlap').toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  it('grows the gap between two rows with the lines that run in it', () => {
+    const plain = layoutWorkGraph(nine, [], 3);
+    const busy = layoutWorkGraph(nine, tangle, 3);
+    const gap = (l: typeof plain, row: number) => {
+      const a = l.nodes.find((n) => n.row === row - 1)!;
+      const b = l.nodes.find((n) => n.row === row)!;
+      return b.y - (a.y + a.height);
+    };
+    expect(gap(busy, 1)).toBeGreaterThan(gap(plain, 1));
+    expect(busy.height).toBeGreaterThan(plain.height);
+  });
+
+  it('rounds the corners by default, squares them for right angles, and draws straight lines under the cards', () => {
+    const rounded = layoutWorkGraph(nine, [{ from: 'N1', to: 'N9' }], 3);
+    expect(rounded.edges[0]!.path).toMatch(/ Q /);
+    const square = layoutWorkGraph(nine, [{ from: 'N1', to: 'N9' }], 3, { shape: 'square' });
+    expect(square.edges[0]!.path).not.toMatch(/[QC]/);
+    const under = layoutWorkGraph(nine, tangle, 3, { lines: 'under' });
+    for (const e of under.edges) expect(e.points.length).toBe(2);
+    expect(under.height).toBe(layoutWorkGraph(nine, [], 3).height);
+  });
+
+  it('gives each line a bounding box so only the visible ones are drawn', () => {
+    const out = layoutWorkGraph(nine, tangle, 3);
+    for (const e of out.edges) {
+      for (const p of e.points) {
+        expect(p.x).toBeGreaterThanOrEqual(e.box.x);
+        expect(p.x).toBeLessThanOrEqual(e.box.x + e.box.width);
+        expect(p.y).toBeGreaterThanOrEqual(e.box.y);
+        expect(p.y).toBeLessThanOrEqual(e.box.y + e.box.height);
+      }
+    }
+  });
+});
+
 @Component({
   imports: [BxWorkGraph],
   template: `
@@ -119,6 +241,8 @@ describe('layoutWorkGraph (F-017-T04: queue order)', () => {
       (nodeOpen)="picked.set($event)"
       (selectionToggle)="toggled.set($event)"
       (menuRequest)="menu.set($event)"
+      [lines]="lines()"
+      (lineSelect)="line.set($event)"
     />
     <ng-template #handle let-node>
       <span class="demo-handle">⠿{{ node.id }}</span>
@@ -162,6 +286,8 @@ class Host {
   readonly withHandle = signal(false);
   readonly toggled = signal<{ id: string; range: boolean } | null>(null);
   readonly menu = signal('');
+  readonly lines = signal<'gaps' | 'under'>('gaps');
+  readonly line = signal<{ from: string; to: string } | null>(null);
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
@@ -344,5 +470,39 @@ describe('BxWorkGraph (F-017-T03)', () => {
     for (const g of glyphs) expect(g.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('ready');
     expect(el.querySelector('.bx-wg-node[data-node-id="D"] .demo-handle')?.textContent).toBe('⠿D');
+  });
+
+  it('selects a line by click or key, raises the lit lines in under mode, and draws only lines near the screen (F-017-T08)', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const line = el.querySelector<SVGGElement>('[data-line="A->B"]')!;
+    expect(line.getAttribute('aria-label')).toBe('Line from A to B');
+    expect(line.getAttribute('tabindex')).toBe('0');
+    line.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(f.componentInstance.line()).toEqual({ from: 'A', to: 'B' });
+    f.componentInstance.line.set(null);
+    el.querySelector('[data-line="B->C"]')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(f.componentInstance.line()).toEqual({ from: 'B', to: 'C' });
+
+    f.componentInstance.lines.set('under');
+    f.componentInstance.selectedIds.set(['C']);
+    f.detectChanges();
+    const layers = el.querySelectorAll('.bx-wg-svg');
+    expect(layers.length).toBe(2);
+    expect(layers[1]!.querySelector('[data-line="B->C"]')?.classList).toContain('lit');
+    expect(layers[0]!.querySelector('[data-line="A->B"]')).not.toBeNull();
+
+    const many = Array.from({ length: 200 }, (_, i) => mkNode(`N${i}`, { rank: i + 1 }));
+    f.componentInstance.lines.set('gaps');
+    f.componentInstance.nodes.set(many);
+    f.componentInstance.edges.set(many.slice(1).map((n, i) => ({ from: `N${i}`, to: n.id })));
+    f.detectChanges();
+    const svg = el.querySelector<SVGSVGElement>('.bx-wg-svg')!;
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    expect(Number(svg.getAttribute('height'))).toBeLessThan(parseFloat(stage.style.height));
+    expect(el.querySelectorAll('.bx-wg-line').length).toBeLessThan(199);
   });
 });

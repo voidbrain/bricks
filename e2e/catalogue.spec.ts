@@ -1229,6 +1229,22 @@ test.describe('catalogue', () => {
     await card.locator('.bx-wg-title').press('Shift+F10');
     await expect(events).toHaveText('menuRequest: S-02');
     await expect(card.locator('.bx-wg-glyph')).toHaveAttribute('data-glyph', 'available');
+    // F-017-T08: a line is a button naming both ends, by pointer and by key, in both line modes.
+    const mid = await graph
+      .getByRole('button', { name: 'Line from S-02 to S-04' })
+      .locator('.bx-wg-hit')
+      .evaluate((path: SVGPathElement) => {
+        const p = path.getPointAtLength(path.getTotalLength() / 2);
+        const m = path.getScreenCTM()!;
+        return { x: p.x * m.a + m.e + 5, y: p.y * m.d + m.f + 5 };
+      });
+    await page.mouse.click(mid.x, mid.y);
+    await expect(events).toHaveText('lineSelect: S-02 -> S-04');
+    await graph.getByRole('button', { name: 'Line from S-01 to S-03' }).press('Enter');
+    await expect(events).toHaveText('lineSelect: S-01 -> S-03');
+    await section.locator('[data-testid="work-graph-lines"]').click();
+    await section.locator('[data-testid="work-graph-shape"]').click();
+    await expect(graph.locator('.bx-wg-svg').nth(1).locator('.bx-wg-line.lit')).not.toHaveCount(0);
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"] bx-work-graph')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])

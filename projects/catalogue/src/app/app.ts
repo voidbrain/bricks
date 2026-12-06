@@ -402,7 +402,28 @@ const SPRITE =
       <cat-live-demo />
 
       <h3>Work graph</h3>
+      <p class="hint">
+        <button
+          type="button"
+          [attr.aria-pressed]="workGraphLines() === 'under'"
+          data-testid="work-graph-lines"
+          (click)="workGraphLines.set(workGraphLines() === 'gaps' ? 'under' : 'gaps')"
+        >
+          Lines under the cards
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="workGraphShape() === 'square'"
+          data-testid="work-graph-shape"
+          (click)="workGraphShape.set(workGraphShape() === 'rounded' ? 'square' : 'rounded')"
+        >
+          Right angles
+        </button>
+      </p>
       <bx-work-graph
+        [lines]="workGraphLines()"
+        [lineShape]="workGraphShape()"
+        (lineSelect)="workGraphEvent.set('lineSelect: ' + $event.from + ' -> ' + $event.to)"
         [label]="'Work graph (' + key + ')'"
         [nodes]="workGraphNodes"
         [edges]="workGraphEdges"
@@ -980,6 +1001,8 @@ export class App {
   protected readonly sortableOrder = signal<readonly string[]>([]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
+  protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
+  protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
   protected toggleWorkGraph(id: string): void {
     this.workGraphSelected.update((ids) =>
       ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
