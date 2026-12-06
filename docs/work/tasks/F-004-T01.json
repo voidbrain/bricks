@@ -4,10 +4,11 @@
   "parent": "F-004",
   "title": "Registry decision: public npm with trusted publishing",
   "goal": "A dated registry decision",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner decision 2026-11-25 (relayed by the coordinator): public npm registry, not GitHub Packages",
-    "npm trusted publishing through GitHub Actions OIDC; no NPM_TOKEN secret is stored"
+    "npm trusted publishing through GitHub Actions OIDC; no NPM_TOKEN secret is stored",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#1), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

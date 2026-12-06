@@ -4,11 +4,12 @@
   "parent": "F-002",
   "title": "Tokens, foundations and the base, plain and eva themes",
   "goal": "Three token layers and three themes, test-first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "styles/tokens.css (primitive and component), styles/themes/{base,plain,eva}.css (semantic), foundations.css (focus, motion, type)",
     "SEMANTIC_TOKENS, THEMES and applyTheme with unit tests; browser suite checks every theme defines every semantic token",
-    "eva matches NERV Eva · Dark · Orange; base and plain are neutral (NERV Simple light and dark)"
+    "eva matches NERV Eva · Dark · Orange; base and plain are neutral (NERV Simple light and dark)",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#1), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

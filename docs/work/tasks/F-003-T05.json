@@ -4,10 +4,11 @@
   "parent": "F-003",
   "title": "Patterns: status row, approval card, empty state",
   "goal": "The first patterns from NERV's dashboard",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Three patterns in a new patterns entry point, built from components",
-    "Catalogue and axe"
+    "Catalogue and axe",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#50), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-003-T01"

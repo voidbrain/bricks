@@ -4,10 +4,11 @@
   "parent": "F-007",
   "title": "Inventory Hobo's UI and map its tokens",
   "goal": "What Hobo needs from bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Hobo tokens and shared components mapped to bricks tokens and F-003 steps (read only)",
-    "Options for Hobo's look written for the owner: base, or a hobo theme"
+    "Options for Hobo's look written for the owner: base, or a hobo theme",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#55), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

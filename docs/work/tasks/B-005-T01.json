@@ -4,11 +4,12 @@
   "parent": "B-005",
   "title": "Chart labels and values at 14 px, ticks and legends at 12 px",
   "goal": "Chart text reads comfortably in NERV",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Labels and values at --bx-font-size-md, ticks and legends at least --bx-font-size-sm, in bx-bar-chart, bx-stacked-bar-chart, bx-donut-chart and bx-line-chart; label room and truncation adjusted so nothing overlaps",
     "A browser test fails first on the rendered label size; axe clean in every theme",
-    "A patch release for NERV to pick up"
+    "A patch release for NERV to pick up",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#78, #79, #80), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [
@@ -41,7 +42,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-03 at agent speed. Not a measurement.",
     "reviewed": "2026-12-03",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

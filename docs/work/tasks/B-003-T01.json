@@ -4,12 +4,13 @@
   "parent": "B-003",
   "title": "Nice 1/2/5 × 10ⁿ chart ticks with a domain extended to the last tick",
   "goal": "Chart value axes label counts with round numbers and cover the data, not equal domain splits",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "niceLinearTicks(domain, count, { integerValues }) returns 1/2/5 × 10ⁿ ticks and the domain extended to the first and last tick (d3-style nice); linearTicks keeps its number[] signature and returns the same nice ticks",
     "Integer data gets whole ticks (step never below 1); decimals appear only where the step itself is fractional; negative, zero-span and single-value domains stay safe; the tick count never doubles the request",
     "bx-line-chart, bx-bar-chart and bx-stacked-bar-chart build their value scale from the extended domain (no clipping of the top tick) and render round value labels; the 0.08 value-domain padRatio is replaced by the nice extension",
-    "Failing tests committed before the fix: unit tests pinning the API and the charts' rendered labels, and a browser assertion that the catalogue counts bar chart's y labels are integers; coverage gates unchanged"
+    "Failing tests committed before the fix: unit tests pinning the API and the charts' rendered labels, and a browser assertion that the catalogue counts bar chart's y labels are integers; coverage gates unchanged",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged, green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

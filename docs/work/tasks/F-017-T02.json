@@ -4,10 +4,11 @@
   "parent": "F-017",
   "title": "Layout function for the work graph, failing test first",
   "goal": "A pure function places nodes in layers and lanes and routes the edges",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Input nodes and edges; output positions, edge paths and the size, deterministic for the same input",
-    "Tests, committed failing first: a chain, a diamond, two lanes with a cross-lane edge, an isolated node, a cycle (rejected with the cycle named, not a hang), a graph of about 150 nodes laid out in under a second"
+    "Tests, committed failing first: a chain, a diamond, two lanes with a cross-lane edge, an isolated node, a cycle (rejected with the cycle named, not a hang), a graph of about 150 nodes laid out in under a second",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#37, #42, #70), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-017-T01"

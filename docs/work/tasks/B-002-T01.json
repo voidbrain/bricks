@@ -4,12 +4,13 @@
   "parent": "B-002",
   "title": "Combobox popup as an overlay that never moves the page",
   "goal": "Opening the filterable/sortable combobox overlays its popup instead of pushing the content below",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The bx-combobox popup is position:absolute under the input at the control's width, on a component token (--bx-combobox-popover-z), with an opaque panel that paints above the following content; opening it moves nothing below",
     "The listbox keeps its max-height scroll; the ARIA combobox contract is unchanged (focus stays in the input, aria-activedescendant, keyboard pick); bx-listbox and bx-composer are untouched",
     "Failing tests committed before the fix: a browser test (bounding box of the content below unchanged, elementFromPoint hits the popup, keyboard path) and a unit test (popup out of flow); axe clean with the popup open in every theme",
-    "Style guide token and component entries; coverage table checked against the enforced baseline"
+    "Style guide token and component entries; coverage table checked against the enforced baseline",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#49), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

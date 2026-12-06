@@ -4,12 +4,13 @@
   "parent": "B-004",
   "title": "Readable bar charts: fixed text size, capped bar thickness, steady outline on hover",
   "goal": "Bar chart labels read at the theme size on any width, and hover moves nothing",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "bx-bar-chart and bx-stacked-bar-chart draw text at the theme text size whatever their width (no viewBox scaling of labels); long category labels wrap or truncate with a tooltip",
     "A maximum bar thickness so a few categories leave space and many do not crowd",
     "Hover highlights a segment without changing its outline width; focus keeps a visible ring that does not resize it",
-    "Failing tests committed before the fix: browser assertions on rendered label size and on the segment box under hover; axe clean; a patch release for NERV to pick up"
+    "Failing tests committed before the fix: browser assertions on rendered label size and on the segment box under hover; axe clean; a patch release for NERV to pick up",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#73), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [
@@ -42,7 +43,7 @@
     "estimate": "2 h",
     "basis": "Estimated 2026-12-03 at agent speed from the owner feedback. Not a measurement.",
     "reviewed": "2026-12-03",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2
   },

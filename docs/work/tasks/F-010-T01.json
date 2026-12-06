@@ -4,10 +4,11 @@
   "parent": "F-010",
   "title": "Next audit as kind full",
   "goal": "A full audit report with a valid manifest",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The next audit (due 2026-12-02, 7 days after the scoped baseline of 2026-11-25) is run as `kind: full` per docs/agents/audit.md: all eight areas checked, report and manifest in docs/audits/",
-    "Actionable findings are recorded on the owning backlog"
+    "Actionable findings are recorded on the owning backlog",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged, green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [
