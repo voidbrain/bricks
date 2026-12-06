@@ -204,6 +204,7 @@ let nextBarChartId = 0;
       font-family: var(--bx-font);
     }
     .icon {
+      fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-lg);
       font-family: var(--bx-font);
     }

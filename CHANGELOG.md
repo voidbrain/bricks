@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+
+- Column chart category icons (`bx-bar-chart` and `bx-stacked-bar-chart`, B-007-T01): `text.icon` now fills with `var(--bx-chart-fg)` so text glyphs stay legible in dark themes instead of inheriting SVG's default black.
+
 ### Added
 
 - One colour per category in every chart (F-027-T01; for 𖣂 NERV:F-164-T85): a top-level `SunburstNode` takes an optional `tone`, used by its whole branch and its legend entry; a new `violet` chart tone drawn with the token `--bx-series-violet` in every theme, light and dark. Nothing breaks: a branch without a tone keeps the colour of its place.

@@ -1611,6 +1611,19 @@ test.describe('catalogue', () => {
       for (const t of await icons.all()) expect(await t.getAttribute('transform')).toBeNull();
       await expect(icons.first().locator('title')).toHaveText('relay');
       await expect(pair.locator('text.cat')).toHaveCount(0);
+      // B-007-T01: every category icon takes the chart text colour (--bx-chart-fg), not SVG's default black.
+      for (const t of await icons.all()) {
+        const fills = await t.evaluate((el) => {
+          const probe = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          probe.style.fill = 'var(--bx-chart-fg)';
+          el.parentElement!.appendChild(probe);
+          const expected = getComputedStyle(probe).fill;
+          probe.remove();
+          return { actual: getComputedStyle(el).fill, expected };
+        });
+        expect(fills.actual, theme).toBe(fills.expected);
+      }
+      expect(await pair.evaluate(contrastFailures), theme).toEqual([]);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="icon-charts"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])

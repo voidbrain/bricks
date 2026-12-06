@@ -367,7 +367,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-007-T01 — A column chart's category icon takes the chart text colour (Planned).
+💻 **→** Next: B-007-T01 — A column chart's category icon takes the chart text colour (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -377,10 +377,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — A column chart's category icon takes the chart text colour | 0.5 h | 0 h | 0.5 h | Planned | library |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — A column chart's category icon takes the chart text colour | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #140](https://github.com/voidbrain/bricks/pull/140) implemented |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -389,7 +389,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | 𖣂 NERV:F-149-T05; [#137](https://github.com/voidbrain/bricks/pull/137) |
+| PR / evidence | Steps: B-007-T01: [PR #140](https://github.com/voidbrain/bricks/pull/140) implemented. 𖣂 NERV:F-149-T05; [#137](https://github.com/voidbrain/bricks/pull/137) |
 | Opened | 2026-12-06 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
