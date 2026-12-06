@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-03T12:25:47.176Z",
+  "reviewed": "2026-12-06T08:32:42.475Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "743c49886cb241fb43ababa41c8460b2defd954ad4cdcf527dc12a21e7a4ff8f",
     "docs/BACKLOG-RULES.md": "872efe6ea1ddcf00992aa42d94ea5e55eb7fc56f455f383b5bb47bfa675af83b",
     "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
-    "docs/agents/areas.md": "0e6050748dc1b188d2e47bbc24cc1c0dbc010c6cf61ec0e24fcf1b0522d445c7",
+    "docs/agents/areas.md": "d3447cc0aa85001930b5aaf0766a7dc3ed97a5321e27a341537b960266b784c1",
     "docs/agents/audit.md": "e58480c21e8afe9a825df4726fa93b8a7f841557f4267f1fc2c61ac3dac8f642",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
@@ -95,15 +95,10 @@
   },
   "outcomes": [
     {
-      "kind": "tool",
+      "kind": "rule",
       "disposition": "implemented",
-      "target": "tools/work-items.mjs",
-      "evidence": "Harness v10.27.0 reconcile: optional step areas field accepted by the work-items check; one-time owner exception 2026-12-03, coordinator:F-035-T01."
-    },
-    {
-      "kind": "none",
-      "disposition": "no-change",
-      "evidence": "parallel-work.md and steps.md gain only the areas field description; no rule changes."
+      "target": "docs/agents/areas.md",
+      "evidence": "F-005-T02 (PR #123): \"Consumers and releases\" records the release procedure as done for 0.10.0 and 0.11.0 and the breaking-change rule, and no longer says unpublished; it adds no new obligation beyond the release steps already run (owner approval, release PR, tag by the named agent, release.yml with the npm environment). AGENTS.md line 3 is left for F-004-T07 with a fresh-context review."
     }
   ]
 }
