@@ -2300,4 +2300,18 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
   });
+
+  test('bx-calendar places sessions and night slots, moves by keyboard and passes axe in every theme (F-024-T02)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
+      await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
 });

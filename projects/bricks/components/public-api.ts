@@ -26,6 +26,7 @@ export * from './donut-chart';
 export * from './sunburst-chart';
 export * from './work-graph';
 export * from './gantt';
+export * from './calendar';
 export * from './sortable-list';
 export * from './form-field';
 export * from './list-row';
