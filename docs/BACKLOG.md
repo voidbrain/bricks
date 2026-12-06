@@ -551,10 +551,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-026-t01"></a>F-026-T01 — Ring meter: value as a filled arc, a mark, a short text inside, a tone | 2 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library |
-| 🟢 Small | **Total** | 2 h | 1 h | 0 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-026-t01"></a>F-026-T01 — Ring meter: value as a filled arc, a mark, a short text inside, a tone | 2 h | 1 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #119](https://github.com/voidbrain/bricks/pull/119) component |
+| 🟢 Small | **Total** | 2 h | 1 h | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -563,7 +563,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Recorded in [#116](https://github.com/voidbrain/bricks/pull/116) |
+| PR / evidence | Steps: F-026-T01: [PR #119](https://github.com/voidbrain/bricks/pull/119) component. Recorded in [#116](https://github.com/voidbrain/bricks/pull/116); [#119](https://github.com/voidbrain/bricks/pull/119) |
 | Opened | 2026-12-06 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
