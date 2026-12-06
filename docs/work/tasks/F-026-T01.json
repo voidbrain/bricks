@@ -4,12 +4,13 @@
   "parent": "F-026",
   "title": "Ring meter: value as a filled arc, a mark, a short text inside, a tone",
   "goal": "nerv:F-170-T06's usage donuts drawn from Bricks",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-03 for nerv:F-170-T06: \"small donut for each metric (session 5 hours, week..) S and W inside. 360 is 100%, filled is actual. a tick on the donut shows the ideal\"",
     "A small ring (a ring variant of bx-meter or a new bx-ring-meter, decided in the PR): the full circle is max, the filled arc is the value, an optional mark (threshold) is a tick across the ring, a short text inside (one or two letters), a tone (ok, warn, danger, accent) from the theme tokens; an unknown value draws an empty ring, never zero",
     "Never colour alone: a required label is the accessible name and the tooltip (for example \"Week 27% used, 30% expected, resets Tue 01:00\"); role meter with aria-valuenow, min and max",
-    "Sizes for a header line (about 24–32 px); axe clean in every theme, light and dark; catalogue page; failing tests first; STYLE-GUIDE and CHANGELOG updated"
+    "Sizes for a header line (about 24–32 px); axe clean in every theme, light and dark; catalogue page; failing tests first; STYLE-GUIDE and CHANGELOG updated",
+    "2026-12-06, implemented (queue 2 batch 9): a new `bx-ring-meter` (not a bx-meter variant: a different shape and the label doubles as tooltip), in components; role meter with aria-valuenow, min, max and a value text (\"unknown\" for null); the label is aria-label and title; arc by value out of the full circle, threshold tick, one or two letters inside, tones ok/warn/danger/info/accent, sizes md 32 px and sm 24 px; tokens --bx-ring-meter-size, -size-sm, -font-size, -track. Unit spec committed failing first (ring-meter.spec.ts), catalogue example and browser test in every theme; axe suite passes; STYLE-GUIDE and CHANGELOG (Unreleased) updated."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,14 +36,22 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement. Implemented 2026-12-06: about 1 h, stated.",
     "reviewed": "2026-12-06",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
-    "estimateAgentHours": 2
+    "estimateAgentHours": 2,
+    "actualAgentHours": 1,
+    "actualSource": "stated"
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 119,
+      "note": "component"
+    }
   ]
 }
