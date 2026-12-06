@@ -266,5 +266,43 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
     expect(zone).not.toBeNull();
     expect(zone!.textContent).toContain('🧱');
     expect(zone!.getAttribute('aria-label')).toContain('bricks');
+
+    // Cover remaining branch paths: legend without areaOrder, unknown area in areaOrder, zoom/select/empty treemap
+    expect(
+      workGraphAreaLegend([node('Z', { area: 'zeta' }), node('A', { area: 'alpha' })]).map(
+        (i) => i.area,
+      ),
+    ).toEqual(['alpha', 'zeta']);
+    expect(
+      workGraphAreaLegend(
+        [node('U', { area: 'unlisted' }), node('K', { area: 'known' })],
+        ['known'],
+      ).map((i) => i.area),
+    ).toEqual(['known', 'unlisted']);
+    expect(layoutTreemap([], 100, 100)).toEqual([]);
+    expect(layoutTreemap([node('X')], 0, 100)).toEqual([]);
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'project' })[0].tone).toBeNull();
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'area' })[0].tone).toBeNull();
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'project-area' })[0].tone).toBeNull();
+    expect(
+      workGraphColorLegend([node('P', { project: 'solo' })], 'project')[0].icon,
+    ).toBeUndefined();
+    const zoomIn = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="bx-wg-zoom-in"]',
+    )!;
+    const zoomOut = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="bx-wg-zoom-out"]',
+    )!;
+    zoomIn.click();
+    zoomOut.click();
+    const sel = (f.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      '[data-testid="bx-wg-layout-select"]',
+    )!;
+    sel.value = 'tree';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    expect(
+      (f.nativeElement as HTMLElement).querySelector('[data-testid="bx-wg-tree"]'),
+    ).not.toBeNull();
   });
 });
