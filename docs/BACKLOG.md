@@ -3,13 +3,51 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 23 h across 18 open steps of 9 features. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 23.5 h across 19 open steps of 9 features and 1 other record. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
 
+### <a id="b-008"></a>[🐞 B-008](#top)
+
+**Hovering any chart inserts the readout line and shifts the legend and content below down**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟠 Open | 🟧 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** `B-008-T01`: reserve the readout line's height in `bx-chart-frame` so hovering or focusing a datum never shifts the legend or anything below.
+
+| | |
+|---|---|
+| **Issue** | Reported by the owner 2026-12-06 (screenshots of NERV's "Merged PRs over time"): in `bx-chart-frame`, `<p class="readout">` is rendered inside `@if (activeText())`, so when idle the element is absent. Hovering or focusing any datum in `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-line-chart`, or `bx-sunburst-chart` inserts the readout between the canvas and the legend/disclosure, pushing the legend and everything below it down. |
+| **Reproduce** | Hover or focus a datum in any Bricks chart (`bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-line-chart`, `bx-sunburst-chart`): the legend and disclosure below move down by ~28 px. |
+| **Check** | `B-008-T01`: `bx-chart-frame` keeps the readout element rendered with a reserved single-line height when idle (`min-block-size`), so hovering or focusing a datum produces zero vertical layout shift; failing Playwright test committed first across all chart types, axe clean in every theme. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Reserve chart readout height so hovering never shifts layout | 0.5 h | 0 h | 0.5 h | Planned | library |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-008.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Owner screenshots 2026-12-06 |
+| Opened | 2026-12-06 |
+| Verification | Pending · 2026-12-06 |
+| Reviewed | 2026-12-06 |
+
+</details>
+
+---
 ### <a id="f-004"></a>[✨ F-004](#top)
 
 **Publish the package on npm with trusted publishing**
