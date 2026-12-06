@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-006-T02",
+  "parent": "B-006",
+  "title": "Ship the listbox fix in the next Bricks release the owner approves",
+  "goal": "NERV can adopt options that keep their height (𖣂 NERV:B-234-T02)",
+  "status": "planned",
+  "acceptance": [
+    "Split from B-006-T01 on 2026-12-06: the fix landed, but a release waits for the owner (Bricks 0.11.0 was not approved yet)",
+    "The listbox fix ships in the next release the owner approves; 𖣂 NERV:B-234-T02 is told the version"
+  ],
+  "dependsOn": [
+    "B-006-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/listbox.ts",
+    "projects/bricks/components/combobox.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-006.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "A line in the release notes of an approved release. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0.25,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
