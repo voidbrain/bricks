@@ -422,9 +422,7 @@ let nextFrameId = 0;
         <div class="canvas">
           <ng-content />
         </div>
-        @if (activeText()) {
-          <p class="readout">{{ activeText() }}</p>
-        }
+        <p class="readout" [attr.aria-hidden]="activeText() ? null : 'true'">{{ activeText() }}</p>
       }
       @if (legend().length > 0) {
         <ul class="legend" [attr.aria-label]="legendLabel()">
@@ -665,6 +663,8 @@ let nextFrameId = 0;
     }
     .readout {
       color: var(--bx-chart-fg);
+      line-height: 1.5;
+      min-block-size: 1.5em;
     }
     .legend {
       list-style: none;

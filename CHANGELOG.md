@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- Chart hover readout layout shift (`bx-chart-frame`, B-008-T01): `.readout` now stays mounted with a reserved single-line height (`line-height: 1.5; min-block-size: 1.5em`) when idle so hovering or focusing a datum in `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-line-chart`, or `bx-sunburst-chart` never shifts the legend or content below.
+
 ### Added
 - Sunburst zoomed-in branch colours and interactive chart legends (F-028-T01, F-028-T02): `bx-sunburst-chart` now colours rings by the current focus level's direct children (honouring each child's `tone` or `seriesTone`) and updates its legend when zoomed; `bx-chart-frame` (`interactiveLegend`, `legendToggle`, `ChartLegendItem.hidden`), `bx-donut-chart`, `bx-stacked-bar-chart`, `bx-line-chart`, and `bx-sunburst-chart` let users click or press Enter/Space on legend items to toggle series/slices on or off (dimmed/struck-through with AA contrast, excluded from totals/bars/arcs/lines). Nothing breaks.
 - Date, time and checkbox inputs (F-008-T03, Gap G1): `bx-input` accepts `type="date"` and `type="time"` and forwards optional `min`, `max` and `step` attributes; `bx-checkbox` (`BxCheckbox`) provides an accessible token-styled checkbox bound with `[(checked)]`, `formControlName` or `[formField]`. Nothing breaks.

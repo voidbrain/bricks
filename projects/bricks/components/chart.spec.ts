@@ -419,10 +419,10 @@ describe('bx-line-chart', () => {
     await fixture.whenStable();
     expect(host.picked()).toEqual({ series: 'Cell 1', x: t1, y: 12 });
 
-    // Blurring clears the active readout while preserving the roving tabStop at index 1.
+    // Blurring clears the active readout text (the reserved .readout element stays mounted, B-008-T01) while preserving the roving tabStop at index 1.
     points[1]!.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
-    expect(el.querySelector('.readout')).toBeNull();
+    expect(el.querySelector('.readout')?.textContent?.trim()).toBe('');
     expect(points[1]!.getAttribute('tabindex')).toBe('0');
   });
 
@@ -938,7 +938,7 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     for (const [selector, text, picked] of cases) {
       const chart = el.querySelector(selector)!;
       const item = chart.querySelectorAll<SVGGElement>('g.datum')[1]!;
-      const readout = () => chart.querySelector('.readout')?.textContent?.trim() ?? null;
+      const readout = () => chart.querySelector('.readout')?.textContent?.trim() || null;
       item.dispatchEvent(new MouseEvent('mouseenter'));
       await fixture.whenStable();
       expect(readout(), selector).toBe(text);
