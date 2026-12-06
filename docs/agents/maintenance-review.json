@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-06T08:32:42.475Z",
+  "reviewed": "2026-12-06T16:31:28.917Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
-    "AGENTS.md": "743c49886cb241fb43ababa41c8460b2defd954ad4cdcf527dc12a21e7a4ff8f",
+    "AGENTS.md": "c71424b9499d4e6b1d42cd407f309a38e1501802bf258d58e218cd92c3dac38f",
     "docs/BACKLOG-RULES.md": "872efe6ea1ddcf00992aa42d94ea5e55eb7fc56f455f383b5bb47bfa675af83b",
     "docs/agents/architecture-review.md": "5d967314854912b1a5f1446aeab309763b14f9856bceb3c82df5c6c25c166526",
     "docs/agents/areas.md": "d3447cc0aa85001930b5aaf0766a7dc3ed97a5321e27a341537b960266b784c1",
@@ -99,6 +99,12 @@
       "disposition": "implemented",
       "target": "docs/agents/areas.md",
       "evidence": "F-005-T02 (PR #123): \"Consumers and releases\" records the release procedure as done for 0.10.0 and 0.11.0 and the breaking-change rule, and no longer says unpublished; it adds no new obligation beyond the release steps already run (owner approval, release PR, tag by the named agent, release.yml with the npm environment). AGENTS.md line 3 is left for F-004-T07 with a fresh-context review."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "F-004-T07 (PR #141): updated AGENTS.md line 3 (project-only content) to state @voidbrain/bricks is published on the public npm registry with trusted publishing and link to docs/agents/areas.md#consumers-and-releases; fresh-context review passed."
     }
   ]
 }
