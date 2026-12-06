@@ -250,6 +250,7 @@ describe('layoutWorkGraph lines (F-017-T08: routed in the gaps)', () => {
       [selectable]="selectable()"
       [menu]="withMenu()"
       (nodeFocus)="focused.push($event)"
+      [(focus)]="kept"
     />
     <ng-template #handle let-node>
       <span class="demo-handle">⠿{{ node.id }}</span>
@@ -300,6 +301,7 @@ class Host {
   readonly selectable = signal(true);
   readonly withMenu = signal(true);
   readonly focused: (string | null)[] = [];
+  readonly kept = signal<string | null>(null);
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
@@ -646,6 +648,99 @@ describe('BxWorkGraph (F-017-T03)', () => {
     graph.focusNode('A');
     expect(document.activeElement).toBe(el.querySelector('.bx-wg-row[data-node-id="A"] button'));
     f.nativeElement.remove();
+  });
+});
+
+describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
+  function chain() {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { label: 'Ship', rank: 4 })]);
+    f.componentInstance.edges.update((es) => [...es, { from: 'C', to: 'D', critical: false }]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+    const line = (k: string) => el.querySelector(`[data-line="${k}"]`)!;
+    return { f, el, card, line };
+  }
+
+  it('a click on a card keeps it focused, lighting what it needs and what waits on it', () => {
+    const { f, card, line } = chain();
+    card('B').querySelector<HTMLElement>('.bx-wg-title')!.click();
+    f.detectChanges();
+    expect(f.componentInstance.kept()).toBe('B');
+    expect(card('B').getAttribute('data-role')).toBe('focus');
+    expect(card('A').getAttribute('data-role')).toBe('needs');
+    expect(card('C').getAttribute('data-role')).toBe('waits');
+    expect(card('D').getAttribute('data-role')).toBe('waits');
+    expect(card('A').querySelector('.bx-wg-role')?.textContent?.trim()).toBe('needed');
+    expect(card('D').querySelector('.bx-wg-role')?.textContent?.trim()).toBe('waits');
+    expect(line('A->B').getAttribute('data-role')).toBe('needs');
+    expect(line('B->C').getAttribute('data-role')).toBe('waits');
+    expect(line('C->D').getAttribute('data-role')).toBe('waits');
+  });
+
+  it('keeps the focus when the pointer leaves or the view scrolls, and dims the cards outside the chain', () => {
+    const { f, card } = chain();
+    f.componentInstance.nodes.update((ns) => [...ns, mkNode('E', { label: 'Aside', rank: 5 })]);
+    f.componentInstance.kept.set('C');
+    f.detectChanges();
+    card('C').dispatchEvent(new PointerEvent('pointerleave'));
+    window.dispatchEvent(new Event('scroll'));
+    f.detectChanges();
+    expect(f.componentInstance.kept()).toBe('C');
+    expect(card('C').getAttribute('data-role')).toBe('focus');
+    expect(card('E').getAttribute('data-highlight')).toBe('dim');
+    expect(card('E').hasAttribute('data-role')).toBe(false);
+  });
+
+  it('hover lights the chain without keeping it; a kept focus wins over hover', () => {
+    const { f, card } = chain();
+    card('C').dispatchEvent(new PointerEvent('pointerenter'));
+    f.detectChanges();
+    expect(card('A').getAttribute('data-role')).toBe('needs');
+    card('C').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    expect(card('A').hasAttribute('data-role')).toBe(false);
+    expect(f.componentInstance.kept()).toBeNull();
+    f.componentInstance.kept.set('A');
+    f.detectChanges();
+    card('D').dispatchEvent(new PointerEvent('pointerenter'));
+    f.detectChanges();
+    expect(card('A').getAttribute('data-role')).toBe('focus');
+  });
+
+  it('Escape or a click on the empty stage lets the focus go', () => {
+    const { f, el, card } = chain();
+    f.componentInstance.kept.set('B');
+    f.detectChanges();
+    card('B')
+      .querySelector('.bx-wg-title')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    f.detectChanges();
+    expect(f.componentInstance.kept()).toBeNull();
+    f.componentInstance.kept.set('B');
+    f.detectChanges();
+    el.querySelector<HTMLElement>('.bx-wg-stage')!.click();
+    f.detectChanges();
+    expect(f.componentInstance.kept()).toBeNull();
+  });
+
+  it('takes the role words from labels', () => {
+    const { f, card } = chain();
+    f.componentInstance.labels.set({ needs: 'serve', waits: 'attende' });
+    f.componentInstance.kept.set('B');
+    f.detectChanges();
+    expect(card('A').querySelector('.bx-wg-role')?.textContent?.trim()).toBe('serve');
+    expect(card('C').querySelector('.bx-wg-role')?.textContent?.trim()).toBe('attende');
+  });
+
+  it("a consumer's highlight still wins for its cards", () => {
+    const { f, card } = chain();
+    f.componentInstance.highlight.set({ D: 'lineage' });
+    f.componentInstance.kept.set('A');
+    f.detectChanges();
+    expect(card('D').getAttribute('data-highlight')).toBe('lineage');
   });
 });
 
