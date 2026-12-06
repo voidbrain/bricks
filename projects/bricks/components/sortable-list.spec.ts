@@ -181,9 +181,9 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('a'), 'pointerdown', 0);
     rects(el, [0, 40, 80]);
     pointer(handle('a'), 'pointermove', 100);
+    pointer(handle('a'), 'pointerup', 100);
     fixture.detectChanges();
     expect(ids()).toEqual(['b', 'c', 'a']);
-    pointer(handle('a'), 'pointerup', 100);
     expect(fixture.componentInstance.emitted()).toEqual(['b', 'c', 'a']);
   });
 
@@ -194,6 +194,7 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('c'), 'pointerdown', 80);
     rects(el, [0, 40, 80]);
     pointer(handle('c'), 'pointermove', -10);
+    pointer(handle('c'), 'pointerup', -10);
     fixture.detectChanges();
     expect(ids()).toEqual(['c', 'a', 'b']);
   });

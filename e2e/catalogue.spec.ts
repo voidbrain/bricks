@@ -1355,14 +1355,14 @@ test.describe('catalogue', () => {
     await expect(emitted).toHaveText('orderChange: mount, cable, survey, test');
     await expect(list.locator('[role="status"]')).toContainText('Reorder cancelled');
 
-    // Pointer drag: the dragged row follows the pointer past the other rows' midpoints.
+    // Pointer drag: the dragged row follows the pointer past the other rows' midpoints; the order moves on the drop.
     const grip = await handle('mount').boundingBox();
     const last = await row('test').boundingBox();
     await page.mouse.move(grip!.x + grip!.width / 2, grip!.y + grip!.height / 2);
     await page.mouse.down();
     await page.mouse.move(grip!.x + grip!.width / 2, last!.y + last!.height - 2, { steps: 8 });
-    await expect.poll(ids).toEqual(['cable', 'survey', 'test', 'mount']);
     await page.mouse.up();
+    await expect.poll(ids).toEqual(['cable', 'survey', 'test', 'mount']);
     await expect(emitted).toHaveText('orderChange: cable, survey, test, mount');
 
     // Touch drag: the handle keeps the browser from scrolling (touch-action) and reorders on touch moves.
@@ -1396,6 +1396,7 @@ test.describe('catalogue', () => {
     const ids = () =>
       list.locator('.item').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-item-id')));
     const row = (id: string) => list.locator(`.item[data-item-id="${id}"]`);
+    await list.scrollIntoViewIfNeeded();
     const grip = (await row('survey').locator('.handle').boundingBox())!;
     const start = (await row('survey').boundingBox())!;
     const mount = (await row('mount').boundingBox())!;

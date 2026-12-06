@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Changed
+
+- `bx-sortable-list` drag (F-022-T01; ported from 𖣂 NERV's list, nerv#1004, owner 2026-12-04): the dragged row follows the pointer above the others, the rows it passes slide to open the gap, and a dashed placeholder the size of the row marks the landing slot; the slot comes from the row boxes measured when the drag starts, so nothing flips back and forth. The order now changes on the drop instead of during the drag: `orderChange` is emitted as before, on the drop. Keyboard, move buttons and touch unchanged; reduced motion stops the slide. Nothing to change in a consumer.
+
 ## [0.11.0] - 2026-12-06
 
 Work graph lines routed in the gaps between cards, and listbox rows that never overlap (F-017-T08, B-006-T01). No input or output is removed; the work graph's lines look different by default.
