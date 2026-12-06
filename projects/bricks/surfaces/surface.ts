@@ -15,6 +15,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-order-card',
   'nerv-proposal-card',
   'nerv-owner-check-card',
+  'nerv-board-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -166,6 +167,53 @@ export interface OwnerCheckSurface {
   };
 }
 
+export const BOARD_ITEM_KINDS = ['box', 'note', 'group'] as const;
+export type BoardItemKind = (typeof BOARD_ITEM_KINDS)[number];
+
+/** A box, a sticky note or a group frame on a board (F-021-T07); `by` names who made it. */
+export interface BoardItem {
+  id: string;
+  kind: BoardItemKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  /** The group item it sits in. */
+  group?: string;
+  by?: string;
+}
+
+/** An arrow from one item to another. */
+export interface BoardLink {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+  by?: string;
+}
+
+export interface BoardSurface {
+  version: 1;
+  component: 'nerv-board-card';
+  props: {
+    title: string;
+    /** A generated view (a code graph): pan and zoom only. */
+    readOnly: boolean;
+    items: BoardItem[];
+    links: BoardLink[];
+  };
+}
+
+/** Board limits: items, links, coordinates and sizes. */
+export const BOARD_LIMITS = {
+  items: 200,
+  links: 400,
+  place: 20000,
+  minSize: 20,
+  maxSize: 4000,
+} as const;
+
 export type Surface =
   | StatusSurface
   | NoticeSurface
@@ -176,7 +224,8 @@ export type Surface =
   | OwnerCheckSurface
   | ProposalSurface
   | OrderSurface
-  | ChoiceSurface;
+  | ChoiceSurface
+  | BoardSurface;
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
@@ -527,6 +576,67 @@ export const ownerCheckSurfaceSchema = {
   },
 } as const;
 
+const boardId = { type: 'string', minLength: 1, maxLength: 120 } as const;
+const author = { type: 'string', minLength: 1, maxLength: 60 } as const;
+const place = { type: 'number', minimum: -20000, maximum: 20000 } as const;
+const size = { type: 'number', minimum: 20, maximum: 4000 } as const;
+
+/** Also checked in code: unique ids, links between existing items and never to themselves, groups one level deep. */
+export const boardSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-board-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'readOnly', 'items', 'links'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        readOnly: { type: 'boolean' },
+        items: {
+          type: 'array',
+          maxItems: 200,
+          items: {
+            type: 'object',
+            required: ['id', 'kind', 'x', 'y', 'w', 'h', 'label'],
+            additionalProperties: false,
+            properties: {
+              id: boardId,
+              kind: { enum: ['box', 'note', 'group'] },
+              x: place,
+              y: place,
+              w: size,
+              h: size,
+              label: { type: 'string', maxLength: 200 },
+              group: boardId,
+              by: author,
+            },
+          },
+        },
+        links: {
+          type: 'array',
+          maxItems: 400,
+          items: {
+            type: 'object',
+            required: ['id', 'from', 'to'],
+            additionalProperties: false,
+            properties: {
+              id: boardId,
+              from: boardId,
+              to: boardId,
+              label: { type: 'string', maxLength: 80 },
+              by: author,
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -539,6 +649,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-order-card': orderSurfaceSchema,
   'nerv-proposal-card': proposalSurfaceSchema,
   'nerv-owner-check-card': ownerCheckSurfaceSchema,
+  'nerv-board-card': boardSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -735,6 +846,161 @@ function ownerCheckProps(p: unknown): OwnerCheckSurface['props'] {
     commands: list(props['commands'], 'commands', 1, 10).map((c) => text(c, 'command', 1, 500)),
     expected: text(props['expected'], 'expected', 1, 1000),
   };
+}
+
+function boardNumber(v: unknown, what: string, min: number, max: number): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max)
+    throw new PropsError(`Invalid surface props: ${what} must be a number from ${min} to ${max}.`);
+  return v;
+}
+
+function boardItem(raw: unknown): BoardItem {
+  const f = fields(raw, 'board item', ['id', 'kind', 'x', 'y', 'w', 'h', 'label'], ['group', 'by']);
+  const { place, minSize, maxSize } = BOARD_LIMITS;
+  return {
+    id: text(f['id'], 'item id', 1, 120),
+    kind: oneOf(f['kind'], 'item kind', BOARD_ITEM_KINDS),
+    x: boardNumber(f['x'], 'x', -place, place),
+    y: boardNumber(f['y'], 'y', -place, place),
+    w: boardNumber(f['w'], 'w', minSize, maxSize),
+    h: boardNumber(f['h'], 'h', minSize, maxSize),
+    label: text(f['label'], 'item label', 0, 200),
+    ...('group' in f ? { group: text(f['group'], 'item group', 1, 120) } : {}),
+    ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
+  };
+}
+
+function boardLink(raw: unknown): BoardLink {
+  const f = fields(raw, 'board link', ['id', 'from', 'to'], ['label', 'by']);
+  return {
+    id: text(f['id'], 'link id', 1, 120),
+    from: text(f['from'], 'link from', 1, 120),
+    to: text(f['to'], 'link to', 1, 120),
+    ...('label' in f ? { label: text(f['label'], 'link label', 0, 80) } : {}),
+    ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
+  };
+}
+
+/** A board's props, checked: limits, unique ids, links between existing items, groups one level deep. */
+export function boardProps(p: unknown): BoardSurface['props'] {
+  const props = fields(p, 'board', ['title', 'readOnly', 'items', 'links']);
+  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map(boardItem);
+  const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map(boardLink);
+  unique([...items.map((i) => i.id), ...links.map((l) => l.id)], 'item or link id');
+  const kinds = new Map(items.map((i) => [i.id, i.kind]));
+  for (const i of items)
+    if (i.group !== undefined && (i.kind === 'group' || kinds.get(i.group) !== 'group'))
+      throw new PropsError(
+        'Invalid surface props: an item sits only in a group item, and a group in none.',
+      );
+  for (const l of links)
+    if (!kinds.has(l.from) || !kinds.has(l.to) || l.from === l.to)
+      throw new PropsError('Invalid surface props: a link joins two different items of the board.');
+  return {
+    title: text(props['title'], 'title', 1, 120),
+    readOnly: flag(props['readOnly'], 'readOnly'),
+    items,
+    links,
+  };
+}
+
+/** A validated change to a board (F-021-T07): what a model or the owner may do, attributed by `by`. */
+export type BoardOp =
+  | { op: 'add'; by: string; item: BoardItem }
+  | { op: 'connect'; by: string; link: BoardLink }
+  | { op: 'move'; by: string; id: string; x: number; y: number }
+  | { op: 'group'; by: string; ids: string[]; group: string | null }
+  | { op: 'label'; by: string; id: string; label: string };
+export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
+/** At most this many operations in one call. */
+export const BOARD_OPS_MAX = 100;
+
+function boardOp(raw: unknown): BoardOp {
+  const op = oneOf(
+    fields(
+      raw,
+      'operation',
+      ['op', 'by'],
+      ['item', 'link', 'id', 'x', 'y', 'ids', 'group', 'label'],
+    )['op'],
+    'op',
+    BOARD_OP_KINDS,
+  );
+  const need = {
+    add: ['item'],
+    connect: ['link'],
+    move: ['id', 'x', 'y'],
+    group: ['ids', 'group'],
+    label: ['id', 'label'],
+  }[op];
+  const f = fields(raw, `${op} operation`, ['op', 'by', ...need]);
+  const by = text(f['by'], 'by', 1, 60);
+  const id = () => text(f['id'], 'id', 1, 120);
+  const { place } = BOARD_LIMITS;
+  switch (op) {
+    case 'add':
+      return { op, by, item: { ...boardItem(f['item']), by } };
+    case 'connect':
+      return { op, by, link: { ...boardLink(f['link']), by } };
+    case 'move':
+      return {
+        op,
+        by,
+        id: id(),
+        x: boardNumber(f['x'], 'x', -place, place),
+        y: boardNumber(f['y'], 'y', -place, place),
+      };
+    case 'group':
+      return {
+        op,
+        by,
+        ids: list(f['ids'], 'ids', 1, BOARD_LIMITS.items).map((v) => text(v, 'id', 1, 120)),
+        group: f['group'] === null ? null : text(f['group'], 'group', 1, 120),
+      };
+    case 'label':
+      return { op, by, id: id(), label: text(f['label'], 'label', 0, 200) };
+  }
+}
+
+/**
+ * Applies operations to a board in order, all or nothing: each is checked (shape, author, ids it names), and the
+ * board after them must still hold every board rule. `props` is never changed; the result is a new board.
+ */
+export function applyBoardOps(
+  props: BoardSurface['props'],
+  ops: readonly unknown[],
+): { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string } {
+  try {
+    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map(boardOp);
+    const items = props.items.map((i) => ({ ...i }));
+    const links = props.links.map((l) => ({ ...l }));
+    const find = <T extends { id: string }>(xs: T[], id: string): T => {
+      const x = xs.find((v) => v.id === id);
+      if (!x) throw new PropsError(`Invalid operation: no item or link '${id}'.`);
+      return x;
+    };
+    for (const o of checked) {
+      if (o.op === 'add') items.push(o.item);
+      else if (o.op === 'connect') links.push(o.link);
+      else if (o.op === 'move') Object.assign(find(items, o.id), { x: o.x, y: o.y });
+      else if (o.op === 'group')
+        for (const id of o.ids) {
+          const item = find(items, id);
+          if (o.group === null) delete item.group;
+          else item.group = o.group;
+        }
+      else {
+        const target = items.find((i) => i.id === o.id) ?? find(links, o.id);
+        if (o.label.length > ('from' in target ? 80 : 200))
+          throw new PropsError('Invalid operation: a link label holds at most 80 characters.');
+        target.label = o.label;
+      }
+    }
+    return { ok: true, props: boardProps({ ...props, items, links }) };
+  } catch (e) {
+    if (e instanceof PropsError) return { ok: false, reason: e.message };
+    throw e;
+  }
 }
 
 export type SurfaceValidationResult =
@@ -1268,6 +1534,8 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: proposalProps(p) } };
     if (comp === 'nerv-owner-check-card')
       return { ok: true, surface: { version: 1, component: comp, props: ownerCheckProps(p) } };
+    if (comp === 'nerv-board-card')
+      return { ok: true, surface: { version: 1, component: comp, props: boardProps(p) } };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;
