@@ -9,6 +9,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ### Added
 
 - The form surface `nerv-form-card` with `bx-form-card` (F-021-T06; for 𖣂 NERV:F-004-T11, uses such as Grover doses and estimate edits): typed fields (number with a unit, text, date) with bounds, the answer typed and validated by `formAnswer` (a decimal comma or point; errors shown next to each field). `bx-surface` forwards `labels.form` and emits its answer through `answered`. Nothing breaks.
+- `bx-ring-meter`: a small ring meter for a header line (F-026-T01; for 𖣂 NERV:F-170-T06, owner: "small donut for each metric"). The full circle is `max`, the filled arc is `value`, an optional `threshold` tick, one or two letters of `text` inside, a `tone` and a `size` (`md` 32 px, `sm` 24 px); the required `label` is its accessible name and tooltip. A `null` value draws an empty ring. New tokens `--bx-ring-meter-size`, `--bx-ring-meter-size-sm`, `--bx-ring-meter-font-size`, `--bx-ring-meter-track`. Nothing breaks.
 
 ## [0.11.0] - 2026-12-06
 
