@@ -50,6 +50,10 @@
     {
       "pr": 85,
       "note": "recorded"
+    },
+    {
+      "pr": 128,
+      "note": "failing tests first (1240cba), then the kept focus and the needs/waits roles"
     }
   ]
 }
