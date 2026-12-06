@@ -181,9 +181,9 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('a'), 'pointerdown', 0);
     rects(el, [0, 40, 80]);
     pointer(handle('a'), 'pointermove', 100);
+    pointer(handle('a'), 'pointerup', 100);
     fixture.detectChanges();
     expect(ids()).toEqual(['b', 'c', 'a']);
-    pointer(handle('a'), 'pointerup', 100);
     expect(fixture.componentInstance.emitted()).toEqual(['b', 'c', 'a']);
   });
 
@@ -194,6 +194,7 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('c'), 'pointerdown', 80);
     rects(el, [0, 40, 80]);
     pointer(handle('c'), 'pointermove', -10);
+    pointer(handle('c'), 'pointerup', -10);
     fixture.detectChanges();
     expect(ids()).toEqual(['c', 'a', 'b']);
   });
@@ -210,6 +211,47 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     expect(ids()).toEqual(['a', 'b', 'c']);
     expect(fixture.componentInstance.cancelled()).toBe(1);
     expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  // F-022-T01 (ported from 𖣂 NERV web/src/sortable-list.ts, nerv#1004: B-194, B-197, B-206).
+  it('keeps the dragged row under the pointer, slides the passed rows and marks the landing; the order moves on drop', () => {
+    const { fixture, el, ids, handle } = setup();
+    arm(el);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointerdown', 10);
+    pointer(handle('a'), 'pointermove', 70);
+    fixture.detectChanges();
+    const row = (id: string) => el.querySelector<HTMLElement>(`.item[data-item-id="${id}"]`)!;
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(row('a').style.transform).toBe('translateY(60px)');
+    expect(row('a').classList).toContain('dragging');
+    expect(row('b').style.transform).toBe('translateY(-40px)');
+    expect(row('c').style.transform).toBe('');
+    const slot = el.querySelector<HTMLElement>('.placeholder')!;
+    expect(slot.style.top).toBe('40px');
+    expect(slot.style.height).toBe('40px');
+    pointer(handle('a'), 'pointerup', 70);
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'a', 'c']);
+    expect(fixture.componentInstance.emitted()).toEqual(['b', 'a', 'c']);
+    expect(el.querySelector('.placeholder')).toBeNull();
+    expect(row('b').style.transform).toBe('');
+  });
+
+  it('takes the drop slot from the boxes measured at grab time, not from rows mid-slide', () => {
+    const { fixture, el, handle } = setup();
+    arm(el);
+    rects(el, [0, 40, 80]);
+    pointer(handle('a'), 'pointerdown', 10);
+    pointer(handle('a'), 'pointermove', 65);
+    fixture.detectChanges();
+    const b = () => el.querySelector<HTMLElement>('.item[data-item-id="b"]')!.style.transform;
+    expect(b()).toBe('translateY(-40px)');
+    // Row b now sits 40 px higher while it slides: its live midpoint (20) must not move the slot back.
+    rects(el, [55, 0, 80]);
+    pointer(handle('a'), 'pointermove', 62);
+    fixture.detectChanges();
+    expect(b()).toBe('translateY(-40px)');
   });
 
   it('ignores a non-primary button and a foreign pointer id', () => {
