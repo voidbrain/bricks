@@ -4,11 +4,12 @@
   "parent": "F-002",
   "title": "Port the four genUI surface cards with their schemas and validation",
   "goal": "NERV payloads render unchanged in bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "surfaces/surface.ts: NERV's component ids, schemas and validateSurfaceResult unchanged, plus recipeSurfaceSchema and SURFACE_SCHEMAS",
     "bx-status-card, bx-notice-card, bx-checklist-card, bx-recipe-card and bx-surface, on bx-card and bx-badge",
-    "Unit tests: validator cases, hostile text, fallbacks, checklist toggle and keyed rows, renderer rejection"
+    "Unit tests: validator cases, hostile text, fallbacks, checklist toggle and keyed rows, renderer rejection",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#1), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

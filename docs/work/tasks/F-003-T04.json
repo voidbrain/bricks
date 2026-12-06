@@ -4,10 +4,11 @@
   "parent": "F-003",
   "title": "Dialog and toast",
   "goal": "Modal and transient messages with focus handling",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Dialog on the native dialog element with focus trap and return; toast as a polite live region",
-    "Catalogue and axe"
+    "Catalogue and axe",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#48), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-003-T01"

@@ -4,10 +4,11 @@
   "parent": "F-003",
   "title": "Components: form field, list row, tabs",
   "goal": "Labelled fields, rows and tabs",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Form field with label, hint and error wiring; list row; tabs with the ARIA tabs pattern",
-    "Catalogue and axe in every theme"
+    "Catalogue and axe in every theme",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#47), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-003-T01"

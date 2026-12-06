@@ -4,9 +4,10 @@
   "parent": "F-012",
   "title": "Run the licence check in CI",
   "goal": "The licence check runs on every PR",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "The check is in `check:fast` and in `ci.yml`; the run is green on `main`"
+    "The check is in `check:fast` and in `ci.yml`; the run is green on `main`",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#24), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-012-T01"
@@ -32,7 +33,7 @@
     "estimate": "0.5 h agent",
     "basis": "One workflow step and a green run. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
     "reviewed": "2026-11-26",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },

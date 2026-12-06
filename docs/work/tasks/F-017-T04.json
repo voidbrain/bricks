@@ -4,12 +4,13 @@
   "parent": "F-017",
   "title": "Lay the work graph out by queue order, with dependency lines",
   "goal": "Cards flow in queue order (rank) left to right then down, one column on a phone, with dependency lines and the critical path; no lanes, no dependency-depth columns",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Changed 2026-12-02 by the owner's Workshop v2 decision (nerv:F-164, docs/decisions/workshop-v2.md there; NERV#931 one queue order): the graph is laid out by queue order, not by dependency depth; the old in-lane reorder is dropped (reordering is the consumer's order list)",
     "WorkGraphNode carries a rank; layoutWorkGraph(nodes, edges, columns) places cards by rank (ties by id) left to right then down, and the component fits the columns to its width, one column at 320 px with no horizontal scroll",
     "One dependency line per edge between the cards; critical lines and cards are heavier and say \"critical\" (not colour alone); each card and text-list row shows its rank number",
-    "Keyboard: Left/Right move to the previous/next card in queue order, Up/Down a row; the text list is in queue order; tests first, axe-clean in every theme"
+    "Keyboard: Left/Right move to the previous/next card in queue order, Up/Down a row; the text list is in queue order; tests first, axe-clean in every theme",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#37, #68, #70), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-017-T03"
@@ -39,7 +40,7 @@
     "estimate": "2.5 h agent",
     "basis": "Re-planned 2026-12-02 for the queue-order design: a new pure layout and the component's drawing; estimate unchanged. Not a measurement.",
     "reviewed": "2026-12-02",
-    "agentHours": 2.5,
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
   },

@@ -4,13 +4,14 @@
   "parent": "F-017",
   "title": "bx-work-graph: the drawing, the text list and node selection",
   "goal": "A tokened, accessible SVG graph with the critical path marked and a text list beside it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Draws the lanes with their labels, the nodes (label, remaining hours, slack) and the edges; critical nodes and edges are heavier and labelled \"critical\", done nodes are marked done; no literal colours, only bx tokens, light and dark",
     "Every node is a focusable control: arrows move between connected nodes, Enter emits nodeSelect with its id; the text list lists the same nodes in dependency order with Depends on and Unlocks, and replaces the drawing below a narrow width and on a toggle",
     "Respects reduced motion; an empty graph and a problems list (unknown reference, cycle) have their own states",
     "Browser test: axe-clean in every theme, light and dark; keyboard path through a diamond; the text list matches the drawing's nodes; narrow width shows the list",
-    "Catalogue entry and style guide entry"
+    "Catalogue entry and style guide entry",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#37, #42, #70), green main CI run 47692030616."
   ],
   "dependsOn": [
     "F-017-T02"

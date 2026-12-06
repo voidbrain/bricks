@@ -4,9 +4,10 @@
   "parent": "F-008",
   "title": "Inventory Grover's UI against bricks",
   "goal": "What Grover needs from bricks",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Grover tokens and components mapped to bricks and F-003 steps (read only)"
+    "Grover tokens and components mapped to bricks and F-003 steps (read only)",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#56), green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [

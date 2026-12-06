@@ -4,10 +4,11 @@
   "parent": "F-011",
   "title": "First token and skills reviews",
   "goal": "docs/reviews/token/<date>.md and docs/reviews/skills/<date>.md",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Token review per rule-review \"Periodic token review\"",
-    "Skills review per skills \"Skill discovery review\""
+    "Skills review per skills \"Skill discovery review\"",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged, green main CI run 47692030616."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "1 h agent",
     "basis": "Two short reviews like those of nerv and gauntlet-protocol. Estimate, not a measurement.",
     "reviewed": "2026-11-26",
-    "agentHours": 1,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
