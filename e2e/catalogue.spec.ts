@@ -1047,10 +1047,10 @@ test.describe('catalogue', () => {
       ).toEqual([]);
   });
 
-  test('all 20 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
+  test('all 40 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const preview = page.locator('[data-testid="variant-preview"]');
     for (const { theme, mode, accent } of THEME_COMBINATIONS) {
       const at = `${theme}·${mode}·${accent}`;

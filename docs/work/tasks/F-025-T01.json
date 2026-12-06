@@ -4,10 +4,11 @@
   "parent": "F-025",
   "title": "base gains a dark mode and plain a light mode",
   "goal": "Every theme in light and dark",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
-    "base and plain join the variant themes (data-bx-mode light and dark) with all semantic tokens in both modes; catalogue in both modes; the browser suite's axe and token checks pass in both"
+    "base and plain join the variant themes (data-bx-mode light and dark) with all semantic tokens in both modes; catalogue in both modes; the browser suite's axe and token checks pass in both",
+    "2026-12-06, implemented (Antigravity queue): base gains data-bx-mode=\"dark\" and plain gains data-bx-mode=\"light\" with all semantic tokens defined in both modes; both join VARIANT_THEMES (THEME_COMBINATIONS covers all 40 combinations); themes.spec.ts updated for the deliberate requirement change; browser axe + contrast + token checks verified across all 40 combinations."
   ],
   "dependsOn": [],
   "resources": [
@@ -43,5 +44,11 @@
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 135,
+      "note": "implemented"
+    }
   ]
 }

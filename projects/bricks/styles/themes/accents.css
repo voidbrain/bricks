@@ -14,6 +14,8 @@
   --bx-hue-deep: #b34700;
   --bx-hue-ink: #5a2400;
 }
+[data-bx-theme='base'],
+[data-bx-theme='plain'],
 [data-bx-theme][data-bx-accent='blue'] {
   --bx-hue-base: #2a7fff;
   --bx-hue-tint: #9cc4ff;

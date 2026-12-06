@@ -1,4 +1,4 @@
-/* Theme "base": neutral and light. The default under :root, so an unthemed page still has every semantic token. */
+/* Theme "base": neutral, light by default, dark under data-bx-mode="dark" (F-025-T01). Default under :root. */
 :root,
 [data-bx-theme='base'] {
   color-scheme: light;
@@ -8,9 +8,9 @@
   --bx-border: #d8dde8;
   --bx-text: #1a1d26;
   --bx-text-muted: #5c657a;
-  --bx-accent: #1d5fd1;
+  --bx-accent: var(--bx-hue-deep, #1d5fd1);
   --bx-on-accent: #ffffff;
-  --bx-focus: #1d5fd1;
+  --bx-focus: var(--bx-hue-deep, #1d5fd1);
   --bx-ok: #166534;
   --bx-warn: #a15c07;
   --bx-danger: #b91c1c;
@@ -24,4 +24,24 @@
   --bx-font: var(--bx-font-sans);
   --bx-radius: var(--bx-radius-lg);
   --bx-radius-badge: var(--bx-radius-sm);
+}
+[data-bx-theme='base'][data-bx-mode='dark'] {
+  color-scheme: dark;
+  --bx-surface: #0b0c10;
+  --bx-surface-raised: #12141a;
+  --bx-surface-sunken: #0e1015;
+  --bx-border: #2a2e3a;
+  --bx-text: #e6e8ee;
+  --bx-text-muted: #8b93a7;
+  --bx-accent: var(--bx-hue-base, #2a7fff);
+  --bx-on-accent: #000000;
+  --bx-focus: var(--bx-hue-base, #2a7fff);
+  --bx-ok: #22c55e;
+  --bx-warn: #f59e0b;
+  --bx-danger: #ef4444;
+  --bx-info: #38bdf8;
+  --bx-on-status: #000000;
+  --bx-series-green: #22c55e;
+  --bx-series-orange: #f59e0b;
+  --bx-series-blue: #3b82f6;
 }

@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 
+- Light and dark modes for `base` and `plain` themes (F-025-T01): `base` gains `data-bx-mode="dark"` and `plain` gains `data-bx-mode="light"` with all semantic tokens defined in both modes; both join `VARIANT_THEMES` (`THEME_COMBINATIONS` now covers all 40 theme × mode × accent combinations). Defaults unchanged (`base` light/blue, `plain` dark/blue).
 - `bx-calendar` schedule calendar (F-024-T02): week and month views placing sessions (with items) and night slots (items, hours, model) on days; sessions move by drag-and-drop or arrow keys (`sessionMove`). Nothing breaks.
 - `bx-gantt` Gantt-style timeline (F-024-T01): one bar per item, collapsible grouped rows summarised to one span bar, goal/milestone markers, zoom levels (`week`, `month`, `3m`, `6m`, `all`), weekends treated as working days, keyboard navigation, and a semantic table fallback. Nothing breaks.
 - `bx-work-graph` layouts and sticky controls (F-017-T11): pure layout functions (`layoutSituationTree`, `layoutMatrix`, `layoutTreemap`, `layoutTreeRows`, `layoutListRows`) and `layoutMode` (`queue`, `situation`, `matrix`, `treemap`, `tree`, `list`), matrix rows by area/project/queue and columns by state/Kanban/week, queue marks on cards, and sticky controls (`showControls`, `zoom`) staying together at the top while scrolling. Nothing breaks.
