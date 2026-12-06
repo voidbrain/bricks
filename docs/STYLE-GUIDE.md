@@ -41,7 +41,7 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-focus` | the focus outline |
 | `--bx-ok`, `--bx-warn`, `--bx-danger`, `--bx-info` / `--bx-on-status` | status fills / text on a status fill |
 | `--bx-brand-bg` / `--bx-brand-fg` | a project's mark or brand chip / text on it: the accent and text on accent, except eva light, where it is the bright accent shade with black text (NERV `--brand-bg`, `--brand-fg`); eva's card header bar reads it |
-| `--bx-series-green`, `--bx-series-orange`, `--bx-series-blue` | fixed series and sub-label colours that do not follow the accent (NERV `--green`, `--orange`, `--blue`); text at 4.5:1 on every surface. A hint only: the text says what the series is |
+| `--bx-series-green`, `--bx-series-orange`, `--bx-series-blue`, `--bx-series-violet` | fixed series and sub-label colours that do not follow the accent (NERV `--green`, `--orange`, `--blue`; violet for a consumer that gives one category purple, F-027); text at 4.5:1 on every surface. A hint only: the text says what the series is |
 | `--bx-font`, `--bx-radius`, `--bx-radius-badge` | the theme's type family and corner radii |
 
 ### Component tokens

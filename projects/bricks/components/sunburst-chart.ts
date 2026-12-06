@@ -14,6 +14,7 @@ import {
   type ChartLegendItem,
   type ChartTable,
   ChartRoving,
+  type ChartTone,
   chartToneColor,
   formatChartNumber,
   formatChartShare,
@@ -24,6 +25,8 @@ import { donutArc } from './donut-chart';
 /** One node of a sunburst tree: a parent's value is the sum of its children when it gives none. */
 export interface SunburstNode {
   readonly label: string;
+  /** A top-level branch's colour, chosen by the consumer (one colour per category in every chart); else by its place. */
+  readonly tone?: ChartTone;
   readonly value?: number;
   readonly children?: readonly SunburstNode[];
 }
@@ -123,6 +126,11 @@ interface RenderedArc extends SunburstArc {
 }
 
 let nextSunburstId = 0;
+
+/** The tone the consumer chose for the top-level branch named `label`, if any. */
+function branchTone(root: SunburstNode, label: string | undefined): ChartTone | undefined {
+  return root.children?.find((c) => c.label === label)?.tone;
+}
 
 /**
  * Plain-SVG sunburst (`bx-sunburst-chart`, F-020-T01): a tree as rings, one per depth, angles by value, colours by
@@ -323,7 +331,7 @@ export class BxSunburstChart {
         ...a,
         index,
         d: donutArc(a.a0, a.a1, inner + width, inner),
-        color: chartToneColor(seriesTone(a.branch)),
+        color: chartToneColor(seriesTone(a.branch, branchTone(root, a.path[0]))),
         opacity: Math.max(0.45, 1 - (a.depth - 1) * 0.2),
         ariaLabel,
         text: fits ? last : null,
@@ -358,7 +366,7 @@ export class BxSunburstChart {
     return tops.map((a) => ({
       key: `${a.branch}-${a.path[0]}`,
       label: a.path[0]!,
-      tone: seriesTone(a.branch),
+      tone: seriesTone(a.branch, branchTone(root, a.path[0])),
       detail: `${this.formatValue(a.value)} · ${formatChartShare(a.value, total)}`,
     }));
   });

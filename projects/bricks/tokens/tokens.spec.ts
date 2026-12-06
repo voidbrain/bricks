@@ -15,6 +15,7 @@ describe('tokens', () => {
         '--bx-series-green',
         '--bx-series-orange',
         '--bx-series-blue',
+        '--bx-series-violet',
       ]),
     );
   });

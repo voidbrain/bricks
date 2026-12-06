@@ -17,6 +17,7 @@ export const CHART_TONES = [
   'green',
   'orange',
   'blue',
+  'violet',
   'info',
   'ok',
   'warn',
@@ -66,6 +67,8 @@ export function chartToneColor(tone: ChartTone): string {
       return cssVar('--bx-series-orange');
     case 'blue':
       return cssVar('--bx-series-blue');
+    case 'violet':
+      return cssVar('--bx-series-violet');
     case 'info':
       return cssVar('--bx-info');
     case 'ok':

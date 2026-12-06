@@ -26,6 +26,7 @@
   --bx-series-green: #22c55e;
   --bx-series-orange: #ff8800;
   --bx-series-blue: #2a7fff;
+  --bx-series-violet: #9b5cff;
   --bx-font: 'Share Tech Mono', var(--bx-font-mono);
   --bx-radius: var(--bx-radius-0);
   --bx-radius-badge: var(--bx-radius-0);
@@ -56,4 +57,5 @@
   --bx-series-green: #166534;
   --bx-series-orange: #9a4708;
   --bx-series-blue: #1d4ed8;
+  --bx-series-violet: #6d28d9;
 }
