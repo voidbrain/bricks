@@ -4,12 +4,13 @@
   "parent": "F-023",
   "title": "Category icons on the column charts, the name on hover",
   "goal": "Columns need no rotated labels",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 NERV session, on the Workshop's steps chart: \"new variant, can use just the proj icon so dont need to rotate (proper proj name on hover)\"",
     "bx-bar-chart and bx-stacked-bar-chart take an optional icon per category: the axis shows the icon, unrotated; the category's name is its tooltip on hover and focus, its accessible name, and stays in the table and legend; a category without an icon shows its name as today",
     "Catalogue example; failing tests first; axe clean in every theme",
-    "2026-12-06, implemented (queue 2 batch 9): `BarChartDatum.icon` and `bx-stacked-bar-chart` `categoryIcons` (by category name); a vertical chart draws the icon unrotated under its column with the name as its <title> tooltip (hover; focus shows the readout with the name), the name stays the accessible name and in the table; only categories without an icon count for label rotation; horizontal bars keep names. Unit spec committed failing first (chart-icons.spec.ts), catalogue example pair, browser test with axe in every theme. The catalogue chart counts in the F-014 browser case went up by the new pair (4 bar charts, 27 segments, 18 overlays): new demos, not a changed requirement."
+    "2026-12-06, implemented (queue 2 batch 9): `BarChartDatum.icon` and `bx-stacked-bar-chart` `categoryIcons` (by category name); a vertical chart draws the icon unrotated under its column with the name as its <title> tooltip (hover; focus shows the readout with the name), the name stays the accessible name and in the table; only categories without an icon count for label rotation; horizontal bars keep names. Unit spec committed failing first (chart-icons.spec.ts), catalogue example pair, browser test with axe in every theme. The catalogue chart counts in the F-014 browser case went up by the new pair (4 bar charts, 27 segments, 18 overlays): new demos, not a changed requirement.",
+    "2026-12-06, closed (queue 2 batch 9 closing sweep): every check here is automated (unit, browser and axe tests in every theme); #122 merged on green CI (run 47627695133); no CI run on its branch or on main failed since"
   ],
   "dependsOn": [],
   "resources": [
