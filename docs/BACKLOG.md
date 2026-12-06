@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 81.5 h across 66 open steps of 17 features and 5 other records. 9.75 h of actual effort recorded on 10 steps. Generated from the task files.
+**Remaining effort:** 76.5 h across 64 open steps of 17 features and 5 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -973,7 +973,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 25.75 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 20.75 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-017-T01 — Decision note: the work graph component's inputs, layout and skin hook (Implemented; verification pending).
 
@@ -991,17 +991,24 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-017-t02"></a>F-017-T02 — Layout function for the work graph, failing test first | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T01](#f-017-t01) | [F-017-T03](#f-017-t03) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
 | 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — bx-work-graph: the drawing, the text list and node selection | 3 h | 0 h | 0 h | Implemented; verification pending | [F-017-T02](#f-017-t02) | [F-017-T04](#f-017-t04) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #42](https://github.com/voidbrain/bricks/pull/42); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
 | 🟡 Medium | <a id="f-017-t04"></a>F-017-T04 — Lay the work graph out by queue order, with dependency lines | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-017-T03](#f-017-t03) | [F-017-T06](#f-017-t06), [F-017-T08](#f-017-t08), [F-017-T11](#f-017-t11) | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #68](https://github.com/voidbrain/bricks/pull/68); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟡 Medium | <a id="f-017-t06"></a>F-017-T06 — Work graph card: title opens, checkbox, ⋯ menu, drag-handle room, Eva state glyph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05), [F-017-T07](#f-017-t07) | library | [PR #69](https://github.com/voidbrain/bricks/pull/69); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟡 Medium | <a id="f-017-t07"></a>F-017-T07 — Work graph: translatable text, a focus output for lineage, and optional card controls | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-017-T06](#f-017-t06) | [F-017-T09](#f-017-t09) | library | [PR #71](https://github.com/voidbrain/bricks/pull/71) plan; [PR #126](https://github.com/voidbrain/bricks/pull/126) failing tests first (8106956), then labels, nodeFocus, highlight, selectable/menu and focusNode |
-| 🟡 Medium | <a id="f-017-t08"></a>F-017-T08 — Lines routed in the gaps between cards, with an arrowhead at each target | 3.5 h | 0 h | 3.5 h | Implemented; verification pending | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05), [F-017-T09](#f-017-t09), [F-017-T13](#f-017-t13) | library | [PR #85](https://github.com/voidbrain/bricks/pull/85) recorded; [PR #92](https://github.com/voidbrain/bricks/pull/92) visible-lines rule; [PR #97](https://github.com/voidbrain/bricks/pull/97) line modes |
-| 🟡 Medium | <a id="f-017-t09"></a>F-017-T09 — Highlight roles and a kept focus: what a card needs, what waits on it | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-017-T07](#f-017-t07), [F-017-T08](#f-017-t08) | [F-017-T05](#f-017-t05), [F-017-T10](#f-017-t10), [F-017-T12](#f-017-t12) | library | [PR #85](https://github.com/voidbrain/bricks/pull/85) recorded; [PR #128](https://github.com/voidbrain/bricks/pull/128) failing tests first (1240cba), then the kept focus and the needs/waits roles |
-| 🟡 Medium | <a id="f-017-t10"></a>F-017-T10 — Any node and edge kind, for the Sephirot and Boards | 3 h | 0 h | 3 h | Planned | [F-017-T09](#f-017-t09) | [F-017-T05](#f-017-t05) | library | [PR #85](https://github.com/voidbrain/bricks/pull/85) recorded |
+| 🟡 Medium | <a id="f-017-t06"></a>F-017-T06 — Work graph card: title opens, checkbox, ⋯ menu, drag-handle room, Eva state glyph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05) | library | [PR #69](https://github.com/voidbrain/bricks/pull/69); [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟡 Medium | <a id="f-017-t08"></a>F-017-T08 — Lines routed in the gaps between cards, with an arrowhead at each target | 3.5 h | 0 h | 3.5 h | Implemented; verification pending | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05), [F-017-T13](#f-017-t13) | library | [PR #85](https://github.com/voidbrain/bricks/pull/85) recorded; [PR #92](https://github.com/voidbrain/bricks/pull/92) visible-lines rule; [PR #97](https://github.com/voidbrain/bricks/pull/97) line modes |
+| 🟡 Medium | <a id="f-017-t10"></a>F-017-T10 — Any node and edge kind, for the Sephirot and Boards | 3 h | 0 h | 3 h | Planned | — | [F-017-T05](#f-017-t05) | library | [PR #85](https://github.com/voidbrain/bricks/pull/85) recorded |
+| 🟡 Medium | <a id="f-017-t12"></a>F-017-T12 — A card's coloured area zone holding the project icon; one colour and pattern per area | 2 h | 0 h | 2 h | Planned | — | [F-017-T05](#f-017-t05) | library | [PR #89](https://github.com/voidbrain/bricks/pull/89) recorded; [PR #90](https://github.com/voidbrain/bricks/pull/90) band and skins recorded |
 | 🟡 Medium | <a id="f-017-t11"></a>F-017-T11 — The work graph's layouts: situation tree, matrix with Kanban columns, treemap, tree and list rows | 3 h | 0 h | 3 h | Planned | [F-017-T04](#f-017-t04) | [F-017-T05](#f-017-t05), [F-017-T14](#f-017-t14) | library | [PR #86](https://github.com/voidbrain/bricks/pull/86) recorded |
-| 🟡 Medium | <a id="f-017-t12"></a>F-017-T12 — A card's coloured area zone holding the project icon; one colour and pattern per area | 2 h | 0 h | 2 h | Planned | [F-017-T09](#f-017-t09) | [F-017-T05](#f-017-t05) | library | [PR #89](https://github.com/voidbrain/bricks/pull/89) recorded; [PR #90](https://github.com/voidbrain/bricks/pull/90) band and skins recorded |
-| 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | [F-017-T06](#f-017-t06), [F-017-T08](#f-017-t08), [F-017-T09](#f-017-t09), [F-017-T10](#f-017-t10), [F-017-T11](#f-017-t11), [F-017-T12](#f-017-t12) | — | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | [F-017-T06](#f-017-t06), [F-017-T08](#f-017-t08), [F-017-T10](#f-017-t10), [F-017-T11](#f-017-t11), [F-017-T12](#f-017-t12) | — | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
 | 🟡 Medium | <a id="f-017-t13"></a>F-017-T13 — The work graph reports what is on screen and scrolls to a step; a list row marks itself in view | 2 h | 0 h | 2 h | Planned | [F-017-T08](#f-017-t08) | — | library | [PR #93](https://github.com/voidbrain/bricks/pull/93) recorded |
 | 🟡 Medium | <a id="f-017-t14"></a>F-017-T14 — The work graph colours treemap boxes by project or area, with a colour legend | 2 h | 0 h | 2 h | Planned | [F-017-T11](#f-017-t11) | — | library | — |
-| 🟣 Very large | **Total** | 32.25 h | 0 h (0 of 14 steps recorded) | 25.75 h | 0 of 14 completed | | | | |
+| 🟣 Very large | **Total** | 32.25 h | 3 h (2 of 14 steps recorded) | 20.75 h | 2 of 14 completed | | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-017-t07"></a>F-017-T07 — Work graph: translatable text, a focus output for lineage, and optional card controls | 2.5 h | 1.5 h (stated) | Completed | [PR #71](https://github.com/voidbrain/bricks/pull/71) plan; [PR #126](https://github.com/voidbrain/bricks/pull/126) failing tests first (8106956), then labels, nodeFocus, highlight, selectable/menu and focusNode |
+| — | <a id="f-017-t09"></a>F-017-T09 — Highlight roles and a kept focus: what a card needs, what waits on it | 2.5 h | 1.5 h (stated) | Completed | [PR #85](https://github.com/voidbrain/bricks/pull/85) recorded; [PR #128](https://github.com/voidbrain/bricks/pull/128) failing tests first (1240cba), then the kept focus and the needs/waits roles |
+
+</details>
 
 <details>
 <summary>Next action, estimates and PR history</summary>
