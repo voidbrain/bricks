@@ -1391,10 +1391,44 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph in Italian with no card controls lights a lineage on focus, axe clean with dimmed cards (F-017-T07)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const graph = page.locator(`section[data-bx-theme="${theme}"] [data-testid="work-graph-it"]`);
+      await expect(graph.getByRole('button', { name: 'Grafo', exact: true })).toBeVisible();
+      await expect(graph.locator('.bx-wg-check, .bx-wg-more')).toHaveCount(0);
+      await graph.locator('[data-node-id="S-02"] .bx-wg-title').focus();
+      await expect(graph.locator('.bx-wg-node[data-node-id="S-01"]')).toHaveAttribute(
+        'data-highlight',
+        'lineage',
+      );
+      await expect(graph.locator('.bx-wg-node[data-node-id="S-04"]')).toHaveAttribute(
+        'data-highlight',
+        'lineage',
+      );
+      await expect(graph.locator('.bx-wg-node[data-node-id="S-03"]')).toHaveAttribute(
+        'data-highlight',
+        'dim',
+      );
+      expect(
+        await graph
+          .locator('.bx-wg-node[data-node-id="S-03"]')
+          .evaluate((el) => getComputedStyle(el).opacity),
+      ).toBe('1');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-it"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await graph.getByRole('button', { name: 'Linea da S-01 a S-02' }).focus();
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {
-    const graph = page.locator('section[data-bx-theme="base"] bx-work-graph');
+    const graph = page.locator('section[data-bx-theme="base"] bx-work-graph:not([data-testid])');
     const firstNode = graph.locator('.bx-wg-title').first();
     await firstNode.focus();
     await firstNode.press('ArrowRight');
@@ -1435,7 +1469,7 @@ test.describe('catalogue', () => {
     await section.locator('[data-testid="work-graph-shape"]').click();
     await expect(graph.locator('.bx-wg-svg').nth(1).locator('.bx-wg-line.lit')).not.toHaveCount(0);
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"] bx-work-graph')
+      .include('section[data-bx-theme="base"] bx-work-graph:not([data-testid])')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);

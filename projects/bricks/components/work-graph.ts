@@ -25,6 +25,53 @@ import { BxIcon } from './icon';
 
 export * from './work-graph-layout';
 
+/** Every word the work graph shows or speaks; pass the ones to translate through `labels`. */
+export interface WorkGraphLabels {
+  graph: string;
+  textList: string;
+  /** After the graph's label, naming the Graph / Text list group. */
+  view: string;
+  select: string;
+  moreActionsFor: string;
+  lineFrom: string;
+  lineTo: string;
+  dependsOn: string;
+  unlocks: string;
+  critical: string;
+  slack: string;
+  hours: string;
+  unknownHours: string;
+  cycle: string;
+  done: string;
+  available: string;
+  locked: string;
+  blocked: string;
+}
+
+const ENGLISH: WorkGraphLabels = {
+  graph: 'Graph',
+  textList: 'Text list',
+  view: 'view',
+  select: 'Select',
+  moreActionsFor: 'More actions for',
+  lineFrom: 'Line from',
+  lineTo: 'to',
+  dependsOn: 'Depends on',
+  unlocks: 'Unlocks',
+  critical: 'critical',
+  slack: 'slack',
+  hours: 'h',
+  unknownHours: '?',
+  cycle: 'Dependency cycle',
+  done: 'done',
+  available: 'ready',
+  locked: 'locked',
+  blocked: 'blocked',
+};
+
+/** A consumer's mark on a card: part of the focused card's lineage, or dimmed (by a border, never by fading). */
+export type WorkGraphHighlight = 'lineage' | 'dim';
+
 let nextId = 0;
 /** Lines are drawn for what is on screen plus this margin, never for the whole graph. */
 const VIEW_MARGIN = 400;
@@ -41,7 +88,7 @@ const VIEW_MARGIN = 400;
     <div class="bx-wg">
       <div class="bx-wg-head">
         <span class="bx-wg-label">{{ label() }}</span>
-        <div class="bx-wg-toggle" role="group" [attr.aria-label]="label() + ' view'">
+        <div class="bx-wg-toggle" role="group" [attr.aria-label]="label() + ' ' + words().view">
           <button
             type="button"
             class="bx-wg-btn"
@@ -50,7 +97,7 @@ const VIEW_MARGIN = 400;
             data-testid="bx-wg-view-draw"
             (click)="display.set('draw')"
           >
-            Graph
+            {{ words().graph }}
           </button>
           <button
             type="button"
@@ -60,7 +107,7 @@ const VIEW_MARGIN = 400;
             data-testid="bx-wg-view-text"
             (click)="display.set('text')"
           >
-            Text list
+            {{ words().textList }}
           </button>
         </div>
       </div>
@@ -100,39 +147,48 @@ const VIEW_MARGIN = 400;
                   [class.selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
                   [attr.data-state]="p.node.state"
+                  [attr.data-highlight]="highlight()[p.node.id] ?? null"
                   [style.left.px]="p.x"
                   [style.top.px]="p.y"
                   [style.width.px]="p.width"
                   [style.height.px]="p.height"
-                  (pointerenter)="hovered.set(p.node.id)"
-                  (pointerleave)="hovered.set(null)"
-                  (focusin)="hovered.set(p.node.id)"
-                  (focusout)="hovered.set(null)"
+                  (pointerenter)="enter(p.node.id)"
+                  (pointerleave)="enter(null)"
+                  (focusin)="enter(p.node.id)"
+                  (focusout)="enter(null)"
                 >
-                  <span class="bx-wg-bar">
-                    @if (handleTemplate(); as handle) {
-                      <ng-container
-                        [ngTemplateOutlet]="handle"
-                        [ngTemplateOutletContext]="{ $implicit: p.node }"
-                      />
-                    }
-                    <input
-                      type="checkbox"
-                      class="bx-wg-check"
-                      [checked]="isSelected(p.node.id)"
-                      [attr.aria-label]="'Select ' + p.node.id + ' ' + p.node.label"
-                      (click)="toggle($event, p.node.id)"
-                    />
-                    <button
-                      type="button"
-                      class="bx-wg-more"
-                      aria-haspopup="menu"
-                      [attr.aria-label]="'More actions for ' + p.node.id + ' ' + p.node.label"
-                      (click)="menuRequest.emit(p.node.id)"
-                    >
-                      <bx-icon name="more" />
-                    </button>
-                  </span>
+                  @if (handleTemplate() || selectable() || menu()) {
+                    <span class="bx-wg-bar">
+                      @if (handleTemplate(); as handle) {
+                        <ng-container
+                          [ngTemplateOutlet]="handle"
+                          [ngTemplateOutletContext]="{ $implicit: p.node }"
+                        />
+                      }
+                      @if (selectable()) {
+                        <input
+                          type="checkbox"
+                          class="bx-wg-check"
+                          [checked]="isSelected(p.node.id)"
+                          [attr.aria-label]="words().select + ' ' + p.node.id + ' ' + p.node.label"
+                          (click)="toggle($event, p.node.id)"
+                        />
+                      }
+                      @if (menu()) {
+                        <button
+                          type="button"
+                          class="bx-wg-more"
+                          aria-haspopup="menu"
+                          [attr.aria-label]="
+                            words().moreActionsFor + ' ' + p.node.id + ' ' + p.node.label
+                          "
+                          (click)="menuRequest.emit(p.node.id)"
+                        >
+                          <bx-icon name="more" />
+                        </button>
+                      }
+                    </span>
+                  }
                   <button
                     type="button"
                     class="bx-wg-title"
@@ -211,17 +267,17 @@ const VIEW_MARGIN = 400;
                   <strong>{{ row.node.id }}</strong>
                   <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
                   @if (row.node.critical) {
-                    <span class="bx-wg-pill crit">critical</span>
+                    <span class="bx-wg-pill crit">{{ words().critical }}</span>
                   }
                 </span>
                 <span class="bx-wg-row-title">{{ row.node.label }}</span>
                 <span class="bx-wg-row-meta">
                   {{ meta(row.node) }}
                   @if (row.dependsOn.length) {
-                    · Depends on: {{ row.dependsOn.join(', ') }}
+                    · {{ words().dependsOn }}: {{ row.dependsOn.join(', ') }}
                   }
                   @if (row.unlocks.length) {
-                    · Unlocks: {{ row.unlocks.join(', ') }}
+                    · {{ words().unlocks }}: {{ row.unlocks.join(', ') }}
                   }
                 </span>
               </button>
@@ -275,7 +331,9 @@ const VIEW_MARGIN = 400;
             tabindex="0"
             [class.lit]="isLit(e.edge)"
             [attr.data-line]="e.edge.from + '->' + e.edge.to"
-            [attr.aria-label]="'Line from ' + e.edge.from + ' to ' + e.edge.to"
+            [attr.aria-label]="
+              words().lineFrom + ' ' + e.edge.from + ' ' + words().lineTo + ' ' + e.edge.to
+            "
             (click)="selectLine(e.edge)"
             (keydown.enter)="selectLine(e.edge)"
             (keydown.space)="$event.preventDefault(); selectLine(e.edge)"
@@ -413,6 +471,13 @@ const VIEW_MARGIN = 400;
       border-color: var(--bx-accent);
       border-width: 2.5px;
     }
+    [data-highlight='lineage'] {
+      box-shadow: 0 0 0 2px var(--bx-accent);
+    }
+    [data-highlight='dim'] {
+      border-style: dotted;
+      background: var(--bx-surface-sunken);
+    }
     .bx-wg-node.selected {
       outline: 3px solid var(--bx-accent);
       outline-offset: 2px;
@@ -465,27 +530,23 @@ const VIEW_MARGIN = 400;
       border-color: var(--bx-warn);
       border-style: dashed;
     }
-    .bx-wg-node-id {
+    .bx-wg-node-id,
+    .bx-wg-node-label,
+    .bx-wg-node-meta {
       font-size: var(--bx-font-size-xs);
-      font-weight: var(--bx-font-weight-bold);
       color: var(--bx-text);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .bx-wg-node-id {
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wg-node-label {
       font-size: var(--bx-font-size-sm);
-      color: var(--bx-text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .bx-wg-node-meta {
-      font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .bx-wg-list {
       display: none;
@@ -593,6 +654,18 @@ export class BxWorkGraph {
   readonly lineShape = input<WorkGraphLineShape>('rounded');
   /** A line was clicked or pressed: the host selects it and its two cards. */
   readonly lineSelect = output<{ from: string; to: string }>();
+  /** Words to translate; the rest stay English. */
+  readonly labels = input<Partial<WorkGraphLabels>>({});
+  /** Cards to mark, by id: `lineage` (outlined) or `dim` (dotted border on the sunken surface). */
+  readonly highlight = input<Readonly<Record<string, WorkGraphHighlight>>>({});
+  /** Show each card's selection checkbox. */
+  readonly selectable = input(true);
+  /** Show each card's ⋯ menu button. */
+  readonly menu = input(true);
+  /** The hovered or focused card's id, or null when the pointer or focus leaves it. */
+  readonly nodeFocus = output<string | null>();
+
+  protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
   protected readonly display = signal<'draw' | 'text'>('draw');
   protected readonly arrowId = `bx-wg-arrow-${++nextId}`;
@@ -643,8 +716,10 @@ export class BxWorkGraph {
     return this.visibleLines().filter((e) => !raised.has(e));
   });
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const host = this.host;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const measure = () => {
@@ -683,7 +758,7 @@ export class BxWorkGraph {
   protected readonly allProblems = computed(() => {
     const out = [...this.problems()];
     const cyc = this.layout().cycle;
-    if (cyc) out.push({ kind: 'cycle', message: `Dependency cycle: ${cyc.join(' -> ')}` });
+    if (cyc) out.push({ kind: 'cycle', message: `${this.words().cycle}: ${cyc.join(' -> ')}` });
     return out;
   });
 
@@ -711,6 +786,20 @@ export class BxWorkGraph {
     const h = this.hovered();
     return e.from === h || e.to === h || this.isSelected(e.from) || this.isSelected(e.to);
   }
+  protected enter(id: string | null): void {
+    this.hovered.set(id);
+    this.nodeFocus.emit(id);
+  }
+
+  /** Moves focus to a card's title (or its text-list row), for example after the consumer's dialog closes. */
+  focusNode(id: string): void {
+    const sel =
+      this.display() === 'draw'
+        ? `.bx-wg-node[data-node-id="${CSS.escape(id)}"] .bx-wg-title`
+        : `.bx-wg-row[data-node-id="${CSS.escape(id)}"] button`;
+    this.host.querySelector<HTMLElement>(sel)?.focus();
+  }
+
   protected selectLine(e: WorkGraphEdge): void {
     this.lineSelect.emit({ from: e.from, to: e.to });
   }
@@ -752,20 +841,25 @@ export class BxWorkGraph {
   }
 
   protected stateWord(state: WorkGraphNode['state']): string {
-    return state === 'available' ? 'ready' : state;
+    return this.words()[state];
   }
 
   protected meta(n: WorkGraphNode): string {
+    const w = this.words();
     const hrs =
       n.state === 'done'
         ? n.actualHours !== null
-          ? `${n.actualHours}h`
-          : 'done'
+          ? `${n.actualHours}${w.hours}`
+          : w.done
         : n.remainingHours !== null
-          ? `${n.remainingHours}h`
-          : '?';
+          ? `${n.remainingHours}${w.hours}`
+          : w.unknownHours;
     const state = this.stateWord(n.state);
-    const slack = n.critical ? 'critical' : n.slack !== null ? `+${n.slack}h slack` : state;
+    const slack = n.critical
+      ? w.critical
+      : n.slack !== null
+        ? `+${n.slack}${w.hours} ${w.slack}`
+        : state;
     return `${state} · ${hrs} · ${slack}`;
   }
 }

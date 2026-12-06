@@ -48,6 +48,8 @@ import {
   type SortableItem,
   type TabItem,
   type WorkGraphEdge,
+  type WorkGraphHighlight,
+  type WorkGraphLabels,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
 import {
@@ -471,6 +473,21 @@ const SPRITE =
       />
       <ng-template #workGraphHandle><span class="hint" aria-hidden="true">⠿</span></ng-template>
       <p class="hint" data-testid="work-graph-events">{{ workGraphEvent() }}</p>
+      <p class="hint">
+        In Italian, with no checkbox or menu: hover or focus a card to light its lineage.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-it"
+        lang="it"
+        [label]="'Grafo dei lavori (' + key + ')'"
+        [nodes]="workGraphNodes"
+        [edges]="workGraphEdges"
+        [labels]="workGraphItalian"
+        [selectable]="false"
+        [menu]="false"
+        [highlight]="workGraphLineage()"
+        (nodeFocus)="workGraphFocus.set($event)"
+      />
 
       <h3>Sortable list</h3>
       <bx-sortable-list
@@ -1075,6 +1092,44 @@ export class App {
   protected readonly workGraphEvent = signal('');
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
+  protected readonly workGraphItalian: Partial<WorkGraphLabels> = {
+    graph: 'Grafo',
+    textList: 'Elenco',
+    view: '(vista)',
+    lineFrom: 'Linea da',
+    lineTo: 'a',
+    dependsOn: 'Dipende da',
+    unlocks: 'Sblocca',
+    critical: 'critico',
+    slack: 'di margine',
+    cycle: 'Ciclo di dipendenze',
+    done: 'fatto',
+    available: 'pronto',
+    locked: 'in attesa',
+    blocked: 'bloccato',
+  };
+  protected readonly workGraphFocus = signal<string | null>(null);
+  /** The focused card's upstream and downstream are its lineage; every other card is dimmed. */
+  protected readonly workGraphLineage = computed(() => {
+    const focus = this.workGraphFocus();
+    if (!focus) return {};
+    const lineage = new Set([focus]);
+    for (const dir of ['from', 'to'] as const) {
+      const other = dir === 'from' ? 'to' : 'from';
+      const queue = [focus];
+      for (let id = queue.pop(); id; id = queue.pop()) {
+        for (const e of this.workGraphEdges) {
+          if (e[other] === id && !lineage.has(e[dir])) {
+            lineage.add(e[dir]);
+            queue.push(e[dir]);
+          }
+        }
+      }
+    }
+    return Object.fromEntries(
+      this.workGraphNodes.map((n) => [n.id, lineage.has(n.id) ? 'lineage' : 'dim']),
+    ) as Record<string, WorkGraphHighlight>;
+  });
   protected toggleWorkGraph(id: string): void {
     this.workGraphSelected.update((ids) =>
       ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
