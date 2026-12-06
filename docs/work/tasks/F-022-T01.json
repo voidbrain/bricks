@@ -4,12 +4,13 @@
   "parent": "F-022",
   "title": "bx-sortable-list drag: the row follows the pointer, a gap opens, a placeholder marks the landing",
   "goal": "Consumers keep 𖣂 NERV drag behaviour when they swap to bx-sortable-list",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 nerv session (\"you must and should not ask\"): recorded when 𖣂 NERV:B-206 found its local list ahead of bricks",
     "Port from 𖣂 NERV web/src/sortable-list.ts (nerv#1004): the dragged row follows the pointer above the others (B-194); the passed rows slide to open the gap (B-197); the drop slot comes from layout boxes measured at grab time, never from rows mid-slide, so nothing flips back and forth (B-206); a dashed placeholder the size of the dragged row marks the landing slot (B-206)",
     "--bx tokens only; reduced motion respected; keyboard, move buttons and touch unchanged; browser test committed failing first (passed row changes once inside one slot; placeholder size and place); axe clean in every theme, light and dark",
-    "2026-12-06, implemented (queue 2 batch 9): ported from NERV web/src/sortable-list.ts (dropSlot, gapShifts, landingTop kept private in sortable-list.ts): the dragged row follows the pointer (translateY, raised, shadow), passed rows slide by the row height, the drop slot comes from boxes measured at grab time, a dashed placeholder (--bx-sortable-active) the size of the row marks the landing; the order changes on the drop. --bx tokens only; reduced motion stops the slide; keyboard, move buttons and touch unchanged. Tests committed failing first: two unit cases (sortable-list.spec.ts) and a browser case (passed row changes once inside one slot; placeholder size, place and dashed border). Two older unit cases and the F-015 browser case now check the order after the drop: the requirement changed (order moves on drop)."
+    "2026-12-06, implemented (queue 2 batch 9): ported from NERV web/src/sortable-list.ts (dropSlot, gapShifts, landingTop kept private in sortable-list.ts): the dragged row follows the pointer (translateY, raised, shadow), passed rows slide by the row height, the drop slot comes from boxes measured at grab time, a dashed placeholder (--bx-sortable-active) the size of the row marks the landing; the order changes on the drop. --bx tokens only; reduced motion stops the slide; keyboard, move buttons and touch unchanged. Tests committed failing first: two unit cases (sortable-list.spec.ts) and a browser case (passed row changes once inside one slot; placeholder size, place and dashed border). Two older unit cases and the F-015 browser case now check the order after the drop: the requirement changed (order moves on drop).",
+    "2026-12-06, closed (queue 2 batch 9 closing sweep): every check here is automated (unit, browser and axe tests in every theme); #121 merged on green CI (run 47626791004); no CI run on its branch or on main failed since"
   ],
   "dependsOn": [],
   "resources": [
@@ -54,6 +55,10 @@
     {
       "pr": 121,
       "note": "drag"
+    },
+    {
+      "pr": 127,
+      "note": "closed"
     }
   ],
   "areas": [
