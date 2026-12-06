@@ -251,7 +251,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-006-t01"></a>B-006-T01 — Listbox options keep their height; the description on its own line | 1 h | 0 h | 1 h | Implemented; verification pending | — | [B-006-T02](#b-006-t02) | library |
-| 🟢 Small | <a id="b-006-t02"></a>B-006-T02 — Ship the listbox fix in the next Bricks release the owner approves | 0.25 h | 0 h | 0.25 h | Planned | [B-006-T01](#b-006-t01) | — | library |
+| 🟢 Small | <a id="b-006-t02"></a>B-006-T02 — Ship the listbox fix in the next Bricks release the owner approves | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | [B-006-T01](#b-006-t01) | — | library |
 | 🟡 Medium | **Total** | 1.25 h | 0 h (0 of 2 steps recorded) | 1.25 h | 0 of 2 completed | | | |
 
 <details>
