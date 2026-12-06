@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 88.75 h across 69 open steps of 18 features and 5 other records. 5 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 90.75 h across 70 open steps of 19 features and 5 other records. 5 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -818,6 +818,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-04 |
 | Verification | Pending |
 | Reviewed | 2026-12-04 |
+
+</details>
+
+---
+### <a id="f-026"></a>[✨ F-026](#top)
+
+**A ring meter: a small donut gauge with a letter inside and a pace mark, for NERV's usage bar**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-026-T01 — Ring meter: value as a filled arc, a mark, a short text inside, a tone (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-03 for nerv:F-170-T06 (usage bar in NERV's header): "small donut for each metric (session 5 hours, week..) S and W inside. 360 is 100%, filled is actual. a tick on the donut shows the ideal (half for 2.5 h) filled color green yellow red if less or more the tick". By the Bricks-first rule (nerv:F-178) the gauge is built here. bx-meter is a bar with a mark; bx-donut-chart is a categorical chart at 200 px with a legend and table. |
+| **Reproduce** | No ring-shaped meter in projects/bricks/components. |
+| **Check** | F-026-T01 tests and catalogue page; NERV's F-170-T06 uses it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-026-t01"></a>F-026-T01 — Ring meter: value as a filled arc, a mark, a short text inside, a tone | 2 h | 0 h | 2 h | Planned | library |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-026.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#116](https://github.com/voidbrain/bricks/pull/116) |
+| Opened | 2026-12-06 |
+| Verification | Pending |
+| Reviewed | 2026-12-06 |
 
 </details>
 

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-026-T01",
+  "parent": "F-026",
+  "title": "Ring meter: value as a filled arc, a mark, a short text inside, a tone",
+  "goal": "nerv:F-170-T06's usage donuts drawn from Bricks",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-03 for nerv:F-170-T06: \"small donut for each metric (session 5 hours, week..) S and W inside. 360 is 100%, filled is actual. a tick on the donut shows the ideal\"",
+    "A small ring (a ring variant of bx-meter or a new bx-ring-meter, decided in the PR): the full circle is max, the filled arc is the value, an optional mark (threshold) is a tick across the ring, a short text inside (one or two letters), a tone (ok, warn, danger, accent) from the theme tokens; an unknown value draws an empty ring, never zero",
+    "Never colour alone: a required label is the accessible name and the tooltip (for example \"Week 27% used, 30% expected, resets Tue 01:00\"); role meter with aria-valuenow, min and max",
+    "Sizes for a header line (about 24–32 px); axe clean in every theme, light and dark; catalogue page; failing tests first; STYLE-GUIDE and CHANGELOG updated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "library"
+  ]
+}
