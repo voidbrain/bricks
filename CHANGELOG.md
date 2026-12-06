@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+
+- `bx-work-graph` visible window and `scrollTo(id)` + `bx-list-row` `inView` (F-017-T13): `bx-work-graph` emits `visibleNodes` (node ids currently on screen from the same visible window, at most once per animation frame) and exposes `scrollTo(id)` to bring a step into view and focus it; `bx-list-row` accepts `inView` (`aria-current="location"` and a token-only leading accent bar distinct from `active`). Nothing breaks.
+
 ## [0.12.0] - 2026-12-06
 
 Icon buttons, a ring meter, the form and board surfaces, category icons on column charts, a translatable work graph with kept focus, and a smoother sortable drag (F-006-T14, F-017-T07, F-017-T09, F-021-T06, F-021-T07, F-022-T01, F-023-T01, F-026-T01). Nothing breaks: every new input has a default; `bx-sortable-list` now changes the order on the drop, and hovering a work-graph card lights its whole chain.

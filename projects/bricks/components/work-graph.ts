@@ -5,6 +5,7 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -707,6 +708,8 @@ export class BxWorkGraph {
   readonly nodeFocus = output<string | null>();
   /** The kept focus: a clicked card, kept while the view scrolls; Escape or a click on the empty stage clears it. */
   readonly focus = model<string | null>(null);
+  /** Node ids currently on screen (from the same visible window as lines, emitted at most once a frame). */
+  readonly visibleNodes = output<readonly string[]>();
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
@@ -759,11 +762,31 @@ export class BxWorkGraph {
     return this.visibleLines().filter((e) => !raised.has(e));
   });
 
+  private readonly visibleNodeIds = computed<readonly string[]>(() => {
+    const w = this.onScreen();
+    if (!w) return [];
+    return this.layout()
+      .nodes.filter(
+        (p) =>
+          p.x <= w.right && p.x + p.width >= w.left && p.y <= w.bottom && p.y + p.height >= w.top,
+      )
+      .map((p) => p.node.id);
+  });
+  private lastVisibleKey: string | null = null;
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
     const host = this.host;
     const destroyRef = inject(DestroyRef);
+    effect(() => {
+      if (!this.onScreen()) return;
+      const ids = this.visibleNodeIds();
+      const key = ids.join('\0');
+      if (key === this.lastVisibleKey) return;
+      this.lastVisibleKey = key;
+      this.visibleNodes.emit(ids);
+    });
     afterNextRender(() => {
       const measure = () => {
         const stage = host.querySelector('.bx-wg-stage');
@@ -894,6 +917,20 @@ export class BxWorkGraph {
         ? `.bx-wg-node[data-node-id="${CSS.escape(id)}"] .bx-wg-title`
         : `.bx-wg-row[data-node-id="${CSS.escape(id)}"] button`;
     this.host.querySelector<HTMLElement>(sel)?.focus();
+  }
+
+  /** Brings a step's card (or text-list row) into view and focuses it. */
+  scrollTo(id: string): void {
+    const sel =
+      this.display() === 'draw'
+        ? `.bx-wg-node[data-node-id="${CSS.escape(id)}"]`
+        : `.bx-wg-row[data-node-id="${CSS.escape(id)}"]`;
+    const el = this.host.querySelector<HTMLElement>(sel);
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
+    this.focusNode(id);
   }
 
   protected selectLine(e: WorkGraphEdge): void {

@@ -14,6 +14,7 @@ import { BxListRow } from './list-row';
       [icon]="icon()"
       [interactive]="interactive()"
       [active]="active()"
+      [inView]="inView()"
       (rowSelect)="picked.set(picked() + 1)"
     >
       <bx-badge bx-list-row-leading tone="ok">ok</bx-badge>
@@ -26,6 +27,7 @@ class Host {
   readonly icon = signal('');
   readonly interactive = signal(false);
   readonly active = signal(false);
+  readonly inView = signal(false);
   readonly picked = signal(0);
 }
 
@@ -103,5 +105,25 @@ describe('BxListRow (F-003-T02)', () => {
     fixture.detectChanges();
     expect(el.querySelector('.row')?.classList.contains('active')).toBe(true);
     expect(el.querySelector('button.main')).toBeNull();
+  });
+
+  it('F-017-T13: inView sets aria-current="location" and a distinct in-view mark on interactive and static rows', () => {
+    const { fixture, el } = setup();
+    const row = el.querySelector('.row')!;
+    expect(row.classList.contains('in-view')).toBe(false);
+    expect(row.getAttribute('aria-current')).toBeNull();
+
+    fixture.componentInstance.inView.set(true);
+    fixture.detectChanges();
+    expect(row.classList.contains('in-view')).toBe(true);
+    expect(row.classList.contains('active')).toBe(false);
+    expect(row.getAttribute('aria-current')).toBe('location');
+
+    fixture.componentInstance.interactive.set(true);
+    fixture.detectChanges();
+    const button = el.querySelector<HTMLButtonElement>('button.main')!;
+    expect(row.getAttribute('aria-current')).toBeNull();
+    expect(button.getAttribute('aria-current')).toBe('location');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
   });
 });
