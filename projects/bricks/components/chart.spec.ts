@@ -957,4 +957,38 @@ describe('bar, stacked bar and donut pointer and focus', () => {
       expect(picked(), selector).not.toBeNull();
     }
   });
+
+  it('toggles series and slices on and off via interactive legend buttons (F-028-T02)', async () => {
+    const { fixture, el } = await renderCharts();
+    // Donut chart: hide first slice -> total decreases and legend button marks aria-pressed="false"
+    const donut = el.querySelector('bx-donut-chart')!;
+    const donutBtns = () => [...donut.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    expect(donutBtns().length).toBe(3);
+    const initialTotal = donut.querySelector('text.total')?.textContent?.trim();
+    donutBtns()[0]!.click();
+    await fixture.whenStable();
+    expect(donutBtns()[0]!.getAttribute('aria-pressed')).toBe('false');
+    expect(donut.querySelector('text.total')?.textContent?.trim()).not.toBe(initialTotal);
+    // Hiding all slices shows empty state while keeping legend buttons clickable to restore
+    donutBtns()[1]!.click();
+    donutBtns()[2]!.click();
+    await fixture.whenStable();
+    expect(donut.querySelector('svg.svg')).toBeNull();
+    expect(donutBtns().length).toBe(3);
+    donutBtns()[0]!.click();
+    await fixture.whenStable();
+    expect(donut.querySelector('svg.svg')).not.toBeNull();
+
+    // Stacked bar chart: hide first series -> segments decrease and restore on second click
+    const stacked = el.querySelector('bx-stacked-bar-chart')!;
+    const stackedBtns = () => [...stacked.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    const beforeSegs = stacked.querySelectorAll('g.datum').length;
+    stackedBtns()[0]!.click();
+    await fixture.whenStable();
+    expect(stackedBtns()[0]!.getAttribute('aria-pressed')).toBe('false');
+    expect(stacked.querySelectorAll('g.datum').length).toBeLessThan(beforeSegs);
+    stackedBtns()[0]!.click();
+    await fixture.whenStable();
+    expect(stacked.querySelectorAll('g.datum').length).toBe(beforeSegs);
+  });
 });

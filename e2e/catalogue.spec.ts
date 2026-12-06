@@ -2356,4 +2356,29 @@ test.describe('catalogue', () => {
     await page.keyboard.press('Space');
     await expect(box).toBeChecked();
   });
+
+  test('sunburst zooms with distinct child colours and interactive legends toggle series cleanly across themes (F-028)', async ({
+    page,
+  }) => {
+    const eva = page.locator('section[data-bx-theme="eva"]');
+    const sunburst = eva.locator('bx-sunburst-chart').first();
+    // Zoom into the first branch with children and verify distinct inner fills
+    await sunburst.locator('g.datum').first().focus();
+    await page.keyboard.press('Enter');
+    const fills = await sunburst
+      .locator('g.datum path.arc')
+      .evaluateAll((els) => new Set(els.map((e) => (e as SVGPathElement).style.fill)).size);
+    expect(fills).toBeGreaterThan(1);
+    // Toggle a legend item off and back on, verifying axe stays clean in hidden state
+    const firstLegend = sunburst.locator('.legend-btn').first();
+    await firstLegend.click();
+    await expect(firstLegend).toHaveAttribute('aria-pressed', 'false');
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"] bx-sunburst-chart')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await firstLegend.click();
+    await expect(firstLegend).toHaveAttribute('aria-pressed', 'true');
+  });
 });

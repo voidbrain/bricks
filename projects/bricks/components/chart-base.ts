@@ -7,6 +7,7 @@ import {
   effect,
   input,
   linkedSignal,
+  output,
   signal,
 } from '@angular/core';
 import { cssVar } from '@voidbrain/bricks/tokens';
@@ -371,6 +372,14 @@ export class ChartRoving {
   }
 }
 
+/** Returns a new Set with `key` toggled (added if absent, removed if present). */
+export function toggleChartKey(current: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  const next = new Set(current);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  return next;
+}
+
 export interface ChartLegendItem {
   readonly key: string;
   readonly label: string;
@@ -380,6 +389,8 @@ export interface ChartLegendItem {
   /** A `CHART_PATTERNS` overlay for a filled swatch. */
   readonly pattern?: string;
   readonly detail?: string;
+  /** True when the user toggled this series/slice off in an interactive legend. */
+  readonly hidden?: boolean;
 }
 
 export interface ChartTable {
@@ -414,10 +425,94 @@ let nextFrameId = 0;
         @if (activeText()) {
           <p class="readout">{{ activeText() }}</p>
         }
-        @if (legend().length > 0) {
-          <ul class="legend" [attr.aria-label]="legendLabel()">
-            @for (item of legend(); track item.key) {
-              <li class="legend-item">
+      }
+      @if (legend().length > 0) {
+        <ul class="legend" [attr.aria-label]="legendLabel()">
+          @for (item of legend(); track item.key) {
+            <li class="legend-item">
+              @if (interactiveLegend()) {
+                <button
+                  type="button"
+                  class="legend-btn"
+                  [class.legend-hidden]="item.hidden"
+                  [attr.aria-pressed]="!item.hidden"
+                  (click)="legendToggle.emit(item.key)"
+                >
+                  <svg class="swatch" viewBox="0 0 20 12" aria-hidden="true">
+                    @if (item.dash !== undefined || item.shape !== undefined) {
+                      <line
+                        x1="1"
+                        y1="6"
+                        x2="19"
+                        y2="6"
+                        [style.stroke]="toneColor(item.tone)"
+                        [attr.stroke-dasharray]="item.dash || null"
+                        stroke-width="2"
+                      />
+                      @switch (item.shape) {
+                        @case ('square') {
+                          <rect
+                            x="7"
+                            y="3"
+                            width="6"
+                            height="6"
+                            [style.fill]="toneColor(item.tone)"
+                          />
+                        }
+                        @case ('diamond') {
+                          <polygon
+                            points="10,2 14,6 10,10 6,6"
+                            [style.fill]="toneColor(item.tone)"
+                          />
+                        }
+                        @case ('triangle') {
+                          <polygon
+                            points="10,2 14,10 6,10"
+                            [style.fill]="toneColor(item.tone)"
+                          />
+                        }
+                        @default {
+                          <circle cx="10" cy="6" r="3" [style.fill]="toneColor(item.tone)" />
+                        }
+                      }
+                    } @else {
+                      <rect
+                        x="2"
+                        y="1"
+                        width="16"
+                        height="10"
+                        rx="2"
+                        [style.fill]="toneColor(item.tone)"
+                      />
+                      @if (item.pattern) {
+                        <defs>
+                          <pattern
+                            [id]="titleId + '-swatch-' + $index"
+                            width="12"
+                            height="12"
+                            patternUnits="userSpaceOnUse"
+                            patternTransform="scale(0.5)"
+                          >
+                            <path class="pattern-mark" [attr.d]="item.pattern" />
+                          </pattern>
+                        </defs>
+                        <rect
+                          x="2"
+                          y="1"
+                          width="16"
+                          height="10"
+                          rx="2"
+                          [attr.fill]="'url(#' + titleId + '-swatch-' + $index + ')'"
+                        />
+                      }
+                    }
+                  </svg>
+                  <span class="legend-label">{{ item.label }}</span>
+                  @if (item.detail) {
+                    <span class="legend-detail">{{ item.detail }}</span>
+                  }
+                </button>
+              } @else {
                 <svg class="swatch" viewBox="0 0 20 12" aria-hidden="true">
                   @if (item.dash !== undefined || item.shape !== undefined) {
                     <line
@@ -491,10 +586,12 @@ let nextFrameId = 0;
                 @if (item.detail) {
                   <span class="legend-detail">{{ item.detail }}</span>
                 }
-              </li>
-            }
-          </ul>
-        }
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (!empty()) {
         <bx-disclosure [summary]="tableLabel()">
           <div class="table-wrap">
             <table class="data-table">
@@ -584,6 +681,30 @@ let nextFrameId = 0;
       align-items: center;
       gap: var(--bx-space-1);
     }
+    .legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      padding: 2px 4px;
+      margin: -2px -4px;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .legend-btn:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .legend-btn.legend-hidden {
+      color: var(--bx-chart-axis);
+      text-decoration: line-through;
+    }
+    .legend-btn.legend-hidden .swatch {
+      opacity: 0.4;
+    }
     .swatch {
       inline-size: 20px;
       block-size: 12px;
@@ -629,6 +750,8 @@ export class BxChartFrame {
   readonly activeText = input('');
   readonly legend = input<readonly ChartLegendItem[]>([]);
   readonly legendLabel = input('Series');
+  readonly interactiveLegend = input(false);
+  readonly legendToggle = output<string>();
   readonly tableLabel = input('Data table');
   readonly table = input<ChartTable>({ caption: '', headers: [], rows: [] });
 
