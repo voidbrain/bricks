@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 76.5 h across 64 open steps of 17 features and 5 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 68.5 h across 62 open steps of 16 features and 6 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -230,7 +230,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 21 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 18.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-006-T03 — Migration note for NERV and the release that carries it (Planned).
 
@@ -250,11 +250,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-006-t11"></a>F-006-T11 — bx-code-view: highlighted code and diffs, editable on request | 3 h | 0 h | 3 h | Planned | — | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟡 Medium | <a id="f-006-t12"></a>F-006-T12 — bx-git-graph: commits in lanes with branch chips | 3 h | 0 h | 3 h | Planned | — | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟢 Small | <a id="f-006-t13"></a>F-006-T13 — bx-button takes aria-expanded and aria-controls for buttons that show or hide a panel | 1 h | 0 h | 1 h | Planned | — | — |
-| 🟡 Medium | <a id="f-006-t14"></a>F-006-T14 — Icon buttons and icon toggles with a name on hover, and the Workshop toolbar icons | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | library | [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons |
 | 🟡 Medium | <a id="f-006-t15"></a>F-006-T15 — bx-data-table: header hints, icon and mark cells, link and action cells, a row panel in place | 4 h | 0 h | 4 h | Planned | library | — |
-| 🟣 Very large | **Total** | 38.5 h | 0 h (0 of 15 steps recorded) | 21 h | 7 of 15 completed | | |
+| 🟣 Very large | **Total** | 38.5 h | 0 h (0 of 15 steps recorded) | 18.5 h | 8 of 15 completed | | |
 
-<details><summary>Done steps (7)</summary>
+<details><summary>Done steps (8)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -265,6 +264,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="f-006-t06"></a>F-006-T06 — Timeline and avatar with stack | 2 h | 0 h | Completed | [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack |
 | — | <a id="f-006-t07"></a>F-006-T07 — Message log, composer and listbox menu | 2 h | 0 h | Completed | [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) |
 | — | <a id="f-006-t08"></a>F-006-T08 — Brand and series colour tokens | 1 h | 0 h | Completed | [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens |
+| — | <a id="f-006-t14"></a>F-006-T14 — Icon buttons and icon toggles with a name on hover, and the Workshop toolbar icons | 2.5 h | 0 h | Completed | [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons |
 
 </details>
 
@@ -275,7 +275,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #13](https://github.com/voidbrain/bricks/pull/13) NERV UI inventory against bricks 0.3.0, recorded in F-006 (feeds nerv:F-130) · F-006-T02: [PR #20](https://github.com/voidbrain/bricks/pull/20) theme simple, data-bx-mode and data-bx-accent (20 combinations), catalogue switcher · F-006-T04: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #16](https://github.com/voidbrain/bricks/pull/16) bx-card header (heading, meta slot, eva bar and glow tokens) and bx-stat · F-006-T05: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #17](https://github.com/voidbrain/bricks/pull/17) compact button, outlined/dashed badge, meter, disclosure, inline alert, bx-sr-only, bx-columns-phone · F-006-T06: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack · F-006-T07: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) · F-006-T08: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens · F-006-T09: [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded · F-006-T10: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T11: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T12: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T14: [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons. F-006-T01 inventory (2026-11-26); [#13](https://github.com/voidbrain/bricks/pull/13); [#16](https://github.com/voidbrain/bricks/pull/16); [#17](https://github.com/voidbrain/bricks/pull/17); [#18](https://github.com/voidbrain/bricks/pull/18); [#19](https://github.com/voidbrain/bricks/pull/19); [#20](https://github.com/voidbrain/bricks/pull/20); [#21](https://github.com/voidbrain/bricks/pull/21); [#108](https://github.com/voidbrain/bricks/pull/108); [#110](https://github.com/voidbrain/bricks/pull/110); [#111](https://github.com/voidbrain/bricks/pull/111); [#125](https://github.com/voidbrain/bricks/pull/125) |
+| PR / evidence | Steps: F-006-T01: [PR #13](https://github.com/voidbrain/bricks/pull/13) NERV UI inventory against bricks 0.3.0, recorded in F-006 (feeds nerv:F-130) · F-006-T02: [PR #20](https://github.com/voidbrain/bricks/pull/20) theme simple, data-bx-mode and data-bx-accent (20 combinations), catalogue switcher · F-006-T04: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #16](https://github.com/voidbrain/bricks/pull/16) bx-card header (heading, meta slot, eva bar and glow tokens) and bx-stat · F-006-T05: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #17](https://github.com/voidbrain/bricks/pull/17) compact button, outlined/dashed badge, meter, disclosure, inline alert, bx-sr-only, bx-columns-phone · F-006-T06: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack · F-006-T07: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) · F-006-T08: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens · F-006-T09: [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded · F-006-T10: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T11: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T12: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T14: [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons. F-006-T01 inventory (2026-11-26); [#13](https://github.com/voidbrain/bricks/pull/13); [#16](https://github.com/voidbrain/bricks/pull/16); [#17](https://github.com/voidbrain/bricks/pull/17); [#18](https://github.com/voidbrain/bricks/pull/18); [#19](https://github.com/voidbrain/bricks/pull/19); [#20](https://github.com/voidbrain/bricks/pull/20); [#21](https://github.com/voidbrain/bricks/pull/21); [#108](https://github.com/voidbrain/bricks/pull/108); [#110](https://github.com/voidbrain/bricks/pull/110); [#111](https://github.com/voidbrain/bricks/pull/111); [#125](https://github.com/voidbrain/bricks/pull/125); [#137](https://github.com/voidbrain/bricks/pull/137) |
 | Opened | 2026-11-25 |
 | Verification | Browser/accessibility · 2026-11-27 · F-006-T01 (#13), F-006-T02 (#20 CI 45788369718) and F-006-T04–T08 (#16–#19, #21 CI 45789916167) passed CI and catalogue browser suite, released in 0.4.0 (#25); Documentation · Pending (F-006-T03 migration note) |
 | Reviewed | 2026-11-27 |
@@ -355,6 +355,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
+
+</details>
+
+---
+### <a id="b-007"></a>[🐞 B-007](#top)
+
+**A column chart's category icon has no fill: its text contrast measures as black on a dark chart**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-007-T01 — A column chart's category icon takes the chart text colour (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-06 adopting 0.12.0 in 𖣂 NERV:F-149-T05: `bx-stacked-bar-chart` (and `bx-bar-chart`) draw a category icon as `<text class="icon">` whose style sets a size and font but no `fill`, so it inherits SVG's default black. A colour emoji draws its own colours, but a text glyph is black on a dark chart, and a text contrast check measures 1.06 in the dark theme. 𖣂 NERV sets `fill: var(--text)` on it as a workaround. |
+| **Reproduce** | A vertical `bx-stacked-bar-chart` with `categoryIcons` such as `{ Alpha: 'A' }` in a dark theme: the A is black. |
+| **Check** | B-007-T01: `.icon` takes `--bx-chart-fg` (or the axis colour) in both charts; a test fails first (the icon's fill is the chart text colour; text contrast in every theme); a release, after which 𖣂 NERV drops its workaround. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — A column chart's category icon takes the chart text colour | 0.5 h | 0 h | 0.5 h | Planned | library |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-007.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | 𖣂 NERV:F-149-T05; [#137](https://github.com/voidbrain/bricks/pull/137) |
+| Opened | 2026-12-06 |
+| Verification | Pending |
+| Reviewed | 2026-12-06 |
 
 </details>
 
@@ -842,9 +880,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -854,13 +892,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-021-t06"></a>F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation | 1.5 h | 1.5 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan; [PR #120](https://github.com/voidbrain/bricks/pull/120) surface |
-| 🔴 Large | <a id="f-021-t07"></a>F-021-T07 — Board surface: boxes, notes, arrows and groups both the owner and a model edit | 6 h | 0 h | 6 h | Implemented; verification pending | library | [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan; [PR #124](https://github.com/voidbrain/bricks/pull/124) surface |
-| 🔴 Large | **Total** | 14 h | 6.5 h (6 of 7 steps recorded) | 6 h | 5 of 7 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 14 h | 6.5 h (6 of 7 steps recorded) | 0 h | 7 of 7 completed | |
 
-<details><summary>Done steps (5)</summary>
+<details><summary>Done steps (7)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -869,6 +905,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="f-021-t03"></a>F-021-T03 — Order surface: reorder a list by drag and drop or up and down keys | 1.5 h | 1 h (stated) | Completed | [PR #102](https://github.com/voidbrain/bricks/pull/102) implemented |
 | — | <a id="f-021-t04"></a>F-021-T04 — Proposal surface: Accept, Decline, Postpone until a date, Re-evaluate, with a diff or preview | 1.5 h | 1 h (stated) | Completed | [PR #103](https://github.com/voidbrain/bricks/pull/103) implemented |
 | — | <a id="f-021-t05"></a>F-021-T05 — Owner check surface: commands to paste, expected result, Pass or Fail with a note | 1 h | 1 h (stated) | Completed | [PR #104](https://github.com/voidbrain/bricks/pull/104) implemented |
+| — | <a id="f-021-t06"></a>F-021-T06 — Form surface: typed fields (number with unit, text, date) with validation | 1.5 h | 1.5 h (stated) | Completed | [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan; [PR #120](https://github.com/voidbrain/bricks/pull/120) surface |
+| — | <a id="f-021-t07"></a>F-021-T07 — Board surface: boxes, notes, arrows and groups both the owner and a model edit | 6 h | 0 h | Completed | [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan; [PR #124](https://github.com/voidbrain/bricks/pull/124) surface |
 
 </details>
 
@@ -879,7 +917,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented · F-021-T02: [PR #101](https://github.com/voidbrain/bricks/pull/101) implemented · F-021-T03: [PR #102](https://github.com/voidbrain/bricks/pull/102) implemented · F-021-T04: [PR #103](https://github.com/voidbrain/bricks/pull/103) implemented · F-021-T05: [PR #104](https://github.com/voidbrain/bricks/pull/104) implemented · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan; [PR #120](https://github.com/voidbrain/bricks/pull/120) surface · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan; [PR #124](https://github.com/voidbrain/bricks/pull/124) surface. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100); [#101](https://github.com/voidbrain/bricks/pull/101); [#102](https://github.com/voidbrain/bricks/pull/102); [#103](https://github.com/voidbrain/bricks/pull/103); [#104](https://github.com/voidbrain/bricks/pull/104); [#105](https://github.com/voidbrain/bricks/pull/105); [#107](https://github.com/voidbrain/bricks/pull/107); [#120](https://github.com/voidbrain/bricks/pull/120) |
+| PR / evidence | Steps: F-021-T01: [PR #100](https://github.com/voidbrain/bricks/pull/100) implemented · F-021-T02: [PR #101](https://github.com/voidbrain/bricks/pull/101) implemented · F-021-T03: [PR #102](https://github.com/voidbrain/bricks/pull/102) implemented · F-021-T04: [PR #103](https://github.com/voidbrain/bricks/pull/103) implemented · F-021-T05: [PR #104](https://github.com/voidbrain/bricks/pull/104) implemented · F-021-T06: [PR #82](https://github.com/voidbrain/bricks/pull/82) Plan; [PR #120](https://github.com/voidbrain/bricks/pull/120) surface · F-021-T07: [PR #83](https://github.com/voidbrain/bricks/pull/83) Plan; [PR #124](https://github.com/voidbrain/bricks/pull/124) surface. Plan: [#81](https://github.com/voidbrain/bricks/pull/81), [#82](https://github.com/voidbrain/bricks/pull/82); [#100](https://github.com/voidbrain/bricks/pull/100); [#101](https://github.com/voidbrain/bricks/pull/101); [#102](https://github.com/voidbrain/bricks/pull/102); [#103](https://github.com/voidbrain/bricks/pull/103); [#104](https://github.com/voidbrain/bricks/pull/104); [#105](https://github.com/voidbrain/bricks/pull/105); [#107](https://github.com/voidbrain/bricks/pull/107); [#120](https://github.com/voidbrain/bricks/pull/120); [#137](https://github.com/voidbrain/bricks/pull/137) |
 | Opened | 2026-12-03 |
 | Verification | Pending |
 | Reviewed | 2026-12-03 |
