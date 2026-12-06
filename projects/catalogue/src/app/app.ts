@@ -459,9 +459,11 @@ const SPRITE =
         </button>
       </p>
       <bx-work-graph
+        #workGraphRef
         [lines]="workGraphLines()"
         [lineShape]="workGraphShape()"
         (lineSelect)="workGraphEvent.set('lineSelect: ' + $event.from + ' -> ' + $event.to)"
+        (visibleNodes)="workGraphVisible.set($event)"
         [label]="'Work graph (' + key + ')'"
         [nodes]="workGraphNodes"
         [edges]="workGraphEdges"
@@ -473,6 +475,17 @@ const SPRITE =
       />
       <ng-template #workGraphHandle><span class="hint" aria-hidden="true">⠿</span></ng-template>
       <p class="hint" data-testid="work-graph-events">{{ workGraphEvent() }}</p>
+      <p class="hint" data-testid="work-graph-visible">
+        On screen: {{ workGraphVisible().join(', ') || 'none' }} ·
+        <button
+          type="button"
+          class="bx-btn"
+          data-testid="work-graph-scroll-to"
+          (click)="workGraphRef.scrollTo(workGraphNodes[workGraphNodes.length - 1].id)"
+        >
+          Jump to last step
+        </button>
+      </p>
       <p class="hint">
         In Italian, with no checkbox or menu: hover or focus a card to light its lineage.
       </p>
@@ -511,10 +524,11 @@ const SPRITE =
         </bx-list-row>
         <bx-list-row
           label="Relay south"
-          detail="offline since 09:10"
+          detail="offline since 09:10 · in view"
           icon="warning"
           [interactive]="true"
           [active]="listRow() === 'south'"
+          [inView]="true"
           (rowSelect)="listRow.set('south')"
         />
         <bx-list-row label="Relay east" detail="a static row, not selectable" />
@@ -1090,6 +1104,7 @@ export class App {
   protected readonly sortableOrder = signal<readonly string[]>([]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
+  protected readonly workGraphVisible = signal<readonly string[]>([]);
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
   protected readonly workGraphItalian: Partial<WorkGraphLabels> = {

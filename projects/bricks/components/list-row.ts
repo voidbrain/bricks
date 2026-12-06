@@ -12,9 +12,20 @@ import { BxIcon } from './icon';
   selector: 'bx-list-row',
   imports: [BxIcon, NgTemplateOutlet],
   template: `
-    <div class="row" [class.active]="active()">
+    <div
+      class="row"
+      [class.active]="active()"
+      [class.in-view]="inView()"
+      [attr.aria-current]="!interactive() && inView() ? 'location' : null"
+    >
       @if (interactive()) {
-        <button type="button" class="main" [attr.aria-pressed]="active()" (click)="rowSelect.emit()">
+        <button
+          type="button"
+          class="main"
+          [attr.aria-pressed]="active()"
+          [attr.aria-current]="inView() ? 'location' : null"
+          (click)="rowSelect.emit()"
+        >
           <ng-container *ngTemplateOutlet="body" />
         </button>
       } @else {
@@ -50,6 +61,9 @@ import { BxIcon } from './icon';
     .row.active {
       border-color: var(--bx-list-row-active);
       background: color-mix(in srgb, var(--bx-list-row-active) 12%, var(--bx-list-row-bg));
+    }
+    .row.in-view {
+      box-shadow: inset 3px 0 0 var(--bx-accent);
     }
     .main {
       flex: 1;
@@ -116,5 +130,7 @@ export class BxListRow {
   readonly interactive = input(false);
   /** The selected or current row: a tint and border, and `aria-pressed` when interactive. */
   readonly active = input(false);
+  /** The row's target is currently on screen: `aria-current="location"` and a leading accent bar distinct from `active`. */
+  readonly inView = input(false);
   readonly rowSelect = output<void>();
 }

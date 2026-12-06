@@ -746,9 +746,65 @@ describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
 
 @Component({
   imports: [BxWorkGraph],
-  template: `<bx-work-graph #g [nodes]="nodes" [edges]="[]" />`,
+  template: `<bx-work-graph #g [nodes]="nodes" [edges]="[]" (visibleNodes)="seen.push($event)" />`,
 })
 class GraphRefHost {
   readonly graph = viewChild.required<BxWorkGraph>('g');
   readonly nodes = [mkNode('A', { rank: 1 }), mkNode('B', { rank: 2 })];
+  readonly seen: (readonly string[])[] = [];
 }
+
+describe('BxWorkGraph visible window and scrollTo (F-017-T13)', () => {
+  it('emits visibleNodes from the measured on-screen window and scrollTo scrolls and focuses a step', async () => {
+    const f = TestBed.createComponent(GraphRefHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    // Simulate stage positioned in viewport so cards A and B are on screen
+    stage.getBoundingClientRect = () =>
+      ({
+        top: 0,
+        left: 0,
+        bottom: 600,
+        right: 1200,
+        width: 1200,
+        height: 600,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    f.detectChanges();
+    expect(f.componentInstance.seen.length).toBeGreaterThan(0);
+    expect(f.componentInstance.seen.at(-1)).toEqual(['A', 'B']);
+
+    // Scroll stage far above viewport so nothing is on screen
+    stage.getBoundingClientRect = () =>
+      ({
+        top: -5000,
+        left: 0,
+        bottom: -4400,
+        right: 1200,
+        width: 1200,
+        height: 600,
+        x: 0,
+        y: -5000,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    f.detectChanges();
+    expect(f.componentInstance.seen.at(-1)).toEqual([]);
+
+    // scrollTo brings the card into view and focuses its title button
+    const cardB = el.querySelector<HTMLElement>('.bx-wg-node[data-node-id="B"]')!;
+    let scrolled = false;
+    cardB.scrollIntoView = () => {
+      scrolled = true;
+    };
+    f.componentInstance.graph().scrollTo('B');
+    expect(scrolled).toBe(true);
+    expect(document.activeElement).toBe(cardB.querySelector('.bx-wg-title'));
+  });
+});
