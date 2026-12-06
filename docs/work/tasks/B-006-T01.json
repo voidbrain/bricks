@@ -4,7 +4,7 @@
   "parent": "B-006",
   "title": "Listbox options keep their height; the description on its own line",
   "goal": "A rich select menu reads cleanly in NERV, however long the names",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-05, a screenshot of NERV's Area filter: \"issues on rich ui selects\"",
     "bx-listbox options never shrink below their content (flex-shrink 0, or no explicit min-block-size on a flex item) and the list scrolls inside --bx-listbox-max-height; the description always on its own line under the name, in bx-listbox and so in bx-combobox and bx-select",
