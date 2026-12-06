@@ -241,6 +241,8 @@ describe('layoutWorkGraph lines (F-017-T08: routed in the gaps)', () => {
       (nodeOpen)="picked.set($event)"
       (selectionToggle)="toggled.set($event)"
       (menuRequest)="menu.set($event)"
+      [lines]="lines()"
+      (lineSelect)="line.set($event)"
     />
     <ng-template #handle let-node>
       <span class="demo-handle">⠿{{ node.id }}</span>
@@ -284,6 +286,8 @@ class Host {
   readonly withHandle = signal(false);
   readonly toggled = signal<{ id: string; range: boolean } | null>(null);
   readonly menu = signal('');
+  readonly lines = signal<'gaps' | 'under'>('gaps');
+  readonly line = signal<{ from: string; to: string } | null>(null);
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
@@ -466,5 +470,39 @@ describe('BxWorkGraph (F-017-T03)', () => {
     for (const g of glyphs) expect(g.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('ready');
     expect(el.querySelector('.bx-wg-node[data-node-id="D"] .demo-handle')?.textContent).toBe('⠿D');
+  });
+
+  it('selects a line by click or key, raises the lit lines in under mode, and draws only lines near the screen (F-017-T08)', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const line = el.querySelector<SVGGElement>('[data-line="A->B"]')!;
+    expect(line.getAttribute('aria-label')).toBe('Line from A to B');
+    expect(line.getAttribute('tabindex')).toBe('0');
+    line.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(f.componentInstance.line()).toEqual({ from: 'A', to: 'B' });
+    f.componentInstance.line.set(null);
+    el.querySelector('[data-line="B->C"]')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(f.componentInstance.line()).toEqual({ from: 'B', to: 'C' });
+
+    f.componentInstance.lines.set('under');
+    f.componentInstance.selectedIds.set(['C']);
+    f.detectChanges();
+    const layers = el.querySelectorAll('.bx-wg-svg');
+    expect(layers.length).toBe(2);
+    expect(layers[1]!.querySelector('[data-line="B->C"]')?.classList).toContain('lit');
+    expect(layers[0]!.querySelector('[data-line="A->B"]')).not.toBeNull();
+
+    const many = Array.from({ length: 200 }, (_, i) => mkNode(`N${i}`, { rank: i + 1 }));
+    f.componentInstance.lines.set('gaps');
+    f.componentInstance.nodes.set(many);
+    f.componentInstance.edges.set(many.slice(1).map((n, i) => ({ from: `N${i}`, to: n.id })));
+    f.detectChanges();
+    const svg = el.querySelector<SVGSVGElement>('.bx-wg-svg')!;
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    expect(Number(svg.getAttribute('height'))).toBeLessThan(parseFloat(stage.style.height));
+    expect(el.querySelectorAll('.bx-wg-line').length).toBeLessThan(199);
   });
 });
