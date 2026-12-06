@@ -4,7 +4,7 @@
   "parent": "F-004",
   "title": "AGENTS.md says the package is published",
   "goal": "AGENTS.md no longer says the package is unpublished (FD-1)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-06 in F-004-T06 (queue 2 batch 9): AGENTS.md, project conventions, still says \"the package is not published yet\"; README.md and docs/agents/areas.md were fixed with T06",
     "The line says the package is published on the public npm registry with trusted publishing and points to the release procedure (docs/agents/areas.md, \"Consumers and releases\")",
@@ -30,10 +30,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-06 at agent speed: one line and a review. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-06 at agent speed: one line and a review. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep): #141 merged on green CI (run 47674606551).",
     "reviewed": "2026-12-06",
-    "agentHours": 0.25,
+    "agentHours": 0,
     "baselineAgentHours": 0.25,
     "estimateAgentHours": 0.25
   },

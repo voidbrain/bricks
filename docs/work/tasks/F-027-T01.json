@@ -4,7 +4,7 @@
   "parent": "F-027",
   "title": "A sunburst branch takes the tone its consumer chose; a violet chart tone",
   "goal": "nerv:F-164-T85's one colour per project, NERV purple, in every chart",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-06 for nerv:F-164-T85: \"nerv is green in sunburst. purple in treemap. i feel nerv is purple or orange\"",
     "A top-level SunburstNode takes an optional tone (ChartTone): its arc, every ring under it and its legend entry use it; a branch without one keeps the colour of its place; nothing breaks",
@@ -36,7 +36,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep, item 28): #139 merged on green CI (run 47654063441) and shipped in @voidbrain/bricks 0.13.0 (tag v0.13.0, Bricks#142, release run 47674866929).",
     "reviewed": "2026-12-06",
     "agentHours": 0,
     "baselineAgentHours": 1,
@@ -44,5 +44,11 @@
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 139,
+      "note": "F-027-T01"
+    }
   ]
 }

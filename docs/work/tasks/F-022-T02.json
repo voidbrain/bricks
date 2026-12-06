@@ -4,7 +4,7 @@
   "parent": "F-022",
   "title": "Agent: release the sortable list drag",
   "goal": "𖣂 NERV can swap to bx-sortable-list without losing behaviour",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "A patch or minor release with F-022-T01 in the changelog, tagged by the agent once CI is green",
     "𖣂 NERV:F-130-T20 is told the version"
@@ -34,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 0.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep, item 28): @voidbrain/bricks 0.13.0 published (tag v0.13.0, Bricks#142, release run 47674866929).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },
@@ -45,6 +45,10 @@
     {
       "pr": 84,
       "note": "recorded"
+    },
+    {
+      "pr": 142,
+      "note": "F-022-T02"
     }
   ],
   "areas": [

@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Any node and edge kind, for the Sephirot and Boards",
   "goal": "One graph component across NERV: the Workshop, the Sephirot sortie flow and Boards",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47)",
     "The component takes nodes with projected content and typed edges (dependency, order, a Sephirot route, a board arrow), each kind styled by the caller; layouts: queue rows (the Workshop), a fixed map (the Sephirot, nerv:F-130-T07) and free placement (Boards, nerv:F-175 with F-021-T07)",
@@ -36,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 3,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep): #147 merged on green CI (run 47683099428).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3
   },
