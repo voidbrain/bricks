@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-06
+
+One colour per category in charts, light and dark modes for every theme, a Gantt timeline and a schedule calendar, work-graph layouts with a visible window and scrollTo, and legible column chart icons in dark themes (B-007-T01, F-017-T11, F-017-T13, F-024-T01, F-024-T02, F-025-T01, F-027-T01). Nothing breaks: every new input has a default and the existing themes keep their default mode.
+
 ### Fixed
 
 - Column chart category icons (`bx-bar-chart` and `bx-stacked-bar-chart`, B-007-T01): `text.icon` now fills with `var(--bx-chart-fg)` so text glyphs stay legible in dark themes instead of inheriting SVG's default black.
