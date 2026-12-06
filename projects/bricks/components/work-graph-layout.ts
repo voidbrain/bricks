@@ -4,7 +4,8 @@
 
 export type WorkGraphNodeState = 'done' | 'available' | 'locked' | 'blocked';
 export type WorkGraphKanbanColumn = 'in-progress' | 'in-pr' | 'planned' | 'done';
-export type WorkGraphLayoutMode = 'queue' | 'situation' | 'matrix' | 'treemap' | 'tree' | 'list';
+export type WorkGraphLayoutMode =
+  'queue' | 'situation' | 'matrix' | 'treemap' | 'tree' | 'list' | 'fixed' | 'free';
 export type WorkGraphMatrixRowBy = 'area' | 'project' | 'queue';
 export type WorkGraphMatrixColumnBy = 'state' | 'kanban' | 'week';
 
@@ -26,12 +27,21 @@ export interface WorkGraphNode {
   queue?: string;
   kanban?: WorkGraphKanbanColumn;
   week?: string;
+  /** F-017-T10: caller-defined node kind (for example 'sephirah', 'note', 'box') and optional coordinates. */
+  kind?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface WorkGraphEdge {
   from: string;
   to: string;
   critical?: boolean;
+  /** F-017-T10: caller-defined edge kind (for example 'dependency', 'order', 'route', 'arrow') and optional label. */
+  kind?: string;
+  label?: string;
 }
 
 export interface WorkGraphProblem {
@@ -859,4 +869,58 @@ export function layoutListRows(
     dependsOn: (preds.get(node.id) ?? []).sort(),
     unlocks: (succs.get(node.id) ?? []).sort(),
   }));
+}
+
+/** F-017-T10: fixed-map layout (for example Sephirot) placing nodes at caller `x`/`y` coordinates with direct typed edges. */
+export function layoutFixedMap(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): WorkGraphLayout {
+  return layoutPositioned(nodes, edges, false);
+}
+
+/** F-017-T10: free-placement layout (for example Boards) honouring caller `x`/`y`/`width`/`height` with direct typed arrows. */
+export function layoutFreePlacement(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): WorkGraphLayout {
+  return layoutPositioned(nodes, edges, true);
+}
+
+function layoutPositioned(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  freeSize: boolean,
+): WorkGraphLayout {
+  if (!nodes.length) {
+    return { width: 320, height: 120, columns: 1, nodes: [], edges: [], cycle: null };
+  }
+  const placedNodes: WorkGraphPlacedNode[] = nodes.map((node, index) => ({
+    node,
+    index,
+    row: 0,
+    column: index,
+    x: node.x ?? PAD + (index % 3) * (WORK_GRAPH_CARD_WIDTH + COL_GAP),
+    y: node.y ?? PAD + Math.floor(index / 3) * (CARD_H + ROW_GAP),
+    width: freeSize && node.width ? node.width : WORK_GRAPH_CARD_WIDTH,
+    height: freeSize && node.height ? node.height : CARD_H,
+  }));
+  const byId = new Map(placedNodes.map((p) => [p.node.id, p]));
+  const placedEdges: WorkGraphPlacedEdge[] = [];
+  for (const edge of edges) {
+    const a = byId.get(edge.from);
+    const b = byId.get(edge.to);
+    if (!a || !b) continue;
+    const points = cleanPoints([borderPoint(a, b), borderPoint(b, a)]);
+    placedEdges.push({
+      edge,
+      path: pathOf(points, 'square'),
+      critical: Boolean(edge.critical ?? (a.node.critical && b.node.critical)),
+      points,
+      box: boxOf(points),
+    });
+  }
+  const width = Math.max(320, ...placedNodes.map((p) => p.x + p.width + PAD));
+  const height = Math.max(120, ...placedNodes.map((p) => p.y + p.height + PAD));
+  return { width, height, columns: 1, nodes: placedNodes, edges: placedEdges, cycle: null };
 }

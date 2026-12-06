@@ -307,4 +307,49 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
       (f.nativeElement as HTMLElement).querySelector('[data-testid="bx-wg-tree"]'),
     ).not.toBeNull();
   });
+
+  it('F-017-T10: supports typed nodes/edges and fixed-map and free-placement layouts', () => {
+    const fixedNodes: WorkGraphNode[] = [
+      node('Kether', { kind: 'sephirah', x: 200, y: 20 }),
+      node('Tiferet', { kind: 'sephirah', x: 200, y: 180 }),
+    ];
+    const fixedEdges: WorkGraphEdge[] = [
+      { from: 'Kether', to: 'Tiferet', kind: 'route', label: 'sortie' },
+    ];
+    const fixed = layoutFixedMap(fixedNodes, fixedEdges);
+    expect(fixed.nodes[0].x).toBe(200);
+    expect(fixed.nodes[0].y).toBe(20);
+    expect(fixed.edges.length).toBe(1);
+    expect(fixed.edges[0].edge.kind).toBe('route');
+    expect(layoutFixedMap([], []).nodes).toEqual([]);
+
+    const free = layoutFreePlacement(
+      [
+        node('N1', { kind: 'note', x: 40, y: 60, width: 160, height: 80 }),
+        node('N2', { kind: 'box', x: 300, y: 120, width: 200, height: 90 }),
+      ],
+      [{ from: 'N1', to: 'N2', kind: 'arrow' }],
+    );
+    expect(free.nodes[0].width).toBe(160);
+    expect(free.nodes[1].x).toBe(300);
+    expect(free.edges[0].edge.kind).toBe('arrow');
+
+    const f = TestBed.createComponent(LayoutHost);
+    f.componentInstance.nodes[0].kind = 'sephirah';
+    f.componentInstance.nodes[0].x = 40;
+    f.componentInstance.nodes[0].y = 20;
+    f.componentInstance.nodes[1].kind = 'sephirah';
+    f.componentInstance.nodes[1].x = 320;
+    f.componentInstance.nodes[1].y = 140;
+    f.componentInstance.edges[0].kind = 'route';
+    f.componentInstance.mode.set('fixed');
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-node-id="A"]')?.getAttribute('data-kind')).toBe('sephirah');
+    expect(el.querySelector('[data-line="A->B"]')?.getAttribute('data-edge-kind')).toBe('route');
+
+    f.componentInstance.mode.set('free');
+    f.detectChanges();
+    expect(el.querySelector('[data-node-id="A"]')?.getAttribute('data-kind')).toBe('sephirah');
+  });
 });

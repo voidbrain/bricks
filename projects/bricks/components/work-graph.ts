@@ -14,6 +14,8 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import {
+  layoutFixedMap,
+  layoutFreePlacement,
   layoutListRows,
   layoutMatrix,
   layoutSituationTree,
@@ -185,7 +187,13 @@ const VIEW_MARGIN = 400;
       @if (!nodes().length) {
         <p class="bx-wg-empty" data-testid="bx-wg-empty">{{ emptyText() }}</p>
       } @else {
-        @if (display() === 'draw' && (layoutMode() === 'queue' || layoutMode() === 'situation')) {
+        @if (
+          display() === 'draw' &&
+          (layoutMode() === 'queue' ||
+            layoutMode() === 'situation' ||
+            layoutMode() === 'fixed' ||
+            layoutMode() === 'free')
+        ) {
           <div class="bx-wg-canvas" data-testid="bx-wg-canvas">
             <div
               class="bx-wg-stage"
@@ -211,6 +219,7 @@ const VIEW_MARGIN = 400;
                   [class.critical]="p.node.critical"
                   [class.selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
+                  [attr.data-kind]="p.node.kind ?? null"
                   [attr.data-state]="p.node.state"
                   [attr.data-highlight]="cardHighlight(p.node.id)"
                   [attr.data-role]="roles().get(p.node.id) ?? null"
@@ -509,6 +518,7 @@ const VIEW_MARGIN = 400;
             [class.lit]="isLit(e.edge)"
             [attr.data-role]="lineRole(e.edge)"
             [attr.data-line]="e.edge.from + '->' + e.edge.to"
+            [attr.data-edge-kind]="e.edge.kind ?? null"
             [attr.aria-label]="
               words().lineFrom + ' ' + e.edge.from + ' ' + words().lineTo + ' ' + e.edge.to
             "
@@ -589,11 +599,20 @@ const VIEW_MARGIN = 400;
     .bx-wg-tm-tile {
       position: absolute;
       box-sizing: border-box;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
       border: var(--bx-line-width) solid var(--bx-border);
       border-inline-start: 4px solid var(--bx-wg-tone, var(--bx-border));
       background: color-mix(in srgb, var(--bx-wg-tone, transparent) 12%, var(--bx-surface-raised));
       padding: var(--bx-space-1);
       overflow: hidden;
+    }
+    .bx-wg-tm-tile .bx-wg-title {
+      flex: 0 1 auto;
+      background: color-mix(in srgb, var(--bx-surface) 88%, transparent);
+      padding: 2px var(--bx-space-1);
+      border-radius: var(--bx-radius-sm);
     }
     .bx-wg-legend {
       list-style: none;
@@ -988,8 +1007,11 @@ export class BxWorkGraph {
   protected readonly arrowCritId = `bx-wg-arrow-crit-${nextId}`;
 
   private readonly columns = signal(4);
-  protected readonly layout = computed(() =>
-    this.layoutMode() === 'situation'
+  protected readonly layout = computed(() => {
+    const mode = this.layoutMode();
+    if (mode === 'fixed') return layoutFixedMap(this.nodes(), this.edges());
+    if (mode === 'free') return layoutFreePlacement(this.nodes(), this.edges());
+    return mode === 'situation'
       ? layoutSituationTree(this.nodes(), this.edges(), {
           lines: this.lines(),
           shape: this.lineShape(),
@@ -997,8 +1019,8 @@ export class BxWorkGraph {
       : layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
           lines: this.lines(),
           shape: this.lineShape(),
-        }),
-  );
+        });
+  });
   protected readonly matrix = computed(() =>
     layoutMatrix(this.nodes(), {
       rowsBy: this.matrixRowsBy(),
