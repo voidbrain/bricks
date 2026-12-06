@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "The work graph colours treemap boxes by project or area, with a colour legend",
   "goal": "NERV's Workshop takes its treemap colours and area legend from Bricks instead of a local copy",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-05 by NERV queue 1 (nerv:F-164-T74, nerv:F-164-T40): NERV built them locally as a recorded interim (nerv:F-178)",
     "In the treemap layout (F-017-T11) an input chooses what boxes are coloured by: project (every level) or first-level area (from the area level down; a project box holds many, so none); a box shows its colour as a stripe on its leading edge and keeps its name, never colour alone",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-05",
-    "agentHours": 2,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep): #143 merged on green CI (run 47676416999).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
     "ownerHours": 0

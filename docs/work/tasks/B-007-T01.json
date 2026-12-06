@@ -4,7 +4,7 @@
   "parent": "B-007",
   "title": "A column chart's category icon takes the chart text colour",
   "goal": "An icon under a column reads in every theme",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-06 in 𖣂 NERV:F-149-T05: `text.icon` in bx-stacked-bar-chart and bx-bar-chart has no fill, so a text glyph is black (contrast 1.06 on the dark chart)",
     "`.icon` fills with the chart text colour (--bx-chart-fg) in both charts; a test fails first (fill and text contrast in every theme); axe clean",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep): #140 merged on green CI (run 47671123767); shipped in @voidbrain/bricks 0.13.0 (release run 47674866929, Bricks#142).",
     "reviewed": "2026-12-06",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
   },

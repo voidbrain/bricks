@@ -4,7 +4,7 @@
   "parent": "F-025",
   "title": "Auto mode: a theme follows the device's light or dark setting",
   "goal": "Dark mode without a choice",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
     "applyThemeChoice takes mode auto (the default for a new choice), following prefers-color-scheme and its changes; light and dark stay explicit choices; tests for both and for a change while open",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 1.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep): #145 merged on green CI (run 47680226525).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },

@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-data-table: header hints, icon and mark cells, link and action cells, a row panel in place",
   "goal": "NERV's Summary tables (projects, solution checks, Gap review) stay on bx-data-table",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "For 𖣂 NERV:F-166-T14, F-166-T16 and F-166-T17 (NERV decision docs/decisions/summary-v2.md, owner 2026-12-05: \"too dense. you can use just icons for projects, name on hover\", \"a green check if ... done and in time, x if due. details on hover\", \"a tooltip on columns to explain?\", \"i need to click on project on table to go down\", \"maybe a accept button?\")",
     "A column may carry a hint: its header explains on hover and focus what the column holds, and the hint is its description for screen readers",
@@ -37,10 +37,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-05",
-    "agentHours": 4,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep): #146 merged on green CI (run 47681769181).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
     "baselineAgentHours": 4,
     "estimateAgentHours": 4
   },
