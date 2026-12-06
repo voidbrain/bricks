@@ -991,4 +991,41 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     await fixture.whenStable();
     expect(stacked.querySelectorAll('g.datum').length).toBe(beforeSegs);
   });
+
+  it('toggles multi-series line chart legends on and off without affecting bands (F-028-T02)', async () => {
+    const { fixture, host, el } = await renderLine();
+    host.series.set([
+      {
+        name: 'A',
+        points: [
+          { x: 0, y: 1 },
+          { x: 1, y: 2 },
+        ],
+      },
+      {
+        name: 'B',
+        points: [
+          { x: 0, y: 3 },
+          { x: 1, y: 4 },
+        ],
+      },
+    ]);
+    host.bands.set([{ min: 1, max: 3, label: 'Target' }]);
+    await fixture.whenStable();
+    const btns = () => [...el.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    expect(btns().length).toBe(3);
+    expect(el.querySelectorAll('path.line').length).toBe(2);
+    // Hide series A
+    btns()[0]!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('path.line').length).toBe(1);
+    // Clicking the band legend entry is a no-op
+    btns()[2]!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('path.line').length).toBe(1);
+    // Restore series A
+    btns()[0]!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('path.line').length).toBe(2);
+  });
 });

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   type ElementRef,
@@ -407,7 +408,7 @@ let nextFrameId = 0;
  */
 @Component({
   selector: 'bx-chart-frame',
-  imports: [BxDisclosure],
+  imports: [BxDisclosure, NgTemplateOutlet],
   template: `
     <figure class="frame" [attr.aria-labelledby]="titleId">
       <figcaption class="head">
@@ -428,89 +429,7 @@ let nextFrameId = 0;
         <ul class="legend" [attr.aria-label]="legendLabel()">
           @for (item of legend(); track item.key) {
             <li class="legend-item">
-              @if (interactiveLegend()) {
-                <button
-                  type="button"
-                  class="legend-btn"
-                  [class.legend-hidden]="item.hidden"
-                  [attr.aria-pressed]="!item.hidden"
-                  (click)="legendToggle.emit(item.key)"
-                >
-                  <svg class="swatch" viewBox="0 0 20 12" aria-hidden="true">
-                    @if (item.dash !== undefined || item.shape !== undefined) {
-                      <line
-                        x1="1"
-                        y1="6"
-                        x2="19"
-                        y2="6"
-                        [style.stroke]="toneColor(item.tone)"
-                        [attr.stroke-dasharray]="item.dash || null"
-                        stroke-width="2"
-                      />
-                      @switch (item.shape) {
-                        @case ('square') {
-                          <rect
-                            x="7"
-                            y="3"
-                            width="6"
-                            height="6"
-                            [style.fill]="toneColor(item.tone)"
-                          />
-                        }
-                        @case ('diamond') {
-                          <polygon
-                            points="10,2 14,6 10,10 6,6"
-                            [style.fill]="toneColor(item.tone)"
-                          />
-                        }
-                        @case ('triangle') {
-                          <polygon
-                            points="10,2 14,10 6,10"
-                            [style.fill]="toneColor(item.tone)"
-                          />
-                        }
-                        @default {
-                          <circle cx="10" cy="6" r="3" [style.fill]="toneColor(item.tone)" />
-                        }
-                      }
-                    } @else {
-                      <rect
-                        x="2"
-                        y="1"
-                        width="16"
-                        height="10"
-                        rx="2"
-                        [style.fill]="toneColor(item.tone)"
-                      />
-                      @if (item.pattern) {
-                        <defs>
-                          <pattern
-                            [id]="titleId + '-swatch-' + $index"
-                            width="12"
-                            height="12"
-                            patternUnits="userSpaceOnUse"
-                            patternTransform="scale(0.5)"
-                          >
-                            <path class="pattern-mark" [attr.d]="item.pattern" />
-                          </pattern>
-                        </defs>
-                        <rect
-                          x="2"
-                          y="1"
-                          width="16"
-                          height="10"
-                          rx="2"
-                          [attr.fill]="'url(#' + titleId + '-swatch-' + $index + ')'"
-                        />
-                      }
-                    }
-                  </svg>
-                  <span class="legend-label">{{ item.label }}</span>
-                  @if (item.detail) {
-                    <span class="legend-detail">{{ item.detail }}</span>
-                  }
-                </button>
-              } @else {
+              <ng-template #legendContent>
                 <svg class="swatch" viewBox="0 0 20 12" aria-hidden="true">
                   @if (item.dash !== undefined || item.shape !== undefined) {
                     <line
@@ -584,6 +503,19 @@ let nextFrameId = 0;
                 @if (item.detail) {
                   <span class="legend-detail">{{ item.detail }}</span>
                 }
+              </ng-template>
+              @if (interactiveLegend()) {
+                <button
+                  type="button"
+                  class="legend-btn"
+                  [class.legend-hidden]="item.hidden"
+                  [attr.aria-pressed]="!item.hidden"
+                  (click)="legendToggle.emit(item.key)"
+                >
+                  <ng-container *ngTemplateOutlet="legendContent" />
+                </button>
+              } @else {
+                <ng-container *ngTemplateOutlet="legendContent" />
               }
             </li>
           }
