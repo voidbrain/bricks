@@ -411,6 +411,33 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('ring meters are named by their label, fill by value and tick the threshold', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const ring = page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .getByRole('meter', { name: 'Week 27% used, 30% expected, resets Tue 01:00' });
+      await expect(ring).toHaveAttribute('aria-valuenow', '27');
+      await expect(ring).toHaveAttribute('title', 'Week 27% used, 30% expected, resets Tue 01:00');
+      const geo = await ring.evaluate((el) => {
+        const arc = el.querySelector('.arc') as SVGCircleElement;
+        const box = el.getBoundingClientRect();
+        return {
+          dash: arc.getAttribute('stroke-dasharray'),
+          tick: el.querySelector('.mark')?.getAttribute('transform'),
+          size: box.width,
+        };
+      });
+      expect(geo).toEqual({ dash: '27 100', tick: 'rotate(108 18 18)', size: 32 });
+      const unknown = page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .getByRole('meter', { name: 'Opus week usage unknown' });
+      await expect(unknown).toHaveAttribute('aria-valuetext', 'unknown');
+      await expect(unknown.locator('.arc')).toHaveCount(0);
+    }
+  });
+
   test('a disclosure opens and closes from the keyboard', async ({ page }) => {
     const disclosure = page.locator('section[data-bx-theme="plain"] [data-testid="disclosure"]');
     const summary = disclosure.locator('summary');
@@ -1003,6 +1030,31 @@ test.describe('catalogue', () => {
       ).toEqual([]);
       expect(await preview.evaluate(contrastFailures), at).toEqual([]);
       expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
+    }
+  });
+
+  test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-form-card`);
+      const grow = card.locator('[data-field="grow"]');
+      await grow.focus();
+      await page.keyboard.type('80');
+      await card.locator('bx-button.send button').press('Enter');
+      await expect(grow).toBeFocused();
+      await expect(grow).toHaveAttribute('aria-invalid', 'true');
+      await expect(card.getByRole('alert').first()).toHaveText('Out of range');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-form-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
     }
   });
 
