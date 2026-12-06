@@ -117,11 +117,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-028-t01"></a>F-028-T01 — Sunburst colours zoomed-in rings by child branch and updates its legend | 1 h | 0 h | 1 h | Implemented; verification pending | library |
-| 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — Interactive chart legend toggles series and slices on or off | 1 h | 0 h | 1 h | Implemented; verification pending | library |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-028-t01"></a>F-028-T01 — Sunburst colours zoomed-in rings by child branch and updates its legend | 1 h | 0 h | 1 h | Implemented; verification pending | library | [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented |
+| 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — Interactive chart legend toggles series and slices on or off | 1 h | 0 h | 1 h | Implemented; verification pending | library | [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -130,7 +130,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Owner feedback 2026-12-06 |
+| PR / evidence | Steps: F-028-T01: [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented · F-028-T02: [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented. [#152](https://github.com/voidbrain/bricks/pull/152); Owner feedback 2026-12-06 |
 | Opened | 2026-12-06 |
 | Verification | Pending · 2026-12-06 |
 | Reviewed | 2026-12-06 |
