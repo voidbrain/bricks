@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+
+- Category icons on column charts (F-023-T01; for 𖣂 NERV's Workshop steps chart, owner: "can use just the proj icon so dont need to rotate (proper proj name on hover)"): `BarChartDatum` takes an optional `icon`, `bx-stacked-bar-chart` an optional `categoryIcons` (by category name). A vertical chart draws the icon unrotated under the column, the name as its tooltip; the name stays the accessible name and in the table; a category without an icon shows its name; horizontal bars show names. Nothing breaks.
+
 ## [0.11.0] - 2026-12-06
 
 Work graph lines routed in the gaps between cards, and listbox rows that never overlap (F-017-T08, B-006-T01). No input or output is removed; the work graph's lines look different by default.
