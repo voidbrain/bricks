@@ -568,6 +568,8 @@ const VIEW_MARGIN = 400;
       gap: var(--bx-space-1);
     }
     .bx-wg-btn {
+      min-inline-size: 24px;
+      min-block-size: 24px;
       background: var(--bx-surface-raised);
       color: var(--bx-text);
       border: var(--bx-line-width) solid var(--bx-border);
