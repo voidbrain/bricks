@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- Chart hover readout layout shift (`bx-chart-frame`, B-008-T01): `.readout` now stays mounted with a reserved single-line height (`line-height: 1.5; min-block-size: 1.5em`) when idle so hovering or focusing a datum in `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-line-chart`, or `bx-sunburst-chart` never shifts the legend or content below.
+
 ### Added
 - Date, time and checkbox inputs (F-008-T03, Gap G1): `bx-input` accepts `type="date"` and `type="time"` and forwards optional `min`, `max` and `step` attributes; `bx-checkbox` (`BxCheckbox`) provides an accessible token-styled checkbox bound with `[(checked)]`, `formControlName` or `[formField]`. Nothing breaks.
 - `bx-work-graph` typed nodes/edges, fixed-map and free-placement layouts (F-017-T10): `WorkGraphNode.kind` (`data-kind`), `WorkGraphEdge.kind` (`data-edge-kind`) and `label`, plus `layoutFixedMap` (`fixed`, for Sephirot) and `layoutFreePlacement` (`free`, for Boards); treemap tile labels now sit bottom-left with a compact contrast pill behind the text only. Nothing breaks.

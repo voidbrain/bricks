@@ -2356,4 +2356,36 @@ test.describe('catalogue', () => {
     await page.keyboard.press('Space');
     await expect(box).toBeChecked();
   });
+
+  test('hovering or focusing a datum in any chart does not shift the legend or content below (B-008-T01)', async ({
+    page,
+  }) => {
+    const eva = page.locator('section[data-bx-theme="eva"]');
+    const charts = [
+      { name: 'bar', loc: eva.locator('bx-bar-chart').first(), datum: 'g.datum' },
+      { name: 'stacked-bar', loc: eva.locator('bx-stacked-bar-chart').first(), datum: 'g.datum' },
+      { name: 'donut', loc: eva.locator('bx-donut-chart').first(), datum: 'g.datum' },
+      { name: 'line', loc: eva.locator('bx-line-chart').first(), datum: 'g.datum' },
+      { name: 'sunburst', loc: eva.locator('bx-sunburst-chart').first(), datum: 'g.datum' },
+    ];
+    for (const c of charts) {
+      const measure = () =>
+        c.loc.evaluate((chart) => {
+          const disc = chart.querySelector('bx-disclosure')!;
+          const cr = chart.getBoundingClientRect();
+          const dr = disc.getBoundingClientRect();
+          return {
+            offsetTop: Math.round((dr.top - cr.top) * 10) / 10,
+            height: Math.round(cr.height * 10) / 10,
+          };
+        });
+      const before = await measure();
+      await c.loc.locator(c.datum).first().focus();
+      await expect(c.loc.locator('.readout')).not.toHaveText('');
+      const after = await measure();
+      expect(after.offsetTop, `${c.name} disclosure offset`).toBe(before.offsetTop);
+      expect(after.height, `${c.name} chart height`).toBe(before.height);
+      await c.loc.locator(c.datum).first().blur();
+    }
+  });
 });
