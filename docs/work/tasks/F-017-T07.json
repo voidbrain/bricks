@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Work graph: translatable text, a focus output for lineage, and optional card controls",
   "goal": "𖣂 nerv can render its Workshop graph through bx-work-graph without losing Italian, the lineage highlight or a card with no dead controls",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Added 2026-12-03 from 𖣂 nerv:F-130-T21 (swap NERV's own work graph for bx-work-graph, found blocked)",
     "Every visible or spoken string (Graph, Text list, Select, More actions for, Depends on, Unlocks, the state words and the card meta) comes from a text input with the English default, so a consumer can pass Italian",
@@ -48,6 +48,10 @@
     {
       "pr": 71,
       "note": "plan"
+    },
+    {
+      "pr": 126,
+      "note": "failing tests first (8106956), then labels, nodeFocus, highlight, selectable/menu and focusNode"
     }
   ],
   "areas": [

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import {
@@ -6,6 +6,8 @@ import {
   layoutWorkGraph,
   workGraphColumns,
   type WorkGraphEdge,
+  type WorkGraphHighlight,
+  type WorkGraphLabels,
   type WorkGraphNode,
   type WorkGraphProblem,
 } from './work-graph';
@@ -243,6 +245,11 @@ describe('layoutWorkGraph lines (F-017-T08: routed in the gaps)', () => {
       (menuRequest)="menu.set($event)"
       [lines]="lines()"
       (lineSelect)="line.set($event)"
+      [labels]="labels()"
+      [highlight]="highlight()"
+      [selectable]="selectable()"
+      [menu]="withMenu()"
+      (nodeFocus)="focused.push($event)"
     />
     <ng-template #handle let-node>
       <span class="demo-handle">⠿{{ node.id }}</span>
@@ -288,6 +295,11 @@ class Host {
   readonly menu = signal('');
   readonly lines = signal<'gaps' | 'under'>('gaps');
   readonly line = signal<{ from: string; to: string } | null>(null);
+  readonly labels = signal<Partial<WorkGraphLabels>>({});
+  readonly highlight = signal<Readonly<Record<string, WorkGraphHighlight>>>({});
+  readonly selectable = signal(true);
+  readonly withMenu = signal(true);
+  readonly focused: (string | null)[] = [];
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
@@ -505,4 +517,143 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(Number(svg.getAttribute('height'))).toBeLessThan(parseFloat(stage.style.height));
     expect(el.querySelectorAll('.bx-wg-line').length).toBeLessThan(199);
   });
+
+  it('takes every word from labels, English by default, Italian when passed (F-017-T07)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { rank: 4, state: 'blocked' })]);
+    f.componentInstance.labels.set({
+      graph: 'Grafo',
+      textList: 'Elenco testuale',
+      view: '(vista)',
+      select: 'Seleziona',
+      moreActionsFor: 'Altre azioni per',
+      lineFrom: 'Linea da',
+      lineTo: 'a',
+      dependsOn: 'Dipende da',
+      unlocks: 'Sblocca',
+      critical: 'critico',
+      slack: 'margine',
+      hours: 'ore',
+      unknownHours: 'n/d',
+      cycle: 'Ciclo di dipendenze',
+      done: 'fatto',
+      available: 'pronto',
+      locked: 'bloccato da altri',
+      blocked: 'fermo',
+    });
+    f.componentInstance.edges.update((es) => [...es, { from: 'C', to: 'A', critical: false }]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const text = (sel: string) => el.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(text('[data-testid="bx-wg-view-draw"]')).toBe('Grafo');
+    expect(text('[data-testid="bx-wg-view-text"]')).toBe('Elenco testuale');
+    expect(el.querySelector('.bx-wg-toggle')?.getAttribute('aria-label')).toBe(
+      'Release plan (vista)',
+    );
+    expect(
+      el
+        .querySelector('.bx-wg-node[data-node-id="B"] input[type="checkbox"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Seleziona B Build');
+    expect(
+      el.querySelector('.bx-wg-node[data-node-id="C"] .bx-wg-more')?.getAttribute('aria-label'),
+    ).toBe('Altre azioni per C Verify');
+    expect(el.querySelector('[data-line="A->B"]')?.getAttribute('aria-label')).toBe(
+      'Linea da A a B',
+    );
+    expect(text('.bx-wg-node[data-node-id="A"] .bx-wg-node-meta')).toBe('fatto · 1ore · fatto');
+    expect(text('.bx-wg-node[data-node-id="B"] .bx-wg-node-meta')).toBe('pronto · 3ore · critico');
+    expect(text('.bx-wg-node[data-node-id="D"] .bx-wg-node-meta')).toContain('fermo');
+    expect(text('[data-testid="bx-wg-problems"]')).toContain('Ciclo di dipendenze');
+    (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    const list = text('[data-testid="bx-wg-text-list"]') ?? '';
+    expect(list).toContain('Dipende da: A');
+    expect(list).toContain('Sblocca: C');
+    expect(list).toContain('critico');
+    expect(list).not.toMatch(/Depends on|Unlocks|ready|critical/);
+  });
+
+  it('keeps the English words by default', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [
+      ...ns,
+      mkNode('D', { rank: 4, state: 'available', remainingHours: null, slack: 2 }),
+    ]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('.bx-wg-toggle')?.getAttribute('aria-label')).toBe('Release plan view');
+    expect(
+      el.querySelector('.bx-wg-node[data-node-id="D"] .bx-wg-node-meta')?.textContent?.trim(),
+    ).toBe('ready · ? · +2h slack');
+  });
+
+  it('emits nodeFocus with the id on hover and focus and null on leave (F-017-T07)', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = el.querySelector('.bx-wg-node[data-node-id="B"]')!;
+    card.dispatchEvent(new PointerEvent('pointerenter'));
+    card.dispatchEvent(new PointerEvent('pointerleave'));
+    card.querySelector('.bx-wg-title')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    card
+      .querySelector('.bx-wg-title')!
+      .dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(f.componentInstance.focused).toEqual(['B', null, 'B', null]);
+  });
+
+  it('marks lineage and dimmed cards from highlight, with a border and no opacity (F-017-T07)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.highlight.set({ A: 'lineage', B: 'lineage', C: 'dim' });
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+    expect(card('A').getAttribute('data-highlight')).toBe('lineage');
+    expect(card('C').getAttribute('data-highlight')).toBe('dim');
+    f.componentInstance.highlight.set({});
+    f.detectChanges();
+    expect(card('C').hasAttribute('data-highlight')).toBe(false);
+  });
+
+  it('leaves out the checkbox and the ⋯ button when switched off (F-017-T07)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.selectable.set(false);
+    f.componentInstance.withMenu.set(false);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('.bx-wg-check')).toBeNull();
+    expect(el.querySelector('.bx-wg-more')).toBeNull();
+    expect(el.querySelector('.bx-wg-bar')).toBeNull();
+    f.componentInstance.withMenu.set(true);
+    f.detectChanges();
+    expect(el.querySelectorAll('.bx-wg-more').length).toBe(3);
+    expect(el.querySelector('.bx-wg-check')).toBeNull();
+  });
+
+  it('returns focus to a card title with focusNode, in either view (F-017-T07)', () => {
+    const f = TestBed.createComponent(GraphRefHost);
+    f.detectChanges();
+    document.body.appendChild(f.nativeElement);
+    const el: HTMLElement = f.nativeElement;
+    const graph = f.componentInstance.graph();
+    graph.focusNode('B');
+    expect(document.activeElement).toBe(
+      el.querySelector('.bx-wg-node[data-node-id="B"] .bx-wg-title'),
+    );
+    (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    graph.focusNode('A');
+    expect(document.activeElement).toBe(el.querySelector('.bx-wg-row[data-node-id="A"] button'));
+    f.nativeElement.remove();
+  });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `<bx-work-graph #g [nodes]="nodes" [edges]="[]" />`,
+})
+class GraphRefHost {
+  readonly graph = viewChild.required<BxWorkGraph>('g');
+  readonly nodes = [mkNode('A', { rank: 1 }), mkNode('B', { rank: 2 })];
+}
