@@ -176,3 +176,27 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     expect(el.textContent).toContain('No data');
   });
 });
+
+describe('a branch colour chosen by the consumer (F-027-T01)', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [SunburstHost] }));
+
+  it('colours a top-level branch and every ring under it with its tone, violet among them', async () => {
+    const { fixture, el } = await render();
+    fixture.componentInstance.data.set({
+      label: 'Solution',
+      children: [
+        { label: 'Beta', value: 2, tone: 'violet' },
+        { label: 'Alpha', tone: 'green', children: [{ label: 'Frontend', value: 3 }] },
+        { label: 'Gamma', value: 1 },
+      ],
+    });
+    await fixture.whenStable();
+    const fill = (label: string) =>
+      el.querySelector<SVGPathElement>(`g.datum[aria-label^="${label}:"] path`)?.style.fill ?? '';
+    expect(fill('Beta')).toContain('--bx-series-violet');
+    expect(fill('Alpha')).toContain('--bx-series-green');
+    expect(fill('Alpha › Frontend')).toContain('--bx-series-green');
+    // a branch without a tone keeps the colour of its place (the third default tone)
+    expect(fill('Gamma')).toContain('--bx-series-orange');
+  });
+});
