@@ -20,6 +20,39 @@ export const ICONS = {
   info: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v5', 'M12 8h.01'],
   warning: ['M12 3L2 20h20z', 'M12 10v4', 'M12 17h.01'],
   error: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M15 9l-6 6', 'M9 9l6 6'],
+  // F-006-T14: NERV's Workshop toolbar (NERV F-164-T70) and its views.
+  'collapse-all': ['M7 3l5 5 5-5', 'M7 21l5-5 5 5', 'M4 12h16'],
+  'expand-all': ['M7 8l5-5 5 5', 'M7 16l5 5 5-5', 'M4 12h16'],
+  'show-done': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M8 12l3 3 5-6'],
+  'hide-to-verify': [
+    'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z',
+    'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    'M4 4l16 16',
+  ],
+  'dependency-lines': [
+    'M5 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M19 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M7 6h4a2 2 0 0 1 2 2v8a2 2 0 0 0 2 2h2',
+  ],
+  'flow-lines': ['M3 18c5 0 5-12 11-12h7', 'M18 3l3 3-3 3'],
+  chain: [
+    'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1',
+    'M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
+  ],
+  area: ['M3 7l9-4 9 4-9 4z', 'M3 12l9 4 9-4', 'M3 17l9 4 9-4'],
+  record: ['M6 3h9l4 4v14H6z', 'M15 3v4h4', 'M9 12h7', 'M9 16h7'],
+  graph: [
+    'M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M18 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M8 7l8 4',
+    'M8 17l8-4',
+  ],
+  tree: ['M4 5h8', 'M7 5v13', 'M7 11h4', 'M7 18h4', 'M14 11h6', 'M14 18h6'],
+  kanban: ['M4 4h4v16H4z', 'M10 4h4v10h-4z', 'M16 4h4v13h-4z'],
+  treemap: ['M3 4h18v16H3z', 'M13 4v16', 'M3 13h10', 'M13 10h8'],
+  list: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
+  timeline: ['M4 6h8', 'M8 12h12', 'M6 18h8'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;
