@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "F-008-T03",
+  "parent": "F-008",
+  "title": "Date, time and checkbox inputs for Grover (Gap G1)",
+  "goal": "bx-input supports date and time types with min/max/step and bx-checkbox provides an accessible checkbox primitive",
+  "status": "implemented",
+  "acceptance": [
+    "bx-input accepts type 'date' and 'time' and forwards optional min, max and step attributes",
+    "bx-checkbox binds [(checked)], reactive formControlName and signal [formField], supports disabled, invalid, inputId, name, ariaLabel, ariaDescribedBy and touch",
+    "Catalogue demonstrates date, time and checkbox inputs and Playwright axe WCAG 2.2 AA passes in every theme",
+    "CHANGELOG.md lists the additions under Unreleased (no version bump or publish)"
+  ],
+  "dependsOn": [
+    "F-008-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/input.ts",
+    "projects/bricks/components/checkbox.ts",
+    "projects/bricks/components/public-api.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Recorded and implemented 2026-12-06 (owner approved: Bricks adds G1 inputs first); scoped to one PR.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "days": 0,
+    "baselineDays": 0.5
+  },
+  "prs": [
+    {
+      "pr": 148,
+      "note": "F-008-T03"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

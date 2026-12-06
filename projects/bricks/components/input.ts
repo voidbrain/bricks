@@ -1,6 +1,16 @@
 import { Component, input, model, output } from '@angular/core';
 
-export const INPUT_TYPES = ['text', 'search', 'email', 'url', 'tel', 'password', 'number'] as const;
+export const INPUT_TYPES = [
+  'text',
+  'search',
+  'email',
+  'url',
+  'tel',
+  'password',
+  'number',
+  'date',
+  'time',
+] as const;
 export type InputType = (typeof INPUT_TYPES)[number];
 
 /** Single-line text control bound with `[(value)]`, `[formField]` or a reactive form control. Pair with a `<label [for]="inputId">` or `ariaLabel`. */
@@ -16,6 +26,9 @@ export type InputType = (typeof INPUT_TYPES)[number];
       [readOnly]="readonly()"
       [attr.id]="inputId() || null"
       [attr.name]="name() || null"
+      [attr.min]="min() ?? null"
+      [attr.max]="max() ?? null"
+      [attr.step]="step() ?? null"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-describedby]="ariaDescribedBy() || null"
       [attr.aria-invalid]="invalid() ? 'true' : null"
@@ -62,6 +75,9 @@ export class BxInput {
   readonly placeholder = input<string>('');
   readonly inputId = input<string>('');
   readonly name = input<string>('');
+  readonly min = input<string | number | null | undefined>(null);
+  readonly max = input<string | number | null | undefined>(null);
+  readonly step = input<string | number | null | undefined>(null);
   readonly ariaLabel = input<string>('');
   readonly ariaDescribedBy = input<string>('');
   readonly disabled = input(false);

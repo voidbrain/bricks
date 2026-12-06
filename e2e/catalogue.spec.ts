@@ -2328,4 +2328,32 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
   });
+
+  test('date, time and checkbox inputs operate by keyboard and pass axe in every theme (F-008-T03)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const group = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="date-time-checkbox"]`,
+      );
+      await expect(group.locator('bx-input input[type="date"]')).toHaveValue('2026-06-15');
+      await expect(group.locator('bx-input input[type="time"]')).toHaveValue('08:30');
+      await expect(group.locator('bx-checkbox input[type="checkbox"]')).toHaveCount(3);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="date-time-checkbox"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+
+    const box = page
+      .locator(
+        'section[data-bx-theme="eva"] [data-testid="date-time-checkbox"] bx-checkbox input[type="checkbox"]',
+      )
+      .first();
+    await expect(box).not.toBeChecked();
+    await box.focus();
+    await page.keyboard.press('Space');
+    await expect(box).toBeChecked();
+  });
 });
