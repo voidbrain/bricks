@@ -227,9 +227,9 @@ class RichHost {
   readonly actions: { rowId: string; columnId: string; actionId: string }[] = [];
   readonly cols: TableColumn[] = [
     { id: 'proj', label: 'Project', hint: 'Repository icon and name', sortable: true },
-    { id: 'audit', label: 'Audit', hint: 'Weekly audit freshness' },
-    { id: 'doc', label: 'Link' },
-    { id: 'act', label: 'Actions' },
+    { id: 'audit', label: 'Audit', hint: 'Weekly audit freshness', sortable: true },
+    { id: 'doc', label: 'Link', sortable: true },
+    { id: 'act', label: 'Actions', sortable: true },
   ];
   readonly rows: TableRow[] = [
     {
@@ -264,7 +264,9 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     expect(projBtn.getAttribute('title')).toBe('Repository icon and name');
     const descId = projBtn.getAttribute('aria-describedby')!;
     expect(descId).toBeTruthy();
-    expect(el.querySelector(`#${CSS.escape(descId)}`)?.textContent).toContain('Repository icon and name');
+    expect(el.querySelector(`#${CSS.escape(descId)}`)?.textContent).toContain(
+      'Repository icon and name',
+    );
 
     // Icon cell: icon + accessible name + hover title
     const iconCell = el.querySelector<HTMLElement>('.icon-cell')!;
@@ -293,7 +295,9 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     f.detectChanges();
     expect(marks[0].getAttribute('aria-expanded')).toBe('true');
     expect(el.querySelectorAll('[data-testid="bx-dt-panel"]').length).toBe(1);
-    expect(el.querySelector('[data-testid="bx-dt-panel"]')!.textContent).toContain('Panel for bricks (audit)');
+    expect(el.querySelector('[data-testid="bx-dt-panel"]')!.textContent).toContain(
+      'Panel for bricks (audit)',
+    );
 
     // Opening second row closes first
     marks[1].click();
@@ -310,5 +314,62 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     expect(el.querySelector('[data-testid="bx-dt-panel"]')).toBeNull();
     expect(marks[1].getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(marks[1]);
+
+    // Toggling the same mark twice closes it; sorting on icon column works by name
+    marks[0].click();
+    f.detectChanges();
+    marks[0].click();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-dt-panel"]')).toBeNull();
+    el.querySelector<HTMLButtonElement>('thead th:first-child button')!.click();
+    f.detectChanges();
+    expect(el.querySelector('.icon-cell')?.getAttribute('title')).toBe('Bricks');
+    // Cover sorting on mark, link, actions columns
+    for (const i of [2, 3, 4]) {
+      el.querySelector<HTMLButtonElement>(`thead th:nth-child(${i}) button`)!.click();
+      f.detectChanges();
+    }
+    // Static (non-expandable) mark, external link, and row-level expandable first cell
+    @Component({
+      imports: [BxDataTable],
+      template: `<bx-data-table label="Extra" [columns]="c" [rows]="r" [rowPanel]="p" />
+        <ng-template #p let-row><span>{{ row.id }}</span></ng-template>`,
+    })
+    class ExtraHost {
+      readonly c: TableColumn[] = [
+        { id: 'n', label: 'Name', hint: 'Plain hinted header' },
+        { id: 'm', label: 'Mark' },
+        { id: 'l', label: 'Ext' },
+      ];
+      readonly r: TableRow[] = [
+        {
+          id: 'r1',
+          expandable: true,
+          cells: {
+            n: 'Row 1',
+            m: { kind: 'mark', state: 'due' },
+            l: { kind: 'link', label: 'Docs', href: 'https://example.invalid', external: true },
+          },
+        },
+        {
+          id: 'r2',
+          cells: {
+            n: 'Row 2',
+            m: { kind: 'mark', state: 'unknown' },
+            l: { kind: 'link', label: 'Local', href: '#local' },
+          },
+        },
+      ];
+    }
+    const ef = TestBed.createComponent(ExtraHost);
+    ef.detectChanges();
+    const eel: HTMLElement = ef.nativeElement;
+    expect(eel.querySelector('.hint-head')?.getAttribute('title')).toBe('Plain hinted header');
+    expect(eel.querySelector('.mark')?.textContent).toContain('?');
+    expect(eel.querySelector('.mark-btn')?.textContent).toContain('•');
+    expect(eel.querySelector('a.link')?.getAttribute('target')).toBe('_blank');
+    eel.querySelector<HTMLButtonElement>('button.select')!.click();
+    ef.detectChanges();
+    expect(eel.querySelector('[data-testid="bx-dt-panel"]')?.textContent).toContain('r1');
   });
 });

@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-data-table` header hints, rich cells and in-place row panel (F-006-T15): columns accept `hint` (hover/focus tooltip + `aria-describedby` description); cells accept structured `icon`, `mark` (`✓`/`•`/`✗`/`?` with accessible word and hint), `link`, and `actions` (`cellAction` output); rows/mark cells can expand one in-place consumer-projected panel (`rowPanel`, `panelOpen`, `aria-expanded`, Escape closes and returns focus); headers and marks never wrap mid-word. Nothing breaks.
 - Auto theme mode (`mode: 'auto'`, F-025-T02): `themeChoice` defaults omitted/unknown `mode` to `'auto'`, and `applyThemeChoice` follows `prefers-color-scheme` and its live changes (with `stopAutoTheme` cleanup); explicit `'light'` and `'dark'` choices stay explicit.
 - `bx-work-graph` card area zone and 6×6 area palette (F-017-T12): cards with `area` render a leading-edge coloured area zone holding `projectIcon` (accessible name + tooltip), assigned stably by `areaOrder` from 6 non-state theme tokens × 6 patterns (`workGraphAreaStyle`, `workGraphAreaLegend`), preserved across all skins. Nothing breaks.
 
