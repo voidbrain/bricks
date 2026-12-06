@@ -1425,6 +1425,39 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph keeps a clicked card focused while the page scrolls, needs and waits told apart, axe clean (F-017-T09)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const graph = page.locator(
+        `section[data-bx-theme="${theme}"] bx-work-graph:not([data-testid])`,
+      );
+      const card = (id: string) => graph.locator(`.bx-wg-node[data-node-id="${id}"]`);
+      await card('S-02').locator('.bx-wg-node-meta').click();
+      await page.mouse.wheel(0, 300);
+      await page.mouse.move(0, 0);
+      await expect(card('S-02')).toHaveAttribute('data-role', 'focus');
+      await expect(card('S-01')).toHaveAttribute('data-role', 'needs');
+      await expect(card('S-01').locator('.bx-wg-role')).toHaveText('needed');
+      await expect(card('S-04')).toHaveAttribute('data-role', 'waits');
+      await expect(card('S-03')).toHaveAttribute('data-highlight', 'dim');
+      await expect(graph.locator('[data-line="S-02->S-04"]')).toHaveAttribute('data-role', 'waits');
+      expect(
+        await graph
+          .locator('[data-line="S-02->S-04"] .bx-wg-edge')
+          .evaluate((el) => getComputedStyle(el).strokeDasharray),
+      ).not.toBe('none');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-work-graph:not([data-testid])`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await card('S-02').locator('.bx-wg-title').press('Escape');
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect(card('S-02')).not.toHaveAttribute('data-role');
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

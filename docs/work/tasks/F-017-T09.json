@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Highlight roles and a kept focus: what a card needs, what waits on it",
   "goal": "Following a chain needs no hover",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47)",
     "A `focus` input and output: hover lights a card's chain, area or record (nerv:F-164-T19, T32); a click keeps it while the view scrolls (nerv:F-164-T46); needed and waiting lines and cards are told apart by colour, line style and a word; dimmed cards dim every part (badge, area edge, text) without text falling below contrast",
@@ -50,6 +50,10 @@
     {
       "pr": 85,
       "note": "recorded"
+    },
+    {
+      "pr": 128,
+      "note": "failing tests first (1240cba), then the kept focus and the needs/waits roles"
     }
   ]
 }

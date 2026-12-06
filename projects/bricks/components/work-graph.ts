@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   input,
+  model,
   output,
   signal,
   type TemplateRef,
@@ -46,6 +47,10 @@ export interface WorkGraphLabels {
   available: string;
   locked: string;
   blocked: string;
+  /** On a card the focused card needs. */
+  needs: string;
+  /** On a card that waits on the focused card. */
+  waits: string;
 }
 
 const ENGLISH: WorkGraphLabels = {
@@ -67,7 +72,12 @@ const ENGLISH: WorkGraphLabels = {
   available: 'ready',
   locked: 'locked',
   blocked: 'blocked',
+  needs: 'needed',
+  waits: 'waits',
 };
+
+/** A card's or line's place in the focused card's chain. */
+export type WorkGraphRole = 'focus' | 'needs' | 'waits';
 
 /** A consumer's mark on a card: part of the focused card's lineage, or dimmed (by a border, never by fading). */
 export type WorkGraphHighlight = 'lineage' | 'dim';
@@ -127,6 +137,8 @@ const VIEW_MARGIN = 400;
           <div class="bx-wg-canvas" data-testid="bx-wg-canvas">
             <div
               class="bx-wg-stage"
+              (click)="releaseFocus($event)"
+              (keydown.escape)="focus.set(null)"
               role="group"
               [attr.aria-label]="label()"
               [style.width.px]="layout().width"
@@ -147,7 +159,9 @@ const VIEW_MARGIN = 400;
                   [class.selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
                   [attr.data-state]="p.node.state"
-                  [attr.data-highlight]="highlight()[p.node.id] ?? null"
+                  [attr.data-highlight]="cardHighlight(p.node.id)"
+                  [attr.data-role]="roles().get(p.node.id) ?? null"
+                  (click)="focus.set(p.node.id)"
                   [style.left.px]="p.x"
                   [style.top.px]="p.y"
                   [style.width.px]="p.width"
@@ -236,6 +250,9 @@ const VIEW_MARGIN = 400;
                         }
                       }
                     </svg>
+                    @if (roleWord(p.node.id); as word) {
+                      <span class="bx-wg-role">{{ word }}</span>
+                    }
                     {{ meta(p.node) }}
                   </span>
                 </div>
@@ -330,6 +347,7 @@ const VIEW_MARGIN = 400;
             cursor="pointer"
             tabindex="0"
             [class.lit]="isLit(e.edge)"
+            [attr.data-role]="lineRole(e.edge)"
             [attr.data-line]="e.edge.from + '->' + e.edge.to"
             [attr.aria-label]="
               words().lineFrom + ' ' + e.edge.from + ' ' + words().lineTo + ' ' + e.edge.to
@@ -470,6 +488,29 @@ const VIEW_MARGIN = 400;
     .bx-wg-node.critical {
       border-color: var(--bx-accent);
       border-width: 2.5px;
+    }
+    .bx-wg-line[data-role='waits'] .bx-wg-edge {
+      stroke-dasharray: 6 3;
+    }
+    .bx-wg-role {
+      flex: none;
+      padding: 0 var(--bx-space-1);
+      border: var(--bx-line-width) solid currentColor;
+      border-radius: var(--bx-radius-sm);
+      color: var(--bx-text);
+    }
+    [data-role='focus'] {
+      box-shadow: 0 0 0 3px var(--bx-accent);
+    }
+    [data-role='waits'] {
+      border-style: dashed;
+    }
+    [data-highlight='dim'] :is(.bx-wg-node-id, .bx-wg-node-label) {
+      color: var(--bx-text-muted);
+    }
+    [data-highlight='dim'] .bx-wg-rank {
+      background: none;
+      color: var(--bx-text-muted);
     }
     [data-highlight='lineage'] {
       box-shadow: 0 0 0 2px var(--bx-accent);
@@ -664,6 +705,8 @@ export class BxWorkGraph {
   readonly menu = input(true);
   /** The hovered or focused card's id, or null when the pointer or focus leaves it. */
   readonly nodeFocus = output<string | null>();
+  /** The kept focus: a clicked card, kept while the view scrolls; Escape or a click on the empty stage clears it. */
+  readonly focus = model<string | null>(null);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
@@ -781,10 +824,63 @@ export class BxWorkGraph {
     }));
   });
 
-  /** A line is lit when one of its cards is hovered, focused or selected. */
+  /** The focused card's chain: what it needs (upstream) and what waits on it (downstream), from the kept focus or hover. */
+  protected readonly roles = computed(() => {
+    const roles = new Map<string, WorkGraphRole>();
+    const focus = this.focus() ?? this.hovered();
+    if (!focus) return roles;
+    roles.set(focus, 'focus');
+    for (const [role, from, to] of [
+      ['needs', 'to', 'from'],
+      ['waits', 'from', 'to'],
+    ] as const) {
+      const queue = [focus];
+      for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
+        for (const e of this.edges()) {
+          if (e[from] === id && !roles.has(e[to])) {
+            roles.set(e[to], role);
+            queue.push(e[to]);
+          }
+        }
+      }
+    }
+    return roles;
+  });
+
+  /** A click on the empty stage (not on a card or a line) lets the kept focus go. */
+  protected releaseFocus(ev: MouseEvent): void {
+    if (ev.target === ev.currentTarget) this.focus.set(null);
+  }
+
+  protected cardHighlight(id: string): WorkGraphHighlight | null {
+    return this.highlight()[id] ?? (this.roles().size && !this.roles().has(id) ? 'dim' : null);
+  }
+
+  protected roleWord(id: string): string | null {
+    const role = this.roles().get(id);
+    return role === 'needs' || role === 'waits' ? this.words()[role] : null;
+  }
+
+  /** A line in the chain takes the role of its far end: `needs` toward the focus, `waits` away from it. */
+  protected lineRole(e: WorkGraphEdge): 'needs' | 'waits' | null {
+    const roles = this.roles();
+    const from = roles.get(e.from);
+    const to = roles.get(e.to);
+    if (from === 'needs' && (to === 'needs' || to === 'focus')) return 'needs';
+    if (to === 'waits' && (from === 'waits' || from === 'focus')) return 'waits';
+    return null;
+  }
+
+  /** A line is lit when one of its cards is hovered, focused or selected, or it is in the focused chain. */
   protected isLit(e: WorkGraphEdge): boolean {
     const h = this.hovered();
-    return e.from === h || e.to === h || this.isSelected(e.from) || this.isSelected(e.to);
+    return (
+      e.from === h ||
+      e.to === h ||
+      this.isSelected(e.from) ||
+      this.isSelected(e.to) ||
+      this.lineRole(e) !== null
+    );
   }
   protected enter(id: string | null): void {
     this.hovered.set(id);
