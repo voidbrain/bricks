@@ -460,6 +460,7 @@ const SPRITE =
       </p>
       <bx-work-graph
         #workGraphRef
+        [showControls]="true"
         [lines]="workGraphLines()"
         [lineShape]="workGraphShape()"
         (lineSelect)="workGraphEvent.set('lineSelect: ' + $event.from + ' -> ' + $event.to)"

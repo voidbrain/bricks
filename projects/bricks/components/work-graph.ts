@@ -14,11 +14,19 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import {
+  layoutListRows,
+  layoutMatrix,
+  layoutSituationTree,
+  layoutTreeRows,
+  layoutTreemap,
   layoutWorkGraph,
   workGraphColumns,
   type WorkGraphEdge,
+  type WorkGraphLayoutMode,
   type WorkGraphLineMode,
   type WorkGraphLineShape,
+  type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixRowBy,
   type WorkGraphNode,
   type WorkGraphProblem,
 } from './work-graph-layout';
@@ -97,29 +105,65 @@ const VIEW_MARGIN = 400;
   imports: [NgTemplateOutlet, BxIcon],
   template: `
     <div class="bx-wg">
-      <div class="bx-wg-head">
+      <div class="bx-wg-head" data-testid="bx-wg-controls">
         <span class="bx-wg-label">{{ label() }}</span>
-        <div class="bx-wg-toggle" role="group" [attr.aria-label]="label() + ' ' + words().view">
-          <button
-            type="button"
-            class="bx-wg-btn"
-            [class.active]="display() === 'draw'"
-            [attr.aria-pressed]="display() === 'draw'"
-            data-testid="bx-wg-view-draw"
-            (click)="display.set('draw')"
-          >
-            {{ words().graph }}
-          </button>
-          <button
-            type="button"
-            class="bx-wg-btn"
-            [class.active]="display() === 'text'"
-            [attr.aria-pressed]="display() === 'text'"
-            data-testid="bx-wg-view-text"
-            (click)="display.set('text')"
-          >
-            {{ words().textList }}
-          </button>
+        <div class="bx-wg-controls">
+          @if (showControls()) {
+            <select
+              class="bx-wg-btn"
+              [attr.aria-label]="label() + ' layout'"
+              data-testid="bx-wg-layout-select"
+              [value]="layoutMode()"
+              (change)="setLayoutMode($event)"
+            >
+              <option value="queue">Queue</option>
+              <option value="situation">Situation tree</option>
+              <option value="matrix">Matrix</option>
+              <option value="treemap">Treemap</option>
+              <option value="tree">Tree</option>
+              <option value="list">List</option>
+            </select>
+            <button
+              type="button"
+              class="bx-wg-btn"
+              data-testid="bx-wg-zoom-out"
+              [attr.aria-label]="'Zoom out'"
+              (click)="adjustZoom(-0.15)"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              class="bx-wg-btn"
+              data-testid="bx-wg-zoom-in"
+              [attr.aria-label]="'Zoom in'"
+              (click)="adjustZoom(0.15)"
+            >
+              +
+            </button>
+          }
+          <div class="bx-wg-toggle" role="group" [attr.aria-label]="label() + ' ' + words().view">
+            <button
+              type="button"
+              class="bx-wg-btn"
+              [class.active]="display() === 'draw'"
+              [attr.aria-pressed]="display() === 'draw'"
+              data-testid="bx-wg-view-draw"
+              (click)="display.set('draw')"
+            >
+              {{ words().graph }}
+            </button>
+            <button
+              type="button"
+              class="bx-wg-btn"
+              [class.active]="display() === 'text'"
+              [attr.aria-pressed]="display() === 'text'"
+              data-testid="bx-wg-view-text"
+              (click)="display.set('text')"
+            >
+              {{ words().textList }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -134,7 +178,7 @@ const VIEW_MARGIN = 400;
       @if (!nodes().length) {
         <p class="bx-wg-empty" data-testid="bx-wg-empty">{{ emptyText() }}</p>
       } @else {
-        @if (display() === 'draw') {
+        @if (display() === 'draw' && (layoutMode() === 'queue' || layoutMode() === 'situation')) {
           <div class="bx-wg-canvas" data-testid="bx-wg-canvas">
             <div
               class="bx-wg-stage"
@@ -144,6 +188,7 @@ const VIEW_MARGIN = 400;
               [attr.aria-label]="label()"
               [style.width.px]="layout().width"
               [style.height.px]="layout().height"
+              [style.zoom]="zoom() !== 1 ? zoom() : null"
             >
               <ng-container
                 [ngTemplateOutlet]="lineLayer"
@@ -220,7 +265,10 @@ const VIEW_MARGIN = 400;
                       />
                     } @else {
                       <span class="bx-wg-node-id"
-                        ><span class="bx-wg-rank">{{ p.index + 1 }}</span> {{ p.node.id }}</span
+                        ><span class="bx-wg-rank">{{ p.index + 1 }}</span> {{ p.node.id }}
+                        @if (p.node.queue) {
+                          <span class="bx-wg-queue">{{ p.node.queue }}</span>
+                        }</span
                       >
                       <span class="bx-wg-node-label">{{ p.node.label }}</span>
                     }
@@ -266,11 +314,81 @@ const VIEW_MARGIN = 400;
               }
             </div>
           </div>
+        } @else if (display() === 'draw' && layoutMode() === 'matrix') {
+          <div class="bx-wg-canvas" data-testid="bx-wg-matrix">
+            <table class="bx-wg-matrix" [attr.aria-label]="label()">
+              <thead>
+                <tr>
+                  <th scope="col">{{ matrixRowsBy() }}</th>
+                  @for (col of matrix().columns; track col) {
+                    <th scope="col">{{ col }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of matrix().rows; track row.key) {
+                  <tr>
+                    <th scope="row">{{ row.key }}</th>
+                    @for (cell of row.cells; track cell.column) {
+                      <td>
+                        @for (n of cell.nodes; track n.id) {
+                          <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
+                            <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
+                              <span class="bx-wg-node-id">{{ n.id }}</span>
+                              <span class="bx-wg-node-label">{{ n.label }}</span>
+                            </button>
+                          </div>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (display() === 'draw' && layoutMode() === 'treemap') {
+          <div class="bx-wg-canvas" data-testid="bx-wg-treemap">
+            <div class="bx-wg-tm" role="group" [attr.aria-label]="label()">
+              @for (r of treemap(); track r.node.id) {
+                <div
+                  class="bx-wg-tm-tile"
+                  [attr.data-node-id]="r.node.id"
+                  [style.left.%]="(r.x / 600) * 100"
+                  [style.top.%]="(r.y / 320) * 100"
+                  [style.width.%]="(r.width / 600) * 100"
+                  [style.height.%]="(r.height / 320) * 100"
+                >
+                  <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(r.node.id)">
+                    <span class="bx-wg-node-id">{{ r.node.id }}</span>
+                    <span class="bx-wg-node-label">{{ r.node.label }}</span>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        } @else if (display() === 'draw' && layoutMode() === 'tree') {
+          <ul class="bx-wg-list shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
+            @for (row of treeRows(); track row.node.id) {
+              <li
+                class="bx-wg-row"
+                [attr.data-node-id]="row.node.id"
+                [style.margin-inline-start.px]="row.depth * 20"
+              >
+                <button type="button" class="bx-wg-row-btn" (click)="nodeOpen.emit(row.node.id)">
+                  <span class="bx-wg-row-head">
+                    <strong>{{ row.node.id }}</strong>
+                    <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
+                  </span>
+                  <span class="bx-wg-row-title">{{ row.node.label }}</span>
+                </button>
+              </li>
+            }
+          </ul>
         }
 
         <ul
           class="bx-wg-list"
-          [class.shown]="display() === 'text'"
+          [class.shown]="display() === 'text' || layoutMode() === 'list'"
           data-testid="bx-wg-text-list"
         >
           @for (row of orderedRows(); track row.node.id) {
@@ -389,11 +507,56 @@ const VIEW_MARGIN = 400;
       gap: var(--bx-space-3);
     }
     .bx-wg-head {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--bx-surface);
+      padding-block: var(--bx-space-1);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: var(--bx-space-2);
+    }
+    .bx-wg-controls {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-wg-queue {
+      padding: 0 var(--bx-space-1);
+      border-radius: var(--bx-radius-sm);
+      border: var(--bx-line-width) solid var(--bx-accent);
+      color: var(--bx-accent);
+      font-size: var(--bx-font-size-xs);
+    }
+    .bx-wg-matrix {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .bx-wg-matrix th,
+    .bx-wg-matrix td {
+      border: var(--bx-line-width) solid var(--bx-border);
+      padding: var(--bx-space-2);
+      vertical-align: top;
+      text-align: start;
+    }
+    .bx-wg-cell-item {
+      margin-bottom: var(--bx-space-1);
+    }
+    .bx-wg-tm {
+      position: relative;
+      height: 320px;
+      min-width: 320px;
+    }
+    .bx-wg-tm-tile {
+      position: absolute;
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-border);
+      background: var(--bx-surface-raised);
+      padding: var(--bx-space-1);
+      overflow: hidden;
     }
     .bx-wg-label {
       font-size: var(--bx-font-size-sm);
@@ -710,6 +873,18 @@ export class BxWorkGraph {
   readonly focus = model<string | null>(null);
   /** Node ids currently on screen (from the same visible window as lines, emitted at most once a frame). */
   readonly visibleNodes = output<readonly string[]>();
+  /** Layout mode: queue (default), situation tree, matrix, treemap, tree rows or list rows. */
+  readonly layoutMode = model<WorkGraphLayoutMode>('queue');
+  /** Row axis in matrix layout: area, project or queue. */
+  readonly matrixRowsBy = input<WorkGraphMatrixRowBy>('area');
+  /** Column axis in matrix layout: state, kanban or week. */
+  readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
+  /** Optional target step id for tree rows (shows prerequisites leading to this goal). */
+  readonly goalId = input<string | null>(null);
+  /** Show the layout and zoom controls alongside the view toggle in the sticky header. */
+  readonly showControls = input(false);
+  /** Stage zoom multiplier (0.5 to 2). */
+  readonly zoom = model(1);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
@@ -719,10 +894,25 @@ export class BxWorkGraph {
 
   private readonly columns = signal(4);
   protected readonly layout = computed(() =>
-    layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
-      lines: this.lines(),
-      shape: this.lineShape(),
+    this.layoutMode() === 'situation'
+      ? layoutSituationTree(this.nodes(), this.edges(), {
+          lines: this.lines(),
+          shape: this.lineShape(),
+        })
+      : layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
+          lines: this.lines(),
+          shape: this.lineShape(),
+        }),
+  );
+  protected readonly matrix = computed(() =>
+    layoutMatrix(this.nodes(), {
+      rowsBy: this.matrixRowsBy(),
+      columnsBy: this.matrixColumnsBy(),
     }),
+  );
+  protected readonly treemap = computed(() => layoutTreemap(this.nodes(), 600, 320));
+  protected readonly treeRows = computed(() =>
+    layoutTreeRows(this.nodes(), this.edges(), this.goalId()),
   );
   protected readonly hovered = signal<string | null>(null);
   /** The part of the stage on screen, in stage pixels; null until measured. */
@@ -828,24 +1018,17 @@ export class BxWorkGraph {
     return out;
   });
 
-  protected readonly orderedRows = computed(() => {
-    const preds = new Map<string, string[]>();
-    const succs = new Map<string, string[]>();
-    for (const e of this.edges()) {
-      const p = preds.get(e.to) ?? [];
-      p.push(e.from);
-      preds.set(e.to, p);
-      const s = succs.get(e.from) ?? [];
-      s.push(e.to);
-      succs.set(e.from, s);
-    }
-    return this.layout().nodes.map((p) => ({
-      index: p.index,
-      node: p.node,
-      dependsOn: (preds.get(p.node.id) ?? []).sort(),
-      unlocks: (succs.get(p.node.id) ?? []).sort(),
-    }));
-  });
+  protected readonly orderedRows = computed(() => layoutListRows(this.nodes(), this.edges()));
+
+  protected setLayoutMode(ev: Event): void {
+    const val = (ev.target as HTMLSelectElement).value as WorkGraphLayoutMode;
+    this.layoutMode.set(val);
+  }
+
+  protected adjustZoom(delta: number): void {
+    const next = Math.min(2, Math.max(0.5, Math.round((this.zoom() + delta) * 100) / 100));
+    this.zoom.set(next);
+  }
 
   /** The focused card's chain: what it needs (upstream) and what waits on it (downstream), from the kept focus or hover. */
   protected readonly roles = computed(() => {
@@ -910,22 +1093,21 @@ export class BxWorkGraph {
     this.nodeFocus.emit(id);
   }
 
-  /** Moves focus to a card's title (or its text-list row), for example after the consumer's dialog closes. */
+  /** Moves focus to a card's title (or its row/tile button) in the active layout. */
   focusNode(id: string): void {
-    const sel =
-      this.display() === 'draw'
-        ? `.bx-wg-node[data-node-id="${CSS.escape(id)}"] .bx-wg-title`
-        : `.bx-wg-row[data-node-id="${CSS.escape(id)}"] button`;
-    this.host.querySelector<HTMLElement>(sel)?.focus();
+    const escaped = CSS.escape(id);
+    const target = this.host.querySelector<HTMLElement>(
+      this.display() === 'draw' &&
+        (this.layoutMode() === 'queue' || this.layoutMode() === 'situation')
+        ? `.bx-wg-node[data-node-id="${escaped}"] .bx-wg-title`
+        : `[data-node-id="${escaped}"] button`,
+    );
+    target?.focus();
   }
 
-  /** Brings a step's card (or text-list row) into view and focuses it. */
+  /** Brings a step's card, tile or row into view and focuses it. */
   scrollTo(id: string): void {
-    const sel =
-      this.display() === 'draw'
-        ? `.bx-wg-node[data-node-id="${CSS.escape(id)}"]`
-        : `.bx-wg-row[data-node-id="${CSS.escape(id)}"]`;
-    const el = this.host.querySelector<HTMLElement>(sel);
+    const el = this.host.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]`);
     if (!el) return;
     if (typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({ block: 'center', inline: 'nearest' });
