@@ -222,6 +222,7 @@ const part = (v: number | undefined): number =>
       font-family: var(--bx-font);
     }
     .icon {
+      fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-lg);
       font-family: var(--bx-font);
     }
