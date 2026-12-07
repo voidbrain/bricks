@@ -54,6 +54,14 @@ function setup() {
 }
 
 describe('BxDataTable (F-003-T06)', () => {
+  it('B-009: the scroll region takes keyboard focus and carries the table label', () => {
+    const { el } = setup();
+    const scroll = el.querySelector<HTMLElement>('.scroll')!;
+    expect(scroll.getAttribute('tabindex')).toBe('0');
+    expect(scroll.getAttribute('role')).toBe('region');
+    expect(scroll.getAttribute('aria-label')).toBe('Relays');
+  });
+
   it('renders a named table with a header per column and a row per record, cells as text', () => {
     const { el } = setup();
     const table = el.querySelector('table')!;
