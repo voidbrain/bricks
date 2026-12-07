@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "B-009-T01",
+  "parent": "B-009",
+  "title": "bx-data-table: the scroll region takes keyboard focus",
+  "goal": "A table wider than its box can be scrolled from the keyboard, and axe passes scrollable-region-focusable",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-07 adopting 0.14.0 in 𖣂 NERV (NERV#1217): axe on NERV's Summary at 390 px reports scrollable-region-focusable on `bx-data-table[data-testid=\"li-summary-solution\"] > .scroll` (\"Element should have focusable content; Element should be focusable\"); with 0.13.0 the same check passed",
+    "A failing test first (Playwright, a table wider than its box at 390 px, no focusable cell): axe reports scrollable-region-focusable",
+    "The fix: the `.scroll` wrapper is a labelled region that takes focus (tabindex=0, role=region, aria-label from the table's label) with a visible focus ring on the theme tokens; arrow keys scroll it; axe clean in every theme",
+    "Release in the next patch (0.14.1) so NERV#1217 can land"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/patterns/data-table.ts",
+    "projects/bricks/patterns/data-table.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-009.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
