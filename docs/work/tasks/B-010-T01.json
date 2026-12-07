@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-010-T01",
+  "parent": "B-010",
+  "title": "bx-calendar: a session's name holds what it shows, and its words can be translated",
+  "goal": "Screen reader users hear what a session shows, in the page language",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-07 building 𖣂 NERV:F-170-T03 (the calendar of owner sessions and night runs): axe label-content-name-mismatch on `.bx-cal-session`: the button's aria-label is `label + ' on ' + date + '. Use arrow keys or drag to move to another day.'`, so the items shown inside are not in its name; the weekday names (Mon…Sun) and that sentence are English only, with no input to translate them. NERV works around it by putting the items in the label",
+    "A failing test first: a session with items reports label-content-name-mismatch; an Italian page cannot get Italian weekdays",
+    "The fix: the name holds the visible label and items (the move instruction as an aria-describedby description), and inputs for the weekday names and the instruction (English by default); axe clean in every theme; released in the next patch"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/calendar.ts",
+    "projects/bricks/components/calendar.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-010.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
