@@ -8,10 +8,12 @@
   "acceptance": [
     "Owner 2026-12-07 on NERV's Timeline (screenshot): the Timeline \"uses ids and not using colors / stripes defined yet\"",
     "GanttItem gains optional `colorKey`; with an `areaOrder` input the bar and its group take `workGraphAreaStyle` (WORK_GRAPH_AREA_COLORS × WORK_GRAPH_AREA_PATTERNS), so an area looks the same in the Workshop and the Timeline; groups accept a display `groupLabel` apart from the key",
-    "Text on every colour and pattern keeps AA contrast in every theme; unit tests; Playwright with axe"
+    "Text on every colour and pattern keeps AA contrast in every theme; unit tests; Playwright with axe",
+    "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering"
   ],
   "dependsOn": [
-    "F-029-T02"
+    "F-029-T02",
+    "F-031-T02"
   ],
   "resources": [
     "projects/bricks/components/gantt.ts",

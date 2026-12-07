@@ -10,10 +10,12 @@
     "Pointer drag and a keyboard path (pick up with Space, arrows to move, Space to drop, Escape to cancel) for a bar (emits `itemMove {id, group, before?}`) and for a group row (emits `groupMove {group, before?}`); while dragging, the others shift to show where it lands",
     "The component never commits: the consumer's new items or groups do. A `draft` input marks the moved bars and rows (a dashed outline and a Draft word, not colour alone), so the consumer can show Confirm and Discard as on the work graph's reorder",
     "Opt-in `movable` input; a non-movable item is not draggable",
-    "Unit tests; Playwright for pointer and keyboard; axe clean"
+    "Unit tests; Playwright for pointer and keyboard; axe clean",
+    "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering"
   ],
   "dependsOn": [
-    "F-029-T02"
+    "F-029-T02",
+    "F-031-T02"
   ],
   "resources": [
     "projects/bricks/components/gantt.ts",

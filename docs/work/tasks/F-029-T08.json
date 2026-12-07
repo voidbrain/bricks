@@ -10,9 +10,12 @@
     "CalendarSession and night-slot items accept {id, icon?, title, duration?, description?}; each renders as a card (icon, title, duration, one line of description, cut with an ellipsis only when it does not fit)",
     "Click or Enter on a card emits `itemSelect` with its id; each card's accessible name includes its title (with B-010)",
     "A day can show two lanes (for example You and Night), each with its own heading (owner decision on NERV's calendar: one calendar with two lanes)",
-    "Unit tests; Playwright with axe in every theme"
+    "Unit tests; Playwright with axe in every theme",
+    "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "F-031-T02"
+  ],
   "resources": [
     "projects/bricks/components/calendar.ts",
     "projects/bricks/components/calendar.spec.ts",
