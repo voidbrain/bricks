@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-029-T03",
+  "parent": "F-029",
+  "title": "bx-gantt: a Day view with hours",
+  "goal": "A Day view shows one day by hours, with items placed at their start time instead of all at 00:00",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 on NERV's Timeline (screenshot): \"all items of the day starts at 00. make a day view\"",
+    "GanttItem start and end accept an ISO instant (with time) as well as a day; a new zoom 'day' shows hour ticks for one day, with Previous, Today, Next from T01",
+    "In the other views an item with a time still sits on its day",
+    "Unit tests; Playwright check; axe clean"
+  ],
+  "dependsOn": [
+    "F-029-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}

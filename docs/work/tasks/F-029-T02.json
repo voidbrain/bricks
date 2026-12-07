@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-029-T02",
+  "parent": "F-029",
+  "title": "bx-gantt: compact rows, a placeholder in each bar, details on hover and click",
+  "goal": "Rows take little room: a short label with an icon on the left, the bar carries a placeholder, the full text shows on hover, focus or click",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 on NERV's Timeline (screenshot): \"full titles on left takes space, items on right has id\"; \"in other views will have space for text, just put the placeholder, infos on hover / click\"",
+    "GanttItem gains optional `icon` (a Bricks icon name or a short emoji), `short` (the left label, for example an id) and `detail` (the full text); the left column shows icon + short when given, one line, no wrap",
+    "The bar shows `label` when it fits and a neutral placeholder when it does not; hover, focus or click opens a popover with `detail` and the dates (Escape closes, focus returns)",
+    "Unit tests; Playwright check of the popover by pointer and keyboard; axe clean"
+  ],
+  "dependsOn": [
+    "F-029-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
