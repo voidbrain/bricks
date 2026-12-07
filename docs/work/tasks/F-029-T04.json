@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-029-T04",
+  "parent": "F-029",
+  "title": "bx-gantt: area colours and patterns like the work graph",
+  "goal": "Bars and group rows take the same colour and pattern per area as bx-work-graph's area zones",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 on NERV's Timeline (screenshot): the Timeline \"uses ids and not using colors / stripes defined yet\"",
+    "GanttItem gains optional `colorKey`; with an `areaOrder` input the bar and its group take `workGraphAreaStyle` (WORK_GRAPH_AREA_COLORS × WORK_GRAPH_AREA_PATTERNS), so an area looks the same in the Workshop and the Timeline; groups accept a display `groupLabel` apart from the key",
+    "Text on every colour and pattern keeps AA contrast in every theme; unit tests; Playwright with axe"
+  ],
+  "dependsOn": [
+    "F-029-T02"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
