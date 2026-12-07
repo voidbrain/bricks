@@ -14,7 +14,8 @@
     "F-029-T02",
     "F-029-T03",
     "F-029-T04",
-    "F-029-T05"
+    "F-029-T05",
+    "F-029-T08"
   ],
   "resources": [
     "projects/bricks/components/gantt.ts",

@@ -9,6 +9,7 @@
     "Owner 2026-12-07 on NERV's Timeline (screenshot): \"full titles on left takes space, items on right has id\"; \"in other views will have space for text, just put the placeholder, infos on hover / click\"",
     "GanttItem gains optional `icon` (a Bricks icon name or a short emoji), `short` (the left label, for example an id) and `detail` (the full text); the left column shows icon + short when given, one line, no wrap",
     "The bar shows `label` when it fits and a neutral placeholder when it does not; hover, focus or click opens a popover with `detail` and the dates (Escape closes, focus returns)",
+    "Owner 2026-12-07 on NERV's Timeline (\"what is expand all doing? … instead of areas?\", \"just needs to compact all areas\"): the folded groups are a `model` (`collapsed`, the set of folded group keys), so a consumer can fold or open them all and start with every group folded",
     "Unit tests; Playwright check of the popover by pointer and keyboard; axe clean"
   ],
   "dependsOn": [

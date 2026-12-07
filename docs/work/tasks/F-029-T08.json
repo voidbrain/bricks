@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-029-T08",
+  "parent": "F-029",
+  "title": "bx-calendar: items as cards, more on click",
+  "goal": "A session or slot lists its items as cards that read at a glance and open for the rest",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 on NERV's calendar: \"card format, project, title, duration, desc, more on click...\"",
+    "CalendarSession and night-slot items accept {id, icon?, title, duration?, description?}; each renders as a card (icon, title, duration, one line of description, cut with an ellipsis only when it does not fit)",
+    "Click or Enter on a card emits `itemSelect` with its id; each card's accessible name includes its title (with B-010)",
+    "A day can show two lanes (for example You and Night), each with its own heading (owner decision on NERV's calendar: one calendar with two lanes)",
+    "Unit tests; Playwright with axe in every theme"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/calendar.ts",
+    "projects/bricks/components/calendar.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 158
+    }
+  ]
+}
