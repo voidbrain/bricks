@@ -1,6 +1,10 @@
 {
   "areas": [
     {
+      "id": "one-version",
+      "title": "One version: no repeated code, rules or plans"
+    },
+    {
       "id": "library",
       "title": "Shared UI library"
     },
