@@ -3,6 +3,7 @@ import {
   ElementRef,
   computed,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   viewChild,
@@ -30,6 +31,7 @@ import {
   seriesPattern,
   seriesTone,
   toChartOrientation,
+  toggleChartKey,
 } from './chart-base';
 
 export interface StackedBarSeries {
@@ -92,6 +94,8 @@ const part = (v: number | undefined): number =>
       [activeText]="activeReadout()"
       [legend]="legendItems()"
       [legendLabel]="legendLabel()"
+      [interactiveLegend]="true"
+      (legendToggle)="toggleLegend($event)"
       [tableLabel]="tableLabel()"
       [table]="tableData()"
     >
@@ -297,17 +301,33 @@ export class BxStackedBarChart {
     return u ? `${formatChartNumber(v)} ${u}` : formatChartNumber(v);
   }
 
+  /** Legend series keys toggled off by the user; resets when `series` changes. */
+  protected readonly hidden = linkedSignal<readonly StackedBarSeries[], ReadonlySet<string>>({
+    source: this.series,
+    computation: () => new Set(),
+  });
+
+  protected toggleLegend(key: string): void {
+    this.hidden.update((set) => toggleChartKey(set, key));
+  }
+
   private readonly styled = computed(() =>
     this.series().map((s, i) => ({
       ...s,
+      key: `${i}-${s.name}`,
       tone: seriesTone(i, s.tone),
       pattern: seriesPattern(i),
       patternId: `bx-stacked-${this.uid}-p${i}`,
     })),
   );
 
+  private readonly visibleSeries = computed(() => {
+    const hidden = this.hidden();
+    return this.styled().filter((s) => !hidden.has(s.key));
+  });
+
   protected readonly model = computed(() => {
-    const series = this.styled();
+    const series = this.visibleSeries();
     const cats = this.categories();
     const totals = cats.map((_, c) => series.reduce((sum, s) => sum + part(s.values[c]), 0));
     if (!series.length || !totals.some((t) => t > 0)) return null;
@@ -465,21 +485,23 @@ export class BxStackedBarChart {
     return s ? s.ariaLabel : '';
   });
 
-  protected readonly legendItems = computed<ChartLegendItem[]>(() =>
-    this.model()
-      ? this.styled().map((s, i) => ({
-          key: `${i}-${s.name}`,
-          label: s.name,
-          tone: s.tone,
-          pattern: s.pattern,
-        }))
-      : [],
-  );
+  protected readonly legendItems = computed<ChartLegendItem[]>(() => {
+    const all = this.styled();
+    const hidden = this.hidden();
+    if ((!this.model() && !hidden.size) || !all.length || !this.categories().length) return [];
+    return all.map((s) => ({
+      key: s.key,
+      label: s.name,
+      tone: s.tone,
+      pattern: s.pattern,
+      hidden: hidden.has(s.key),
+    }));
+  });
 
   protected readonly tableData = computed<ChartTable>(() => {
     const m = this.model();
     if (!m) return { caption: this.label(), headers: [], rows: [] };
-    const series = this.styled();
+    const series = this.visibleSeries();
     const unit = this.unit() ? ` (${this.unit()})` : '';
     return {
       caption: this.label(),

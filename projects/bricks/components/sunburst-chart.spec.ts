@@ -200,3 +200,64 @@ describe('a branch colour chosen by the consumer (F-027-T01)', () => {
     expect(fill('Gamma')).toContain('--bx-series-orange');
   });
 });
+
+describe('zoomed-in branch colours and interactive legend (F-028-T01, F-028-T02)', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [SunburstHost] }));
+
+  it('colours zoomed-in children distinctly (using child tone or seriesTone) and updates the legend', async () => {
+    const { fixture, el, arcs } = await render();
+    fixture.componentInstance.data.set({
+      label: 'Solution',
+      children: [
+        {
+          label: 'Alpha',
+          tone: 'orange',
+          children: [
+            { label: 'Frontend', tone: 'blue', children: [{ label: 'F-001', value: 3 }] },
+            { label: 'Backend', children: [{ label: 'F-002', value: 2 }] },
+          ],
+        },
+        { label: 'Beta', value: 1, tone: 'green' },
+      ],
+    });
+    await fixture.whenStable();
+    const fill = (label: string) =>
+      el.querySelector<SVGPathElement>(`g.datum[aria-label^="${label}:"] path`)?.style.fill ?? '';
+    // Unzoomed: Alpha and its children share Alpha's orange tone
+    expect(fill('Alpha')).toContain('--bx-series-orange');
+    expect(fill('Alpha › Frontend')).toContain('--bx-series-orange');
+    expect(fill('Alpha › Backend')).toContain('--bx-series-orange');
+
+    // Zoom into Alpha: Frontend takes its explicit blue tone, Backend takes the 2nd series tone (distinct from Frontend)
+    arcs()[0]!.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(fill('Alpha › Frontend')).toContain('--bx-series-blue');
+    expect(fill('Alpha › Frontend › F-001')).toContain('--bx-series-blue');
+    expect(fill('Alpha › Backend')).not.toBe(fill('Alpha › Frontend'));
+    const legendLabels = [...el.querySelectorAll('.legend-label')].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(legendLabels).toEqual(['Frontend', 'Backend']);
+  });
+
+  it('toggles branches on and off from the interactive legend', async () => {
+    const { fixture, el, labels } = await render();
+    const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    expect(buttons().length).toBe(2);
+    expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('true');
+
+    // Hide Alpha -> only Beta remains, total drops from 8 h to 2 h
+    buttons()[0]!.click();
+    await fixture.whenStable();
+    expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('false');
+    expect(buttons()[0]!.classList.contains('legend-hidden')).toBe(true);
+    expect(labels()).toEqual(['Beta: 2 h (100 %)']);
+    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('2 h');
+
+    // Re-enable Alpha -> restored
+    buttons()[0]!.click();
+    await fixture.whenStable();
+    expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('8 h');
+  });
+});

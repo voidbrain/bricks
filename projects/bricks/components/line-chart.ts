@@ -25,6 +25,7 @@ import {
   seriesShape,
   seriesTone,
   stepChartIndex,
+  toggleChartKey,
 } from './chart-base';
 
 export interface LineChartPoint {
@@ -99,6 +100,8 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
       [activeText]="activeReadout()"
       [legend]="legendItems()"
       [legendLabel]="legendLabel()"
+      [interactiveLegend]="cleanedSeries().length > 1"
+      (legendToggle)="toggleLegend($event)"
       [tableLabel]="tableLabel()"
       [table]="tableData()"
     >
@@ -352,13 +355,37 @@ export class BxLineChart {
     return u ? `${formatChartNumber(y)} ${u}` : formatChartNumber(y);
   }
 
-  protected readonly model = computed(() => {
-    const cleaned = this.series()
+  /** Legend series keys toggled off by the user; resets when `series` changes. */
+  protected readonly hidden = linkedSignal<readonly LineChartSeries[], ReadonlySet<string>>({
+    source: this.series,
+    computation: () => new Set(),
+  });
+
+  protected toggleLegend(key: string): void {
+    if (key.startsWith('band-')) return;
+    this.hidden.update((set) => toggleChartKey(set, key));
+  }
+
+  protected readonly cleanedSeries = computed(() => {
+    const raw = this.series()
       .map((s) => ({
         ...s,
         points: s.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
       }))
       .filter((s) => s.points.length > 0);
+    return raw.map((s, idx) => ({
+      ...s,
+      key: s.id ?? `${idx}-${s.name}`,
+      tone: seriesTone(idx, s.tone),
+      dash: seriesDash(idx, raw.length),
+      shape: seriesShape(idx),
+      last: s.points.at(-1)!,
+    }));
+  });
+
+  protected readonly model = computed(() => {
+    const hidden = this.hidden();
+    const cleaned = this.cleanedSeries().filter((s) => !hidden.has(s.key));
     if (!cleaned.length) return null;
 
     const rawH = this.height();
@@ -395,11 +422,8 @@ export class BxLineChart {
 
     const points: RenderedPoint[] = [];
     let flatIndex = 0;
-    const lines = cleaned.map((s, idx) => {
-      const tone = seriesTone(idx, s.tone);
-      const color = chartToneColor(tone);
-      const dash = seriesDash(idx, cleaned.length);
-      const shape = seriesShape(idx);
+    const lines = cleaned.map((s) => {
+      const color = chartToneColor(s.tone);
       const path =
         s.points.length >= 2
           ? s.points
@@ -417,21 +441,21 @@ export class BxLineChart {
           cx: Number(scaleX(p.x).toFixed(1)),
           cy: Number(scaleY(p.y).toFixed(1)),
           color,
-          shape,
+          shape: s.shape,
           ariaLabel: `${s.name}, ${xLabel}: ${yLabel}`,
         });
       }
       return {
-        key: s.id ?? `${idx}-${s.name}`,
+        key: s.key,
         name: s.name,
         points: s.points,
         count: s.points.length,
-        tone,
+        tone: s.tone,
         color,
-        dash,
-        shape,
+        dash: s.dash,
+        shape: s.shape,
         path,
-        last: s.points.at(-1)!,
+        last: s.last,
       };
     });
 
@@ -507,20 +531,23 @@ export class BxLineChart {
   });
 
   protected readonly legendItems = computed<ChartLegendItem[]>(() => {
-    const m = this.model();
-    if (!m) return [];
+    const all = this.cleanedSeries();
+    if (!all.length) return [];
+    const hidden = this.hidden();
     const items: ChartLegendItem[] =
-      m.lines.length > 1
-        ? m.lines.map((l) => ({
+      all.length > 1
+        ? all.map((l) => ({
             key: l.key,
             label: l.name,
             tone: l.tone,
             dash: l.dash,
             shape: l.shape,
+            hidden: hidden.has(l.key),
             detail: this.formatY(l.last.y),
           }))
         : [];
-    for (const [i, b] of m.bands.entries()) {
+    const m = this.model();
+    for (const [i, b] of (m?.bands ?? []).entries()) {
       if (b.label) {
         items.push({ key: `band-${i}`, label: b.label, tone: b.tone });
       }

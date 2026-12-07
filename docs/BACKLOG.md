@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 23.5 h across 19 open steps of 9 features and 1 other record. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 25.5 h across 21 open steps of 10 features and 1 other record. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -95,6 +95,45 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Unit/integration · 2026-11-27 · F-004-T04 and F-004-T05 verified by trusted-publishing releases v0.3.0 (run 45722880536) and v0.4.0 (run 45840855018); F-004-T01 visual check and F-004-T06 scratch Angular 22 install · Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+### <a id="f-028"></a>[✨ F-028](#top)
+
+**Sunburst zoomed-in branch colours and interactive chart legends**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** `F-028-T01` (sunburst colours zoomed-in rings by child branch and updates its legend) and `F-028-T02` (clickable keyboard-accessible chart legends toggle series/slices on or off).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-06 (sunburst screenshot): when zooming into a project on `bx-sunburst-chart`, every inner slice kept the outer project's flat colour instead of colouring by area/category (as the treemap does). And clicking a legend item on any Bricks chart did nothing, whereas users want to toggle series or slices on and off from the legend. |
+| **Reproduce** | Click a project on `bx-sunburst-chart` (all inner slices share one colour) or click any legend item on a Bricks chart (nothing toggles). |
+| **Check** | `F-028-T01` and `F-028-T02`: `bx-sunburst-chart` colours zoomed-in rings by child branch and updates its legend; `bx-chart-frame`, `bx-donut-chart`, `bx-stacked-bar-chart`, `bx-line-chart`, and `bx-sunburst-chart` support interactive, keyboard-accessible legend toggling; unit tests, Playwright browser test across themes with axe clean, `CHANGELOG.md` under `## [Unreleased]`. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-028-t01"></a>F-028-T01 — Sunburst colours zoomed-in rings by child branch and updates its legend | 1 h | 0 h | 1 h | Implemented; verification pending | library | [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented |
+| 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — Interactive chart legend toggles series and slices on or off | 1 h | 0 h | 1 h | Implemented; verification pending | library | [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-028-T01: [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented · F-028-T02: [PR #152](https://github.com/voidbrain/bricks/pull/152) implemented. [#152](https://github.com/voidbrain/bricks/pull/152); Owner feedback 2026-12-06 |
+| Opened | 2026-12-06 |
+| Verification | Pending · 2026-12-06 |
+| Reviewed | 2026-12-06 |
 
 </details>
 

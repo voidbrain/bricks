@@ -19,6 +19,7 @@ import {
   formatChartNumber,
   formatChartShare,
   seriesTone,
+  toggleChartKey,
 } from './chart-base';
 import { donutArc } from './donut-chart';
 
@@ -127,9 +128,15 @@ interface RenderedArc extends SunburstArc {
 
 let nextSunburstId = 0;
 
-/** The tone the consumer chose for the top-level branch named `label`, if any. */
-function branchTone(root: SunburstNode, label: string | undefined): ChartTone | undefined {
-  return root.children?.find((c) => c.label === label)?.tone;
+/** The node at `zoom` (or `root` when unzoomed); null when the path no longer resolves. */
+function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | null {
+  let node: SunburstNode = root;
+  for (const label of zoom) {
+    const next = node.children?.find((c) => c.label === label && valueOf(c) > 0);
+    if (!next) return null;
+    node = next;
+  }
+  return node;
 }
 
 /**
@@ -149,6 +156,8 @@ function branchTone(root: SunburstNode, label: string | undefined): ChartTone | 
       [activeText]="activeReadout()"
       [legend]="legendItems()"
       [legendLabel]="legendLabel()"
+      [interactiveLegend]="true"
+      (legendToggle)="toggleLegend($event)"
       [tableLabel]="tableLabel()"
       [table]="tableData()"
     >
@@ -300,6 +309,31 @@ export class BxSunburstChart {
     computation: () => [],
   });
 
+  /** Focus-level branch labels toggled off in the legend; resets when data or zoom changes. */
+  protected readonly hidden = linkedSignal<string, ReadonlySet<string>>({
+    source: () => `${this.data()?.label ?? ''}\u0000${this.zoom().join('\u0000')}`,
+    computation: () => new Set(),
+  });
+
+  protected toggleLegend(key: string): void {
+    this.hidden.update((set) => toggleChartKey(set, key));
+  }
+
+  private readonly focusChildren = computed(() => {
+    const root = this.data();
+    if (!root) return [];
+    const focus = focusNode(root, this.zoom());
+    if (!focus) return [];
+    return (focus.children ?? [])
+      .filter((c) => valueOf(c) > 0)
+      .map((node, index) => ({
+        node,
+        label: node.label,
+        value: valueOf(node),
+        tone: seriesTone(index, node.tone),
+      }));
+  });
+
   private formatValue(v: number): string {
     const u = this.unit();
     return u ? `${formatChartNumber(v)} ${u}` : formatChartNumber(v);
@@ -309,7 +343,20 @@ export class BxSunburstChart {
     const root = this.data();
     if (!root) return null;
     const zoom = this.zoom();
-    const laid = layoutSunburst(root, zoom);
+    const allChildren = this.focusChildren();
+    if (!allChildren.length) return null;
+    const hidden = this.hidden();
+    const visibleChildren = allChildren.filter((c) => !hidden.has(c.label));
+    if (!visibleChildren.length) return null;
+    const toneByLabel = new Map(allChildren.map((c) => [c.label, c.tone]));
+    const filteredFocus: SunburstNode = {
+      label: zoom.at(-1) ?? root.label,
+      children: visibleChildren.map((c) => c.node),
+    };
+    const laid = layoutSunburst(filteredFocus).map((a) => ({
+      ...a,
+      path: [...zoom, ...a.path],
+    }));
     if (!laid.length) return null;
     const total = laid.filter((a) => a.depth === 1).reduce((sum, a) => sum + a.value, 0);
     const rings = Math.max(...laid.map((a) => a.depth));
@@ -327,11 +374,12 @@ export class BxSunburstChart {
       const upright = degrees > 90 && degrees < 270 ? degrees + 180 : degrees;
       const x = CENTER + mid * Math.sin(middle);
       const y = CENTER - mid * Math.cos(middle);
+      const focusBranch = a.path[zoom.length]!;
       return {
         ...a,
         index,
         d: donutArc(a.a0, a.a1, inner + width, inner),
-        color: chartToneColor(seriesTone(a.branch, branchTone(root, a.path[0]))),
+        color: chartToneColor(toneByLabel.get(focusBranch) ?? seriesTone(a.branch)),
         opacity: Math.max(0.45, 1 - (a.depth - 1) * 0.2),
         ariaLabel,
         text: fits ? last : null,
@@ -359,15 +407,19 @@ export class BxSunburstChart {
   });
 
   protected readonly legendItems = computed<ChartLegendItem[]>(() => {
-    const root = this.data();
-    if (!root || !this.model()) return [];
-    const tops = layoutSunburst(root).filter((a) => a.depth === 1);
-    const total = tops.reduce((sum, a) => sum + a.value, 0);
-    return tops.map((a) => ({
-      key: `${a.branch}-${a.path[0]}`,
-      label: a.path[0]!,
-      tone: seriesTone(a.branch, branchTone(root, a.path[0])),
-      detail: `${this.formatValue(a.value)} · ${formatChartShare(a.value, total)}`,
+    const children = this.focusChildren();
+    if (!children.length) return [];
+    const hidden = this.hidden();
+    const visibleTotal = children
+      .filter((c) => !hidden.has(c.label))
+      .reduce((sum, c) => sum + c.value, 0);
+    const total = visibleTotal || children.reduce((sum, c) => sum + c.value, 0);
+    return children.map((c) => ({
+      key: c.label,
+      label: c.label,
+      tone: c.tone,
+      hidden: hidden.has(c.label),
+      detail: `${this.formatValue(c.value)} · ${formatChartShare(c.value, total)}`,
     }));
   });
 

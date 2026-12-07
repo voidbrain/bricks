@@ -3,6 +3,7 @@ import {
   ElementRef,
   computed,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   viewChildren,
@@ -18,6 +19,7 @@ import {
   formatChartShare,
   seriesPattern,
   seriesTone,
+  toggleChartKey,
 } from './chart-base';
 
 export interface DonutChartSlice {
@@ -81,6 +83,8 @@ export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): 
       [activeText]="activeReadout()"
       [legend]="legendItems()"
       [legendLabel]="legendLabel()"
+      [interactiveLegend]="true"
+      (legendToggle)="toggleLegend($event)"
       [tableLabel]="tableLabel()"
       [table]="tableData()"
     >
@@ -215,11 +219,20 @@ export class BxDonutChart {
     return u ? `${formatChartNumber(v)} ${u}` : formatChartNumber(v);
   }
 
-  protected readonly model = computed(() => {
+  /** Legend slice keys toggled off by the user; resets when `slices` changes. */
+  protected readonly hidden = linkedSignal<readonly DonutChartSlice[], ReadonlySet<string>>({
+    source: this.slices,
+    computation: () => new Set(),
+  });
+
+  protected toggleLegend(key: string): void {
+    this.hidden.update((set) => toggleChartKey(set, key));
+  }
+
+  private readonly baseSlices = computed(() => {
     const given = this.slices().filter((s) => Number.isFinite(s.value) && s.value > 0);
-    if (!given.length) return null;
+    if (!given.length) return [];
     const max = Math.max(2, Math.trunc(this.maxSlices()) || 6);
-    // keep the largest max - 1 in their given order and group the rest, when there are more than max
     let kept: readonly DonutChartSlice[] = given;
     if (given.length > max) {
       const largest = new Set([...given].sort((a, b) => b.value - a.value).slice(0, max - 1));
@@ -229,21 +242,36 @@ export class BxDonutChart {
         { label: this.otherLabel(), value: rest.reduce((sum, s) => sum + s.value, 0) },
       ];
     }
+    return kept.map((s, index) => ({
+      key: `${index}-${s.label}`,
+      label: s.label,
+      value: s.value,
+      tone: seriesTone(index, s.tone),
+      pattern: seriesPattern(index),
+      patternId: `bx-donut-${this.uid}-p${index}`,
+    }));
+  });
+
+  protected readonly model = computed(() => {
+    const all = this.baseSlices();
+    if (!all.length) return null;
+    const hidden = this.hidden();
+    const kept = all.filter((s) => !hidden.has(s.key));
+    if (!kept.length) return null;
     const total = kept.reduce((sum, s) => sum + s.value, 0);
     let angle = 0;
     const slices: RenderedSlice[] = kept.map((s, index) => {
       const a0 = angle;
       angle += (s.value / total) * 2 * Math.PI;
-      const tone = seriesTone(index, s.tone);
       const share = formatChartShare(s.value, total);
       return {
         index,
         label: s.label,
         value: s.value,
-        tone,
-        color: chartToneColor(tone),
-        pattern: seriesPattern(index),
-        patternId: `bx-donut-${this.uid}-p${index}`,
+        tone: s.tone,
+        color: chartToneColor(s.tone),
+        pattern: s.pattern,
+        patternId: s.patternId,
         path: donutArc(a0, angle),
         share,
         ariaLabel: `${s.label}: ${this.formatValue(s.value)} (${share})`,
@@ -266,16 +294,21 @@ export class BxDonutChart {
     return s ? s.ariaLabel : '';
   });
 
-  protected readonly legendItems = computed<ChartLegendItem[]>(
-    () =>
-      this.model()?.slices.map((s) => ({
-        key: `${s.index}-${s.label}`,
-        label: s.label,
-        tone: s.tone,
-        pattern: s.pattern,
-        detail: `${this.formatValue(s.value)} · ${s.share}`,
-      })) ?? [],
-  );
+  protected readonly legendItems = computed<ChartLegendItem[]>(() => {
+    const all = this.baseSlices();
+    if (!all.length) return [];
+    const hidden = this.hidden();
+    const visibleTotal = all.filter((s) => !hidden.has(s.key)).reduce((sum, s) => sum + s.value, 0);
+    const total = visibleTotal || all.reduce((sum, s) => sum + s.value, 0);
+    return all.map((s) => ({
+      key: s.key,
+      label: s.label,
+      tone: s.tone,
+      pattern: s.pattern,
+      hidden: hidden.has(s.key),
+      detail: `${this.formatValue(s.value)} · ${formatChartShare(s.value, total)}`,
+    }));
+  });
 
   protected readonly tableData = computed<ChartTable>(() => {
     const m = this.model();
