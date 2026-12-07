@@ -95,7 +95,8 @@ function cellSortText(cell: TableCell | undefined): string {
   selector: 'bx-data-table',
   imports: [BxIcon, NgTemplateOutlet],
   template: `
-    <div class="scroll">
+    <!-- B-009: focusable so a keyboard user can scroll a table wider than its box -->
+    <div class="scroll" tabindex="0" role="region" [attr.aria-label]="label()">
       <table class="table" [attr.aria-label]="label()">
         <thead>
           <tr>
@@ -258,6 +259,10 @@ function cellSortText(cell: TableCell | undefined): string {
     }
     .scroll {
       overflow-x: auto;
+    }
+    .scroll:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
     }
     .table {
       inline-size: 100%;
