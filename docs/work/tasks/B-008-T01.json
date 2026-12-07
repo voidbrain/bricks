@@ -4,7 +4,7 @@
   "parent": "B-008",
   "title": "Reserve chart readout height so hovering never shifts layout",
   "goal": "Hovering or focusing a datum in any Bricks chart never pushes the legend or content below down",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-06 (screenshots of NERV's Merged PRs over time): hovering any chart inserts the readout line between the chart and the legend, pushing the legend and everything below down",
     "BxChartFrame reserves the readout line's height even when idle so hovering or focusing a datum in bx-bar-chart, bx-stacked-bar-chart, bx-donut-chart, bx-line-chart, and bx-sunburst-chart causes zero vertical shift of the legend or disclosure below",
@@ -38,11 +38,12 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement. Closed 2026-12-07 (closing sweep): #151 merged on green CI; every acceptance check automated; main CI green since (latest run 47812798245); published in @voidbrain/bricks 0.14.0 (tag v0.14.0, #153).",
     "reviewed": "2026-12-06",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
   },
   "areas": [
     "library"
