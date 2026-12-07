@@ -31,7 +31,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-031-t01"></a>F-031-T01 — bx-step-card: one item model, five sizes | — | 0 h | 4 h | Implemented; verification pending | — | [F-031-T02](#f-031-t02) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes |
-| 🟡 Medium | <a id="f-031-t02"></a>F-031-T02 — bx-work-graph, bx-gantt and bx-calendar draw items through bx-step-card | — | 0 h | 3 h | Implemented; verification pending | [F-031-T01](#f-031-t01) | [F-029-T02](#f-029-t02), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162) |
+| 🟡 Medium | <a id="f-031-t02"></a>F-031-T02 — bx-work-graph, bx-gantt and bx-calendar draw items through bx-step-card | — | 0 h | 3 h | Implemented; verification pending | [F-031-T01](#f-031-t01) | [F-029-T02](#f-029-t02), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #164](https://github.com/voidbrain/bricks/pull/164) |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 7 h | 0 of 2 completed | | | | |
 
 <details>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-031-T01: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes · F-031-T02: [PR #162](https://github.com/voidbrain/bricks/pull/162). [#162](https://github.com/voidbrain/bricks/pull/162), [#163](https://github.com/voidbrain/bricks/pull/163) |
+| PR / evidence | Steps: F-031-T01: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes · F-031-T02: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #164](https://github.com/voidbrain/bricks/pull/164). [#162](https://github.com/voidbrain/bricks/pull/162), [#163](https://github.com/voidbrain/bricks/pull/163) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
