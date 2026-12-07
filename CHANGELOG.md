@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+Data-table icons, marks, hints and an in-place row panel; date, time and checkbox inputs; clickable chart legends and sunburst branch colours; no layout shift on chart hover; auto theme mode; work-graph typed nodes, fixed and free layouts, area zones with a 6×6 palette and treemap colour legends (B-008-T01, F-006-T15, F-008-T03, F-017-T10, F-017-T12, F-017-T14, F-025-T02, F-028-T01, F-028-T02). Nothing breaks: every new input has a default.
+
 ### Fixed
 - Chart hover readout layout shift (`bx-chart-frame`, B-008-T01): `.readout` now stays mounted with a reserved single-line height (`line-height: 1.5; min-block-size: 1.5em`) when idle so hovering or focusing a datum in `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-line-chart`, or `bx-sunburst-chart` never shifts the legend or content below.
 
