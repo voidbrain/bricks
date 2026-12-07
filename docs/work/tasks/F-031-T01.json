@@ -41,6 +41,10 @@
   "prs": [
     {
       "pr": 162
+    },
+    {
+      "pr": 163,
+      "note": "bx-step-card in five sizes"
     }
   ]
 }
