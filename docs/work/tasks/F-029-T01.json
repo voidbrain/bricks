@@ -11,6 +11,7 @@
     "Owner 2026-12-07: \"month, 3 months,.. show dates instead of months / names or + 1 month, 2 months..\": ticks fit the view: Day shows hours, Week shows weekday and day (\"Mon 8\"), Month shows days every few days, 3 and 6 months and All show month names (\"Dec\", \"Jan 2027\" when the year changes), never a raw date",
     "The date header stays at the top and the label column at the left while the chart scrolls (sticky)",
     "Owner 2026-12-07: \"week, month ... views should let me navigate\", \".. navigate or scroll\": in Day, Week, Month, 3m and 6m you move through time either with Previous, Today and Next (one view at a time) or by scrolling sideways (trackpad, wheel with Shift, scrollbar), the window extending as you scroll; the window start is a `model` (`from`) so the consumer can keep it; the buttons are keyboard reachable and named",
+    "Owner 2026-12-07: \"a way to see all the selection (week, month) in page without scroll\": the chosen window fits the component's width (no sideways scroll for the window itself); scrolling sideways or Previous and Next moves to the next window",
     "Unit tests; Playwright check scrolls and navigates; axe clean in every theme"
   ],
   "dependsOn": [],
