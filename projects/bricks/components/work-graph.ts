@@ -40,7 +40,7 @@ import {
   type WorkGraphTreemapColorBy,
 } from './work-graph-layout';
 
-import { BxIcon } from './icon';
+import { BxStepCard, type StepCardItem } from './step-card';
 
 export * from './work-graph-layout';
 
@@ -111,7 +111,7 @@ const VIEW_MARGIN = 400;
  */
 @Component({
   selector: 'bx-work-graph',
-  imports: [NgTemplateOutlet, BxIcon],
+  imports: [NgTemplateOutlet, BxStepCard],
   template: `
     <div class="bx-wg">
       <div class="bx-wg-head" data-testid="bx-wg-controls">
@@ -233,107 +233,26 @@ const VIEW_MARGIN = 400;
                   (focusin)="enter(p.node.id)"
                   (focusout)="enter(null)"
                 >
-                  @if (areaStyle(p.node); as az) {
-                    <span
-                      class="bx-wg-area-zone"
-                      [attr.data-area-pattern]="az.pattern"
-                      [style.--bx-area-bg]="toneVar(az.colorSlot)"
-                      [attr.title]="p.node.project || az.area"
-                      [attr.aria-label]="(p.node.project ? p.node.project + ' · ' : '') + az.area"
-                      role="img"
-                    >
-                      @if (p.node.projectIcon) {
-                        <span aria-hidden="true">{{ p.node.projectIcon }}</span>
-                      }
-                    </span>
-                  }
-                  @if (handleTemplate() || selectable() || menu()) {
-                    <span class="bx-wg-bar">
-                      @if (handleTemplate(); as handle) {
-                        <ng-container
-                          [ngTemplateOutlet]="handle"
-                          [ngTemplateOutletContext]="{ $implicit: p.node }"
-                        />
-                      }
-                      @if (selectable()) {
-                        <input
-                          type="checkbox"
-                          class="bx-wg-check"
-                          [checked]="isSelected(p.node.id)"
-                          [attr.aria-label]="words().select + ' ' + p.node.id + ' ' + p.node.label"
-                          (click)="toggle($event, p.node.id)"
-                        />
-                      }
-                      @if (menu()) {
-                        <button
-                          type="button"
-                          class="bx-wg-more"
-                          aria-haspopup="menu"
-                          [attr.aria-label]="
-                            words().moreActionsFor + ' ' + p.node.id + ' ' + p.node.label
-                          "
-                          (click)="menuRequest.emit(p.node.id)"
-                        >
-                          <bx-icon name="more" />
-                        </button>
-                      }
-                    </span>
-                  }
-                  <button
-                    type="button"
-                    class="bx-wg-title"
-                    (click)="nodeOpen.emit(p.node.id)"
-                    (keydown)="onKey($event, idx, p.node.id)"
-                  >
-                    @if (nodeTemplate(); as tpl) {
-                      <ng-container
-                        [ngTemplateOutlet]="tpl"
-                        [ngTemplateOutletContext]="{
-                          $implicit: p.node,
-                          selected: isSelected(p.node.id),
-                        }"
-                      />
-                    } @else {
-                      <span class="bx-wg-node-id"
-                        ><span class="bx-wg-rank">{{ p.index + 1 }}</span> {{ p.node.id }}
-                        @if (p.node.queue) {
-                          <span class="bx-wg-queue">{{ p.node.queue }}</span>
-                        }</span
-                      >
-                      <span class="bx-wg-node-label">{{ p.node.label }}</span>
-                    }
-                  </button>
-                  <span class="bx-wg-node-meta">
-                    <svg
-                      class="bx-wg-glyph"
-                      viewBox="0 0 16 16"
-                      aria-hidden="true"
-                      focusable="false"
-                      [attr.data-glyph]="p.node.state"
-                    >
-                      @switch (p.node.state) {
-                        @case ('done') {
-                          <rect x="1" y="1" width="14" height="14" rx="1" />
-                          <path d="M 4 8 L 7 11 L 12 5" />
-                        }
-                        @case ('available') {
-                          <polygon points="8,1 15,8 8,15 1,8" />
-                        }
-                        @case ('locked') {
-                          <rect x="2" y="6" width="12" height="9" rx="1" />
-                          <path d="M 5 6 V 4 A 3 3 0 0 1 11 4 V 6" />
-                        }
-                        @default {
-                          <polygon points="8,1 15,14 1,14" />
-                          <path d="M 8 5 V 10" />
-                        }
-                      }
-                    </svg>
-                    @if (roleWord(p.node.id); as word) {
-                      <span class="bx-wg-role">{{ word }}</span>
-                    }
-                    {{ meta(p.node) }}
-                  </span>
+                  <bx-step-card
+                    class="bx-wg-card"
+                    size="full"
+                    [item]="stepCard(p.node, p.index)"
+                    [selected]="isSelected(p.node.id)"
+                    [selectable]="selectable()"
+                    [menu]="menu()"
+                    [highlight]="cardHighlight(p.node.id)"
+                    [role]="roles().get(p.node.id) ?? null"
+                    [selectLabel]="words().select"
+                    [menuLabel]="words().moreActionsFor"
+                    [handleTemplate]="handleTemplate()"
+                    [handleContext]="p.node"
+                    [bodyTemplate]="nodeTemplate()"
+                    [bodyContext]="p.node"
+                    (open)="nodeOpen.emit($event)"
+                    (selectionToggle)="selectionToggle.emit($event)"
+                    (menuRequest)="menuRequest.emit($event)"
+                    (cardKey)="onKey($event, idx, p.node.id)"
+                  />
                 </div>
               }
               @if (raisedLines().length) {
@@ -391,10 +310,12 @@ const VIEW_MARGIN = 400;
                   [style.width.%]="(r.width / 600) * 100"
                   [style.height.%]="(r.height / 320) * 100"
                 >
-                  <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(r.node.id)">
-                    <span class="bx-wg-node-id">{{ r.node.id }}</span>
-                    <span class="bx-wg-node-label">{{ r.node.label }}</span>
-                  </button>
+                  <bx-step-card
+                    class="bx-wg-card"
+                    size="box"
+                    [item]="treemapCard(r.node, r.tone)"
+                    (open)="nodeOpen.emit($event)"
+                  />
                 </div>
               }
             </div>
@@ -599,20 +520,11 @@ const VIEW_MARGIN = 400;
     .bx-wg-tm-tile {
       position: absolute;
       box-sizing: border-box;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-start;
-      border: var(--bx-line-width) solid var(--bx-border);
-      border-inline-start: 4px solid var(--bx-wg-tone, var(--bx-border));
-      background: color-mix(in srgb, var(--bx-wg-tone, transparent) 12%, var(--bx-surface-raised));
-      padding: var(--bx-space-1);
       overflow: hidden;
     }
-    .bx-wg-tm-tile .bx-wg-title {
-      flex: 0 1 auto;
-      background: color-mix(in srgb, var(--bx-surface) 88%, transparent);
-      padding: 2px var(--bx-space-1);
-      border-radius: var(--bx-radius-sm);
+    .bx-wg-card {
+      inline-size: 100%;
+      block-size: 100%;
     }
     .bx-wg-legend {
       list-style: none;
@@ -746,78 +658,9 @@ const VIEW_MARGIN = 400;
     .bx-wg-node {
       position: absolute;
       box-sizing: border-box;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      gap: 2px;
-      padding: var(--bx-space-1) var(--bx-space-2);
-      background: var(--bx-surface-raised);
-      color: var(--bx-text);
-      border: 1.5px solid var(--bx-border);
-      border-radius: var(--bx-radius-sm);
-      transition: border-color var(--bx-duration-base) ease;
-    }
-    .bx-wg-node.critical {
-      border-color: var(--bx-accent);
-      border-width: 2.5px;
     }
     .bx-wg-line[data-role='waits'] .bx-wg-edge {
       stroke-dasharray: 6 3;
-    }
-    .bx-wg-role {
-      flex: none;
-      padding: 0 var(--bx-space-1);
-      border: var(--bx-line-width) solid currentColor;
-      border-radius: var(--bx-radius-sm);
-      color: var(--bx-text);
-    }
-    [data-role='focus'] {
-      box-shadow: 0 0 0 3px var(--bx-accent);
-    }
-    [data-role='waits'] {
-      border-style: dashed;
-    }
-    [data-highlight='dim'] :is(.bx-wg-node-id, .bx-wg-node-label) {
-      color: var(--bx-text-muted);
-    }
-    [data-highlight='dim'] .bx-wg-rank {
-      background: none;
-      color: var(--bx-text-muted);
-    }
-    [data-highlight='lineage'] {
-      box-shadow: 0 0 0 2px var(--bx-accent);
-    }
-    [data-highlight='dim'] {
-      border-style: dotted;
-      background: var(--bx-surface-sunken);
-    }
-    .bx-wg-node.selected {
-      outline: 3px solid var(--bx-accent);
-      outline-offset: 2px;
-    }
-    .bx-wg-bar,
-    .bx-wg-node-meta {
-      display: flex;
-      align-items: center;
-      gap: var(--bx-space-1);
-    }
-    .bx-wg-check,
-    .bx-wg-more {
-      min-inline-size: 24px;
-      min-block-size: 24px;
-      margin: 0;
-    }
-    .bx-wg-more {
-      margin-inline-start: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 var(--bx-space-1);
-      background: transparent;
-      color: var(--bx-text);
-      border: var(--bx-line-width) solid var(--bx-border);
-      border-radius: var(--bx-radius-sm);
-      cursor: pointer;
     }
     .bx-wg-title {
       display: grid;
@@ -828,24 +671,8 @@ const VIEW_MARGIN = 400;
       border: 0;
       cursor: pointer;
     }
-    .bx-wg-glyph {
-      inline-size: 14px;
-      block-size: 14px;
-      flex: none;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.5;
-    }
-    .bx-wg-node[data-state='done'] {
-      border-color: var(--bx-ok);
-    }
-    .bx-wg-node[data-state='blocked'] {
-      border-color: var(--bx-warn);
-      border-style: dashed;
-    }
     .bx-wg-node-id,
-    .bx-wg-node-label,
-    .bx-wg-node-meta {
+    .bx-wg-node-label {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text);
       overflow: hidden;
@@ -857,9 +684,6 @@ const VIEW_MARGIN = 400;
     }
     .bx-wg-node-label {
       font-size: var(--bx-font-size-sm);
-    }
-    .bx-wg-node-meta {
-      color: var(--bx-text-muted);
     }
     .bx-wg-list {
       display: none;
@@ -1255,6 +1079,46 @@ export class BxWorkGraph {
   protected selectLine(e: WorkGraphEdge): void {
     this.lineSelect.emit({ from: e.from, to: e.to });
   }
+  protected stepCard(node: WorkGraphNode, index: number): StepCardItem {
+    return {
+      id: node.id,
+      title: node.label,
+      rank: index + 1,
+      projectMark: node.projectIcon,
+      projectLabel: node.project,
+      area: node.area,
+      areaStyle: this.areaStyle(node),
+      state: node.state,
+      meta: this.meta(node),
+      queue: node.queue,
+      roleWord: this.roleWord(node.id) ?? undefined,
+      critical: node.critical,
+    };
+  }
+
+  protected treemapCard(node: WorkGraphNode, tone: WorkGraphColorSlot | null): StepCardItem {
+    const stepTone =
+      tone === 'accent' || tone === 'ok' || tone === 'warn' || tone === 'danger' ? tone : undefined;
+    const areaSlot =
+      tone === 'series-blue' ||
+      tone === 'series-green' ||
+      tone === 'series-orange' ||
+      tone === 'info'
+        ? tone
+        : null;
+    return {
+      id: node.id,
+      title: node.label,
+      projectMark: node.projectIcon,
+      projectLabel: node.project,
+      area: node.area,
+      tone: stepTone,
+      areaStyle: areaSlot
+        ? { area: node.area ?? node.project ?? '', colorSlot: areaSlot, pattern: 'solid' }
+        : undefined,
+    };
+  }
+
   protected isSelected(id: string): boolean {
     return this.selectedIds().includes(id);
   }

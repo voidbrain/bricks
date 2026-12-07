@@ -74,19 +74,26 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
     >
       @if (size() === 'full' && (item().areaStyle || item().projectMark)) {
         <span
-          class="bx-sc-zone"
+          class="bx-sc-zone bx-wg-area-zone"
           [attr.data-area-pattern]="item().areaStyle?.pattern ?? 'solid'"
           [style.--bx-sc-area-bg]="areaBg()"
-          aria-hidden="true"
+          [attr.title]="item().projectLabel || item().areaStyle?.area || item().area || null"
+          [attr.aria-label]="areaZoneAriaLabel()"
+          role="img"
         >
-          {{ item().projectMark ?? '' }}
+          @if (item().projectMark) {
+            <span aria-hidden="true">{{ item().projectMark }}</span>
+          }
         </span>
       }
 
       @if (size() === 'full' && (handleTemplate() || selectable() || menu())) {
         <span class="bx-sc-bar">
           @if (handleTemplate(); as handle) {
-            <ng-container [ngTemplateOutlet]="handle" [ngTemplateOutletContext]="{ $implicit: item() }" />
+            <ng-container
+              [ngTemplateOutlet]="handle"
+              [ngTemplateOutletContext]="{ $implicit: handleContext() ?? item() }"
+            />
           }
           @if (selectable()) {
             <input
@@ -100,7 +107,7 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
           @if (menu()) {
             <button
               type="button"
-              class="bx-sc-more"
+              class="bx-sc-more bx-wg-more"
               aria-haspopup="menu"
               [attr.aria-label]="menuLabel() + ' ' + item().id + ' ' + item().title"
               (click)="menuRequest.emit(item().id)"
@@ -115,8 +122,9 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
         <button
           type="button"
           class="bx-sc-btn bx-sc-bar-btn"
-          [attr.title]="barAriaLabel()"
-          [attr.aria-label]="barAriaLabel()"
+          [attr.data-testid]="buttonTestId()"
+          [attr.title]="ariaLabel() || barAriaLabel()"
+          [attr.aria-label]="ariaLabel() || barAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -129,9 +137,12 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
         <button
           type="button"
           class="bx-sc-btn bx-sc-block-btn"
-          [attr.aria-label]="blockAriaLabel()"
+          [attr.data-testid]="buttonTestId()"
+          [attr.draggable]="draggable() ? 'true' : null"
+          [attr.aria-label]="ariaLabel() || blockAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
+          (dragstart)="cardDragStart.emit($event)"
         >
           <span class="bx-sc-block-head">
             @if (item().projectMark) {
@@ -149,8 +160,9 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
       } @else if (size() === 'box') {
         <button
           type="button"
-          class="bx-sc-btn bx-sc-box-btn"
-          [attr.aria-label]="boxAriaLabel()"
+          class="bx-sc-btn bx-sc-box-btn bx-wg-title"
+          [attr.data-testid]="buttonTestId()"
+          [attr.aria-label]="ariaLabel() || boxAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -166,7 +178,8 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
         <button
           type="button"
           class="bx-sc-btn bx-sc-row-btn"
-          [attr.aria-label]="fullAriaLabel()"
+          [attr.data-testid]="buttonTestId()"
+          [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -190,35 +203,36 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
       } @else {
         <button
           type="button"
-          class="bx-sc-btn bx-sc-full-btn"
+          class="bx-sc-btn bx-sc-full-btn bx-wg-title"
+          [attr.data-testid]="buttonTestId()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
           @if (bodyTemplate(); as tpl) {
             <ng-container
               [ngTemplateOutlet]="tpl"
-              [ngTemplateOutletContext]="{ $implicit: item(), selected: selected() }"
+              [ngTemplateOutletContext]="{ $implicit: bodyContext() ?? item(), selected: selected() }"
             />
           } @else {
             <span class="bx-sc-id">
               @if (item().rank !== undefined) {
-                <span class="bx-sc-rank">{{ item().rank }}</span>
+                <span class="bx-sc-rank bx-wg-rank">{{ item().rank }}</span>
               }
               {{ item().id }}
               @if (item().queue) {
-                <span class="bx-sc-queue">{{ item().queue }}</span>
+                <span class="bx-sc-queue bx-wg-queue">{{ item().queue }}</span>
               }
             </span>
             <span class="bx-sc-title">{{ item().title }}</span>
           }
         </button>
         @if (item().state || item().meta || item().roleWord || item().stateWord) {
-          <span class="bx-sc-meta">
+          <span class="bx-sc-meta bx-wg-node-meta">
             @if (item().state) {
               <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
             }
             @if (item().roleWord) {
-              <span class="bx-sc-role">{{ item().roleWord }}</span>
+              <span class="bx-sc-role bx-wg-role">{{ item().roleWord }}</span>
             }
             @if (item().stateWord) {
               <span>{{ item().stateWord }}</span>
@@ -232,7 +246,7 @@ const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
 
       <ng-template #glyph let-st>
         <svg
-          class="bx-sc-glyph"
+          class="bx-sc-glyph bx-wg-glyph"
           viewBox="0 0 16 16"
           aria-hidden="true"
           focusable="false"
@@ -538,15 +552,22 @@ export class BxStepCard {
   readonly role = input<WorkGraphRole | null>(null);
   readonly selectLabel = input('Select');
   readonly menuLabel = input('More actions for');
-  readonly handleTemplate = input<TemplateRef<{ $implicit: StepCardItem }> | null>(null);
-  readonly bodyTemplate = input<TemplateRef<{ $implicit: StepCardItem; selected: boolean }> | null>(
+  readonly buttonTestId = input<string | null>(null);
+  readonly ariaLabel = input<string | null>(null);
+  readonly draggable = input(false);
+  readonly handleTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);
+  readonly handleContext = input<unknown>(null);
+  readonly bodyTemplate = input<TemplateRef<{ $implicit: unknown; selected: boolean }> | null>(
     null,
   );
+  readonly bodyContext = input<unknown>(null);
 
   readonly open = output<string>();
   readonly selectedChange = output<boolean>();
+  readonly selectionToggle = output<{ id: string; range: boolean }>();
   readonly menuRequest = output<string>();
   readonly cardKey = output<KeyboardEvent>();
+  readonly cardDragStart = output<DragEvent>();
 
   protected readonly areaBg = computed(() => {
     const style = this.item().areaStyle;
@@ -558,6 +579,12 @@ export class BxStepCard {
     if (it.tone) return TONE_TOKEN[it.tone];
     if (it.areaStyle) return AREA_COLOR_TOKEN[it.areaStyle.colorSlot];
     return 'var(--bx-accent)';
+  });
+
+  protected readonly areaZoneAriaLabel = computed(() => {
+    const it = this.item();
+    const area = it.areaStyle?.area ?? it.area ?? '';
+    return [it.projectLabel, area].filter(Boolean).join(' · ') || 'Area';
   });
 
   protected readonly barAriaLabel = computed(() => {
@@ -581,8 +608,9 @@ export class BxStepCard {
     return [it.projectLabel, it.id, it.title, it.stateWord, it.meta].filter(Boolean).join(' · ');
   });
 
-  protected onToggle(ev: Event): void {
+  protected onToggle(ev: MouseEvent): void {
     ev.stopPropagation();
     this.selectedChange.emit(!this.selected());
+    this.selectionToggle.emit({ id: this.item().id, range: ev.shiftKey });
   }
 }

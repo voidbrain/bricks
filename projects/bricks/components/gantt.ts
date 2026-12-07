@@ -1,4 +1,5 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
+import { BxStepCard, type StepCardItem } from './step-card';
 
 export type GanttZoom = 'week' | 'month' | '3m' | '6m' | 'all';
 export type GanttTone = 'accent' | 'ok' | 'warn' | 'danger' | 'neutral';
@@ -13,6 +14,18 @@ export interface GanttItem {
   /** Inclusive ISO date (YYYY-MM-DD). */
   readonly end: string;
   readonly tone?: GanttTone;
+}
+
+/** F-031-T02: maps a GanttItem to the shared StepCardItem model rendered in `bar` size. */
+export function ganttItemToStepCard(item: GanttItem): StepCardItem {
+  return {
+    id: item.id,
+    title: item.label,
+    area: item.group,
+    start: item.start,
+    end: item.end,
+    tone: item.tone ?? 'accent',
+  };
 }
 
 export interface GanttMarker {
@@ -49,6 +62,7 @@ function formatDay(day: number): string {
  */
 @Component({
   selector: 'bx-gantt',
+  imports: [BxStepCard],
   template: `
     <div class="bx-gantt" data-testid="bx-gantt">
       <div class="bx-gantt-head">
@@ -148,18 +162,15 @@ function formatDay(day: number): string {
                   <div class="bx-gantt-row">
                     <span class="bx-gantt-item-label">{{ item.label }}</span>
                     <div class="bx-gantt-track">
-                      <button
-                        type="button"
-                        class="bx-gantt-bar"
-                        data-testid="bx-gantt-bar"
-                        [attr.data-tone]="item.tone ?? 'accent'"
+                      <bx-step-card
+                        class="bx-gantt-bar-host"
+                        size="bar"
+                        buttonTestId="bx-gantt-bar"
+                        [item]="toStepCard(item)"
                         [style.left.%]="barLeft(item.startDay)"
                         [style.width.%]="barWidth(item.startDay, item.endDay)"
-                        [attr.aria-label]="item.label + ', ' + item.start + ' to ' + item.end"
-                        (click)="itemSelect.emit(item.id)"
-                      >
-                        <span class="bx-gantt-bar-text">{{ item.label }}</span>
-                      </button>
+                        (open)="itemSelect.emit($event)"
+                      />
                       @for (m of visibleMarkers(); track m.id) {
                         <span
                           class="bx-gantt-marker-line"
@@ -332,44 +343,26 @@ function formatDay(day: number): string {
       font-size: var(--bx-font-size-xs);
       white-space: nowrap;
     }
-    .bx-gantt-bar {
+    .bx-gantt-bar-host {
+      position: absolute;
+      top: 4px;
+      min-inline-size: 24px;
+    }
+    .bx-gantt-bar.summary {
       position: absolute;
       top: 4px;
       min-block-size: 24px;
       min-inline-size: 24px;
       box-sizing: border-box;
       padding: 2px var(--bx-space-2);
-      border: var(--bx-line-width) solid var(--bx-accent);
+      border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
-      background: var(--bx-accent);
-      color: var(--bx-on-accent);
+      background: var(--bx-surface-sunken);
+      color: var(--bx-text);
       font-size: var(--bx-font-size-xs);
-      text-align: start;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      cursor: pointer;
-    }
-    .bx-gantt-bar[data-tone='ok'] {
-      background: var(--bx-ok);
-      border-color: var(--bx-ok);
-      color: var(--bx-on-status);
-    }
-    .bx-gantt-bar[data-tone='warn'] {
-      background: var(--bx-warn);
-      border-color: var(--bx-warn);
-      color: var(--bx-on-status);
-    }
-    .bx-gantt-bar[data-tone='danger'] {
-      background: var(--bx-danger);
-      border-color: var(--bx-danger);
-      color: var(--bx-on-status);
-    }
-    .bx-gantt-bar[data-tone='neutral'],
-    .bx-gantt-bar.summary {
-      background: var(--bx-surface-sunken);
-      border-color: var(--bx-border);
-      color: var(--bx-text);
       cursor: default;
       display: inline-flex;
       align-items: center;
@@ -429,6 +422,7 @@ export class BxGantt {
   readonly itemSelect = output<string>();
 
   protected readonly zooms = GANTT_ZOOMS;
+  protected readonly toStepCard = ganttItemToStepCard;
   protected readonly display = signal<'chart' | 'table'>('chart');
   private readonly collapsed = signal<ReadonlySet<string>>(new Set());
 

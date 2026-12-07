@@ -1,4 +1,5 @@
 import { Component, computed, input, model, output } from '@angular/core';
+import { BxStepCard, type StepCardItem } from './step-card';
 
 export type CalendarView = 'week' | 'month';
 
@@ -17,6 +18,28 @@ export interface CalendarNightSlot {
   readonly items: readonly string[];
   readonly hours: number;
   readonly model: string;
+}
+
+/** F-031-T02: maps a CalendarSession to the shared StepCardItem model rendered in `block` size. */
+export function calendarSessionToStepCard(session: CalendarSession): StepCardItem {
+  return {
+    id: session.id,
+    title: session.label,
+    start: session.date,
+    subtitle: session.items.length ? session.items.join(', ') : undefined,
+    tone: 'accent',
+  };
+}
+
+/** F-031-T02: maps a CalendarNightSlot to the shared StepCardItem model rendered in `block` size. */
+export function calendarNightToStepCard(night: CalendarNightSlot): StepCardItem {
+  return {
+    id: night.id,
+    title: `${night.hours} h · ${night.model}`,
+    start: night.date,
+    subtitle: night.items.length ? night.items.join(', ') : undefined,
+    tone: 'neutral',
+  };
 }
 
 const DAY_MS = 86_400_000;
@@ -43,6 +66,7 @@ function mondayOf(day: number): number {
  */
 @Component({
   selector: 'bx-calendar',
+  imports: [BxStepCard],
   template: `
     <div class="bx-cal" data-testid="bx-calendar">
       <div class="bx-cal-head">
@@ -86,30 +110,28 @@ function mondayOf(day: number): number {
             >
               <span class="bx-cal-date">{{ day.iso.slice(5) }}</span>
               @for (s of day.sessions; track s.id) {
-                <button
-                  type="button"
-                  class="bx-cal-session"
-                  draggable="true"
+                <bx-step-card
+                  class="bx-cal-card"
+                  size="block"
+                  [item]="sessionCard(s)"
+                  [draggable]="true"
                   [attr.data-cal-session]="s.id"
-                  [attr.aria-label]="
+                  [ariaLabel]="
                     s.label + ' on ' + s.date + '. Use arrow keys or drag to move to another day.'
                   "
                   (dragstart)="onDragStart($event, s.id)"
                   (keydown)="onSessionKey($event, s)"
-                >
-                  <span class="bx-cal-session-label">{{ s.label }}</span>
-                  @if (s.items.length) {
-                    <span class="bx-cal-items">{{ s.items.join(', ') }}</span>
-                  }
-                </button>
+                  (cardDragStart)="onDragStart($event, s.id)"
+                  (cardKey)="onSessionKey($event, s)"
+                />
               }
               @for (n of day.nights; track n.id) {
-                <div class="bx-cal-night" [attr.data-cal-night]="n.id">
-                  <span class="bx-cal-night-head">{{ n.hours }} h · {{ n.model }}</span>
-                  @if (n.items.length) {
-                    <span class="bx-cal-items">{{ n.items.join(', ') }}</span>
-                  }
-                </div>
+                <bx-step-card
+                  class="bx-cal-card"
+                  size="block"
+                  [item]="nightCard(n)"
+                  [attr.data-cal-night]="n.id"
+                />
               }
             </div>
           }
@@ -195,37 +217,8 @@ function mondayOf(day: number): number {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
     }
-    .bx-cal-session {
-      min-block-size: 24px;
-      display: grid;
-      gap: 2px;
-      padding: var(--bx-space-1);
-      border: var(--bx-line-width) solid var(--bx-accent);
-      border-radius: var(--bx-radius-sm);
-      background: var(--bx-accent);
-      color: var(--bx-on-accent);
-      font-size: var(--bx-font-size-xs);
-      text-align: start;
+    .bx-cal-card {
       cursor: grab;
-    }
-    .bx-cal-session-label,
-    .bx-cal-night-head {
-      font-weight: var(--bx-font-weight-bold);
-      overflow-wrap: anywhere;
-    }
-    .bx-cal-night {
-      display: grid;
-      gap: 2px;
-      padding: var(--bx-space-1);
-      border: var(--bx-line-width) solid var(--bx-border);
-      border-radius: var(--bx-radius-sm);
-      background: var(--bx-surface-raised);
-      color: var(--bx-text);
-      font-size: var(--bx-font-size-xs);
-    }
-    .bx-cal-items {
-      font-size: var(--bx-font-size-xs);
-      overflow-wrap: anywhere;
     }
   `,
 })
@@ -240,6 +233,8 @@ export class BxCalendar {
   readonly sessionMove = output<{ id: string; date: string }>();
 
   protected readonly weekdays = WEEKDAYS;
+  protected readonly sessionCard = calendarSessionToStepCard;
+  protected readonly nightCard = calendarNightToStepCard;
   private draggedId: string | null = null;
 
   protected readonly days = computed(() => {
