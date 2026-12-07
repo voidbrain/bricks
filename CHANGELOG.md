@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-step-card` (`BxStepCard`, `StepCardItem`, `StepCardSize`, `STEP_CARD_SIZES`; F-031-T01): one step item model (ID, title, project mark, area colour and pattern, state word with decorative Eva glyph, rank, hours, start and end) rendered in five sizes — `full` (work graph card with optional selection checkbox, ⋯ menu and `handleTemplate`), `row` (lists), `block` (calendar and Timeline), `bar` (Gantt), and `box` (treemap). Nothing breaks.
+
 ## [0.14.1] - 2026-12-07
 
 Keyboard scrolling for wide data tables (B-009-T01). Nothing breaks.

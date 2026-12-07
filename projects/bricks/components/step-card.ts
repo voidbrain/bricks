@@ -1,0 +1,588 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, output, type TemplateRef } from '@angular/core';
+import { BxIcon } from './icon';
+import type { WorkGraphAreaStyle, WorkGraphNodeState } from './work-graph-layout';
+import type { WorkGraphHighlight, WorkGraphRole } from './work-graph';
+
+export type StepCardSize = 'full' | 'row' | 'block' | 'bar' | 'box';
+export const STEP_CARD_SIZES: readonly StepCardSize[] = ['full', 'row', 'block', 'bar', 'box'];
+
+export type StepCardTone = 'accent' | 'ok' | 'warn' | 'danger' | 'neutral';
+
+/** One step item model rendered across all five bx-step-card sizes. */
+export interface StepCardItem {
+  readonly id: string;
+  readonly title: string;
+  /** Optional queue rank (1 first). */
+  readonly rank?: number;
+  /** Optional short project icon/mark (e.g. emoji). */
+  readonly projectMark?: string;
+  readonly projectLabel?: string;
+  readonly area?: string;
+  readonly areaStyle?: WorkGraphAreaStyle | null;
+  readonly state?: WorkGraphNodeState;
+  readonly stateWord?: string;
+  /** Optional hours / slack / critical summary text. */
+  readonly meta?: string;
+  readonly queue?: string;
+  readonly roleWord?: string;
+  readonly tone?: StepCardTone;
+  /** Optional inclusive ISO start/end dates (YYYY-MM-DD) for bar and block sizes. */
+  readonly start?: string;
+  readonly end?: string;
+  readonly subtitle?: string;
+  readonly critical?: boolean;
+}
+
+const TONE_TOKEN: Record<StepCardTone, string> = {
+  accent: 'var(--bx-accent)',
+  ok: 'var(--bx-ok)',
+  warn: 'var(--bx-warn)',
+  danger: 'var(--bx-danger)',
+  neutral: 'var(--bx-text-muted)',
+};
+
+const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
+  'series-blue': 'var(--bx-series-blue)',
+  'series-green': 'var(--bx-series-green)',
+  'series-orange': 'var(--bx-series-orange)',
+  info: 'var(--bx-info)',
+  accent: 'var(--bx-accent)',
+  'text-muted': 'var(--bx-text-muted)',
+};
+
+/**
+ * One step card component in five sizes: full (graph card), row (lists), block (calendar/Timeline),
+ * bar (Gantt), and box (treemap). Token-only CSS, keyboard and screen-reader accessible.
+ */
+@Component({
+  selector: 'bx-step-card',
+  imports: [NgTemplateOutlet, BxIcon],
+  template: `
+    <div
+      class="bx-sc"
+      [attr.data-size]="size()"
+      [attr.data-state]="item().state ?? null"
+      [attr.data-tone]="item().tone ?? null"
+      [attr.data-highlight]="highlight()"
+      [attr.data-role]="role()"
+      [attr.data-step-id]="item().id"
+      [class.selected]="selected()"
+      [class.critical]="item().critical === true"
+      [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
+      [style.--bx-sc-tone]="toneVar()"
+    >
+      @if (size() === 'full' && (item().areaStyle || item().projectMark)) {
+        <span
+          class="bx-sc-zone"
+          [attr.data-area-pattern]="item().areaStyle?.pattern ?? 'solid'"
+          [style.--bx-sc-area-bg]="areaBg()"
+          aria-hidden="true"
+        >
+          {{ item().projectMark ?? '' }}
+        </span>
+      }
+
+      @if (size() === 'full' && (handleTemplate() || selectable() || menu())) {
+        <span class="bx-sc-bar">
+          @if (handleTemplate(); as handle) {
+            <ng-container [ngTemplateOutlet]="handle" [ngTemplateOutletContext]="{ $implicit: item() }" />
+          }
+          @if (selectable()) {
+            <input
+              type="checkbox"
+              class="bx-sc-check"
+              [checked]="selected()"
+              [attr.aria-label]="selectLabel() + ' ' + item().id + ' ' + item().title"
+              (click)="onToggle($event)"
+            />
+          }
+          @if (menu()) {
+            <button
+              type="button"
+              class="bx-sc-more"
+              aria-haspopup="menu"
+              [attr.aria-label]="menuLabel() + ' ' + item().id + ' ' + item().title"
+              (click)="menuRequest.emit(item().id)"
+            >
+              <bx-icon name="more" />
+            </button>
+          }
+        </span>
+      }
+
+      @if (size() === 'bar') {
+        <button
+          type="button"
+          class="bx-sc-btn bx-sc-bar-btn"
+          [attr.title]="barAriaLabel()"
+          [attr.aria-label]="barAriaLabel()"
+          (click)="open.emit(item().id)"
+          (keydown)="cardKey.emit($event)"
+        >
+          @if (item().projectMark) {
+            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+          }
+          <span class="bx-sc-bar-label">{{ item().title }}</span>
+        </button>
+      } @else if (size() === 'block') {
+        <button
+          type="button"
+          class="bx-sc-btn bx-sc-block-btn"
+          [attr.aria-label]="blockAriaLabel()"
+          (click)="open.emit(item().id)"
+          (keydown)="cardKey.emit($event)"
+        >
+          <span class="bx-sc-block-head">
+            @if (item().projectMark) {
+              <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+            }
+            <span class="bx-sc-id">{{ item().title }}</span>
+          </span>
+          @if (item().subtitle) {
+            <span class="bx-sc-sub">{{ item().subtitle }}</span>
+          }
+          @if (item().meta) {
+            <span class="bx-sc-meta-text">{{ item().meta }}</span>
+          }
+        </button>
+      } @else if (size() === 'box') {
+        <button
+          type="button"
+          class="bx-sc-btn bx-sc-box-btn"
+          [attr.aria-label]="boxAriaLabel()"
+          (click)="open.emit(item().id)"
+          (keydown)="cardKey.emit($event)"
+        >
+          <span class="bx-sc-pill">
+            @if (item().projectMark) {
+              <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+            }
+            <span class="bx-sc-id">{{ item().id }}</span>
+            <span class="bx-sc-title">{{ item().title }}</span>
+          </span>
+        </button>
+      } @else if (size() === 'row') {
+        <button
+          type="button"
+          class="bx-sc-btn bx-sc-row-btn"
+          [attr.aria-label]="fullAriaLabel()"
+          (click)="open.emit(item().id)"
+          (keydown)="cardKey.emit($event)"
+        >
+          @if (item().projectMark) {
+            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+          }
+          <span class="bx-sc-id">{{ item().id }}</span>
+          <span class="bx-sc-title">{{ item().title }}</span>
+          @if (item().state) {
+            <span class="bx-sc-row-state">
+              <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
+              @if (item().stateWord) {
+                <span>{{ item().stateWord }}</span>
+              }
+            </span>
+          }
+          @if (item().meta) {
+            <span class="bx-sc-meta-text">{{ item().meta }}</span>
+          }
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="bx-sc-btn bx-sc-full-btn"
+          (click)="open.emit(item().id)"
+          (keydown)="cardKey.emit($event)"
+        >
+          @if (bodyTemplate(); as tpl) {
+            <ng-container
+              [ngTemplateOutlet]="tpl"
+              [ngTemplateOutletContext]="{ $implicit: item(), selected: selected() }"
+            />
+          } @else {
+            <span class="bx-sc-id">
+              @if (item().rank !== undefined) {
+                <span class="bx-sc-rank">{{ item().rank }}</span>
+              }
+              {{ item().id }}
+              @if (item().queue) {
+                <span class="bx-sc-queue">{{ item().queue }}</span>
+              }
+            </span>
+            <span class="bx-sc-title">{{ item().title }}</span>
+          }
+        </button>
+        @if (item().state || item().meta || item().roleWord || item().stateWord) {
+          <span class="bx-sc-meta">
+            @if (item().state) {
+              <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
+            }
+            @if (item().roleWord) {
+              <span class="bx-sc-role">{{ item().roleWord }}</span>
+            }
+            @if (item().stateWord) {
+              <span>{{ item().stateWord }}</span>
+            }
+            @if (item().meta) {
+              <span>{{ item().meta }}</span>
+            }
+          </span>
+        }
+      }
+
+      <ng-template #glyph let-st>
+        <svg
+          class="bx-sc-glyph"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+          [attr.data-glyph]="st"
+        >
+          @switch (st) {
+            @case ('done') {
+              <rect x="1" y="1" width="14" height="14" rx="1" />
+              <path d="M 4 8 L 7 11 L 12 5" />
+            }
+            @case ('available') {
+              <polygon points="8,1 15,8 8,15 1,8" />
+            }
+            @case ('locked') {
+              <rect x="2" y="6" width="12" height="9" rx="1" />
+              <path d="M 5 6 V 4 A 3 3 0 0 1 11 4 V 6" />
+            }
+            @default {
+              <polygon points="8,1 15,14 1,14" />
+              <path d="M 8 5 V 10" />
+            }
+          }
+        </svg>
+      </ng-template>
+    </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-width: 0;
+    }
+    .bx-sc {
+      position: relative;
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      display: grid;
+      gap: var(--bx-space-1);
+    }
+    .bx-sc[data-size='full'] {
+      padding: var(--bx-space-2);
+      min-block-size: 88px;
+      align-content: space-between;
+    }
+    .bx-sc[data-size='full'].has-zone {
+      padding-inline-start: calc(var(--bx-space-2) + 20px);
+    }
+    .bx-sc[data-size='row'] {
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border-inline-start: 4px solid var(--bx-sc-tone, var(--bx-border));
+    }
+    .bx-sc[data-size='block'] {
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border-inline-start: 3px solid var(--bx-sc-tone, var(--bx-accent));
+    }
+    .bx-sc[data-size='bar'] {
+      padding: 0;
+      border-color: var(--bx-sc-tone, var(--bx-accent));
+      background: var(--bx-sc-tone, var(--bx-accent));
+      color: var(--bx-on-status, var(--bx-on-accent));
+      overflow: hidden;
+    }
+    .bx-sc[data-size='box'] {
+      min-block-size: 72px;
+      padding: var(--bx-space-1);
+      align-items: end;
+      justify-items: start;
+      border-inline-start: 4px solid var(--bx-sc-tone, var(--bx-border));
+      background: color-mix(in srgb, var(--bx-sc-tone, transparent) 14%, var(--bx-surface-raised));
+      overflow: hidden;
+    }
+    .bx-sc[data-state='available']:not([data-size='bar']) {
+      border-color: var(--bx-accent);
+    }
+    .bx-sc[data-state='done']:not([data-size='bar']) {
+      border-color: var(--bx-ok);
+    }
+    .bx-sc[data-state='blocked']:not([data-size='bar']) {
+      border-color: var(--bx-warn);
+      border-style: dotted;
+    }
+    .bx-sc[data-state='locked']:not([data-size='bar']) {
+      border-style: dashed;
+    }
+    .bx-sc.selected,
+    .bx-sc[data-role='focus'],
+    .bx-sc[data-highlight='lineage'] {
+      border-color: var(--bx-accent);
+      box-shadow: inset 0 0 0 1px var(--bx-accent);
+    }
+    .bx-sc[data-highlight='dim'] {
+      color: var(--bx-text-muted);
+    }
+    .bx-sc-zone {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 20px;
+      display: grid;
+      place-items: center;
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-on-accent);
+      background: var(--bx-sc-area-bg, var(--bx-accent));
+      border-start-start-radius: var(--bx-radius-sm);
+      border-end-start-radius: var(--bx-radius-sm);
+    }
+    .bx-sc-zone[data-area-pattern='stripe'] {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-sc-zone[data-area-pattern='diag'] {
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-sc-bar {
+      position: absolute;
+      inset-block-start: var(--bx-space-1);
+      inset-inline-end: var(--bx-space-1);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .bx-sc-check {
+      inline-size: 24px;
+      block-size: 24px;
+      margin: 0;
+      accent-color: var(--bx-accent);
+      cursor: pointer;
+    }
+    .bx-sc-more {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 24px;
+      block-size: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      color: var(--bx-text-muted);
+      cursor: pointer;
+    }
+    .bx-sc-more:hover,
+    .bx-sc-more:focus-visible {
+      color: var(--bx-accent);
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 1px;
+    }
+    .bx-sc-btn {
+      display: grid;
+      gap: 2px;
+      inline-size: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .bx-sc-btn:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 2px;
+      border-radius: var(--bx-radius-sm);
+    }
+    .bx-sc-row-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .bx-sc-row-btn .bx-sc-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-sc-row-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+      white-space: nowrap;
+    }
+    .bx-sc-bar-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      padding: 2px var(--bx-space-2);
+      min-block-size: 24px;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-medium);
+      color: var(--bx-on-status, var(--bx-on-accent));
+    }
+    .bx-sc-bar-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-sc-block-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-sc-sub {
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+      overflow-wrap: anywhere;
+    }
+    .bx-sc-box-btn {
+      inline-size: auto;
+      max-inline-size: 100%;
+    }
+    .bx-sc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-inline-size: 100%;
+      padding: 2px var(--bx-space-1);
+      border-radius: var(--bx-radius-sm);
+      background: color-mix(in srgb, var(--bx-surface) 90%, transparent);
+      font-size: var(--bx-font-size-xs);
+    }
+    .bx-sc-pill .bx-sc-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-sc-id {
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      white-space: nowrap;
+    }
+    .bx-sc-rank {
+      display: inline-block;
+      min-inline-size: 16px;
+      padding: 0 3px;
+      margin-inline-end: 2px;
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-sunken);
+      color: var(--bx-text-muted);
+      text-align: center;
+      font-size: var(--bx-font-size-xs);
+    }
+    .bx-sc-queue {
+      padding: 0 var(--bx-space-1);
+      margin-inline-start: 4px;
+      border-radius: var(--bx-radius-sm);
+      border: var(--bx-line-width) solid var(--bx-accent);
+      color: var(--bx-accent);
+      font-size: var(--bx-font-size-xs);
+    }
+    .bx-sc-title {
+      font-size: var(--bx-font-size-sm);
+      color: var(--bx-text);
+      overflow-wrap: anywhere;
+    }
+    .bx-sc-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+    }
+    .bx-sc-meta-text {
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+      white-space: nowrap;
+    }
+    .bx-sc-role {
+      font-weight: var(--bx-font-weight-bold);
+      color: var(--bx-accent);
+    }
+    .bx-sc-glyph {
+      inline-size: 12px;
+      block-size: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      flex-shrink: 0;
+    }
+  `,
+})
+export class BxStepCard {
+  readonly item = input.required<StepCardItem>();
+  readonly size = input<StepCardSize>('full');
+  readonly selected = input(false);
+  readonly selectable = input(false);
+  readonly menu = input(false);
+  readonly highlight = input<WorkGraphHighlight | null>(null);
+  readonly role = input<WorkGraphRole | null>(null);
+  readonly selectLabel = input('Select');
+  readonly menuLabel = input('More actions for');
+  readonly handleTemplate = input<TemplateRef<{ $implicit: StepCardItem }> | null>(null);
+  readonly bodyTemplate = input<TemplateRef<{ $implicit: StepCardItem; selected: boolean }> | null>(
+    null,
+  );
+
+  readonly open = output<string>();
+  readonly selectedChange = output<boolean>();
+  readonly menuRequest = output<string>();
+  readonly cardKey = output<KeyboardEvent>();
+
+  protected readonly areaBg = computed(() => {
+    const style = this.item().areaStyle;
+    return style ? AREA_COLOR_TOKEN[style.colorSlot] : 'var(--bx-accent)';
+  });
+
+  protected readonly toneVar = computed(() => {
+    const it = this.item();
+    if (it.tone) return TONE_TOKEN[it.tone];
+    if (it.areaStyle) return AREA_COLOR_TOKEN[it.areaStyle.colorSlot];
+    return 'var(--bx-accent)';
+  });
+
+  protected readonly barAriaLabel = computed(() => {
+    const it = this.item();
+    const dates = it.start && it.end ? `, ${it.start} to ${it.end}` : '';
+    return `${it.title}${dates}`;
+  });
+
+  protected readonly blockAriaLabel = computed(() => {
+    const it = this.item();
+    return [it.title, it.start, it.subtitle, it.meta].filter(Boolean).join(', ');
+  });
+
+  protected readonly boxAriaLabel = computed(() => {
+    const it = this.item();
+    return [it.projectLabel, it.id, it.title, it.meta].filter(Boolean).join(' · ');
+  });
+
+  protected readonly fullAriaLabel = computed(() => {
+    const it = this.item();
+    return [it.projectLabel, it.id, it.title, it.stateWord, it.meta].filter(Boolean).join(' · ');
+  });
+
+  protected onToggle(ev: Event): void {
+    ev.stopPropagation();
+    this.selectedChange.emit(!this.selected());
+  }
+}

@@ -37,12 +37,15 @@ import {
   BxIconButton,
   BxGantt,
   BxCalendar,
+  BxStepCard,
   BxWorkGraph,
+  STEP_CARD_SIZES,
   type BarChartDatum,
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
   type GanttMarker,
+  type StepCardItem,
   type ComboboxOption,
   type ComboboxSort,
   type DonutChartSlice,
@@ -146,6 +149,7 @@ const SPRITE =
     BxIconButton,
     BxGantt,
     BxCalendar,
+    BxStepCard,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -463,6 +467,26 @@ const SPRITE =
 
       <h3>Live-view helper</h3>
       <cat-live-demo />
+
+      <h3>Step card (five sizes)</h3>
+      <div class="bx-stack bx-gap-2" data-testid="step-cards">
+        @for (sz of stepCardSizes; track sz) {
+          <div class="step-card-demo" [attr.data-size]="sz">
+            <span class="hint">{{ sz }}</span>
+            <bx-step-card
+              [item]="stepCardItem"
+              [size]="sz"
+              [selectable]="sz === 'full'"
+              [menu]="sz === 'full'"
+              [selected]="stepCardSelected()"
+              (open)="stepCardEvent.set('open: ' + $event)"
+              (selectedChange)="stepCardSelected.set($event)"
+              (menuRequest)="stepCardEvent.set('menuRequest: ' + $event)"
+            />
+          </div>
+        }
+      </div>
+      <p class="hint" data-testid="step-card-events">{{ stepCardEvent() || 'no event yet' }}</p>
 
       <h3>Work graph</h3>
       <p class="hint">
@@ -930,6 +954,15 @@ const SPRITE =
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: var(--bx-space-4);
     }
+    .step-card-demo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-1);
+      max-inline-size: 320px;
+    }
+    .step-card-demo[data-size='box'] {
+      block-size: 84px;
+    }
   `,
 })
 export class App {
@@ -1090,6 +1123,25 @@ export class App {
       },
       { label: 'Docs', value: 1 },
     ],
+  };
+  protected readonly stepCardSizes = STEP_CARD_SIZES;
+  protected readonly stepCardSelected = signal(false);
+  protected readonly stepCardEvent = signal('');
+  protected readonly stepCardItem: StepCardItem = {
+    id: 'S-02',
+    title: 'Build core',
+    projectMark: '📡',
+    projectLabel: 'Relay',
+    area: 'Core',
+    areaStyle: { area: 'Core', colorSlot: 'series-blue', pattern: 'stripe' },
+    state: 'available',
+    stateWord: 'available',
+    rank: 2,
+    meta: '3 h',
+    start: '2026-12-07',
+    end: '2026-12-10',
+    critical: true,
+    tone: 'accent',
   };
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {

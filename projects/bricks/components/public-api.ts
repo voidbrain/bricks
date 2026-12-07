@@ -26,6 +26,7 @@ export * from './stacked-bar-chart';
 export * from './donut-chart';
 export * from './sunburst-chart';
 export * from './work-graph';
+export * from './step-card';
 export * from './gantt';
 export * from './calendar';
 export * from './sortable-list';
