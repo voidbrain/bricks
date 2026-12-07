@@ -28,10 +28,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — bx-data-table: the scroll region takes keyboard focus | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — bx-data-table: the scroll region takes keyboard focus | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #156](https://github.com/voidbrain/bricks/pull/156) |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -40,7 +40,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | NERV#1217 CI job 146504311506 |
+| PR / evidence | Steps: B-009-T01: [PR #156](https://github.com/voidbrain/bricks/pull/156). bricks#156; NERV#1217 CI job 146504311506 |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
