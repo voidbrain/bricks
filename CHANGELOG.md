@@ -6,6 +6,13 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-07
+
+Keyboard scrolling for wide data tables (B-009-T01). Nothing breaks.
+
+### Fixed
+- `bx-data-table` scroll region (B-009-T01): the wrapper that scrolls a table wider than its box is now a labelled region in the Tab order (`tabindex="0"`, `role="region"`, `aria-label` from the table's `label`) with the theme focus ring, so a keyboard user can scroll it with the arrow keys and axe's `scrollable-region-focusable` passes on a table with no focusable cell (found adopting 0.14.0 in NERV at 390 px). The table gains one Tab stop.
+
 ## [0.14.0] - 2026-12-07
 
 Data-table icons, marks, hints and an in-place row panel; date, time and checkbox inputs; clickable chart legends and sunburst branch colours; no layout shift on chart hover; auto theme mode; work-graph typed nodes, fixed and free layouts, area zones with a 6×6 palette and treemap colour legends (B-008-T01, F-006-T15, F-008-T03, F-017-T10, F-017-T12, F-017-T14, F-025-T02, F-028-T01, F-028-T02). Nothing breaks: every new input has a default.
