@@ -237,6 +237,29 @@ test.describe('catalogue', () => {
     await expect(details).toHaveAttribute('open', '');
   });
 
+  test('B-009: a data table wider than a 320 px phone scrolls from the keyboard and passes axe', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const scroll = page.locator('[data-testid=table-demo] bx-data-table .scroll').first();
+    // Narrow the table's box so it is wider than its box, as on NERV's Summary at 390 px.
+    await scroll.evaluate((el) => ((el.parentElement as HTMLElement).style.inlineSize = '160px'));
+    const wider = await scroll.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(wider, 'the demo table is wider than its box').toBe(true);
+    // The region is in the Tab order (Chromium would make a scroller focusable on its own only when it holds no
+    // focusable content; Safari never does): Shift+Tab from the first sort button reaches it.
+    await scroll.locator('thead button').first().focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(scroll).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid=table-demo] bx-data-table')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('fits a 320 px phone without horizontal scroll', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const overflow = await page.evaluate(

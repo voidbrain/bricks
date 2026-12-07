@@ -16,9 +16,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-009-T01 — bx-data-table: the scroll region takes keyboard focus (Planned).
+💻 **→** Next: B-009-T01 — bx-data-table: the scroll region takes keyboard focus (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — bx-data-table: the scroll region takes keyboard focus | 0.5 h | 0 h | 0.5 h | Planned | library |
+| 🟢 Small | <a id="b-009-t01"></a>B-009-T01 — bx-data-table: the scroll region takes keyboard focus | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library |
 | 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
 
 <details>
