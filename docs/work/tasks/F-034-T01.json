@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-034-T01",
+  "parent": "F-034",
+  "title": "bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view",
+  "goal": "bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-08 in NERV chat (NERV F-186): bx-calendar takes days off and holidays as input and marks them with an icon and words, not colour alone",
+    "The week view heads each day with its weekday name and a formatted date in the page's language (Italian and English); the month view draws each day as a small square carrying its marks and sessions",
+    "Catalogue entry; unit and browser tests committed failing first; axe in every theme; phone width; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [
+    "nerv:F-186-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/batch-band.ts",
+    "projects/bricks/components/batch-band.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 3
+  },
+  "areas": [
+    "one-version"
+  ],
+  "prs": []
+}
