@@ -4,12 +4,13 @@
   "parent": "F-017",
   "title": "bx-work-graph: lasso, Ctrl/Cmd-click and Shift-click selection",
   "goal": "NERV can select several cards on the graph by dragging a rubber band or with Ctrl/Cmd-click and Shift-click, without a local copy of the graph",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-08 by NERV queue 2 (nerv:F-164-T13, bulk edit a selection): bx-work-graph emits only a checkbox toggle, and a click on empty stage clears focus, so a lasso and modifier clicks cannot be built in NERV",
     "Dragging on empty stage space draws a rubber-band rectangle and emits the ids of the cards it touches (Shift adds to the current selection); a plain click on empty stage still clears focus",
     "Ctrl-click (Cmd-click on the Mac) on a card toggles it, and Shift-click selects the range from the last selected card in queue order, through selectionToggle or a new output; the checkbox stays for keyboard and screen-reader users; the consumer still owns the selection (selectedIds)",
-    "Catalogue entry and tests; axe clean; a minor release"
+    "Catalogue entry and tests; axe clean; a minor release",
+    "2026-12-08, implemented (queue 2 batch 3): bx-work-graph: a mouse or pen drag on the empty stage (4 px or more) draws a dashed accent rubber band and emits the new output lassoSelect {ids, add} (Shift adds); touch keeps panning; the click that ends a lasso does not clear focus, a plain click still does. Ctrl-click and Cmd-click on a card emit selectionToggle {id, range: false} and Shift-click {id, range: true}, without opening the card or keeping focus; a modified click on the checkbox or the menu button keeps their own behaviour, so the toggle is emitted once. Spec committed failing first (5 tests); the catalogue's graph handles lassoSelect; e2e (Ctrl/Cmd-click toggles, a lasso selects, axe); style-guide line; CHANGELOG under Unreleased. Not done here: the minor release, which needs the owner's approval"
   ],
   "dependsOn": [],
   "resources": [
