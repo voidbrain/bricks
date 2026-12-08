@@ -314,10 +314,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view | — | 0 h | 3 h | Planned | `nerv:F-186-T01` | — | one-version |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view | — | 0 h | 3 h | Planned | `nerv:F-186-T01` | — | one-version | [PR #175](https://github.com/voidbrain/bricks/pull/175) |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -326,7 +326,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Pending |
+| PR / evidence | Steps: F-034-T01: [PR #175](https://github.com/voidbrain/bricks/pull/175). Pending |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
