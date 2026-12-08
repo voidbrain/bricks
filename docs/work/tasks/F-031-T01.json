@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "bx-step-card: one item model, five sizes",
   "goal": "A step looks the same wherever it is drawn",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session): \"just dont repeat what already done … i see many versions of tasks\"; \"gannt just a small bar is ok, you turn … can be same as graph. timeline probably deserves its small blocks\"; \"prioritize backlogs and code reordering\"; \"bricks not involved in one-version ?\"",
     "bx-step-card renders one item model (ID, title, project mark, area colour and pattern, state word and Eva glyph, start and end) in five sizes: full (the work graph card today, with its selection, ⋯ menu and drag handle), row (lists), block (calendar and Timeline, \"small blocks\"), bar (Gantt, \"just a small bar\"), box (treemap)",
@@ -31,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-08.",
     "reviewed": "2026-12-07",
-    "agentHours": 4
+    "agentHours": 0
   },
   "areas": [
     "one-version"
@@ -49,6 +49,9 @@
     },
     {
       "pr": 166
+    },
+    {
+      "pr": 167
     }
   ]
 }

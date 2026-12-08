@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "bx-work-graph, bx-gantt and bx-calendar draw items through bx-step-card",
   "goal": "No component keeps its own card",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session): \"just dont repeat what already done … i see many versions of tasks\"; \"gannt just a small bar is ok, you turn … can be same as graph. timeline probably deserves its small blocks\"; \"prioritize backlogs and code reordering\"; \"bricks not involved in one-version ?\"",
     "bx-work-graph uses the full and box sizes, bx-gantt the bar, bx-calendar the block; GanttItem and CalendarSession items map to the one model; the old renderings and their styles go",
@@ -30,10 +30,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-08.",
     "reviewed": "2026-12-07",
-    "agentHours": 3
+    "agentHours": 0
   },
   "areas": [
     "one-version"
@@ -47,6 +47,9 @@
     },
     {
       "pr": 166
+    },
+    {
+      "pr": 167
     }
   ]
 }
