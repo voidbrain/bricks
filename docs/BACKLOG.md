@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 58 h agent + 0.25 h owner across 37 open steps of 14 features and 3 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 64.5 h agent + 0.25 h owner across 40 open steps of 15 features and 3 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -54,7 +54,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 17.5 h agent + 0.25 h owner | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 21 h agent + 0.25 h owner | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-029-T01 — bx-gantt: readable dates, sticky header and left column, navigation in week and month (Planned).
 
@@ -69,14 +69,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-029-t01"></a>F-029-T01 — bx-gantt: readable dates, sticky header and left column, navigation in week and month | 3 h | 0 h | 3 h | Planned | — | [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T07](#f-029-t07) | library | 🤖 | [PR #157](https://github.com/voidbrain/bricks/pull/157) |
-| 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Planned | — | [F-029-T07](#f-029-t07) | library | 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158) |
+| 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Planned | — | [F-029-T07](#f-029-t07), [F-029-T10](#f-029-t10) | library | 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158) |
+| 🟡 Medium | <a id="f-029-t09"></a>F-029-T09 — bx-gantt: a collapsed group shows its end as a marker | 1.5 h | 0 h | 1.5 h | Planned | — | — | library | 🤖 | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
 | 🟡 Medium | <a id="f-029-t02"></a>F-029-T02 — bx-gantt: compact rows, a placeholder in each bar, details on hover and click | 3 h | 0 h | 3 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t03"></a>F-029-T03 — bx-gantt: a Day view with hours | 2.5 h | 0 h | 2.5 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t04"></a>F-029-T04 — bx-gantt: area colours and patterns like the work graph | 2 h | 0 h | 2 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t05"></a>F-029-T05 — bx-gantt: drag a bar or a group row, with a draft the consumer confirms | 4 h | 0 h | 4 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | [PR #161](https://github.com/voidbrain/bricks/pull/161) |
 | 🟢 Small | <a id="f-029-t07"></a>F-029-T07 — Owner: approve the 0.18.0 release and its npm publish | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T01](#f-029-t01), [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | [F-029-T06](#f-029-t06) | library | ⏳ 🤔 | — |
 | 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.18.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166) |
-| 🟣 Very large | **Total** | 17.5 h | 0 h (0 of 8 steps recorded) | 17.5 h agent + 0.25 h owner | 0 of 8 completed | | | | | |
+| 🟡 Medium | <a id="f-029-t10"></a>F-029-T10 — bx-calendar: a night's free hours as a slot to fill | 2 h | 0 h | 2 h | Planned | [F-029-T08](#f-029-t08) | — | library | ⏳ 🤖 | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
+| 🟣 Very large | **Total** | 21 h | 0 h (0 of 10 steps recorded) | 21 h agent + 0.25 h owner | 0 of 10 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -85,7 +87,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157) · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166) · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158). Owner feedback 2026-12-07 (NERV Timeline screenshot) |
+| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157) · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166) · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158) · F-029-T09: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded · F-029-T10: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded. Owner feedback 2026-12-07 (NERV Timeline screenshot); [#177](https://github.com/voidbrain/bricks/pull/177) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
@@ -327,6 +329,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-034-T01: [PR #175](https://github.com/voidbrain/bricks/pull/175). Pending |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+### <a id="f-035"></a>[✨ F-035](#top)
+
+**A search popover: results by kind, field and project toggles**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07, owner in NERV chat (NERV F-169-T14): NERV's Workshop search should open a popover with one row per kind (records, steps, areas, ideas), each result opening its page, field toggles and project icon toggles inside. Bricks has a combobox with one flat list, no grouped results and no toggles. Bricks first: it is built here, then NERV F-169-T14 wires its data. |
+| **Reproduce** | The catalogue has no search popover; `bx-combobox` lists one flat set of options. |
+| **Check** | `F-035-T01` with a catalogue entry, unit and browser tests, axe in every theme; a minor release after the owner's OK. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-035-t01"></a>F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles | 3 h | 0 h | 3 h | Planned | library | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
+| 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-035.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-035-T01: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded. Pending; [#177](https://github.com/voidbrain/bricks/pull/177) |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |

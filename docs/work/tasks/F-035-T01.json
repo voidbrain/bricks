@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "F-035-T01",
+  "parent": "F-035",
+  "title": "bx-search-popover: results by kind under a search box, field and project toggles",
+  "goal": "One search jumps to any record, step, area or idea",
+  "status": "planned",
+  "acceptance": [
+    "NERV F-169-T14 (owner 2026-12-07 in chat: \"change search: opens popover, records steps areas ideas are rows showing results, click will send to best appropriate page. id, title desc will be activable inside popover. this must work together with projects -> make it projects icons buttons toggle, to include / eclude them.\")",
+    "Typing opens a popover under the box (combobox pattern: arrows move, Enter opens, Escape closes, focus stays in the box); inside, one group per kind given as input (for example Records, Steps, Areas, Ideas), each listing its matches (icon, ID, title, the matched words marked) with a count and \"more\"",
+    "Enter or a click emits `resultOpen` with the kind and id; the app decides the page",
+    "Inside the popover, field toggles (for example ID, Title, Description) and a row of icon toggle buttons (aria-pressed, the name on hover) emit their state; the app filters",
+    "Every word is an input; unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; style-guide line; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/search-popover.ts",
+    "projects/bricks/components/search-popover.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-035.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 177,
+      "note": "recorded"
+    }
+  ]
+}
