@@ -42,7 +42,7 @@ const TONE_TOKEN: Record<StepCardTone, string> = {
   neutral: 'var(--bx-text-muted)',
 };
 
-const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
+export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> = {
   'series-blue': 'var(--bx-series-blue)',
   'series-green': 'var(--bx-series-green)',
   'series-orange': 'var(--bx-series-orange)',
