@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-batch-band` (`BxBatchBand`, `BatchBandItem`, `BatchBandStep`, `BatchBandStatus`, `BATCH_BAND_STATUSES`; F-033-T01): one batch as a band — label, queue, a meter of steps done, hours left and the status as a word — and, with `genes`, a strip of one cell per step coloured by area or category, a waiting cell hatched. A click or Enter emits the batch; the words are inputs. `AREA_COLOR_TOKEN` (the area colour slot to its token) is now exported. Nothing breaks.
+
 ## [0.17.0] - 2026-12-08
 
 Icons for each step category (F-006-T17). Nothing breaks.
