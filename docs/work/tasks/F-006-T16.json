@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-006-T16",
+  "parent": "F-006",
+  "title": "bx-data-table: an icon cell in the first column opens the row panel",
+  "goal": "A table whose first column is an icon can still open its row panel",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-08 building 𖣂 NERV:F-166-T14 (owner 2026-12-05: the project as its icon, and a click on the project opens the panel in place): in an expandable row with a rowPanel, only a text first cell becomes the panel button; an icon cell stays plain",
+    "A failing test first; a first-column icon cell in an expandable row is a button with aria-expanded, the icon's name for screen readers and on hover, that opens and closes the panel as a text first cell does; catalogue example; axe clean; released in the next minor"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/patterns/data-table.ts",
+    "projects/bricks/patterns/data-table.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-006.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 169
+    }
+  ]
+}
