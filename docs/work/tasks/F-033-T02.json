@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-033-T02",
+  "parent": "F-033",
+  "title": "bx-river: the zones, the now line, queue columns, future lanes and the blocker band",
+  "goal": "The batch river page draws from one component",
+  "status": "planned",
+  "acceptance": [
+    "From NERV docs/design/batch-river.md (layout A, owner 2026-12-08): past at the top, running in the middle, queued and future below, the present as a labelled line; one column per queue (a tab per queue on a phone); future lanes dashed for planned and dotted for unplanned; a blocker band across the river marked three ways; dependency lines for the selection; bands drawn with bx-batch-band",
+    "Tests committed failing first; catalogue example; axe clean in every theme; no horizontal scroll at 390 px; a minor release after the owner's OK, then NERV F-181-T03 adopts it"
+  ],
+  "dependsOn": [
+    "F-033-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 3.5
+  },
+  "areas": [
+    "one-version"
+  ],
+  "prs": [
+    {
+      "pr": 172
+    }
+  ]
+}
