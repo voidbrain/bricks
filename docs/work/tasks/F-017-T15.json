@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-017-T15",
+  "parent": "F-017",
+  "title": "bx-work-graph: lasso, Ctrl/Cmd-click and Shift-click selection",
+  "goal": "NERV can select several cards on the graph by dragging a rubber band or with Ctrl/Cmd-click and Shift-click, without a local copy of the graph",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-08 by NERV queue 2 (nerv:F-164-T13, bulk edit a selection): bx-work-graph emits only a checkbox toggle, and a click on empty stage clears focus, so a lasso and modifier clicks cannot be built in NERV",
+    "Dragging on empty stage space draws a rubber-band rectangle and emits the ids of the cards it touches (Shift adds to the current selection); a plain click on empty stage still clears focus",
+    "Ctrl-click (Cmd-click on the Mac) on a card toggles it, and Shift-click selects the range from the last selected card in queue order, through selectionToggle or a new output; the checkbox stays for keyboard and screen-reader users; the consumer still owns the selection (selectedIds)",
+    "Catalogue entry and tests; axe clean; a minor release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 3
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 173
+    }
+  ]
+}
