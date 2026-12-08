@@ -6,11 +6,15 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-08
+
+One step card for every item view: `bx-step-card` in five sizes, drawn by `bx-work-graph`, `bx-gantt` and `bx-calendar` (F-031). Breaks only styles aimed at the internal `.bx-gantt-bar` and `.bx-cal-session` nodes; inputs and outputs stay compatible. To move: style `bx-step-card` or the theme tokens instead.
+
 ### Added
 - `bx-step-card` (`BxStepCard`, `StepCardItem`, `StepCardSize`, `STEP_CARD_SIZES`; F-031-T01): one step item model (ID, title, project mark, area colour and pattern, state word with decorative Eva glyph, rank, hours, start and end) rendered in five sizes — `full` (work graph card with optional selection checkbox, ⋯ menu and `handleTemplate`), `row` (lists), `block` (calendar and Timeline), `bar` (Gantt), and `box` (treemap). Nothing breaks.
 
 ### Changed
-- `bx-work-graph`, `bx-gantt`, and `bx-calendar` now draw items through `bx-step-card` (F-031-T02): `bx-work-graph` renders `full` cards and `box` treemap tiles, `bx-gantt` renders `bar` items via `ganttItemToStepCard`, and `bx-calendar` renders `block` sessions and night slots via `calendarSessionToStepCard` and `calendarNightToStepCard`; the old duplicate card, bar, and block renderings and CSS were removed. Upgrade note: existing `WorkGraphNode`, `GanttItem`, `CalendarSession`, and `CalendarNightSlot` inputs and outputs stay compatible; consumers that styled internal `.bx-gantt-bar` or `.bx-cal-session` DOM nodes directly should target `bx-step-card` or theme tokens instead.
+- `bx-work-graph`, `bx-gantt`, and `bx-calendar` now draw items through `bx-step-card` (F-031-T02): `bx-work-graph` renders `full` cards and `box` treemap tiles, `bx-gantt` renders `bar` items via `ganttItemToStepCard`, and `bx-calendar` renders `block` sessions and night slots via `calendarSessionToStepCard` and `calendarNightToStepCard`; the old duplicate card, bar, and block renderings and CSS were removed. To move: existing `WorkGraphNode`, `GanttItem`, `CalendarSession`, and `CalendarNightSlot` inputs and outputs stay compatible; consumers that styled internal `.bx-gantt-bar` or `.bx-cal-session` DOM nodes directly should target `bx-step-card` or theme tokens instead.
 
 ## [0.14.1] - 2026-12-07
 
