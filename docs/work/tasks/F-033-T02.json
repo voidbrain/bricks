@@ -41,5 +41,10 @@
   },
   "areas": [
     "one-version"
+  ],
+  "prs": [
+    {
+      "pr": 172
+    }
   ]
 }
