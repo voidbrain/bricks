@@ -4,10 +4,11 @@
   "parent": "F-033",
   "title": "bx-batch-band: one batch as a band, and as a strip of genes zoomed out",
   "goal": "A batch reads the same wherever it is drawn",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "From NERV docs/design/batch-river.md (layout A, owner 2026-12-08): one batch: its queue, steps done of total, hours left and status written as a word (running, waiting, done, blocked; never colour alone); zoomed out, a strip of about 10 cells, one per step, coloured by the step's area (or category, an input), a waiting cell hatched",
-    "Inputs for the words (English by default); a click or Enter emits the batch; tests committed failing first; catalogue example; axe clean in every theme; phone width"
+    "Inputs for the words (English by default); a click or Enter emits the batch; tests committed failing first; catalogue example; axe clean in every theme; phone width",
+    "2026-12-08, implemented: projects/bricks/components/batch-band.ts (bx-batch-band) on bx-badge and bx-meter, the band one native button emitting open with the batch; status words, 'done' and 'h left' are inputs; genes cells use the area colour slots and patterns (AREA_COLOR_TOKEN, now exported from step-card), colourBy area or category, a waiting cell cross-hatched; blocked has a thick dashed --bx-danger border. Tests: batch-band.spec.ts (8 tests, committed failing first), e2e 'batch band (F-033-T01)' (click and Enter emit, status word, Italian words, hatched genes) in every theme, axe on every theme and the 320 px page test pass; catalogue entry; style-guide line; CHANGELOG under Unreleased. Not done here: the minor release, which needs the owner's approval (areas.md, 'A release')"
   ],
   "dependsOn": [],
   "resources": [

@@ -39,8 +39,11 @@ import {
   BxCalendar,
   BxStepCard,
   BxDraftBar,
+  BxBatchBand,
   BxWorkGraph,
   STEP_CARD_SIZES,
+  type BatchBandItem,
+  workGraphAreaStyle,
   type BarChartDatum,
   type CalendarNightSlot,
   type CalendarSession,
@@ -152,6 +155,7 @@ const SPRITE =
     BxCalendar,
     BxStepCard,
     BxDraftBar,
+    BxBatchBand,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -519,6 +523,23 @@ const SPRITE =
         </div>
       </div>
       <p class="hint" data-testid="draft-events">{{ draftEvent() || 'no event yet' }}</p>
+
+      <h3>Batch band</h3>
+      <div class="bx-stack bx-gap-2" data-testid="batch-bands">
+        @for (b of batchBands; track b.id) {
+          <bx-batch-band [batch]="b" (open)="batchEvent.set('open: ' + $event.id)" />
+        }
+        <bx-batch-band [batch]="batchBands[0]" [genes]="true" />
+        <bx-batch-band
+          [batch]="batchBands[2]"
+          [genes]="true"
+          colourBy="category"
+          [statusLabels]="{ waiting: 'in attesa' }"
+          doneLabel="fatti"
+          hoursLeftLabel="h rimaste"
+        />
+      </div>
+      <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
       <h3>Work graph</h3>
       <p class="hint">
@@ -1160,6 +1181,29 @@ export class App {
   protected readonly stepCardSelected = signal(false);
   protected readonly stepCardEvent = signal('');
   protected readonly draftEvent = signal('');
+  protected readonly batchEvent = signal('');
+  protected readonly batchBands: readonly BatchBandItem[] = (
+    [
+      ['b-1', 'A·1', 'Queue A', 10, 10, 0, 'done'],
+      ['b-2', 'A·2', 'Queue A', 6, 10, 9.5, 'running'],
+      ['b-3', 'B·1', 'Queue B', 2, 10, 14, 'waiting'],
+      ['b-4', 'B·2', 'Queue B', 0, 8, 16, 'blocked'],
+    ] as const
+  ).map(([id, label, queue, done, total, hoursLeft, status]) => ({
+    id,
+    label,
+    queue,
+    done,
+    total,
+    hoursLeft,
+    status,
+    steps: Array.from({ length: total }, (_, i) => ({
+      id: `${id}-${i}`,
+      area: workGraphAreaStyle(['core', 'web', 'docs'][i % 3]!, ['core', 'web', 'docs']),
+      category: workGraphAreaStyle(['code', 'docs'][i % 2]!, ['code', 'docs']),
+      waiting: status !== 'done' && i >= done + 2,
+    })),
+  }));
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
     title: 'Build core',

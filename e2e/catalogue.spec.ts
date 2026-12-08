@@ -553,6 +553,35 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('batch band (F-033-T01): a click or Enter emits the batch; the status is a word; genes hatch a waiting step', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const bands = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-bands"]`);
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
+      await bands
+        .getByRole('button', { name: 'A·2, Queue A, running, 6/10 done, 9.5 h left' })
+        .first()
+        .click();
+      await expect(events).toHaveText('open: b-2');
+      await bands
+        .getByRole('button', { name: /^B·1, Queue B, waiting/ })
+        .first()
+        .focus();
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('open: b-3');
+      await expect(bands.locator('bx-batch-band[data-status="blocked"] bx-badge')).toHaveText(
+        'blocked',
+      );
+      await expect(
+        bands.getByRole('button', { name: /^B·1, Queue B, in attesa, 2\/10 fatti/ }),
+      ).toBeVisible();
+      expect(await bands.locator('[data-genes] .bx-bb-cell[data-waiting]').count()).toBeGreaterThan(
+        0,
+      );
+    }
+  });
+
   test('bx-columns-phone keeps two columns at 320 px; bx-sr-only hides text but keeps it readable', async ({
     page,
   }) => {
