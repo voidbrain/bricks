@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 - `bx-batch-band` (`BxBatchBand`, `BatchBandItem`, `BatchBandStep`, `BatchBandStatus`, `BATCH_BAND_STATUSES`; F-033-T01): one batch as a band — label, queue, a meter of steps done, hours left and the status as a word — and, with `genes`, a strip of one cell per step coloured by area or category, a waiting cell hatched. A click or Enter emits the batch; the words are inputs. `AREA_COLOR_TOKEN` (the area colour slot to its token) is now exported. Nothing breaks.
+- `bx-search-popover` (`BxSearchPopover`, `SearchKind`, `SearchResult`, `SearchToggle`, `SearchResultRef`; F-035-T01): a search box whose popover lists results by kind, each kind a group headed with its count, its first `limit` matches (icon, ID, title and detail, the typed words marked) and a "more" row for the rest; arrows move, Enter or a click emits `resultOpen` with the kind and id, Escape closes, focus stays in the box; field toggles and project icon toggles inside report their state through `[(fieldsOn)]` and `[(projectsOn)]`, and the app filters `results`. Every word is an input. Nothing breaks.
 
 ## [0.17.0] - 2026-12-08
 

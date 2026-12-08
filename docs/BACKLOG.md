@@ -344,7 +344,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles (Planned).
+💻 **→** Next: F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -356,7 +356,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-035-t01"></a>F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles | 3 h | 0 h | 3 h | Planned | library | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
+| 🟡 Medium | <a id="f-035-t01"></a>F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles | 3 h | 0 h | 3 h | Implemented; verification pending | library | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>

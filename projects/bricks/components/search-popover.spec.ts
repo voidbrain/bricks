@@ -68,11 +68,11 @@ describe('BxSearchPopover', () => {
     type('river');
     const options = () =>
       [...el.querySelectorAll('[role="option"]')].map((o) =>
-        o.textContent?.replace(/\s+/g, ' ').trim(),
+        o.querySelector('.label')?.textContent?.trim(),
       );
     expect(options()).toEqual([
       '🧱 F-10 Search the river',
-      'F-10-T01 River search box One search for all',
+      'F-10-T01 River search box',
       'F-10-T02 River lanes',
       '1 more',
     ]);
