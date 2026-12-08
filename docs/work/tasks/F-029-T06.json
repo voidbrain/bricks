@@ -8,10 +8,15 @@
   "acceptance": [
     "CHANGELOG entry and version 0.18.0 in a release PR",
     "After F-029-T07 (the owner's OK): tag v0.18.0 after merge; the npm environment asks the owner to approve the publish",
-    "2026-12-08: renumbered from 0.15.0, which shipped F-031 (bx-step-card) first"
+    "2026-12-08: renumbered from 0.15.0, which shipped F-031 (bx-step-card) first",
+    "Owner 2026-12-08 in chat (\"one release\", twice): one release carries bx-batch-band (F-033-T01), bx-river (F-033-T02), the search popover (F-035-T01), lasso and modifier clicks (F-017-T15) and the card category field (F-006-T18) together with the Gantt changes; it waits for the last of them to merge, then the owner approves it once"
   ],
   "dependsOn": [
-    "F-029-T07"
+    "F-006-T18",
+    "F-017-T15",
+    "F-029-T07",
+    "F-033-T02",
+    "F-035-T01"
   ],
   "resources": [
     "projects/bricks/components/gantt.ts",
