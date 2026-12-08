@@ -8,7 +8,8 @@
   "acceptance": [
     "For 𖣂 NERV F-164-T22 (owner 2026-12-03: an icon per category on every card and list row): the eight step categories of NERV's docs/decisions/workshop-v2.md (code, docs, research, evaluation, owner-check, night-run, purchase, hardware) have no icon in the set",
     "A failing test first (icons.spec.ts); eight line icons on the same 24 px box and 2 px stroke, in the catalogue's icon list; STYLE-GUIDE and CHANGELOG updated; released in the next minor",
-    "2026-12-08, implemented: the eight icons, drawn and checked side by side with the set; icons.spec.ts failed first, then passed"
+    "2026-12-08, implemented: the eight icons, drawn and checked side by side with the set; icons.spec.ts failed first, then passed",
+    "2026-12-08: released in 0.17.0 (owner in chat: \"Bricks minor release ok\"); F-029's planned release renumbered to 0.18.0"
   ],
   "dependsOn": [],
   "resources": [
