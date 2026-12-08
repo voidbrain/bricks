@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 - `bx-batch-band` (`BxBatchBand`, `BatchBandItem`, `BatchBandStep`, `BatchBandStatus`, `BATCH_BAND_STATUSES`; F-033-T01): one batch as a band — label, queue, a meter of steps done, hours left and the status as a word — and, with `genes`, a strip of one cell per step coloured by area or category, a waiting cell hatched. A click or Enter emits the batch; the words are inputs. `AREA_COLOR_TOKEN` (the area colour slot to its token) is now exported. Nothing breaks.
+- `bx-river` (`BxRiver`, `RiverBatch`, `RiverLane`, `RiverBlocker`, `RiverLabels`, `RiverLink`, `RiverZone`, `RIVER_ZONES`, `riverLinks`; F-033-T02): the batch river, time running downward through past, running, queued and future with the present as a labelled line; one column of `bx-batch-band`s per queue, one queue at a time with `bx-tabs` below 480 px; future lanes dashed when planned and dotted when not, with the word; blockers as a band across the river (a danger `bx-alert`, a thick dashed border and the word); a click selects a batch (`[(selected)]`), emits `open`, marks the batches it needs and those that wait on it, and draws their lines. Nothing breaks.
 
 ## [0.17.0] - 2026-12-08
 
