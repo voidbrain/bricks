@@ -38,6 +38,7 @@ import {
   BxGantt,
   BxCalendar,
   BxStepCard,
+  BxDraftBar,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BarChartDatum,
@@ -150,6 +151,7 @@ const SPRITE =
     BxGantt,
     BxCalendar,
     BxStepCard,
+    BxDraftBar,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -487,6 +489,36 @@ const SPRITE =
         }
       </div>
       <p class="hint" data-testid="step-card-events">{{ stepCardEvent() || 'no event yet' }}</p>
+
+      <h3>Draft bar</h3>
+      <div class="bx-stack bx-gap-2" data-testid="draft-bars">
+        <bx-draft-bar
+          [hasDraft]="true"
+          draftText="3 steps moved"
+          idleNote="Commit opens one reorder PR."
+          commitTestId="draft-commit"
+          dropTestId="draft-drop"
+          (commit)="draftEvent.set('commit')"
+          (dropDraft)="draftEvent.set('drop')"
+        />
+        <bx-draft-bar
+          [hasDraft]="true"
+          [conflict]="true"
+          reapplyTestId="draft-reapply"
+          (reapply)="draftEvent.set('reapply')"
+        />
+        <bx-draft-bar
+          state="done"
+          [prUrls]="['https://example.test/pull/1']"
+          prLabel="Reorder PR #1"
+        />
+        <bx-draft-bar state="error" errorText="The commit failed: try again." [errorAlert]="true" />
+        <div>
+          Toolbar:
+          <bx-draft-bar [compact]="true" [hasDraft]="true" draftText="2 moves" state="waiting" waitingText="Waiting for CI" />
+        </div>
+      </div>
+      <p class="hint" data-testid="draft-events">{{ draftEvent() || 'no event yet' }}</p>
 
       <h3>Work graph</h3>
       <p class="hint">
@@ -1127,6 +1159,7 @@ export class App {
   protected readonly stepCardSizes = STEP_CARD_SIZES;
   protected readonly stepCardSelected = signal(false);
   protected readonly stepCardEvent = signal('');
+  protected readonly draftEvent = signal('');
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
     title: 'Build core',
