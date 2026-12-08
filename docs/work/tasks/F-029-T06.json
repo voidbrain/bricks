@@ -2,12 +2,13 @@
   "version": 1,
   "id": "F-029-T06",
   "parent": "F-029",
-  "title": "Release 0.15.0 with the Gantt changes",
+  "title": "Release 0.16.0 with the Gantt changes",
   "goal": "NERV can adopt the new Gantt",
   "status": "planned",
   "acceptance": [
-    "CHANGELOG entry and version 0.15.0 in a release PR",
-    "After F-029-T07 (the owner's OK): tag v0.15.0 after merge; the npm environment asks the owner to approve the publish"
+    "CHANGELOG entry and version 0.16.0 in a release PR",
+    "After F-029-T07 (the owner's OK): tag v0.16.0 after merge; the npm environment asks the owner to approve the publish",
+    "2026-12-08: renumbered from 0.15.0, which shipped F-031 (bx-step-card) first"
   ],
   "dependsOn": [
     "F-029-T07"

@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-07 (𖣂 NERV session): \"just dont repeat what already done … i see many versions of tasks\"; \"gannt just a small bar is ok, you turn … can be same as graph. timeline probably deserves its small blocks\"; \"prioritize backlogs and code reordering\"; \"bricks not involved in one-version ?\"",
     "bx-step-card renders one item model (ID, title, project mark, area colour and pattern, state word and Eva glyph, start and end) in five sizes: full (the work graph card today, with its selection, ⋯ menu and drag handle), row (lists), block (calendar and Timeline, \"small blocks\"), bar (Gantt, \"just a small bar\"), box (treemap)",
-    "The work graph card's code moves into it; tests first; keyboard and screen-reader names; axe clean in every theme; catalogue demo and STYLE-GUIDE entry"
+    "The work graph card's code moves into it; tests first; keyboard and screen-reader names; axe clean in every theme; catalogue demo and STYLE-GUIDE entry",
+    "Shipped in the 0.15.0 release (owner 2026-12-08: \"release bricks\")"
   ],
   "dependsOn": [
     "F-017-T06"
