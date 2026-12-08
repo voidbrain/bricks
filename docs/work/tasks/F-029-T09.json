@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-029-T09",
+  "parent": "F-029",
+  "title": "bx-gantt: a collapsed group shows its end as a marker",
+  "goal": "A folded area still says when it ends",
+  "status": "planned",
+  "acceptance": [
+    "NERV F-170-T09 (owner 2026-12-03, \"each area collapsible to one summary bar with its forecast end as a marker\"): bx-gantt has goal and milestone markers across the whole chart only; a folded group draws a span bar whose end is not marked",
+    "A collapsed group draws a marker at its end on its own row, with the end date in words in its accessible name and tooltip (formatted, not YYYY-MM-DD, with B-010), never colour alone",
+    "Unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 177,
+      "note": "recorded"
+    }
+  ]
+}
