@@ -38,6 +38,21 @@ describe('icon foundations', () => {
     }
   });
 
+  it('has an icon for each step category (F-006-T17, for 𖣂 NERV F-164-T22)', () => {
+    for (const name of [
+      'code',
+      'docs',
+      'research',
+      'evaluation',
+      'owner-check',
+      'night-run',
+      'purchase',
+      'hardware',
+    ]) {
+      expect(isIconName(name)).toBe(true);
+    }
+  });
+
   it('recognises only known icon names', () => {
     expect(isIconName('check')).toBe(true);
     expect(isIconName('Check')).toBe(false);

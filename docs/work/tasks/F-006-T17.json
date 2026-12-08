@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-006-T17",
+  "parent": "F-006",
+  "title": "Icons for each step category",
+  "goal": "Every NERV view can mark a step with its category from one icon set",
+  "status": "implemented",
+  "acceptance": [
+    "For 𖣂 NERV F-164-T22 (owner 2026-12-03: an icon per category on every card and list row): the eight step categories of NERV's docs/decisions/workshop-v2.md (code, docs, research, evaluation, owner-check, night-run, purchase, hardware) have no icon in the set",
+    "A failing test first (icons.spec.ts); eight line icons on the same 24 px box and 2 px stroke, in the catalogue's icon list; STYLE-GUIDE and CHANGELOG updated; released in the next minor",
+    "2026-12-08, implemented: the eight icons, drawn and checked side by side with the set; icons.spec.ts failed first, then passed"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/foundations/icons.ts",
+    "projects/bricks/foundations/icons.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 171
+    }
+  ]
+}

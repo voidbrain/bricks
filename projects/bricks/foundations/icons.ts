@@ -53,6 +53,29 @@ export const ICONS = {
   treemap: ['M3 4h18v16H3z', 'M13 4v16', 'M3 13h10', 'M13 10h8'],
   list: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
   timeline: ['M4 6h8', 'M8 12h12', 'M6 18h8'],
+  // F-006-T17: one icon per step category (𖣂 NERV docs/decisions/workshop-v2.md), for 𖣂 NERV F-164-T22.
+  code: ['M8 7l-5 5 5 5', 'M16 7l5 5-5 5', 'M14 4l-4 16'],
+  docs: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'],
+  research: ['M9 3h6', 'M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3', 'M7.5 15h9'],
+  evaluation: ['M4 20h16', 'M7 20v-6', 'M12 20V6', 'M17 20v-10'],
+  'owner-check': [
+    'M9 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6',
+    'M15 11l2 2 4-4',
+  ],
+  'night-run': ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+  purchase: ['M3 4h2l2.5 11h11L21 7H6.5', 'M9 19h.01', 'M17 19h.01'],
+  hardware: [
+    'M7 7h10v10H7z',
+    'M10 3v4',
+    'M14 3v4',
+    'M10 17v4',
+    'M14 17v4',
+    'M3 10h4',
+    'M3 14h4',
+    'M17 10h4',
+    'M17 14h4',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;
