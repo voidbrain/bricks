@@ -62,7 +62,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|
 | **Issue** | Owner 2026-12-07 on NERV's Timeline (𖣂 NERV:F-170-T02, screenshot): the date ticks show raw YYYY-MM-DD and scroll away; week and month views cannot move; the left column spends its width on full titles while bars repeat the ids; every item starts at 00:00 and there is no Day view; area groups ignore the area colours and patterns the work graph defines; bars cannot be dragged. |
 | **Reproduce** | NERV Workshop → Steps → Timeline, or the catalogue's Gantt demo. |
-| **Check** | `F-029-T01` to `T05` each with unit tests, a Playwright check and axe in every theme; `F-029-T07` is your OK and `F-029-T06` releases 0.16.0 for 𖣂 NERV:F-170-T11. |
+| **Check** | `F-029-T01` to `T05` each with unit tests, a Playwright check and axe in every theme; `F-029-T07` is your OK and `F-029-T06` releases 0.17.0 for 𖣂 NERV:F-170-T11. |
 
 **Feature steps**
 
@@ -74,8 +74,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-029-t03"></a>F-029-T03 — bx-gantt: a Day view with hours | 2.5 h | 0 h | 2.5 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t04"></a>F-029-T04 — bx-gantt: area colours and patterns like the work graph | 2 h | 0 h | 2 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t05"></a>F-029-T05 — bx-gantt: drag a bar or a group row, with a draft the consumer confirms | 4 h | 0 h | 4 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | [PR #161](https://github.com/voidbrain/bricks/pull/161) |
-| 🟢 Small | <a id="f-029-t07"></a>F-029-T07 — Owner: approve the 0.16.0 release and its npm publish | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T01](#f-029-t01), [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | [F-029-T06](#f-029-t06) | library | ⏳ 🤔 | — |
-| 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.16.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166) |
+| 🟢 Small | <a id="f-029-t07"></a>F-029-T07 — Owner: approve the 0.17.0 release and its npm publish | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T01](#f-029-t01), [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | [F-029-T06](#f-029-t06) | library | ⏳ 🤔 | — |
+| 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.17.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166) |
 | 🟣 Very large | **Total** | 17.5 h | 0 h (0 of 8 steps recorded) | 17.5 h agent + 0.25 h owner | 0 of 8 completed | | | | | |
 
 <details>
@@ -240,7 +240,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-032-t01"></a>F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes | 2 h | 0 h | 0 h | Implemented; verification pending | one-version | [PR #168](https://github.com/voidbrain/bricks/pull/168) |
+| 🟢 Small | <a id="f-032-t01"></a>F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes | 2 h | 0 h | 0 h | Implemented; verification pending | one-version | [PR #168](https://github.com/voidbrain/bricks/pull/168); [PR #170](https://github.com/voidbrain/bricks/pull/170) |
 | 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
@@ -250,7 +250,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-032-T01: [PR #168](https://github.com/voidbrain/bricks/pull/168). [#165](https://github.com/voidbrain/bricks/pull/165) |
+| PR / evidence | Steps: F-032-T01: [PR #168](https://github.com/voidbrain/bricks/pull/168); [PR #170](https://github.com/voidbrain/bricks/pull/170). [#165](https://github.com/voidbrain/bricks/pull/165) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |

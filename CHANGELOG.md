@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-08
+
+One draft and commit bar: `bx-draft-bar` (F-032). Nothing breaks.
+
 ### Added
 - `bx-draft-bar` (`BxDraftBar`, `DraftBarState`, `DRAFT_BAR_STATES`; F-032-T01): one bar for a pending change and its commit — Commit and Drop, Re-apply on a conflict, the commit's state (saving, waiting, done with a PR link each, error, optionally an alert) in a polite status note, and a `compact` toolbar form. Labels, texts and test ids are inputs. It is NERV's `nerv-draft-bar` (NERV F-184-T07) moved here with the same inputs and outputs, except `drop`, which is `dropDraft` here (`drop` is a DOM event). Nothing breaks.
 
