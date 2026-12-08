@@ -200,10 +200,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-032-t01"></a>F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes | 2 h | 0 h | 0 h | Implemented; verification pending | one-version |
-| 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-032-t01"></a>F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes | 2 h | 0 h | 0 h | Implemented; verification pending | one-version | [PR #168](https://github.com/voidbrain/bricks/pull/168) |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -212,7 +212,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#165](https://github.com/voidbrain/bricks/pull/165) |
+| PR / evidence | Steps: F-032-T01: [PR #168](https://github.com/voidbrain/bricks/pull/168). [#165](https://github.com/voidbrain/bricks/pull/165) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
