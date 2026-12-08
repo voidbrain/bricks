@@ -30,8 +30,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-031-t01"></a>F-031-T01 — bx-step-card: one item model, five sizes | — | 0 h | 4 h | Implemented; verification pending | — | [F-031-T02](#f-031-t02) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes |
-| 🟡 Medium | <a id="f-031-t02"></a>F-031-T02 — bx-work-graph, bx-gantt and bx-calendar draw items through bx-step-card | — | 0 h | 3 h | Implemented; verification pending | [F-031-T01](#f-031-t01) | [F-029-T02](#f-029-t02), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #164](https://github.com/voidbrain/bricks/pull/164) |
+| 🟡 Medium | <a id="f-031-t01"></a>F-031-T01 — bx-step-card: one item model, five sizes | — | 0 h | 4 h | Implemented; verification pending | — | [F-031-T02](#f-031-t02) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes; [PR #166](https://github.com/voidbrain/bricks/pull/166) |
+| 🟡 Medium | <a id="f-031-t02"></a>F-031-T02 — bx-work-graph, bx-gantt and bx-calendar draw items through bx-step-card | — | 0 h | 3 h | Implemented; verification pending | [F-031-T01](#f-031-t01) | [F-029-T02](#f-029-t02), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | one-version | [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #164](https://github.com/voidbrain/bricks/pull/164); [PR #166](https://github.com/voidbrain/bricks/pull/166) |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 7 h | 0 of 2 completed | | | | |
 
 <details>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-031-T01: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes · F-031-T02: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #164](https://github.com/voidbrain/bricks/pull/164). [#162](https://github.com/voidbrain/bricks/pull/162), [#163](https://github.com/voidbrain/bricks/pull/163) |
+| PR / evidence | Steps: F-031-T01: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #163](https://github.com/voidbrain/bricks/pull/163) bx-step-card in five sizes; [PR #166](https://github.com/voidbrain/bricks/pull/166) · F-031-T02: [PR #162](https://github.com/voidbrain/bricks/pull/162); [PR #164](https://github.com/voidbrain/bricks/pull/164); [PR #166](https://github.com/voidbrain/bricks/pull/166). [#162](https://github.com/voidbrain/bricks/pull/162), [#163](https://github.com/voidbrain/bricks/pull/163) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
@@ -114,7 +114,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-029-t05"></a>F-029-T05 — bx-gantt: drag a bar or a group row, with a draft the consumer confirms | 4 h | 0 h | 4 h | Planned | [F-029-T02](#f-029-t02), [F-031-T02](#f-031-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | [PR #161](https://github.com/voidbrain/bricks/pull/161) |
 | 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Planned | [F-031-T02](#f-031-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158) |
 | 🟢 Small | <a id="f-029-t07"></a>F-029-T07 — Owner: approve the 0.16.0 release and its npm publish | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T01](#f-029-t01), [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T08](#f-029-t08) | [F-029-T06](#f-029-t06) | library | ⏳ 🤔 | — |
-| 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.16.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.16.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166) |
 | 🟣 Very large | **Total** | 17.5 h | 0 h (0 of 8 steps recorded) | 17.5 h agent + 0.25 h owner | 0 of 8 completed | | | | | |
 
 <details>
@@ -124,7 +124,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157) · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158). Owner feedback 2026-12-07 (NERV Timeline screenshot) |
+| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157) · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166) · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158). Owner feedback 2026-12-07 (NERV Timeline screenshot) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
