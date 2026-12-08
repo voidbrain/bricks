@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- Icons for each step category (F-006-T17): `code`, `docs`, `research`, `evaluation`, `owner-check`, `night-run`, `purchase` and `hardware`, on the same 24 px box and stroke, shown in the catalogue. Nothing breaks.
+
 ## [0.16.0] - 2026-12-08
 
 One draft and commit bar: `bx-draft-bar` (F-032). Nothing breaks.
