@@ -2,12 +2,12 @@
   "version": 1,
   "id": "F-029-T07",
   "parent": "F-029",
-  "title": "Owner: approve the 0.16.0 release and its npm publish",
-  "goal": "The owner says yes to releasing 0.16.0",
+  "title": "Owner: approve the 0.17.0 release and its npm publish",
+  "goal": "The owner says yes to releasing 0.17.0",
   "status": "planned",
   "acceptance": [
-    "Paste in chat: \"release 0.16.0 ok\", then approve the npm environment when GitHub asks (Actions → the release run → Review deployments → Approve)",
-    "Expected: the release run publishes @voidbrain/bricks 0.16.0"
+    "Paste in chat: \"release 0.17.0 ok\", then approve the npm environment when GitHub asks (Actions → the release run → Review deployments → Approve)",
+    "Expected: the release run publishes @voidbrain/bricks 0.17.0"
   ],
   "dependsOn": [
     "F-029-T01",
