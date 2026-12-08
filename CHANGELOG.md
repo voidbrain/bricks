@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-08
+
+Icons for each step category (F-006-T17). Nothing breaks.
+
 ### Added
 - Icons for each step category (F-006-T17): `code`, `docs`, `research`, `evaluation`, `owner-check`, `night-run`, `purchase` and `hardware`, on the same 24 px box and stroke, shown in the catalogue. Nothing breaks.
 
