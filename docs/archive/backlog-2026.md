@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 1 | 0 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 7 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
@@ -330,6 +331,43 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | 2026-12-06: the procedure matches the 0.10.0 and 0.11.0 releases (release PRs, tags, release runs 47545249181 and 47621990159). |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-07"></a>
+## Closed 2026-12-08
+
+### F-031
+
+**One step card in five sizes and one item model, used by the work graph, the Gantt, the calendar and lists**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-08: released in v0.15.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-07 (𖣂 NERV session): "just dont repeat what already done … i see many versions of tasks"; "gannt just a small bar is ok, you turn … can be same as graph. timeline probably deserves its small blocks"; "prioritize backlogs and code reordering"; "bricks not involved in one-version ?". Bricks draws a work item in separate components with separate models: bx-work-graph's card (WorkGraphNode), bx-gantt's bar (GanttItem), bx-calendar's session (CalendarSession), list rows; F-029-T02, F-029-T04, F-029-T05 and F-029-T08 would each add card details, area colours, drag drafts and cards again. 𖣂 NERV draws a step in 13 templates (nerv docs/entities.json) and moves to Bricks through nerv F-164-T48. |
+| **Reproduce** | Compare projects/bricks/components/work-graph.ts, gantt.ts and calendar.ts: three item types, three renderings of one step. |
+| **Check** | `F-031-T01`: a bx-step-card in five sizes (full, row, block, bar, box) from one item model (ID, title, project mark, area colour and pattern, state with its Eva glyph, times), with the work graph card's selection and menu; `F-031-T02`: bx-work-graph, bx-gantt and bx-calendar draw items through it, the old renderings removed. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-08: Published @voidbrain/bricks 0.15.0 (npm latest) by release run 48012720017 from tag v0.15.0 (main 8bcfc81, CI 48011481518, #166); owner approved the release and the npm environment on 2026-12-08; released in v0.15.0. 2026-12-08: F-031-T01 and T02 merged (#163, #164), in the 0.15.0 release (owner "release bricks"); closes after the publish. 2026-12-07: recorded; F-029-T02, T04, T05 and T08 build on it.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#162](https://github.com/voidbrain/bricks/pull/162), [#163](https://github.com/voidbrain/bricks/pull/163) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
 
 </details>
 
