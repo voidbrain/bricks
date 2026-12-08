@@ -298,25 +298,25 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 ---
 ### <a id="f-034"></a>[✨ F-034](#top)
 
-**bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view**
+**bx-calendar: days off and holidays, and the month view as small day squares**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | `nerv:F-186-T01` | — | ⏳ | — | — |
 
-💻 **→** Next: F-034-T01 — bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view (Planned).
+💻 **→** Next: F-034-T01 — bx-calendar: days off and holidays, and the month view as small day squares (Planned).
 
 | | |
 |---|---|
 | **Issue** | Owner 2026-12-08 in NERV chat: "should also mark day slot not available, already planned? should see formatted dates / names of week in week view, month view small squares? chrismas, weekends, etc?" bx-calendar has no way to mark a day as off or a holiday, and NERV needs it for its availability (NERV F-186). |
 | **Reproduce** | Catalogue, bx-calendar: no input marks a day off or a holiday; the week view and the month view as they are today. |
-| **Check** | `F-034-T01`: bx-calendar takes days off and holidays (marked with an icon and words, not colour alone), its week view heads each day with the weekday name and a formatted date in the page's language, its month view draws each day as a small square with its marks; catalogue entry, unit and browser tests, axe in every theme; shipped in a minor release after the owner's OK. |
+| **Check** | `F-034-T01`: bx-calendar takes days off and holidays (marked with an icon and words, not colour alone), its month view (weekday names in the page's language are B-010) draws each day as a small square with its marks; catalogue entry, unit and browser tests, axe in every theme; shipped in a minor release after the owner's OK. |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — bx-calendar: days off and holidays, weekday names in the week view, small day squares in the month view | — | 0 h | 3 h | Planned | `nerv:F-186-T01` | — | one-version | [PR #175](https://github.com/voidbrain/bricks/pull/175) |
+| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — bx-calendar: days off and holidays, and the month view as small day squares | — | 0 h | 3 h | Planned | `nerv:F-186-T01` | — | one-version | [PR #175](https://github.com/voidbrain/bricks/pull/175) |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | | |
 
 <details>
