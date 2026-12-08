@@ -530,6 +530,29 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('draft bar (F-032-T01): Commit, Drop and Re-apply emit; states are announced; the error is an alert', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const bars = page.locator(`section[data-bx-theme="${theme}"] [data-testid="draft-bars"]`);
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="draft-events"]`);
+      for (const [id, event] of [
+        ['draft-commit', 'commit'],
+        ['draft-drop', 'drop'],
+        ['draft-reapply', 'reapply'],
+      ] as const) {
+        await bars.locator(`[data-testid="${id}"] button`).click();
+        await expect(events).toHaveText(event);
+      }
+      await expect(bars.getByRole('link', { name: 'Reorder PR #1' })).toHaveAttribute(
+        'href',
+        'https://example.test/pull/1',
+      );
+      await expect(bars.getByRole('alert')).toHaveText('The commit failed: try again.');
+      await expect(bars.getByRole('status').filter({ hasText: 'Waiting for CI' })).toBeVisible();
+    }
+  });
+
   test('bx-columns-phone keeps two columns at 320 px; bx-sr-only hides text but keeps it readable', async ({
     page,
   }) => {

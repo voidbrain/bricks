@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 46.5 h agent + 0.25 h owner across 30 open steps of 12 features and 2 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 44.5 h agent + 0.25 h owner across 30 open steps of 12 features and 2 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -182,6 +182,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-032"></a>[✨ F-032](#top)
+
+**One draft bar for pending changes: Commit, Drop, Re-apply and PR status**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07: NERV F-184-T07 (NERV#1250) merged NERV's three commit bars into one `nerv-draft-bar` in NERV. The owner rule is Bricks first: UI components start in bricks. |
+| **Reproduce** | NERV `web/src/draft-bar.ts`; bricks has no draft or commit bar. |
+| **Check** | `F-032-T01`: bx-draft-bar with its states, catalogue entry, browser and axe test, minor release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-032-t01"></a>F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes | 2 h | 0 h | 0 h | Implemented; verification pending | one-version |
+| 🟢 Small | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-032.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#165](https://github.com/voidbrain/bricks/pull/165) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
 ### <a id="f-030"></a>[✨ F-030](#top)
 
 **bx-menu: a menu popup for a button or a point, for card menus**
@@ -213,44 +251,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-030-T01: [PR #160](https://github.com/voidbrain/bricks/pull/160). [#160](https://github.com/voidbrain/bricks/pull/160) |
-| Opened | 2026-12-07 |
-| Verification | Pending |
-| Reviewed | 2026-12-07 |
-
-</details>
-
----
-### <a id="f-032"></a>[✨ F-032](#top)
-
-**One draft bar for pending changes: Commit, Drop, Re-apply and PR status**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes (Planned).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-07: NERV F-184-T07 (NERV#1250) merged NERV's three commit bars into one `nerv-draft-bar` in NERV. The owner rule is Bricks first: UI components start in bricks. |
-| **Reproduce** | NERV `web/src/draft-bar.ts`; bricks has no draft or commit bar. |
-| **Check** | `F-032-T01`: bx-draft-bar with its states, catalogue entry, browser and axe test, minor release. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-032-t01"></a>F-032-T01 — bx-draft-bar: one Commit, Drop, Re-apply and PR-status bar for pending changes | — | 0 h | 2 h | Planned | one-version |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-032.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | [#165](https://github.com/voidbrain/bricks/pull/165) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
