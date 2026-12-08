@@ -327,7 +327,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-033-T01: [PR #172](https://github.com/voidbrain/bricks/pull/172) · F-033-T02: [PR #172](https://github.com/voidbrain/bricks/pull/172). Pending |
+| PR / evidence | Steps: F-033-T01: [PR #172](https://github.com/voidbrain/bricks/pull/172) · F-033-T02: [PR #172](https://github.com/voidbrain/bricks/pull/172). Pending; [#176](https://github.com/voidbrain/bricks/pull/176) |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
