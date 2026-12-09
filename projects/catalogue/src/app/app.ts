@@ -49,6 +49,8 @@ import {
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
+  type CalendarDayMark,
+  type CalendarMarkKind,
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
@@ -663,7 +665,9 @@ const SPRITE =
         anchorDate="2026-12-07"
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
+        [marks]="calendarMarks()"
         (sessionMove)="moveCalendarSession($event)"
+        (dayToggle)="toggleCalendarMark($event)"
       />
 
       <h3>Sortable list</h3>
@@ -1393,6 +1397,18 @@ export class App {
   protected readonly calendarNightSlots: CalendarNightSlot[] = [
     { id: 'N-1', date: '2026-12-08', items: ['F-03'], hours: 4, model: 'gemma4:12b' },
   ];
+  protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
+    { date: '2026-12-08', kind: 'holiday', label: 'Immaculate Conception' },
+    { date: '2026-12-12', kind: 'off' },
+  ]);
+  /** The host saves a day toggle: the mark is added, or removed when the day has it. */
+  protected toggleCalendarMark(ev: { date: string; kind: CalendarMarkKind }): void {
+    this.calendarMarks.update((marks) =>
+      marks.some((m) => m.date === ev.date && m.kind === ev.kind)
+        ? marks.filter((m) => !(m.date === ev.date && m.kind === ev.kind))
+        : [...marks, { date: ev.date, kind: ev.kind }],
+    );
+  }
   protected moveCalendarSession(ev: { id: string; date: string }): void {
     this.calendarSessions.update((list) =>
       list.map((s) => (s.id === ev.id ? { ...s, date: ev.date } : s)),
