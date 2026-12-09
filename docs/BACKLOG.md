@@ -343,7 +343,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-011-T01 — bx-data-table: the scroll box holds the header hints (Planned).
+💻 **→** Next: B-011-T01 — bx-data-table: the scroll box holds the header hints (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -355,7 +355,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-011-t01"></a>B-011-T01 — bx-data-table: the scroll box holds the header hints | — | 0 h | 0.5 h | Planned | library | [PR #169](https://github.com/voidbrain/bricks/pull/169) |
+| 🟢 Small | <a id="b-011-t01"></a>B-011-T01 — bx-data-table: the scroll box holds the header hints | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #169](https://github.com/voidbrain/bricks/pull/169); [PR #191](https://github.com/voidbrain/bricks/pull/191) |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -365,7 +365,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-011-T01: [PR #169](https://github.com/voidbrain/bricks/pull/169). Pending |
+| PR / evidence | Steps: B-011-T01: [PR #169](https://github.com/voidbrain/bricks/pull/169); [PR #191](https://github.com/voidbrain/bricks/pull/191). Pending |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
