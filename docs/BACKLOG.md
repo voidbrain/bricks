@@ -729,7 +729,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | — |
+| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — Migration note for Grover and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | [PR #199](https://github.com/voidbrain/bricks/pull/199) |
 | 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 2 h | 2 of 3 completed | | |
 
 <details><summary>Done steps (2)</summary>
@@ -748,7 +748,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 · F-008-T03: [PR #148](https://github.com/voidbrain/bricks/pull/148) F-008-T03. [Grover UI inventory](inventories/2026-12-02-grover-ui.md) in [#56](https://github.com/voidbrain/bricks/pull/56) (merged; named by the 2026-12-02 audit); F-008-T03 in [#148](https://github.com/voidbrain/bricks/pull/148) |
+| PR / evidence | Steps: F-008-T01: [PR #56](https://github.com/voidbrain/bricks/pull/56) T01 · F-008-T02: [PR #199](https://github.com/voidbrain/bricks/pull/199) · F-008-T03: [PR #148](https://github.com/voidbrain/bricks/pull/148) F-008-T03. [Grover UI inventory](inventories/2026-12-02-grover-ui.md) in [#56](https://github.com/voidbrain/bricks/pull/56) (merged; named by the 2026-12-02 audit); F-008-T03 in [#148](https://github.com/voidbrain/bricks/pull/148) |
 | Opened | 2026-11-25 |
 | Verification | Documentation · 2026-12-02 · inventory written read-only (Grover `a860cb7`, bricks `c56e851`/`v0.5.0`/`v0.6.0` tags); local `check:fast`, `check:work`, `check:backlog` and unit tests green. Unit/browser checks: not applicable, docs-only |
 | Reviewed | 2026-12-06 |
