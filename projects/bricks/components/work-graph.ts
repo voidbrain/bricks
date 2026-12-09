@@ -103,6 +103,8 @@ export type WorkGraphHighlight = 'lineage' | 'dim';
 let nextId = 0;
 /** Lines are drawn for what is on screen plus this margin, never for the whole graph. */
 const VIEW_MARGIN = 400;
+/** A press that moves less than this many pixels is a click, not a lasso. */
+const LASSO_MIN_DRAG = 4;
 
 /**
  * F-017-T03, reworked in F-017-T04: tokened, keyboard-accessible work graph. Cards flow in queue order (rank), left
@@ -198,6 +200,10 @@ const VIEW_MARGIN = 400;
             <div
               class="bx-wg-stage"
               (click)="releaseFocus($event)"
+              (pointerdown)="lassoStart($event)"
+              (pointermove)="lassoMove($event)"
+              (pointerup)="lassoEnd($event)"
+              (pointercancel)="lasso.set(null)"
               (keydown.escape)="focus.set(null)"
               role="group"
               [attr.aria-label]="label()"
@@ -223,7 +229,8 @@ const VIEW_MARGIN = 400;
                   [attr.data-state]="p.node.state"
                   [attr.data-highlight]="cardHighlight(p.node.id)"
                   [attr.data-role]="roles().get(p.node.id) ?? null"
-                  (click)="focus.set(p.node.id)"
+                  (pointerdown)="modified = hasModifier($event)"
+                  (click)="cardClick($event, p.node.id)"
                   [style.left.px]="p.x"
                   [style.top.px]="p.y"
                   [style.width.px]="p.width"
@@ -248,12 +255,22 @@ const VIEW_MARGIN = 400;
                     [handleContext]="p.node"
                     [bodyTemplate]="nodeTemplate()"
                     [bodyContext]="p.node"
-                    (open)="nodeOpen.emit($event)"
+                    (open)="modified || nodeOpen.emit($event)"
                     (selectionToggle)="selectionToggle.emit($event)"
                     (menuRequest)="menuRequest.emit($event)"
                     (cardKey)="onKey($event, idx, p.node.id)"
                   />
                 </div>
+              }
+              @if (lassoBox(); as b) {
+                <div
+                  class="bx-wg-lasso"
+                  aria-hidden="true"
+                  [style.left.px]="b.x"
+                  [style.top.px]="b.y"
+                  [style.width.px]="b.width"
+                  [style.height.px]="b.height"
+                ></div>
               }
               @if (raisedLines().length) {
                 <ng-container
@@ -632,6 +649,13 @@ const VIEW_MARGIN = 400;
     .bx-wg-stage {
       position: relative;
     }
+    .bx-wg-lasso {
+      position: absolute;
+      z-index: 2;
+      border: var(--bx-line-width) dashed var(--bx-accent);
+      background: color-mix(in srgb, var(--bx-accent) 12%, transparent);
+      pointer-events: none;
+    }
     .bx-wg-svg {
       position: absolute;
       pointer-events: none;
@@ -781,8 +805,13 @@ export class BxWorkGraph {
   readonly handleTemplate = input<TemplateRef<{ $implicit: WorkGraphNode }> | null>(null);
   /** The card title was activated: open the step. */
   readonly nodeOpen = output<string>();
-  /** A card's checkbox was pressed; `range` is true with Shift (add a range). */
+  /**
+   * A card's checkbox was pressed, or the card was Ctrl-clicked (Cmd-click on the Mac) or Shift-clicked; `range` is
+   * true with Shift (add the range from the last selected card in queue order).
+   */
   readonly selectionToggle = output<{ id: string; range: boolean }>();
+  /** A rubber band dragged on the empty stage touched these cards; `add` is true with Shift (add to the selection). */
+  readonly lassoSelect = output<{ ids: readonly string[]; add: boolean }>();
   /** The ⋯ button, the Menu key or Shift+F10 asked for a card's menu. */
   readonly menuRequest = output<string>();
   /** `gaps`: lines routed between the cards; `under`: straight lines under the cards, raised when lit. */
@@ -1014,9 +1043,88 @@ export class BxWorkGraph {
     return roles;
   });
 
-  /** A click on the empty stage (not on a card or a line) lets the kept focus go. */
+  /** A click on the empty stage (not on a card or a line) lets the kept focus go; the click that ends a lasso does not. */
   protected releaseFocus(ev: MouseEvent): void {
+    if (this.lassoed) {
+      this.lassoed = false;
+      return;
+    }
     if (ev.target === ev.currentTarget) this.focus.set(null);
+  }
+
+  /** Whether the press that starts a card click selects instead: Ctrl, Cmd or Shift. */
+  protected modified = false;
+  private lassoed = false;
+  /** The rubber band, in stage pixels, from where the press started to where the pointer is. */
+  protected readonly lasso = signal<{ x0: number; y0: number; x1: number; y1: number } | null>(
+    null,
+  );
+  protected readonly lassoBox = computed(() => {
+    const l = this.lasso();
+    if (!l || Math.max(Math.abs(l.x1 - l.x0), Math.abs(l.y1 - l.y0)) < LASSO_MIN_DRAG) return null;
+    return {
+      x: Math.min(l.x0, l.x1),
+      y: Math.min(l.y0, l.y1),
+      width: Math.abs(l.x1 - l.x0),
+      height: Math.abs(l.y1 - l.y0),
+    };
+  });
+
+  protected hasModifier(ev: MouseEvent): boolean {
+    return ev.ctrlKey || ev.metaKey || ev.shiftKey;
+  }
+
+  /** A click on a card keeps it in focus; with Ctrl or Cmd it toggles the card, with Shift it asks for the range. */
+  protected cardClick(ev: MouseEvent, id: string): void {
+    const modified = this.modified || this.hasModifier(ev);
+    this.modified = false;
+    const target = ev.target as Element | null;
+    if (!modified || target?.closest('.bx-sc-check, .bx-sc-more')) {
+      this.focus.set(id);
+      return;
+    }
+    this.selectionToggle.emit({ id, range: ev.shiftKey });
+  }
+
+  /** The stage point under the pointer, in layout pixels whatever the zoom. */
+  private stagePoint(ev: PointerEvent): { x: number; y: number } {
+    const stage = ev.currentTarget as HTMLElement;
+    const r = stage.getBoundingClientRect();
+    const scale = r.width > 0 ? this.layout().width / r.width : 1;
+    return { x: (ev.clientX - r.left) * scale, y: (ev.clientY - r.top) * scale };
+  }
+
+  /** A mouse or pen press on the empty stage starts a lasso; touch keeps panning the view. */
+  protected lassoStart(ev: PointerEvent): void {
+    if (ev.target !== ev.currentTarget || ev.button !== 0 || ev.pointerType === 'touch') return;
+    const p = this.stagePoint(ev);
+    this.lasso.set({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+    (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
+  }
+
+  protected lassoMove(ev: PointerEvent): void {
+    const l = this.lasso();
+    if (!l) return;
+    const p = this.stagePoint(ev);
+    this.lasso.set({ ...l, x1: p.x, y1: p.y });
+  }
+
+  protected lassoEnd(ev: PointerEvent): void {
+    if (!this.lasso()) return;
+    const box = this.lassoBox();
+    this.lasso.set(null);
+    if (!box) return;
+    this.lassoed = true;
+    const ids = this.layout()
+      .nodes.filter(
+        (p) =>
+          p.x < box.x + box.width &&
+          p.x + p.width > box.x &&
+          p.y < box.y + box.height &&
+          p.y + p.height > box.y,
+      )
+      .map((p) => p.node.id);
+    this.lassoSelect.emit({ ids, add: ev.shiftKey });
   }
 
   protected cardHighlight(id: string): WorkGraphHighlight | null {

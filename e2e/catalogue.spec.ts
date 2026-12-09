@@ -1595,6 +1595,42 @@ test.describe('catalogue', () => {
       .toBe(1);
   });
 
+  test('bx-work-graph (F-017-T15): Ctrl/Cmd-click toggles a card, a lasso on the empty stage selects the cards it touches', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('bx-work-graph:not([data-testid])');
+    const events = section.locator('[data-testid="work-graph-events"]');
+    const card = (id: string) => graph.locator(`.bx-wg-node[data-node-id="${id}"]`);
+    await card('S-03')
+      .locator('.bx-wg-title')
+      .click({ modifiers: ['ControlOrMeta'] });
+    await expect(card('S-03')).toHaveClass(/selected/);
+    await expect(events).not.toHaveText('nodeOpen: S-03');
+    await card('S-03')
+      .locator('.bx-wg-title')
+      .click({ modifiers: ['ControlOrMeta'] });
+    await expect(card('S-03')).not.toHaveClass(/selected/);
+
+    const stage = (await graph.locator('.bx-wg-stage').boundingBox())!;
+    const first = (await card('S-01').boundingBox())!;
+    expect(first.x).toBeGreaterThan(stage.x + 2);
+    await page.mouse.move(stage.x + 1, stage.y + 1);
+    await page.mouse.down();
+    await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2, { steps: 5 });
+    await expect(graph.locator('.bx-wg-lasso')).toBeVisible();
+    await page.mouse.up();
+    await expect(graph.locator('.bx-wg-lasso')).toHaveCount(0);
+    await expect(events).toHaveText('lassoSelect: S-01');
+    await expect(card('S-01')).toHaveClass(/selected/);
+    await expect(card('S-02')).not.toHaveClass(/selected/);
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] bx-work-graph:not([data-testid])')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('bx-sortable-list reorders by button, keyboard grab, pointer drag and touch, and emits the new order (F-015)', async ({
     page,
   }) => {
