@@ -640,6 +640,7 @@ const SPRITE =
         ]"
         [blockers]="[{ id: 'k1', text: 'S-24 waits for 15 Dec' }]"
         [days]="riverDays"
+        [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
       <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>

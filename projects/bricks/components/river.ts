@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { BxAlert } from './alert';
-import { BxBatchBand, type BatchBandItem } from './batch-band';
+import { BxBatchBand, type BatchBandItem, type BatchBandStatus } from './batch-band';
 import { BxTabPanel, BxTabs } from './tabs';
 
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
@@ -83,6 +83,10 @@ export interface RiverLabels {
   readonly day: string;
   readonly week: string;
   readonly genes: string;
+  /** The bands' words (F-033-T04): each status word, the done count's word and the hours left's word. */
+  readonly status: Partial<Record<BatchBandStatus, string>>;
+  readonly done: string;
+  readonly hoursLeft: string;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -101,6 +105,9 @@ const DEFAULT_LABELS: RiverLabels = {
   day: 'Day',
   week: 'Week',
   genes: 'Genes',
+  status: {},
+  done: 'done',
+  hoursLeft: 'h left',
 };
 
 /** Below this width the river shows one queue at a time, chosen with a tab. */
@@ -141,7 +148,7 @@ interface RiverPath {
  * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blockers as a band across
  * the river (a danger alert with a thick dashed border and the word). A band's click selects it (`[(selected)]`)
  * and emits `open`; the selection's dependency lines are drawn, solid to what it needs and dashed to what waits on
- * it, and those bands are marked. Every word is an input (English by default).
+ * it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
  *
  * F-033-T03: the future zone reads day by day (`days`): a date line, that day's batches per queue, its night as a
  * band with its free slot (dashed when planned, dotted when not, and the word) and its owner marks. The time zoom
@@ -281,6 +288,9 @@ interface RiverPath {
         [attr.data-link]="linkOf(b.id)"
         [batch]="b"
         [genes]="genes()"
+        [statusLabels]="words().status"
+        [doneLabel]="words().done"
+        [hoursLeftLabel]="words().hoursLeft"
         (open)="choose(b)"
       />
     </ng-template>

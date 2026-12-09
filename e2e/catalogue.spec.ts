@@ -797,6 +797,8 @@ test.describe('catalogue', () => {
       await expect(river.locator('.bx-rv-line[data-kind="waits"]')).toHaveCount(1);
       await expect(river.locator('.bx-rv-blocker')).toHaveText(/Blocked:\s*S-24 waits for 15 Dec/);
       await expect(river.locator('.bx-rv-lane[data-planned="false"]')).toContainText('(unplanned)');
+      // F-033-T04: the bands take the river's band words
+      await expect(river.locator('[data-batch-id="r-2"]')).toContainText('h rimaste');
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
