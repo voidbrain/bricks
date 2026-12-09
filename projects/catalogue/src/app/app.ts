@@ -51,6 +51,7 @@ import {
   STEP_CARD_SIZES,
   type BatchBandItem,
   type RiverBatch,
+  type RiverDay,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -638,6 +639,7 @@ const SPRITE =
           { id: 'n2', label: 'Night 10 Dec 01:00', planned: false },
         ]"
         [blockers]="[{ id: 'k1', text: 'S-24 waits for 15 Dec' }]"
+        [days]="riverDays"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
       <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
@@ -1360,6 +1362,35 @@ export class App {
       status: 'waiting',
       zone: 'future',
       dependsOn: ['r-2'],
+    },
+    {
+      ...this.batchBands[2]!,
+      id: 'r-6',
+      label: 'B·3',
+      status: 'waiting',
+      zone: 'future',
+      day: 'd1',
+    },
+    {
+      ...this.batchBands[1]!,
+      id: 'r-7',
+      label: 'A·4',
+      status: 'waiting',
+      zone: 'future',
+      day: 'd2',
+    },
+  ];
+  protected readonly riverDays: readonly RiverDay[] = [
+    {
+      id: 'd1',
+      label: 'Wed 10 Dec',
+      night: { label: 'Night 01:00', planned: true, free: '3 h free' },
+      marks: [{ id: 'm1', label: 'Owner session 19:00' }],
+    },
+    {
+      id: 'd2',
+      label: 'Thu 11 Dec',
+      night: { label: 'Night 01:00', planned: false, free: '6 h free' },
     },
   ];
   protected readonly stepCardItem: StepCardItem = {
