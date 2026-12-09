@@ -217,3 +217,65 @@ describe('BxCalendar days off and holidays (F-034-T01)', () => {
     expect(el.querySelector('[data-cal-mark-mode="holiday"]')!.textContent).toContain('Festivo');
   });
 });
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar
+      label="Sessioni"
+      anchorDate="2026-12-07"
+      [(view)]="view"
+      [sessions]="sessions"
+      [weekdayNames]="weekdays"
+      moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
+    />
+  `,
+})
+class WordsHost {
+  readonly view = signal<CalendarView>('week');
+  readonly weekdays = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+  readonly sessions: CalendarSession[] = [
+    { id: 'SES-1', date: '2026-12-07', label: 'Owner review', items: ['F-01', 'F-02'] },
+  ];
+}
+
+describe('BxCalendar session names and words (B-010-T01)', () => {
+  it("a session's name holds what it shows; the move instruction is a description", () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = el.querySelector<HTMLElement>('[data-cal-session="SES-1"] button')!;
+    const name = card.getAttribute('aria-label')!;
+    for (const shown of ['Owner review', 'F-01', 'F-02']) expect(name).toContain(shown);
+    expect(name).not.toContain('arrow keys');
+    const grid = el.querySelector<HTMLElement>('.bx-cal-grid')!;
+    const hint = el.querySelector(`#${grid.getAttribute('aria-describedby')}`)!;
+    expect(hint.textContent!.trim()).toBe(
+      'Use arrow keys or drag to move a session to another day.',
+    );
+    f.componentInstance.view.set('month');
+    f.detectChanges();
+    const chip = el.querySelector<HTMLElement>('[data-cal-session="SES-1"]')!;
+    expect(chip.getAttribute('aria-label')!.startsWith(chip.textContent!.trim())).toBe(true);
+    expect(chip.getAttribute('aria-label')).not.toContain(' on ');
+  });
+
+  it('takes the host words for the weekdays and the move instruction', () => {
+    const f = TestBed.createComponent(WordsHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect([...el.querySelectorAll('.bx-cal-wd')].map((d) => d.textContent!.trim())).toEqual([
+      'Lun',
+      'Mar',
+      'Mer',
+      'Gio',
+      'Ven',
+      'Sab',
+      'Dom',
+    ]);
+    const grid = el.querySelector<HTMLElement>('.bx-cal-grid')!;
+    expect(el.querySelector(`#${grid.getAttribute('aria-describedby')}`)!.textContent!.trim()).toBe(
+      'Usa le frecce o trascina per spostarla a un altro giorno.',
+    );
+  });
+});
