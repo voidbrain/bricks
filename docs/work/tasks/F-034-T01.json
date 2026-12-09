@@ -4,12 +4,13 @@
   "parent": "F-034",
   "title": "bx-calendar: days off and holidays, and the month view as small day squares",
   "goal": "bx-calendar: days off and holidays, and the month view as small day squares",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-08 in NERV chat (NERV F-186): bx-calendar takes days off and holidays as input and marks them with an icon and words, not colour alone",
     "Owner choices 2026-12-08 (NERV F-186-T01): holidays are shown (Italian public holidays, given by the host) without being days off by default; the owner marks or unmarks any day as a holiday or a day off on the calendar, so the component emits a day toggle the host saves",
     "The month view draws each day as a small square carrying its marks and sessions. Not this step: weekday names and dates in the page's language are B-010",
-    "Catalogue entry; unit and browser tests committed failing first; axe in every theme; phone width; CHANGELOG under Unreleased"
+    "Catalogue entry; unit and browser tests committed failing first; axe in every theme; phone width; CHANGELOG under Unreleased",
+    "2026-12-09, implemented (Queue A, batch 1): bx-calendar takes marks (CalendarDayMark: date, off or holiday, an optional holiday name) and draws each with an icon (new day-off and holiday icons) and words, never colour alone; a holiday is shown without being a day off. A Day off or Holiday mode in the header turns each day into a pressed-state toggle that emits dayToggle {date, kind}; the host saves it (the catalogue adds or removes the mark). The month view draws small day squares (as wide as their column, taller only for content, at most 42rem across) with the marks, sessions as small movable chips and night slots; markLabels gives the words (English by default). Tests committed failing first (calendar.spec.ts: 4 new), two e2e tests (every theme with axe and a keyboard toggle; the month at 320 px without overflow), CHANGELOG under Unreleased, STYLE-GUIDE row and icon list. Release: the next minor after the owner's OK"
   ],
   "dependsOn": [
     "nerv:F-186-T01"
@@ -47,6 +48,9 @@
   "prs": [
     {
       "pr": 175
+    },
+    {
+      "pr": 187
     }
   ]
 }

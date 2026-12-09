@@ -2531,6 +2531,63 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-calendar marks days off and holidays with an icon and words, toggles a day by keyboard and passes axe in every theme (F-034-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
+      await expect(
+        cal.locator('[data-cal-day="2026-12-08"] [data-cal-mark="holiday"]'),
+      ).toContainText('Holiday: Immaculate Conception');
+      await expect(cal.locator('[data-cal-day="2026-12-12"] [data-cal-mark="off"]')).toContainText(
+        'Day off',
+      );
+      const mode = cal.locator('[data-cal-mark-mode="off"]');
+      await mode.click();
+      await expect(mode).toHaveAttribute('aria-pressed', 'true');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      const wed = cal.locator('[data-cal-toggle="2026-12-09"]');
+      await wed.focus();
+      await page.keyboard.press('Enter');
+      await expect(cal.locator('[data-cal-day="2026-12-09"]')).toHaveAttribute(
+        'data-cal-marks',
+        'off',
+      );
+      // The themes share the catalogue's state: the same toggle removes the mark again.
+      await page.keyboard.press('Enter');
+      await expect(cal.locator('[data-cal-day="2026-12-09"]')).not.toHaveAttribute(
+        'data-cal-marks',
+        /off/,
+      );
+      await mode.click();
+      await expect(cal.locator('[data-cal-toggle]')).toHaveCount(0);
+    }
+  });
+
+  test('bx-calendar month view: small day squares fit a 320 px phone and pass axe (F-034-T01)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const cal = page.locator('section[data-bx-theme="base"] bx-calendar');
+    await cal.locator('[data-cal-view="month"]').click();
+    await expect(cal.locator('.bx-cal-grid.squares [data-cal-day]')).toHaveCount(35);
+    await expect(cal.locator('[data-cal-day="2026-12-08"] .bx-cal-num')).toHaveText('8');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] bx-calendar')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await cal.locator('[data-cal-view="week"]').click();
+  });
+
   test('date, time and checkbox inputs operate by keyboard and pass axe in every theme (F-008-T03)', async ({
     page,
   }) => {
