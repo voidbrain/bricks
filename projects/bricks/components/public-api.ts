@@ -36,4 +36,5 @@ export * from './tabs';
 export * from './dialog';
 export * from './draft-bar';
 export * from './batch-band';
+export * from './river';
 export * from './toast';

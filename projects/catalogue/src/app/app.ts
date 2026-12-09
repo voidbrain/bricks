@@ -40,9 +40,11 @@ import {
   BxStepCard,
   BxDraftBar,
   BxBatchBand,
+  BxRiver,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
+  type RiverBatch,
   workGraphAreaStyle,
   type BarChartDatum,
   type CalendarNightSlot,
@@ -156,6 +158,7 @@ const SPRITE =
     BxStepCard,
     BxDraftBar,
     BxBatchBand,
+    BxRiver,
     BxWorkGraph,
     CommsDemo,
     LiveDemo,
@@ -540,6 +543,21 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
+
+      <h3>River</h3>
+      <bx-river
+        data-testid="river"
+        [queues]="['Queue A', 'Queue B']"
+        [batches]="riverBatches"
+        nowLabel="now 16:40"
+        [lanes]="[
+          { id: 'n1', label: 'Night 9 Dec 01:00', planned: true },
+          { id: 'n2', label: 'Night 10 Dec 01:00', planned: false },
+        ]"
+        [blockers]="[{ id: 'k1', text: 'S-24 waits for 15 Dec' }]"
+        (open)="riverEvent.set('open: ' + $event.id)"
+      />
+      <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
 
       <h3>Work graph</h3>
       <p class="hint">
@@ -1183,6 +1201,7 @@ export class App {
   protected readonly stepCardEvent = signal('');
   protected readonly draftEvent = signal('');
   protected readonly batchEvent = signal('');
+  protected readonly riverEvent = signal('');
   protected readonly batchBands: readonly BatchBandItem[] = (
     [
       ['b-1', 'A·1', 'Queue A', 10, 10, 0, 'done'],
@@ -1205,6 +1224,20 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
+  protected readonly riverBatches: readonly RiverBatch[] = [
+    { ...this.batchBands[0]!, id: 'r-1', zone: 'past' },
+    { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
+    { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
+    { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
+    {
+      ...this.batchBands[1]!,
+      id: 'r-5',
+      label: 'A·3',
+      status: 'waiting',
+      zone: 'future',
+      dependsOn: ['r-2'],
+    },
+  ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
     title: 'Build core',
