@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "B-022-T01",
+  "parent": "B-022",
+  "title": "bx-work-graph: keep the hover highlight 150 ms after leaving a card",
+  "goal": "Moving between cards does not flash",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-09: \"the jump from one to other is flashy, maybe a delay before restoring normal state will avoid\"",
+    "A spec with a fake clock committed failing first: leaving a card keeps its highlight for 150 ms; entering another card within it switches straight to that card's highlight with no frame of the normal state; after 150 ms over empty space the normal state returns; focus moves switch at once; the timer is cleared on destroy",
+    "CHANGELOG under Unreleased (a visible change); catalogue unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/work-graph.ts",
+    "projects/bricks/components/work-graph.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-022.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 215,
+      "note": "recorded"
+    }
+  ]
+}
