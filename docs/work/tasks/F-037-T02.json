@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-037-T02",
+  "parent": "F-037",
+  "title": "bx-window-layout: windows with magnetic borders",
+  "goal": "Windows on a page move, resize and snap like herdr panes",
+  "status": "planned",
+  "acceptance": [
+    "Demand: 𖣂 NERV F-174-T02 and F-174-T03 (web terminals design, docs/decisions/web-terminals.md in NERV, proposed 2026-12-09); owner 2026-12-03: \"part of the porting of herdr, with windows with magnetic borders\"",
+    "Free windows (any projected content) move by a title bar and resize from edges and corners; an edge within a snap distance (an input, default 12 px) of the page edge or another window snaps; two windows sharing an edge resize together; no overlap after a drop; minimum size an input",
+    "Presets (one, two side by side, two by two); keyboard: Alt+arrows move, Alt+Shift+arrows resize, Alt+1…4 presets; reduced motion: no animation",
+    "The layout comes in and goes out as data (each window id with its rectangle as fractions of the area); below a width input it shows one window with tabs and never emits a changed layout",
+    "A failing spec first: snap to an edge and to a neighbour, shared-edge resize, keyboard move, narrow-width tabs",
+    "In the catalogue in every theme; axe clean; 320 px"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/bricks/styles/**",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-037.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3.5,
+    "baselineAgentHours": 3.5,
+    "estimateAgentHours": 3.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
