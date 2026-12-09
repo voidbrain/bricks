@@ -254,10 +254,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — bx-work-graph: keep the hover highlight 150 ms after leaving a card | 1 h | 0 h | 1 h | Planned | library |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — bx-work-graph: keep the hover highlight 150 ms after leaving a card | 1 h | 0 h | 1 h | Planned | library | [PR #215](https://github.com/voidbrain/bricks/pull/215) recorded |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -266,7 +266,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Recorded in this PR |
+| PR / evidence | Steps: B-022-T01: [PR #215](https://github.com/voidbrain/bricks/pull/215) recorded. Recorded in [#215](https://github.com/voidbrain/bricks/pull/215) |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
