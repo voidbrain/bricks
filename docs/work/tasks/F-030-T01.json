@@ -4,11 +4,12 @@
   "parent": "F-030",
   "title": "bx-menu: a menu popup at an anchor or a point",
   "goal": "Consumers show a keyboard-complete context menu without building one",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-menu takes items (label, value, disabled) and an anchor element or a point; it opens beside the anchor, kept inside the viewport",
     "role=\"menu\" with menuitem children; focus moves to the first item; ArrowUp/ArrowDown, Home/End, Enter and Space choose, Escape, Tab and an outside click close it and return focus to the opener",
-    "Unit tests, a Playwright check and axe in every theme committed failing first; a catalogue entry; tokens only"
+    "Unit tests, a Playwright check and axe in every theme committed failing first; a catalogue entry; tokens only",
+    "2026-12-09, implemented (Queue A, batch 5): bx-menu in projects/bricks/components/menu.ts, exported; the unit spec (menu.spec.ts: named role=menu, first item focused, arrows skip disabled and wrap, Home/End, Enter and Space choose, Escape/Tab/outside close with focus back) committed failing first; the Playwright check (e2e/catalogue.spec.ts, F-030-T01) runs axe and the keyboard path in every theme and checks the anchor and pointer placement inside the viewport; catalogue Menu demo with a button and a right-click area; listbox popover tokens only. A visual look in every theme stays To verify"
   ],
   "dependsOn": [],
   "resources": [

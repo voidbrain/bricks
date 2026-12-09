@@ -172,6 +172,58 @@ test.describe('catalogue', () => {
     expect(outline).not.toBe('none');
   });
 
+  test('bx-menu opens beside its opener or at the pointer inside the viewport, works by keyboard and is axe clean in every theme (F-030-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
+      const opener = demo.getByRole('button', { name: 'Step actions' });
+      await opener.click();
+      const menu = demo.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await expect(demo.getByRole('menuitem', { name: 'Open' })).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      const box = (await menu.boundingBox())!,
+        at = (await opener.boundingBox())!;
+      expect(Math.abs(box.x - at.x)).toBeLessThan(2);
+      await page.keyboard.press('ArrowDown');
+      await expect(demo.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(menu).toBeHidden();
+      await expect(opener).toBeFocused();
+      await expect(demo.getByTestId('menu-chosen')).toHaveText('chosen: rename');
+    }
+
+    const demo = page.locator('section[data-bx-theme="eva"] [data-testid="menu-demo"]');
+    const view = page.viewportSize()!;
+    const area = demo.getByTestId('menu-area');
+    await area.scrollIntoViewIfNeeded();
+    const areaBox = (await area.boundingBox())!;
+    await page.mouse.click(areaBox.x + 5, areaBox.y + 5, { button: 'right' });
+    const menu = demo.getByRole('menu');
+    await expect(menu).toBeVisible();
+    let box = (await menu.boundingBox())!;
+    expect(Math.abs(box.x - (areaBox.x + 5))).toBeLessThan(2);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    // Near the bottom right corner it moves inside the viewport.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await area.dispatchEvent('contextmenu', { clientX: view.width - 4, clientY: view.height - 4 });
+    await expect(menu).toBeVisible();
+    box = (await menu.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+    await page.mouse.click(2, 2);
+    await expect(menu).toBeHidden();
+  });
+
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
     page,
   }) => {
