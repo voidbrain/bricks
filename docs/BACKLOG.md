@@ -317,7 +317,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-021-T01: [PR #214](https://github.com/voidbrain/bricks/pull/214) recorded. Recorded in this PR |
+| PR / evidence | Steps: B-021-T01: [PR #214](https://github.com/voidbrain/bricks/pull/214) recorded. Recorded in [#214](https://github.com/voidbrain/bricks/pull/214) |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
