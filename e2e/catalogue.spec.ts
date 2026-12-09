@@ -149,6 +149,25 @@ test.describe('catalogue', () => {
     expect(outline).not.toBe('none');
   });
 
+  test('F-006-T13: a show/hide bx-button carries aria-expanded and aria-controls and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="expand-button"]`);
+      const button = demo.getByRole('button', { name: 'Details' });
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await expect(button).toHaveAttribute('aria-controls', `button-details-${theme}`);
+      await button.click();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await expect(demo.locator(`#button-details-${theme}`)).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="expand-button"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {

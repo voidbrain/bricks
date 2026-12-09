@@ -4,9 +4,10 @@
   "parent": "F-011",
   "title": "Confirm the scheduled maintenance run",
   "goal": "A scheduled maintenance.yml run on or after 2026-11-27 passed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "`gh -R voidbrain/bricks run list --workflow maintenance.yml` shows a `schedule` run on or after 2026-11-27 that passed"
+    "`gh -R voidbrain/bricks run list --workflow maintenance.yml` shows a `schedule` run on or after 2026-11-27 that passed",
+    "2026-12-09, checked (Queue A, batch 4): gh -R voidbrain/bricks run list --workflow maintenance.yml shows schedule runs on main every day from 2026-12-04 to 2026-12-08, all success; the newest is run 48161364610 (2026-12-08T21:06:20Z, 3m59s)"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,5 +37,10 @@
   },
   "areas": [
     "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 194
+    }
   ]
 }

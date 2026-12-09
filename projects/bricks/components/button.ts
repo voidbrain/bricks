@@ -17,6 +17,8 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       [attr.data-variant]="variant()"
       [attr.data-size]="size()"
       [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-expanded]="expanded() ?? null"
+      [attr.aria-controls]="controls() || null"
       (click)="onClick($event)"
     >
       <ng-content />
@@ -79,6 +81,10 @@ export class BxButton {
   readonly size = input<ButtonSize>('md');
   readonly disabled = input(false);
   readonly ariaLabel = input<string>('');
+  /** F-006-T13: for a button that shows or hides a panel: its state as aria-expanded (unset: not rendered). */
+  readonly expanded = input<boolean | undefined>(undefined);
+  /** F-006-T13: the id of the panel the button shows or hides, as aria-controls (unset: not rendered). */
+  readonly controls = input<string>('');
   readonly pressed = output<MouseEvent>();
 
   protected onClick(event: MouseEvent): void {
