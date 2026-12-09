@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 72.75 h agent + 0.25 h owner across 44 open steps of 14 features and 8 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 74.25 h agent + 0.25 h owner across 45 open steps of 15 features and 8 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -931,6 +931,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-038-T01: [PR #204](https://github.com/voidbrain/bricks/pull/204) recorded; [PR #205](https://github.com/voidbrain/bricks/pull/205) mono as a colour. Recorded in [#204](https://github.com/voidbrain/bricks/pull/204) |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+### <a id="f-039"></a>[✨ F-039](#top)
+
+**Loading states: a skeleton for a first load and a small spinner for a refresh**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV owner 2026-12-09: the Workshop shows lines of text while it reads ("the updating phrases maybe can show a loader at beginning", "you choose, can be both"). Bricks has no loading component, so each page writes its own text. |
+| **Reproduce** | No `bx-skeleton` or `bx-spinner` in `projects/bricks/components/`. |
+| **Check** | `F-039-T01`: `bx-skeleton` (placeholder lines, a card and a table row shape, sized by inputs) for a first load, and `bx-spinner` (small, inline, beside a label) for a refresh that keeps the content; both take theme tokens, stop moving under `prefers-reduced-motion`, and announce one polite status line (`aria-busy` on the region, a label the consumer gives); in the catalogue in every theme; axe; 320 px; a minor release after the owner's OK. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-039.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-039-T01: [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded. — |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
