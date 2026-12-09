@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-button takes aria-expanded and aria-controls for buttons that show or hide a panel",
   "goal": "NERV's Workshop side-panel button (nerv:F-164-T72) uses bx-button instead of a plain styled button",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found by NERV queue 1 on 2026-12-05: bx-button has no aria-expanded input, so nerv#1104 used a plain button",
     "bx-button takes optional expanded (boolean, sets aria-expanded) and controls (id, sets aria-controls); neither attribute is rendered when unset",
-    "Catalogue example of a show/hide button; axe clean; tests committed failing first"
+    "Catalogue example of a show/hide button; axe clean; tests committed failing first",
+    "2026-12-09, implemented (Queue A, batch 4): test first (primitives.spec.ts: aria-expanded follows expanded, aria-controls names the panel, a plain button renders neither); inputs expanded and controls on bx-button; catalogue Details button per theme with an e2e (state, controls, panel shown, axe in every theme). CHANGELOG under Unreleased (Added), STYLE-GUIDE row. Release is the owner's"
   ],
   "dependsOn": [],
   "resources": [
@@ -42,5 +43,9 @@
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 195
+    }
+  ]
 }

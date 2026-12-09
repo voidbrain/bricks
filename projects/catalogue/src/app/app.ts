@@ -244,6 +244,18 @@ const SPRITE =
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
       </div>
+      <div class="row" data-testid="expand-button">
+        <bx-button
+          size="sm"
+          [expanded]="!!shownDetails()[key]"
+          [controls]="'button-details-' + key"
+          (pressed)="toggleDetails(key)"
+          >Details</bx-button
+        >
+        @if (shownDetails()[key]) {
+          <p class="hint" [id]="'button-details-' + key">Shown by the Details button (aria-expanded).</p>
+        }
+      </div>
 
       <h3>File tree</h3>
       <div class="row" data-testid="file-tree-demo">
@@ -1562,6 +1574,11 @@ export class App {
           : e,
       ),
     );
+  }
+  /** F-006-T13: which theme's Details panel is shown. */
+  protected readonly shownDetails = signal<Readonly<Record<string, boolean>>>({});
+  protected toggleDetails(key: string): void {
+    this.shownDetails.update((shown) => ({ ...shown, [key]: !shown[key] }));
   }
   protected readonly tableSelected = signal('');
   protected readonly tableSort = signal('none');
