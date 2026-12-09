@@ -4,11 +4,12 @@
   "parent": "B-012",
   "title": "Browser suite: the all-40 and timed-toast tests hold on a slow runner",
   "goal": "A slow CI runner does not fail a green change",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-09: CI runs 48169568223 (#179) and 48160444236 (#178) failed on the all-40 axe timeout (180 s limit, 110–182 s on CI) and on the 600 ms timed toast checked in two waits",
     "The all-40 test gets a 300 s limit; the timed toast is found by its text in one visible check",
-    "The failing runs are the failing evidence (a timing flake has no deterministic local failure); CI green on this PR and on #179 and #178 after they take main"
+    "The failing runs are the failing evidence (a timing flake has no deterministic local failure); CI green on this PR and on #179 and #178 after they take main",
+    "2026-12-09 closing sweep (Queue A): closed. #183 merged on green CI (run 48193268903); #179 and #178 then took main and merged on green CI, the two tests passing in the full suite. No test: a timing flake on a slow runner has no deterministic local failure; the failing runs 48169568223 and 48160444236 are the evidence"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,10 +33,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
     "reviewed": "2026-12-09",
-    "agentHours": 0.5
+    "agentHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
   },
   "areas": [
     "library"
@@ -43,6 +46,10 @@
   "prs": [
     {
       "pr": 183
+    },
+    {
+      "pr": 186,
+      "note": "closed"
     }
   ]
 }
