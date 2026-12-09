@@ -172,6 +172,46 @@ test.describe('catalogue', () => {
     expect(outline).not.toBe('none');
   });
 
+  test('bx-file-tree opens lazy folders, moves and selects by keyboard, cuts long names in the middle and is axe clean in every theme (F-006-T10)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="file-tree-demo"]`);
+      const tree = demo.getByRole('tree');
+      const src = tree.getByRole('treeitem', { name: 'src' });
+      await expect(src).toHaveAttribute('aria-expanded', 'false');
+      await src.click();
+      await expect(src).toHaveAttribute('aria-expanded', 'true');
+      const long = tree.getByRole('treeitem', {
+        name: 'station-weather-forecast-adapter.service.ts',
+      });
+      await expect(long).toHaveAttribute('aria-level', '2');
+      await expect(long.locator('.bx-ft-name')).toContainText('…');
+      await expect(long.locator('.bx-ft-name')).toContainText('.service.ts');
+      await page.keyboard.press('ArrowDown');
+      await expect(tree.getByRole('treeitem', { name: 'app' })).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(tree.getByRole('treeitem', { name: 'main.ts' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await expect(demo.getByTestId('file-tree-selected')).toHaveText('selected: src/main.ts');
+      await page.keyboard.press('ArrowLeft');
+      await expect(src).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="file-tree-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('ArrowLeft');
+      await expect(src).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
+
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
     page,
   }) => {

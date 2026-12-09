@@ -56,6 +56,7 @@ export const ICONS = {
   // F-006-T17: one icon per step category (𖣂 NERV docs/decisions/workshop-v2.md), for 𖣂 NERV F-164-T22.
   code: ['M8 7l-5 5 5 5', 'M16 7l5 5-5 5', 'M14 4l-4 16'],
   docs: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'],
+  folder: ['M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'],
   research: ['M9 3h6', 'M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3', 'M7.5 15h9'],
   evaluation: ['M4 20h16', 'M7 20v-6', 'M12 20V6', 'M17 20v-10'],
   'owner-check': [
