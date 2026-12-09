@@ -63,3 +63,7 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 ## 2026-12-09 — areas pass
 
 [#209](https://github.com/voidbrain/bricks/pull/209): each open step without an area takes the area of its record (owner 2026-12-09, NERV chat); the lasting fix is project-harness:B-150.
+
+## 2026-12-09 — merge train #211
+
+[#211](https://github.com/voidbrain/bricks/pull/211): #207, #209 merged together from main and tested by one CI run (owner 2026-12-09: trains in every project).
