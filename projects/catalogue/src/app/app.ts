@@ -1475,8 +1475,14 @@ export class App {
   protected readonly emptyAction = signal('');
   protected readonly tableColumns: readonly TableColumn[] = [
     { id: 'name', label: 'Relay', sortable: true },
-    { id: 'channel', label: 'Channel' },
-    { id: 'queue', label: 'Queue', sortable: true, align: 'end' },
+    { id: 'channel', label: 'Channel', hint: 'The radio channel it listens on' },
+    {
+      id: 'queue',
+      label: 'Queue',
+      sortable: true,
+      align: 'end',
+      hint: 'Messages waiting to be sent',
+    },
   ];
   protected readonly tableFilters: readonly FilterDefinition[] = [
     { id: 'q', kind: 'text', label: 'Search relays', placeholder: 'Type a relay name' },
