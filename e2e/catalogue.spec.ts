@@ -260,6 +260,24 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('B-011-T01: the hints of columns past a narrow table box stay inside it; the page does not widen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const scroll = page.locator('[data-testid=table-demo] bx-data-table .scroll').first();
+    await expect(scroll.locator('th .sr-only')).toHaveCount(2);
+    // Widen the table past the window, so its hinted columns lie past the box, as NERV's many-column Summary at 390 px.
+    await scroll.evaluate(
+      (el) => ((el.querySelector('table') as HTMLElement).style.minInlineSize = '900px'),
+    );
+    expect(await scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+  });
+
   test('B-009: a data table wider than a 320 px phone scrolls from the keyboard and passes axe', async ({
     page,
   }) => {
@@ -2546,11 +2564,17 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
       await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
+      // B-010-T01: a session's name holds what it shows (the best-practice rule NERV runs is on here too).
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] bx-calendar`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+      const names = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withRules(['label-content-name-mismatch'])
+        .analyze();
+      expect(names.violations.map((v) => v.id)).toEqual([]);
     }
   });
 

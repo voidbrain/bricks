@@ -4,11 +4,12 @@
   "parent": "B-011",
   "title": "bx-data-table: the scroll box holds the header hints",
   "goal": "A hinted table never widens the page on a phone",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-08 building 𖣂 NERV:F-166-T14: the sr-only hint spans (position absolute) in th escape the unpositioned .scroll box and widen the page at 390 px; NERV works around it with ::ng-deep .scroll { position: relative }",
     "A failing test first: an e2e at 390 px with hinted columns keeps document.documentElement.scrollWidth within the window",
-    "The fix: .scroll is position: relative (or the hints are otherwise contained); axe clean; released in the next patch"
+    "The fix: .scroll is position: relative (or the hints are otherwise contained); axe clean; released in the next patch",
+    "2026-12-09, implemented (Queue A, batch 3): test first (e2e at 390 px: a table wider than the window with two hinted columns made the page 912 px wide); the fix: .scroll is position: relative. The catalogue demo's Channel and Queue columns carry hints. CHANGELOG under Unreleased. NERV can drop its ::ng-deep .scroll workaround from F-166-T14 after the release, which is the owner's"
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,9 @@
   "prs": [
     {
       "pr": 169
+    },
+    {
+      "pr": 191
     }
   ]
 }
