@@ -381,3 +381,48 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     expect(eel.querySelector('[data-testid="bx-dt-panel"]')?.textContent).toContain('r1');
   });
 });
+
+@Component({
+  imports: [BxDataTable],
+  template: `<bx-data-table label="Projects" [columns]="c" [rows]="r" [rowPanel]="p" />
+    <ng-template #p let-row><span>{{ row.id }} panel</span></ng-template>`,
+})
+class IconPanelHost {
+  readonly c: TableColumn[] = [
+    { id: 'project', label: 'Project' },
+    { id: 'steps', label: 'Steps' },
+  ];
+  readonly r: TableRow[] = [
+    {
+      id: 'p1',
+      expandable: true,
+      cells: { project: { kind: 'icon', icon: '🛰', name: 'Relay' }, steps: '3' },
+    },
+    { id: 'p2', cells: { project: { kind: 'icon', icon: '📡', name: 'Antenna' }, steps: '1' } },
+  ];
+}
+
+describe('BxDataTable icon first cell opens the row panel (F-006-T16)', () => {
+  it('an expandable row with a first-column icon cell is a named button that opens and closes the panel', () => {
+    const f = TestBed.createComponent(IconPanelHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const rows = el.querySelectorAll('tbody tr');
+    const button = rows[0].querySelector<HTMLButtonElement>('td button')!;
+    expect(button).not.toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('title')).toBe('Relay');
+    expect(button.querySelector('.sr-only')!.textContent!.trim()).toBe('Relay');
+    expect(button.querySelector('[aria-hidden="true"]')!.textContent).toBe('🛰');
+    button.click();
+    f.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('[data-testid="bx-dt-panel"]')!.textContent).toContain('p1 panel');
+    button.click();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-dt-panel"]')).toBeNull();
+    // A row that is not expandable keeps its icon cell plain.
+    expect(rows[1].querySelector('td button')).toBeNull();
+    expect(rows[1].querySelector('.icon-cell')).not.toBeNull();
+  });
+});
