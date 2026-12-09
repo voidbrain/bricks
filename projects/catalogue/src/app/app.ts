@@ -241,6 +241,18 @@ const SPRITE =
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
       </div>
+      <div class="row" data-testid="expand-button">
+        <bx-button
+          size="sm"
+          [expanded]="!!shownDetails()[key]"
+          [controls]="'button-details-' + key"
+          (pressed)="toggleDetails(key)"
+          >Details</bx-button
+        >
+        @if (shownDetails()[key]) {
+          <p class="hint" [id]="'button-details-' + key">Shown by the Details button (aria-expanded).</p>
+        }
+      </div>
 
       <h3>Icon buttons</h3>
       <div class="row" role="toolbar" aria-label="Workshop tools" data-testid="icon-buttons">
@@ -1504,6 +1516,11 @@ export class App {
         (!channel || row.cells['channel'] === channel),
     );
   });
+  /** F-006-T13: which theme's Details panel is shown. */
+  protected readonly shownDetails = signal<Readonly<Record<string, boolean>>>({});
+  protected toggleDetails(key: string): void {
+    this.shownDetails.update((shown) => ({ ...shown, [key]: !shown[key] }));
+  }
   protected readonly tableSelected = signal('');
   protected readonly tableSort = signal('none');
   /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
