@@ -59,3 +59,11 @@ PR [#75](https://github.com/voidbrain/bricks/pull/75) reconciles `project-harnes
 ## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
 
 PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.
+
+## 2026-12-09 — areas pass
+
+[#209](https://github.com/voidbrain/bricks/pull/209): each open step without an area takes the area of its record (owner 2026-12-09, NERV chat); the lasting fix is project-harness:B-150.
+
+## 2026-12-09 — merge train #211
+
+[#211](https://github.com/voidbrain/bricks/pull/211): #207, #209 merged together from main and tested by one CI run (owner 2026-12-09: trains in every project).
