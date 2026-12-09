@@ -258,6 +258,8 @@ function cellSortText(cell: TableCell | undefined): string {
       min-inline-size: 0;
     }
     .scroll {
+      /* B-011-T01: the box holds the sr-only header hints, so hints of columns past it never widen the page. */
+      position: relative;
       overflow-x: auto;
     }
     .scroll:focus-visible {

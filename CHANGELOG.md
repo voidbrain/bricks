@@ -16,6 +16,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Fixed
 - `bx-calendar` session names (B-010-T01): a session's name holds what it shows (its label and items, then its date), so axe's label-content-name-mismatch passes; the move instruction is read once as the grid's description. New inputs `weekdayNames` (Monday first) and `moveHint` take the host's words (English by default). `bx-step-card` in `block` size names itself with the words it shows, in their order, then its date.
+- `bx-data-table` header hints (B-011-T01): the scroll box is positioned, so the screen-reader hints of columns past it stay inside it and no longer widen the page on a phone.
 
 ## [0.17.0] - 2026-12-08
 
