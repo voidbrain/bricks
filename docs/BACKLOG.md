@@ -68,7 +68,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-035-t01"></a>F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-029-T06](#f-029-t06) | library | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
+| 🟡 Medium | <a id="f-035-t01"></a>F-035-T01 — bx-search-popover: results by kind under a search box, field and project toggles | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-029-T06](#f-029-t06) | library | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #185](https://github.com/voidbrain/bricks/pull/185) |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | | |
 
 <details>
@@ -78,7 +78,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-035-T01: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded. Pending; [#177](https://github.com/voidbrain/bricks/pull/177) |
+| PR / evidence | Steps: F-035-T01: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #185](https://github.com/voidbrain/bricks/pull/185). Pending; [#177](https://github.com/voidbrain/bricks/pull/177) |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |
