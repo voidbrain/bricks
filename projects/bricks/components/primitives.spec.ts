@@ -133,3 +133,34 @@ describe('form primitives (F-003-T01)', () => {
     expect(fixture.componentInstance.removed()).toBe(true);
   });
 });
+
+@Component({
+  imports: [BxButton],
+  template: `
+    <bx-button [expanded]="open()" controls="filters-panel" (pressed)="open.set(!open())">Filters</bx-button>
+    <bx-button>Plain</bx-button>
+    @if (open()) {
+      <div id="filters-panel">Filters</div>
+    }
+  `,
+})
+class ExpandHost {
+  readonly open = signal(false);
+}
+
+describe('bx-button show/hide (F-006-T13)', () => {
+  it('sets aria-expanded and aria-controls when given; renders neither when unset', async () => {
+    const fixture = TestBed.createComponent(ExpandHost);
+    await fixture.whenStable();
+    const [toggle, plain]: HTMLButtonElement[] = [
+      ...fixture.nativeElement.querySelectorAll('bx-button button'),
+    ];
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('filters-panel');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(plain.hasAttribute('aria-expanded')).toBe(false);
+    expect(plain.hasAttribute('aria-controls')).toBe(false);
+  });
+});
