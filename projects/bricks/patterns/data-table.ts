@@ -149,10 +149,24 @@ function cellSortText(cell: TableCell | undefined): string {
                   @if (cell && typeof cell !== 'string') {
                     @switch (cell.kind) {
                       @case ('icon') {
-                        <span class="icon-cell" [attr.title]="cell.name">
-                          <span aria-hidden="true">{{ cell.icon }}</span>
-                          <span class="sr-only">{{ cell.name }}</span>
-                        </span>
+                        @if (row.expandable && $first && rowPanel()) {
+                          <!-- F-006-T16: a first-column icon opens the row panel, as a text first cell does. -->
+                          <button
+                            type="button"
+                            class="select icon-cell"
+                            [attr.title]="cell.name"
+                            [attr.aria-expanded]="isPanelOpen(row.id, null)"
+                            (click)="togglePanel(row.id, null, $event)"
+                          >
+                            <span aria-hidden="true">{{ cell.icon }}</span>
+                            <span class="sr-only">{{ cell.name }}</span>
+                          </button>
+                        } @else {
+                          <span class="icon-cell" [attr.title]="cell.name">
+                            <span aria-hidden="true">{{ cell.icon }}</span>
+                            <span class="sr-only">{{ cell.name }}</span>
+                          </span>
+                        }
                       }
                       @case ('mark') {
                         @if (cell.expandable || row.expandable) {
@@ -316,6 +330,11 @@ function cellSortText(cell: TableCell | undefined): string {
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
+    }
+    .select.icon-cell {
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
     }
     .mark,
     .mark-btn {

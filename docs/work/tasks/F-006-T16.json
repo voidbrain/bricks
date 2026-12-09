@@ -4,10 +4,11 @@
   "parent": "F-006",
   "title": "bx-data-table: an icon cell in the first column opens the row panel",
   "goal": "A table whose first column is an icon can still open its row panel",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-08 building 𖣂 NERV:F-166-T14 (owner 2026-12-05: the project as its icon, and a click on the project opens the panel in place): in an expandable row with a rowPanel, only a text first cell becomes the panel button; an icon cell stays plain",
-    "A failing test first; a first-column icon cell in an expandable row is a button with aria-expanded, the icon's name for screen readers and on hover, that opens and closes the panel as a text first cell does; catalogue example; axe clean; released in the next minor"
+    "A failing test first; a first-column icon cell in an expandable row is a button with aria-expanded, the icon's name for screen readers and on hover, that opens and closes the panel as a text first cell does; catalogue example; axe clean; released in the next minor",
+    "2026-12-09, implemented (Queue A, batch 3): test first (data-table.spec.ts: an expandable row's first-column icon cell is a button with aria-expanded, the icon's name as title and sr-only text, opening and closing the panel; a row that is not expandable keeps it plain). The change: the icon case renders a .select button when the row is expandable, first and has a rowPanel; at least 24 px. Catalogue Projects table and an e2e that opens and closes it with axe in every theme. CHANGELOG under Unreleased (Added). The release is the owner's"
   ],
   "dependsOn": [],
   "resources": [

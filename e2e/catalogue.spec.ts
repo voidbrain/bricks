@@ -237,6 +237,29 @@ test.describe('catalogue', () => {
     await expect(details).toHaveAttribute('open', '');
   });
 
+  test('F-006-T16: a first-column icon opens the row panel, is named, and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`,
+      );
+      const open = demo.getByRole('button', { name: 'Relay' });
+      await expect(open).toHaveAttribute('aria-expanded', 'false');
+      await open.click();
+      await expect(open).toHaveAttribute('aria-expanded', 'true');
+      await expect(demo.locator('[data-testid="bx-dt-panel"]')).toContainText('relay');
+      await expect(demo.getByRole('button', { name: 'Antenna' })).toHaveCount(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await open.click();
+      await expect(demo.locator('[data-testid="bx-dt-panel"]')).toHaveCount(0);
+    }
+  });
+
   test('B-009: a data table wider than a 320 px phone scrolls from the keyboard and passes axe', async ({
     page,
   }) => {

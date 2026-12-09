@@ -773,6 +773,17 @@ const SPRITE =
       </div>
       <p class="hint" data-testid="table-selected">rowSelect: {{ tableSelected() || 'none' }}</p>
       <p class="hint" data-testid="table-sort">sortChange: {{ tableSort() }}</p>
+      <div data-testid="table-panel-demo">
+        <bx-data-table
+          [label]="'Projects (' + key + ')'"
+          [columns]="projectColumns"
+          [rows]="projectRows"
+          [rowPanel]="projectPanel"
+        />
+        <ng-template #projectPanel let-row>
+          <p class="hint">{{ row.id }}: the project's steps open here, in place.</p>
+        </ng-template>
+      </div>
 
       <h3>Dialog</h3>
       <div class="row" data-testid="dialog-demo">
@@ -1504,6 +1515,22 @@ export class App {
         (!channel || row.cells['channel'] === channel),
     );
   });
+  /** F-006-T16: a first-column icon opens the row panel of an expandable row. */
+  protected readonly projectColumns: readonly TableColumn[] = [
+    { id: 'project', label: 'Project' },
+    { id: 'steps', label: 'Steps', align: 'end' },
+  ];
+  protected readonly projectRows: readonly TableRow[] = [
+    {
+      id: 'relay',
+      expandable: true,
+      cells: { project: { kind: 'icon', icon: '🛰', name: 'Relay' }, steps: '3' },
+    },
+    {
+      id: 'antenna',
+      cells: { project: { kind: 'icon', icon: '📡', name: 'Antenna' }, steps: '1' },
+    },
+  ];
   protected readonly tableSelected = signal('');
   protected readonly tableSort = signal('none');
   /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
