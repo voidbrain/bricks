@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-038-T01",
+  "parent": "F-038",
+  "title": "The mono theme in dark and light: greys only, status and chart tones by shape, greyscale images",
+  "goal": "NERV and the other projects can pick a black, white and grey look",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-09 (NERV chat): \"monochromatic, black, white and shades. everything, icons too\"",
+    "styles/themes/mono.css and the themes API: `mono` with `data-bx-mode` dark (default) and light; every colour token black, white or a grey; `data-bx-accent` has no effect on mono",
+    "Status (ok, warning, error, info) and chart tones stay distinguishable without hue: icon, word, weight, line style or fill pattern; components that show a status already pair it with an icon or word, checked in the catalogue",
+    "Images and emoji inside a mono root render in greys (a `filter: grayscale(1)` on img, svg images and emoji text), icons follow currentColor",
+    "WCAG AA in both modes (4.5:1 text, 3:1 UI parts), axe clean, the contrast checks in the browser suite; the catalogue switcher offers mono; a failing spec first for the theme API; style guide Themes table and CHANGELOG updated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/styles/themes/**",
+    "projects/bricks/themes/**",
+    "projects/bricks/components/**",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-038.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
