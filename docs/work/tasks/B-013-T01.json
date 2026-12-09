@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-013-T01",
+  "parent": "B-013",
+  "title": "bx-batch-band: its button's name contains its visible text",
+  "goal": "A band passes axe's Label in Name rule wherever it is used",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-09 by NERV F-181-T03: axe label-content-name-mismatch on every bx-batch-band button (aria-label with commas, text with no separators)",
+    "The band's accessible name contains its visible text; the catalogue's batch band and river axe runs add the wcag21a tag; a test that fails first",
+    "NERV then drops its exception for this rule in test/workshop-river.browser.mjs once the fix is released"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/batch-band.ts",
+    "projects/bricks/components/batch-band.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-013.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 200,
+      "note": "batch 6, recorded"
+    }
+  ]
+}
