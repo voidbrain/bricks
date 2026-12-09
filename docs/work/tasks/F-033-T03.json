@@ -60,6 +60,10 @@
     {
       "pr": 201,
       "note": "0.19.0 release"
+    },
+    {
+      "pr": 203,
+      "note": "closed after the 0.19.0 release"
     }
   ]
 }
