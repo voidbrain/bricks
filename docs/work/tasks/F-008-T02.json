@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "docs/adoption/grover.md",
-    "Released in a published version named here"
+    "Released in a published version named here",
+    "Owner 2026-12-09 in chat (\"questions ok both\"): Grover's look ships as a theme in Bricks, as NERV's Eva theme does (projects/bricks/styles/themes/eva.css); Grover selects it"
   ],
   "dependsOn": [
     "F-008-T01",
@@ -46,5 +47,10 @@
   },
   "areas": [
     "adoption"
+  ],
+  "prs": [
+    {
+      "pr": 199
+    }
   ]
 }
