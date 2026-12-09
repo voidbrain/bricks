@@ -35,6 +35,8 @@ import {
   BxToast,
   BxToggle,
   BxIconButton,
+  BxFileTree,
+  type FileTreeEntry,
   BxMenu,
   type MenuItem,
   type MenuPoint,
@@ -123,6 +125,7 @@ const SPRITE =
   selector: 'cat-root',
   imports: [
     BxAlert,
+    BxFileTree,
     BxMenu,
     BxApprovalCard,
     BxAvatar,
@@ -256,6 +259,20 @@ const SPRITE =
         @if (shownDetails()[key]) {
           <p class="hint" [id]="'button-details-' + key">Shown by the Details button (aria-expanded).</p>
         }
+      </div>
+
+      <h3>File tree</h3>
+      <div class="row" data-testid="file-tree-demo">
+        <bx-file-tree
+          [label]="'Project files (' + key + ')'"
+          [entries]="fileTree()"
+          [maxName]="24"
+          [expanded]="fileTreeOpen()[key] ?? []"
+          (expandedChange)="setFileTreeOpen(key, $event)"
+          [(selected)]="fileTreeSelected"
+          (opened)="loadFolder($event)"
+        />
+        <span class="hint" data-testid="file-tree-selected">selected: {{ fileTreeSelected() || 'none' }}</span>
       </div>
 
       <h3>Menu</h3>
@@ -1561,6 +1578,42 @@ export class App {
         (!channel || row.cells['channel'] === channel),
     );
   });
+  /** F-006-T10: the file tree demo; src loads its children when first opened, as a host would. */
+  protected readonly fileTree = signal<readonly FileTreeEntry[]>([
+    { path: 'src', name: 'src', kind: 'folder' },
+    {
+      path: 'docs',
+      name: 'docs',
+      kind: 'folder',
+      children: [{ path: 'docs/guide.md', name: 'guide.md', kind: 'file' }],
+    },
+    { path: 'README.md', name: 'README.md', kind: 'file' },
+  ]);
+  protected readonly fileTreeOpen = signal<Record<string, readonly string[]>>({});
+  protected readonly fileTreeSelected = signal('');
+  protected setFileTreeOpen(key: string, open: readonly string[]): void {
+    this.fileTreeOpen.update((all) => ({ ...all, [key]: open }));
+  }
+  protected loadFolder(path: string): void {
+    this.fileTree.update((list) =>
+      list.map((e) =>
+        e.path === path && !e.children
+          ? {
+              ...e,
+              children: [
+                { path: 'src/app', name: 'app', kind: 'folder', children: [] },
+                { path: 'src/main.ts', name: 'main.ts', kind: 'file' },
+                {
+                  path: 'src/station-weather-forecast-adapter.service.ts',
+                  name: 'station-weather-forecast-adapter.service.ts',
+                  kind: 'file',
+                },
+              ],
+            }
+          : e,
+      ),
+    );
+  }
   /** F-006-T16: a first-column icon opens the row panel of an expandable row. */
   protected readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },

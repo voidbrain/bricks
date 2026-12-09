@@ -39,4 +39,5 @@ export * from './batch-band';
 export * from './search-popover';
 export * from './river';
 export * from './toast';
+export * from './file-tree';
 export * from './menu';
