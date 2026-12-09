@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-09
+
+The batch river and its pieces (bx-river, bx-batch-band), the search popover, lasso selection, bx-menu, bx-file-tree, calendar days off and holidays, and accessibility fixes. Nothing breaks.
+
 ### Added
 - `bx-file-tree` (`BxFileTree`, `FileTreeEntry`, `truncateMiddle`; F-006-T10): a folder tree with lazy folders (the host loads children on `opened`), the ARIA tree keyboard, `[(expanded)]` and `[(selected)]`, and long names cut in the middle; a `folder` icon joins the set.
 - `bx-data-table` icon first cell (F-006-T16): in an expandable row with a `rowPanel`, a first-column `icon` cell is a button (at least 24 px) that opens and closes the panel in place, named by the icon's name for screen readers and on hover, as a text first cell does. Catalogue: a Projects table.
