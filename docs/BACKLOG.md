@@ -541,9 +541,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | `nerv:F-186-T01` | — | ⏳ | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | `nerv:F-186-T01` | — | 🤖 | — | — |
 
-💻 **→** Next: F-034-T01 — bx-calendar: days off and holidays, and the month view as small day squares (Planned).
+💻 **→** Next: F-034-T01 — bx-calendar: days off and holidays, and the month view as small day squares (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -555,7 +555,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — bx-calendar: days off and holidays, and the month view as small day squares | — | 0 h | 3 h | Planned | `nerv:F-186-T01` | — | one-version | [PR #175](https://github.com/voidbrain/bricks/pull/175) |
+| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — bx-calendar: days off and holidays, and the month view as small day squares | — | 0 h | 3 h | Implemented; verification pending | `nerv:F-186-T01` | — | one-version | [PR #175](https://github.com/voidbrain/bricks/pull/175); [PR #187](https://github.com/voidbrain/bricks/pull/187) |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | | |
 
 <details>
@@ -565,7 +565,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-034-T01: [PR #175](https://github.com/voidbrain/bricks/pull/175). Pending |
+| PR / evidence | Steps: F-034-T01: [PR #175](https://github.com/voidbrain/bricks/pull/175); [PR #187](https://github.com/voidbrain/bricks/pull/187). Pending |
 | Opened | 2026-12-08 |
 | Verification | Pending |
 | Reviewed | 2026-12-08 |

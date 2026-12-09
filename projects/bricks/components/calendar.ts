@@ -1,4 +1,5 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output, signal } from '@angular/core';
+import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export type CalendarView = 'week' | 'month';
@@ -10,6 +11,29 @@ export interface CalendarSession {
   readonly label: string;
   readonly items: readonly string[];
 }
+
+/** F-034-T01: a day off (no work planned) or a public holiday (shown, not a day off unless also marked so). */
+export type CalendarMarkKind = 'off' | 'holiday';
+
+export interface CalendarDayMark {
+  /** ISO date (YYYY-MM-DD). */
+  readonly date: string;
+  readonly kind: CalendarMarkKind;
+  /** The holiday's name, given by the host (e.g. "Christmas"). */
+  readonly label?: string;
+}
+
+/** The calendar's words for the marks and the mark modes; English by default, the host passes its own. */
+export interface CalendarMarkLabels {
+  readonly off: string;
+  readonly holiday: string;
+  /** The name of the mark-mode buttons' group. */
+  readonly mark: string;
+}
+
+const MARK_LABELS: CalendarMarkLabels = { off: 'Day off', holiday: 'Holiday', mark: 'Mark days' };
+const MARK_ICONS: Record<CalendarMarkKind, string> = { off: 'day-off', holiday: 'holiday' };
+const MARK_KINDS: readonly CalendarMarkKind[] = ['off', 'holiday'];
 
 export interface CalendarNightSlot {
   readonly id: string;
@@ -66,37 +90,59 @@ function mondayOf(day: number): number {
  */
 @Component({
   selector: 'bx-calendar',
-  imports: [BxStepCard],
+  imports: [BxIcon, BxStepCard],
   template: `
     <div class="bx-cal" data-testid="bx-calendar">
       <div class="bx-cal-head">
         <span class="bx-cal-title">{{ label() }}</span>
-        <div class="bx-cal-group" role="group" [attr.aria-label]="label() + ' view'">
-          <button
-            type="button"
-            class="bx-cal-btn"
-            [class.active]="view() === 'week'"
-            [attr.aria-pressed]="view() === 'week'"
-            data-cal-view="week"
-            (click)="view.set('week')"
-          >
-            Week
-          </button>
-          <button
-            type="button"
-            class="bx-cal-btn"
-            [class.active]="view() === 'month'"
-            [attr.aria-pressed]="view() === 'month'"
-            data-cal-view="month"
-            (click)="view.set('month')"
-          >
-            Month
-          </button>
+        <div class="bx-cal-tools">
+          <div class="bx-cal-group" role="group" [attr.aria-label]="label() + ' view'">
+            <button
+              type="button"
+              class="bx-cal-btn"
+              [class.active]="view() === 'week'"
+              [attr.aria-pressed]="view() === 'week'"
+              data-cal-view="week"
+              (click)="view.set('week')"
+            >
+              Week
+            </button>
+            <button
+              type="button"
+              class="bx-cal-btn"
+              [class.active]="view() === 'month'"
+              [attr.aria-pressed]="view() === 'month'"
+              data-cal-view="month"
+              (click)="view.set('month')"
+            >
+              Month
+            </button>
+          </div>
+          <div class="bx-cal-group" role="group" [attr.aria-label]="words().mark">
+            @for (kind of markKinds; track kind) {
+              <button
+                type="button"
+                class="bx-cal-btn"
+                [class.active]="markMode() === kind"
+                [attr.aria-pressed]="markMode() === kind"
+                [attr.data-cal-mark-mode]="kind"
+                (click)="markMode.set(markMode() === kind ? null : kind)"
+              >
+                <bx-icon [name]="markIcon[kind]" />
+                {{ words()[kind] }}
+              </button>
+            }
+          </div>
         </div>
       </div>
 
       <div class="bx-cal-scroll">
-        <div class="bx-cal-grid" role="region" [attr.aria-label]="label()">
+        <div
+          class="bx-cal-grid"
+          [class.squares]="view() === 'month'"
+          role="region"
+          [attr.aria-label]="label()"
+        >
           @for (wd of weekdays; track wd) {
             <div class="bx-cal-wd">{{ wd }}</div>
           }
@@ -104,34 +150,79 @@ function mondayOf(day: number): number {
             <div
               class="bx-cal-day"
               [class.outside]="day.outside"
+              [class.off]="day.kinds.includes('off')"
               [attr.data-cal-day]="day.iso"
+              [attr.data-cal-marks]="day.kinds.length ? day.kinds.join(' ') : null"
               (dragover)="onDragOver($event)"
               (drop)="onDrop($event, day.iso)"
             >
-              <span class="bx-cal-date">{{ day.iso.slice(5) }}</span>
+              @if (markMode(); as kind) {
+                <button
+                  type="button"
+                  class="bx-cal-toggle"
+                  [attr.data-cal-toggle]="day.iso"
+                  [attr.aria-pressed]="day.kinds.includes(kind)"
+                  [attr.aria-label]="day.iso + ': ' + words()[kind].toLowerCase()"
+                  (click)="dayToggle.emit({ date: day.iso, kind })"
+                >
+                  {{ view() === 'month' ? day.num : day.iso.slice(5) }}
+                </button>
+              } @else if (view() === 'month') {
+                <span class="bx-cal-num">{{ day.num }}</span>
+              } @else {
+                <span class="bx-cal-date">{{ day.iso.slice(5) }}</span>
+              }
+              @for (m of day.marks; track m.kind) {
+                <span class="bx-cal-mark" [attr.data-cal-mark]="m.kind" [attr.title]="markText(m)">
+                  <bx-icon [name]="markIcon[m.kind]" />
+                  <span [class.bx-sr-only]="view() === 'month'">{{ markText(m) }}</span>
+                </span>
+              }
               @for (s of day.sessions; track s.id) {
-                <bx-step-card
-                  class="bx-cal-card"
-                  size="block"
-                  [item]="sessionCard(s)"
-                  [draggable]="true"
-                  [attr.data-cal-session]="s.id"
-                  [ariaLabel]="
-                    s.label + ' on ' + s.date + '. Use arrow keys or drag to move to another day.'
-                  "
-                  (dragstart)="onDragStart($event, s.id)"
-                  (keydown)="onSessionKey($event, s)"
-                  (cardDragStart)="onDragStart($event, s.id)"
-                  (cardKey)="onSessionKey($event, s)"
-                />
+                @if (view() === 'month') {
+                  <button
+                    type="button"
+                    class="bx-cal-chip"
+                    draggable="true"
+                    [attr.data-cal-session]="s.id"
+                    [attr.aria-label]="
+                      s.label + ' on ' + s.date + '. Use arrow keys or drag to move to another day.'
+                    "
+                    (dragstart)="onDragStart($event, s.id)"
+                    (keydown)="onSessionKey($event, s)"
+                  >
+                    {{ s.label }}
+                  </button>
+                } @else {
+                  <bx-step-card
+                    class="bx-cal-card"
+                    size="block"
+                    [item]="sessionCard(s)"
+                    [draggable]="true"
+                    [attr.data-cal-session]="s.id"
+                    [ariaLabel]="
+                      s.label + ' on ' + s.date + '. Use arrow keys or drag to move to another day.'
+                    "
+                    (dragstart)="onDragStart($event, s.id)"
+                    (keydown)="onSessionKey($event, s)"
+                    (cardDragStart)="onDragStart($event, s.id)"
+                    (cardKey)="onSessionKey($event, s)"
+                  />
+                }
               }
               @for (n of day.nights; track n.id) {
-                <bx-step-card
-                  class="bx-cal-card"
-                  size="block"
-                  [item]="nightCard(n)"
-                  [attr.data-cal-night]="n.id"
-                />
+                @if (view() === 'month') {
+                  <span class="bx-cal-chip night" [attr.data-cal-night]="n.id"
+                    >{{ n.hours }} h · {{ n.model }}</span
+                  >
+                } @else {
+                  <bx-step-card
+                    class="bx-cal-card"
+                    size="block"
+                    [item]="nightCard(n)"
+                    [attr.data-cal-night]="n.id"
+                  />
+                }
               }
             </div>
           }
@@ -160,6 +251,11 @@ function mondayOf(day: number): number {
       font-weight: var(--bx-font-weight-medium);
       color: var(--bx-text);
     }
+    .bx-cal-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-2);
+    }
     .bx-cal-group {
       display: inline-flex;
       gap: var(--bx-space-1);
@@ -175,6 +271,10 @@ function mondayOf(day: number): number {
       color: var(--bx-text);
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
+    }
+    .bx-cal-btn bx-icon,
+    .bx-cal-mark bx-icon {
+      --bx-icon-size: 1em;
     }
     .bx-cal-btn.active {
       background: var(--bx-accent);
@@ -210,8 +310,80 @@ function mondayOf(day: number): number {
       flex-direction: column;
       gap: var(--bx-space-1);
     }
-    .bx-cal-day.outside {
+    .bx-cal-day.outside,
+    .bx-cal-day.off {
       background: var(--bx-surface-sunken);
+    }
+    /* F-034-T01: the month view as small day squares; the week view keeps its wide columns. */
+    .bx-cal-grid.squares {
+      min-width: 0;
+      max-inline-size: 42rem;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .squares .bx-cal-wd {
+      padding: 2px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .squares .bx-cal-day {
+      /* A square as wide as its column; content that needs more grows it taller, never wider. */
+      min-block-size: auto;
+      aspect-ratio: 1;
+      padding: 2px;
+      gap: 2px;
+      min-inline-size: 0;
+    }
+    .bx-cal-num {
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      color: var(--bx-text);
+    }
+    .bx-cal-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text);
+    }
+    .bx-cal-toggle {
+      box-sizing: border-box;
+      align-self: start;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+      cursor: pointer;
+    }
+    .bx-cal-toggle[aria-pressed='true'] {
+      border-style: solid;
+      border-color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-cal-chip {
+      box-sizing: border-box;
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+      text-align: start;
+      cursor: grab;
+    }
+    .bx-cal-chip.night {
+      line-height: 22px;
+      cursor: default;
     }
     .bx-cal-date {
       font-size: var(--bx-font-size-xs);
@@ -231,6 +403,15 @@ export class BxCalendar {
   readonly nightSlots = input<readonly CalendarNightSlot[]>([]);
   /** Emitted when a session is moved to another day by drag-and-drop or keyboard. */
   readonly sessionMove = output<{ id: string; date: string }>();
+  /** F-034-T01: days off and holidays, each marked with an icon and words. */
+  readonly marks = input<readonly CalendarDayMark[]>([]);
+  readonly markLabels = input<Partial<CalendarMarkLabels>>({});
+  /** F-034-T01: in a mark mode, a day's toggle asks the host to add or remove that mark; the host saves it. */
+  readonly dayToggle = output<{ date: string; kind: CalendarMarkKind }>();
+  protected readonly markMode = signal<CalendarMarkKind | null>(null);
+  protected readonly markKinds = MARK_KINDS;
+  protected readonly markIcon = MARK_ICONS;
+  protected readonly words = computed(() => ({ ...MARK_LABELS, ...this.markLabels() }));
 
   protected readonly weekdays = WEEKDAYS;
   protected readonly sessionCard = calendarSessionToStepCard;
@@ -247,6 +428,11 @@ export class BxCalendar {
     const nightsByDay = new Map<string, CalendarNightSlot[]>();
     for (const n of this.nightSlots()) {
       nightsByDay.set(n.date, [...(nightsByDay.get(n.date) ?? []), n]);
+    }
+    const marksByDay = new Map<string, CalendarDayMark[]>();
+    for (const m of this.marks()) {
+      const day = marksByDay.get(m.date) ?? [];
+      if (!day.some((x) => x.kind === m.kind)) marksByDay.set(m.date, [...day, m]);
     }
 
     let startDay: number;
@@ -265,7 +451,10 @@ export class BxCalendar {
 
     const out: {
       iso: string;
+      num: number;
       outside: boolean;
+      marks: CalendarDayMark[];
+      kinds: CalendarMarkKind[];
       sessions: CalendarSession[];
       nights: CalendarNightSlot[];
     }[] = [];
@@ -274,15 +463,24 @@ export class BxCalendar {
       const iso = formatDay(cur);
       const outside =
         this.view() === 'month' && new Date(cur * DAY_MS).getUTCMonth() !== anchorMonth;
+      const marks = marksByDay.get(iso) ?? [];
       out.push({
         iso,
+        num: new Date(cur * DAY_MS).getUTCDate(),
         outside,
+        marks,
+        kinds: marks.map((m) => m.kind),
         sessions: sessionsByDay.get(iso) ?? [],
         nights: nightsByDay.get(iso) ?? [],
       });
     }
     return out;
   });
+
+  protected markText(mark: CalendarDayMark): string {
+    const word = this.words()[mark.kind];
+    return mark.label ? `${word}: ${mark.label}` : word;
+  }
 
   protected onDragStart(ev: DragEvent, id: string): void {
     this.draggedId = id;
