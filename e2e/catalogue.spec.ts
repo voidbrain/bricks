@@ -1126,7 +1126,8 @@ test.describe('catalogue', () => {
   test('all 40 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
     page,
   }) => {
-    test.setTimeout(180_000);
+    // 110–182 s on a CI runner (B-012).
+    test.setTimeout(300_000);
     const preview = page.locator('[data-testid="variant-preview"]');
     for (const { theme, mode, accent } of THEME_COMBINATIONS) {
       const at = `${theme}·${mode}·${accent}`;
@@ -1982,9 +1983,11 @@ test.describe('catalogue', () => {
     // A toast appearing (and auto-dismissing) never takes focus from where the reader is.
     await trigger.focus();
     await trigger.click();
-    const timed = section.locator('[data-testid="timed-toast"]');
+    // One check: the 600 ms toast may be gone before a second wait on a slow runner (B-012).
+    const timed = section.locator('[data-testid="timed-toast"]', {
+      hasText: 'Saved the relay settings.',
+    });
     await expect(timed).toBeVisible();
-    await expect(timed).toContainText('Saved the relay settings.');
     await expect(trigger).toBeFocused();
     await expect(timed).toBeHidden({ timeout: 5000 });
     await expect(trigger).toBeFocused();
