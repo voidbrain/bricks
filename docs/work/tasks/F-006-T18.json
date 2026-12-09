@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-006-T18",
+  "parent": "F-006",
+  "title": "bx-step-card shows a step's category icon",
+  "goal": "NERV's Workshop cards and rows mark each step with its category",
+  "status": "planned",
+  "acceptance": [
+    "For 𖣂 NERV F-164-T22 (owner 2026-12-03: an icon per category on every card and list row): the category icons of F-006-T17 exist, but StepCardItem and WorkGraphNode carry no category, so bx-work-graph's matrix and tree cards cannot show one (found 2026-12-08 by Queue 3)",
+    "StepCardItem gains an optional category icon name and its label; bx-step-card draws the icon in every size that has room (full, row, block) with the label as its accessible name and tooltip; bx-work-graph passes it from WorkGraphNode; nothing changes when it is absent",
+    "A failing test first (step-card.spec.ts); token colours only; the catalogue shows a card with a category; CHANGELOG entry; released in the next minor (owner approves the release)"
+  ],
+  "dependsOn": [
+    "F-006-T17"
+  ],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "projects/bricks/components/work-graph.ts",
+    "projects/catalogue/src/app/app.ts",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-08",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 180
+    }
+  ]
+}
