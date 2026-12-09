@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-017-T16",
+  "parent": "F-017",
+  "title": "bx-work-graph and bx-step-card: queue mark with a runner icon; Matrix rows by lane",
+  "goal": "NERV shows and groups every view by queue without a local copy of the graph (for 𖣂 NERV:F-185-T06)",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-09 by 𖣂 NERV:F-185-T06 (Queue A, batch 1): NERV's step asks for a queue mark (runner icon and name) on cards, tree and list rows, and Matrix rows by queue and by lane (agent, night, owner), drawn by the Bricks graph component. Bricks today shows the queue as bare text on the full card only, has no runner icon, and the Matrix groups by area, project or queue, not by lane",
+    "A new runner icon in the set; the queue mark draws the icon with the queue's name on full cards and on tree and list rows, words and icon, never colour alone",
+    "WorkGraphNode gains an optional lane (agent, night, owner, as words given by the host) and WorkGraphMatrixRowBy gains lane",
+    "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 188
+    }
+  ]
+}
