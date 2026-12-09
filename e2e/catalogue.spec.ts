@@ -582,6 +582,53 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('search popover (F-035-T01): typing opens results by kind, arrows and Enter open one, toggles filter, axe with it open in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const search = section.locator('[data-testid="search-popover"]');
+      const box = search.getByRole('combobox', { name: 'Search' });
+      await box.fill('river');
+      await expect(box).toHaveAttribute('aria-expanded', 'true');
+      const list = search.getByRole('listbox', { name: 'Results' });
+      await expect(list.getByRole('group', { name: 'Steps (3)' })).toBeVisible();
+      await expect(list.getByRole('option', { name: '1 more' })).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="search-popover"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await search.getByRole('button', { name: 'Project B' }).click();
+      await expect(search.getByRole('button', { name: 'Project B' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+      await expect(list.getByRole('group', { name: 'Steps (2)' })).toBeVisible();
+      await expect(box).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(section.locator('[data-testid="search-events"]')).toHaveText('open: record R-1');
+      await expect(box).toHaveAttribute('aria-expanded', 'false');
+      await box.fill('river');
+      // The themes share the catalogue's state: switch Project B back on for the next one.
+      await search.getByRole('button', { name: 'Project B' }).click();
+      await page.keyboard.press('Escape');
+      await expect(box).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
+
+  test('search popover (F-035-T01): at 320 px the popover fits the phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const search = page.locator('[data-testid="search-popover"]').first();
+    await search.getByRole('combobox', { name: 'Search' }).fill('river');
+    await expect(search.getByRole('listbox', { name: 'Results' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme', async ({
     page,
   }) => {
