@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "B-021-T01",
+  "parent": "B-021",
+  "title": "bx-work-graph's Text list rows are bx-step-card rows with project, area and kind",
+  "goal": "The list and the graph show a step the same way",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-09: \"text list too. clean but missing\" (Your turn's Text list)",
+    "A spec committed failing first: each Text list and List-layout row renders bx-step-card size row with project icon and name, area colour and name, kind, state, hours, slack and the critical mark; dependencies and unlocks stay on the row; the bx-wg-row markup and its CSS go (no dead code)",
+    "axe in every theme; catalogue sample shows a list with areas; CHANGELOG under Unreleased; STYLE-GUIDE row"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/work-graph.ts",
+    "projects/bricks/components/work-graph.spec.ts",
+    "projects/bricks/components/step-card.ts",
+    "CHANGELOG.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-021.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ]
+}
