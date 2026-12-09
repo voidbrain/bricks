@@ -1163,7 +1163,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
-| — | <a id="b-012-t01"></a>B-012-T01 — Browser suite: the all-40 and timed-toast tests hold on a slow runner | 0.5 h | 0 h | Completed | [PR #183](https://github.com/voidbrain/bricks/pull/183) |
+| — | <a id="b-012-t01"></a>B-012-T01 — Browser suite: the all-40 and timed-toast tests hold on a slow runner | 0.5 h | 0 h | Completed | [PR #183](https://github.com/voidbrain/bricks/pull/183); [PR #186](https://github.com/voidbrain/bricks/pull/186) closed |
 
 </details>
 
@@ -1174,7 +1174,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-012-T01: [PR #183](https://github.com/voidbrain/bricks/pull/183). Pending |
+| PR / evidence | Steps: B-012-T01: [PR #183](https://github.com/voidbrain/bricks/pull/183); [PR #186](https://github.com/voidbrain/bricks/pull/186) closed. Pending |
 | Opened | 2026-12-09 |
 | Verification | Green CI on #183, #179 and #178 |
 | Reviewed | 2026-12-09 |
