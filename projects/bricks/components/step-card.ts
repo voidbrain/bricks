@@ -150,11 +150,12 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             }
             <span class="bx-sc-id">{{ item().title }}</span>
           </span>
+          <!-- B-010-T01: a space between the parts, so the text read in the name is "title subtitle meta". -->
           @if (item().subtitle) {
-            <span class="bx-sc-sub">{{ item().subtitle }}</span>
+            &ngsp;<span class="bx-sc-sub">{{ item().subtitle }}</span>
           }
           @if (item().meta) {
-            <span class="bx-sc-meta-text">{{ item().meta }}</span>
+            &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
           }
         </button>
       } @else if (size() === 'box') {
@@ -595,7 +596,8 @@ export class BxStepCard {
 
   protected readonly blockAriaLabel = computed(() => {
     const it = this.item();
-    return [it.title, it.start, it.subtitle, it.meta].filter(Boolean).join(', ');
+    // B-010-T01: the words the block shows, in their order, then its date, so the name holds the visible text.
+    return [it.title, it.subtitle, it.meta, it.start].filter(Boolean).join(', ');
   });
 
   protected readonly boxAriaLabel = computed(() => {

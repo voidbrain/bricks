@@ -4,11 +4,12 @@
   "parent": "B-010",
   "title": "bx-calendar: a session's name holds what it shows, and its words can be translated",
   "goal": "Screen reader users hear what a session shows, in the page language",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-07 building 𖣂 NERV:F-170-T03 (the calendar of owner sessions and night runs): axe label-content-name-mismatch on `.bx-cal-session`: the button's aria-label is `label + ' on ' + date + '. Use arrow keys or drag to move to another day.'`, so the items shown inside are not in its name; the weekday names (Mon…Sun) and that sentence are English only, with no input to translate them. NERV works around it by putting the items in the label",
     "A failing test first: a session with items reports label-content-name-mismatch; an Italian page cannot get Italian weekdays",
-    "The fix: the name holds the visible label and items (the move instruction as an aria-describedby description), and inputs for the weekday names and the instruction (English by default); axe clean in every theme; released in the next patch"
+    "The fix: the name holds the visible label and items (the move instruction as an aria-describedby description), and inputs for the weekday names and the instruction (English by default); axe clean in every theme; released in the next patch",
+    "2026-12-09, implemented (Queue A, batch 2): tests first (calendar.spec.ts: the name holds the label and items, the move instruction is the grid's description, host weekday names and instruction; step-card.spec.ts: a block card's name is its shown words in order, then the date; the calendar e2e now also runs label-content-name-mismatch in every theme). The fix: the week view's block cards keep bx-step-card's own name (title, items, meta, then the date; spaces between the parts so the read text matches), a month chip is named label and date, and the instruction is read once (aria-describedby); new inputs weekdayNames and moveHint (English by default). CHANGELOG under Unreleased, STYLE-GUIDE row. The release is the owner's; NERV's workaround in F-170-T03 can go after it"
   ],
   "dependsOn": [],
   "resources": [

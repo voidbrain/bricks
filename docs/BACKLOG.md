@@ -305,7 +305,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-010-T01 — bx-calendar: a session's name holds what it shows, and its words can be translated (Planned).
+💻 **→** Next: B-010-T01 — bx-calendar: a session's name holds what it shows, and its words can be translated (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -317,7 +317,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-010-t01"></a>B-010-T01 — bx-calendar: a session's name holds what it shows, and its words can be translated | 1 h | 0 h | 1 h | Planned | library |
+| 🟢 Small | <a id="b-010-t01"></a>B-010-T01 — bx-calendar: a session's name holds what it shows, and its words can be translated | 1 h | 0 h | 1 h | Implemented; verification pending | library |
 | 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>

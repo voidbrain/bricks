@@ -68,6 +68,7 @@ export function calendarNightToStepCard(night: CalendarNightSlot): StepCardItem 
 
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+let nextCalendarId = 0;
 
 function parseDay(iso: string): number {
   const t = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
@@ -142,8 +143,10 @@ function mondayOf(day: number): number {
           [class.squares]="view() === 'month'"
           role="region"
           [attr.aria-label]="label()"
+          [attr.aria-describedby]="hintId"
         >
-          @for (wd of weekdays; track wd) {
+          <p class="bx-sr-only" [id]="hintId">{{ moveHint() }}</p>
+          @for (wd of weekdayNames(); track $index) {
             <div class="bx-cal-wd">{{ wd }}</div>
           }
           @for (day of days(); track day.iso) {
@@ -185,9 +188,7 @@ function mondayOf(day: number): number {
                     class="bx-cal-chip"
                     draggable="true"
                     [attr.data-cal-session]="s.id"
-                    [attr.aria-label]="
-                      s.label + ' on ' + s.date + '. Use arrow keys or drag to move to another day.'
-                    "
+                    [attr.aria-label]="s.label + ', ' + s.date"
                     (dragstart)="onDragStart($event, s.id)"
                     (keydown)="onSessionKey($event, s)"
                   >
@@ -200,9 +201,6 @@ function mondayOf(day: number): number {
                     [item]="sessionCard(s)"
                     [draggable]="true"
                     [attr.data-cal-session]="s.id"
-                    [ariaLabel]="
-                      s.label + ' on ' + s.date + '. Use arrow keys or drag to move to another day.'
-                    "
                     (dragstart)="onDragStart($event, s.id)"
                     (keydown)="onSessionKey($event, s)"
                     (cardDragStart)="onDragStart($event, s.id)"
@@ -413,7 +411,11 @@ export class BxCalendar {
   protected readonly markIcon = MARK_ICONS;
   protected readonly words = computed(() => ({ ...MARK_LABELS, ...this.markLabels() }));
 
-  protected readonly weekdays = WEEKDAYS;
+  /** B-010-T01: the weekday names, Monday first (English by default). */
+  readonly weekdayNames = input<readonly string[]>(WEEKDAYS);
+  /** B-010-T01: how to move a session, read once as the grid's description (English by default). */
+  readonly moveHint = input('Use arrow keys or drag to move a session to another day.');
+  protected readonly hintId = `bx-cal-hint-${nextCalendarId++}`;
   protected readonly sessionCard = calendarSessionToStepCard;
   protected readonly nightCard = calendarNightToStepCard;
   private draggedId: string | null = null;
