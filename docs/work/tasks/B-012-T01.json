@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-012-T01",
+  "parent": "B-012",
+  "title": "Browser suite: the all-40 and timed-toast tests hold on a slow runner",
+  "goal": "A slow CI runner does not fail a green change",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-09: CI runs 48169568223 (#179) and 48160444236 (#178) failed on the all-40 axe timeout (180 s limit, 110–182 s on CI) and on the 600 ms timed toast checked in two waits",
+    "The all-40 test gets a 300 s limit; the timed toast is found by its text in one visible check",
+    "The failing runs are the failing evidence (a timing flake has no deterministic local failure); CI green on this PR and on #179 and #178 after they take main"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-012.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0.5
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
