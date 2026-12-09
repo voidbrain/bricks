@@ -635,7 +635,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-011-T04 — Confirm the scheduled maintenance run (Planned).
+💻 **→** Next: F-011-T04 — Confirm the scheduled maintenance run (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -647,7 +647,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-011-t04"></a>F-011-T04 — Confirm the scheduled maintenance run | 0.25 h | 0 h | 0.25 h | Planned | maintenance | — |
+| 🟢 Small | <a id="f-011-t04"></a>F-011-T04 — Confirm the scheduled maintenance run | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | maintenance | — |
 | 🟢 Small | **Total** | 2 h | 0 h (0 of 4 steps recorded) | 0.25 h | 3 of 4 completed | | |
 
 <details><summary>Done steps (3)</summary>
