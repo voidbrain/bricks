@@ -4,7 +4,7 @@
   "parent": "B-012",
   "title": "Browser suite: the all-40 and timed-toast tests hold on a slow runner",
   "goal": "A slow CI runner does not fail a green change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-09: CI runs 48169568223 (#179) and 48160444236 (#178) failed on the all-40 axe timeout (180 s limit, 110–182 s on CI) and on the 600 ms timed toast checked in two waits",
     "The all-40 test gets a 300 s limit; the timed toast is found by its text in one visible check",
@@ -40,5 +40,9 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 183
+    }
+  ]
 }

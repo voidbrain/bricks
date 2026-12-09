@@ -378,7 +378,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-012-T01 — Browser suite: the all-40 and timed-toast tests hold on a slow runner (Planned).
+💻 **→** Next: B-012-T01 — Browser suite: the all-40 and timed-toast tests hold on a slow runner (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -388,10 +388,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Browser suite: the all-40 and timed-toast tests hold on a slow runner | — | 0 h | 0.5 h | Planned | library |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Browser suite: the all-40 and timed-toast tests hold on a slow runner | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #183](https://github.com/voidbrain/bricks/pull/183) |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -400,7 +400,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Pending |
+| PR / evidence | Steps: B-012-T01: [PR #183](https://github.com/voidbrain/bricks/pull/183). Pending |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
