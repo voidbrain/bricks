@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-040-T02",
+  "parent": "F-040",
+  "title": "Bring the backlog ledger up to main: every merged PR named",
+  "goal": "The ledger and records name every merged PR",
+  "status": "planned",
+  "acceptance": [
+    "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-D): the ledger is behind main by 141 merged PRs (#208 back)",
+    "npm run reconcile:draft for the log entry; each merged PR is named by a record, a step's prs or the reconciliation log; check:freshness reports no merged PR missing"
+  ],
+  "dependsOn": [
+    "F-040-T01"
+  ],
+  "resources": [
+    "docs/archive/**",
+    "docs/BACKLOG.md",
+    "docs/work/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run check:freshness"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "maintenance"
+  ]
+}

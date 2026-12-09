@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-020-T01",
+  "parent": "B-020",
+  "title": "Bring the catalogue under its bundle budget, or raise it with the reason",
+  "goal": "The catalogue build is warning-free",
+  "status": "planned",
+  "acceptance": [
+    "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-G): initial bundle 587.95 kB over the 500 kB warning budget (358.82 kB on 2026-12-02)",
+    "The grown chunks measured and named; the catalogue's pages load lazily, or angular.json raises the budget with the reason beside it; npm run build prints no budget warning; npm run test:browser passes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "angular.json",
+    "projects/catalogue/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "maintenance"
+  ]
+}

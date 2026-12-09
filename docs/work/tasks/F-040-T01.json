@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-040-T01",
+  "parent": "F-040",
+  "title": "Reconcile the harness from v10.27.0 to v12.4.0",
+  "goal": "Bricks runs the current harness rules and tools",
+  "status": "planned",
+  "acceptance": [
+    "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-D): 34 copied or adapted files behind v12.4.0; code-scanning alert #1 in the copied tools/work-usage.mjs is project-harness:B-142",
+    "APPLY.md, \"Reconciling\": copied files from the v12.4.0 tag, adapted files reconciled by hand from the template diff, project overrides kept and marked; .harness.json version 12.4.0",
+    "check:freshness lists no template drift; check:fast, npm test and test:browser pass; a fresh-context review of the copied tool changes before merge",
+    "Code-scanning alert #1 closes once the template's fix (project-harness:B-142) is copied; if that fix has not shipped, the step names the alert as open and why"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "AGENTS.md",
+    "docs/**",
+    "tools/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run check:freshness"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "areas": [
+    "maintenance"
+  ]
+}

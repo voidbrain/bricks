@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-019-T01",
+  "parent": "B-019",
+  "title": "The root manifest follows each release, or says it is not versioned",
+  "goal": "The root version never misleads",
+  "status": "planned",
+  "acceptance": [
+    "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-F): root package.json 0.5.0, library 0.19.0",
+    "A test in tools/ committed failing first: the root and library versions match after a release, or the root is private with version 0.0.0; the release procedure in docs/agents/areas.md says which"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "package.json",
+    "docs/agents/areas.md",
+    "tools/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:tools"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "maintenance"
+  ]
+}

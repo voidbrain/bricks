@@ -4,14 +4,15 @@
   "parent": "F-035",
   "title": "bx-search-popover: results by kind under a search box, field and project toggles",
   "goal": "One search jumps to any record, step, area or idea",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV F-169-T14 (owner 2026-12-07 in chat: \"change search: opens popover, records steps areas ideas are rows showing results, click will send to best appropriate page. id, title desc will be activable inside popover. this must work together with projects -> make it projects icons buttons toggle, to include / eclude them.\")",
     "Typing opens a popover under the box (combobox pattern: arrows move, Enter opens, Escape closes, focus stays in the box); inside, one group per kind given as input (for example Records, Steps, Areas, Ideas), each listing its matches (icon, ID, title, the matched words marked) with a count and \"more\"",
     "Enter or a click emits `resultOpen` with the kind and id; the app decides the page",
     "Inside the popover, field toggles (for example ID, Title, Description) and a row of icon toggle buttons (aria-pressed, the name on hover) emit their state; the app filters",
     "Every word is an input; unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; style-guide line; CHANGELOG under Unreleased",
-    "2026-12-08, implemented (queue 2 batch 3): projects/bricks/components/search-popover.ts on bx-listbox: typing opens the popover; one group per kind with its count; the first limit results (icon, ID, title, detail, typed words marked) and an \"N more\" row that shows the rest; arrows, Enter (resultOpen with kind and id), Escape, focus kept in the box and kept open while focus moves to a toggle; field toggles and project icon toggles (aria-pressed, the name as aria-label and title) through [(fieldsOn)] and [(projectsOn)]; every word an input. Spec committed failing first (8 tests; one expectation narrowed to the label because the listbox puts label and detail in adjacent spans); catalogue entry where the catalogue filters as an app would; e2e in every theme with axe while open, and at 320 px no horizontal scroll; style-guide line; CHANGELOG under Unreleased. Not done here: the minor release, which needs the owner's approval"
+    "2026-12-08, implemented (queue 2 batch 3): projects/bricks/components/search-popover.ts on bx-listbox: typing opens the popover; one group per kind with its count; the first limit results (icon, ID, title, detail, typed words marked) and an \"N more\" row that shows the rest; arrows, Enter (resultOpen with kind and id), Escape, focus kept in the box and kept open while focus moves to a toggle; field toggles and project icon toggles (aria-pressed, the name as aria-label and title) through [(fieldsOn)] and [(projectsOn)]; every word an input. Spec committed failing first (8 tests; one expectation narrowed to the label because the listbox puts label and detail in adjacent spans); catalogue entry where the catalogue filters as an app would; e2e in every theme with axe while open, and at 320 px no horizontal scroll; style-guide line; CHANGELOG under Unreleased. Not done here: the minor release, which needs the owner's approval",
+    "2026-12-09, closed by the full audit (docs/audits/2026-12-09-full.md, finding FD-B): shipped in 0.18.0, release run 48244184599 (https://github.com/voidbrain/bricks/actions/runs/48244184599), success; npm lists @voidbrain/bricks 0.18.0. The release did not close it, as docs/agents/areas.md (release step 6) asks"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,8 +44,8 @@
     "size": "small",
     "estimate": "3 h agent",
     "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-08",
-    "agentHours": 3,
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "ownerHours": 0

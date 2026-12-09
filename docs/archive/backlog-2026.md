@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 1 | 0 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 6 | 3 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 7 | 0 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
@@ -368,6 +368,282 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+## Closed 2026-12-09
+
+### B-009
+
+**bx-data-table's scroll region cannot take keyboard focus (axe scrollable-region-focusable, 0.14.0)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-07 adopting 0.14.0 in 𖣂 NERV (NERV#1217): on NERV's Summary at 390 px, axe reports scrollable-region-focusable on `bx-data-table > .scroll`. The wrapper scrolls sideways when the table is wider than its box but is not focusable, and in 0.14.0 the table may hold no focusable cell, so a keyboard user cannot scroll it. With 0.13.0 the same NERV check passed. It blocks NERV's adoption of 0.14.0. |
+| **Reproduce** | A `bx-data-table` wider than its box (390 px) with no sortable column or action cell: axe reports scrollable-region-focusable on `.scroll`. |
+| **Check** | `B-009-T01`: a failing test first; the `.scroll` wrapper is a labelled, focusable region; axe clean in every theme; released as 0.14.1. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-07: recorded from NERV#1217's CI (job 146504311506). B-009-T01 implemented and released as 0.14.1 (owner OK in chat, "ok fix"). Next: NERV#1217 adopts 0.14.1 with the Summary axe check green, then close.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | bricks#156; NERV#1217 CI job 146504311506 |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### B-010
+
+**bx-calendar: a session's accessible name leaves out its items, and its words are English only**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-07 building 𖣂 NERV:F-170-T03: axe reports label-content-name-mismatch on `.bx-cal-session`, because its aria-label is the label, the date and an English move instruction, while the items it shows are not in it. The weekday names and that instruction are English only, with no input to translate them, so NERV's Italian page shows "Mon … Sun". NERV puts the items into the label to stay axe clean. |
+| **Reproduce** | A `bx-calendar` session with items: axe reports label-content-name-mismatch; any page language shows English weekdays. |
+| **Check** | `B-010-T01`: a failing test first; the name holds the visible label and items (the instruction as a description); translatable weekday names and instruction; axe clean in every theme; released in the next patch. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-07: recorded while building NERV's calendar (NERV F-170-T03). `B-010-T01` next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Pending |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### B-011
+
+**bx-data-table: header hints escape the scroll box and widen the page**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-08 building 𖣂 NERV:F-166-T14: a column hint is sr-only text (position absolute) inside its th, and `.scroll` is not positioned, so the hints of columns past the box are placed against the host and the page grows wider than the screen (NERV Summary at 390 px). NERV works around it with `::ng-deep .scroll { position: relative }`. |
+| **Reproduce** | A `bx-data-table` with hints on more columns than fit at 390 px: `document.documentElement.scrollWidth` exceeds the window. |
+| **Check** | `B-011-T01`: a failing test first (an e2e at 390 px with hinted columns keeps the page within the window); the scroll box holds the hints; released in the next patch. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-08: recorded while building NERV's Projects table (NERV F-166-T14). `B-011-T01` next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Pending |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### F-011
+
+**Turn on the dormant procedure settings and prove the maintenance workflow runs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | The 2026-11-26 dormant-checks sweep (coordinator `docs/audits/2026-11-26-dormant-checks.md`, rows S1, S2, S3, S5, W1) found no periodic reviews (`reviews` unset), coverage regressions that only warn (`coverage.enforce` unset), work-usage measurement off, no `behaviour.runner`, and a daily maintenance workflow that had never run (the repository was created on 2026-11-25). |
+| **Reproduce** | `.harness.json` on `main` `d94b3fc`: no `reviews`, no `coverage.enforce`, `workUsage.enabled: false`, `behaviour` `{times: 3}`; `gh run list --workflow maintenance.yml`: no runs. |
+| **Check** | `.harness.json` sets `reviews` (token, architecture, skills at 30 days), `coverage.enforce: true`, `workUsage.enabled: true` and `behaviour.runner`; the first architecture review with its outside-landscape comparison is `docs/reviews/architecture/2026-11-26.md`; CI passes with enforcement on (or a real drop is fixed or recorded); a manual maintenance run passed (run 45798439293, 2026-11-26) and a scheduled one runs on 2026-11-27 (F-011-T04). First token and skills reviews: F-011-T03. |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-02: F-011-T03 implemented on this branch: first token review [docs/reviews/token/2026-12-02.md](../reviews/token/2026-12-02.md) (repo-internal rule-load, work-usage and friction measurements only; the outside-practice scan was not run — the session was offline — and is deferred to the next review) and first skills review [docs/reviews/skills/2026-12-02.md](../reviews/skills/2026-12-02.md) (one candidate, `consumer-ui-inventory`, proposed as a project skill, not created by this change). F-011-T04 verified: `gh run list --workflow maintenance.yml` on 2026-12-02 shows six consecutive `schedule` runs all `success` (2026-11-26 through 2026-12-02). Token-review findings carried for the F-010 audit: rule load over budget on 6 counts (always 3,646 vs 3,500; five triggers over 5,000), and bricks work-usage has no token counts yet (2 jobs, coverage unavailable) until sessions run under `work:launch`. The 2026-11-26 note below is stale: `work:pr` is now a script on this tree.
+
+2026-11-26: owner decisions in chat: "Accept all fixes", "coverage enforcement all", "work-usage all", and "ok" to the behaviour runner (Claude Code, `claude -p`). F-011-T01 (settings) and F-011-T02 (first architecture review) implemented; maintenance workflow dispatched by hand, run [45798439293](https://github.com/voidbrain/bricks/actions/runs/45798439293) passed. No behaviour campaign was run (each run costs agent time; on demand). `work:pr` is not a script here yet (sweep T7): PR numbers are written by hand.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#23](https://github.com/voidbrain/bricks/pull/23) (CI 45799175183 green); T03/T04: branch `feat/f-011-procedure-settings` (PR pending); [#58](https://github.com/voidbrain/bricks/pull/58) |
+| Opened | 2026-11-26 |
+| Verification | Unit/integration · 2026-12-02 · F-011-T01 and F-011-T02 verified in #23 CI 45799175183 (coverage enforced, architecture review current); manual maintenance run 45798439293 and 2026-11-26 schedule run 45878730658 green; F-011-T04 VERIFIED: schedule runs 2026-11-27, 2026-11-28, 2026-11-29, 2026-11-30 and 2026-12-02 all `success` (`gh run list --workflow maintenance.yml`, 2026-12-02); Pending: F-011-T03 (implemented on this branch, reviews dated 2026-12-02; verified once this PR's CI is green) |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### F-030
+
+**bx-menu: a menu popup for a button or a point, for card menus**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07, from 𖣂 NERV:F-164-T04: the Workshop card needs a context menu (⋯ button, right-click, long press, Menu key and Shift+F10, as `bx-work-graph` already emits `menuRequest`), and Bricks has no menu popup to show one. |
+| **Reproduce** | The catalogue has no menu component; `bx-work-graph`'s `menuRequest` has nothing to open. |
+| **Check** | `F-030-T01`: `bx-menu` opens at an anchor element or a point, items as `role="menu"` / `menuitem`, arrow keys, Home/End, Enter, Escape and outside click close it and return focus; unit tests, a Playwright check and axe in every theme; shipped in the next release for 𖣂 NERV:F-164-T96. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-07: recorded from 𖣂 NERV:F-164-T04 (nerv#1234). `F-030-T01` next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#160](https://github.com/voidbrain/bricks/pull/160) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### F-032
+
+**One draft bar for pending changes: Commit, Drop, Re-apply and PR status**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07: NERV F-184-T07 (NERV#1250) merged NERV's three commit bars into one `nerv-draft-bar` in NERV. The owner rule is Bricks first: UI components start in bricks. |
+| **Reproduce** | NERV `web/src/draft-bar.ts`; bricks has no draft or commit bar. |
+| **Check** | `F-032-T01`: bx-draft-bar with its states, catalogue entry, browser and axe test, minor release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-07: recorded from NERV F-184-T07. F-032-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | [#165](https://github.com/voidbrain/bricks/pull/165) |
+| Opened | 2026-12-07 |
+| Verification | Pending |
+| Reviewed | 2026-12-07 |
+
+</details>
+
+---
+
+### F-034
+
+**bx-calendar: days off and holidays, and the month view as small day squares**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-08 in NERV chat: "should also mark day slot not available, already planned? should see formatted dates / names of week in week view, month view small squares? chrismas, weekends, etc?" bx-calendar has no way to mark a day as off or a holiday, and NERV needs it for its availability (NERV F-186). |
+| **Reproduce** | Catalogue, bx-calendar: no input marks a day off or a holiday; the week view and the month view as they are today. |
+| **Check** | `F-034-T01`: bx-calendar takes days off and holidays (marked with an icon and words, not colour alone), its month view (weekday names in the page's language are B-010) draws each day as a small square with its marks; catalogue entry, unit and browser tests, axe in every theme; shipped in a minor release after the owner's OK. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-09: F-034-T01 implemented (Queue A): days off and holidays with icons and words, a mark mode that emits dayToggle, and the month view as small day squares. Next: the PR, then the release after the owner's OK. 2026-12-08: recorded from the owner's calendar questions in NERV chat (NERV F-186); waits on NERV F-186-T01, the design the owner picks. F-034-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Pending |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
+
+</details>
+
+---
+
+### F-035
+
+**A search popover: results by kind, field and project toggles**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-07, owner in NERV chat (NERV F-169-T14): NERV's Workshop search should open a popover with one row per kind (records, steps, areas, ideas), each result opening its page, field toggles and project icon toggles inside. Bricks has a combobox with one flat list, no grouped results and no toggles. Bricks first: it is built here, then NERV F-169-T14 wires its data. |
+| **Reproduce** | The catalogue has no search popover; `bx-combobox` lists one flat set of options. |
+| **Check** | `F-035-T01` with a catalogue entry, unit and browser tests, axe in every theme; a minor release after the owner's OK. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-09: Closed by the 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-B): every step shipped in a published release (run named on each step) or met its acceptance; the release did not close it. 2026-12-08: recorded from NERV F-169-T14 (Bricks first). F-035-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Pending; [#177](https://github.com/voidbrain/bricks/pull/177) |
+| Opened | 2026-12-08 |
+| Verification | Pending |
+| Reviewed | 2026-12-08 |
 
 </details>
 
