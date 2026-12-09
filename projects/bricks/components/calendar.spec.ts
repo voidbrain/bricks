@@ -3,6 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import {
   BxCalendar,
+  type CalendarDayMark,
+  type CalendarMarkKind,
+  type CalendarMarkLabels,
   type CalendarNightSlot,
   type CalendarSession,
   type CalendarView,
@@ -111,5 +114,106 @@ describe('BxCalendar (F-024-T02)', () => {
     const sun = (f.nativeElement as HTMLElement).querySelector('[data-cal-day="2026-12-13"]')!;
     expect(sun.querySelectorAll('[data-cal-session]').length).toBe(2);
     expect(sun.querySelectorAll('[data-cal-night]').length).toBe(2);
+  });
+});
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar
+      anchorDate="2026-12-07"
+      [(view)]="view"
+      [sessions]="sessions"
+      [marks]="marks()"
+      [markLabels]="labels()"
+      (dayToggle)="toggled.set($event)"
+    />
+  `,
+})
+class MarkHost {
+  readonly view = signal<CalendarView>('week');
+  readonly toggled = signal<{ date: string; kind: CalendarMarkKind } | null>(null);
+  readonly sessions: CalendarSession[] = [
+    { id: 'SES-9', date: '2026-12-24', label: 'Plan review', items: [] },
+  ];
+  readonly marks = signal<CalendarDayMark[]>([
+    { date: '2026-12-08', kind: 'off' },
+    { date: '2026-12-25', kind: 'holiday', label: 'Christmas' },
+  ]);
+  readonly labels = signal<Partial<CalendarMarkLabels>>({});
+}
+
+describe('BxCalendar days off and holidays (F-034-T01)', () => {
+  it('marks a day off and a holiday with an icon and words, not colour alone', () => {
+    const f = TestBed.createComponent(MarkHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const off = el.querySelector('[data-cal-day="2026-12-08"]')!;
+    expect(off.getAttribute('data-cal-marks')).toBe('off');
+    expect(off.querySelector('[data-cal-mark="off"] bx-icon')).not.toBeNull();
+    expect(off.querySelector('[data-cal-mark="off"]')!.textContent).toContain('Day off');
+
+    f.componentInstance.view.set('month');
+    f.detectChanges();
+    const xmas = el.querySelector('[data-cal-day="2026-12-25"]')!;
+    expect(xmas.getAttribute('data-cal-marks')).toBe('holiday');
+    expect(xmas.querySelector('[data-cal-mark="holiday"]')!.textContent).toContain(
+      'Holiday: Christmas',
+    );
+    expect(
+      el.querySelector('[data-cal-day="2026-12-09"]')!.getAttribute('data-cal-marks'),
+    ).toBeNull();
+  });
+
+  it('the month view draws each day as a small square with its marks and sessions', () => {
+    const f = TestBed.createComponent(MarkHost);
+    f.componentInstance.view.set('month');
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('.bx-cal-grid')!.classList).toContain('squares');
+    const days = el.querySelectorAll('[data-cal-day]');
+    expect(days.length).toBe(35);
+    const eve = el.querySelector('[data-cal-day="2026-12-24"]')!;
+    expect(eve.querySelector('.bx-cal-num')!.textContent!.trim()).toBe('24');
+    expect(eve.querySelector('[data-cal-session="SES-9"]')!.textContent).toContain('Plan review');
+  });
+
+  it('a mark mode turns each day into a toggle that emits dayToggle; none leaves days plain', () => {
+    const f = TestBed.createComponent(MarkHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-cal-toggle]')).toBeNull();
+
+    const offMode = el.querySelector<HTMLButtonElement>('[data-cal-mark-mode="off"]')!;
+    offMode.click();
+    f.detectChanges();
+    expect(offMode.getAttribute('aria-pressed')).toBe('true');
+    const wed = el.querySelector<HTMLButtonElement>('[data-cal-toggle="2026-12-09"]')!;
+    expect(wed.getAttribute('aria-pressed')).toBe('false');
+    expect(wed.getAttribute('aria-label')).toBe('2026-12-09: day off');
+    wed.click();
+    expect(f.componentInstance.toggled()).toEqual({ date: '2026-12-09', kind: 'off' });
+    expect(el.querySelector('[data-cal-toggle="2026-12-08"]')!.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+
+    el.querySelector<HTMLButtonElement>('[data-cal-mark-mode="holiday"]')!.click();
+    f.detectChanges();
+    el.querySelector<HTMLButtonElement>('[data-cal-toggle="2026-12-08"]')!.click();
+    expect(f.componentInstance.toggled()).toEqual({ date: '2026-12-08', kind: 'holiday' });
+
+    el.querySelector<HTMLButtonElement>('[data-cal-mark-mode="holiday"]')!.click();
+    f.detectChanges();
+    expect(el.querySelector('[data-cal-toggle]')).toBeNull();
+  });
+
+  it('takes the host words for the marks and the mode buttons', () => {
+    const f = TestBed.createComponent(MarkHost);
+    f.componentInstance.labels.set({ off: 'Giorno libero', holiday: 'Festivo', mark: 'Segna' });
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-cal-mark="off"]')!.textContent).toContain('Giorno libero');
+    expect(el.querySelector('[role="group"][aria-label="Segna"]')).not.toBeNull();
+    expect(el.querySelector('[data-cal-mark-mode="holiday"]')!.textContent).toContain('Festivo');
   });
 });
