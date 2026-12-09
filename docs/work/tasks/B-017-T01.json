@@ -15,7 +15,7 @@
   "resources": [
     "projects/bricks/components/sunburst-chart.ts",
     "projects/bricks/components/chart-base.ts",
-    "projects/bricks/components/*.spec.ts",
+    "projects/bricks/components/sunburst-chart.spec.ts",
     "docs/work/records/B-017.md",
     "CHANGELOG.md",
     "generated:backlog-views"
@@ -47,5 +47,10 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 208,
+      "note": "recorded"
+    }
+  ]
 }
