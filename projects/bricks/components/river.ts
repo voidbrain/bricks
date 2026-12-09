@@ -1,0 +1,360 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+} from '@angular/core';
+import { BxAlert } from './alert';
+import { BxBatchBand, type BatchBandItem } from './batch-band';
+import { BxTabPanel, BxTabs } from './tabs';
+
+export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
+export type RiverZone = (typeof RIVER_ZONES)[number];
+
+/** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
+export interface RiverBatch extends BatchBandItem {
+  readonly zone: RiverZone;
+  readonly dependsOn?: readonly string[];
+}
+
+/** Incoming work in the future zone, such as a night run or an owner session: dashed when planned, dotted when not. */
+export interface RiverLane {
+  readonly id: string;
+  readonly label: string;
+  readonly planned: boolean;
+}
+
+/** Something on the road that stops the river, across every column. */
+export interface RiverBlocker {
+  readonly id: string;
+  readonly text: string;
+}
+
+export interface RiverLabels {
+  readonly past: string;
+  readonly running: string;
+  readonly queued: string;
+  readonly future: string;
+  /** Names the queue tabs on a phone. */
+  readonly queues: string;
+  readonly blocked: string;
+  readonly planned: string;
+  readonly unplanned: string;
+}
+
+const DEFAULT_LABELS: RiverLabels = {
+  past: 'Past',
+  running: 'Running',
+  queued: 'Queued',
+  future: 'Future',
+  queues: 'Queues',
+  blocked: 'Blocked',
+  planned: 'planned',
+  unplanned: 'unplanned',
+};
+
+/** Below this width the river shows one queue at a time, chosen with a tab. */
+const RIVER_PHONE_WIDTH = 480;
+
+export interface RiverLink {
+  readonly from: string;
+  readonly to: string;
+  /** `needs`: the selected batch needs `from`; `waits`: `to` waits on the selected batch. */
+  readonly kind: 'needs' | 'waits';
+}
+
+/** The dependency lines of the selected batch: from each batch it needs, and to each batch that waits on it. */
+export function riverLinks(batches: readonly RiverBatch[], selected: string | null): RiverLink[] {
+  if (selected === null) return [];
+  const known = new Set(batches.map((b) => b.id));
+  const self = batches.find((b) => b.id === selected);
+  if (!self) return [];
+  const needs = (self.dependsOn ?? [])
+    .filter((id) => known.has(id))
+    .map((id): RiverLink => ({ from: id, to: selected, kind: 'needs' }));
+  const waits = batches
+    .filter((b) => b.dependsOn?.includes(selected))
+    .map((b): RiverLink => ({ from: selected, to: b.id, kind: 'waits' }));
+  return [...needs, ...waits];
+}
+
+interface RiverPath {
+  readonly key: string;
+  readonly d: string;
+  readonly kind: RiverLink['kind'];
+}
+
+/**
+ * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
+ * queued and future, with the present as a labelled line between past and running. Each queue is a column of
+ * `bx-batch-band`s; narrower than a phone, one queue shows at a time, chosen with `bx-tabs`. The future zone also
+ * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blockers as a band across
+ * the river (a danger alert with a thick dashed border and the word). A band's click selects it (`[(selected)]`)
+ * and emits `open`; the selection's dependency lines are drawn, solid to what it needs and dashed to what waits on
+ * it, and those bands are marked. Every word is an input (English by default).
+ */
+@Component({
+  selector: 'bx-river',
+  imports: [NgTemplateOutlet, BxAlert, BxBatchBand, BxTabs, BxTabPanel],
+  template: `
+    @if (narrow()) {
+      <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
+        <ng-template [bxTabPanel]="tab()">
+          <ng-container *ngTemplateOutlet="river" />
+        </ng-template>
+      </bx-tabs>
+    } @else {
+      <ng-container *ngTemplateOutlet="river" />
+    }
+    <ng-template #river>
+      <div class="bx-rv" [style.--bx-rv-columns]="columns().length">
+        @if (!narrow()) {
+          <div class="bx-rv-cols">
+            @for (q of columns(); track q) {
+              <span class="bx-rv-head">{{ q }}</span>
+            }
+          </div>
+        }
+        @for (zone of zones; track zone) {
+          @if (zone === 'running') {
+            <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
+              <span>{{ nowLabel() }}</span>
+            </div>
+          }
+          <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
+            <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
+            @if (zone === 'future') {
+              @for (lane of lanes(); track lane.id) {
+                <p class="bx-rv-lane" [attr.data-planned]="lane.planned">
+                  {{ lane.label }}
+                  <span class="bx-rv-lane-word"
+                    >({{ lane.planned ? words().planned : words().unplanned }})</span
+                  >
+                </p>
+              }
+            }
+            <div class="bx-rv-cols">
+              @for (q of columns(); track q) {
+                <div class="bx-rv-col">
+                  @for (b of byZone()[zone]; track b.id) {
+                    @if (b.queue === q) {
+                      <bx-batch-band
+                        [attr.data-batch-id]="b.id"
+                        [attr.data-link]="linkOf(b.id)"
+                        [batch]="b"
+                        (open)="choose(b)"
+                      />
+                    }
+                  }
+                </div>
+              }
+            </div>
+            @if (zone === 'future') {
+              @for (k of blockers(); track k.id) {
+                <div class="bx-rv-blocker">
+                  <bx-alert tone="danger"
+                    ><strong>{{ words().blocked }}:</strong> {{ k.text }}</bx-alert
+                  >
+                </div>
+              }
+            }
+          </div>
+        }
+        <svg class="bx-rv-lines" aria-hidden="true">
+          @for (p of paths(); track p.key) {
+            <path class="bx-rv-line" [attr.d]="p.d" [attr.data-kind]="p.kind" />
+          }
+        </svg>
+      </div>
+    </ng-template>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-inline-size: 0;
+    }
+    .bx-rv {
+      position: relative;
+      display: grid;
+      gap: var(--bx-space-3);
+    }
+    .bx-rv-cols {
+      display: grid;
+      grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, 1fr));
+      gap: var(--bx-space-3);
+    }
+    .bx-rv-head,
+    .bx-rv-zone-label {
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-zone {
+      display: grid;
+      gap: var(--bx-space-2);
+      padding-block-start: var(--bx-space-2);
+      border-block-start: var(--bx-line-width) solid var(--bx-border);
+    }
+    .bx-rv-col {
+      display: grid;
+      align-content: start;
+      gap: var(--bx-space-2);
+    }
+    .bx-rv-now {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      color: var(--bx-accent);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-now::after {
+      content: '';
+      flex: 1;
+      border-block-start: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
+    }
+    .bx-rv-lane {
+      margin: 0;
+      padding-inline-start: var(--bx-space-2);
+      border-inline-start: calc(var(--bx-line-width) * 2) dashed var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-lane[data-planned='false'] {
+      border-inline-start-style: dotted;
+    }
+    .bx-rv-lane-word {
+      color: var(--bx-text-muted);
+    }
+    .bx-rv-blocker {
+      border: calc(var(--bx-line-width) * 3) dashed var(--bx-danger);
+      border-radius: var(--bx-radius);
+    }
+    bx-batch-band[data-link='selected'] {
+      outline: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
+      outline-offset: 2px;
+      border-radius: var(--bx-radius);
+    }
+    bx-batch-band[data-link='needs'],
+    bx-batch-band[data-link='waits'] {
+      outline: var(--bx-line-width) solid var(--bx-text-muted);
+      outline-offset: 2px;
+      border-radius: var(--bx-radius);
+    }
+    bx-batch-band[data-link='waits'] {
+      outline-style: dashed;
+    }
+    .bx-rv-lines {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .bx-rv-line {
+      fill: none;
+      stroke: var(--bx-accent);
+      stroke-width: 2;
+    }
+    .bx-rv-line[data-kind='waits'] {
+      stroke-dasharray: 6 4;
+    }
+  `,
+})
+export class BxRiver {
+  /** The queue names, one column each, left to right; a batch's `queue` picks its column. */
+  readonly queues = input.required<readonly string[]>();
+  readonly batches = input.required<readonly RiverBatch[]>();
+  /** The present, for example "now 16:40". */
+  readonly nowLabel = input.required<string>();
+  readonly lanes = input<readonly RiverLane[]>([]);
+  readonly blockers = input<readonly RiverBlocker[]>([]);
+  readonly labels = input<Partial<RiverLabels>>({});
+  /** The selected batch's id. */
+  readonly selected = model<string | null>(null);
+
+  readonly open = output<RiverBatch>();
+
+  protected readonly zones = RIVER_ZONES;
+  protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly width = signal(0);
+  protected readonly narrow = computed(() => this.width() > 0 && this.width() < RIVER_PHONE_WIDTH);
+  protected readonly tab = linkedSignal(() => this.queues()[0] ?? '');
+  protected readonly tabs = computed(() => this.queues().map((q) => ({ id: q, label: q })));
+  protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.queues()));
+
+  protected readonly byZone = computed(() => {
+    const out: Record<RiverZone, RiverBatch[]> = { past: [], running: [], queued: [], future: [] };
+    for (const b of this.batches()) out[b.zone].push(b);
+    return out;
+  });
+
+  private readonly links = computed(() => riverLinks(this.batches(), this.selected()));
+  protected readonly paths = signal<readonly RiverPath[]>([]);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) =>
+        this.width.set(Math.round(entry!.contentRect.width)),
+      );
+      observer.observe(this.host);
+      onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect({
+      earlyRead: () => {
+        this.width();
+        this.columns();
+        return this.measure(this.links());
+      },
+      write: (paths) => this.paths.set(paths()),
+    });
+  }
+
+  protected linkOf(id: string): string | null {
+    if (id === this.selected()) return 'selected';
+    return this.links().find((l) => l.from === id || l.to === id)?.kind ?? null;
+  }
+
+  protected choose(batch: RiverBatch): void {
+    this.selected.set(batch.id);
+    this.open.emit(batch);
+  }
+
+  /** Each line from the bottom of the earlier band to the top of the later one, in the river's own box. */
+  private measure(links: readonly RiverLink[]): RiverPath[] {
+    const river = this.host.querySelector('.bx-rv');
+    if (!river) return [];
+    const origin = river.getBoundingClientRect();
+    const box = (id: string) =>
+      this.host.querySelector(`[data-batch-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+    const out: RiverPath[] = [];
+    for (const l of links) {
+      const a = box(l.from);
+      const b = box(l.to);
+      if (!a || !b) continue;
+      const [top, bottom] = a.top <= b.top ? [a, b] : [b, a];
+      const x1 = top.left + top.width / 2 - origin.left;
+      const y1 = top.bottom - origin.top;
+      const x2 = bottom.left + bottom.width / 2 - origin.left;
+      const y2 = bottom.top - origin.top;
+      const mid = (y1 + y2) / 2;
+      out.push({
+        key: `${l.from}>${l.to}`,
+        d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`,
+        kind: l.kind,
+      });
+    }
+    return out;
+  }
+}
