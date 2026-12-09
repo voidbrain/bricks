@@ -291,4 +291,23 @@ describe('BxRiver', () => {
     expect(el.querySelector('[data-zoom-step="out"]')?.getAttribute('aria-label')).toBe('Riduci');
     expect(el.querySelector('.bx-rv-zoom-level')?.textContent?.trim()).toBe('Giorno');
   });
+
+  it('passes the band words from labels to every band, English by default', () => {
+    const english = make().el.textContent ?? '';
+    expect(english).toContain('2/10 done');
+    expect(english).toContain('8 h left');
+    expect(english).toContain('running');
+    const { el } = make({
+      labels: { status: { running: 'in corso' }, done: 'fatti', hoursLeft: 'h rimaste' },
+    });
+    const bands = [...el.querySelectorAll('bx-batch-band')].map((b) => b.textContent ?? '');
+    expect(bands.length).toBe(batches.length);
+    for (const text of bands) {
+      expect(text).toMatch(/\d+\/10 fatti/);
+      expect(text).toMatch(/\d+ h rimaste/);
+      expect(text).not.toContain('h left');
+    }
+    expect(el.textContent).toContain('in corso');
+    expect(el.textContent).toContain('waiting');
+  });
 });
