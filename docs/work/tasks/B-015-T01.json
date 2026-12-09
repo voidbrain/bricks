@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-015-T01",
+  "parent": "B-015",
+  "title": "bx-search-popover: axe-clean combobox while the popover is open with no result",
+  "goal": "The search popover passes axe in every state",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-09 by 𖣂 NERV:F-169-T14: open with no result (the app's answer on its way, or nothing found), the input has aria-expanded=true and no aria-controls: axe aria-required-attr (critical)",
+    "The combobox is axe-clean open with no result, with results and closed; a catalogue test with axe that fails first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/search-popover.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-015.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1
+  },
+  "areas": [
+    "library"
+  ]
+}
