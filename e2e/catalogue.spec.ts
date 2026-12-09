@@ -805,6 +805,55 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('river (F-033-T03): the future by day with nights and owner marks, zoom by buttons and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river"]');
+      const day = river.getByRole('group', { name: 'Wed 10 Dec' });
+      await expect(day.locator('[data-batch-id="r-6"]')).toBeVisible();
+      await expect(day.locator('.bx-rv-night[data-planned="true"]')).toHaveText(
+        /Night 01:00\s*\(planned\)\s*· 3 h free/,
+      );
+      await expect(day.locator('.bx-rv-mark')).toHaveText('Owner session 19:00');
+      await expect(
+        river.getByRole('group', { name: 'Thu 11 Dec' }).locator('.bx-rv-night'),
+      ).toHaveAttribute('data-planned', 'false');
+      const zoom = river.getByRole('group', { name: 'Zoom' });
+      await zoom.getByRole('button', { name: 'Zoom out' }).click();
+      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'week');
+      await expect(river.locator('bx-batch-band[data-genes]')).toHaveCount(7);
+      const genes = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(genes.violations.map((v) => v.id)).toEqual([]);
+      await river.locator('.bx-rv').hover();
+      await page.keyboard.down('Control');
+      await page.mouse.wheel(0, -100);
+      await page.keyboard.up('Control');
+      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'day');
+      await zoom.getByRole('button', { name: 'Zoom in' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'hours');
+      await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(
+      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Wed 10 Dec' }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({
     page,
   }) => {
@@ -812,7 +861,7 @@ test.describe('catalogue', () => {
     const river = page.locator('[data-testid="river"]').first();
     const tabs = river.getByRole('tablist', { name: 'Queues' });
     await expect(tabs).toBeVisible();
-    await expect(river.locator('bx-batch-band')).toHaveCount(3);
+    await expect(river.locator('bx-batch-band')).toHaveCount(4);
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
     await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
     await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);

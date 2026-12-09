@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
-import { BxRiver, RIVER_ZONES, riverLinks, type RiverBatch } from './river';
+import { describe, expect, it, vi } from 'vitest';
+import { BxRiver, RIVER_ZONES, RIVER_ZOOMS, riverLinks, type RiverBatch } from './river';
 
 // F-033-T02: the batch river, layout A (NERV docs/design/batch-river.md): zones top to bottom, the now line,
 // one column per queue, future lanes, the blocker band and the selection's dependency lines.
@@ -165,5 +165,130 @@ describe('BxRiver', () => {
     } finally {
       globalThis.ResizeObserver = real;
     }
+  });
+
+  // F-033-T03: the future by day (day lines, night bands with their free slot, owner marks) and the time zoom.
+  const days = [
+    {
+      id: 'd1',
+      label: 'Wed 10 Dec',
+      night: { label: 'night 01:00', planned: true, free: '3 h free' },
+      marks: [{ id: 'm1', label: 'owner session 19:00' }],
+    },
+    {
+      id: 'd2',
+      label: 'Thu 11 Dec',
+      night: { label: 'night 01:00', planned: false, free: '6 h free' },
+    },
+  ];
+  const dayBatches: readonly RiverBatch[] = [
+    ...batches,
+    { ...batch('a4', 'Queue A', 'future'), day: 'd1' },
+    { ...batch('b3', 'Queue B', 'future'), day: 'd2' },
+  ];
+
+  it('divides the future by day: a date line, the day batches per queue, its night and its owner marks', () => {
+    const { el } = make({ batches: dayBatches, days });
+    const dayEls = [...el.querySelectorAll('[data-zone="future"] .bx-rv-day')];
+    expect(dayEls.map((d) => d.getAttribute('aria-label'))).toEqual(['Wed 10 Dec', 'Thu 11 Dec']);
+    expect(dayEls[0]!.querySelector('.bx-rv-day-line')?.textContent?.trim()).toBe('Wed 10 Dec');
+    expect(ids(dayEls[0]!)).toEqual(['a4']);
+    expect(ids(dayEls[1]!)).toEqual(['b3']);
+    expect(ids(dayEls[1]!.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['b3']);
+    // A future batch with no day stays in the zone's own columns, before the days.
+    expect(ids(el.querySelectorAll('[data-zone="future"] > .bx-rv-cols .bx-rv-col')[1]!)).toEqual([
+      'b2',
+    ]);
+    const nights = dayEls.map((d) => d.querySelector('.bx-rv-night')!);
+    expect(nights.map((n) => n.getAttribute('data-planned'))).toEqual(['true', 'false']);
+    expect(nights[0]!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'night 01:00 (planned) · 3 h free',
+    );
+    expect(nights[1]!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'night 01:00 (unplanned) · 6 h free',
+    );
+    expect(
+      [...dayEls[0]!.querySelectorAll('.bx-rv-mark')].map((m) => m.textContent?.trim()),
+    ).toEqual(['owner session 19:00']);
+    expect(dayEls[1]!.querySelectorAll('.bx-rv-mark').length).toBe(0);
+  });
+
+  it('zooms through hours, day, week and genes with two buttons, genes bands from week out', () => {
+    expect(RIVER_ZOOMS).toEqual(['hours', 'day', 'week', 'genes']);
+    const { fixture, el } = make({ batches: dayBatches, days });
+    const zoomIn = el.querySelector('[data-zoom-step="in"]') as HTMLButtonElement;
+    const zoomOut = el.querySelector('[data-zoom-step="out"]') as HTMLButtonElement;
+    const level = () => el.querySelector('.bx-rv')!.getAttribute('data-zoom');
+    expect(level()).toBe('day');
+    expect(el.querySelector('.bx-rv-zoom-level')?.textContent?.trim()).toBe('Day');
+    expect(zoomIn.getAttribute('aria-label')).toBe('Zoom in');
+    expect(zoomOut.getAttribute('aria-label')).toBe('Zoom out');
+    expect(el.querySelector('[data-genes]')).toBeNull();
+    zoomOut.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.zoom()).toBe('week');
+    expect(el.querySelectorAll('bx-batch-band[data-genes]').length).toBe(dayBatches.length);
+    zoomOut.click();
+    fixture.detectChanges();
+    expect(level()).toBe('genes');
+    expect(zoomOut.disabled).toBe(true);
+    zoomIn.click();
+    zoomIn.click();
+    zoomIn.click();
+    fixture.detectChanges();
+    expect(level()).toBe('hours');
+    expect(zoomIn.disabled).toBe(true);
+    expect(el.querySelector('[data-genes]')).toBeNull();
+  });
+
+  it('zooms with Ctrl and the wheel or a pinch, and leaves a plain scroll alone', () => {
+    const { fixture, el } = make();
+    const wheel = (deltaY: number, ctrlKey: boolean) => {
+      const e = new WheelEvent('wheel', { deltaY, ctrlKey, cancelable: true, bubbles: true });
+      el.querySelector('.bx-rv')!.dispatchEvent(e);
+      fixture.detectChanges();
+      return e;
+    };
+    expect(wheel(40, false).defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.zoom()).toBe('day');
+    expect(wheel(40, true).defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.zoom()).toBe('week');
+    wheel(-40, true);
+    wheel(-40, true);
+    expect(fixture.componentInstance.zoom()).toBe('hours');
+  });
+
+  it('keeps the selected batch in view when zooming, else the now line', () => {
+    const spy = vi.fn();
+    const real = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = spy;
+    try {
+      const { fixture, el } = make({ batches: dayBatches, days });
+      const zoomOut = el.querySelector('[data-zoom-step="out"]') as HTMLButtonElement;
+      zoomOut.click();
+      fixture.detectChanges();
+      expect(spy.mock.contexts.at(-1)).toBe(el.querySelector('.bx-rv-now'));
+      (el.querySelector('[data-batch-id="b3"] button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      spy.mockClear();
+      zoomOut.click();
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy.mock.contexts[0]).toBe(el.querySelector('[data-batch-id="b3"]'));
+    } finally {
+      Element.prototype.scrollIntoView = real;
+    }
+  });
+
+  it('names the zoom and its levels from labels', () => {
+    const { el } = make({
+      labels: { zoom: 'Zoom tempo', zoomIn: 'Ingrandisci', zoomOut: 'Riduci', day: 'Giorno' },
+    });
+    expect(el.querySelector('.bx-rv-zoom')?.getAttribute('aria-label')).toBe('Zoom tempo');
+    expect(el.querySelector('[data-zoom-step="in"]')?.getAttribute('aria-label')).toBe(
+      'Ingrandisci',
+    );
+    expect(el.querySelector('[data-zoom-step="out"]')?.getAttribute('aria-label')).toBe('Riduci');
+    expect(el.querySelector('.bx-rv-zoom-level')?.textContent?.trim()).toBe('Giorno');
   });
 });

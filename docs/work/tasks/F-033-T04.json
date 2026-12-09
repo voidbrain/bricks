@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-033-T04",
+  "parent": "F-033",
+  "title": "bx-river passes the band words to its bx-batch-band",
+  "goal": "A host shows the river's bands in its own language",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-09 by NERV F-181-T03 (the batch river page, Italian and English): bx-river draws each band with bx-batch-band's English defaults, since it has no way to pass statusLabels, doneLabel and hoursLeftLabel, so NERV's Italian page shows \"running\", \"done\" and \"h left\"",
+    "bx-river takes the band words (status words, done, hours left) and passes them to every bx-batch-band; English by default; nothing breaks; tests committed failing first; catalogue shows it",
+    "Released with the next Bricks release after the owner's OK; then NERV F-181-T03 passes its Italian words"
+  ],
+  "dependsOn": [
+    "F-033-T02"
+  ],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0.5
+  },
+  "areas": [
+    "one-version"
+  ],
+  "prs": [
+    {
+      "pr": 200,
+      "note": "batch 6, recorded"
+    }
+  ]
+}

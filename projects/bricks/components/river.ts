@@ -19,10 +19,37 @@ import { BxTabPanel, BxTabs } from './tabs';
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
 export type RiverZone = (typeof RIVER_ZONES)[number];
 
+/** The time zoom, from the closest (hours) to the farthest (genes, one cell per step). */
+export const RIVER_ZOOMS = ['hours', 'day', 'week', 'genes'] as const;
+export type RiverZoom = (typeof RIVER_ZOOMS)[number];
+
 /** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
 export interface RiverBatch extends BatchBandItem {
   readonly zone: RiverZone;
   readonly dependsOn?: readonly string[];
+  /** A future batch's day (a `RiverDay` id); without one it stays in the future zone's own columns. */
+  readonly day?: string;
+}
+
+/** A day's night run: dashed when planned, dotted when not, with its free slot in words ("3 h free"). */
+export interface RiverNight {
+  readonly label: string;
+  readonly planned: boolean;
+  readonly free: string;
+}
+
+/** Something marked on a day, such as an owner session. */
+export interface RiverMark {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** A day of the future zone, its date and weekday as text from the host ("Wed 10 Dec"). */
+export interface RiverDay {
+  readonly id: string;
+  readonly label: string;
+  readonly night?: RiverNight;
+  readonly marks?: readonly RiverMark[];
 }
 
 /** Incoming work in the future zone, such as a night run or an owner session: dashed when planned, dotted when not. */
@@ -48,6 +75,14 @@ export interface RiverLabels {
   readonly blocked: string;
   readonly planned: string;
   readonly unplanned: string;
+  /** Names the zoom controls. */
+  readonly zoom: string;
+  readonly zoomIn: string;
+  readonly zoomOut: string;
+  readonly hours: string;
+  readonly day: string;
+  readonly week: string;
+  readonly genes: string;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -59,6 +94,13 @@ const DEFAULT_LABELS: RiverLabels = {
   blocked: 'Blocked',
   planned: 'planned',
   unplanned: 'unplanned',
+  zoom: 'Zoom',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  hours: 'Hours',
+  day: 'Day',
+  week: 'Week',
+  genes: 'Genes',
 };
 
 /** Below this width the river shows one queue at a time, chosen with a tab. */
@@ -100,11 +142,39 @@ interface RiverPath {
  * the river (a danger alert with a thick dashed border and the word). A band's click selects it (`[(selected)]`)
  * and emits `open`; the selection's dependency lines are drawn, solid to what it needs and dashed to what waits on
  * it, and those bands are marked. Every word is an input (English by default).
+ *
+ * F-033-T03: the future zone reads day by day (`days`): a date line, that day's batches per queue, its night as a
+ * band with its free slot (dashed when planned, dotted when not, and the word) and its owner marks. The time zoom
+ * (`[(zoom)]`: hours, day, week, genes) changes with two buttons or Ctrl and the wheel (a trackpad pinch); from week
+ * out the bands show as genes. Zooming keeps the selected batch in view, else the now line.
  */
 @Component({
   selector: 'bx-river',
   imports: [NgTemplateOutlet, BxAlert, BxBatchBand, BxTabs, BxTabPanel],
   template: `
+    <div class="bx-rv-zoom" role="group" [attr.aria-label]="words().zoom">
+      <button
+        type="button"
+        class="bx-rv-zoom-btn"
+        data-zoom-step="out"
+        [attr.aria-label]="words().zoomOut"
+        [disabled]="zoomAt() === zooms.length - 1"
+        (click)="step(1)"
+      >
+        −
+      </button>
+      <span class="bx-rv-zoom-level" aria-live="polite">{{ words()[zoom()] }}</span>
+      <button
+        type="button"
+        class="bx-rv-zoom-btn"
+        data-zoom-step="in"
+        [attr.aria-label]="words().zoomIn"
+        [disabled]="zoomAt() === 0"
+        (click)="step(-1)"
+      >
+        +
+      </button>
+    </div>
     @if (narrow()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
         <ng-template [bxTabPanel]="tab()">
@@ -115,7 +185,12 @@ interface RiverPath {
       <ng-container *ngTemplateOutlet="river" />
     }
     <ng-template #river>
-      <div class="bx-rv" [style.--bx-rv-columns]="columns().length">
+      <div
+        class="bx-rv"
+        [attr.data-zoom]="zoom()"
+        [style.--bx-rv-columns]="columns().length"
+        (wheel)="wheel($event)"
+      >
         @if (!narrow()) {
           <div class="bx-rv-cols">
             @for (q of columns(); track q) {
@@ -146,18 +221,43 @@ interface RiverPath {
                 <div class="bx-rv-col">
                   @for (b of byZone()[zone]; track b.id) {
                     @if (b.queue === q) {
-                      <bx-batch-band
-                        [attr.data-batch-id]="b.id"
-                        [attr.data-link]="linkOf(b.id)"
-                        [batch]="b"
-                        (open)="choose(b)"
-                      />
+                      <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
                     }
                   }
                 </div>
               }
             </div>
             @if (zone === 'future') {
+              @for (d of days(); track d.id) {
+                <div class="bx-rv-day" role="group" [attr.aria-label]="d.label">
+                  <span class="bx-rv-day-line" aria-hidden="true">{{ d.label }}</span>
+                  <div class="bx-rv-cols">
+                    @for (q of columns(); track q) {
+                      <div class="bx-rv-col">
+                        @for (b of byDay()[d.id]; track b.id) {
+                          @if (b.queue === q) {
+                            <ng-container
+                              *ngTemplateOutlet="band; context: { $implicit: b }"
+                            />
+                          }
+                        }
+                      </div>
+                    }
+                  </div>
+                  @if (d.night; as n) {
+                    <p class="bx-rv-night" [attr.data-planned]="n.planned">
+                      {{ n.label }}
+                      <span class="bx-rv-lane-word"
+                        >({{ n.planned ? words().planned : words().unplanned }})</span
+                      >
+                      · {{ n.free }}
+                    </p>
+                  }
+                  @for (m of d.marks ?? []; track m.id) {
+                    <p class="bx-rv-mark">{{ m.label }}</p>
+                  }
+                </div>
+              }
               @for (k of blockers(); track k.id) {
                 <div class="bx-rv-blocker">
                   <bx-alert tone="danger"
@@ -175,11 +275,91 @@ interface RiverPath {
         </svg>
       </div>
     </ng-template>
+    <ng-template #band let-b>
+      <bx-batch-band
+        [attr.data-batch-id]="b.id"
+        [attr.data-link]="linkOf(b.id)"
+        [batch]="b"
+        [genes]="genes()"
+        (open)="choose(b)"
+      />
+    </ng-template>
   `,
   styles: `
     :host {
       display: block;
       min-inline-size: 0;
+    }
+    .bx-rv-zoom {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--bx-space-2);
+      margin-block-end: var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-zoom-level {
+      min-inline-size: 4em;
+      text-align: center;
+    }
+    .bx-rv-zoom-btn {
+      min-inline-size: 36px;
+      min-block-size: 36px;
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      cursor: pointer;
+    }
+    .bx-rv-zoom-btn:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-zoom-btn:disabled {
+      color: var(--bx-text-muted);
+      cursor: default;
+    }
+    .bx-rv-day {
+      display: grid;
+      gap: var(--bx-space-2);
+      padding-block-start: var(--bx-space-2);
+      border-block-start: var(--bx-line-width) dashed var(--bx-border);
+    }
+    .bx-rv[data-zoom='hours'] .bx-rv-day {
+      gap: var(--bx-space-4);
+      padding-block: var(--bx-space-4);
+    }
+    .bx-rv[data-zoom='week'] .bx-rv-day {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: var(--bx-space-1) var(--bx-space-2);
+      padding-block-start: var(--bx-space-1);
+    }
+    .bx-rv[data-zoom='week'] .bx-rv-day > :not(.bx-rv-day-line) {
+      grid-column: 2;
+    }
+    .bx-rv-day-line {
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-night {
+      margin: 0;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: calc(var(--bx-line-width) * 2) dashed var(--bx-text-muted);
+      border-radius: var(--bx-radius);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-night[data-planned='false'] {
+      border-style: dotted;
+    }
+    .bx-rv-mark {
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-mark::before {
+      content: '◆ ';
+      color: var(--bx-accent);
     }
     .bx-rv {
       position: relative;
@@ -277,6 +457,9 @@ export class BxRiver {
   readonly nowLabel = input.required<string>();
   readonly lanes = input<readonly RiverLane[]>([]);
   readonly blockers = input<readonly RiverBlocker[]>([]);
+  /** The future zone's days, in order; a future batch with a `day` is drawn in it. */
+  readonly days = input<readonly RiverDay[]>([]);
+  readonly zoom = model<RiverZoom>('day');
   readonly labels = input<Partial<RiverLabels>>({});
   /** The selected batch's id. */
   readonly selected = model<string | null>(null);
@@ -284,6 +467,9 @@ export class BxRiver {
   readonly open = output<RiverBatch>();
 
   protected readonly zones = RIVER_ZONES;
+  protected readonly zooms = RIVER_ZOOMS;
+  protected readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
+  protected readonly genes = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('week'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -295,7 +481,20 @@ export class BxRiver {
 
   protected readonly byZone = computed(() => {
     const out: Record<RiverZone, RiverBatch[]> = { past: [], running: [], queued: [], future: [] };
-    for (const b of this.batches()) out[b.zone].push(b);
+    const known = new Set(this.days().map((d) => d.id));
+    for (const b of this.batches()) {
+      if (b.zone === 'future' && b.day !== undefined && known.has(b.day)) continue;
+      out[b.zone].push(b);
+    }
+    return out;
+  });
+
+  protected readonly byDay = computed(() => {
+    const out: Record<string, RiverBatch[]> = {};
+    for (const d of this.days()) out[d.id] = [];
+    for (const b of this.batches()) {
+      if (b.zone === 'future' && b.day !== undefined) out[b.day]?.push(b);
+    }
     return out;
   });
 
@@ -319,6 +518,32 @@ export class BxRiver {
       },
       write: (paths) => this.paths.set(paths()),
     });
+    let shown: RiverZoom | null = null;
+    afterRenderEffect(() => {
+      const zoom = this.zoom();
+      if (shown !== null && shown !== zoom) this.keepInView();
+      shown = zoom;
+    });
+  }
+
+  protected step(by: 1 | -1): void {
+    const at = Math.min(RIVER_ZOOMS.length - 1, Math.max(0, this.zoomAt() + by));
+    this.zoom.set(RIVER_ZOOMS[at]!);
+  }
+
+  /** Ctrl and the wheel, or a trackpad pinch (which the browser sends as one), zoom; a plain scroll scrolls. */
+  protected wheel(event: WheelEvent): void {
+    if (!event.ctrlKey || event.deltaY === 0) return;
+    event.preventDefault();
+    this.step(event.deltaY > 0 ? 1 : -1);
+  }
+
+  private keepInView(): void {
+    const id = this.selected();
+    const target =
+      (id === null ? null : this.host.querySelector(`[data-batch-id="${CSS.escape(id)}"]`)) ??
+      this.host.querySelector('.bx-rv-now');
+    target?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected linkOf(id: string): string | null {
