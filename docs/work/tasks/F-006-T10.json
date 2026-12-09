@@ -4,12 +4,13 @@
   "parent": "F-006",
   "title": "bx-file-tree: a folder tree with lazy folders",
   "goal": "NERV's Coding page browses a project's folders",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
     "Folders open and close (lazy: the host loads children on open), files and folders with icons, a selected file, keyboard arrows as a tree role, a long path truncated in the middle; the host supplies entries and receives open and select events (no file access in bricks)",
     "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first",
-    "2026-12-09, implemented (Queue A, batch 5): bx-file-tree in projects/bricks/components/file-tree.ts, exported with FileTreeEntry and truncateMiddle; a folder icon (the set is now 40; files use the docs icon). The unit spec (file-tree.spec.ts) committed failing first; the Playwright check (e2e/catalogue.spec.ts, F-006-T10) opens a lazy folder, moves and selects by keyboard, checks the middle cut and runs axe in every theme; catalogue File tree demo with invented entries; tokens only. The viewer and the git graph are F-006-T11 and F-006-T12. A visual look in every theme stays To verify"
+    "2026-12-09, implemented (Queue A, batch 5): bx-file-tree in projects/bricks/components/file-tree.ts, exported with FileTreeEntry and truncateMiddle; a folder icon (the set is now 40; files use the docs icon). The unit spec (file-tree.spec.ts) committed failing first; the Playwright check (e2e/catalogue.spec.ts, F-006-T10) opens a lazy folder, moves and selects by keyboard, checks the middle cut and runs axe in every theme; catalogue File tree demo with invented entries; tokens only. The viewer and the git graph are F-006-T11 and F-006-T12. A visual look in every theme stays To verify",
+    "2026-12-09, closed by the full audit (docs/audits/2026-12-09-full.md, finding FD-B): shipped in 0.18.0, release run 48244184599 (https://github.com/voidbrain/bricks/actions/runs/48244184599), success; npm lists @voidbrain/bricks 0.18.0. The release did not close it, as docs/agents/areas.md (release step 6) asks"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,8 +37,8 @@
     "size": "small",
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-04",
-    "agentHours": 2,
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2

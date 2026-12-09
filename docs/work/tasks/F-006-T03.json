@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "Migration note for NERV and the release that carries it",
   "goal": "NERV can switch with one documented change",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "docs/adoption/nerv.md: token map (--panel → --bx-surface-raised …), surfaces, rejection logging, fallback text",
     "Released in a published version named here",
-    "2026-12-09, implemented (Queue A, batch 3): docs/adoption/nerv.md: the token map measured from NERV origin/main (28 per-component --bx-* blocks; one host rule recommended), bricks' own themes as the alternative, bx-surface's rejected output and rejectedLabel/rejectedText in place of NERV's own REJECTED block, every word as an input (surface labels, calendar, step card), and the lessons from NERV's first swaps (axe glyphs, names, the data table hint workaround, unique class names). Released in the next published version, named in the note when published: the release is the owner's"
+    "2026-12-09, implemented (Queue A, batch 3): docs/adoption/nerv.md: the token map measured from NERV origin/main (28 per-component --bx-* blocks; one host rule recommended), bricks' own themes as the alternative, bx-surface's rejected output and rejectedLabel/rejectedText in place of NERV's own REJECTED block, every word as an input (surface labels, calendar, step card), and the lessons from NERV's first swaps (axe glyphs, names, the data table hint workaround, unique class names). Released in the next published version, named in the note when published: the release is the owner's",
+    "2026-12-09, closed by the full audit (docs/audits/2026-12-09-full.md, finding FD-B): docs/adoption/nerv.md is in the v0.18.0 tag unchanged since, released by run 48244184599 (https://github.com/voidbrain/bricks/actions/runs/48244184599), so the release that carries it is 0.18.0; NERV's adoption is NERV's own record"
   ],
   "dependsOn": [
     "F-006-T01",
@@ -37,12 +38,12 @@
     "size": "medium",
     "estimate": "2 h agent, 1 d",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "areas": [

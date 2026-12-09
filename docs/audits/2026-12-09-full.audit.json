@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-09T19:24:25.000Z",
+  "baseline": "e3e0110ab65d16b0b1e5b5e7eda10540002c2085",
+  "report": "docs/audits/2026-12-09-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: defect-class greps clean (TODO, ::ng-deep, HTML sinks, literal colours); observers and listeners added since 2026-12-02 released on destroy (chart-base, river, work-graph, themes); check:fast and check:conventions exit 0; FD-G bundle budget",
+      "limits": "Targeted reads of the new code, not line by line over 70 files"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: surface contract: twelve ids, version 1, no first-five schema edited (only the SurfaceResult union line changed); unit 516/516 in 53 files; open behaviour defects B-013 to B-017 owned",
+      "limits": "NERV's own shared/surface.ts not diffed (other repository)"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: unit 516/516, coverage table check exit 0 (lines 96.9 %, branches 88.9 %), tools 28/28, browser 101/101, no skipped or focused tests",
+      "limits": "Chromium only; green suites prove the checks they run"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: FD-1 resolved; README and style guide list four themes; changelog 0.7.0 to 0.19.0 checked; FD-E AGENTS themes, live and contract wording (B-018)",
+      "limits": "Style-guide token tables not re-derived from the CSS"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: .harness.json 10.27.0 (61 copied, 37 adapted); rules, rule-load, tooling, maintenance, integrations, queue, dependencies exit 0; FD-D drift to v12.4.0 in 34 files (F-040)",
+      "limits": "Template read through check:freshness from a local clone 68 commits behind; settings read only for branch protection"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: secret greps clean; release permissions {} with id-token only in publish; npm audit 0 (prod and all); licences pass; Dependabot 0 open; code scanning alert #1 js/regex-injection in copied tools/work-usage.mjs owned by project-harness:B-142 via F-040-T01",
+      "limits": "Design and contents review, not a penetration test; provenance signatures not verified"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: build exit 0 with FD-G warning; npm 0.7.0 to 0.19.0 published, release runs v0.9.2 to v0.19.0 success; main CI 9 of 10 green (the failure is the due audit); maintenance daily green; FD-F root version (B-019)",
+      "limits": "225 merge run logs not read one by one; branch protection's required check is the evidence"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-09-full.md: all active records reviewed; sixteen released or met steps closed with release runs and eight records closed (FD-B); ledger 141 PRs behind (F-040-T02); new F-040, B-018, B-019, B-020; check:work and check:backlog exit 0",
+      "limits": "Consumer adoption out of scope (ownership rule)"
+    }
+  }
+}
