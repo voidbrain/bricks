@@ -94,7 +94,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟣 Very large | 19.5 h | — | [F-029-T06](#f-029-t06) | 🤖 | — | — |
 
-💻 **→** Next: F-006-T03 — Migration note for NERV and the release that carries it (Planned).
+💻 **→** Next: F-006-T03 — Migration note for NERV and the release that carries it (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -106,7 +106,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t03"></a>F-006-T03 — Migration note for NERV and the release that carries it | 2 h | 0 h | 2 h | Planned | — | — | adoption | — |
+| 🟡 Medium | <a id="f-006-t03"></a>F-006-T03 — Migration note for NERV and the release that carries it | 2 h | 0 h | 2 h | Implemented; verification pending | — | — | adoption | — |
 | 🟡 Medium | <a id="f-006-t09"></a>F-006-T09 — Chat element: bx-chat inline, and a floating button that opens it as a popover | 3.5 h | 0 h | 3.5 h | Planned | — | — | — | [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded |
 | 🟡 Medium | <a id="f-006-t10"></a>F-006-T10 — bx-file-tree: a folder tree with lazy folders | 2 h | 0 h | 2 h | Planned | — | — | — | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟡 Medium | <a id="f-006-t11"></a>F-006-T11 — bx-code-view: highlighted code and diffs, editable on request | 3 h | 0 h | 3 h | Planned | — | — | — | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |

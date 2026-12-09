@@ -4,10 +4,11 @@
   "parent": "F-006",
   "title": "Migration note for NERV and the release that carries it",
   "goal": "NERV can switch with one documented change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/adoption/nerv.md: token map (--panel → --bx-surface-raised …), surfaces, rejection logging, fallback text",
-    "Released in a published version named here"
+    "Released in a published version named here",
+    "2026-12-09, implemented (Queue A, batch 3): docs/adoption/nerv.md: the token map measured from NERV origin/main (28 per-component --bx-* blocks; one host rule recommended), bricks' own themes as the alternative, bx-surface's rejected output and rejectedLabel/rejectedText in place of NERV's own REJECTED block, every word as an input (surface labels, calendar, step card), and the lessons from NERV's first swaps (axe glyphs, names, the data table hint workaround, unique class names). Released in the next published version, named in the note when published: the release is the owner's"
   ],
   "dependsOn": [
     "F-006-T01",
