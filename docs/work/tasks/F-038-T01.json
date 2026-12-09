@@ -2,15 +2,16 @@
   "version": 1,
   "id": "F-038-T01",
   "parent": "F-038",
-  "title": "The mono theme in dark and light: greys only, status and chart tones by shape, greyscale images",
+  "title": "Mono as a colour choice for simple and eva: greys only, status and chart tones by shape, greyscale images",
   "goal": "NERV and the other projects can pick a black, white and grey look",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-09 (NERV chat): \"monochromatic, black, white and shades. everything, icons too\"",
-    "styles/themes/mono.css and the themes API: `mono` with `data-bx-mode` dark (default) and light; every colour token black, white or a grey; `data-bx-accent` has no effect on mono",
-    "Status (ok, warning, error, info) and chart tones stay distinguishable without hue: icon, word, weight, line style or fill pattern; components that show a status already pair it with an icon or word, checked in the catalogue",
-    "Images and emoji inside a mono root render in greys (a `filter: grayscale(1)` on img, svg images and emoji text), icons follow currentColor",
-    "WCAG AA in both modes (4.5:1 text, 3:1 UI parts), axe clean, the contrast checks in the browser suite; the catalogue switcher offers mono; a failing spec first for the theme API; style guide Themes table and CHANGELOG updated"
+    "Owner 2026-12-09 (NERV chat): \"simple theme is rounded, eva is squared. mono at least squared\", then \"mono as color ok\": mono is a colour choice beside the five accents, so simple keeps its 6 px corners and eva its square ones",
+    "accents.css and the themes API: data-bx-accent=\"mono\" (ACCENTS gains mono) for simple and eva in dark and light; every colour token black, white or a grey, status tones (ok, warn, danger, info) and chart tones included; base and plain unchanged",
+    "Status and chart tones stay distinguishable without hue: icon, word, weight, line style or fill pattern; components that show a status already pair it with an icon or word, checked in the catalogue",
+    "Images and emoji inside a mono root render in greys (filter: grayscale(1) on img, svg images and emoji text); icons follow currentColor",
+    "WCAG AA in all four mono combinations (4.5:1 text, 3:1 UI parts), axe clean, the contrast checks in the browser suite; the catalogue switcher offers mono; a failing spec first for the themes API; style guide Themes section and CHANGELOG updated"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,12 +40,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
+    "estimate": "3.5 h agent",
     "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
     "reviewed": "2026-12-09",
-    "agentHours": 3,
-    "baselineAgentHours": 3,
-    "estimateAgentHours": 3,
+    "agentHours": 3.5,
+    "baselineAgentHours": 3.5,
+    "estimateAgentHours": 3.5,
     "ownerHours": 0
   },
   "areas": [
