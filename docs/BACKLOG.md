@@ -1018,10 +1018,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Planned | library |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1030,7 +1030,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-039-T01: [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded. — |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
