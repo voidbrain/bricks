@@ -470,7 +470,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-030-T01 — bx-menu: a menu popup at an anchor or a point (Planned).
+💻 **→** Next: F-030-T01 — bx-menu: a menu popup at an anchor or a point (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -482,7 +482,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | PRs |
 |---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-030-t01"></a>F-030-T01 — bx-menu: a menu popup at an anchor or a point | — | 0 h | 2.5 h | Planned | [PR #160](https://github.com/voidbrain/bricks/pull/160) |
+| 🟡 Medium | <a id="f-030-t01"></a>F-030-T01 — bx-menu: a menu popup at an anchor or a point | — | 0 h | 2.5 h | Implemented; verification pending | [PR #160](https://github.com/voidbrain/bricks/pull/160); [PR #196](https://github.com/voidbrain/bricks/pull/196) |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2.5 h | 0 of 1 completed | |
 
 <details>
@@ -492,7 +492,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-030-T01: [PR #160](https://github.com/voidbrain/bricks/pull/160). [#160](https://github.com/voidbrain/bricks/pull/160) |
+| PR / evidence | Steps: F-030-T01: [PR #160](https://github.com/voidbrain/bricks/pull/160); [PR #196](https://github.com/voidbrain/bricks/pull/196). [#160](https://github.com/voidbrain/bricks/pull/160) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
