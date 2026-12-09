@@ -241,7 +241,8 @@ describe('layoutWorkGraph lines (F-017-T08: routed in the gaps)', () => {
       [selectedIds]="selectedIds()"
       [handleTemplate]="withHandle() ? handle : null"
       (nodeOpen)="picked.set($event)"
-      (selectionToggle)="toggled.set($event)"
+      (selectionToggle)="toggled.set($event); toggles.push($event)"
+      (lassoSelect)="lassoed.set($event)"
       (menuRequest)="menu.set($event)"
       [lines]="lines()"
       (lineSelect)="line.set($event)"
@@ -302,6 +303,8 @@ class Host {
   readonly withMenu = signal(true);
   readonly focused: (string | null)[] = [];
   readonly kept = signal<string | null>(null);
+  readonly toggles: { id: string; range: boolean }[] = [];
+  readonly lassoed = signal<{ ids: readonly string[]; add: boolean } | null>(null);
 }
 
 describe('BxWorkGraph (F-017-T03)', () => {
@@ -806,5 +809,100 @@ describe('BxWorkGraph visible window and scrollTo (F-017-T13)', () => {
     f.componentInstance.graph().scrollTo('B');
     expect(scrolled).toBe(true);
     expect(document.activeElement).toBe(cardB.querySelector('.bx-wg-title'));
+  });
+});
+
+describe('BxWorkGraph selection by modifier clicks and lasso (F-017-T15)', () => {
+  function mount() {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const card = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    const click = (target: HTMLElement, mods: PointerEventInit) => {
+      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, ...mods }));
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods }));
+      f.detectChanges();
+    };
+    const pos = (id: string) => ({
+      x: parseFloat(card(id).style.left),
+      y: parseFloat(card(id).style.top),
+    });
+    const drag = (from: { x: number; y: number }, to: { x: number; y: number }, shift = false) => {
+      const at = (type: string, p: { x: number; y: number }) =>
+        stage.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            button: 0,
+            pointerType: 'mouse',
+            clientX: p.x,
+            clientY: p.y,
+            shiftKey: shift,
+          }),
+        );
+      at('pointerdown', from);
+      at('pointermove', to);
+      f.detectChanges();
+      const band = el.querySelector('.bx-wg-lasso');
+      at('pointerup', to);
+      stage.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: shift }));
+      f.detectChanges();
+      return band;
+    };
+    return { f, el, card, click, drag, pos };
+  }
+
+  it('Ctrl-click and Cmd-click on a card toggle it without opening it or keeping focus', () => {
+    const { f, card, click } = mount();
+    click(card('B').querySelector<HTMLElement>('.bx-wg-title')!, { ctrlKey: true });
+    expect(f.componentInstance.toggled()).toEqual({ id: 'B', range: false });
+    expect(f.componentInstance.picked()).toBe('');
+    expect(f.componentInstance.kept()).toBeNull();
+    click(card('C'), { metaKey: true });
+    expect(f.componentInstance.toggled()).toEqual({ id: 'C', range: false });
+  });
+
+  it('Shift-click asks for the range, once, also on the checkbox', () => {
+    const { f, card, click } = mount();
+    click(card('C').querySelector<HTMLElement>('.bx-wg-title')!, { shiftKey: true });
+    expect(f.componentInstance.toggles).toEqual([{ id: 'C', range: true }]);
+    expect(f.componentInstance.picked()).toBe('');
+    click(card('A').querySelector<HTMLElement>('.bx-sc-check')!, { shiftKey: true });
+    expect(f.componentInstance.toggles).toEqual([
+      { id: 'C', range: true },
+      { id: 'A', range: true },
+    ]);
+  });
+
+  it('a plain click still opens from the title and keeps the card in focus', () => {
+    const { f, card, click } = mount();
+    click(card('B').querySelector<HTMLElement>('.bx-wg-title')!, {});
+    expect(f.componentInstance.picked()).toBe('B');
+    expect(f.componentInstance.kept()).toBe('B');
+    expect(f.componentInstance.toggles).toEqual([]);
+  });
+
+  it('dragging on the empty stage draws a band and emits the cards it touches', () => {
+    const { f, drag, pos } = mount();
+    f.componentInstance.kept.set('B');
+    f.detectChanges();
+    const a = pos('A');
+    const band = drag({ x: a.x + 2, y: a.y + 2 }, { x: a.x + 20, y: a.y + 20 });
+    expect(band).not.toBeNull();
+    expect(f.componentInstance.lassoed()).toEqual({ ids: ['A'], add: false });
+    expect(f.componentInstance.kept()).toBe('B');
+    drag({ x: 0, y: 0 }, { x: 10000, y: 10000 }, true);
+    expect(f.componentInstance.lassoed()).toEqual({ ids: ['A', 'B', 'C'], add: true });
+  });
+
+  it('a press without a drag is still a click that lets the focus go', () => {
+    const { f, el, drag } = mount();
+    f.componentInstance.kept.set('B');
+    f.detectChanges();
+    drag({ x: 5, y: 5 }, { x: 6, y: 6 });
+    expect(f.componentInstance.lassoed()).toBeNull();
+    expect(f.componentInstance.kept()).toBeNull();
+    expect(el.querySelector('.bx-wg-lasso')).toBeNull();
   });
 });

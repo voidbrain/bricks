@@ -592,6 +592,7 @@ const SPRITE =
         [handleTemplate]="workGraphHandle"
         (nodeOpen)="workGraphEvent.set('nodeOpen: ' + $event)"
         (selectionToggle)="toggleWorkGraph($event.id)"
+        (lassoSelect)="lassoWorkGraph($event)"
         (menuRequest)="workGraphEvent.set('menuRequest: ' + $event)"
       />
       <ng-template #workGraphHandle><span class="hint" aria-hidden="true">⠿</span></ng-template>
@@ -1392,6 +1393,11 @@ export class App {
     this.workGraphSelected.update((ids) =>
       ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
     );
+  }
+  /** The lasso replaces the selection, or adds to it with Shift. */
+  protected lassoWorkGraph(ev: { ids: readonly string[]; add: boolean }): void {
+    this.workGraphSelected.update((ids) => (ev.add ? [...new Set([...ids, ...ev.ids])] : ev.ids));
+    this.workGraphEvent.set(`lassoSelect: ${ev.ids.join(', ')}${ev.add ? ' (add)' : ''}`);
   }
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
