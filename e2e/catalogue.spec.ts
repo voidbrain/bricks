@@ -582,6 +582,47 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river"]');
+      await expect(river.locator('[data-zone]')).toHaveCount(4);
+      await expect(river.getByRole('separator', { name: 'now 16:40' })).toBeVisible();
+      await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+      await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
+      await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
+      await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
+      await expect(river.locator('.bx-rv-line')).toHaveCount(2);
+      await expect(river.locator('.bx-rv-line[data-kind="waits"]')).toHaveCount(1);
+      await expect(river.locator('.bx-rv-blocker')).toHaveText(/Blocked:\s*S-24 waits for 15 Dec/);
+      await expect(river.locator('.bx-rv-lane[data-planned="false"]')).toContainText('(unplanned)');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const river = page.locator('[data-testid="river"]').first();
+    const tabs = river.getByRole('tablist', { name: 'Queues' });
+    await expect(tabs).toBeVisible();
+    await expect(river.locator('bx-batch-band')).toHaveCount(3);
+    await tabs.getByRole('tab', { name: 'Queue B' }).click();
+    await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
+    await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('bx-columns-phone keeps two columns at 320 px; bx-sr-only hides text but keeps it readable', async ({
     page,
   }) => {
@@ -1593,6 +1634,42 @@ test.describe('catalogue', () => {
           .evaluateAll((cards) => new Set(cards.map((c) => (c as HTMLElement).style.left)).size),
       )
       .toBe(1);
+  });
+
+  test('bx-work-graph (F-017-T15): Ctrl/Cmd-click toggles a card, a lasso on the empty stage selects the cards it touches', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('bx-work-graph:not([data-testid])');
+    const events = section.locator('[data-testid="work-graph-events"]');
+    const card = (id: string) => graph.locator(`.bx-wg-node[data-node-id="${id}"]`);
+    await card('S-03')
+      .locator('.bx-wg-title')
+      .click({ modifiers: ['ControlOrMeta'] });
+    await expect(card('S-03')).toHaveClass(/selected/);
+    await expect(events).not.toHaveText('nodeOpen: S-03');
+    await card('S-03')
+      .locator('.bx-wg-title')
+      .click({ modifiers: ['ControlOrMeta'] });
+    await expect(card('S-03')).not.toHaveClass(/selected/);
+
+    const stage = (await graph.locator('.bx-wg-stage').boundingBox())!;
+    const first = (await card('S-01').boundingBox())!;
+    expect(first.x).toBeGreaterThan(stage.x + 2);
+    await page.mouse.move(stage.x + 1, stage.y + 1);
+    await page.mouse.down();
+    await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2, { steps: 5 });
+    await expect(graph.locator('.bx-wg-lasso')).toBeVisible();
+    await page.mouse.up();
+    await expect(graph.locator('.bx-wg-lasso')).toHaveCount(0);
+    await expect(events).toHaveText('lassoSelect: S-01');
+    await expect(card('S-01')).toHaveClass(/selected/);
+    await expect(card('S-02')).not.toHaveClass(/selected/);
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] bx-work-graph:not([data-testid])')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
   test('bx-sortable-list reorders by button, keyboard grab, pointer drag and touch, and emits the new order (F-015)', async ({
