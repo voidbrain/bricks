@@ -37,6 +37,9 @@ import {
   BxIconButton,
   BxFileTree,
   type FileTreeEntry,
+  BxMenu,
+  type MenuItem,
+  type MenuPoint,
   BxGantt,
   BxCalendar,
   BxStepCard,
@@ -123,6 +126,7 @@ const SPRITE =
   imports: [
     BxAlert,
     BxFileTree,
+    BxMenu,
     BxApprovalCard,
     BxAvatar,
     BxAvatarStack,
@@ -269,6 +273,30 @@ const SPRITE =
           (opened)="loadFolder($event)"
         />
         <span class="hint" data-testid="file-tree-selected">selected: {{ fileTreeSelected() || 'none' }}</span>
+      </div>
+
+      <h3>Menu</h3>
+      <div class="row" data-testid="menu-demo">
+        <span #menuOpener
+          ><bx-button size="sm" (pressed)="menuAt.set(null); openMenu.set(key)">Step actions</bx-button></span
+        >
+        <p
+          class="hint"
+          data-testid="menu-area"
+          (contextmenu)="$event.preventDefault(); menuAt.set({ x: $event.clientX, y: $event.clientY }); openMenu.set(key)"
+        >
+          Right click here for the same menu at the pointer.
+        </p>
+        <bx-menu
+          [label]="'Step actions (' + key + ')'"
+          [items]="menuItems"
+          [anchor]="menuOpener"
+          [point]="menuAt()"
+          [open]="openMenu() === key"
+          (openChange)="openMenu.set($event ? key : '')"
+          (chosen)="menuChosen.set($event)"
+        />
+        <span class="hint" data-testid="menu-chosen">chosen: {{ menuChosen() || 'none' }}</span>
       </div>
 
       <h3>Icon buttons</h3>
@@ -1575,6 +1603,16 @@ export class App {
       ),
     );
   }
+  /** F-030-T01: the menu demo, one open theme at a time. */
+  protected readonly menuItems: readonly MenuItem[] = [
+    { label: 'Open', value: 'open' },
+    { label: 'Archive', value: 'archive', disabled: true },
+    { label: 'Rename', value: 'rename' },
+    { label: 'Delete', value: 'delete' },
+  ];
+  protected readonly openMenu = signal('');
+  protected readonly menuAt = signal<MenuPoint | null>(null);
+  protected readonly menuChosen = signal('');
   /** F-006-T13: which theme's Details panel is shown. */
   protected readonly shownDetails = signal<Readonly<Record<string, boolean>>>({});
   protected toggleDetails(key: string): void {
