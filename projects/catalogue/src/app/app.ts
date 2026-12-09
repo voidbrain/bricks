@@ -1475,7 +1475,7 @@ export class App {
   protected readonly emptyAction = signal('');
   protected readonly tableColumns: readonly TableColumn[] = [
     { id: 'name', label: 'Relay', sortable: true },
-    { id: 'channel', label: 'Channel', hint: 'The radio channel the relay listens on' },
+    { id: 'channel', label: 'Channel', hint: 'The radio channel it listens on' },
     {
       id: 'queue',
       label: 'Queue',
