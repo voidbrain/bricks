@@ -2523,11 +2523,17 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
       await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
+      // B-010-T01: a session's name holds what it shows (the best-practice rule NERV runs is on here too).
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] bx-calendar`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+      const names = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withRules(['label-content-name-mismatch'])
+        .analyze();
+      expect(names.violations.map((v) => v.id)).toEqual([]);
     }
   });
 

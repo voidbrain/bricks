@@ -13,6 +13,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-search-popover` (`BxSearchPopover`, `SearchKind`, `SearchResult`, `SearchToggle`, `SearchResultRef`; F-035-T01): a search box whose popover lists results by kind, each kind a group headed with its count, its first `limit` matches (icon, ID, title and detail, the typed words marked) and a "more" row for the rest; arrows move, Enter or a click emits `resultOpen` with the kind and id, Escape closes, focus stays in the box; field toggles and project icon toggles inside report their state through `[(fieldsOn)]` and `[(projectsOn)]`, and the app filters `results`. Every word is an input. Nothing breaks.
 - `bx-river` (`BxRiver`, `RiverBatch`, `RiverLane`, `RiverBlocker`, `RiverLabels`, `RiverLink`, `RiverZone`, `RIVER_ZONES`, `riverLinks`; F-033-T02): the batch river, time running downward through past, running, queued and future with the present as a labelled line; one column of `bx-batch-band`s per queue, one queue at a time with `bx-tabs` below 480 px; future lanes dashed when planned and dotted when not, with the word; blockers as a band across the river (a danger `bx-alert`, a thick dashed border and the word); a click selects a batch (`[(selected)]`), emits `open`, marks the batches it needs and those that wait on it, and draws their lines. Nothing breaks.
 
+### Fixed
+- `bx-calendar` session names (B-010-T01): a session's name holds what it shows (its label and items, then its date), so axe's label-content-name-mismatch passes; the move instruction is read once as the grid's description. New inputs `weekdayNames` (Monday first) and `moveHint` take the host's words (English by default). `bx-step-card` in `block` size names itself with the words it shows, in their order, then its date.
+
 ## [0.17.0] - 2026-12-08
 
 Icons for each step category (F-006-T17). Nothing breaks.

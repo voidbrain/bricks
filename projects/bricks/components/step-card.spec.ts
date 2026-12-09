@@ -90,3 +90,22 @@ describe('BxStepCard', () => {
     blockFixture.destroy();
   });
 });
+
+describe('BxStepCard block name (B-010-T01)', () => {
+  it('starts with the words the block shows, in their order; the date comes last', () => {
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', {
+      id: 'S-1',
+      title: 'Owner review',
+      start: '2026-12-07',
+      subtitle: 'F-01, F-02',
+      meta: '1 h',
+      tone: 'accent',
+    } satisfies StepCardItem);
+    f.componentRef.setInput('size', 'block');
+    f.detectChanges();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-block-btn');
+    expect(button.getAttribute('aria-label')).toBe('Owner review, F-01, F-02, 1 h, 2026-12-07');
+    f.destroy();
+  });
+});
