@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-chat` and `bx-chat-popover` (`BxChat`, `BxChatPopover`, `ChatMessage`; F-006-T09, for 𖣂 NERV F-130-T16 and F-164-T57): a chat with a named message log, a pending line, an error line, an optional context chip the host sets and the user can clear (`contextClear`), and a composer that emits `send`; the host owns sending and receiving, and `messageTemplate` draws a message body its own way (a surface card). `bx-chat-popover` is a floating button in the corner (the new `chat` icon) that opens its content in a non-modal panel above it, a bottom sheet under 480 px; Escape or the button closes it and focus returns to the button; `[(open)]`. Nothing breaks.
 - A queue mark with a runner icon, and Matrix rows by lane (F-017-T16, for 𖣂 NERV F-185-T06): the icon set gains `runner`; `bx-step-card`'s full card and `bx-work-graph`'s tree and list rows draw a node's `queue` as the runner icon beside the queue's name, so the words carry it, never colour alone. `WorkGraphNode` gains an optional `lane` (who runs the step, in the host's words, such as agent, night or owner) and `WorkGraphMatrixRowBy` gains `lane`, so `matrixRowsBy="lane"` groups the Matrix rows by it (a node with none sits in `unassigned`). Nothing breaks.
 
 ## [0.20.0] - 2026-12-10

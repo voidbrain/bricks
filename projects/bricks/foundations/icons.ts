@@ -86,6 +86,8 @@ export const ICONS = {
     'M12 8l-2 6 4 3v4',
     'M10 14l-2 3H4',
   ],
+  // F-006-T09: the chat's floating button (𖣂 NERV F-164-T57): a speech bubble.
+  chat: ['M4 5h16v11H10l-6 4z'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;

@@ -4,14 +4,15 @@
   "parent": "F-006",
   "title": "Chat element: bx-chat inline, and a floating button that opens it as a popover",
   "goal": "NERV's Workshop can talk to Misato without leaving the page",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 in chat: \"a chat (float button click to expand popover?) in the workshop too, to talk to misato? (ex: what step is the counter panel? when will be the fix on?)\"",
     "bx-chat-popover: a floating button in a corner; click or Enter opens a panel anchored to it (on the phone a bottom sheet); Escape and the button close it and focus returns to the button; the page behind stays usable",
     "NERV owner 2026-12-04: \"chat bricks element?\" Yes: one bx-chat (message list, input, context chip) used inline by NERV's Home (nerv:F-130-T16) and inside bx-chat-popover by the Workshop (nerv:F-164-T57); assistant messages can hold surface cards (nerv:F-130-T19)",
     "The panel: a message list (user and assistant, a pending state, an error line), an input with send, an optional context chip the host sets (\"About: nerv:F-164-T49\") the user can clear; the host owns sending and receiving (inputs and outputs only, no HTTP)",
     "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented messages; tests committed failing first",
-    "2026-12-10 (𖣂 NERV Queue B batch 3): not started (agent context at the end of the batch; it is the batch's largest step, 3.5 h); rolls to the next batch."
+    "2026-12-10 (𖣂 NERV Queue B batch 3): not started (agent context at the end of the batch; it is the batch's largest step, 3.5 h); rolls to the next batch.",
+    "2026-12-10 (Queue A batch 11), implemented: bx-chat (message log, pending and error lines, a clearable context chip, composer; send and contextClear outputs; messageTemplate for surface cards) and bx-chat-popover (a floating button with the new chat icon; a non-modal dialog panel above it, a bottom sheet under 480 px; focus to its first field on open, Escape or the button close it and return focus to the button; [(open)]). Unit spec projects/bricks/components/chat.spec.ts written before the component; the catalogue's 'Chat, inline and in a floating popover' shows both in every theme (the popover in its own box) and e2e 'bx-chat (F-006-T09)' sends a message, clears the context, opens the panel with focus in its field, runs axe with every theme's panel open, closes on Escape with focus back on the button, and checks the bottom sheet at 390 px. CHANGELOG under Unreleased; STYLE-GUIDE row. No release."
   ],
   "dependsOn": [],
   "resources": [

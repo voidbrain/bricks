@@ -100,6 +100,7 @@ import {
 } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
 import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
 import { samples } from './samples';
@@ -183,6 +184,7 @@ const SPRITE =
     BxSearchPopover,
     BxRiver,
     BxWorkGraph,
+    ChatDemo,
     CommsDemo,
     LiveDemo,
     NgTemplateOutlet,
@@ -502,6 +504,9 @@ const SPRITE =
 
       <h3>Message log and composer</h3>
       <cat-comms-demo [theme]="key" />
+
+      <h3>Chat, inline and in a floating popover</h3>
+      <cat-chat-demo [theme]="key" />
 
       <h3>Layout</h3>
       <div class="bx-stack bx-gap-4" data-testid="layout-stack">
