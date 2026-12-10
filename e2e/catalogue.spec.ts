@@ -867,7 +867,7 @@ test.describe('catalogue', () => {
       await river.evaluate((el) =>
         (el as HTMLElement).style.setProperty('--bx-river-max-height', '240px'),
       );
-      const area = river.getByRole('region', { name: 'River' });
+      const area = river.getByRole('group', { name: 'River', exact: true });
       await area.scrollIntoViewIfNeeded();
       const top = () => area.evaluate((el) => el.scrollTop);
       expect(await area.evaluate((el) => el.scrollHeight > el.clientHeight + 100)).toBe(true);
@@ -883,7 +883,10 @@ test.describe('catalogue', () => {
       await page.mouse.wheel(0, 400);
       expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
       // A drag on empty space (a queue head) pans; a press on a band does not, and its click still opens it.
-      await area.evaluate((el) => (el.scrollTop = 0));
+      await area.evaluate((el) => {
+        el.scrollTop = 0;
+        el.scrollIntoView({ block: 'center' });
+      });
       const head = (await river.locator('.bx-rv-head').first().boundingBox())!;
       await page.mouse.move(head.x + 4, head.y + head.height / 2);
       await page.mouse.down();

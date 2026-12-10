@@ -198,7 +198,7 @@ interface RiverPath {
       <!-- F-041-T01: the river scrolls in its own area; a drag on empty space pans it, keys scroll it when focused. -->
       <div
         class="bx-rv-scroll"
-        role="region"
+        role="group"
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
