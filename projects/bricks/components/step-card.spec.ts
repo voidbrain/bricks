@@ -144,7 +144,10 @@ function shownText(el: Element): string {
   for (const node of Array.from(el.childNodes)) {
     if (node.nodeType === Node.TEXT_NODE) text += node.textContent ?? '';
     else if (node instanceof Element && node.getAttribute('aria-hidden') !== 'true') {
-      text += node.getAttribute('role') === 'img' ? (node.getAttribute('aria-label') ?? '') : shownText(node);
+      text +=
+        node.getAttribute('role') === 'img'
+          ? (node.getAttribute('aria-label') ?? '')
+          : shownText(node);
     }
   }
   return text;

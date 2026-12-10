@@ -788,6 +788,25 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('step card row (B-025-T01): its name contains the text it shows, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const row = page.locator(
+        `section[data-bx-theme="${theme}"] .step-card-demo[data-size="row"]`,
+      );
+      await expect(
+        row.getByRole('button', { name: 'Relay · Code · S-02 · Build core · available · 3 h' }),
+      ).toBeVisible();
+      // wcag21a runs label-content-name-mismatch
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] .step-card-demo[data-size="row"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme', async ({
     page,
   }) => {
