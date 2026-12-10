@@ -2814,6 +2814,31 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: a collapsed group shows its end as a marker named in words, axe in every theme and at 320 px (F-029-T09)', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+        await gantt.locator('[data-gantt-group="Library"]').click();
+        const end = gantt.getByRole('img', { name: 'Library ends 14 Dec 2026' });
+        await expect(end).toBeVisible();
+        await expect(end).toHaveAttribute('title', 'Library ends 14 Dec 2026');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+        await gantt.locator('[data-gantt-group="Library"]').click();
+        await expect(end).toHaveCount(0);
+      }
+    }
+  });
+
   test('bx-calendar places sessions and night slots, moves by keyboard and passes axe in every theme (F-024-T02)', async ({
     page,
   }) => {

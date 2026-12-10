@@ -145,6 +145,16 @@ function formatDay(day: number): string {
                     >
                       {{ g.name }} ({{ g.items.length }})
                     </span>
+                    <!-- F-029-T09: the folded group's end on its own row: a shape and words, never colour alone. -->
+                    <span
+                      class="bx-gantt-end"
+                      data-testid="bx-gantt-group-end"
+                      role="img"
+                      [attr.aria-label]="endText(g.name, g.end)"
+                      [attr.title]="endText(g.name, g.end)"
+                      [style.left.%]="endPct(g.endDay)"
+                      >◆</span
+                    >
                   }
                   @for (m of visibleMarkers(); track m.id) {
                     <span
@@ -367,6 +377,19 @@ function formatDay(day: number): string {
       display: inline-flex;
       align-items: center;
     }
+    .bx-gantt-end {
+      position: absolute;
+      top: 4px;
+      min-block-size: 24px;
+      min-inline-size: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(-50%);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-sm);
+      line-height: 1;
+    }
     .bx-gantt-marker-line {
       position: absolute;
       top: 0;
@@ -418,6 +441,10 @@ export class BxGantt {
   readonly items = input<readonly GanttItem[]>([]);
   readonly markers = input<readonly GanttMarker[]>([]);
   readonly emptyText = input('No scheduled items.');
+  /** F-029-T09: the word between a folded group's name and its end date ("Library ends 14 Dec 2026"). */
+  readonly endLabel = input('ends');
+  /** F-029-T09: the locale the end date is written in. */
+  readonly locale = input('en-GB');
   readonly zoom = model<GanttZoom>('all');
   readonly itemSelect = output<string>();
 
@@ -524,6 +551,22 @@ export class BxGantt {
     const clampedEnd = Math.min(start + span - 1, endDay);
     if (clampedEnd < clampedStart) return 0;
     return Math.max(2, ((clampedEnd - clampedStart + 1) / span) * 100);
+  }
+
+  protected endText(group: string, end: string): string {
+    const date = new Date(parseDay(end) * DAY_MS).toLocaleDateString(this.locale(), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    return `${group} ${this.endLabel()} ${date}`;
+  }
+
+  /** The end of the group's last day, on the track. */
+  protected endPct(endDay: number): number {
+    const { start, span } = this.range();
+    return Math.max(0, Math.min(100, ((endDay - start + 1) / span) * 100));
   }
 
   protected markerPct(date: string): number {
