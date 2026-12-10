@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "B-023-T01",
+  "parent": "B-023",
+  "title": "bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip",
+  "goal": "A calendar session card stays inside its day",
+  "status": "implemented",
+  "acceptance": [
+    "𖣂 NERV:B-297 owner 2026-12-09 screenshot: Sat and Sun session labels run past the last day column and draw over each other",
+    "A browser test committed failing first: in the catalogue's bx-calendar Week view at 1440 px with a long session label and a long night item list, every text of each card ends inside its day, a cut line ends in an ellipsis, and the card's tooltip (title) holds the whole label",
+    "The block card takes no more than its cell's width (min-inline-size 0); title and subtitle each one line with an ellipsis when they do not fit; other card sizes unchanged",
+    "Axe in every theme; CHANGELOG under Unreleased; a patch or minor release after the owner's OK, then 𖣂 NERV:B-297-T01 adopts it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/calendar.ts",
+    "e2e/catalogue.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-023.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 218,
+      "note": "batch 10"
+    }
+  ]
+}

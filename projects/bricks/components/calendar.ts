@@ -1,15 +1,35 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export type CalendarView = 'week' | 'month';
 
+/** F-029-T08: an item of a session or a night, drawn as its own card in the week view; a click emits `itemSelect`. */
+export interface CalendarItem {
+  readonly id: string;
+  /** A short mark before the title, such as a project's emoji. */
+  readonly icon?: string;
+  readonly title: string;
+  /** The duration in the host's words, such as "45 min". */
+  readonly duration?: string;
+  /** One line, cut with an ellipsis when it does not fit. */
+  readonly description?: string;
+}
+
+/** F-029-T08: the headings of a day's two lanes, the owner's sessions and the night runs. */
+export interface CalendarLanes {
+  readonly sessions: string;
+  readonly nights: string;
+}
+
 export interface CalendarSession {
   readonly id: string;
   /** ISO date (YYYY-MM-DD). */
   readonly date: string;
   readonly label: string;
-  readonly items: readonly string[];
+  /** Text items join the session card's subtitle; object items are cards of their own (F-029-T08). */
+  readonly items: readonly (string | CalendarItem)[];
 }
 
 /** F-034-T01: a day off (no work planned) or a public holiday (shown, not a day off unless also marked so). */
@@ -39,7 +59,7 @@ export interface CalendarNightSlot {
   readonly id: string;
   /** ISO date (YYYY-MM-DD). */
   readonly date: string;
-  readonly items: readonly string[];
+  readonly items: readonly (string | CalendarItem)[];
   readonly hours: number;
   readonly model: string;
 }
@@ -50,8 +70,28 @@ export function calendarSessionToStepCard(session: CalendarSession): StepCardIte
     id: session.id,
     title: session.label,
     start: session.date,
-    subtitle: session.items.length ? session.items.join(', ') : undefined,
+    subtitle: textItems(session.items) || undefined,
     tone: 'accent',
+  };
+}
+
+function textItems(items: readonly (string | CalendarItem)[]): string {
+  return items.filter((i) => typeof i === 'string').join(', ');
+}
+
+/** F-029-T08: the object items of a session or night, each drawn as a card. */
+export function calendarItemCards(items: readonly (string | CalendarItem)[]): CalendarItem[] {
+  return items.filter((i) => typeof i !== 'string');
+}
+
+/** F-029-T08: maps a CalendarItem to a block step card: icon and title, then duration, then one line of description. */
+export function calendarItemToStepCard(item: CalendarItem): StepCardItem {
+  return {
+    id: item.id,
+    title: item.title,
+    projectMark: item.icon,
+    subtitle: item.duration,
+    meta: item.description,
   };
 }
 
@@ -61,7 +101,7 @@ export function calendarNightToStepCard(night: CalendarNightSlot): StepCardItem 
     id: night.id,
     title: `${night.hours} h · ${night.model}`,
     start: night.date,
-    subtitle: night.items.length ? night.items.join(', ') : undefined,
+    subtitle: textItems(night.items) || undefined,
     tone: 'neutral',
   };
 }
@@ -91,7 +131,7 @@ function mondayOf(day: number): number {
  */
 @Component({
   selector: 'bx-calendar',
-  imports: [BxIcon, BxStepCard],
+  imports: [BxIcon, BxStepCard, NgTemplateOutlet],
   template: `
     <div class="bx-cal" data-testid="bx-calendar">
       <div class="bx-cal-head">
@@ -181,6 +221,11 @@ function mondayOf(day: number): number {
                   <span [class.bx-sr-only]="view() === 'month'">{{ markText(m) }}</span>
                 </span>
               }
+              @if (day.sessions.length) {
+              <div class="bx-cal-lane" data-cal-lane="sessions">
+              @if (view() !== 'month' && lanes(); as ln) {
+                <span class="bx-cal-lane-head">{{ ln.sessions }}</span>
+              }
               @for (s of day.sessions; track s.id) {
                 @if (view() === 'month') {
                   <button
@@ -206,7 +251,15 @@ function mondayOf(day: number): number {
                     (cardDragStart)="onDragStart($event, s.id)"
                     (cardKey)="onSessionKey($event, s)"
                   />
+                  <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: s.items }" />
                 }
+              }
+              </div>
+              }
+              @if (day.nights.length) {
+              <div class="bx-cal-lane" data-cal-lane="nights">
+              @if (view() !== 'month' && lanes(); as ln) {
+                <span class="bx-cal-lane-head">{{ ln.nights }}</span>
               }
               @for (n of day.nights; track n.id) {
                 @if (view() === 'month') {
@@ -220,13 +273,27 @@ function mondayOf(day: number): number {
                     [item]="nightCard(n)"
                     [attr.data-cal-night]="n.id"
                   />
+                  <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: n.items }" />
                 }
+              }
+              </div>
               }
             </div>
           }
         </div>
       </div>
     </div>
+    <ng-template #itemCards let-items>
+      @for (it of itemCardsOf(items); track it.id) {
+        <bx-step-card
+          class="bx-cal-item"
+          size="block"
+          [item]="itemCard(it)"
+          [attr.data-cal-item]="it.id"
+          (open)="itemSelect.emit($event)"
+        />
+      }
+    </ng-template>
   `,
   styles: `
     :host {
@@ -390,6 +457,20 @@ function mondayOf(day: number): number {
     .bx-cal-card {
       cursor: grab;
     }
+    .bx-cal-lane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+    }
+    .bx-cal-lane-head {
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      color: var(--bx-text-muted);
+    }
+    .bx-cal-item {
+      margin-inline-start: var(--bx-space-2);
+    }
   `,
 })
 export class BxCalendar {
@@ -417,6 +498,12 @@ export class BxCalendar {
   readonly moveHint = input('Use arrow keys or drag to move a session to another day.');
   protected readonly hintId = `bx-cal-hint-${nextCalendarId++}`;
   protected readonly sessionCard = calendarSessionToStepCard;
+  protected readonly itemCardsOf = calendarItemCards;
+  protected readonly itemCard = calendarItemToStepCard;
+  /** F-029-T08: when given, the week view shows a day's sessions and nights as two lanes under these headings. */
+  readonly lanes = input<CalendarLanes | null>(null);
+  /** F-029-T08: a click or Enter on an item card gives its id. */
+  readonly itemSelect = output<string>();
   protected readonly nightCard = calendarNightToStepCard;
   private draggedId: string | null = null;
 

@@ -16,8 +16,17 @@ export type Mode = (typeof MODES)[number];
 export const MODE_CHOICES = ['auto', 'dark', 'light'] as const;
 export type ModeChoice = (typeof MODE_CHOICES)[number];
 
-export const ACCENTS = ['orange', 'blue', 'green', 'violet', 'ochre'] as const;
+export const ACCENTS = ['orange', 'blue', 'green', 'violet', 'ochre', 'mono'] as const;
 export type Accent = (typeof ACCENTS)[number];
+
+const HUES = ['orange', 'blue', 'green', 'violet', 'ochre'] as const;
+/** The accents each theme takes (F-038-T01): mono, black, white and greys only, is for simple and eva. */
+export const THEME_ACCENTS: Readonly<Record<VariantTheme, readonly Accent[]>> = {
+  base: HUES,
+  plain: HUES,
+  simple: ACCENTS,
+  eva: ACCENTS,
+};
 
 /** The attribute a theme's CSS is scoped to: `<body data-bx-theme="eva">`. */
 export const THEME_ATTRIBUTE = 'data-bx-theme';
@@ -40,10 +49,13 @@ export const VARIANT_DEFAULTS: Readonly<Record<VariantTheme, { mode: Mode; accen
   eva: { mode: 'dark', accent: 'orange' },
 };
 
-/** Every variant combination: 4 themes × 2 modes × 5 accents = 40 (the catalogue and the browser suite check each). */
+/**
+ * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva = 44 (the catalogue and the
+ * browser suite check each).
+ */
 export const THEME_COMBINATIONS: readonly { theme: VariantTheme; mode: Mode; accent: Accent }[] =
   VARIANT_THEMES.flatMap((theme) =>
-    MODES.flatMap((mode) => ACCENTS.map((accent) => ({ theme, mode, accent }))),
+    MODES.flatMap((mode) => THEME_ACCENTS[theme].map((accent) => ({ theme, mode, accent }))),
   );
 
 export function isThemeName(value: unknown): value is ThemeName {
@@ -68,7 +80,7 @@ export function isAccent(value: unknown): value is Accent {
 
 /**
  * A stored or typed choice, each part checked: an unknown theme falls back to `base`, an omitted or unknown mode
- * defaults to `auto` (F-025-T02), and an unknown accent falls back to the theme's default.
+ * defaults to `auto` (F-025-T02), and an unknown accent, or one the theme does not take, falls back to the theme's default.
  */
 export function themeChoice(value: unknown): Required<ThemeChoice> {
   const v = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
@@ -77,7 +89,10 @@ export function themeChoice(value: unknown): Required<ThemeChoice> {
   return {
     theme,
     mode: isModeChoice(v['mode']) ? v['mode'] : 'auto',
-    accent: isAccent(v['accent']) ? v['accent'] : defaults.accent,
+    accent:
+      isAccent(v['accent']) && THEME_ACCENTS[theme].includes(v['accent'])
+        ? v['accent']
+        : defaults.accent,
   };
 }
 

@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-gantt: a collapsed group shows its end as a marker",
   "goal": "A folded area still says when it ends",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV F-170-T09 (owner 2026-12-03, \"each area collapsible to one summary bar with its forecast end as a marker\"): bx-gantt has goal and milestone markers across the whole chart only; a folded group draws a span bar whose end is not marked",
     "A collapsed group draws a marker at its end on its own row, with the end date in words in its accessible name and tooltip (formatted, not YYYY-MM-DD, with B-010), never colour alone",
@@ -51,6 +51,10 @@
     {
       "pr": 177,
       "note": "recorded"
+    },
+    {
+      "pr": 218,
+      "note": "batch 10"
     }
   ]
 }

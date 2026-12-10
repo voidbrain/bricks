@@ -143,6 +143,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           [attr.data-testid]="buttonTestId()"
           [attr.draggable]="draggable() ? 'true' : null"
           [attr.aria-label]="ariaLabel() || blockAriaLabel()"
+          [attr.title]="ariaLabel() || blockAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
           (dragstart)="cardDragStart.emit($event)"
@@ -468,8 +469,27 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* B-023-T01: a block card takes its cell's width; each line is cut with an ellipsis, the whole text in its title. */
+    .bx-sc[data-size='block'],
+    .bx-sc-block-btn {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bx-sc-block-btn > span {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-sc-block-head .bx-sc-id {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-sc-block-head .bx-sc-mark {
+      flex: none;
+    }
     .bx-sc-block-head {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 4px;
       font-size: var(--bx-font-size-xs);

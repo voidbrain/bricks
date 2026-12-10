@@ -4,7 +4,7 @@
   "parent": "F-041",
   "title": "bx-river scrolls in its own area with drag to pan; the details panel scrolls on its own",
   "goal": "A long river or queue never scrolls the host page",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 on NERV's Batch river: the queue details panel has no scroll of its own, so the bottom of a long queue scrolls the whole page (NERV F-181-T11 adopts this step)",
     "A browser test fails first: at 1440 x 900 with a 40-step queue the river's lanes scroll inside the river's own area and the details panel scrolls on its own, its header kept in view",
@@ -44,6 +44,10 @@
     {
       "pr": 217,
       "note": "recorded"
+    },
+    {
+      "pr": 218,
+      "note": "batch 10"
     }
   ]
 }

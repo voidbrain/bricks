@@ -75,6 +75,8 @@ export interface RiverLabels {
   readonly blocked: string;
   readonly planned: string;
   readonly unplanned: string;
+  /** Names the river's own scroll area (F-041-T01). */
+  readonly river: string;
   /** Names the zoom controls. */
   readonly zoom: string;
   readonly zoomIn: string;
@@ -95,6 +97,7 @@ const DEFAULT_LABELS: RiverLabels = {
   queued: 'Queued',
   future: 'Future',
   queues: 'Queues',
+  river: 'River',
   blocked: 'Blocked',
   planned: 'planned',
   unplanned: 'unplanned',
@@ -192,6 +195,18 @@ interface RiverPath {
       <ng-container *ngTemplateOutlet="river" />
     }
     <ng-template #river>
+      <!-- F-041-T01: the river scrolls in its own area; a drag on empty space pans it, keys scroll it when focused. -->
+      <div
+        class="bx-rv-scroll"
+        role="group"
+        tabindex="0"
+        [attr.aria-label]="words().river"
+        [attr.data-panning]="panning() ? '' : null"
+        (pointerdown)="panStart($event)"
+        (pointermove)="panMove($event)"
+        (pointerup)="panEnd($event)"
+        (pointercancel)="panEnd($event)"
+      >
       <div
         class="bx-rv"
         [attr.data-zoom]="zoom()"
@@ -280,6 +295,7 @@ interface RiverPath {
             <path class="bx-rv-line" [attr.d]="p.d" [attr.data-kind]="p.kind" />
           }
         </svg>
+      </div>
       </div>
     </ng-template>
     <ng-template #band let-b>
@@ -370,6 +386,20 @@ interface RiverPath {
     .bx-rv-mark::before {
       content: '◆ ';
       color: var(--bx-accent);
+    }
+    .bx-rv-scroll {
+      max-block-size: var(--bx-river-max-height);
+      overflow: auto;
+      overscroll-behavior: contain;
+      cursor: grab;
+    }
+    .bx-rv-scroll[data-panning] {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .bx-rv-scroll:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
     }
     .bx-rv {
       position: relative;
@@ -546,6 +576,46 @@ export class BxRiver {
     if (!event.ctrlKey || event.deltaY === 0) return;
     event.preventDefault();
     this.step(event.deltaY > 0 ? 1 : -1);
+  }
+
+  /** A press that moves 4 px or more on empty river space (not a band or control) pans the area; touch scrolls natively. */
+  private pan: { id: number; x: number; y: number; left: number; top: number } | null = null;
+  protected readonly panning = signal(false);
+
+  protected panStart(event: PointerEvent): void {
+    if (event.button !== 0 || event.pointerType === 'touch') return;
+    if ((event.target as Element).closest('bx-batch-band, button, a, input, select, textarea'))
+      return;
+    const area = event.currentTarget as HTMLElement;
+    // The area holds the pointer from the press, so a drag that leaves it at once still pans (CI, F-041-T01).
+    area.setPointerCapture?.(event.pointerId);
+    this.pan = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: area.scrollLeft,
+      top: area.scrollTop,
+    };
+  }
+
+  protected panMove(event: PointerEvent): void {
+    const pan = this.pan;
+    if (!pan || pan.id !== event.pointerId) return;
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    if (!this.panning()) {
+      if (Math.hypot(dx, dy) < 4) return;
+      this.panning.set(true);
+    }
+    const area = event.currentTarget as HTMLElement;
+    area.scrollLeft = pan.left - dx;
+    area.scrollTop = pan.top - dy;
+  }
+
+  protected panEnd(event: PointerEvent): void {
+    if (this.pan?.id !== event.pointerId) return;
+    this.pan = null;
+    this.panning.set(false);
   }
 
   private keepInView(): void {

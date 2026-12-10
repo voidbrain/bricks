@@ -856,6 +856,79 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('river (F-041-T01): scrolls in its own area, a drag on empty space pans it, keys scroll it, axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river"]');
+      // A short area stands in for a long queue: the river is taller than its area.
+      await river.evaluate((el) =>
+        (el as HTMLElement).style.setProperty('--bx-river-max-height', '240px'),
+      );
+      const area = river.getByRole('group', { name: 'River', exact: true });
+      await area.scrollIntoViewIfNeeded();
+      const top = () => area.evaluate((el) => el.scrollTop);
+      expect(await area.evaluate((el) => el.scrollHeight > el.clientHeight + 100)).toBe(true);
+      // The wheel scrolls the area, not the page; at its end the page stays still.
+      const pageY = await page.evaluate(() => window.scrollY);
+      await area.hover();
+      await page.mouse.wheel(0, 120);
+      await expect.poll(top).toBeGreaterThan(0);
+      await page.mouse.wheel(0, 10_000);
+      await expect
+        .poll(() => area.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1))
+        .toBe(true);
+      await page.mouse.wheel(0, 400);
+      expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
+      // A drag on empty space (a queue head) pans; a press on a band does not, and its click still opens it.
+      await area.evaluate((el) => {
+        el.scrollTop = 0;
+        el.scrollIntoView({ block: 'center' });
+      });
+      const head = (await river.locator('.bx-rv-head').first().boundingBox())!;
+      // The press must land on the area's empty space: name what is under the pointer when it does not.
+      const under = await area.evaluate(
+        (el, [x, y]) => {
+          const hit = document.elementFromPoint(x, y);
+          const blocked = hit?.closest('bx-batch-band, button, a, input, select, textarea');
+          return el.contains(hit) && !blocked
+            ? 'area'
+            : `${hit?.outerHTML.slice(0, 160)} (scrollY ${window.scrollY})`;
+        },
+        [head.x + 4, head.y + head.height / 2],
+      );
+      expect(under, `${theme}: the press lands on`).toBe('area');
+      await page.mouse.move(head.x + 4, head.y + head.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(head.x + 4, head.y + head.height / 2 - 80, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(top).toBeGreaterThanOrEqual(70);
+      // Pressed and moved past the pan threshold, a band never starts a pan (opening it may shift the layout, and the
+      // browser's scroll anchoring with it, so the scroll offset is not the measure); its click still opens it.
+      await area.evaluate((el) => (el.scrollTop = 0));
+      const band = (await river.locator('[data-batch-id="r-1"]').boundingBox())!;
+      await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
+      await page.mouse.move(band.x + band.width / 2 + 8, band.y + band.height / 2 - 2);
+      await expect(area).not.toHaveAttribute('data-panning');
+      await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
+      await page.mouse.up();
+      await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-1');
+      // Keys scroll the focused area.
+      await area.focus();
+      await page.keyboard.press('PageDown');
+      await expect.poll(top).toBeGreaterThan(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({
     page,
   }) => {
@@ -1414,7 +1487,7 @@ test.describe('catalogue', () => {
       ).toEqual([]);
   });
 
-  test('all 40 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
+  test('all 44 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
     page,
   }) => {
     // 110–182 s on a CI runner (B-012).
@@ -1441,6 +1514,46 @@ test.describe('catalogue', () => {
       expect(await preview.evaluate(contrastFailures), at).toEqual([]);
       expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
     }
+  });
+
+  test('mono (F-038-T01): greys only, images in greys, emoji in text glyphs; base and plain do not offer it', async ({
+    page,
+  }) => {
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-theme', 'base');
+    await expect(page.locator('#variant-accent option[value="mono"]')).toHaveCount(0);
+    for (const theme of ['simple', 'eva'])
+      for (const mode of ['dark', 'light']) {
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await page.selectOption('#variant-accent', 'mono');
+        await expect(preview).toHaveAttribute('data-bx-accent', 'mono');
+        const hued = await preview.evaluate(
+          (root, tokens) => {
+            const probe = document.createElement('span');
+            root.append(probe);
+            const out: string[] = [];
+            for (const token of tokens) {
+              probe.style.color = `var(${token})`;
+              const [r, g, b] = getComputedStyle(probe)
+                .color.match(/[\d.]+/g)!
+                .map(Number);
+              if (r !== g || g !== b) out.push(token);
+            }
+            probe.remove();
+            return out;
+          },
+          [...SEMANTIC_TOKENS].filter((t) => !/font|radius/.test(t)),
+        );
+        expect(hued, `${theme}·${mode}`).toEqual([]);
+        expect(await preview.evaluate((el) => getComputedStyle(el).fontVariantEmoji)).toBe('text');
+        expect(
+          await preview
+            .locator('img')
+            .first()
+            .evaluate((el) => getComputedStyle(el).filter),
+        ).toBe('grayscale(1)');
+      }
   });
 
   test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
@@ -2720,6 +2833,67 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: a collapsed group shows its end as a marker named in words, axe in every theme and at 320 px (F-029-T09)', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+        await gantt.locator('[data-gantt-group="Library"]').click();
+        const end = gantt.getByRole('img', { name: 'Library ends 14 Dec 2026' });
+        await expect(end).toBeVisible();
+        await expect(end).toHaveAttribute('title', 'Library ends 14 Dec 2026');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+        await gantt.locator('[data-gantt-group="Library"]').click();
+        await expect(end).toHaveCount(0);
+      }
+    }
+  });
+
+  test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      await expect(
+        section.getByRole('status').filter({ hasText: 'Loading the queue' }),
+      ).toHaveCount(1);
+      await expect(section.locator('bx-spinner').getByRole('status')).toHaveText('Refreshing');
+      for (const selector of ['bx-skeleton', 'bx-spinner']) {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] ${selector}`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} ${selector}`,
+        ).toEqual([]);
+      }
+    }
+    const ring = page.locator('bx-spinner .bx-spinner-ring').first();
+    const bone = page.locator('bx-skeleton .bx-skeleton-bone').first();
+    expect(await ring.evaluate((el) => getComputedStyle(el).animationName)).toContain(
+      'bx-spinner-turn',
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await ring.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    expect(await bone.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('bx-skeleton').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('bx-calendar places sessions and night slots, moves by keyboard and passes axe in every theme (F-024-T02)', async ({
     page,
   }) => {
@@ -2737,6 +2911,66 @@ test.describe('catalogue', () => {
         .withRules(['label-content-name-mismatch'])
         .analyze();
       expect(names.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('bx-calendar item cards emit itemSelect, a day shows two lanes, long labels stay in their day (F-029-T08, B-023-T01)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const cal = section.locator('bx-calendar');
+      const sunday = cal.locator('[data-cal-day="2026-12-13"]');
+      await expect(sunday.locator('.bx-cal-lane-head')).toHaveText(['You', 'Night']);
+      const item = cal.locator('[data-cal-item="I-1"] button');
+      await expect(item).toContainText('📡');
+      await expect(item).toContainText('45 min');
+      await item.focus();
+      await page.keyboard.press('Enter');
+      await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('item: I-1');
+      // B-023-T01: every text of each card ends inside its day; a cut line ends in an ellipsis; the title holds it all.
+      const spill = await cal.evaluate((root) => {
+        const out: string[] = [];
+        for (const card of root.querySelectorAll(
+          '[data-cal-session], [data-cal-night], [data-cal-item]',
+        )) {
+          const name = ['data-cal-session', 'data-cal-night', 'data-cal-item']
+            .map((a) => card.getAttribute(a))
+            .find(Boolean)!;
+          const day = card.closest('.bx-cal-day')!.getBoundingClientRect();
+          const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+          for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+            if (!t.textContent!.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(t);
+            let right = range.getBoundingClientRect().right;
+            for (let el = t.parentElement; el && el !== card.parentElement; el = el.parentElement) {
+              const style = getComputedStyle(el);
+              if (style.overflowX === 'visible') continue;
+              right = Math.min(right, el.getBoundingClientRect().right);
+              if (
+                el === t.parentElement &&
+                el.scrollWidth > el.clientWidth + 1 &&
+                style.textOverflow !== 'ellipsis'
+              )
+                out.push(`${name}: cut without an ellipsis`);
+            }
+            if (right > day.right + 1)
+              out.push(`${name}: text past its day by ${Math.round(right - day.right)} px`);
+          }
+          const title = card.querySelector('button')?.getAttribute('title') ?? '';
+          const label = card.querySelector('.bx-sc-id')?.textContent!.trim() ?? '';
+          if (!title.includes(label)) out.push(`${name}: no tooltip with the whole label`);
+        }
+        return out;
+      });
+      expect(spill).toEqual([]);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
     }
   });
 

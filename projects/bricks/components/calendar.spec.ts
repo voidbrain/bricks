@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BxCalendar,
   type CalendarDayMark,
+  type CalendarLanes,
   type CalendarMarkKind,
   type CalendarMarkLabels,
   type CalendarNightSlot,
@@ -277,5 +278,90 @@ describe('BxCalendar session names and words (B-010-T01)', () => {
     expect(el.querySelector(`#${grid.getAttribute('aria-describedby')}`)!.textContent!.trim()).toBe(
       'Usa le frecce o trascina per spostarla a un altro giorno.',
     );
+  });
+});
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar
+      label="Work schedule"
+      anchorDate="2026-12-07"
+      [sessions]="sessions"
+      [nightSlots]="nightSlots"
+      [lanes]="lanes()"
+      (itemSelect)="picked.set($event)"
+    />
+  `,
+})
+class CardHost {
+  readonly picked = signal<string | null>(null);
+  readonly lanes = signal<CalendarLanes | null>({ sessions: 'You', nights: 'Night' });
+  readonly sessions: CalendarSession[] = [
+    {
+      id: 'SES-1',
+      date: '2026-12-07',
+      label: 'Owner review',
+      items: [
+        {
+          id: 'I-1',
+          icon: '🛠',
+          title: 'Review the contract',
+          duration: '45 min',
+          description: 'Read the draft and mark the open points',
+        },
+      ],
+    },
+  ];
+  readonly nightSlots: CalendarNightSlot[] = [
+    {
+      id: 'N-1',
+      date: '2026-12-07',
+      items: [{ id: 'I-2', title: 'Build the index' }],
+      hours: 4,
+      model: 'gemma4:12b',
+    },
+  ];
+}
+
+describe('BxCalendar item cards and lanes (F-029-T08)', () => {
+  it('draws each item as a card with its icon, title, duration and description; a click emits itemSelect', () => {
+    const f = TestBed.createComponent(CardHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = el.querySelector<HTMLElement>('[data-cal-item="I-1"] button')!;
+    for (const shown of [
+      '🛠',
+      'Review the contract',
+      '45 min',
+      'Read the draft and mark the open points',
+    ])
+      expect(card.textContent).toContain(shown);
+    expect(card.getAttribute('aria-label')).toContain('Review the contract');
+    // The session's own card no longer lists its object items as text.
+    const session = el.querySelector<HTMLElement>('[data-cal-session="SES-1"] button')!;
+    expect(session.textContent).not.toContain('Review the contract');
+    card.click();
+    expect(f.componentInstance.picked()).toBe('I-1');
+    el.querySelector<HTMLElement>('[data-cal-item="I-2"] button')!.click();
+    expect(f.componentInstance.picked()).toBe('I-2');
+  });
+
+  it('shows two lanes a day, each with its heading, only when the host names them', () => {
+    const f = TestBed.createComponent(CardHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const day = el.querySelector<HTMLElement>('[data-cal-day="2026-12-07"]')!;
+    const heads = [...day.querySelectorAll('.bx-cal-lane-head')].map((h) => h.textContent!.trim());
+    expect(heads).toEqual(['You', 'Night']);
+    expect(
+      day.querySelector('[data-cal-lane="sessions"] [data-cal-session="SES-1"]'),
+    ).not.toBeNull();
+    expect(day.querySelector('[data-cal-lane="nights"] [data-cal-night="N-1"]')).not.toBeNull();
+    expect(el.querySelector('[data-cal-day="2026-12-08"] .bx-cal-lane-head')).toBeNull();
+    f.componentInstance.lanes.set(null);
+    f.detectChanges();
+    expect(day.querySelector('.bx-cal-lane-head')).toBeNull();
+    expect(day.querySelector('[data-cal-session="SES-1"]')).not.toBeNull();
   });
 });

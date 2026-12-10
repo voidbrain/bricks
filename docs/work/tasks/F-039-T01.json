@@ -4,7 +4,7 @@
   "parent": "F-039",
   "title": "bx-skeleton for a first load and bx-spinner for a refresh",
   "goal": "Pages show a shape while they load, and a small sign while they refresh, instead of lines of text",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-09: \"the updating phrases maybe can show a loader at beginning\", then \"you choose, can be both\"",
     "bx-skeleton: placeholder lines, a card shape and a table-row shape, count and widths by inputs; bx-spinner: small and inline, beside a label, sized by the font",
@@ -52,6 +52,10 @@
     {
       "pr": 207,
       "note": "recorded"
+    },
+    {
+      "pr": 218,
+      "note": "batch 10"
     }
   ]
 }

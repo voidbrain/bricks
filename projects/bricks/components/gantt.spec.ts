@@ -100,3 +100,46 @@ describe('BxGantt (F-024-T01)', () => {
     expect(table!.querySelectorAll('tbody tr').length).toBe(3);
   });
 });
+
+@Component({
+  imports: [BxGantt],
+  template: `<bx-gantt label="Forecast" [items]="items" endLabel="finisce" locale="it-IT" />`,
+})
+class ItalianHost {
+  readonly items: GanttItem[] = [
+    { id: 'S-01', label: 'Tokens', group: 'Library', start: '2026-12-07', end: '2026-12-14' },
+  ];
+}
+
+describe('BxGantt collapsed group end (F-029-T09)', () => {
+  it('a collapsed group marks its end on its own row, named with the date in words, not colour alone', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-testid="bx-gantt-group-end"]')).toBeNull();
+    el.querySelector<HTMLButtonElement>('[data-gantt-group="Library"]')!.click();
+    f.detectChanges();
+    const ends = el.querySelectorAll<HTMLElement>('[data-testid="bx-gantt-group-end"]');
+    expect(ends.length).toBe(1);
+    const end = ends[0]!;
+    expect(
+      end.closest('.bx-gantt-group-row')!.querySelector('[data-gantt-group="Library"]'),
+    ).not.toBeNull();
+    expect(end.getAttribute('role')).toBe('img');
+    expect(end.getAttribute('aria-label')).toBe('Library ends 14 Dec 2026');
+    expect(end.getAttribute('title')).toBe('Library ends 14 Dec 2026');
+    expect(end.textContent!.trim()).toBe('◆');
+    expect(end.style.left).not.toBe('');
+  });
+
+  it('takes the host words and date format', () => {
+    const f = TestBed.createComponent(ItalianHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    el.querySelector<HTMLButtonElement>('[data-gantt-group="Library"]')!.click();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-gantt-group-end"]')!.getAttribute('aria-label')).toBe(
+      'Library finisce 14 dic 2026',
+    );
+  });
+});
