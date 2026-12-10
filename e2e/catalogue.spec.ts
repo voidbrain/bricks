@@ -1939,6 +1939,78 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-chat (F-006-T09): inline and in a floating popover; Escape returns focus; a bottom sheet on a phone; axe in every theme', async ({
+    page,
+  }) => {
+    const inline = page.locator('[data-testid="chat-inline-base"]');
+    await expect(inline.getByRole('log')).toHaveAttribute('aria-label', 'Chat (base)');
+    await inline.getByRole('textbox').fill('When is the fix on?');
+    await inline.getByRole('textbox').press('Enter');
+    await expect(inline.locator('bx-message')).toHaveCount(4);
+    await expect(inline.locator('bx-message').nth(2)).toContainText('When is the fix on?');
+    await expect(inline.locator('.bx-chat-context')).toContainText('About: S-12');
+    await inline.getByRole('button', { name: 'Clear context' }).click();
+    await expect(inline.locator('.bx-chat-context')).toHaveCount(0);
+
+    const box = page.locator('[data-testid="chat-popover-base"]');
+    const fab = box.getByRole('button', { name: 'Chat with the assistant' });
+    await expect(fab).toHaveAttribute('aria-expanded', 'false');
+    await fab.click();
+    const panel = box.getByRole('dialog', { name: 'Chat with the assistant' });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    for (const theme of THEMES) {
+      const themed = page.locator(`[data-testid="chat-popover-${theme}"] .bx-chat-fab`);
+      if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
+      const results = await new AxeBuilder({ page })
+        .include(`[data-testid="chat-inline-${theme}"]`)
+        .include(`[data-testid="chat-popover-${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    await panel.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(fab).toBeFocused();
+
+    // On a phone the panel is a bottom sheet: the full width of its box, at its bottom edge.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fab.click();
+    const [p, b] = [await panel.boundingBox(), await box.boundingBox()];
+    // Inside the box's 1 px dashed border.
+    expect(Math.abs(p!.width - b!.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
+  });
+
+  test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-lanes"]');
+    const matrix = graph.locator('[data-testid="bx-wg-matrix"]');
+    await expect(matrix.locator('tbody th')).toHaveText(['agent', 'night', 'owner']);
+    // A card's queue mark: the runner icon and the queue's name, so words carry it, not colour.
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('queue');
+    const mark = graph.locator('.bx-wg-node[data-node-id="L-01"] .bx-wg-queue');
+    await expect(mark).toHaveText('Q1');
+    await expect(mark.locator('bx-icon svg')).toHaveCount(1);
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('list');
+    await expect(graph.locator('[data-testid="bx-wg-text-list"] .bx-wg-queue')).toHaveText([
+      'Q1',
+      'Q2',
+      'Q1',
+    ]);
+    for (const theme of THEMES) {
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-lanes"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, theme).toEqual([]);
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

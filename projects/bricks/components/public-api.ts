@@ -19,6 +19,7 @@ export * from './avatar';
 export * from './message';
 export * from './listbox';
 export * from './composer';
+export * from './chat';
 export * from './chart-base';
 export * from './line-chart';
 export * from './bar-chart';

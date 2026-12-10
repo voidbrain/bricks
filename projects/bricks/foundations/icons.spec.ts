@@ -4,7 +4,8 @@ describe('icon foundations', () => {
   it('ships a small set, each drawn on the same 24 px box', () => {
     expect(ICON_VIEWBOX).toBe('0 0 24 24');
     expect(ICON_NAMES.length).toBeGreaterThanOrEqual(10);
-    expect(ICON_NAMES.length).toBeLessThanOrEqual(40);
+    // A small set, grown on real demand (41 with F-017-T16's runner).
+    expect(ICON_NAMES.length).toBeLessThanOrEqual(48);
     expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
   });
 
@@ -51,6 +52,10 @@ describe('icon foundations', () => {
     ]) {
       expect(isIconName(name)).toBe(true);
     }
+  });
+
+  it('has a runner icon for a queue mark (F-017-T16, for 𖣂 NERV F-185-T06)', () => {
+    expect(isIconName('runner')).toBe(true);
   });
 
   it('recognises only known icon names', () => {
