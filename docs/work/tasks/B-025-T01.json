@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-025-T01",
+  "parent": "B-025",
+  "title": "bx-step-card row: the button's name contains its visible text",
+  "goal": "A row step card passes axe's Label in Name",
+  "status": "planned",
+  "acceptance": [
+    "Found by 𖣂 NERV:F-201-T01 (2026-12-10): axe label-content-name-mismatch on every open bx-step-card row in NERV's Backlog view",
+    "A test committed failing first: a row step card's accessible name contains its visible text in the order shown; the parts keep a space between them (as B-010-T01 for block cards); other sizes unchanged",
+    "Axe in every theme; CHANGELOG under Unreleased; a release after the owner's OK, then 𖣂 NERV:F-201-T02 runs axe with the rows open"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-025.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
