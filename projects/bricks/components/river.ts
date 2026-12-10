@@ -587,6 +587,8 @@ export class BxRiver {
     if ((event.target as Element).closest('bx-batch-band, button, a, input, select, textarea'))
       return;
     const area = event.currentTarget as HTMLElement;
+    // The area holds the pointer from the press, so a drag that leaves it at once still pans (CI, F-041-T01).
+    area.setPointerCapture?.(event.pointerId);
     this.pan = {
       id: event.pointerId,
       x: event.clientX,
@@ -604,7 +606,6 @@ export class BxRiver {
     if (!this.panning()) {
       if (Math.hypot(dx, dy) < 4) return;
       this.panning.set(true);
-      (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     }
     const area = event.currentTarget as HTMLElement;
     area.scrollLeft = pan.left - dx;

@@ -905,13 +905,17 @@ test.describe('catalogue', () => {
       await page.mouse.move(head.x + 4, head.y + head.height / 2 - 80, { steps: 5 });
       await page.mouse.up();
       await expect.poll(top).toBeGreaterThanOrEqual(70);
+      // Pressed and moved past the pan threshold, a band never starts a pan (opening it may shift the layout, and the
+      // browser's scroll anchoring with it, so the scroll offset is not the measure); its click still opens it.
       await area.evaluate((el) => (el.scrollTop = 0));
       const band = (await river.locator('[data-batch-id="r-1"]').boundingBox())!;
       await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2);
       await page.mouse.down();
       await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
+      await page.mouse.move(band.x + band.width / 2 + 8, band.y + band.height / 2 - 2);
+      await expect(area).not.toHaveAttribute('data-panning');
+      await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
       await page.mouse.up();
-      expect(await top()).toBe(0);
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-1');
       // Keys scroll the focused area.
       await area.focus();
