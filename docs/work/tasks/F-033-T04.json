@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river passes the band words to its bx-batch-band",
   "goal": "A host shows the river's bands in its own language",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-09 by NERV F-181-T03 (the batch river page, Italian and English): bx-river draws each band with bx-batch-band's English defaults, since it has no way to pass statusLabels, doneLabel and hoursLeftLabel, so NERV's Italian page shows \"running\", \"done\" and \"h left\"",
     "bx-river takes the band words (status words, done, hours left) and passes them to every bx-batch-band; English by default; nothing breaks; tests committed failing first; catalogue shows it",
@@ -44,6 +44,10 @@
     {
       "pr": 200,
       "note": "batch 6, recorded"
+    },
+    {
+      "pr": 216,
+      "note": "batch 9"
     }
   ]
 }

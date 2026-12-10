@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-river` passes the band words to every `bx-batch-band` (F-033-T04): `RiverLabels` gains `status` (each status word), `done` and `hoursLeft`, English by default, so a host shows the bands in its own language. Nothing breaks.
+
 ## [0.19.0] - 2026-12-09
 
 The batch river by day: date lines, night bands with free slots, owner marks and a time zoom on bx-river. Nothing breaks.
