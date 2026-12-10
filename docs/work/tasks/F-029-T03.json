@@ -9,7 +9,8 @@
     "Owner 2026-12-07 on NERV's Timeline (screenshot): \"all items of the day starts at 00. make a day view\"",
     "GanttItem start and end accept an ISO instant (with time) as well as a day; a new zoom 'day' shows hour ticks for one day, with Previous, Today, Next from T01",
     "In the other views an item with a time still sits on its day",
-    "Unit tests; Playwright check; axe clean"
+    "Unit tests; Playwright check; axe clean",
+    "2026-12-10, not started (NERV Queue B batch 6): left for a fresh context; the batch spent its context on the NERV batch river (NERV F-181-T07, F-181-T09)."
   ],
   "dependsOn": [
     "F-029-T01"
@@ -50,5 +51,10 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 229,
+      "note": "NERV Queue B batch 6"
+    }
+  ]
 }
