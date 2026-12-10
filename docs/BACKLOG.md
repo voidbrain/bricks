@@ -95,8 +95,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-029-t01"></a>F-029-T01 — bx-gantt: readable dates, sticky header and left column, navigation in week and month | 3 h | 0 h | 3 h | Planned | — | [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T07](#f-029-t07) | library | 🤖 | [PR #157](https://github.com/voidbrain/bricks/pull/157) |
-| 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-029-T07](#f-029-t07), [F-029-T10](#f-029-t10), [F-029-T11](#f-029-t11) | library | 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158) |
-| 🟡 Medium | <a id="f-029-t09"></a>F-029-T09 — bx-gantt: a collapsed group shows its end as a marker | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | — | library | 🤖 | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
+| 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-029-T07](#f-029-t07), [F-029-T10](#f-029-t10), [F-029-T11](#f-029-t11) | library | 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158); [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 |
+| 🟡 Medium | <a id="f-029-t09"></a>F-029-T09 — bx-gantt: a collapsed group shows its end as a marker | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | — | library | 🤖 | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 |
 | 🟡 Medium | <a id="f-029-t02"></a>F-029-T02 — bx-gantt: compact rows, a placeholder in each bar, details on hover and click | 3 h | 0 h | 3 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t03"></a>F-029-T03 — bx-gantt: a Day view with hours | 2.5 h | 0 h | 2.5 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t04"></a>F-029-T04 — bx-gantt: area colours and patterns like the work graph | 2 h | 0 h | 2 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
@@ -114,7 +114,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157) · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T07: [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158) · F-029-T09: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded · F-029-T10: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded · F-029-T11: [PR #206](https://github.com/voidbrain/bricks/pull/206) recorded. Owner feedback 2026-12-07 (NERV Timeline screenshot); [#177](https://github.com/voidbrain/bricks/pull/177) |
+| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157) · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T07: [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158); [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 · F-029-T09: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 · F-029-T10: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded · F-029-T11: [PR #206](https://github.com/voidbrain/bricks/pull/206) recorded. Owner feedback 2026-12-07 (NERV Timeline screenshot); [#177](https://github.com/voidbrain/bricks/pull/177) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
@@ -292,10 +292,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip | 1 h | 0 h | 1 h | Implemented; verification pending | library |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip | 1 h | 0 h | 1 h | Implemented; verification pending | library | [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -304,7 +304,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Recorded in Queue A batch 10's PR |
+| PR / evidence | Steps: B-023-T01: [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10. Recorded and implemented in [#218](https://github.com/voidbrain/bricks/pull/218) |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
@@ -498,7 +498,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-041-t01"></a>F-041-T01 — bx-river scrolls in its own area with drag to pan; the details panel scrolls on its own | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded |
+| 🟡 Medium | <a id="f-041-t01"></a>F-041-T01 — bx-river scrolls in its own area with drag to pan; the details panel scrolls on its own | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 |
 | 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -508,7 +508,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-041-T01: [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded. Opened from the owner's report, 2026-12-10; its PR is named in F-041-T01 |
+| PR / evidence | Steps: F-041-T01: [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10. Opened from the owner's report, 2026-12-10; its PR is named in F-041-T01 |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
@@ -1074,7 +1074,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-038-t01"></a>F-038-T01 — Mono as a colour choice for simple and eva: greys only, status and chart tones by shape, greyscale images | 3.5 h | 0 h | 3.5 h | Implemented; verification pending | library | [PR #204](https://github.com/voidbrain/bricks/pull/204) recorded; [PR #205](https://github.com/voidbrain/bricks/pull/205) mono as a colour; [PR #216](https://github.com/voidbrain/bricks/pull/216) batch 9 |
+| 🟡 Medium | <a id="f-038-t01"></a>F-038-T01 — Mono as a colour choice for simple and eva: greys only, status and chart tones by shape, greyscale images | 3.5 h | 0 h | 3.5 h | Implemented; verification pending | library | [PR #204](https://github.com/voidbrain/bricks/pull/204) recorded; [PR #205](https://github.com/voidbrain/bricks/pull/205) mono as a colour; [PR #216](https://github.com/voidbrain/bricks/pull/216) batch 9; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 |
 | 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 1 steps recorded) | 3.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1084,7 +1084,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-038-T01: [PR #204](https://github.com/voidbrain/bricks/pull/204) recorded; [PR #205](https://github.com/voidbrain/bricks/pull/205) mono as a colour; [PR #216](https://github.com/voidbrain/bricks/pull/216) batch 9. Recorded in [#204](https://github.com/voidbrain/bricks/pull/204) |
+| PR / evidence | Steps: F-038-T01: [PR #204](https://github.com/voidbrain/bricks/pull/204) recorded; [PR #205](https://github.com/voidbrain/bricks/pull/205) mono as a colour; [PR #216](https://github.com/voidbrain/bricks/pull/216) batch 9; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10. Recorded in [#204](https://github.com/voidbrain/bricks/pull/204) |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
@@ -1112,7 +1112,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded |
+| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10 |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1122,7 +1122,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-039-T01: [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded. — |
+| PR / evidence | Steps: F-039-T01: [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10. — |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
