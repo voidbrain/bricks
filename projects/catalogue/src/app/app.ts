@@ -741,6 +741,7 @@ const SPRITE =
         [label]="'Forecast (' + key + ')'"
         [items]="ganttItems"
         [markers]="ganttMarkers"
+        today="2026-12-07"
         (itemSelect)="ganttSelected.set($event)"
       />
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
@@ -756,6 +757,7 @@ const SPRITE =
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
+        (slotSelect)="calendarEvent.set('free: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
 
@@ -1581,7 +1583,13 @@ export class App {
     { id: 'M-2', label: 'Launch', date: '2026-12-18', kind: 'goal' },
   ];
   protected readonly calendarSessions = signal<CalendarSession[]>([
-    { id: 'SES-1', date: '2026-12-07', label: 'Owner check', items: ['F-01', 'F-02'] },
+    {
+      id: 'SES-1',
+      date: '2026-12-07',
+      label: 'Owner check',
+      items: ['F-01', 'F-02'],
+      time: { start: '19:00', end: '20:30' },
+    },
     {
       id: 'SES-2',
       date: '2026-12-13',
@@ -1599,13 +1607,21 @@ export class App {
   ]);
   protected readonly calendarEvent = signal('');
   protected readonly calendarNightSlots: CalendarNightSlot[] = [
-    { id: 'N-1', date: '2026-12-08', items: ['F-03'], hours: 4, model: 'gemma4:12b' },
+    {
+      id: 'N-1',
+      date: '2026-12-08',
+      items: ['F-03'],
+      hours: 4,
+      model: 'gemma4:12b',
+      time: { start: '23:00', end: '05:00' },
+    },
     {
       id: 'N-2',
       date: '2026-12-13',
       items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
       hours: 6,
       model: 'gemma4:12b',
+      free: 2,
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([

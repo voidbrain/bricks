@@ -143,3 +143,110 @@ describe('BxGantt collapsed group end (F-029-T09)', () => {
     );
   });
 });
+
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt
+      label="Forecast"
+      [items]="items"
+      [(zoom)]="zoom"
+      [(from)]="from"
+      [locale]="locale()"
+      today="2026-12-20"
+    />
+  `,
+})
+class NavHost {
+  readonly zoom = signal<GanttZoom>('week');
+  readonly from = signal<string | null>(null);
+  readonly locale = signal('en-GB');
+  readonly items: GanttItem[] = [
+    { id: 'S-01', label: 'Tokens', group: 'Library', start: '2026-12-07', end: '2026-12-09' },
+    { id: 'S-02', label: 'Notes', group: 'Docs', start: '2026-12-15', end: '2026-12-16' },
+  ];
+}
+
+const tickTexts = (el: HTMLElement) =>
+  [...el.querySelectorAll('.bx-gantt-tick')].map((t) => t.textContent!.trim());
+
+describe('BxGantt readable dates and navigation (F-029-T01)', () => {
+  it('ticks fit the view and are written in the locale, never as a raw date', () => {
+    const f = TestBed.createComponent(NavHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(tickTexts(el)).toEqual([
+      'Mon 7',
+      'Tue 8',
+      'Wed 9',
+      'Thu 10',
+      'Fri 11',
+      'Sat 12',
+      'Sun 13',
+    ]);
+    f.componentInstance.zoom.set('month');
+    f.detectChanges();
+    expect(tickTexts(el)).toEqual(['7 Dec', '12 Dec', '17 Dec', '22 Dec', '27 Dec', '1 Jan']);
+    f.componentInstance.zoom.set('3m');
+    f.detectChanges();
+    expect(tickTexts(el)).toEqual(['Jan 2027', 'Feb', 'Mar']);
+    f.componentInstance.locale.set('it-IT');
+    f.detectChanges();
+    expect(tickTexts(el)).toEqual(['gen 2027', 'feb', 'mar']);
+    for (const t of tickTexts(el)) expect(t).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('Previous, Today and Next move one window at a time and keep the window start in `from`', () => {
+    const f = TestBed.createComponent(NavHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const nav = (name: string) =>
+      el.querySelector<HTMLButtonElement>(`[data-gantt-nav="${name}"]`)!;
+    expect(nav('previous').textContent!.trim()).toBe('Previous');
+    nav('next').click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-12-14');
+    expect(tickTexts(el)[0]).toBe('Mon 14');
+    // Only the Docs bar is in this week; it starts on its second day.
+    const bars = el.querySelectorAll<HTMLElement>('.bx-gantt-bar-host');
+    expect(bars.length).toBe(1);
+    expect(parseFloat(bars[0]!.style.left)).toBeCloseTo((1 / 7) * 100, 2);
+    nav('previous').click();
+    nav('previous').click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-11-30');
+    nav('today').click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-12-20');
+    // All shows everything: nothing to move.
+    f.componentInstance.zoom.set('all');
+    f.detectChanges();
+    expect(el.querySelector('[data-gantt-nav]')).toBeNull();
+  });
+
+  it('a sideways scroll moves the window by the days it covers', () => {
+    const f = TestBed.createComponent(NavHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const scroll = el.querySelector<HTMLElement>('.bx-gantt-scroll')!;
+    // jsdom has no layout: the track's width per day falls back to 1 px.
+    const wheel = (deltaX: number, deltaY = 0, shiftKey = false) => {
+      const ev = new WheelEvent('wheel', {
+        deltaX,
+        deltaY,
+        shiftKey,
+        cancelable: true,
+        bubbles: true,
+      });
+      scroll.dispatchEvent(ev);
+      f.detectChanges();
+      return ev.defaultPrevented;
+    };
+    expect(wheel(0, 30)).toBe(false);
+    expect(f.componentInstance.from()).toBeNull();
+    expect(wheel(3)).toBe(true);
+    expect(f.componentInstance.from()).toBe('2026-12-10');
+    expect(wheel(0, -2, true)).toBe(true);
+    expect(f.componentInstance.from()).toBe('2026-12-08');
+  });
+});

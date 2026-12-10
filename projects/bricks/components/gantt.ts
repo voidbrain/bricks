@@ -36,6 +36,18 @@ export interface GanttMarker {
   readonly kind?: 'goal' | 'milestone';
 }
 
+/** F-029-T01: the words of the window's navigation; English by default. */
+export interface GanttNavLabels {
+  readonly previous: string;
+  readonly today: string;
+  readonly next: string;
+}
+
+const NAV_LABELS: GanttNavLabels = { previous: 'Previous', today: 'Today', next: 'Next' };
+const NAV_KEYS = ['previous', 'today', 'next'] as const;
+/** The width of the label column, which the track does not take. */
+const LABEL_PX = 180;
+
 export const GANTT_ZOOMS: readonly { id: GanttZoom; label: string; days: number | null }[] = [
   { id: 'week', label: 'Week', days: 7 },
   { id: 'month', label: 'Month', days: 30 },
@@ -82,6 +94,15 @@ function formatDay(day: number): string {
               </button>
             }
           </div>
+          @if (zoom() !== 'all') {
+            <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' navigation'">
+              @for (key of navKeys; track key) {
+                <button type="button" class="bx-gantt-btn" [attr.data-gantt-nav]="key" (click)="move(key)">
+                  {{ navWords()[key] }}
+                </button>
+              }
+            </div>
+          }
           <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' view'">
             <button
               type="button"
@@ -110,7 +131,7 @@ function formatDay(day: number): string {
       @if (!items().length) {
         <p class="bx-gantt-empty">{{ emptyText() }}</p>
       } @else if (display() === 'chart') {
-        <div class="bx-gantt-scroll">
+        <div class="bx-gantt-scroll" (wheel)="onWheel($event)">
           <div class="bx-gantt-grid" role="region" [attr.aria-label]="label()">
             <div class="bx-gantt-axis">
               <span class="bx-gantt-axis-label">Group / Item</span>
@@ -172,15 +193,17 @@ function formatDay(day: number): string {
                   <div class="bx-gantt-row">
                     <span class="bx-gantt-item-label">{{ item.label }}</span>
                     <div class="bx-gantt-track">
-                      <bx-step-card
-                        class="bx-gantt-bar-host"
-                        size="bar"
-                        buttonTestId="bx-gantt-bar"
-                        [item]="toStepCard(item)"
-                        [style.left.%]="barLeft(item.startDay)"
-                        [style.width.%]="barWidth(item.startDay, item.endDay)"
-                        (open)="itemSelect.emit($event)"
-                      />
+                      @if (barWidth(item.startDay, item.endDay) > 0) {
+                        <bx-step-card
+                          class="bx-gantt-bar-host"
+                          size="bar"
+                          buttonTestId="bx-gantt-bar"
+                          [item]="toStepCard(item)"
+                          [style.left.%]="barLeft(item.startDay)"
+                          [style.width.%]="barWidth(item.startDay, item.endDay)"
+                          (open)="itemSelect.emit($event)"
+                        />
+                      }
                       @for (m of visibleMarkers(); track m.id) {
                         <span
                           class="bx-gantt-marker-line"
@@ -289,8 +312,10 @@ function formatDay(day: number): string {
       border-color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
     }
+    /* F-029-T01: the chart scrolls inside its box, the date header stays at the top and the labels at the left. */
     .bx-gantt-scroll {
-      overflow-x: auto;
+      overflow: auto;
+      max-block-size: var(--bx-gantt-max-height, 70vh);
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius);
       background: var(--bx-surface);
@@ -307,6 +332,9 @@ function formatDay(day: number): string {
       border-bottom: var(--bx-line-width) solid var(--bx-border);
     }
     .bx-gantt-axis {
+      position: sticky;
+      top: 0;
+      z-index: 3;
       background: var(--bx-surface-sunken);
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
@@ -316,6 +344,19 @@ function formatDay(day: number): string {
       padding: var(--bx-space-2);
       font-size: var(--bx-font-size-xs);
       overflow-wrap: anywhere;
+    }
+    .bx-gantt-axis-label,
+    .bx-gantt-item-label,
+    .bx-gantt-group-btn {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      align-self: stretch;
+      box-sizing: border-box;
+      background: var(--bx-surface);
+    }
+    .bx-gantt-axis-label {
+      background: var(--bx-surface-sunken);
     }
     .bx-gantt-group-row {
       background: var(--bx-surface-raised);
@@ -327,7 +368,7 @@ function formatDay(day: number): string {
       gap: var(--bx-space-1);
       padding: var(--bx-space-1) var(--bx-space-2);
       border: 0;
-      background: transparent;
+      background: var(--bx-surface-raised);
       color: var(--bx-text);
       font: inherit;
       font-size: var(--bx-font-size-xs);
@@ -446,12 +487,23 @@ export class BxGantt {
   /** F-029-T09: the locale the end date is written in. */
   readonly locale = input('en-GB');
   readonly zoom = model<GanttZoom>('all');
+  /** F-029-T01: the first day the window shows (YYYY-MM-DD); null starts at the first item. */
+  readonly from = model<string | null>(null);
+  /** F-029-T01: the day Today moves to (YYYY-MM-DD); null reads the clock when pressed. */
+  readonly today = input<string | null>(null);
   readonly itemSelect = output<string>();
 
   protected readonly zooms = GANTT_ZOOMS;
   protected readonly toStepCard = ganttItemToStepCard;
   protected readonly display = signal<'chart' | 'table'>('chart');
   private readonly collapsed = signal<ReadonlySet<string>>(new Set());
+
+  /** F-029-T01: the navigation's words. */
+  readonly navLabels = input<Partial<GanttNavLabels>>({});
+  protected readonly navWords = computed(() => ({ ...NAV_LABELS, ...this.navLabels() }));
+  protected readonly navKeys = NAV_KEYS;
+  /** Sideways scroll not yet worth a whole day. */
+  private wheelRest = 0;
 
   protected readonly range = computed(() => {
     const days = [
@@ -462,9 +514,34 @@ export class BxGantt {
     const min = Math.min(...days);
     const max = Math.max(...days);
     const zoomDef = GANTT_ZOOMS.find((z) => z.id === this.zoom());
-    const span = zoomDef?.days ?? Math.max(1, max - min + 1);
-    return { start: min, span };
+    if (!zoomDef?.days) return { start: min, span: Math.max(1, max - min + 1) };
+    const from = this.from();
+    return { start: from ? parseDay(from) : min, span: zoomDef.days };
   });
+
+  /** F-029-T01: Previous and Next move one window; Today starts the window today. */
+  protected move(key: (typeof NAV_KEYS)[number]): void {
+    const { start, span } = this.range();
+    if (key === 'today') this.from.set(this.today() ?? formatDay(Math.floor(Date.now() / DAY_MS)));
+    else this.from.set(formatDay(start + (key === 'next' ? span : -span)));
+  }
+
+  /** F-029-T01: a sideways scroll (or Shift with the wheel) moves the window by the days it covers on the track. */
+  protected onWheel(ev: WheelEvent): void {
+    const box = ev.currentTarget as HTMLElement;
+    const sideways =
+      Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.shiftKey ? ev.deltaY : 0;
+    // The window fits the box; on a narrow screen the box scrolls first, as any scroller does.
+    if (!sideways || this.zoom() === 'all' || box.scrollWidth > box.clientWidth + 1) return;
+    ev.preventDefault();
+    const { start, span } = this.range();
+    const perDay = Math.max(1, (box.clientWidth - LABEL_PX) / span);
+    this.wheelRest += sideways;
+    const days = Math.trunc(this.wheelRest / perDay);
+    if (!days) return;
+    this.wheelRest -= days * perDay;
+    this.from.set(formatDay(start + days));
+  }
 
   protected readonly groups = computed(() => {
     const map = new Map<
@@ -506,17 +583,35 @@ export class BxGantt {
     return [...map.values()];
   });
 
+  /**
+   * F-029-T01: ticks fit the window: up to two weeks a tick a day ("Mon 8"), up to two months a day every few days
+   * ("8 Dec"), longer each month's name ("Dec", "Jan 2027" when the year changes), in the locale's words.
+   */
   protected readonly ticks = computed(() => {
     const { start, span } = this.range();
-    const count = 4;
-    const step = Math.max(1, Math.floor(span / count));
+    const write = (day: number, options: Intl.DateTimeFormatOptions) =>
+      new Date(day * DAY_MS).toLocaleDateString(this.locale(), { ...options, timeZone: 'UTC' });
+    const at = (day: number, label: string) => ({ day, label, pct: ((day - start) / span) * 100 });
+    if (span <= 14)
+      return Array.from({ length: span }, (_, i) =>
+        at(start + i, write(start + i, { weekday: 'short', day: 'numeric' })),
+      );
+    if (span <= 62) {
+      const step = Math.ceil(span / 6);
+      return Array.from({ length: Math.ceil(span / step) }, (_, i) =>
+        at(start + i * step, write(start + i * step, { day: 'numeric', month: 'short' })),
+      );
+    }
     const out: { day: number; label: string; pct: number }[] = [];
-    for (let offset = 0; offset < span; offset += step) {
-      out.push({
-        day: start + offset,
-        label: formatDay(start + offset),
-        pct: (offset / span) * 100,
-      });
+    let year = new Date(start * DAY_MS).getUTCFullYear();
+    for (let day = start; day < start + span; day++) {
+      const d = new Date(day * DAY_MS);
+      if (d.getUTCDate() !== 1) continue;
+      const changed = d.getUTCFullYear() !== year;
+      year = d.getUTCFullYear();
+      out.push(
+        at(day, write(day, changed ? { month: 'short', year: 'numeric' } : { month: 'short' })),
+      );
     }
     return out;
   });
