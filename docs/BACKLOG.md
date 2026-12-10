@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 80.75 h agent + 0.25 h owner across 49 open steps of 15 features and 10 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 82.75 h agent + 0.25 h owner across 50 open steps of 16 features and 10 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -407,9 +407,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | `project-harness:F-140-T01` | — | ⏳ | — | — |
 
-💻 **→** Next: F-040-T01 — Reconcile the harness from v10.27.0 to v12.4.0 (Planned).
+💻 **→** Next: F-040-T01 — Reconcile the harness from v10.27.0 to the current release (12.7.0 or later), with built views and the UI baseline (Planned).
 
 | | |
 |---|---|
@@ -421,7 +421,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — Reconcile the harness from v10.27.0 to v12.4.0 | 3 h | 0 h | 3 h | Planned | — | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
+| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — Reconcile the harness from v10.27.0 to the current release (12.7.0 or later), with built views and the UI baseline | 3 h | 0 h | 3 h | Planned | `project-harness:F-140-T01` | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded |
 | 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 1 h | Planned | [F-040-T01](#f-040-t01) | — | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
 | 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
@@ -432,10 +432,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. Recorded in [#210](https://github.com/voidbrain/bricks/pull/210) (full audit 2026-12-09) |
+| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. Recorded in [#210](https://github.com/voidbrain/bricks/pull/210) (full audit 2026-12-09) |
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+### <a id="f-041"></a>[✨ F-041](#top)
+
+**bx-river scrolls inside itself, with drag to pan; a queue's details panel scrolls on its own**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-041-T01 — bx-river scrolls in its own area with drag to pan; the details panel scrolls on its own (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-10 in chat on NERV's Batch river: the queue details panel has no scroll of its own, so seeing the bottom of a long queue scrolls the whole page. The river and its panel are Bricks parts (bx-river), so the scroll and the drag to pan belong here; NERV F-181-T11 adopts them. |
+| **Reproduce** | In the catalogue, a bx-river with a 40-step queue and its details panel open at 1440 x 900: the page scrolls, not the panel or the river. |
+| **Check** | `F-041-T01`: a browser test fails first; the lanes scroll inside the river's own area, the details panel scrolls on its own with its header in view, a drag on empty river space pans it, axe passes; a minor release. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-041-t01"></a>F-041-T01 — bx-river scrolls in its own area with drag to pan; the details panel scrolls on its own | 2 h | 0 h | 2 h | Planned | library | [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-041.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-041-T01: [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded. Opened from the owner's report, 2026-12-10; its PR is named in F-041-T01 |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 
