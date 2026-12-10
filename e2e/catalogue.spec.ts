@@ -802,7 +802,10 @@ test.describe('catalogue', () => {
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
       await expect(river.locator('.bx-rv-line')).toHaveCount(2);
       await expect(river.locator('.bx-rv-line[data-kind="waits"]')).toHaveCount(1);
-      await expect(river.locator('.bx-rv-blocker')).toHaveText(/Blocked:\s*S-24 waits for 15 Dec/);
+      // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
+      const blocked = river.locator('bx-disclosure.bx-rv-blocked');
+      await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);
+      await expect(blocked.locator('.bx-sc[data-tone="danger"]')).toHaveCount(1);
       await expect(river.locator('.bx-rv-lane[data-planned="false"]')).toContainText('(unplanned)');
       // F-033-T04: the bands take the river's band words
       await expect(river.locator('[data-batch-id="r-2"]')).toContainText('h rimaste');

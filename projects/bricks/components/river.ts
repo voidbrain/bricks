@@ -12,7 +12,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { BxAlert } from './alert';
+import { BxDisclosure } from './disclosure';
+import { BxStepCard, type StepCardItem } from './step-card';
 import { BxBatchBand, type BatchBandItem, type BatchBandStatus } from './batch-band';
 import { BxTabPanel, BxTabs } from './tabs';
 
@@ -59,10 +60,14 @@ export interface RiverLane {
   readonly planned: boolean;
 }
 
-/** Something on the road that stops the river, across every column. */
+/** Blocked work (F-033-T06): one row of the river's folded Blocked group. */
 export interface RiverBlocker {
   readonly id: string;
+  /** What it waits on, in words ("waits on an owner step"). */
   readonly text: string;
+  readonly title?: string;
+  /** Something is wrong (an unknown prerequisite, say): the row keeps the danger tone. */
+  readonly kind?: 'wait' | 'problem';
 }
 
 export interface RiverLabels {
@@ -148,8 +153,8 @@ interface RiverPath {
  * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
  * queued and future, with the present as a labelled line between past and running. Each queue is a column of
  * `bx-batch-band`s; narrower than a phone, one queue shows at a time, chosen with `bx-tabs`. The future zone also
- * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blockers as a band across
- * the river (a danger alert with a thick dashed border and the word). A band's click selects it (`[(selected)]`)
+ * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blocked work as one folded
+ * Blocked (N) group of step rows that say what each waits on (F-033-T06; red only for a problem). A band's click selects it (`[(selected)]`)
  * and emits `open`; the selection's dependency lines are drawn, solid to what it needs and dashed to what waits on
  * it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
  *
@@ -160,7 +165,7 @@ interface RiverPath {
  */
 @Component({
   selector: 'bx-river',
-  imports: [NgTemplateOutlet, BxAlert, BxBatchBand, BxTabs, BxTabPanel],
+  imports: [NgTemplateOutlet, BxBatchBand, BxDisclosure, BxStepCard, BxTabs, BxTabPanel],
   template: `
     <div class="bx-rv-zoom" role="group" [attr.aria-label]="words().zoom">
       <button
@@ -280,12 +285,15 @@ interface RiverPath {
                   }
                 </div>
               }
-              @for (k of blockers(); track k.id) {
-                <div class="bx-rv-blocker">
-                  <bx-alert tone="danger"
-                    ><strong>{{ words().blocked }}:</strong> {{ k.text }}</bx-alert
-                  >
-                </div>
+              @if (blockers().length) {
+                <bx-disclosure
+                  class="bx-rv-blocked"
+                  [summary]="words().blocked + ' (' + blockers().length + ')'"
+                >
+                  @for (k of blockerItems(); track k.id) {
+                    <bx-step-card size="row" [item]="k" (open)="blockerOpen.emit($event)" />
+                  }
+                </bx-disclosure>
               }
             }
           </div>
@@ -453,10 +461,6 @@ interface RiverPath {
     .bx-rv-lane-word {
       color: var(--bx-text-muted);
     }
-    .bx-rv-blocker {
-      border: calc(var(--bx-line-width) * 3) dashed var(--bx-danger);
-      border-radius: var(--bx-radius);
-    }
     bx-batch-band[data-link='selected'] {
       outline: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
       outline-offset: 2px;
@@ -505,12 +509,24 @@ export class BxRiver {
   readonly selected = model<string | null>(null);
 
   readonly open = output<RiverBatch>();
+  /** A Blocked row's id (F-033-T06). */
+  readonly blockerOpen = output<string>();
 
   protected readonly zones = RIVER_ZONES;
   protected readonly zooms = RIVER_ZOOMS;
   protected readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
   protected readonly genes = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('week'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  // F-033-T06: a wait is neutral with the waiting (locked) glyph; only a problem is red.
+  protected readonly blockerItems = computed(() =>
+    this.blockers().map((k): StepCardItem => ({
+      id: k.id,
+      title: k.title ?? '',
+      state: k.kind === 'problem' ? 'blocked' : 'locked',
+      stateWord: k.text,
+      tone: k.kind === 'problem' ? 'danger' : 'neutral',
+    })),
+  );
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly width = signal(0);

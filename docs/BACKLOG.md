@@ -130,7 +130,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-013-T01 — bx-batch-band: its button's name contains its visible text (Planned).
+💻 **→** Next: B-013-T01 — bx-batch-band: its button's name contains its visible text (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -142,7 +142,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-013-t01"></a>B-013-T01 — bx-batch-band: its button's name contains its visible text | — | 0 h | 1 h | Planned | library | [PR #200](https://github.com/voidbrain/bricks/pull/200) batch 6, recorded |
+| 🟢 Small | <a id="b-013-t01"></a>B-013-T01 — bx-batch-band: its button's name contains its visible text | — | 0 h | 1 h | Implemented; verification pending | library | [PR #200](https://github.com/voidbrain/bricks/pull/200) batch 6, recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -168,7 +168,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-014-T01 — bx-river on a phone: valid tab ids for any queue name (Planned).
+💻 **→** Next: B-014-T01 — bx-river on a phone: valid tab ids for any queue name (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -180,7 +180,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-014-t01"></a>B-014-T01 — bx-river on a phone: valid tab ids for any queue name | — | 0 h | 1 h | Planned | library | [PR #200](https://github.com/voidbrain/bricks/pull/200) batch 6, recorded |
+| 🟢 Small | <a id="b-014-t01"></a>B-014-T01 — bx-river on a phone: valid tab ids for any queue name | — | 0 h | 1 h | Implemented; verification pending | library | [PR #200](https://github.com/voidbrain/bricks/pull/200) batch 6, recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -576,7 +576,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-033-t04"></a>F-033-T04 — bx-river passes the band words to its bx-batch-band | — | 0 h | 0.5 h | Implemented; verification pending | one-version | [PR #200](https://github.com/voidbrain/bricks/pull/200) batch 6, recorded; [PR #216](https://github.com/voidbrain/bricks/pull/216) batch 9; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release |
 | 🟡 Medium | <a id="f-033-t05"></a>F-033-T05 — bx-river: dependency lines without a selection, and an outside column where lines to unqueued steps end | 2.5 h | 0 h | 2.5 h | Planned | library | [PR #212](https://github.com/voidbrain/bricks/pull/212) recorded |
-| 🟡 Medium | <a id="f-033-t06"></a>F-033-T06 — bx-river: blocked work as a folded Blocked group of rows, not red danger bands | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #213](https://github.com/voidbrain/bricks/pull/213) recorded |
+| 🟡 Medium | <a id="f-033-t06"></a>F-033-T06 — bx-river: blocked work as a folded Blocked group of rows, not red danger bands | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #213](https://github.com/voidbrain/bricks/pull/213) recorded |
 | 🔴 Large | **Total** | 13.5 h (5 of 6 steps) | 0 h (0 of 6 steps recorded) | 4.5 h | 3 of 6 completed | | |
 
 <details><summary>Done steps (3)</summary>

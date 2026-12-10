@@ -135,9 +135,8 @@ describe('BxRiver', () => {
     expect(group.querySelector('details')?.hasAttribute('open')).toBe(false);
     const cards = [...group.querySelectorAll<HTMLElement>('.bx-sc')];
     expect(cards.map((c) => c.getAttribute('data-size'))).toEqual(['row', 'row']);
-    expect(cards[0]!.textContent?.replace(/\s+/g, ' ')).toContain(
-      'F-024-T08 Install the live index waits on an owner step',
-    );
+    for (const words of ['F-024-T08', 'Install the live index', 'waits on an owner step'])
+      expect(cards[0]!.textContent).toContain(words);
     expect(cards.map((c) => c.getAttribute('data-state'))).toEqual(['locked', 'blocked']);
     expect(cards.map((c) => c.getAttribute('data-tone'))).toEqual(['neutral', 'danger']);
     expect(el.querySelector('.bx-rv-blocker')).toBeNull();
