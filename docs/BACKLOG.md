@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 85.25 h agent + 0.25 h owner across 53 open steps of 16 features and 12 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 86.25 h agent + 0.25 h owner across 54 open steps of 16 features and 13 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -714,6 +714,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+### <a id="b-026"></a>[🐞 B-026](#top)
+
+**Browser suite: the proposal surface's axe run once found the eva primary button below contrast on a loaded machine**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-026-T01 — Find why the eva primary button reads below contrast under load; fix with a failing test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by NERV Queue C batch 1: a full `npm run test:browser` on a loaded Mac failed "proposal surface (F-021-T04): keyboard and axe in every theme" once with `color-contrast` on the eva theme's primary Send button (`bx-proposal-card > .send > .button[data-variant="primary"]`); the same test passed three times alone. Clue, not confirmed: axe may read the button mid-transition (its focus or hover after the keyboard steps) while the machine is slow. |
+| **Reproduce** | Not reproduced alone: `npx playwright test -g "proposal surface" --repeat-each 3` passes; it failed once in a full run under load (111 passed, 1 failed). |
+| **Check** | `B-026-T01`: find whether the colour is read mid-transition (CPU throttling, or the computed colours logged when axe fails); a fix with a failing test first, or the reason it cannot recur. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Find why the eva primary button reads below contrast under load; fix with a failing test first | — | 0 h | 1 h | Planned | library |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-026.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Pending |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 

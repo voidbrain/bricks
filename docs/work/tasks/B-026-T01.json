@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-026-T01",
+  "parent": "B-026",
+  "title": "Find why the eva primary button reads below contrast under load; fix with a failing test first",
+  "goal": "The proposal surface's axe run passes on a loaded machine",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-10 (NERV Queue C batch 1): one color-contrast failure on the eva primary Send button in a full browser run under load; three passes alone",
+    "The cause is shown (for example colours read mid-transition) and fixed with a failing test first, or the reason it cannot recur is recorded"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/surfaces/proposal-card.ts",
+    "projects/bricks/components/button.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-026.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
