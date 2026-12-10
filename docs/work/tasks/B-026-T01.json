@@ -41,5 +41,10 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 226,
+      "note": "Queue C batch 1, recorded"
+    }
+  ]
 }
