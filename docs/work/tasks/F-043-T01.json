@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-043-T01",
+  "parent": "F-043",
+  "title": "bx-file-drop: drop or pick files, keyboard and axe",
+  "goal": "A page takes files by drop or by a file picker, with the same events either way",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "Serves blueprints:F-004-T02 (drop zone and 3D preview on the blueprint page)",
+    "Drop or pick one or more files; an accept list and a size limit refuse a file with a visible reason; the picker opens from the keyboard; a browser test and axe in every theme pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private files in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5
+  },
+  "areas": [
+    "adoption"
+  ]
+}
