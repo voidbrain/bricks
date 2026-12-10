@@ -10,7 +10,8 @@
     "bx-chat-popover: a floating button in a corner; click or Enter opens a panel anchored to it (on the phone a bottom sheet); Escape and the button close it and focus returns to the button; the page behind stays usable",
     "NERV owner 2026-12-04: \"chat bricks element?\" Yes: one bx-chat (message list, input, context chip) used inline by NERV's Home (nerv:F-130-T16) and inside bx-chat-popover by the Workshop (nerv:F-164-T57); assistant messages can hold surface cards (nerv:F-130-T19)",
     "The panel: a message list (user and assistant, a pending state, an error line), an input with send, an optional context chip the host sets (\"About: nerv:F-164-T49\") the user can clear; the host owns sending and receiving (inputs and outputs only, no HTTP)",
-    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented messages; tests committed failing first"
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented messages; tests committed failing first",
+    "2026-12-10 (𖣂 NERV Queue B batch 3): not started (agent context at the end of the batch; it is the batch's largest step, 3.5 h); rolls to the next batch."
   ],
   "dependsOn": [],
   "resources": [
