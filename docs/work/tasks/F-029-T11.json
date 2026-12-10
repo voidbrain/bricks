@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-calendar: items at their start time, and a night that runs into the next morning",
   "goal": "The owner sees when a session or a night run starts and ends, not only on which day",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-09 on the calendar: \"sessions and nights should show / position at starting time (nights should end at day after morning?)\"",
     "The week view places each item by its start and end time on an hour axis (a day column per day); the month view keeps whole days but shows each item's start time",
@@ -54,6 +54,10 @@
     {
       "pr": 206,
       "note": "recorded"
+    },
+    {
+      "pr": 224,
+      "note": "batch 4"
     }
   ]
 }

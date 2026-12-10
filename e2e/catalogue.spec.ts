@@ -2858,6 +2858,70 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: readable ticks, Previous/Today/Next, a sticky date header and label column, axe in every theme (F-029-T01)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const ticks = gantt.locator('.bx-gantt-tick');
+      await gantt.locator('[data-gantt-zoom="week"]').click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      await expect(ticks).toHaveCount(7);
+      await gantt.locator('[data-gantt-nav="next"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(ticks.first()).toHaveText('Mon 14');
+      await gantt.getByRole('button', { name: 'Previous' }).click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      await gantt.locator('[data-gantt-nav="next"]').click();
+      await gantt.getByRole('button', { name: 'Today' }).click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      // The week fits the box: nothing scrolls sideways at this width.
+      const box = gantt.locator('.bx-gantt-scroll');
+      expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      // Months: their names, never a raw date.
+      await gantt.locator('[data-gantt-zoom="3m"]').click();
+      await expect(ticks.first()).toHaveText('Jan 2027');
+      await gantt.locator('[data-gantt-zoom="all"]').click();
+      await expect(gantt.locator('[data-gantt-nav]')).toHaveCount(0);
+    }
+    // The date header stays at the top of the box while the rows scroll under it.
+    const gantt = page.locator('section[data-bx-theme="base"] bx-gantt');
+    const box = gantt.locator('.bx-gantt-scroll');
+    await gantt.evaluate((el) =>
+      (el as HTMLElement).style.setProperty('--bx-gantt-max-height', '90px'),
+    );
+    await box.evaluate((el) => (el.scrollTop = 60));
+    const [boxTop, axisTop] = await Promise.all([
+      box.evaluate((el) => el.getBoundingClientRect().top),
+      gantt.locator('.bx-gantt-axis').evaluate((el) => el.getBoundingClientRect().top),
+    ]);
+    expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(Math.abs(axisTop - boxTop)).toBeLessThanOrEqual(2);
+    // On a phone the box scrolls sideways and the labels stay at its left edge.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await gantt.evaluate((el) => (el as HTMLElement).style.removeProperty('--bx-gantt-max-height'));
+    await box.evaluate((el) => (el.scrollLeft = 200));
+    const [boxLeft, labelLeft] = await Promise.all([
+      box.evaluate((el) => el.getBoundingClientRect().left),
+      gantt
+        .locator('.bx-gantt-item-label')
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().left),
+    ]);
+    expect(await box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(Math.abs(labelLeft - boxLeft)).toBeLessThanOrEqual(2);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
     page,
   }) => {
@@ -2938,7 +3002,8 @@ test.describe('catalogue', () => {
           const name = ['data-cal-session', 'data-cal-night', 'data-cal-item']
             .map((a) => card.getAttribute(a))
             .find(Boolean)!;
-          const day = card.closest('.bx-cal-day')!.getBoundingClientRect();
+          // F-029-T11: a timed card sits in its day's part of the hour axis.
+          const day = card.closest('.bx-cal-day, .bx-cal-seg')!.getBoundingClientRect();
           const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
           for (let t = walker.nextNode(); t; t = walker.nextNode()) {
             if (!t.textContent!.trim()) continue;
@@ -2971,6 +3036,94 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('bx-calendar places timed items on an hour axis; a night runs into the next morning (F-029-T11)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
+      const hour = (h: string) => cal.locator(`[data-cal-hour="${h}"]`);
+      // The session 19:00–20:30 starts on the 19:00 row of Monday's column.
+      const session = cal.locator('[data-cal-at="2026-12-07"]:has([data-cal-session="SES-1"])');
+      const [row19, seg, monday] = await Promise.all([
+        hour('19').boundingBox(),
+        session.boundingBox(),
+        cal.locator('[data-cal-day="2026-12-07"]').boundingBox(),
+      ]);
+      expect(Math.abs(seg!.y - row19!.y)).toBeLessThanOrEqual(1);
+      expect(seg!.x).toBeGreaterThanOrEqual(monday!.x - 1);
+      expect(seg!.x + seg!.width).toBeLessThanOrEqual(monday!.x + monday!.width + 1);
+      await expect(session.locator('button')).toHaveAttribute('aria-label', /19:00–20:30/);
+      // The night 23:00–05:00 starts on Tuesday's 23:00 row and goes on from Wednesday's 00:00 row.
+      const night = cal.locator('[data-cal-at="2026-12-08"]:has([data-cal-night="N-1"])');
+      const cont = cal.locator('[data-cal-cont="N-1"]');
+      await expect(cont).toHaveAttribute('data-cal-at', '2026-12-09');
+      await expect(cont).toContainText('05:00');
+      const [row23, nightBox, row0, contBox] = await Promise.all([
+        hour('23').boundingBox(),
+        night.boundingBox(),
+        hour('0').boundingBox(),
+        cont.boundingBox(),
+      ]);
+      expect(Math.abs(nightBox!.y - row23!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(contBox!.y - row0!.y)).toBeLessThanOrEqual(1);
+      await expect(night.locator('button')).toHaveAttribute('aria-label', /23:00–05:00/);
+      // Keyboard moves work on a timed card.
+      await session.locator('button').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(
+        cal.locator('[data-cal-at="2026-12-08"] [data-cal-session="SES-1"]'),
+      ).toHaveCount(1);
+      await cal.locator('[data-cal-session="SES-1"] button').focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(
+        cal.locator('[data-cal-at="2026-12-07"] [data-cal-session="SES-1"]'),
+      ).toHaveCount(1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    // 320 px: the week scrolls inside its box, never the page.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("bx-calendar shows a night's free hours as a slot to fill; Enter emits slotSelect (F-029-T10)", async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const lane = section.locator('[data-cal-day="2026-12-13"] [data-cal-lane="nights"]');
+        const slot = lane.locator('[data-cal-free="N-2"]');
+        await expect(slot).toHaveText('2 h free');
+        // After the night's item cards.
+        await expect(lane.locator('[data-cal-item], [data-cal-free]').last()).toHaveAttribute(
+          'data-cal-free',
+          'N-2',
+        );
+        await slot.focus();
+        await page.keyboard.press('Enter');
+        await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('free: N-2');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     }
   });
 
