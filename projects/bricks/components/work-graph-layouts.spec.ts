@@ -180,6 +180,26 @@ class LayoutHost {
   readonly edges: WorkGraphEdge[] = [{ from: 'A', to: 'B' }];
 }
 
+@Component({
+  imports: [BxWorkGraph],
+  template: `<bx-work-graph [nodes]="nodes" [edges]="[]" />`,
+})
+class CategoryHost {
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, categoryIcon: 'docs', categoryLabel: 'Docs' }),
+    node('B', { rank: 2 }),
+  ];
+}
+
+describe('BxWorkGraph step category (F-006-T18)', () => {
+  it('passes each node category icon to its card', () => {
+    const f = TestBed.createComponent(CategoryHost);
+    f.detectChanges();
+    const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-sc-cat')];
+    expect(cats.map((c) => c.getAttribute('title'))).toEqual(['Docs']);
+  });
+});
+
 describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
   it('renders situation, matrix (with queue rows), treemap, tree, list and queue mark on cards', () => {
     const f = TestBed.createComponent(LayoutHost);
