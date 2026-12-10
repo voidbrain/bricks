@@ -365,3 +365,113 @@ describe('BxCalendar item cards and lanes (F-029-T08)', () => {
     expect(day.querySelector('[data-cal-session="SES-1"]')).not.toBeNull();
   });
 });
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar
+      label="Work schedule"
+      anchorDate="2026-12-07"
+      [(view)]="view"
+      [sessions]="sessions"
+      [nightSlots]="nightSlots"
+      (sessionMove)="moved.set($event)"
+    />
+  `,
+})
+class TimeHost {
+  readonly view = signal<CalendarView>('week');
+  readonly moved = signal<{ id: string; date: string } | null>(null);
+  readonly sessions: CalendarSession[] = [
+    {
+      id: 'SES-T',
+      date: '2026-12-07',
+      label: 'Owner check',
+      items: [],
+      time: { start: '19:00', end: '20:30' },
+    },
+    { id: 'SES-U', date: '2026-12-08', label: 'Any time', items: [] },
+  ];
+  readonly nightSlots: CalendarNightSlot[] = [
+    {
+      id: 'N-T',
+      date: '2026-12-07',
+      items: [],
+      hours: 6,
+      model: 'gemma4:12b',
+      time: { start: '23:00', end: '05:00' },
+    },
+  ];
+}
+
+describe('BxCalendar times of day (F-029-T11)', () => {
+  it('the week view places a timed session on an hour axis by its start and end', () => {
+    const f = TestBed.createComponent(TimeHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    // The axis runs over the hours the shown items use: 00:00 (the night's end) to 24:00.
+    const hours = [...el.querySelectorAll('[data-cal-hour]')].map((h) => h.textContent!.trim());
+    expect(hours[0]).toBe('00:00');
+    expect(hours.at(-1)).toBe('23:00');
+    const seg = el
+      .querySelector<HTMLElement>('[data-cal-at="2026-12-07"] [data-cal-session="SES-T"]')!
+      .closest<HTMLElement>('[data-cal-at]')!;
+    // Hour rows are 1-based from 00:00: 19:00–20:30 covers the rows of 19 and 20.
+    expect(seg.style.gridRow).toBe('20 / 22');
+    expect(seg.style.gridColumn).toBe('2');
+    const card = el.querySelector<HTMLElement>('[data-cal-session="SES-T"] button')!;
+    expect(card.textContent).toContain('19:00–20:30');
+    expect(card.getAttribute('aria-label')).toContain('19:00–20:30');
+    // A timed session no longer sits at the top of its day.
+    expect(el.querySelector('[data-cal-day="2026-12-07"] [data-cal-session="SES-T"]')).toBeNull();
+  });
+
+  it('a night that crosses midnight runs from its start to the next morning as one named item', () => {
+    const f = TestBed.createComponent(TimeHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const named = el.querySelectorAll('[data-cal-night="N-T"]');
+    expect(named.length).toBe(1);
+    const name = named[0].querySelector('button')!.getAttribute('aria-label')!;
+    expect(name).toContain('23:00');
+    expect(name).toContain('05:00');
+    const first = named[0].closest<HTMLElement>('[data-cal-at]')!;
+    expect(first.getAttribute('data-cal-at')).toBe('2026-12-07');
+    expect(first.style.gridRow).toBe('24 / 25');
+    const next = el.querySelector<HTMLElement>('[data-cal-at="2026-12-08"][data-cal-cont="N-T"]')!;
+    expect(next.style.gridRow).toBe('1 / 6');
+    expect(next.getAttribute('aria-hidden')).toBe('true');
+    expect(next.textContent).toContain('05:00');
+  });
+
+  it('items without a time stay at the top of their day; keyboard moves still work', () => {
+    const f = TestBed.createComponent(TimeHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(
+      el.querySelector('[data-cal-day="2026-12-08"] [data-cal-session="SES-U"]'),
+    ).not.toBeNull();
+    const card = el.querySelector<HTMLElement>('[data-cal-session="SES-T"] button')!;
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(f.componentInstance.moved()).toEqual({ id: 'SES-T', date: '2026-12-08' });
+  });
+
+  it('the month view keeps whole days and shows each start time; no axis without times', () => {
+    const f = TestBed.createComponent(TimeHost);
+    f.componentInstance.view.set('month');
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-cal-hour]')).toBeNull();
+    const chip = el.querySelector<HTMLElement>(
+      '[data-cal-day="2026-12-07"] [data-cal-session="SES-T"]',
+    )!;
+    expect(chip.textContent!.trim()).toBe('19:00 Owner check');
+    expect(chip.getAttribute('aria-label')).toContain('19:00 Owner check');
+    expect(
+      el.querySelector('[data-cal-day="2026-12-07"] [data-cal-night="N-T"]')!.textContent,
+    ).toContain('23:00');
+    const plain = TestBed.createComponent(Host);
+    plain.detectChanges();
+    expect((plain.nativeElement as HTMLElement).querySelector('[data-cal-hour]')).toBeNull();
+  });
+});

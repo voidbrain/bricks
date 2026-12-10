@@ -23,6 +23,12 @@ export interface CalendarLanes {
   readonly nights: string;
 }
 
+/** F-029-T11: a time of day, "HH:MM" (24 h); an end at or before the start is on the next day. */
+export interface CalendarTime {
+  readonly start: string;
+  readonly end: string;
+}
+
 export interface CalendarSession {
   readonly id: string;
   /** ISO date (YYYY-MM-DD). */
@@ -30,6 +36,8 @@ export interface CalendarSession {
   readonly label: string;
   /** Text items join the session card's subtitle; object items are cards of their own (F-029-T08). */
   readonly items: readonly (string | CalendarItem)[];
+  /** F-029-T11: when it starts and ends; without it the session sits at the top of its day. */
+  readonly time?: CalendarTime;
 }
 
 /** F-034-T01: a day off (no work planned) or a public holiday (shown, not a day off unless also marked so). */
@@ -62,6 +70,8 @@ export interface CalendarNightSlot {
   readonly items: readonly (string | CalendarItem)[];
   readonly hours: number;
   readonly model: string;
+  /** F-029-T11: when it starts and ends; a night that ends at or before its start ends the next morning. */
+  readonly time?: CalendarTime;
 }
 
 /** F-031-T02: maps a CalendarSession to the shared StepCardItem model rendered in `block` size. */
