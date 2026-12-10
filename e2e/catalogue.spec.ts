@@ -1414,7 +1414,7 @@ test.describe('catalogue', () => {
       ).toEqual([]);
   });
 
-  test('all 40 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
+  test('all 44 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
     page,
   }) => {
     // 110–182 s on a CI runner (B-012).
@@ -1441,6 +1441,46 @@ test.describe('catalogue', () => {
       expect(await preview.evaluate(contrastFailures), at).toEqual([]);
       expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
     }
+  });
+
+  test('mono (F-038-T01): greys only, images in greys, emoji in text glyphs; base and plain do not offer it', async ({
+    page,
+  }) => {
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-theme', 'base');
+    await expect(page.locator('#variant-accent option[value="mono"]')).toHaveCount(0);
+    for (const theme of ['simple', 'eva'])
+      for (const mode of ['dark', 'light']) {
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await page.selectOption('#variant-accent', 'mono');
+        await expect(preview).toHaveAttribute('data-bx-accent', 'mono');
+        const hued = await preview.evaluate(
+          (root, tokens) => {
+            const probe = document.createElement('span');
+            root.append(probe);
+            const out: string[] = [];
+            for (const token of tokens) {
+              probe.style.color = `var(${token})`;
+              const [r, g, b] = getComputedStyle(probe)
+                .color.match(/[\d.]+/g)!
+                .map(Number);
+              if (r !== g || g !== b) out.push(token);
+            }
+            probe.remove();
+            return out;
+          },
+          [...SEMANTIC_TOKENS].filter((t) => !/font|radius/.test(t)),
+        );
+        expect(hued, `${theme}·${mode}`).toEqual([]);
+        expect(await preview.evaluate((el) => getComputedStyle(el).fontVariantEmoji)).toBe('text');
+        expect(
+          await preview
+            .locator('img')
+            .first()
+            .evaluate((el) => getComputedStyle(el).filter),
+        ).toBe('grayscale(1)');
+      }
   });
 
   test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({

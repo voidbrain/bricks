@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 - `bx-river` passes the band words to every `bx-batch-band` (F-033-T04): `RiverLabels` gains `status` (each status word), `done` and `hoursLeft`, English by default, so a host shows the bands in its own language. Nothing breaks.
+- Mono, a colour choice for `simple` and `eva` (F-038-T01): `data-bx-accent="mono"` (`ACCENTS` gains `mono`; `THEME_ACCENTS` lists the accents each theme takes) turns every colour token black, white or grey in dark and light, status and series tones included; images render in greys and emoji in their text glyph where the platform has one. `base` and `plain` do not take it: `themeChoice()` gives them their default accent. `THEME_COMBINATIONS` has 44 entries (was 40). Breaks only code that assumes every theme takes every entry of `ACCENTS`: read `THEME_ACCENTS[theme]` instead.
 
 ## [0.19.0] - 2026-12-09
 

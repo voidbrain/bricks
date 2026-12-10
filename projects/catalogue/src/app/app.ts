@@ -89,7 +89,13 @@ import {
   type TableRow,
 } from '@voidbrain/bricks/patterns';
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
-import { ACCENTS, MODES, THEMES, VARIANT_THEMES, themeChoice } from '@voidbrain/bricks/themes';
+import {
+  MODES,
+  THEMES,
+  THEME_ACCENTS,
+  VARIANT_THEMES,
+  themeChoice,
+} from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
 import { BxSurface } from '@voidbrain/bricks/surfaces';
 import { CommsDemo } from './comms-demo';
@@ -193,7 +199,7 @@ const SPRITE =
       <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
         <h2 id="theme-variants">Theme · Mode · Accent</h2>
         <p class="flush">
-          simple and eva take a mode and an accent: 20 combinations. Pick one to see every component in it.
+          Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
         </p>
         <div class="controls" data-testid="theme-switcher">
           <div class="field">
@@ -206,7 +212,7 @@ const SPRITE =
           </div>
           <div class="field">
             <label for="variant-accent">Accent</label>
-            <bx-select selectId="variant-accent" [options]="accentOptions" [(value)]="variantAccent" />
+            <bx-select selectId="variant-accent" [options]="accentOptions()" [(value)]="variantAccent" />
           </div>
         </div>
         <div
@@ -1695,9 +1701,12 @@ export class App {
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   protected readonly variantThemeOptions = options(VARIANT_THEMES);
   protected readonly modeOptions = options(MODES);
-  protected readonly accentOptions = options(ACCENTS);
   /** The switcher's choice, checked part by part, on the preview's data-bx-theme, -mode and -accent. */
   protected readonly variantTheme = signal<string>('simple');
+  /** The accents the chosen theme takes: mono only for simple and eva (F-038-T01). */
+  protected readonly accentOptions = computed(() =>
+    options(THEME_ACCENTS[themeChoice({ theme: this.variantTheme() }).theme]),
+  );
   protected readonly variantMode = signal<string>('dark');
   protected readonly variantAccent = signal<string>('orange');
   protected readonly preview = computed(() =>

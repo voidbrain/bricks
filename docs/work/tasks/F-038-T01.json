@@ -4,7 +4,7 @@
   "parent": "F-038",
   "title": "Mono as a colour choice for simple and eva: greys only, status and chart tones by shape, greyscale images",
   "goal": "NERV and the other projects can pick a black, white and grey look",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-09 (NERV chat): \"monochromatic, black, white and shades. everything, icons too\"",
     "Owner 2026-12-09 (NERV chat): \"simple theme is rounded, eva is squared. mono at least squared\", then \"mono as color ok\": mono is a colour choice beside the five accents, so simple keeps its 6 px corners and eva its square ones",
