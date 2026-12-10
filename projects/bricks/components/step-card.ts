@@ -191,16 +191,17 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
+          <!-- B-025-T01: a space between the parts, so the text read in the name is "category id title state meta". -->
           @if (item().projectMark) {
             <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
           }
           @if (item().categoryIcon) {
-              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
+              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
           }
           <span class="bx-sc-id">{{ item().id }}</span>
-          <span class="bx-sc-title">{{ item().title }}</span>
+          &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
           @if (item().state) {
-            <span class="bx-sc-row-state">
+            &ngsp;<span class="bx-sc-row-state">
               <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
               @if (item().stateWord) {
                 <span>{{ item().stateWord }}</span>
@@ -208,7 +209,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             </span>
           }
           @if (item().meta) {
-            <span class="bx-sc-meta-text">{{ item().meta }}</span>
+            &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
           }
         </button>
       } @else {
@@ -649,7 +650,8 @@ export class BxStepCard {
 
   protected readonly fullAriaLabel = computed(() => {
     const it = this.item();
-    return [it.projectLabel, it.id, it.title, it.categoryLabel, it.stateWord, it.meta]
+    // B-025-T01: the row's words in the order it shows them (the category icon first), so the name holds the text.
+    return [it.projectLabel, it.categoryLabel, it.id, it.title, it.stateWord, it.meta]
       .filter(Boolean)
       .join(' · ');
   });

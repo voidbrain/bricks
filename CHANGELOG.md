@@ -17,6 +17,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-river` blocked work (F-033-T06, for 𖣂 NERV F-181): the red dashed danger band goes; `blockers` become one folded "Blocked (N)" group of `bx-step-card` rows, each with its title and what it waits on in words, neutral with the waiting glyph; a blocker of `kind: 'problem'` keeps the danger tone. `RiverBlocker` gains optional `title` and `kind`, and the river emits `blockerOpen` with a row's id. Breaks only a test or style that looked for `.bx-rv-blocker` or the danger alert.
 
 ### Fixed
+- `bx-step-card`'s `row` button name contains its visible text (B-025, for 𖣂 NERV F-201-T02; axe label-content-name-mismatch, wcag21a): the row's parts are separated by spaces, and its name lists the category before the ID, in the order the row shows them. Breaks only a test that matched a row's name with the category after the title.
 - `bx-batch-band`'s button name contains its visible text (B-013, for 𖣂 NERV F-181-T03; axe label-content-name-mismatch, wcag21a): the band's parts are separated by spaces, and zoomed out (`genes`) the name lists the label, the status, then the queue it does not show. Breaks only a test that matched a genes band's name with the queue second.
 - `bx-tabs` tab and panel ids stay valid for any tab id (B-014, for 𖣂 NERV F-181-T03; axe aria-valid-attr-value): the id is encoded, so `bx-river`'s phone tabs work with a queue named "Queue 1". Nothing breaks; simple ids are unchanged.
 
