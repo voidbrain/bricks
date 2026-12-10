@@ -105,8 +105,9 @@ describe('BxBatchBand', () => {
     expect(cells[0]!.getAttribute('data-waiting')).toBeNull();
     expect(el.querySelector('.bx-bb-genes')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('bx-badge')?.textContent?.trim()).toBe('running');
+    // B-013 (deliberate change): zoomed out the queue is not shown, so it follows the shown status in the name.
     expect(button(el).getAttribute('aria-label')).toBe(
-      'Q1·7, Queue 1, running, 6/10 done, 9.5 h left',
+      'Q1·7, running, Queue 1, 6/10 done, 9.5 h left',
     );
   });
 

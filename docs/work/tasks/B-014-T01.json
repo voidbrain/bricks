@@ -4,11 +4,12 @@
   "parent": "B-014",
   "title": "bx-river on a phone: valid tab ids for any queue name",
   "goal": "The river's phone tabs pass axe whatever the queue names",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-09 by NERV F-181-T03: axe aria-valid-attr-value on bx-river's phone tab when the queue name has a space (\"Queue 1\"), since bx-tabs builds its ids from the tab id",
     "Tab and panel ids are valid whatever a tab id holds; the catalogue's 390 px river test runs axe; a test that fails first",
-    "NERV then drops its non-breaking-space queue names in web/src/river-view.ts once the fix is released"
+    "NERV then drops its non-breaking-space queue names in web/src/river-view.ts once the fix is released",
+    "2026-12-10 (NERV Queue C batch 1): implemented, tests first (tabs.spec: ids valid and matching for tab ids with spaces; e2e: river at 390 px with tabs, axe with wcag21a in every theme). bx-tabs encodes the tab id in its tab and panel ids (encodeURIComponent: no space, distinct ids stay distinct; simple ids unchanged). NERV drops its non-breaking-space queue names once a release carries it."
   ],
   "dependsOn": [],
   "resources": [

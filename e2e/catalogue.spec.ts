@@ -725,8 +725,9 @@ test.describe('catalogue', () => {
       await expect(bands.locator('bx-batch-band[data-status="blocked"] bx-badge')).toHaveText(
         'blocked',
       );
+      // B-013 (deliberate change): zoomed out, the queue follows the status in the name
       await expect(
-        bands.getByRole('button', { name: /^B·1, Queue B, in attesa, 2\/10 fatti/ }),
+        bands.getByRole('button', { name: /^B·1, in attesa, Queue B, 2\/10 fatti/ }),
       ).toBeVisible();
       expect(await bands.locator('[data-genes] .bx-bb-cell[data-waiting]').count()).toBeGreaterThan(
         0,
