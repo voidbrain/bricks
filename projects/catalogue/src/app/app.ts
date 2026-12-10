@@ -725,6 +725,7 @@ const SPRITE =
         [label]="'Forecast (' + key + ')'"
         [items]="ganttItems"
         [markers]="ganttMarkers"
+        today="2026-12-07"
         (itemSelect)="ganttSelected.set($event)"
       />
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>

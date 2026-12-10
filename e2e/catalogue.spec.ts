@@ -2858,6 +2858,70 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: readable ticks, Previous/Today/Next, a sticky date header and label column, axe in every theme (F-029-T01)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const ticks = gantt.locator('.bx-gantt-tick');
+      await gantt.locator('[data-gantt-zoom="week"]').click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      await expect(ticks).toHaveCount(7);
+      await gantt.locator('[data-gantt-nav="next"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(ticks.first()).toHaveText('Mon 14');
+      await gantt.getByRole('button', { name: 'Previous' }).click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      await gantt.locator('[data-gantt-nav="next"]').click();
+      await gantt.getByRole('button', { name: 'Today' }).click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      // The week fits the box: nothing scrolls sideways at this width.
+      const box = gantt.locator('.bx-gantt-scroll');
+      expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      // Months: their names, never a raw date.
+      await gantt.locator('[data-gantt-zoom="3m"]').click();
+      await expect(ticks.first()).toHaveText('Jan 2027');
+      await gantt.locator('[data-gantt-zoom="all"]').click();
+      await expect(gantt.locator('[data-gantt-nav]')).toHaveCount(0);
+    }
+    // The date header stays at the top of the box while the rows scroll under it.
+    const gantt = page.locator('section[data-bx-theme="base"] bx-gantt');
+    const box = gantt.locator('.bx-gantt-scroll');
+    await gantt.evaluate((el) =>
+      (el as HTMLElement).style.setProperty('--bx-gantt-max-height', '90px'),
+    );
+    await box.evaluate((el) => (el.scrollTop = 60));
+    const [boxTop, axisTop] = await Promise.all([
+      box.evaluate((el) => el.getBoundingClientRect().top),
+      gantt.locator('.bx-gantt-axis').evaluate((el) => el.getBoundingClientRect().top),
+    ]);
+    expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(Math.abs(axisTop - boxTop)).toBeLessThanOrEqual(2);
+    // On a phone the box scrolls sideways and the labels stay at its left edge.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await gantt.evaluate((el) => (el as HTMLElement).style.removeProperty('--bx-gantt-max-height'));
+    await box.evaluate((el) => (el.scrollLeft = 200));
+    const [boxLeft, labelLeft] = await Promise.all([
+      box.evaluate((el) => el.getBoundingClientRect().left),
+      gantt
+        .locator('.bx-gantt-item-label')
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().left),
+    ]);
+    expect(await box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(Math.abs(labelLeft - boxLeft)).toBeLessThanOrEqual(2);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
     page,
   }) => {

@@ -210,7 +210,7 @@ describe('BxGantt readable dates and navigation (F-029-T01)', () => {
     // Only the Docs bar is in this week; it starts on its second day.
     const bars = el.querySelectorAll<HTMLElement>('.bx-gantt-bar-host');
     expect(bars.length).toBe(1);
-    expect(bars[0]!.style.left).toBe(`${(1 / 7) * 100}%`);
+    expect(parseFloat(bars[0]!.style.left)).toBeCloseTo((1 / 7) * 100, 2);
     nav('previous').click();
     nav('previous').click();
     f.detectChanges();

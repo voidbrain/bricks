@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-gantt: readable dates, sticky header and left column, navigation in week and month",
   "goal": "Dates read as dates and stay in sight while scrolling, and the week, month, 3- and 6-month views move back and forward",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-07 on NERV's Timeline (screenshot): \"timeline dates not formatted. dates should be visible on scroll\"; \"week, month ... views should let me navigate\"",
     "Ticks formatted for a `locale` input (default 'en-GB'; 'it-IT' gives Italian month names), never raw YYYY-MM-DD",
