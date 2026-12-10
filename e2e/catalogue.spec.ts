@@ -888,6 +888,18 @@ test.describe('catalogue', () => {
         el.scrollIntoView({ block: 'center' });
       });
       const head = (await river.locator('.bx-rv-head').first().boundingBox())!;
+      // The press must land on the area's empty space: name what is under the pointer when it does not.
+      const under = await area.evaluate(
+        (el, [x, y]) => {
+          const hit = document.elementFromPoint(x, y);
+          const blocked = hit?.closest('bx-batch-band, button, a, input, select, textarea');
+          return el.contains(hit) && !blocked
+            ? 'area'
+            : `${hit?.outerHTML.slice(0, 160)} (scrollY ${window.scrollY})`;
+        },
+        [head.x + 4, head.y + head.height / 2],
+      );
+      expect(under, `${theme}: the press lands on`).toBe('area');
       await page.mouse.move(head.x + 4, head.y + head.height / 2);
       await page.mouse.down();
       await page.mouse.move(head.x + 4, head.y + head.height / 2 - 80, { steps: 5 });
