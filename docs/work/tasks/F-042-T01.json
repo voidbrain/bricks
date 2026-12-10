@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-042-T01",
+  "parent": "F-042",
+  "title": "A neutral chart tone for a ninth series",
+  "goal": "Nine series or projects get nine chart tones, none following the theme's accent",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV:B-271-T01 (owner 2026-12-08: \"treemap not using shared colors\"): nine projects, eight chart tones apart from accent; NERV gives the ninth (🧱 Bricks) its --eva03 grey",
+    "CHART_TONES gains 'neutral', drawn with a new --bx-series-neutral token in every theme, light and dark, distinct from the other tones and at least 3:1 on chart surfaces; chartToneColor maps it",
+    "A failing spec first; the tokens list and catalogue; axe; CHANGELOG"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/tokens/**",
+    "projects/bricks/themes/**",
+    "projects/catalogue/**",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1,
+    "baselineAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
