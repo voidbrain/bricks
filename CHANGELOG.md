@@ -13,6 +13,13 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-calendar` free night hours (F-029-T10, for 𖣂 NERV F-170-T15): a night slot's `free` hours show after its items as an empty slot in words ("2 h free", `freeLabel` gives the words); a click or Enter on it emits `slotSelect` with the night, so the host can put a step there. Nothing breaks.
 - `bx-gantt` readable dates and navigation (F-029-T01, for 𖣂 NERV F-170-T11): ticks fit the window and follow `locale` (a tick a day up to two weeks, "Mon 8"; a day every few days up to two months, "8 Dec"; longer, the month's name, "Jan 2027" when the year changes), never a raw date. In Week, Month, 3 and 6 months, Previous, Today and Next move one window at a time (`navLabels` gives the words; `today` the day Today goes to) and a sideways scroll moves it by the days it covers; the window's first day is the `from` model. The date header stays at the top and the labels at the left while the chart scrolls inside its box, at most `--bx-gantt-max-height` (70vh) tall. Bars outside the window are not drawn. Nothing breaks; a host that scrolled the chart in its own box can drop that box.
 
+### Changed
+- `bx-river` blocked work (F-033-T06, for 𖣂 NERV F-181): the red dashed danger band goes; `blockers` become one folded "Blocked (N)" group of `bx-step-card` rows, each with its title and what it waits on in words, neutral with the waiting glyph; a blocker of `kind: 'problem'` keeps the danger tone. `RiverBlocker` gains optional `title` and `kind`, and the river emits `blockerOpen` with a row's id. Breaks only a test or style that looked for `.bx-rv-blocker` or the danger alert.
+
+### Fixed
+- `bx-batch-band`'s button name contains its visible text (B-013, for 𖣂 NERV F-181-T03; axe label-content-name-mismatch, wcag21a): the band's parts are separated by spaces, and zoomed out (`genes`) the name lists the label, the status, then the queue it does not show. Breaks only a test that matched a genes band's name with the queue second.
+- `bx-tabs` tab and panel ids stay valid for any tab id (B-014, for 𖣂 NERV F-181-T03; axe aria-valid-attr-value): the id is encoded, so `bx-river`'s phone tabs work with a queue named "Queue 1". Nothing breaks; simple ids are unchanged.
+
 ## [0.20.0] - 2026-12-10
 
 Mono for simple and eva, the river scrolling in its own area, calendar item cards and lanes, the gantt group end, skeleton and spinner, step-card category icons and band words, and block cards that stay inside their calendar day. Breaks only code that assumes every theme takes every accent: read `THEME_ACCENTS[theme]` instead.

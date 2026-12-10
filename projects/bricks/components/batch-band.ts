@@ -49,11 +49,11 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
   template: `
     <button type="button" class="bx-bb" [attr.aria-label]="name()" (click)="open.emit(batch())">
       <span class="bx-bb-head">
-        <span class="bx-bb-label">{{ batch().label }}</span>
+        <span class="bx-bb-label">{{ batch().label }}&ngsp;</span>
         @if (!genes()) {
-          <span class="bx-bb-queue">{{ batch().queue }}</span>
+          <span class="bx-bb-queue">{{ batch().queue }}&ngsp;</span>
         }
-        <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>
+        <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>&ngsp;
       </span>
       @if (genes()) {
         <span class="bx-bb-genes" aria-hidden="true">
@@ -75,7 +75,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           [tone]="tone()"
         />
         <span class="bx-bb-meta">
-          <span>{{ doneText() }}</span>
+          <span>{{ doneText() }}&ngsp;</span>
           <span>{{ hoursText() }}</span>
         </span>
       }
@@ -188,14 +188,15 @@ export class BxBatchBand {
   protected readonly hoursText = computed(
     () => `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
   );
+  // B-013: the name starts with the words the band shows, in their order (zoomed out the queue is not shown, so it
+  // follows the status), so it contains the visible text.
   protected readonly name = computed(() =>
-    [
-      this.batch().label,
-      this.batch().queue,
-      this.statusWord(),
-      this.doneText(),
-      this.hoursText(),
-    ].join(', '),
+    (this.genes()
+      ? [this.batch().label, this.statusWord(), this.batch().queue]
+      : [this.batch().label, this.batch().queue, this.statusWord()]
+    )
+      .concat(this.doneText(), this.hoursText())
+      .join(', '),
   );
   protected readonly cells = computed(() =>
     this.batch().steps.map((s) => {

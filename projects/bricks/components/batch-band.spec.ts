@@ -105,9 +105,27 @@ describe('BxBatchBand', () => {
     expect(cells[0]!.getAttribute('data-waiting')).toBeNull();
     expect(el.querySelector('.bx-bb-genes')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('bx-badge')?.textContent?.trim()).toBe('running');
+    // B-013 (deliberate change): zoomed out the queue is not shown, so it follows the shown status in the name.
     expect(button(el).getAttribute('aria-label')).toBe(
-      'Q1·7, Queue 1, running, 6/10 done, 9.5 h left',
+      'Q1·7, running, Queue 1, 6/10 done, 9.5 h left',
     );
+  });
+
+  // B-013: axe's label-content-name-mismatch (wcag21a) compares the name with the visible text, punctuation dropped:
+  // the name must contain the text as the DOM gives it, in both zooms.
+  it('has a name that contains its visible text, as axe compares them', () => {
+    const plain = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    for (const genes of [false, true]) {
+      const { el } = make({ genes });
+      expect(plain(button(el).getAttribute('aria-label')!)).toContain(
+        plain(button(el).textContent!),
+      );
+    }
   });
 
   it('colours the cells by category when asked', () => {

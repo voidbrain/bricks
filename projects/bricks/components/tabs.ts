@@ -119,12 +119,13 @@ export class BxTabs {
   private readonly uid = nextTabsId++;
   private readonly panels = contentChildren(BxTabPanel);
 
+  // B-014: encoded, so an id with a space ("Queue 1") stays one valid IDREF; distinct ids stay distinct.
   protected tabId(id: string): string {
-    return `bx-tabs-${this.uid}-tab-${id}`;
+    return `bx-tabs-${this.uid}-tab-${encodeURIComponent(id)}`;
   }
 
   protected panelId(id: string): string {
-    return `bx-tabs-${this.uid}-panel-${id}`;
+    return `bx-tabs-${this.uid}-panel-${encodeURIComponent(id)}`;
   }
 
   protected panelFor(id: string): TemplateRef<unknown> | null {

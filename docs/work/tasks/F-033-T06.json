@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-river: blocked work as a folded Blocked group of rows, not red danger bands",
   "goal": "Blocked work in the river reads as it does on every other page: waiting, with its reason, not as an error",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-09 in chat, on the river's red dashed blocker bands: \"after bricks reconciliation, will still be red? i mean, this is not standard on other pages\". Elsewhere (NERV's Your turn, a bx-disclosure Blocked group) blocked work is a folded group whose rows name what they wait on, in neutral tones; red marks failures",
     "A spec committed failing first: blockers render as one bx-disclosure \"Blocked (N)\" across the river, folded by default, each row a bx-step-card row with its reason in words (\"waits on an owner step\", \"waits on X\"); neutral tone with a waiting icon, never --bx-danger; a blocker the host marks as a problem (kind: 'problem', for example an unknown prerequisite) keeps the danger tone, so red still means something is wrong",
-    "The thick dashed danger border goes (no dead CSS); text contrast 4.5:1 in every theme and mode; axe; catalogue sample; CHANGELOG (a visible change); a minor release after the owner's OK"
+    "The thick dashed danger border goes (no dead CSS); text contrast 4.5:1 in every theme and mode; axe; catalogue sample; CHANGELOG (a visible change); a minor release after the owner's OK",
+    "2026-12-10 (NERV Queue C batch 1): implemented, spec first (river.spec; its text check loosened to the three words, since a step-card row's DOM text has no separators, Bricks:B-025). Blockers are one folded bx-disclosure 'Blocked (N)' of bx-step-card rows (state locked, neutral; kind 'problem' is state blocked, tone danger); RiverBlocker gains title and kind, the river emits blockerOpen; the dashed danger CSS and BxAlert import are gone; catalogue sample with one problem; e2e river tests (axe with wcag21a in every theme, the group folded) pass; CHANGELOG and STYLE-GUIDE. Rows inside an open group are measured by bx-step-card's own tests. No release (owner OK first)."
   ],
   "dependsOn": [],
   "resources": [
@@ -52,6 +53,10 @@
     {
       "pr": 213,
       "note": "recorded"
+    },
+    {
+      "pr": 226,
+      "note": "Queue C batch 1"
     }
   ]
 }

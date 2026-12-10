@@ -725,12 +725,19 @@ test.describe('catalogue', () => {
       await expect(bands.locator('bx-batch-band[data-status="blocked"] bx-badge')).toHaveText(
         'blocked',
       );
+      // B-013 (deliberate change): zoomed out, the queue follows the status in the name
       await expect(
-        bands.getByRole('button', { name: /^B·1, Queue B, in attesa, 2\/10 fatti/ }),
+        bands.getByRole('button', { name: /^B·1, in attesa, Queue B, 2\/10 fatti/ }),
       ).toBeVisible();
       expect(await bands.locator('[data-genes] .bx-bb-cell[data-waiting]').count()).toBeGreaterThan(
         0,
       );
+      // B-013: wcag21a runs label-content-name-mismatch: each band's name contains its visible text
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
     }
   });
 
@@ -795,13 +802,16 @@ test.describe('catalogue', () => {
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
       await expect(river.locator('.bx-rv-line')).toHaveCount(2);
       await expect(river.locator('.bx-rv-line[data-kind="waits"]')).toHaveCount(1);
-      await expect(river.locator('.bx-rv-blocker')).toHaveText(/Blocked:\s*S-24 waits for 15 Dec/);
+      // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
+      const blocked = river.locator('bx-disclosure.bx-rv-blocked');
+      await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);
+      await expect(blocked.locator('.bx-sc[data-tone="danger"]')).toHaveCount(1);
       await expect(river.locator('.bx-rv-lane[data-planned="false"]')).toContainText('(unplanned)');
       // F-033-T04: the bands take the river's band words
       await expect(river.locator('[data-batch-id="r-2"]')).toContainText('h rimaste');
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
@@ -828,7 +838,7 @@ test.describe('catalogue', () => {
       await expect(river.locator('bx-batch-band[data-genes]')).toHaveCount(7);
       const genes = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(genes.violations.map((v) => v.id)).toEqual([]);
       await river.locator('.bx-rv').hover();
@@ -842,7 +852,7 @@ test.describe('catalogue', () => {
       await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
@@ -854,6 +864,21 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('river on a phone (B-014): one queue at a time behind tabs named by queue, axe in every theme at 390 px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const theme of THEMES) {
+      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+      await expect(river.getByRole('tab', { name: 'Queue A' })).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
   });
 
   test('river (F-041-T01): scrolls in its own area, a drag on empty space pans it, keys scroll it, axe in every theme', async ({
@@ -923,7 +948,7 @@ test.describe('catalogue', () => {
       await expect.poll(top).toBeGreaterThan(0);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }

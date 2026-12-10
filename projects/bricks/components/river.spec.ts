@@ -114,15 +114,42 @@ describe('BxRiver', () => {
     );
   });
 
-  it('draws a blocker band across the river with the word, on a danger alert', () => {
-    const { el } = make({
-      blockers: [{ id: 'k1', text: 'F-024-T08 waits for 2026-12-15' }],
+  // F-033-T06 (deliberate change: blocked work was a red dashed danger band): blocked work is one folded Blocked (N)
+  // group of step rows that say what each waits on, in neutral tones; a problem the host marks keeps the danger tone.
+  it('folds blocked work into one Blocked group of step rows; only a problem is red', () => {
+    const { fixture, el } = make({
+      blockers: [
+        { id: 'F-024-T08', title: 'Install the live index', text: 'waits on an owner step' },
+        {
+          id: 'S-9',
+          title: 'Ship the river',
+          text: 'waits on X-1, not in any backlog',
+          kind: 'problem',
+        },
+      ],
     });
-    const band = el.querySelector('[data-zone="future"] .bx-rv-blocker')!;
-    expect(band.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Blocked: F-024-T08 waits for 2026-12-15',
+    const group = el.querySelector('[data-zone="future"] bx-disclosure.bx-rv-blocked')!;
+    expect(group.querySelector('summary')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Blocked (2)',
     );
-    expect(band.querySelector('bx-alert')?.getAttribute('data-tone')).toBe('danger');
+    expect(group.querySelector('details')?.hasAttribute('open')).toBe(false);
+    const cards = [...group.querySelectorAll<HTMLElement>('.bx-sc')];
+    expect(cards.map((c) => c.getAttribute('data-size'))).toEqual(['row', 'row']);
+    for (const words of ['F-024-T08', 'Install the live index', 'waits on an owner step'])
+      expect(cards[0]!.textContent).toContain(words);
+    expect(cards.map((c) => c.getAttribute('data-state'))).toEqual(['locked', 'blocked']);
+    expect(cards.map((c) => c.getAttribute('data-tone'))).toEqual(['neutral', 'danger']);
+    expect(el.querySelector('.bx-rv-blocker')).toBeNull();
+    expect(el.querySelector('bx-alert')).toBeNull();
+    const opened: string[] = [];
+    fixture.componentInstance.blockerOpen.subscribe((id) => opened.push(id));
+    cards[0]!.querySelector('button')!.click();
+    expect(opened).toEqual(['F-024-T08']);
+  });
+
+  it('draws no Blocked group when nothing is blocked', () => {
+    const { el } = make();
+    expect(el.querySelector('bx-disclosure.bx-rv-blocked')).toBeNull();
   });
 
   it('selects a batch on open, emits it, and marks what it needs and what waits on it', () => {

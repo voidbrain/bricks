@@ -53,6 +53,7 @@ import {
   STEP_CARD_SIZES,
   type BatchBandItem,
   type RiverBatch,
+  type RiverBlocker,
   type RiverDay,
   type SearchResult,
   workGraphAreaStyle,
@@ -653,7 +654,7 @@ const SPRITE =
           { id: 'n1', label: 'Night 9 Dec 01:00', planned: true },
           { id: 'n2', label: 'Night 10 Dec 01:00', planned: false },
         ]"
-        [blockers]="[{ id: 'k1', text: 'S-24 waits for 15 Dec' }]"
+        [blockers]="riverBlockers"
         [days]="riverDays"
         [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
         (open)="riverEvent.set('open: ' + $event.id)"
@@ -1368,6 +1369,15 @@ export class App {
     );
   });
   protected readonly riverEvent = signal('');
+  protected readonly riverBlockers: readonly RiverBlocker[] = [
+    { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
+    {
+      id: 'S-31',
+      title: 'Read the old ledger',
+      text: 'waits on X-7, not in any backlog',
+      kind: 'problem',
+    },
+  ];
   protected readonly batchBands: readonly BatchBandItem[] = (
     [
       ['b-1', 'A·1', 'Queue A', 10, 10, 0, 'done'],
