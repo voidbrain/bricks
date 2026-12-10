@@ -1148,11 +1148,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-042-t01"></a>F-042-T01 — A neutral chart tone for a ninth series | 1 h | 0 h | 1 h | Planned | — | [F-042-T02](#f-042-t02) | library |
-| 🟢 Small | <a id="f-042-t02"></a>F-042-T02 — An icon cell in bx-data-table takes a tone | 0.5 h | 0 h | 0.5 h | Planned | [F-042-T01](#f-042-t01) | — | library |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-042-t01"></a>F-042-T01 — A neutral chart tone for a ninth series | 1 h | 0 h | 1 h | Planned | — | [F-042-T02](#f-042-t02) | library | [PR #222](https://github.com/voidbrain/bricks/pull/222) recorded |
+| 🟢 Small | <a id="f-042-t02"></a>F-042-T02 — An icon cell in bx-data-table takes a tone | 0.5 h | 0 h | 0.5 h | Planned | [F-042-T01](#f-042-t01) | — | library | [PR #222](https://github.com/voidbrain/bricks/pull/222) recorded |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1161,7 +1161,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Recorded from 𖣂 NERV:B-271-T01, 2026-12-10 |
+| PR / evidence | Steps: F-042-T01: [PR #222](https://github.com/voidbrain/bricks/pull/222) recorded · F-042-T02: [PR #222](https://github.com/voidbrain/bricks/pull/222) recorded. Recorded in [#222](https://github.com/voidbrain/bricks/pull/222) from 𖣂 NERV:B-271-T01, 2026-12-10 |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
