@@ -856,6 +856,60 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('river (F-041-T01): scrolls in its own area, a drag on empty space pans it, keys scroll it, axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river"]');
+      // A short area stands in for a long queue: the river is taller than its area.
+      await river.evaluate((el) =>
+        (el as HTMLElement).style.setProperty('--bx-river-max-height', '240px'),
+      );
+      const area = river.getByRole('region', { name: 'River' });
+      await area.scrollIntoViewIfNeeded();
+      const top = () => area.evaluate((el) => el.scrollTop);
+      expect(await area.evaluate((el) => el.scrollHeight > el.clientHeight + 100)).toBe(true);
+      // The wheel scrolls the area, not the page; at its end the page stays still.
+      const pageY = await page.evaluate(() => window.scrollY);
+      await area.hover();
+      await page.mouse.wheel(0, 120);
+      await expect.poll(top).toBeGreaterThan(0);
+      await page.mouse.wheel(0, 10_000);
+      await expect
+        .poll(() => area.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1))
+        .toBe(true);
+      await page.mouse.wheel(0, 400);
+      expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
+      // A drag on empty space (a queue head) pans; a press on a band does not, and its click still opens it.
+      await area.evaluate((el) => (el.scrollTop = 0));
+      const head = (await river.locator('.bx-rv-head').first().boundingBox())!;
+      await page.mouse.move(head.x + 4, head.y + head.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(head.x + 4, head.y + head.height / 2 - 80, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(top).toBeGreaterThanOrEqual(70);
+      await area.evaluate((el) => (el.scrollTop = 0));
+      const band = (await river.locator('[data-batch-id="r-1"]').boundingBox())!;
+      await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
+      await page.mouse.up();
+      expect(await top()).toBe(0);
+      await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-1');
+      // Keys scroll the focused area.
+      await area.focus();
+      await page.keyboard.press('PageDown');
+      await expect.poll(top).toBeGreaterThan(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({
     page,
   }) => {
