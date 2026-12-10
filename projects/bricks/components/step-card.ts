@@ -32,6 +32,9 @@ export interface StepCardItem {
   readonly end?: string;
   readonly subtitle?: string;
   readonly critical?: boolean;
+  /** F-006-T18: the step's category icon (a bricks icon name, such as `code`) and its label, its accessible name. */
+  readonly categoryIcon?: string;
+  readonly categoryLabel?: string;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -149,6 +152,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
             }
+            @if (item().categoryIcon) {
+              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
+            }
             <span class="bx-sc-id">{{ item().title }}</span>
           </span>
           <!-- B-010-T01: a space between the parts, so the text read in the name is "title subtitle meta". -->
@@ -188,6 +194,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           @if (item().projectMark) {
             <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
           }
+          @if (item().categoryIcon) {
+              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
+          }
           <span class="bx-sc-id">{{ item().id }}</span>
           <span class="bx-sc-title">{{ item().title }}</span>
           @if (item().state) {
@@ -221,6 +230,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
                 <span class="bx-sc-rank bx-wg-rank">{{ item().rank }}</span>
               }
               {{ item().id }}
+              @if (item().categoryIcon) {
+              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
+              }
               @if (item().queue) {
                 <span class="bx-sc-queue bx-wg-queue">{{ item().queue }}</span>
               }
@@ -523,6 +535,12 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       text-align: center;
       font-size: var(--bx-font-size-xs);
     }
+    /* F-006-T18: the step category icon, muted, at the size of the small text it sits beside. */
+    .bx-sc-cat {
+      --bx-icon-size: 1em;
+      color: var(--bx-text-muted);
+      margin-inline: 2px;
+    }
     .bx-sc-queue {
       padding: 0 var(--bx-space-1);
       margin-inline-start: 4px;
@@ -617,7 +635,7 @@ export class BxStepCard {
   protected readonly blockAriaLabel = computed(() => {
     const it = this.item();
     // B-010-T01: the words the block shows, in their order, then its date, so the name holds the visible text.
-    return [it.title, it.subtitle, it.meta, it.start].filter(Boolean).join(', ');
+    return [it.title, it.categoryLabel, it.subtitle, it.meta, it.start].filter(Boolean).join(', ');
   });
 
   protected readonly boxAriaLabel = computed(() => {
@@ -627,7 +645,9 @@ export class BxStepCard {
 
   protected readonly fullAriaLabel = computed(() => {
     const it = this.item();
-    return [it.projectLabel, it.id, it.title, it.stateWord, it.meta].filter(Boolean).join(' · ');
+    return [it.projectLabel, it.id, it.title, it.categoryLabel, it.stateWord, it.meta]
+      .filter(Boolean)
+      .join(' · ');
   });
 
   protected onToggle(ev: MouseEvent): void {

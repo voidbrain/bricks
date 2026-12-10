@@ -27,6 +27,9 @@ export interface WorkGraphNode {
   queue?: string;
   kanban?: WorkGraphKanbanColumn;
   week?: string;
+  /** F-006-T18: the step's category icon (a bricks icon name) and its label, shown on its card. */
+  categoryIcon?: string;
+  categoryLabel?: string;
   /** F-017-T10: caller-defined node kind (for example 'sephirah', 'note', 'box') and optional coordinates. */
   kind?: string;
   x?: number;

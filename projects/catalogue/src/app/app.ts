@@ -1430,6 +1430,8 @@ export class App {
     end: '2026-12-10',
     critical: true,
     tone: 'accent',
+    categoryIcon: 'code',
+    categoryLabel: 'Code',
   };
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
