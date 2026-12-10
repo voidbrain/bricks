@@ -234,7 +234,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />
               }
               @if (item().queue) {
-                <span class="bx-sc-queue bx-wg-queue">{{ item().queue }}</span>
+                <span class="bx-sc-queue bx-wg-queue"><bx-icon name="runner" />{{ item().queue }}</span>
               }
             </span>
             <span class="bx-sc-title">{{ item().title }}</span>
@@ -542,6 +542,10 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       margin-inline: 2px;
     }
     .bx-sc-queue {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      --bx-icon-size: 1em;
       padding: 0 var(--bx-space-1);
       margin-inline-start: 4px;
       border-radius: var(--bx-radius-sm);

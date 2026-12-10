@@ -79,6 +79,13 @@ export const ICONS = {
     'M17 10h4',
     'M17 14h4',
   ],
+  // F-017-T16: a queue's mark on step cards and rows (𖣂 NERV F-185-T06): a runner, the queue that runs the step.
+  runner: [
+    'M14 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M7 11l3-3h4l2 4h3',
+    'M12 8l-2 6 4 3v4',
+    'M10 14l-2 3H4',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;

@@ -1939,6 +1939,32 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-lanes"]');
+    const matrix = graph.locator('[data-testid="bx-wg-matrix"]');
+    await expect(matrix.locator('tbody th')).toHaveText(['agent', 'night', 'owner']);
+    // A card's queue mark: the runner icon and the queue's name, so words carry it, not colour.
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('queue');
+    const mark = graph.locator('.bx-wg-node[data-node-id="L-01"] .bx-wg-queue');
+    await expect(mark).toHaveText('Q1');
+    await expect(mark.locator('bx-icon svg')).toHaveCount(1);
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('list');
+    await expect(graph.locator('[data-testid="bx-wg-text-list"] .bx-wg-queue')).toHaveText([
+      'Q1',
+      'Q2',
+      'Q1',
+    ]);
+    for (const theme of THEMES) {
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-lanes"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, theme).toEqual([]);
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

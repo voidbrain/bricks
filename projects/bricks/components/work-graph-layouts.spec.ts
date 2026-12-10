@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { iconPaths } from '@voidbrain/bricks/foundations';
 import {
   BxWorkGraph,
   layoutFixedMap,
@@ -112,6 +113,16 @@ describe('Work graph pure layouts (F-017-T11)', () => {
     expect(byQueue.rows.map((r) => r.key)).toEqual(['Q1', 'Q2']);
     expect(byQueue.columns).toEqual(['2026-W50', '2026-W51']);
 
+    // F-017-T16: rows by lane (agent, night, owner, as the host words them); a node with none sits in unassigned.
+    const byLane = layoutMatrix(
+      sampleNodes.map((n, i) => ({
+        ...n,
+        lane: i < 3 ? ['agent', 'owner', 'agent'][i] : undefined,
+      })),
+      { rowsBy: 'lane', columnsBy: 'state' },
+    );
+    expect(byLane.rows.map((r) => r.key)).toEqual(['agent', 'owner', 'unassigned']);
+
     const byProject = layoutMatrix(sampleNodes, { rowsBy: 'project', columnsBy: 'state' });
     expect(byProject.rows.map((r) => r.key)).toEqual(['bricks', 'nerv']);
     expect(byProject.columns).toEqual(['available', 'locked', 'blocked', 'done']);
@@ -209,14 +220,32 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
     // Controls stay together in the sticky bar
     expect(el.querySelector('[data-testid="bx-wg-layout-select"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="bx-wg-zoom-in"]')).not.toBeNull();
-    // Queue mark on cards
+    // Queue mark on cards: F-017-T16, the runner icon with the queue's name (words and icon, never colour alone)
     expect(el.querySelector('.bx-wg-queue')?.textContent?.trim()).toBe('Q1');
+    expect(el.querySelector('.bx-wg-queue bx-icon path')?.getAttribute('d')).toBe(
+      iconPaths('runner')[0],
+    );
 
     f.componentInstance.mode.set('matrix');
     f.detectChanges();
     expect(el.querySelector('[data-testid="bx-wg-matrix"]')).not.toBeNull();
     expect(el.textContent).toContain('Q1');
     expect(el.textContent).toContain('in-progress');
+
+    // F-017-T16: tree and list rows carry the same queue mark.
+    for (const mode of ['tree', 'list'] as const) {
+      f.componentInstance.mode.set(mode);
+      f.detectChanges();
+      const marks = [
+        ...el.querySelectorAll(
+          `[data-testid="${mode === 'tree' ? 'bx-wg-tree' : 'bx-wg-text-list'}"] .bx-wg-queue`,
+        ),
+      ];
+      expect(marks.map((m) => m.textContent?.trim()).sort()).toEqual(['Q1', 'Q2']);
+      expect(marks[0]!.querySelector('bx-icon path')?.getAttribute('d')).toBe(
+        iconPaths('runner')[0],
+      );
+    }
 
     f.componentInstance.mode.set('treemap');
     f.detectChanges();

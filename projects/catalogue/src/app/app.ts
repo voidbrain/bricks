@@ -719,6 +719,17 @@ const SPRITE =
         [highlight]="workGraphLineage()"
         (nodeFocus)="workGraphFocus.set($event)"
       />
+      <p class="hint">Matrix rows by lane; each card and row names its queue with a runner icon.</p>
+      <bx-work-graph
+        data-testid="work-graph-lanes"
+        layoutMode="matrix"
+        matrixRowsBy="lane"
+        matrixColumnsBy="state"
+        [showControls]="true"
+        [label]="'Work by lane (' + key + ')'"
+        [nodes]="workGraphLaneNodes"
+        [edges]="[]"
+      />
 
       <h3>Gantt timeline</h3>
       <bx-gantt
@@ -1473,6 +1484,56 @@ export class App {
       slack: 0,
       state: 'locked',
       critical: true,
+    },
+  ];
+  /** F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks. */
+  protected readonly workGraphLaneNodes: readonly WorkGraphNode[] = [
+    {
+      id: 'L-01',
+      label: 'Port the parser',
+      rank: 1,
+      remainingHours: 2,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+      lane: 'agent',
+      queue: 'Q1',
+    },
+    {
+      id: 'L-02',
+      label: 'Long test run',
+      rank: 2,
+      remainingHours: 6,
+      actualHours: null,
+      slack: null,
+      state: 'locked',
+      critical: false,
+      lane: 'night',
+      queue: 'Q2',
+    },
+    {
+      id: 'L-03',
+      label: 'Pick a colour',
+      rank: 3,
+      remainingHours: 0.5,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+      lane: 'owner',
+    },
+    {
+      id: 'L-04',
+      label: 'Write the guide',
+      rank: 4,
+      remainingHours: 1,
+      actualHours: null,
+      slack: null,
+      state: 'done',
+      critical: false,
+      lane: 'agent',
+      queue: 'Q1',
     },
   ];
   protected readonly workGraphEdges: readonly WorkGraphEdge[] = [

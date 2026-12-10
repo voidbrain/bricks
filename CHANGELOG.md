@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- A queue mark with a runner icon, and Matrix rows by lane (F-017-T16, for 𖣂 NERV F-185-T06): the icon set gains `runner`; `bx-step-card`'s full card and `bx-work-graph`'s tree and list rows draw a node's `queue` as the runner icon beside the queue's name, so the words carry it, never colour alone. `WorkGraphNode` gains an optional `lane` (who runs the step, in the host's words, such as agent, night or owner) and `WorkGraphMatrixRowBy` gains `lane`, so `matrixRowsBy="lane"` groups the Matrix rows by it (a node with none sits in `unassigned`). Nothing breaks.
+
 ## [0.20.0] - 2026-12-10
 
 Mono for simple and eva, the river scrolling in its own area, calendar item cards and lanes, the gantt group end, skeleton and spinner, step-card category icons and band words, and block cards that stay inside their calendar day. Breaks only code that assumes every theme takes every accent: read `THEME_ACCENTS[theme]` instead.

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 83.75 h agent + 0.25 h owner across 51 open steps of 16 features and 11 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 84.25 h agent + 0.25 h owner across 52 open steps of 16 features and 12 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -305,6 +305,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-023-T01: [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release. Recorded and implemented in [#218](https://github.com/voidbrain/bricks/pull/218) |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+### <a id="b-025"></a>[🐞 B-025](#top)
+
+**bx-step-card row: its button's name does not contain its visible text (axe label-content-name-mismatch)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-025-T01 — bx-step-card row: the button's name contains its visible text (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by 𖣂 NERV:F-201-T01 (Queue A batch 11, the Workshop's Backlog table): axe's `label-content-name-mismatch` (WCAG 2.5.3 Label in Name) fails on every open `bx-step-card` of size `row`. The button's `aria-label` joins id, title, state word and meta with " · " (`fullAriaLabel`), while its text spans sit side by side with no space between them ("alpha:F-001-T02Invented F-001-T02Available2 h"), so the text is not inside the name. B-010-T01 fixed the same for the block size. |
+| **Reproduce** | NERV `test/workshop-backlog.browser.mjs`: open a record's row and run axe: `div[data-state="available"] > .bx-sc-btn.bx-sc-row-btn` fails; or in the catalogue, axe with the `wcag21a` tag on a `bx-step-card size="row"`. |
+| **Check** | `B-025-T01`: a test committed failing first: a row step card's accessible name contains its visible text in the order shown (a space between the parts, as B-010-T01 did for block cards); axe in every theme. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — bx-step-card row: the button's name contains its visible text | 0.5 h | 0 h | 0.5 h | Planned | library |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-025.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in the Queue A batch 11 PR |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
@@ -1015,7 +1053,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
-| 🟡 Medium | <a id="f-017-t16"></a>F-017-T16 — bx-work-graph and bx-step-card: queue mark with a runner icon; Matrix rows by lane | — | 0 h | 3 h | Planned | library | [PR #188](https://github.com/voidbrain/bricks/pull/188) |
+| 🟡 Medium | <a id="f-017-t16"></a>F-017-T16 — bx-work-graph and bx-step-card: queue mark with a runner icon; Matrix rows by lane | — | 0 h | 3 h | Implemented; verification pending | library | [PR #188](https://github.com/voidbrain/bricks/pull/188) |
 | 🟡 Medium | **Total** | 35.25 h (15 of 16 steps) | 3 h (2 of 16 steps recorded) | 3.75 h | 14 of 16 completed | | |
 
 <details><summary>Done steps (14)</summary>
