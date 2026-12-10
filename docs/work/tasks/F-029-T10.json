@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-calendar: a night's free hours as a slot to fill",
   "goal": "A night shows how much room is left and takes a step into it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV F-170-T15 (owner 2026-12-07: \"should see slots to fill? if small, in the same nite too?\")",
     "A night slot takes its free hours as an input and shows them as an empty slot after its items, in words (\"2 h free\"), not colour alone",

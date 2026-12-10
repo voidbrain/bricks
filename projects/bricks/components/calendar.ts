@@ -384,6 +384,11 @@ function mondayOf(day: number): number {
     <ng-template #nightBlock let-n>
       <bx-step-card class="bx-cal-card" size="block" [item]="nightCard(n)" [attr.data-cal-night]="n.id" />
       <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: n.items }" />
+      @if (n.free) {
+        <button type="button" class="bx-cal-free" [attr.data-cal-free]="n.id" (click)="slotSelect.emit(n)">
+          {{ n.free }} {{ freeLabel() }}
+        </button>
+      }
     </ng-template>
     <ng-template #itemCards let-items>
       @for (it of itemCardsOf(items); track it.id) {
@@ -572,6 +577,24 @@ function mondayOf(day: number): number {
     }
     .bx-cal-item {
       margin-inline-start: var(--bx-space-2);
+    }
+    /* F-029-T10: a night's free hours, an empty slot to fill, said in words. */
+    .bx-cal-free {
+      box-sizing: border-box;
+      margin-inline-start: var(--bx-space-2);
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-xs);
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-cal-free:hover {
+      border-color: var(--bx-accent);
+      color: var(--bx-text);
     }
     /* F-029-T11: the week's hour axis, a gutter of hours before the days; rows grow to fit their cards. */
     .bx-cal-grid.timed {

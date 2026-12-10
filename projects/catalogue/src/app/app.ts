@@ -740,6 +740,7 @@ const SPRITE =
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
+        (slotSelect)="calendarEvent.set('free: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
 
@@ -1553,6 +1554,7 @@ export class App {
       items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
       hours: 6,
       model: 'gemma4:12b',
+      free: 2,
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([

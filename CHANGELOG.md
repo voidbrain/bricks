@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 - `bx-calendar` times of day (F-029-T11, for 𖣂 NERV F-170-T03): a session or a night slot may take a `time` (`CalendarTime`: `start` and `end`, "HH:MM"; an end at or before the start is the next day). The week view then adds an hour axis over the hours its items use and places each timed item by its start and end; a night from 23:00 to 05:00 is drawn on its day until midnight and goes on the next morning as a hidden mark, so it stays one item whose name holds both times. Items without a time stay at the top of their day, and the month view shows each start time before the words. Nothing breaks.
+- `bx-calendar` free night hours (F-029-T10, for 𖣂 NERV F-170-T15): a night slot's `free` hours show after its items as an empty slot in words ("2 h free", `freeLabel` gives the words); a click or Enter on it emits `slotSelect` with the night, so the host can put a step there. Nothing breaks.
 
 ## [0.20.0] - 2026-12-10
 

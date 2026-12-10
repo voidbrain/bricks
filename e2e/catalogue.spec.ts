@@ -3032,6 +3032,37 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test("bx-calendar shows a night's free hours as a slot to fill; Enter emits slotSelect (F-029-T10)", async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const lane = section.locator('[data-cal-day="2026-12-13"] [data-cal-lane="nights"]');
+        const slot = lane.locator('[data-cal-free="N-2"]');
+        await expect(slot).toHaveText('2 h free');
+        // After the night's item cards.
+        await expect(lane.locator('[data-cal-item], [data-cal-free]').last()).toHaveAttribute(
+          'data-cal-free',
+          'N-2',
+        );
+        await slot.focus();
+        await page.keyboard.press('Enter');
+        await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('free: N-2');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('bx-calendar marks days off and holidays with an icon and words, toggles a day by keyboard and passes axe in every theme (F-034-T01)', async ({
     page,
   }) => {
