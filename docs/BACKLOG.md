@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 83.75 h agent + 0.25 h owner across 51 open steps of 16 features and 11 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 84.75 h agent + 0.25 h owner across 52 open steps of 16 features and 11 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -686,9 +686,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: F-003-T08 — bx-data-table: a cell's sort value, so dates sort by day (Planned).
 
 | | |
 |---|---|
@@ -698,9 +698,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| 🟢 Small | **Total** | 35 h | 0 h (0 of 7 steps recorded) | 0 h | 7 of 7 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-003-t08"></a>F-003-T08 — bx-data-table: a cell's sort value, so dates sort by day | 1 h | 0 h | 1 h | Planned | library | [PR #224](https://github.com/voidbrain/bricks/pull/224) recorded |
+| 🟢 Small | **Total** | 36 h | 0 h (0 of 8 steps recorded) | 1 h | 7 of 8 completed | | |
 
 <details><summary>Done steps (7)</summary>
 
@@ -723,7 +724,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #7](https://github.com/voidbrain/bricks/pull/7) button, input, select, toggle and tag primitives (first consumer: NERV F-130 dashboard) · F-003-T02: [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 · F-003-T03: [PR #9](https://github.com/voidbrain/bricks/pull/9) framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views) · F-003-T04: [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 · F-003-T05: [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 · F-003-T06: [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 · F-003-T07: [PR #8](https://github.com/voidbrain/bricks/pull/8) layout classes, breakpoints, safe-area tokens and the icon set. [#7](https://github.com/voidbrain/bricks/pull/7) (F-003-T01), [#8](https://github.com/voidbrain/bricks/pull/8) (F-003-T07), [#9](https://github.com/voidbrain/bricks/pull/9) (F-003-T03): tests and independent reviews 2026-11-25/26 moved verbatim to the [2026 evidence archive](archive/evidence-2026.md#f-003); T02: PR #47; T04: PR #48; T05: PR #50 (their failing-first test details moved verbatim to the archive); T06: [#52](https://github.com/voidbrain/bricks/pull/52) (merged; named by the 2026-12-02 audit); Test: `data-table.spec.ts`, `filter-bar.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`e76f6a2`, failing first) |
+| PR / evidence | Steps: F-003-T01: [PR #7](https://github.com/voidbrain/bricks/pull/7) button, input, select, toggle and tag primitives (first consumer: NERV F-130 dashboard) · F-003-T02: [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 · F-003-T03: [PR #9](https://github.com/voidbrain/bricks/pull/9) framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views) · F-003-T04: [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 · F-003-T05: [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 · F-003-T06: [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 · F-003-T07: [PR #8](https://github.com/voidbrain/bricks/pull/8) layout classes, breakpoints, safe-area tokens and the icon set · F-003-T08: [PR #224](https://github.com/voidbrain/bricks/pull/224) recorded. [#7](https://github.com/voidbrain/bricks/pull/7) (F-003-T01), [#8](https://github.com/voidbrain/bricks/pull/8) (F-003-T07), [#9](https://github.com/voidbrain/bricks/pull/9) (F-003-T03): tests and independent reviews 2026-11-25/26 moved verbatim to the [2026 evidence archive](archive/evidence-2026.md#f-003); T02: PR #47; T04: PR #48; T05: PR #50 (their failing-first test details moved verbatim to the archive); T06: [#52](https://github.com/voidbrain/bricks/pull/52) (merged; named by the 2026-12-02 audit); Test: `data-table.spec.ts`, `filter-bar.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`e76f6a2`, failing first) |
 | Opened | 2026-11-25 |
 | Verification | Unit/integration & Browser/accessibility · 2026-11-26 · F-003-T01 (#7), F-003-T07 (#8) and F-003-T03 (#9) verified on green CI (#22 green CI); F-003-T02 · 2026-12-01 local unit and browser checks passed, CI pending; F-003-T04 · 2026-12-01 local unit and browser checks passed, CI pending; F-003-T05 · 2026-12-02 local unit and browser checks passed, CI pending; F-003-T06 · 2026-12-02 local unit and browser checks passed, CI pending |
 | Reviewed | 2026-12-02 |
