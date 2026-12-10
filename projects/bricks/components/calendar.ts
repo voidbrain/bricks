@@ -81,6 +81,7 @@ export function calendarSessionToStepCard(session: CalendarSession): StepCardIte
     title: session.label,
     start: session.date,
     subtitle: textItems(session.items) || undefined,
+    meta: session.time && timeRange(session.time),
     tone: 'accent',
   };
 }
@@ -112,8 +113,37 @@ export function calendarNightToStepCard(night: CalendarNightSlot): StepCardItem 
     title: `${night.hours} h · ${night.model}`,
     start: night.date,
     subtitle: textItems(night.items) || undefined,
+    meta: night.time && timeRange(night.time),
     tone: 'neutral',
   };
+}
+
+/** F-029-T11: "19:00–20:30", both times, so a night that ends the next morning says so in its name. */
+function timeRange(time: CalendarTime): string {
+  return `${time.start}–${time.end}`;
+}
+
+function minutesOf(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+/** F-029-T11: one day's part of a timed session or night on the week's hour axis. */
+interface TimedSegment {
+  readonly key: string;
+  readonly id: string;
+  readonly iso: string;
+  readonly column: number;
+  readonly from: number;
+  readonly to: number;
+  /** The first part shown carries the card and its name; a later part only marks where it goes on. */
+  readonly first: boolean;
+  readonly session?: CalendarSession;
+  readonly night?: CalendarNightSlot;
+  readonly title: string;
+  readonly until: string;
+  lane: number;
+  lanes: number;
 }
 
 const DAY_MS = 86_400_000;
@@ -191,13 +221,20 @@ function mondayOf(day: number): number {
         <div
           class="bx-cal-grid"
           [class.squares]="view() === 'month'"
+          [class.timed]="timed().hours.length > 0"
           role="region"
           [attr.aria-label]="label()"
           [attr.aria-describedby]="hintId"
         >
           <p class="bx-sr-only" [id]="hintId">{{ moveHint() }}</p>
+          @if (timed().hours.length) {
+            <div class="bx-cal-wd" aria-hidden="true"></div>
+          }
           @for (wd of weekdayNames(); track $index) {
             <div class="bx-cal-wd">{{ wd }}</div>
+          }
+          @if (timed().hours.length) {
+            <div class="bx-cal-gut" aria-hidden="true"></div>
           }
           @for (day of days(); track day.iso) {
             <div
@@ -243,25 +280,14 @@ function mondayOf(day: number): number {
                     class="bx-cal-chip"
                     draggable="true"
                     [attr.data-cal-session]="s.id"
-                    [attr.aria-label]="s.label + ', ' + s.date"
+                    [attr.aria-label]="startOf(s) + s.label + ', ' + s.date"
                     (dragstart)="onDragStart($event, s.id)"
                     (keydown)="onSessionKey($event, s)"
                   >
-                    {{ s.label }}
+                    {{ startOf(s) }}{{ s.label }}
                   </button>
                 } @else {
-                  <bx-step-card
-                    class="bx-cal-card"
-                    size="block"
-                    [item]="sessionCard(s)"
-                    [draggable]="true"
-                    [attr.data-cal-session]="s.id"
-                    (dragstart)="onDragStart($event, s.id)"
-                    (keydown)="onSessionKey($event, s)"
-                    (cardDragStart)="onDragStart($event, s.id)"
-                    (cardKey)="onSessionKey($event, s)"
-                  />
-                  <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: s.items }" />
+                  <ng-container *ngTemplateOutlet="sessionBlock; context: { $implicit: s }" />
                 }
               }
               </div>
@@ -274,25 +300,90 @@ function mondayOf(day: number): number {
               @for (n of day.nights; track n.id) {
                 @if (view() === 'month') {
                   <span class="bx-cal-chip night" [attr.data-cal-night]="n.id"
-                    >{{ n.hours }} h · {{ n.model }}</span
+                    >{{ startOf(n) }}{{ n.hours }} h · {{ n.model }}</span
                   >
                 } @else {
-                  <bx-step-card
-                    class="bx-cal-card"
-                    size="block"
-                    [item]="nightCard(n)"
-                    [attr.data-cal-night]="n.id"
-                  />
-                  <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: n.items }" />
+                  <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
                 }
               }
               </div>
               }
             </div>
           }
+          @if (timed().hours.length) {
+            <div
+              class="bx-cal-hours"
+              [style.grid-template-rows]="'repeat(' + timed().hours.length + ', minmax(20px, auto))'"
+            >
+              @for (h of timed().hours; track h; let row = $index) {
+                <div class="bx-cal-hour" [attr.data-cal-hour]="h" [style.grid-row]="row + 1">
+                  {{ hourText(h) }}
+                </div>
+                @for (day of days(); track day.iso; let col = $index) {
+                  <div
+                    class="bx-cal-cell"
+                    [style.grid-row]="row + 1"
+                    [style.grid-column]="col + 2"
+                    (dragover)="onDragOver($event)"
+                    (drop)="onDrop($event, day.iso)"
+                  ></div>
+                }
+              }
+              @for (seg of timed().segments; track seg.key) {
+                @if (seg.first) {
+                  <div
+                    class="bx-cal-seg"
+                    [attr.data-cal-at]="seg.iso"
+                    [style.grid-row]="rowsOf(seg)"
+                    [style.grid-column]="seg.column"
+                    [style.inline-size.%]="100 / seg.lanes"
+                    [style.margin-inline-start.%]="(100 * seg.lane) / seg.lanes"
+                  >
+                    @if (seg.session; as s) {
+                      <ng-container *ngTemplateOutlet="sessionBlock; context: { $implicit: s }" />
+                    } @else if (seg.night; as n) {
+                      <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
+                    }
+                  </div>
+                } @else {
+                  <div
+                    class="bx-cal-seg bx-cal-cont"
+                    aria-hidden="true"
+                    [attr.data-cal-at]="seg.iso"
+                    [attr.data-cal-cont]="seg.id"
+                    [style.grid-row]="rowsOf(seg)"
+                    [style.grid-column]="seg.column"
+                    [style.inline-size.%]="100 / seg.lanes"
+                    [style.margin-inline-start.%]="(100 * seg.lane) / seg.lanes"
+                    [attr.title]="seg.title"
+                  >
+                    {{ seg.title }} → {{ seg.until }}
+                  </div>
+                }
+              }
+            </div>
+          }
         </div>
       </div>
     </div>
+    <ng-template #sessionBlock let-s>
+      <bx-step-card
+        class="bx-cal-card"
+        size="block"
+        [item]="sessionCard(s)"
+        [draggable]="true"
+        [attr.data-cal-session]="s.id"
+        (dragstart)="onDragStart($event, s.id)"
+        (keydown)="onSessionKey($event, s)"
+        (cardDragStart)="onDragStart($event, s.id)"
+        (cardKey)="onSessionKey($event, s)"
+      />
+      <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: s.items }" />
+    </ng-template>
+    <ng-template #nightBlock let-n>
+      <bx-step-card class="bx-cal-card" size="block" [item]="nightCard(n)" [attr.data-cal-night]="n.id" />
+      <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: n.items }" />
+    </ng-template>
     <ng-template #itemCards let-items>
       @for (it of itemCardsOf(items); track it.id) {
         <bx-step-card
@@ -481,6 +572,52 @@ function mondayOf(day: number): number {
     .bx-cal-item {
       margin-inline-start: var(--bx-space-2);
     }
+    /* F-029-T11: the week's hour axis, a gutter of hours before the days; rows grow to fit their cards. */
+    .bx-cal-grid.timed {
+      min-width: calc(630px + 3rem);
+      grid-template-columns: 3rem repeat(7, minmax(90px, 1fr));
+    }
+    .bx-cal-gut {
+      border-bottom: var(--bx-line-width) solid var(--bx-border);
+      border-inline-end: var(--bx-line-width) solid var(--bx-border);
+    }
+    .bx-cal-hours {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+    }
+    .bx-cal-hour {
+      grid-column: 1;
+      padding: 0 var(--bx-space-1);
+      border-inline-end: var(--bx-line-width) solid var(--bx-border);
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+      text-align: end;
+    }
+    .bx-cal-cell {
+      border-inline-end: var(--bx-line-width) solid var(--bx-border);
+      border-bottom: var(--bx-line-width) dashed var(--bx-border);
+    }
+    .bx-cal-seg {
+      box-sizing: border-box;
+      z-index: 1;
+      min-inline-size: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-1);
+      padding: 2px;
+    }
+    .bx-cal-cont {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+    }
   `,
 })
 export class BxCalendar {
@@ -517,6 +654,83 @@ export class BxCalendar {
   protected readonly nightCard = calendarNightToStepCard;
   private draggedId: string | null = null;
 
+  /** F-029-T11: the week's timed sessions and nights, cut at midnight, and the hours the axis shows. */
+  protected readonly timed = computed(() => {
+    const none = { hours: [] as number[], segments: [] as TimedSegment[] };
+    if (this.view() !== 'week') return none;
+    const first = mondayOf(parseDay(this.anchorDate()));
+    const segments: TimedSegment[] = [];
+    const add = (
+      id: string,
+      date: string,
+      time: CalendarTime,
+      title: string,
+      item: Pick<TimedSegment, 'session' | 'night'>,
+    ) => {
+      const day = parseDay(date);
+      const from = minutesOf(time.start);
+      const end = minutesOf(time.end);
+      const parts: [number, number, number][] =
+        end > from
+          ? [[day, from, end]]
+          : [
+              [day, from, 1440],
+              [day + 1, 0, end],
+            ];
+      let shown = false;
+      for (const [d, a, b] of parts) {
+        if (d < first || d > first + 6 || b <= a) continue;
+        segments.push({
+          key: `${id}@${d}`,
+          id,
+          iso: formatDay(d),
+          column: d - first + 2,
+          from: a,
+          to: b,
+          first: !shown,
+          ...item,
+          title,
+          until: time.end,
+          lane: 0,
+          lanes: 1,
+        });
+        shown = true;
+      }
+    };
+    for (const s of this.sessions()) if (s.time) add(s.id, s.date, s.time, s.label, { session: s });
+    for (const n of this.nightSlots())
+      if (n.time) add(n.id, n.date, n.time, `${n.hours} h · ${n.model}`, { night: n });
+    if (!segments.length) return none;
+    // Parts that overlap on one day share its width, side by side.
+    for (let col = 2; col <= 8; col++) {
+      const day = segments.filter((g) => g.column === col).sort((a, b) => a.from - b.from);
+      const ends: number[] = [];
+      for (const g of day) {
+        const lane = ends.findIndex((e) => e <= g.from);
+        g.lane = lane < 0 ? ends.length : lane;
+        ends[g.lane] = g.to;
+      }
+      for (const g of day) g.lanes = ends.length;
+    }
+    const lo = Math.floor(Math.min(...segments.map((g) => g.from)) / 60);
+    const hi = Math.ceil(Math.max(...segments.map((g) => g.to)) / 60);
+    return { hours: Array.from({ length: hi - lo }, (_, i) => lo + i), segments };
+  });
+
+  protected rowsOf(seg: TimedSegment): string {
+    const base = this.timed().hours[0] ?? 0;
+    return `${Math.floor(seg.from / 60) - base + 1} / ${Math.ceil(seg.to / 60) - base + 1}`;
+  }
+
+  protected hourText(hour: number): string {
+    return `${String(hour).padStart(2, '0')}:00`;
+  }
+
+  /** F-029-T11: the start time before a month chip's words, so the whole days still say when. */
+  protected startOf(item: CalendarSession | CalendarNightSlot): string {
+    return item.time ? `${item.time.start} ` : '';
+  }
+
   protected readonly days = computed(() => {
     const anchor = parseDay(this.anchorDate());
     const d = new Date(anchor * DAY_MS);
@@ -534,6 +748,8 @@ export class BxCalendar {
       if (!day.some((x) => x.kind === m.kind)) marksByDay.set(m.date, [...day, m]);
     }
 
+    // F-029-T11: the week view draws timed items on its hour axis, not at the top of their day.
+    const timedAway = this.view() === 'week';
     let startDay: number;
     let count: number;
     const anchorMonth = d.getUTCMonth();
@@ -569,8 +785,8 @@ export class BxCalendar {
         outside,
         marks,
         kinds: marks.map((m) => m.kind),
-        sessions: sessionsByDay.get(iso) ?? [],
-        nights: nightsByDay.get(iso) ?? [],
+        sessions: (sessionsByDay.get(iso) ?? []).filter((s) => !timedAway || !s.time),
+        nights: (nightsByDay.get(iso) ?? []).filter((n) => !timedAway || !n.time),
       });
     }
     return out;
