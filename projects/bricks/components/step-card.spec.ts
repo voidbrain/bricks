@@ -137,3 +137,36 @@ describe('BxStepCard block name (B-010-T01)', () => {
     }
   });
 });
+
+/** The text a row card shows, as axe's Label in Name reads it: aria-hidden parts left out, a named icon by its name. */
+function shownText(el: Element): string {
+  let text = '';
+  for (const node of Array.from(el.childNodes)) {
+    if (node.nodeType === Node.TEXT_NODE) text += node.textContent ?? '';
+    else if (node instanceof Element && node.getAttribute('aria-hidden') !== 'true') {
+      text += node.getAttribute('role') === 'img' ? (node.getAttribute('aria-label') ?? '') : shownText(node);
+    }
+  }
+  return text;
+}
+const curated = (s: string) =>
+  s
+    .replace(/[\p{P}\p{S}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+describe('BxStepCard row name (B-025-T01)', () => {
+  it('holds the text the row shows, in its order, with a space between the parts', () => {
+    const item: StepCardItem = { ...SAMPLE, categoryIcon: 'code', categoryLabel: 'Code' };
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', item);
+    f.componentRef.setInput('size', 'row');
+    f.detectChanges();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-row-btn');
+    const shown = curated(shownText(button));
+    expect(shown).toBe('code alpha f 001 t01 wire sensor relay ready 2 h critical');
+    expect(curated(button.getAttribute('aria-label') ?? '')).toContain(shown);
+    f.destroy();
+  });
+});
