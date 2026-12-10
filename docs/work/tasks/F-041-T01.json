@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-041-T01",
+  "parent": "F-041",
+  "title": "bx-river scrolls in its own area with drag to pan; the details panel scrolls on its own",
+  "goal": "A long river or queue never scrolls the host page",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 on NERV's Batch river: the queue details panel has no scroll of its own, so the bottom of a long queue scrolls the whole page (NERV F-181-T11 adopts this step)",
+    "A browser test fails first: at 1440 x 900 with a 40-step queue the river's lanes scroll inside the river's own area and the details panel scrolls on its own, its header kept in view",
+    "A pointer drag on empty river space pans it; no drag starts on a card, a button or a link; keyboard scrolling and focus order kept; axe passes",
+    "A minor release with its CHANGELOG entry"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/catalogue/**",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2,
+    "baselineAgentHours": 2
+  },
+  "areas": [
+    "library"
+  ]
+}
