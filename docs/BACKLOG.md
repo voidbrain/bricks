@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 82.75 h agent + 0.25 h owner across 50 open steps of 16 features and 10 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 83.75 h agent + 0.25 h owner across 51 open steps of 16 features and 11 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -270,6 +270,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+### <a id="b-023"></a>[🐞 B-023](#top)
+
+**bx-step-card block size: a long session or night label runs past its calendar day and has no tooltip**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:B-297 (owner 2026-12-09 screenshot): in bx-calendar's Week view, a session card (bx-step-card, size block) whose label lists several steps draws its text past its day column, over the next days to the right edge. The block button's title and subtitle are not cut and the card has no title, so the whole label is not shown on hover. bx-calendar and bx-step-card did not change between 0.18.0 and 0.19.0: adopting 0.19.0 does not fix it (found by Queue A batch 10, 𖣂 NERV:B-297-T01). |
+| **Reproduce** | bx-calendar, Week view, 1440 px wide, a session whose label is about 60 characters: the text ends about 190 px past its day. |
+| **Check** | `B-023-T01`: a browser test committed failing first: in the catalogue's calendar Week view with a long session and night label, every text of each card ends inside its day (clipped by the card), a cut line ends in an ellipsis, and the card's tooltip holds the whole label; axe in every theme. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip | 1 h | 0 h | 1 h | Planned | library |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-023.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in Queue A batch 10's PR |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 
