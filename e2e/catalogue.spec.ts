@@ -3038,6 +3038,37 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('bx-gantt: a Day view with hour ticks places an item at its time, axe in every theme (F-029-T03)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const ticks = gantt.locator('.bx-gantt-tick');
+      await gantt.locator('[data-gantt-zoom="day"]').click();
+      await gantt.getByRole('button', { name: 'Today' }).click();
+      await expect(ticks).toHaveCount(8);
+      await expect(ticks.first()).toHaveText('00:00');
+      await expect(ticks.nth(3)).toHaveText('09:00');
+      // Core tokens starts at 09:00 on 7 Dec: its bar starts 9/24 along the track.
+      const bar = gantt.locator('.bx-gantt-bar-host').first();
+      const left = await bar.evaluate((el) => parseFloat((el as HTMLElement).style.left));
+      expect(left).toBeCloseTo(37.5, 1);
+      await gantt.locator('[data-gantt-nav="next"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(gantt.locator('.bx-gantt-bar-host').first()).toHaveAttribute(
+        'style',
+        /left: 0%/,
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await gantt.locator('[data-gantt-zoom="all"]').click();
+    }
+  });
+
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
     page,
   }) => {

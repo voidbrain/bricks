@@ -1574,7 +1574,8 @@ export class App {
       id: 'G-01',
       label: 'Core tokens',
       group: 'Library',
-      start: '2026-12-07',
+      // F-029-T03: an instant with its time; the Day view places it at 09:00, the others on its day.
+      start: '2026-12-07T09:00',
       end: '2026-12-10',
       tone: 'accent',
     },

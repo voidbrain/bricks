@@ -1,7 +1,7 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { BxStepCard, type StepCardItem } from './step-card';
 
-export type GanttZoom = 'week' | 'month' | '3m' | '6m' | 'all';
+export type GanttZoom = 'day' | 'week' | 'month' | '3m' | '6m' | 'all';
 export type GanttTone = 'accent' | 'ok' | 'warn' | 'danger' | 'neutral';
 
 export interface GanttItem {
@@ -9,9 +9,9 @@ export interface GanttItem {
   readonly label: string;
   /** Group key (for example area or queue). */
   readonly group: string;
-  /** Inclusive ISO date (YYYY-MM-DD). */
+  /** Inclusive ISO date (YYYY-MM-DD), or an instant with its time (F-029-T03), read as written. */
   readonly start: string;
-  /** Inclusive ISO date (YYYY-MM-DD). */
+  /** Inclusive ISO date (YYYY-MM-DD), or an instant with its time (F-029-T03), read as written. */
   readonly end: string;
   readonly tone?: GanttTone;
 }
@@ -49,6 +49,7 @@ const NAV_KEYS = ['previous', 'today', 'next'] as const;
 const LABEL_PX = 180;
 
 export const GANTT_ZOOMS: readonly { id: GanttZoom; label: string; days: number | null }[] = [
+  { id: 'day', label: 'Day', days: 1 },
   { id: 'week', label: 'Week', days: 7 },
   { id: 'month', label: 'Month', days: 30 },
   { id: '3m', label: '3 months', days: 90 },
@@ -63,13 +64,19 @@ function parseDay(iso: string): number {
   return Number.isNaN(t) ? 0 : Math.floor(t / DAY_MS);
 }
 
+/** F-029-T03: the time of day an instant names, as written, as a share of the day; null for a plain day. */
+function timeOfDay(iso: string): number | null {
+  const m = /T(\d{2}):(\d{2})/.exec(iso);
+  return m ? (Number(m[1]) * 60 + Number(m[2])) / 1440 : null;
+}
+
 function formatDay(day: number): string {
   return new Date(day * DAY_MS).toISOString().slice(0, 10);
 }
 
 /**
  * F-024-T01: Gantt-style timeline. One bar per item, collapsible grouped rows (summarised to one
- * span bar when collapsed), goal/milestone markers, zoom levels (week, month, 3m, 6m, all),
+ * span bar when collapsed), goal/milestone markers, zoom levels (day with hours (F-029-T03), week, month, 3m, 6m, all),
  * weekends treated as working days, keyboard navigation, and a semantic table fallback.
  */
 @Component({
@@ -160,8 +167,8 @@ function formatDay(day: number): string {
                     <span
                       class="bx-gantt-bar summary"
                       data-testid="bx-gantt-summary"
-                      [style.left.%]="barLeft(g.startDay)"
-                      [style.width.%]="barWidth(g.startDay, g.endDay)"
+                      [style.left.%]="barLeft(g.from)"
+                      [style.width.%]="barWidth(g.from, g.to)"
                       [attr.title]="g.name + ': ' + g.start + ' – ' + g.end"
                     >
                       {{ g.name }} ({{ g.items.length }})
@@ -193,14 +200,14 @@ function formatDay(day: number): string {
                   <div class="bx-gantt-row">
                     <span class="bx-gantt-item-label">{{ item.label }}</span>
                     <div class="bx-gantt-track">
-                      @if (barWidth(item.startDay, item.endDay) > 0) {
+                      @if (barWidth(item.from, item.to) > 0) {
                         <bx-step-card
                           class="bx-gantt-bar-host"
                           size="bar"
                           buttonTestId="bx-gantt-bar"
                           [item]="toStepCard(item)"
-                          [style.left.%]="barLeft(item.startDay)"
-                          [style.width.%]="barWidth(item.startDay, item.endDay)"
+                          [style.left.%]="barLeft(item.from)"
+                          [style.width.%]="barWidth(item.from, item.to)"
                           (open)="itemSelect.emit($event)"
                         />
                       }
@@ -544,13 +551,18 @@ export class BxGantt {
   }
 
   protected readonly groups = computed(() => {
+    // F-029-T03: `from` and `to` are where a bar starts and ends on the track, in days: in the Day view at the hours an
+    // instant names, elsewhere on whole days.
+    const hours = this.zoom() === 'day';
     const map = new Map<
       string,
       {
         name: string;
-        items: (GanttItem & { startDay: number; endDay: number })[];
+        items: (GanttItem & { startDay: number; endDay: number; from: number; to: number })[];
         startDay: number;
         endDay: number;
+        from: number;
+        to: number;
         start: string;
         end: string;
       }
@@ -558,9 +570,13 @@ export class BxGantt {
     for (const item of this.items()) {
       const startDay = parseDay(item.start);
       const endDay = Math.max(startDay, parseDay(item.end));
+      const from = startDay + ((hours && timeOfDay(item.start)) || 0);
+      const to = Math.max(from, endDay + ((hours ? timeOfDay(item.end) : null) ?? 1));
       const existing = map.get(item.group);
       if (existing) {
-        existing.items.push({ ...item, startDay, endDay });
+        existing.items.push({ ...item, startDay, endDay, from, to });
+        existing.from = Math.min(existing.from, from);
+        existing.to = Math.max(existing.to, to);
         if (startDay < existing.startDay) {
           existing.startDay = startDay;
           existing.start = item.start;
@@ -572,9 +588,11 @@ export class BxGantt {
       } else {
         map.set(item.group, {
           name: item.group,
-          items: [{ ...item, startDay, endDay }],
+          items: [{ ...item, startDay, endDay, from, to }],
           startDay,
           endDay,
+          from,
+          to,
           start: item.start,
           end: item.end,
         });
@@ -592,6 +610,18 @@ export class BxGantt {
     const write = (day: number, options: Intl.DateTimeFormatOptions) =>
       new Date(day * DAY_MS).toLocaleDateString(this.locale(), { ...options, timeZone: 'UTC' });
     const at = (day: number, label: string) => ({ day, label, pct: ((day - start) / span) * 100 });
+    // F-029-T03: the Day view, a tick every three hours ("09:00").
+    if (span === 1)
+      return Array.from({ length: 8 }, (_, i) =>
+        at(
+          start + i / 8,
+          new Date((start + i / 8) * DAY_MS).toLocaleTimeString(this.locale(), {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'UTC',
+          }),
+        ),
+      );
     if (span <= 14)
       return Array.from({ length: span }, (_, i) =>
         at(start + i, write(start + i, { weekday: 'short', day: 'numeric' })),
@@ -635,17 +665,19 @@ export class BxGantt {
     this.collapsed.set(next);
   }
 
-  protected barLeft(startDay: number): number {
+  /** Where a bar starts on the track (`from` in days). */
+  protected barLeft(from: number): number {
     const { start, span } = this.range();
-    return Math.max(0, Math.min(100, ((startDay - start) / span) * 100));
+    return Math.max(0, Math.min(100, ((from - start) / span) * 100));
   }
 
-  protected barWidth(startDay: number, endDay: number): number {
+  /** A bar's width from `from` to `to` (in days, `to` excluded), cut to the window; 0 when outside it. */
+  protected barWidth(from: number, to: number): number {
     const { start, span } = this.range();
-    const clampedStart = Math.max(start, startDay);
-    const clampedEnd = Math.min(start + span - 1, endDay);
-    if (clampedEnd < clampedStart) return 0;
-    return Math.max(2, ((clampedEnd - clampedStart + 1) / span) * 100);
+    const clampedStart = Math.max(start, from);
+    const clampedEnd = Math.min(start + span, to);
+    if (clampedEnd <= clampedStart) return 0;
+    return Math.max(2, ((clampedEnd - clampedStart) / span) * 100);
   }
 
   protected endText(group: string, end: string): string {

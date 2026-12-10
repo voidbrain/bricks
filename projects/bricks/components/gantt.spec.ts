@@ -61,7 +61,8 @@ describe('BxGantt (F-024-T01)', () => {
     const zooms = [...el.querySelectorAll<HTMLButtonElement>('[data-gantt-zoom]')].map((b) =>
       b.getAttribute('data-gantt-zoom'),
     );
-    expect(zooms).toEqual(['week', 'month', '3m', '6m', 'all']);
+    // F-029-T03 (deliberate): a Day zoom comes first.
+    expect(zooms).toEqual(['day', 'week', 'month', '3m', '6m', 'all']);
     // Weekends are ordinary working days: no weekend-off shading
     expect(el.querySelector('.weekend-off')).toBeNull();
   });
