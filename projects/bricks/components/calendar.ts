@@ -71,7 +71,8 @@ export interface CalendarNightSlot {
   readonly hours: number;
   readonly model: string;
   /** F-029-T11: when it starts and ends; a night that ends at or before its start ends the next morning. */
-  readonly time?: CalendarTime;
+  readonly time?: CalendarTime; /** F-029-T10: the hours left to fill, shown as an empty slot after its items. */
+  readonly free?: number;
 }
 
 /** F-031-T02: maps a CalendarSession to the shared StepCardItem model rendered in `block` size. */
@@ -652,6 +653,10 @@ export class BxCalendar {
   /** F-029-T08: a click or Enter on an item card gives its id. */
   readonly itemSelect = output<string>();
   protected readonly nightCard = calendarNightToStepCard;
+  /** F-029-T10: the words after a night's free hours ("2 h free"); English by default. */
+  readonly freeLabel = input('h free');
+  /** F-029-T10: a click or Enter on a night's free hours gives the night, so the host can put a step there. */
+  readonly slotSelect = output<CalendarNightSlot>();
   private draggedId: string | null = null;
 
   /** F-029-T11: the week's timed sessions and nights, cut at midnight, and the hours the axis shows. */

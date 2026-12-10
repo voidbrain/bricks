@@ -475,3 +475,77 @@ describe('BxCalendar times of day (F-029-T11)', () => {
     expect((plain.nativeElement as HTMLElement).querySelector('[data-cal-hour]')).toBeNull();
   });
 });
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar
+      label="Work schedule"
+      anchorDate="2026-12-07"
+      [nightSlots]="nightSlots"
+      [freeLabel]="freeLabel()"
+      (slotSelect)="picked.set($event)"
+    />
+  `,
+})
+class FreeHost {
+  readonly picked = signal<CalendarNightSlot | null>(null);
+  readonly freeLabel = signal('h free');
+  readonly nightSlots: CalendarNightSlot[] = [
+    {
+      id: 'N-F',
+      date: '2026-12-07',
+      items: [{ id: 'I-9', title: 'Build the index' }],
+      hours: 6,
+      model: 'gemma4:12b',
+      free: 2,
+    },
+    {
+      id: 'N-T',
+      date: '2026-12-09',
+      items: [],
+      hours: 4,
+      model: 'gemma4:12b',
+      free: 1.5,
+      time: { start: '23:00', end: '03:00' },
+    },
+    { id: 'N-0', date: '2026-12-10', items: [], hours: 4, model: 'gemma4:12b' },
+  ];
+}
+
+describe('BxCalendar free night hours (F-029-T10)', () => {
+  it("shows a night's free hours in words after its items; click or Enter emits slotSelect", () => {
+    const f = TestBed.createComponent(FreeHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const lane = el.querySelector<HTMLElement>(
+      '[data-cal-day="2026-12-07"] [data-cal-lane="nights"]',
+    )!;
+    const slot = lane.querySelector<HTMLButtonElement>('[data-cal-free="N-F"]')!;
+    expect(slot.tagName).toBe('BUTTON');
+    expect(slot.textContent!.trim()).toBe('2 h free');
+    // After the night's item cards.
+    const order = [...lane.querySelectorAll('[data-cal-item], [data-cal-free]')].map(
+      (n) => n.getAttribute('data-cal-item') ?? `free:${n.getAttribute('data-cal-free')}`,
+    );
+    expect(order).toEqual(['I-9', 'free:N-F']);
+    slot.click();
+    expect(f.componentInstance.picked()?.id).toBe('N-F');
+    // A timed night shows its free hours too; a night with none shows no slot.
+    const timed = el.querySelector<HTMLButtonElement>(
+      '[data-cal-at="2026-12-09"] [data-cal-free="N-T"]',
+    )!;
+    expect(timed.textContent!.trim()).toBe('1.5 h free');
+    timed.click();
+    expect(f.componentInstance.picked()?.id).toBe('N-T');
+    expect(el.querySelector('[data-cal-free="N-0"]')).toBeNull();
+  });
+
+  it('takes the host words', () => {
+    const f = TestBed.createComponent(FreeHost);
+    f.componentInstance.freeLabel.set('h libere');
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-cal-free="N-F"]')!.textContent!.trim()).toBe('2 h libere');
+  });
+});
