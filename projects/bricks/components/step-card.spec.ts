@@ -108,4 +108,32 @@ describe('BxStepCard block name (B-010-T01)', () => {
     expect(button.getAttribute('aria-label')).toBe('Owner review, F-01, F-02, 1 h, 2026-12-07');
     f.destroy();
   });
+  it('F-006-T18: shows the step category icon named by its label in full, row and block sizes', () => {
+    const item: StepCardItem = { ...SAMPLE, categoryIcon: 'code', categoryLabel: 'Code' };
+    for (const size of ['full', 'row', 'block'] as const) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', item);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const cat = fixture.nativeElement.querySelector('.bx-sc-cat') as HTMLElement | null;
+      expect(cat, size).toBeTruthy();
+      expect(cat!.getAttribute('title')).toBe('Code');
+      expect(cat!.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe('Code');
+      const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      const name = btn.getAttribute('aria-label');
+      if (name !== null) expect(name, size).toContain('Code');
+      fixture.destroy();
+    }
+  });
+
+  it('F-006-T18: draws no category icon when the item names none', () => {
+    for (const size of STEP_CARD_SIZES) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', SAMPLE);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.bx-sc-cat'), size).toBeNull();
+      fixture.destroy();
+    }
+  });
 });

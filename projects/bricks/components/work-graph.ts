@@ -1201,6 +1201,8 @@ export class BxWorkGraph {
       queue: node.queue,
       roleWord: this.roleWord(node.id) ?? undefined,
       critical: node.critical,
+      categoryIcon: node.categoryIcon,
+      categoryLabel: node.categoryLabel,
     };
   }
 

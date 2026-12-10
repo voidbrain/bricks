@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-step-card` shows a step's category icon (F-006-T18, for 𖣂 NERV F-164-T22): `StepCardItem` gains optional `categoryIcon` (a bricks icon name, such as `code`) and `categoryLabel`; the full, row and block sizes draw the icon, muted, with the label as its accessible name and tooltip, and the row and block names include the label. `WorkGraphNode` gains the same two fields and `bx-work-graph` passes them to its cards. Nothing changes without them; nothing breaks.
 - `bx-river` passes the band words to every `bx-batch-band` (F-033-T04): `RiverLabels` gains `status` (each status word), `done` and `hoursLeft`, English by default, so a host shows the bands in its own language. Nothing breaks.
 
 ## [0.19.0] - 2026-12-09
