@@ -9,8 +9,11 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ### Added
 - `bx-river` passes the band words to every `bx-batch-band` (F-033-T04): `RiverLabels` gains `status` (each status word), `done` and `hoursLeft`, English by default, so a host shows the bands in its own language. Nothing breaks.
 - Mono, a colour choice for `simple` and `eva` (F-038-T01): `data-bx-accent="mono"` (`ACCENTS` gains `mono`; `THEME_ACCENTS` lists the accents each theme takes) turns every colour token black, white or grey in dark and light, status and series tones included; images render in greys and emoji in their text glyph where the platform has one. `base` and `plain` do not take it: `themeChoice()` gives them their default accent. `THEME_COMBINATIONS` has 44 entries (was 40). Breaks only code that assumes every theme takes every entry of `ACCENTS`: read `THEME_ACCENTS[theme]` instead.
+- `bx-calendar` item cards and lanes (F-029-T08): a session's or a night's `items` may hold `CalendarItem`s (`id`, `icon`, `title`, `duration`, `description`), each drawn in the week view as a block step card under its session or night; a click or Enter emits `itemSelect` with its id. `lanes` (`CalendarLanes`) shows a day's sessions and nights as two lanes under the host's headings. Text items work as before. Nothing breaks.
 - `bx-river` scrolls in its own area (F-041-T01): the river sits in a focusable region (named by the new `RiverLabels.river` word, `River` by default) that scrolls past `--bx-river-max-height` (new component token, 70 % of the window) without scrolling the page at its ends; pressing on empty river space and dragging 4 px or more pans it (a press on a band or a control does not, so a click still opens a band); arrow keys and Page Up/Down scroll it when focused. Nothing breaks; a host that wants the river to fill the room below its header sets the token.
 
+### Fixed
+- `bx-step-card` block size (B-023-T01): a long title or subtitle no longer runs past its calendar day; the card takes its cell's width, each line is cut with an ellipsis, and the card's title (tooltip) holds the whole text. Nothing breaks.
 ## [0.19.0] - 2026-12-09
 
 The batch river by day: date lines, night bands with free slots, owner marks and a time zoom on bx-river. Nothing breaks.

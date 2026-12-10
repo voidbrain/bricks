@@ -95,7 +95,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-029-t01"></a>F-029-T01 — bx-gantt: readable dates, sticky header and left column, navigation in week and month | 3 h | 0 h | 3 h | Planned | — | [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T07](#f-029-t07) | library | 🤖 | [PR #157](https://github.com/voidbrain/bricks/pull/157) |
-| 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Planned | — | [F-029-T07](#f-029-t07), [F-029-T10](#f-029-t10), [F-029-T11](#f-029-t11) | library | 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158) |
+| 🟡 Medium | <a id="f-029-t08"></a>F-029-T08 — bx-calendar: items as cards, more on click | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-029-T07](#f-029-t07), [F-029-T10](#f-029-t10), [F-029-T11](#f-029-t11) | library | 🤖 | [PR #158](https://github.com/voidbrain/bricks/pull/158) |
 | 🟡 Medium | <a id="f-029-t09"></a>F-029-T09 — bx-gantt: a collapsed group shows its end as a marker | 1.5 h | 0 h | 1.5 h | Planned | — | — | library | 🤖 | [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded |
 | 🟡 Medium | <a id="f-029-t02"></a>F-029-T02 — bx-gantt: compact rows, a placeholder in each bar, details on hover and click | 3 h | 0 h | 3 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
 | 🟡 Medium | <a id="f-029-t03"></a>F-029-T03 — bx-gantt: a Day view with hours | 2.5 h | 0 h | 2.5 h | Planned | [F-029-T01](#f-029-t01) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | — |
@@ -282,7 +282,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip (Planned).
+💻 **→** Next: B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -294,7 +294,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas |
 |---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip | 1 h | 0 h | 1 h | Planned | library |
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip | 1 h | 0 h | 1 h | Implemented; verification pending | library |
 | 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
 
 <details>

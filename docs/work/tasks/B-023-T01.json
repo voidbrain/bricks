@@ -4,7 +4,7 @@
   "parent": "B-023",
   "title": "bx-step-card block: cut each line with an ellipsis inside its cell; the whole label as the tooltip",
   "goal": "A calendar session card stays inside its day",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:B-297 owner 2026-12-09 screenshot: Sat and Sun session labels run past the last day column and draw over each other",
     "A browser test committed failing first: in the catalogue's bx-calendar Week view at 1440 px with a long session label and a long night item list, every text of each card ends inside its day, a cut line ends in an ellipsis, and the card's tooltip (title) holds the whole label",

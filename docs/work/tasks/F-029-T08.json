@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-calendar: items as cards, more on click",
   "goal": "A session or slot lists its items as cards that read at a glance and open for the rest",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-07 on NERV's calendar: \"card format, project, title, duration, desc, more on click...\"",
     "CalendarSession and night-slot items accept {id, icon?, title, duration?, description?}; each renders as a card (icon, title, duration, one line of description, cut with an ellipsis only when it does not fit)",
