@@ -49,6 +49,22 @@ class PairHost {
   readonly tabs: readonly TabItem[] = [{ id: 'a', label: 'Alpha' }];
 }
 
+@Component({
+  imports: [BxTabs, BxTabPanel],
+  template: `
+    <bx-tabs label="Queues" [tabs]="tabs" selected="Queue 1">
+      <ng-template bxTabPanel="Queue 1"><p>One</p></ng-template>
+      <ng-template bxTabPanel="Queue 2"><p>Two</p></ng-template>
+    </bx-tabs>
+  `,
+})
+class SpacedHost {
+  readonly tabs: readonly TabItem[] = [
+    { id: 'Queue 1', label: 'Queue 1' },
+    { id: 'Queue 2', label: 'Queue 2' },
+  ];
+}
+
 function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
@@ -191,5 +207,24 @@ describe('BxTabs (F-003-T02)', () => {
     expect(new Set(ids).size).toBe(2);
     const panels = Array.from(el.querySelectorAll('[role="tabpanel"]')).map((node) => node.id);
     expect(new Set(panels).size).toBe(2);
+  });
+
+  // B-014: a tab id with a space (a queue named "Queue 1") must still give valid, matching ids: aria-controls and
+  // aria-labelledby are lists split on spaces, so each must name exactly the one element it points to.
+  it('keeps tab and panel ids valid whatever a tab id holds', () => {
+    const fixture = TestBed.createComponent(SpacedHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    document.body.appendChild(el);
+    const tabs = [...el.querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(tabs.length).toBe(2);
+    for (const tab of tabs) {
+      expect(tab.id).not.toMatch(/\s/);
+      const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+      expect(panel?.getAttribute('role')).toBe('tabpanel');
+      expect(document.getElementById(panel!.getAttribute('aria-labelledby')!)).toBe(tab);
+    }
+    expect(new Set(tabs.map((t) => t.id)).size).toBe(2);
+    el.remove();
   });
 });

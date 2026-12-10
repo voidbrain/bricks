@@ -110,6 +110,23 @@ describe('BxBatchBand', () => {
     );
   });
 
+  // B-013: axe's label-content-name-mismatch (wcag21a) compares the name with the visible text, punctuation dropped:
+  // the name must contain the text as the DOM gives it, in both zooms.
+  it('has a name that contains its visible text, as axe compares them', () => {
+    const plain = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    for (const genes of [false, true]) {
+      const { el } = make({ genes });
+      expect(plain(button(el).getAttribute('aria-label')!)).toContain(
+        plain(button(el).textContent!),
+      );
+    }
+  });
+
   it('colours the cells by category when asked', () => {
     const { el } = make({ genes: true, colourBy: 'category' });
     const cells = [...el.querySelectorAll<HTMLElement>('.bx-bb-cell')];
