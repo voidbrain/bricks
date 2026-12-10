@@ -25,7 +25,9 @@ import {
   BxMeter,
   BxRingMeter,
   BxSelect,
+  BxSkeleton,
   BxSortableList,
+  BxSpinner,
   BxStat,
   BxTabPanel,
   BxTabs,
@@ -159,7 +161,9 @@ const SPRITE =
     BxMeter,
     BxRingMeter,
     BxSelect,
+    BxSkeleton,
     BxSortableList,
+    BxSpinner,
     BxStat,
     BxStatusRow,
     BxSurface,
@@ -738,6 +742,14 @@ const SPRITE =
         (itemSelect)="calendarEvent.set('item: ' + $event)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+
+      <h3>Loading</h3>
+      <div data-testid="loading" aria-busy="true">
+        <bx-skeleton label="Loading the queue" />
+      </div>
+      <bx-skeleton label="Loading the cards" shape="card" [count]="1" />
+      <bx-skeleton label="Loading the table" shape="row" [count]="2" />
+      <p><bx-spinner label="Refreshing" /></p>
 
       <h3>Sortable list</h3>
       <bx-sortable-list

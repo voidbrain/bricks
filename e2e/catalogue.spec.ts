@@ -2839,6 +2839,42 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      await expect(
+        section.getByRole('status').filter({ hasText: 'Loading the queue' }),
+      ).toHaveCount(1);
+      await expect(section.locator('bx-spinner').getByRole('status')).toHaveText('Refreshing');
+      for (const selector of ['bx-skeleton', 'bx-spinner']) {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] ${selector}`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} ${selector}`,
+        ).toEqual([]);
+      }
+    }
+    const ring = page.locator('bx-spinner .bx-spinner-ring').first();
+    const bone = page.locator('bx-skeleton .bx-skeleton-bone').first();
+    expect(await ring.evaluate((el) => getComputedStyle(el).animationName)).toContain(
+      'bx-spinner-turn',
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await ring.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    expect(await bone.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('bx-skeleton').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('bx-calendar places sessions and night slots, moves by keyboard and passes axe in every theme (F-024-T02)', async ({
     page,
   }) => {

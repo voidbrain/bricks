@@ -1100,7 +1100,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh (Planned).
+💻 **→** Next: F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1112,7 +1112,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded |
+| 🟡 Medium | <a id="f-039-t01"></a>F-039-T01 — bx-skeleton for a first load and bx-spinner for a refresh | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #207](https://github.com/voidbrain/bricks/pull/207) recorded |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
