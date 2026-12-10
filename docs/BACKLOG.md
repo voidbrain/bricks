@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 86.25 h agent + 0.25 h owner across 54 open steps of 16 features and 13 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 93.25 h agent + 0.25 h owner across 57 open steps of 17 features and 13 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1242,6 +1242,46 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-09 |
 | Verification | Pending |
 | Reviewed | 2026-12-09 |
+
+</details>
+
+---
+### <a id="f-043"></a>[✨ F-043](#top)
+
+**Blueprints adoption: what bricks ships for 🏗️ Blueprints**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🔴 Large | 7 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-10 in chat: "blueprints all yes", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator `docs/ideas/blueprints.md`, "Evaluation (F-027-T05, 2026-12-10)"). Every UI part of the blueprint page is built in bricks first: a drop zone, a 3D viewer for STL, 3MF and GLB, and pads, pad-to-pad wires and a tone per item on the board surface. bricks 0.20.0 has no file or 3D viewer, and its board surface (F-021-T07) has boxes, notes, groups and arrows but no pads or tones. This record owns bricks' side only. |
+| **Reproduce** | In the catalogue there is no file drop zone, no 3D model viewer, and a board surface box has no pads, no wire from pad to pad and no per-item tone. |
+| **Check** | `F-043-T01` `bx-file-drop`, `F-043-T02` `bx-model-viewer` (three.js, lazily loaded entry point) and `F-043-T03` board surface pads, wires and tones, each with tests and axe, in a released version. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1.5 h | 0 h | 1.5 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 3 h | 0 h | 3 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Board surface: pads on a box, wires pad to pad, a tone per item | 2.5 h | 0 h | 2.5 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🔴 Large | **Total** | 7 h | 0 h (0 of 3 steps recorded) | 7 h | 0 of 3 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-043.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned. Opened at the owner's decision, 2026-12-10; its PR is named in the steps |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 
