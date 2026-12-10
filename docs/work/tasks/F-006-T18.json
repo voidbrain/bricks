@@ -9,7 +9,7 @@
     "For 𖣂 NERV F-164-T22 (owner 2026-12-03: an icon per category on every card and list row): the category icons of F-006-T17 exist, but StepCardItem and WorkGraphNode carry no category, so bx-work-graph's matrix and tree cards cannot show one (found 2026-12-08 by Queue 3)",
     "StepCardItem gains an optional category icon name and its label; bx-step-card draws the icon in every size that has room (full, row, block) with the label as its accessible name and tooltip; bx-work-graph passes it from WorkGraphNode; nothing changes when it is absent",
     "A failing test first (step-card.spec.ts); token colours only; the catalogue shows a card with a category; CHANGELOG entry; released in the next minor (owner approves the release)",
-    "2026-12-10, implemented (𖣂 NERV Queue B batch 3): StepCardItem and WorkGraphNode gain optional categoryIcon and categoryLabel; bx-step-card draws a muted bx-icon (class bx-sc-cat) with the label as its accessible name and title in full, row and block (the row and block button names include the label); bx-work-graph's stepCard passes them. Specs committed failing first (step-card.spec.ts, work-graph-layouts.spec.ts); catalogue sample shows a Code card; CHANGELOG Unreleased entry. Released in the next minor once the owner approves the release."
+    "2026-12-10, implemented in #219 (𖣂 NERV Queue B batch 3): StepCardItem and WorkGraphNode gain optional categoryIcon and categoryLabel; bx-step-card draws a muted bx-icon (class bx-sc-cat) with the label as its accessible name and title in full, row and block (the row and block button names include the label); bx-work-graph's stepCard passes them. Specs committed failing first (step-card.spec.ts, work-graph-layouts.spec.ts); catalogue sample shows a Code card; CHANGELOG Unreleased entry. Released in the next minor once the owner approves the release."
   ],
   "dependsOn": [
     "F-006-T17"
@@ -51,6 +51,10 @@
   "prs": [
     {
       "pr": 180
+    },
+    {
+      "pr": 219,
+      "note": "batch 3"
     }
   ]
 }
