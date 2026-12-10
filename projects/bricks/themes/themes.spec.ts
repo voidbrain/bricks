@@ -1,5 +1,6 @@
 import {
   ACCENTS,
+  THEME_ACCENTS,
   ACCENT_ATTRIBUTE,
   MODES,
   MODE_ATTRIBUTE,
@@ -23,13 +24,30 @@ describe('themes', () => {
     expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple']);
     expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva']);
     expect([...MODES]).toEqual(['dark', 'light']);
-    expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre']);
+    expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono']);
   });
 
-  it('lists all 40 variant combinations once (4 themes × 2 modes × 5 accents)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(40);
+  // F-038-T01: mono (greys only) is a colour choice for simple and eva; base and plain keep their five accents.
+  it('offers mono to simple and eva only', () => {
+    const five = ['orange', 'blue', 'green', 'violet', 'ochre'];
+    expect([...THEME_ACCENTS.base]).toEqual(five);
+    expect([...THEME_ACCENTS.plain]).toEqual(five);
+    expect([...THEME_ACCENTS.simple]).toEqual([...five, 'mono']);
+    expect([...THEME_ACCENTS.eva]).toEqual([...five, 'mono']);
+    expect(themeChoice({ theme: 'eva', mode: 'light', accent: 'mono' }).accent).toBe('mono');
+    expect(themeChoice({ theme: 'simple', accent: 'mono' }).accent).toBe('mono');
+    expect(themeChoice({ theme: 'base', accent: 'mono' }).accent).toBe('blue');
+    expect(themeChoice({ theme: 'plain', accent: 'mono' }).accent).toBe('blue');
+  });
+
+  it('lists all 44 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(44);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(40);
+    expect(new Set(keys).size).toBe(44);
+    expect(keys).toContain('simple·dark·mono');
+    expect(keys).toContain('eva·light·mono');
+    expect(keys).not.toContain('base·dark·mono');
+    expect(keys).not.toContain('plain·light·mono');
     expect(keys).toContain('base·dark·blue');
     expect(keys).toContain('plain·light·blue');
     expect(keys).toContain('simple·dark·orange');
