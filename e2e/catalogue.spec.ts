@@ -2834,6 +2834,66 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-calendar item cards emit itemSelect, a day shows two lanes, long labels stay in their day (F-029-T08, B-023-T01)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const cal = section.locator('bx-calendar');
+      const sunday = cal.locator('[data-cal-day="2026-12-13"]');
+      await expect(sunday.locator('.bx-cal-lane-head')).toHaveText(['You', 'Night']);
+      const item = cal.locator('[data-cal-item="I-1"] button');
+      await expect(item).toContainText('📡');
+      await expect(item).toContainText('45 min');
+      await item.focus();
+      await page.keyboard.press('Enter');
+      await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('item: I-1');
+      // B-023-T01: every text of each card ends inside its day; a cut line ends in an ellipsis; the title holds it all.
+      const spill = await cal.evaluate((root) => {
+        const out: string[] = [];
+        for (const card of root.querySelectorAll(
+          '[data-cal-session], [data-cal-night], [data-cal-item]',
+        )) {
+          const name = ['data-cal-session', 'data-cal-night', 'data-cal-item']
+            .map((a) => card.getAttribute(a))
+            .find(Boolean)!;
+          const day = card.closest('.bx-cal-day')!.getBoundingClientRect();
+          const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+          for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+            if (!t.textContent!.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(t);
+            let right = range.getBoundingClientRect().right;
+            for (let el = t.parentElement; el && el !== card.parentElement; el = el.parentElement) {
+              const style = getComputedStyle(el);
+              if (style.overflowX === 'visible') continue;
+              right = Math.min(right, el.getBoundingClientRect().right);
+              if (
+                el === t.parentElement &&
+                el.scrollWidth > el.clientWidth + 1 &&
+                style.textOverflow !== 'ellipsis'
+              )
+                out.push(`${name}: cut without an ellipsis`);
+            }
+            if (right > day.right + 1)
+              out.push(`${name}: text past its day by ${Math.round(right - day.right)} px`);
+          }
+          const title = card.querySelector('button')?.getAttribute('title') ?? '';
+          const label = card.querySelector('.bx-sc-id')?.textContent!.trim() ?? '';
+          if (!title.includes(label)) out.push(`${name}: no tooltip with the whole label`);
+        }
+        return out;
+      });
+      expect(spill).toEqual([]);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('bx-calendar marks days off and holidays with an icon and words, toggles a day by keyboard and passes axe in every theme (F-034-T01)', async ({
     page,
   }) => {

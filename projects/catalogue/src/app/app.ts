@@ -732,9 +732,12 @@ const SPRITE =
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
         [marks]="calendarMarks()"
+        [lanes]="{ sessions: 'You', nights: 'Night' }"
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
+        (itemSelect)="calendarEvent.set('item: ' + $event)"
       />
+      <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
 
       <h3>Sortable list</h3>
       <bx-sortable-list
@@ -1499,9 +1502,31 @@ export class App {
   ];
   protected readonly calendarSessions = signal<CalendarSession[]>([
     { id: 'SES-1', date: '2026-12-07', label: 'Owner check', items: ['F-01', 'F-02'] },
+    {
+      id: 'SES-2',
+      date: '2026-12-13',
+      label: 'Session · 90 min · F-05 · Check the relay antenna, F-06 · Label the spare cables',
+      items: [
+        {
+          id: 'I-1',
+          icon: '📡',
+          title: 'Review the contract',
+          duration: '45 min',
+          description: 'Read the draft and mark the open points before the call',
+        },
+      ],
+    },
   ]);
+  protected readonly calendarEvent = signal('');
   protected readonly calendarNightSlots: CalendarNightSlot[] = [
     { id: 'N-1', date: '2026-12-08', items: ['F-03'], hours: 4, model: 'gemma4:12b' },
+    {
+      id: 'N-2',
+      date: '2026-12-13',
+      items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
+      hours: 6,
+      model: 'gemma4:12b',
+    },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
     { date: '2026-12-08', kind: 'holiday', label: 'Immaculate Conception' },
