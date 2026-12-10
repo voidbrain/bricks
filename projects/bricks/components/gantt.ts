@@ -446,6 +446,10 @@ export class BxGantt {
   /** F-029-T09: the locale the end date is written in. */
   readonly locale = input('en-GB');
   readonly zoom = model<GanttZoom>('all');
+  /** F-029-T01: the first day the window shows (YYYY-MM-DD); null starts at the first item. */
+  readonly from = model<string | null>(null);
+  /** F-029-T01: the day Today moves to (YYYY-MM-DD); null reads the clock when pressed. */
+  readonly today = input<string | null>(null);
   readonly itemSelect = output<string>();
 
   protected readonly zooms = GANTT_ZOOMS;
