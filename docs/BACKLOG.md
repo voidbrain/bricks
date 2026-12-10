@@ -698,10 +698,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — bx-search-popover: a project toggle's icon is hidden from the name and its label is read as text | 1 h | 0 h | 1 h | Planned | library |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — bx-search-popover: a project toggle's icon is hidden from the name and its label is read as text | 1 h | 0 h | 1 h | Planned | library | [PR #223](https://github.com/voidbrain/bricks/pull/223) recorded |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -710,7 +710,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-024-T01: [PR #223](https://github.com/voidbrain/bricks/pull/223) recorded. Recorded in [#223](https://github.com/voidbrain/bricks/pull/223) |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
