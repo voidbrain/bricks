@@ -127,6 +127,7 @@ export const COMPONENT_TOKENS = [
   '--bx-dialog-padding',
   '--bx-dialog-gap',
   '--bx-dialog-width',
+  '--bx-dialog-side-width',
   '--bx-dialog-backdrop',
   '--bx-toast-bg',
   '--bx-toast-fg',

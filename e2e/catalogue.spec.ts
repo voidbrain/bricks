@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
 import { ICON_NAMES } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
@@ -95,6 +95,35 @@ function undeclaredTokens(el: Element, tokens: string[]): string[] {
   };
   for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules);
   return tokens.filter((t) => !declared.has(t));
+}
+
+/**
+ * Opens a bx-menu at a point with a real contextmenu MouseEvent (B-029-T02): Playwright's `dispatchEvent` makes a
+ * plain Event without coordinates, so the menu never stood at the point.
+ */
+async function contextMenuAt(area: Locator, clientX: number, clientY: number): Promise<void> {
+  await area.evaluate(
+    (el, [x, y]) =>
+      el.dispatchEvent(
+        new MouseEvent('contextmenu', { clientX: x, clientY: y, bubbles: true, cancelable: true }),
+      ),
+    [clientX, clientY],
+  );
+}
+
+/** The menu's top left corner is the point, moved inside the screen's 8 px edge only when it would overflow. */
+async function expectMenuAtPoint(
+  page: Page,
+  menu: Locator,
+  x: number,
+  y: number,
+  what: string,
+): Promise<void> {
+  const view = page.viewportSize()!;
+  const box = (await menu.boundingBox())!;
+  const at = (p: number, size: number, max: number) => Math.min(Math.max(p, 8), max - size - 8);
+  expect(Math.abs(box.x - at(x, box.width, view.width)), what).toBeLessThan(2);
+  expect(Math.abs(box.y - at(y, box.height, view.height)), what).toBeLessThan(2);
 }
 
 test.describe('catalogue', () => {
@@ -277,11 +306,12 @@ test.describe('catalogue', () => {
     await expect(menu).toBeHidden();
     // Near the bottom right corner it moves inside the viewport.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await area.dispatchEvent('contextmenu', { clientX: view.width - 4, clientY: view.height - 4 });
+    await contextMenuAt(area, view.width - 4, view.height - 4);
     await expect(menu).toBeVisible();
     box = (await menu.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
-    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+    // It ends inside the screen, at the corner's 8 px edge.
+    expect(Math.abs(box.x + box.width - (view.width - 8))).toBeLessThan(2);
+    expect(Math.abs(box.y + box.height - (view.height - 8))).toBeLessThan(2);
     await page.mouse.click(2, 2);
     await expect(menu).toBeHidden();
   });
@@ -295,18 +325,21 @@ test.describe('catalogue', () => {
       const openAt = async (x: number) => {
         await area.scrollIntoViewIfNeeded();
         const areaBox = (await area.boundingBox())!;
-        await area.dispatchEvent('contextmenu', { clientX: x, clientY: areaBox.y + 5 });
+        await contextMenuAt(area, x, areaBox.y + 5);
+        return areaBox.y + 5;
       };
       // Opened last far to the right on a wider window (a phone turned), the menu is measured where it was.
       await page.setViewportSize({ width: 1280, height: 800 });
-      await openAt(1100);
+      const wide = await openAt(1100);
       await expect(demo.getByRole('menu')).toBeVisible();
+      await expectMenuAtPoint(page, demo.getByRole('menu'), 1100, wide, theme);
       await page.keyboard.press('Escape');
       await page.setViewportSize({ width: 390, height: 800 });
       // Where NERV's card menu opens at 390 px: about 167 px from the right edge.
-      await openAt(223);
+      const y = await openAt(223);
       const menu = demo.getByRole('menu');
       await expect(menu).toBeVisible();
+      await expectMenuAtPoint(page, menu, 223, y, theme);
       const items = menu.getByRole('menuitem');
       // One line each: a label's text boxes all start at one height.
       const lines = await items.evaluateAll((list) =>
@@ -344,16 +377,19 @@ test.describe('catalogue', () => {
       const openAt = async (x: number) => {
         await area.scrollIntoViewIfNeeded();
         const areaBox = (await area.boundingBox())!;
-        await area.dispatchEvent('contextmenu', { clientX: x, clientY: areaBox.y + 5 });
+        await contextMenuAt(area, x, areaBox.y + 5);
+        return areaBox.y + 5;
       };
       await page.setViewportSize({ width: 1280, height: 800 });
-      await openAt(1100);
+      const wide = await openAt(1100);
       await expect(demo.getByRole('menu')).toBeVisible();
+      await expectMenuAtPoint(page, demo.getByRole('menu'), 1100, wide, theme);
       await page.keyboard.press('Escape');
       await page.setViewportSize({ width: 390, height: 800 });
-      await openAt(223);
+      const y = await openAt(223);
       const menu = demo.getByRole('menu');
       await expect(menu).toBeVisible();
+      await expectMenuAtPoint(page, menu, 223, y, theme);
       const style = await menu.evaluate((m: HTMLElement) => [m.style.left, m.style.top]);
       expect(
         style.every((v) => /^\d+(\.\d+)?px$/.test(v)),
@@ -2737,6 +2773,66 @@ test.describe('catalogue', () => {
       await expect(dialog).not.toHaveAttribute('open', '');
       await expect(opener).toBeFocused();
     }
+  });
+
+  test('bx-dialog side sheet: non-modal beside the page, resizable, Escape closes it, full width on a phone, axe while open (F-006-T21)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`,
+      );
+      const north = demo.getByRole('button', { name: `Relay north (${theme})` });
+      const sheet = demo.getByRole('dialog');
+      await expect(sheet).toHaveCount(0);
+
+      await north.click();
+      await expect(sheet).toBeVisible();
+      await expect(sheet).toHaveAccessibleName(`Relay north (${theme})`);
+      // Docked to the inline end of its box.
+      const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
+      expect(Math.abs(s!.x + s!.width - (b!.x + b!.width))).toBeLessThanOrEqual(2);
+      expect(s!.width).toBeLessThan(b!.width);
+
+      // Non-modal: the page beside it still takes clicks, and the sheet shows what was clicked.
+      await demo.getByRole('button', { name: `Relay south (${theme})` }).click();
+      await expect(sheet).toHaveAccessibleName(`Relay south (${theme})`);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+
+      // The resize handle widens the sheet from the keyboard.
+      const handle = sheet.getByRole('separator', { name: 'Resize the detail' });
+      await handle.focus();
+      const before = (await sheet.boundingBox())!.width;
+      await page.keyboard.press('ArrowLeft');
+      await expect
+        .poll(async () => Math.round((await sheet.boundingBox())!.width))
+        .toBe(Math.round(before + 16));
+
+      // Escape closes it and focus returns to the opener.
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+      await expect(north).toBeFocused();
+    }
+
+    // On a phone the sheet covers its box and has no resize handle.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="side-sheet-demo"]');
+    await demo.getByRole('button', { name: 'Relay north (base)' }).click();
+    const sheet = demo.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
+    expect(Math.abs(s!.width - b!.width)).toBeLessThanOrEqual(2);
+    await expect(sheet.getByRole('separator')).toHaveCount(0);
   });
 
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({

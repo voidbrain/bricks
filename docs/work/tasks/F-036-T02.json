@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-036-T02",
+  "parent": "F-036",
+  "title": "AGENTS.md and the documentation rule name the contract's new path, with a maintenance review",
+  "goal": "The rule files point at projects/bricks/contract/ and the contract entry point",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 by F-036-T01 (Queue A batch 19): the contract moved from projects/bricks/surfaces/surface.ts to projects/bricks/contract/surface.ts (PR #239); AGENTS.md (Architecture: the entry point list, the framework-free folders, the contract line) and docs/backlog/documentation.md still name the old path. The batch left them unchanged: they are maintenance-review inputs, and recording the review needs a timed workflow sample from the last 7 days (requireMeasurement), which a worktree agent cannot add without writing the primary checkout's .harness/friction.jsonl",
+    "AGENTS.md lists the contract entry point and contract/ as framework-free; the contract line and documentation.md name contract/surface.ts; node tools/maintenance.mjs check passes with a recorded review; the PR says Kind of change: wording fix"
+  ],
+  "dependsOn": [
+    "F-036-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "docs/backlog/documentation.md",
+    "docs/agents/maintenance-review.json",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "node tools/maintenance.mjs check",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.25
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 239,
+      "note": "recorded"
+    }
+  ]
+}

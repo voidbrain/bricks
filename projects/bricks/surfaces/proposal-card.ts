@@ -5,14 +5,8 @@ import {
   validateSurfaceResult,
   type ProposalDecision,
   type ProposalSurface,
-} from './surface';
-
-/** The owner's answer to a proposal: the decision, the day to look again (Postpone only) and an optional reason. */
-export interface ProposalAnswer {
-  decision: ProposalDecision;
-  until: string | null;
-  reason: string | null;
-}
+  type ProposalAnswer,
+} from '@voidbrain/bricks/contract';
 
 /** The proposal card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface ProposalLabels {

@@ -1,6 +1,6 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { BxCard } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type ChecklistSurface } from './surface';
+import { validateSurfaceResult, type ChecklistSurface } from '@voidbrain/bricks/contract';
 
 export interface ChecklistToggle {
   listId: string;
