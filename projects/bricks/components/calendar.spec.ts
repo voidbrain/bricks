@@ -639,6 +639,34 @@ describe('BxCalendar planner (F-033-T10)', () => {
     expect(day(el, '2026-12-10').hasAttribute('data-selected')).toBe(true);
   });
 
+  // B-042-T01 (𖣂 NERV owner 2026-12-11: "once i click a day i cannot deselect").
+  it('deselects the selected day on a second click, Enter or Space, or Escape in the grid, in the week and the month', () => {
+    for (const view of ['week', 'month'] as const) {
+      const { f, el } = planner({ view });
+      const picked: (string | null)[] = [];
+      f.componentInstance.daySelect.subscribe((d) => picked.push(d));
+      const btn = () =>
+        day(el, '2026-12-10').querySelector('button.bx-cal-daybtn') as HTMLButtonElement;
+      btn().click();
+      f.detectChanges();
+      btn().click();
+      f.detectChanges();
+      expect(picked, view).toEqual(['2026-12-10', null]);
+      expect(f.componentInstance.selectedDay(), view).toBeNull();
+      expect(btn().getAttribute('aria-pressed'), view).toBe('false');
+      expect(day(el, '2026-12-10').hasAttribute('data-selected'), view).toBe(false);
+      btn().click();
+      f.detectChanges();
+      el.querySelector('.bx-cal-grid')!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      f.detectChanges();
+      expect(picked, view).toEqual(['2026-12-10', null, '2026-12-10', null]);
+      expect(btn().getAttribute('aria-pressed'), view).toBe('false');
+      f.destroy();
+    }
+  });
+
   it('keeps the week view as it was without planner', () => {
     const f = TestBed.createComponent(BxCalendar);
     f.componentRef.setInput('anchorDate', '2026-12-08');
