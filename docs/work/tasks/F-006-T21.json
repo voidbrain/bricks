@@ -8,7 +8,8 @@
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV:F-178-T04 (Queue A, batch 18): NERV's task panel is a non-modal side panel (role dialog) beside the Workshop graph: the cards stay usable while it is open (a click on another card opens that one, the chat beside it keeps the selection), it can be resized, and on the phone it covers the screen. bx-dialog is modal only (showModal makes the page inert), so the panel cannot use it",
     "A side-sheet variant of bx-dialog: non-modal (show, not showModal), docked to the inline end, its width from a token with a resize handle, full screen at phone width; Escape closes it and focus returns to the opener; heading or label names it; the closed output reports every close",
-    "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row; no release in this step"
+    "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row; no release in this step",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -51,6 +52,10 @@
     {
       "pr": 239,
       "note": "Queue A batch 19"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

@@ -8,7 +8,8 @@
   "acceptance": [
     "𖣂 NERV:F-181-T10 (owner 2026-12-09): one panel shows any group of steps (a batch, an owner session, a night run): its kind, queue or session, start and length, then one row per step with the project icon and name, ID, title, hours and what runs on it; a row opens the host's task panel; the group's actions (Park, Move, Pause, Stop, Resume) come from the host",
     "A spec committed failing first: inputs heading, kind and meta (words), steps (StepCardItem rows drawn by bx-step-card row size, emitting stepOpen with the id), actions (id, label, tone; emitting action with the id) and labels (close button name); a close button emits closed and Escape does too; the list scrolls inside the panel, never the page",
-    "Every theme and mode, axe clean, 320 px (full width on a phone); a catalogue sample; CHANGELOG under Unreleased; released only with the owner's OK"
+    "Every theme and mode, axe clean, 320 px (full width on a phone); a catalogue sample; CHANGELOG under Unreleased; released only with the owner's OK",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -54,6 +55,10 @@
     {
       "pr": 235,
       "note": "Queue A batch 15"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

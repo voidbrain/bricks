@@ -4,12 +4,13 @@
   "parent": "F-029",
   "title": "bx-calendar: a night's free hours as a slot to fill",
   "goal": "A night shows how much room is left and takes a step into it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV F-170-T15 (owner 2026-12-07: \"should see slots to fill? if small, in the same nite too?\")",
     "A night slot takes its free hours as an input and shows them as an empty slot after its items, in words (\"2 h free\"), not colour alone",
     "Click or Enter on a free slot emits `slotSelect` with the night, so the app can put a step there (the app keeps the draft); built on F-029-T08's two lanes",
-    "Unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; CHANGELOG under Unreleased"
+    "Unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; CHANGELOG under Unreleased",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #224 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
   ],
   "dependsOn": [
     "F-029-T08"
@@ -39,10 +40,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-08",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
     "ownerHours": 0
@@ -62,6 +63,10 @@
     {
       "pr": 231,
       "note": "0.21.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

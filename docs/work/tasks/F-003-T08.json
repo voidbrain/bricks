@@ -8,7 +8,8 @@
   "acceptance": [
     "Demand: 𖣂 NERV F-170-T21 (owner 2026-12-09: the calendar's Not scheduled as a real table, sortable by Proposed and Hours). The Proposed cell reads a day in words (\"11 Dec\"), and bx-data-table sorts by cell text, so \"1 Jan\" comes before \"11 Dec\"",
     "A row may carry a sort value per column (for example `sort: { proposed: '2026-12-11' }`) that the sort compares instead of the cell's text; cells without one sort by text as now; nothing breaks",
-    "Unit tests committed failing first; the catalogue demo sorts a date column by day; Playwright with axe in every theme; CHANGELOG under Unreleased; a style-guide line"
+    "Unit tests committed failing first; the catalogue demo sorts a date column by day; Playwright with axe in every theme; CHANGELOG under Unreleased; a style-guide line",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -56,6 +57,10 @@
     {
       "pr": 234,
       "note": "batch 14"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

@@ -4,13 +4,14 @@
   "parent": "F-017",
   "title": "bx-work-graph and bx-step-card: queue mark with a runner icon; Matrix rows by lane",
   "goal": "NERV shows and groups every view by queue without a local copy of the graph (for 𖣂 NERV:F-185-T06)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV:F-185-T06 (Queue A, batch 1): NERV's step asks for a queue mark (runner icon and name) on cards, tree and list rows, and Matrix rows by queue and by lane (agent, night, owner), drawn by the Bricks graph component. Bricks today shows the queue as bare text on the full card only, has no runner icon, and the Matrix groups by area, project or queue, not by lane",
     "A new runner icon in the set; the queue mark draws the icon with the queue's name on full cards and on tree and list rows, words and icon, never colour alone",
     "WorkGraphNode gains an optional lane (agent, night, owner, as words given by the host) and WorkGraphMatrixRowBy gains lane",
     "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row",
-    "2026-12-10 (Queue A batch 11), implemented: the icon set gains runner (icons.spec: the small set's limit is 48, was 40, deliberately, for an icon added on demand); bx-step-card's full card and bx-work-graph's tree and list rows draw the queue as the runner icon and the queue's name; WorkGraphNode gains lane and WorkGraphMatrixRowBy lane (layoutMatrix groups by it, unassigned when none). The unit specs (work-graph-layouts.spec: Matrix by lane, the mark's icon path on cards, tree and list rows; icons.spec: runner) failed first to compile on 'lane' and 'runner'; the catalogue gains a Work by lane graph (Matrix by lane, every theme) and e2e 'bx-work-graph (F-017-T16)' checks the rows, the marks with their icon on cards and list rows, and axe in every theme. CHANGELOG under Unreleased; STYLE-GUIDE bx-work-graph row. No release."
+    "2026-12-10 (Queue A batch 11), implemented: the icon set gains runner (icons.spec: the small set's limit is 48, was 40, deliberately, for an icon added on demand); bx-step-card's full card and bx-work-graph's tree and list rows draw the queue as the runner icon and the queue's name; WorkGraphNode gains lane and WorkGraphMatrixRowBy lane (layoutMatrix groups by it, unassigned when none). The unit specs (work-graph-layouts.spec: Matrix by lane, the mark's icon path on cards, tree and list rows; icons.spec: runner) failed first to compile on 'lane' and 'runner'; the catalogue gains a Work by lane graph (Matrix by lane, every theme) and e2e 'bx-work-graph (F-017-T16)' checks the rows, the marks with their icon on cards and list rows, and axe in every theme. CHANGELOG under Unreleased; STYLE-GUIDE bx-work-graph row. No release.",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #225 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-09",
-    "agentHours": 3
+    "agentHours": 0
   },
   "areas": [
     "library"
@@ -54,6 +55,10 @@
     {
       "pr": 231,
       "note": "0.21.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

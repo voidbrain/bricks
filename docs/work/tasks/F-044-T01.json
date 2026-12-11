@@ -8,7 +8,8 @@
   "acceptance": [
     "For 𖣂 NERV:F-166-T30 (owner 2026-12-10: \"add a square with color / area theme\" on the Summary areas table)",
     "A test committed failing first: a cell with text and an area colour slot (WorkGraphAreaStyle colorSlot) draws a square in AREA_COLOR_TOKEN's token before the text, aria-hidden, the text in words and in the cell's name; other cells unchanged; sorting reads the text",
-    "The square has 3:1 against the table surface in every theme, or a border that has; catalogue sample; axe in every theme; CHANGELOG under Unreleased; a release after the owner's OK"
+    "The square has 3:1 against the table surface in every theme, or a border that has; catalogue sample; axe in every theme; CHANGELOG under Unreleased; a release after the owner's OK",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -52,6 +53,10 @@
     {
       "pr": 234,
       "note": "batch 14"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

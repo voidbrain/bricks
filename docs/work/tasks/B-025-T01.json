@@ -4,12 +4,13 @@
   "parent": "B-025",
   "title": "bx-step-card row: the button's name contains its visible text",
   "goal": "A row step card passes axe's Label in Name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by 𖣂 NERV:F-201-T01 (2026-12-10): axe label-content-name-mismatch on every open bx-step-card row in NERV's Backlog view",
     "A test committed failing first: a row step card's accessible name contains its visible text in the order shown; the parts keep a space between them (as B-010-T01 for block cards); other sizes unchanged",
     "Axe in every theme; CHANGELOG under Unreleased; a release after the owner's OK, then 𖣂 NERV:F-201-T02 runs axe with the rows open",
-    "2026-12-10 (NERV Queue A batch 12): implemented, tests first (step-card.spec: the row name holds the text the row shows, in its order, failing first in adc564b; e2e: the catalogue row card is named in that order and passes axe with wcag21a in every theme, the axe run failing label-content-name-mismatch before the fix). The row's parts are separated by spaces in the DOM (no visible change: the button is a flex row with a gap) and its name lists the category before the ID, as the row shows them. No release: 𖣂 NERV:F-201-T02 runs axe with the rows open once a release carries it."
+    "2026-12-10 (NERV Queue A batch 12): implemented, tests first (step-card.spec: the row name holds the text the row shows, in its order, failing first in adc564b; e2e: the catalogue row card is named in that order and passes axe with wcag21a in every theme, the axe run failing label-content-name-mismatch before the fix). The row's parts are separated by spaces in the DOM (no visible change: the button is a flex row with a gap) and its name lists the category before the ID, as the row shows them. No release: 𖣂 NERV:F-201-T02 runs axe with the rows open once a release carries it.",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #228 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-10",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5,
     "ownerHours": 0
@@ -57,6 +58,10 @@
     {
       "pr": 231,
       "note": "0.21.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

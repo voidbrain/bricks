@@ -8,7 +8,8 @@
   "acceptance": [
     "Found 2026-12-11 by B-027-T01 (Queue A batch 16): after a resize from 1280 to 390 px the reopened menu's style was empty, so it drew off screen",
     "A test committed failing first: a bx-menu reopened after the window narrows is inside the screen with left and top set, in every theme; axe; CHANGELOG under Unreleased",
-    "2026-12-11 (Queue A batch 17): explained and fixed, e2e test committed failing first. Playwright dispatchEvent('contextmenu') makes a plain Event, not a MouseEvent, so the catalogue demo passed a point with clientX and clientY undefined; place() clamped them to NaN, Angular set left and top to \"NaNpx\", which the browser drops, and the fixed menu drew at its static place. A real pointer or keyboard contextmenu always carries numbers, so users were not hit. bx-menu now opens at its anchor when the point has no finite x and y (menu.ts place()); the new test (\"B-029-T01: a bx-menu reopened after the window narrows ...\") passes unchanged, in every theme, axe clean. The catalogue menu tests still dispatch that plain Event, so their pointer placement is untested: 🧱 Bricks:B-029-T02"
+    "2026-12-11 (Queue A batch 17): explained and fixed, e2e test committed failing first. Playwright dispatchEvent('contextmenu') makes a plain Event, not a MouseEvent, so the catalogue demo passed a point with clientX and clientY undefined; place() clamped them to NaN, Angular set left and top to \"NaNpx\", which the browser drops, and the fixed menu drew at its static place. A real pointer or keyboard contextmenu always carries numbers, so users were not hit. bx-menu now opens at its anchor when the point has no finite x and y (menu.ts place()); the new test (\"B-029-T01: a bx-menu reopened after the window narrows ...\") passes unchanged, in every theme, axe clean. The catalogue menu tests still dispatch that plain Event, so their pointer placement is untested: 🧱 Bricks:B-029-T02",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -52,6 +53,10 @@
     {
       "pr": 237,
       "note": "Queue A batch 17"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }
