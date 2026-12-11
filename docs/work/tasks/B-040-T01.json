@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-040-T01",
+  "parent": "B-040",
+  "title": "bx-river: lines leave the prerequisite, enter the dependent with an arrowhead, and keep off the cards",
+  "goal": "The owner reads at a glance what waits on what",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-11 on the NERV River (screenshot, Week zoom, 3 queues): \"lines will be fixed too in final layout? overlapping, weid start end point, no arrows\"",
+    "A test committed failing first, on a layout fixture with links across queues: each line starts on the prerequisite card's bottom edge and ends on the dependent card's top edge (or the pool chip) with an arrowhead marker; lines run in the gutters between columns and between rows, never over a card's text box; parallel lines between the same columns are spread so no two share a path; a line to a step outside the river ends on its chip, never in empty space",
+    "The selected batch's lines highlighted, the rest muted (as today); axe; 320 px; reduced motion; every theme; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-040.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
