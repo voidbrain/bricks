@@ -135,6 +135,33 @@ export interface RiverBlocker {
   readonly kind?: 'wait' | 'problem';
 }
 
+/** What a what-if moved (F-033-T12): a band, pool step or milestone id, and the host's words ("starts 2 h earlier"). */
+export interface RiverChange {
+  readonly id: string;
+  readonly text: string;
+}
+
+/** The plan without the what-if: the queues, batches, pool and milestones the A/B split draws on its left. */
+export interface RiverPlan {
+  readonly queues: readonly string[];
+  readonly batches: readonly RiverBatch[];
+  readonly pool?: readonly RiverPoolGroup[];
+  readonly milestones?: readonly RiverMilestone[];
+}
+
+/**
+ * A what-if being previewed (F-033-T12): one summary line in the host's words above the queues; the queue names and
+ * batch ids it `added`, drawn dashed in the accent; with a `baseline`, a toggle to the A/B split.
+ */
+export interface RiverWhatIf {
+  readonly summary: string;
+  readonly added?: readonly string[];
+  readonly baseline?: RiverPlan;
+}
+
+/** A what-if in place over the river, or the A/B split: the plan on the left, the what-if on the right. */
+export type RiverWhatIfView = 'inplace' | 'split';
+
 export interface RiverLabels {
   readonly past: string;
   readonly running: string;
@@ -176,6 +203,14 @@ export interface RiverLabels {
   readonly checks: Partial<Record<RiverCheckState, string>>;
   /** The bands' step words (F-033-T09), passed to each `bx-batch-band`. */
   readonly band: Partial<BatchBandLabels>;
+  /** Names the what-if's summary line and the split's what-if side (F-033-T12). */
+  readonly whatIf: string;
+  readonly apply: string;
+  readonly discard: string;
+  /** The toggle to the A/B split. */
+  readonly split: string;
+  /** Names the split's plan side. */
+  readonly plan: string;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -207,6 +242,11 @@ const DEFAULT_LABELS: RiverLabels = {
   milestone: 'Milestone',
   checks: {},
   band: {},
+  whatIf: 'What if',
+  apply: 'Apply',
+  discard: 'Discard',
+  split: 'Side by side',
+  plan: 'Plan',
 };
 
 /** Below this width the river shows one queue at a time, chosen with a tab. */
@@ -272,8 +312,58 @@ interface RiverPath {
     BxStepCard,
     BxTabs,
     BxTabPanel,
+    BxRiver,
   ],
   template: `
+    @if (whatIf(); as w) {
+      <div class="bx-rv-whatif" role="group" [attr.aria-label]="words().whatIf">
+        <span class="bx-rv-whatif-summary">{{ w.summary }}</span>
+        @if (w.baseline) {
+          <button
+            type="button"
+            class="bx-rv-whatif-btn"
+            data-whatif-action="split"
+            [attr.aria-pressed]="split()"
+            (click)="whatIfView.set(split() ? 'inplace' : 'split')"
+          >
+            {{ words().split }}
+          </button>
+        }
+        <button type="button" class="bx-rv-whatif-btn" data-whatif-action="apply" (click)="apply.emit()">
+          {{ words().apply }}
+        </button>
+        <button type="button" class="bx-rv-whatif-btn" data-whatif-action="discard" (click)="discard.emit()">
+          {{ words().discard }}
+        </button>
+      </div>
+    }
+    @if (split() && whatIf()?.baseline; as plan) {
+      <div class="bx-rv-split">
+        <div class="bx-rv-side" role="group" data-side="plan" [attr.aria-label]="words().plan">
+          <p class="bx-rv-side-label" aria-hidden="true">{{ words().plan }}</p>
+          <bx-river
+            [queues]="plan.queues"
+            [batches]="plan.batches"
+            [pool]="plan.pool ?? []"
+            [milestones]="plan.milestones ?? []"
+            [nowLabel]="nowLabel()"
+            [lanes]="lanes()"
+            [blockers]="blockers()"
+            [parked]="parked()"
+            [trains]="trains()"
+            [labels]="labels()"
+            [(zoom)]="zoom"
+          />
+        </div>
+        <div class="bx-rv-side" role="group" data-side="whatif" [attr.aria-label]="words().whatIf">
+          <p class="bx-rv-side-label" aria-hidden="true">{{ words().whatIf }}</p>
+          <ng-container *ngTemplateOutlet="body" />
+        </div>
+      </div>
+    } @else {
+      <ng-container *ngTemplateOutlet="body" />
+    }
+    <ng-template #body>
     <div class="bx-rv-zoom" role="group" [attr.aria-label]="words().zoom">
       <button
         type="button"
@@ -306,6 +396,7 @@ interface RiverPath {
     } @else {
       <ng-container *ngTemplateOutlet="river" />
     }
+    </ng-template>
     <ng-template #river>
       <!-- F-041-T01: the river scrolls in its own area; a drag on empty space pans it, keys scroll it when focused. -->
       <div
@@ -328,7 +419,7 @@ interface RiverPath {
         @if (!narrow()) {
           <div class="bx-rv-cols">
             @for (q of columns(); track q) {
-              <span class="bx-rv-head">{{ q }}</span>
+              <span class="bx-rv-head" [attr.data-whatif]="isAdded(q) ? '' : null">{{ q }}</span>
             }
           </div>
         }
@@ -438,6 +529,7 @@ interface RiverPath {
                                   <span class="bx-sr-only">{{ words().owner }}</span>
                                 }
                               </button>
+                              <ng-container *ngTemplateOutlet="change; context: { $implicit: s.id }" />
                             </li>
                           }
                         </ul>
@@ -447,6 +539,7 @@ interface RiverPath {
                           <span class="bx-rv-milestone-word">{{ words().milestone }}:</span>&ngsp;{{
                             m.label
                           }}
+                          <ng-container *ngTemplateOutlet="change; context: { $implicit: m.id }" />
                         </p>
                       }
                     </div>
@@ -535,8 +628,16 @@ interface RiverPath {
         [hoursLeftLabel]="words().hoursLeft"
         [labels]="words().band"
         [queued]="b.zone === 'queued'"
+        [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
+        [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
       />
+      <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
+    </ng-template>
+    <ng-template #change let-id>
+      @if (changeOf(id); as moved) {
+        <bx-badge class="bx-rv-change" tone="warn" [attr.data-change-for]="id">{{ moved }}</bx-badge>
+      }
     </ng-template>
   `,
   styles: `
@@ -682,6 +783,66 @@ interface RiverPath {
       margin: 0;
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-whatif {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin-block-end: var(--bx-space-2);
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) dashed var(--bx-accent);
+      border-radius: var(--bx-radius);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-whatif-summary {
+      flex: 1 1 12em;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-whatif-btn {
+      min-block-size: 36px;
+      padding-inline: var(--bx-space-3);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      cursor: pointer;
+    }
+    .bx-rv-whatif-btn[aria-pressed='true'] {
+      border-color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-whatif-btn:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: var(--bx-space-3);
+    }
+    .bx-rv-side {
+      min-inline-size: 0;
+    }
+    .bx-rv-side-label {
+      margin: 0 0 var(--bx-space-1);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-change {
+      margin-inline-start: var(--bx-space-1);
+      overflow-wrap: anywhere;
+    }
+    bx-batch-band[data-changed] {
+      outline: var(--bx-line-width) dashed var(--bx-warn);
+      outline-offset: 2px;
+    }
+    bx-batch-band[data-whatif],
+    .bx-rv-head[data-whatif] {
+      outline: var(--bx-line-width) dashed var(--bx-accent);
+      outline-offset: 2px;
     }
     .bx-rv-milestone::before {
       content: '◆ ';
@@ -858,6 +1019,25 @@ export class BxRiver {
   readonly parked = input<readonly RiverBlocker[]>([]);
   /** Merge trains (F-033-T07), oldest first: the landed ones group the past, the others fill the Landing zone. */
   readonly trains = input<readonly RiverTrain[]>([]);
+  /** What a what-if moved (F-033-T12): a change label in the warning tone, with the words, on each. */
+  readonly changes = input<readonly RiverChange[]>([]);
+  /** The what-if being previewed: its summary line with Apply and Discard, and the A/B split with a baseline. */
+  readonly whatIf = input<RiverWhatIf | null>(null);
+  /** In place (the default) or the A/B split; the split needs `whatIf.baseline`. */
+  readonly whatIfView = model<RiverWhatIfView>('inplace');
+  readonly apply = output<void>();
+  readonly discard = output<void>();
+  protected readonly split = computed(
+    () => this.whatIfView() === 'split' && !!this.whatIf()?.baseline,
+  );
+  private readonly changeTexts = computed(() => new Map(this.changes().map((c) => [c.id, c.text])));
+  private readonly addedIds = computed(() => new Set(this.whatIf()?.added ?? []));
+  protected changeOf(id: string): string | undefined {
+    return this.changeTexts().get(id);
+  }
+  protected isAdded(id: string): boolean {
+    return this.addedIds().has(id);
+  }
   readonly zoom = model<RiverZoom>('day');
   readonly labels = input<Partial<RiverLabels>>({});
   /** The selected batch's id. */
