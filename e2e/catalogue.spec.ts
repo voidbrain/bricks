@@ -3274,6 +3274,55 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: compact rows, a placeholder for a title that does not fit, details by pointer and keyboard, axe in every theme (F-029-T02)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      await expect(gantt.locator('.bx-gantt-item-label')).toHaveText([
+        'G-01',
+        '🧱 G-02',
+        'Guide review',
+      ]);
+      const [first, second] = [0, 1].map((i) =>
+        gantt.locator('[data-testid="bx-gantt-bar"]').nth(i),
+      );
+      await expect(first!.locator('[data-testid="bx-sc-bar-placeholder"]')).toHaveCount(0);
+      await expect(second!.locator('[data-testid="bx-sc-bar-placeholder"]')).toBeVisible();
+      const popover = gantt.locator('[data-testid="bx-gantt-popover"]');
+      // Pointer: hover opens the details, leaving closes them.
+      await first!.hover();
+      await expect(popover).toBeVisible();
+      await expect(popover).toContainText(
+        'Core tokens for every theme, with their contrast checks',
+      );
+      await expect(popover).toContainText('2026-12-07T09:00 – 2026-12-10');
+      await page.mouse.move(0, 0);
+      await expect(popover).toHaveCount(0);
+      // Keyboard: focus opens them, Escape closes them and focus stays on the bar.
+      await second!.focus();
+      await expect(popover).toContainText(
+        'Weekend build: the catalogue, the package and the release notes for every theme',
+      );
+      await expect(second!).toHaveAttribute(
+        'aria-describedby',
+        (await popover.getAttribute('id'))!,
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(popover).toHaveCount(0);
+      await expect(second!).toBeFocused();
+      await second!.blur();
+    }
+  });
+
   test('bx-gantt: a collapsed group shows its end as a marker named in words, axe in every theme and at 320 px (F-029-T09)', async ({
     page,
   }) => {

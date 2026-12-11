@@ -1688,14 +1688,21 @@ export class App {
       start: '2026-12-07T09:00',
       end: '2026-12-10',
       tone: 'accent',
+      // F-029-T02: a compact row: an icon and a short label on the left, the full text in the bar's details.
+      icon: 'check',
+      short: 'G-01',
+      detail: 'Core tokens for every theme, with their contrast checks',
     },
     {
       id: 'G-02',
-      label: 'Weekend build',
+      // F-029-T02: a title longer than its bar: the bar shows a placeholder, the details the whole title.
+      label: 'Weekend build: the catalogue, the package and the release notes for every theme',
       group: 'Library',
       start: '2026-12-12',
       end: '2026-12-14',
       tone: 'ok',
+      icon: '🧱',
+      short: 'G-02',
     },
     { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
   ];

@@ -1,4 +1,6 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
+import { isIconName } from '@voidbrain/bricks/foundations';
+import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export type GanttZoom = 'day' | 'week' | 'month' | '3m' | '6m' | 'all';
@@ -14,6 +16,12 @@ export interface GanttItem {
   /** Inclusive ISO date (YYYY-MM-DD), or an instant with its time (F-029-T03), read as written. */
   readonly end: string;
   readonly tone?: GanttTone;
+  /** F-029-T02: a Bricks icon name or a short emoji, before `short` in the left column. */
+  readonly icon?: string;
+  /** F-029-T02: the left column's label when given (for example an id), one line; `label` stays on the bar. */
+  readonly short?: string;
+  /** F-029-T02: the full text the bar's details show on hover, focus or click; `label` when absent. */
+  readonly detail?: string;
 }
 
 /** F-031-T02: maps a GanttItem to the shared StepCardItem model rendered in `bar` size. */
@@ -58,6 +66,7 @@ export const GANTT_ZOOMS: readonly { id: GanttZoom; label: string; days: number 
 ];
 
 const DAY_MS = 86_400_000;
+let ganttCount = 0;
 
 function parseDay(iso: string): number {
   const t = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
@@ -81,7 +90,7 @@ function formatDay(day: number): string {
  */
 @Component({
   selector: 'bx-gantt',
-  imports: [BxStepCard],
+  imports: [BxIcon, BxStepCard],
   template: `
     <div class="bx-gantt" data-testid="bx-gantt">
       <div class="bx-gantt-head">
@@ -198,7 +207,18 @@ function formatDay(day: number): string {
               @if (!isCollapsed(g.name)) {
                 @for (item of g.items; track item.id) {
                   <div class="bx-gantt-row">
-                    <span class="bx-gantt-item-label">{{ item.label }}</span>
+                    @if (item.short) {
+                      <span class="bx-gantt-item-label bx-gantt-item-short" [attr.title]="item.label">
+                        @if (item.icon && isIcon(item.icon)) {
+                          <bx-icon [name]="item.icon" />
+                        } @else if (item.icon) {
+                          <span aria-hidden="true">{{ item.icon }}</span>
+                        }
+                        {{ item.short }}
+                      </span>
+                    } @else {
+                      <span class="bx-gantt-item-label">{{ item.label }}</span>
+                    }
                     <div class="bx-gantt-track">
                       @if (barWidth(item.from, item.to) > 0) {
                         <bx-step-card
@@ -208,8 +228,28 @@ function formatDay(day: number): string {
                           [item]="toStepCard(item)"
                           [style.left.%]="barLeft(item.from)"
                           [style.width.%]="barWidth(item.from, item.to)"
+                          barPlaceholder="…"
+                          [describedBy]="openItem() === item.id ? popoverId(item.id) : null"
                           (open)="itemSelect.emit($event)"
+                          (mouseenter)="openItem.set(item.id)"
+                          (mouseleave)="close(item.id)"
+                          (focusin)="openItem.set(item.id)"
+                          (focusout)="close(item.id)"
+                          (keydown.escape)="openItem.set(null)"
                         />
+                        <!-- F-029-T02: the bar's details, on hover, focus or click (a click focuses the bar). -->
+                        @if (openItem() === item.id) {
+                          <span
+                            class="bx-gantt-popover"
+                            role="tooltip"
+                            data-testid="bx-gantt-popover"
+                            [id]="popoverId(item.id)"
+                            [style.left.%]="barLeft(item.from)"
+                          >
+                            <span class="bx-gantt-popover-text">{{ item.detail || item.label }}</span>
+                            <span class="bx-gantt-popover-dates">{{ item.start }} – {{ item.end }}</span>
+                          </span>
+                        }
                       }
                       @for (m of visibleMarkers(); track m.id) {
                         <span
@@ -406,6 +446,31 @@ function formatDay(day: number): string {
       top: 4px;
       min-inline-size: 24px;
     }
+    /* F-029-T02: a compact left label stays on one line. */
+    .bx-gantt-item-short {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+    .bx-gantt-popover {
+      position: absolute;
+      top: calc(100% - 2px);
+      z-index: 3;
+      display: grid;
+      gap: var(--bx-space-1);
+      max-inline-size: min(320px, 80vw);
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+      pointer-events: none;
+    }
+    .bx-gantt-popover-dates {
+      color: var(--bx-text-muted);
+    }
     .bx-gantt-bar.summary {
       position: absolute;
       top: 4px;
@@ -503,7 +568,12 @@ export class BxGantt {
   protected readonly zooms = GANTT_ZOOMS;
   protected readonly toStepCard = ganttItemToStepCard;
   protected readonly display = signal<'chart' | 'table'>('chart');
-  private readonly collapsed = signal<ReadonlySet<string>>(new Set());
+  /** F-029-T02: the folded groups, by key; a consumer can fold or open them all, or start with every group folded. */
+  readonly collapsed = model<ReadonlySet<string>>(new Set());
+  /** F-029-T02: the item whose details are open. */
+  protected readonly openItem = signal<string | null>(null);
+  protected readonly isIcon = isIconName;
+  private readonly uid = `bx-gantt-${++ganttCount}`;
 
   /** F-029-T01: the navigation's words. */
   readonly navLabels = input<Partial<GanttNavLabels>>({});
@@ -653,6 +723,14 @@ export class BxGantt {
       return d >= start && d <= start + span;
     });
   });
+
+  protected popoverId(item: string): string {
+    return `${this.uid}-pop-${item.replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  }
+
+  protected close(item: string): void {
+    if (this.openItem() === item) this.openItem.set(null);
+  }
 
   protected isCollapsed(group: string): boolean {
     return this.collapsed().has(group);
