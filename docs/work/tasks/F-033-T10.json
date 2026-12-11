@@ -51,6 +51,10 @@
     {
       "pr": 244,
       "note": "river v2 second pass"
+    },
+    {
+      "pr": 245,
+      "note": "Queue A batch 24"
     }
   ]
 }
