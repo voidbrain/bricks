@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-031-T01",
+  "parent": "B-031",
+  "title": "bx-calendar: one arrow key on a week session card emits one sessionMove",
+  "goal": "A host that moves a session per event moves it by the key's one step",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 by 🧱 Bricks:F-033-T13 (Queue A batch 25): the week session card binds both the host's (keydown) and (cardKey) to onSessionKey, so one key emits two moves",
+    "A test committed failing first: one ArrowRight on a week session card's button emits exactly one sessionMove; the month chip still emits one; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/calendar.ts",
+    "projects/bricks/components/calendar.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-031.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
