@@ -4,11 +4,12 @@
   "parent": "F-003",
   "title": "Foundations: layout and icons",
   "goal": "Layout helpers and an icon approach",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
     "Layout classes on the spacing scale (bx-stack, bx-cluster, bx-grid, bx-columns, bx-safe-area, bx-gap-n), breakpoints (BREAKPOINTS sm 480, md 768, lg 1024) and safe-area tokens (--bx-safe-*)",
     "Icon approach decided: a small inline SVG set (foundations/icons.ts) in currentColor, no icon font or CDN, with one icon component (bx-icon) that is decorative or labelled",
-    "In the catalogue in all three themes with axe passing; unit and browser tests written first"
+    "In the catalogue in all three themes with axe passing; unit and browser tests written first",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: verified 2026-11-26 above; published since @voidbrain/bricks 0.3.0 (tag v0.3.0, release run 45722880536)"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,7 +41,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Done 2026-11-25 in one PR; verification is its CI. No actual: the step's start time was not recorded. Verified 2026-11-26: PR #8 merged with green CI (cross-project audit proposal 2, accepted by the owner 2026-11-26). Not a measurement.",
+    "basis": "Done 2026-11-25 in one PR; verification is its CI. No actual: the step's start time was not recorded. Verified 2026-11-26: PR #8 merged with green CI (cross-project audit proposal 2, accepted by the owner 2026-11-26). Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-11-26",
     "agentHours": 0,
     "ownerHours": 0,

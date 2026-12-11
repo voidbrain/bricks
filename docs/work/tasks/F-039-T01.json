@@ -4,12 +4,13 @@
   "parent": "F-039",
   "title": "bx-skeleton for a first load and bx-spinner for a refresh",
   "goal": "Pages show a shape while they load, and a small sign while they refresh, instead of lines of text",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-09: \"the updating phrases maybe can show a loader at beginning\", then \"you choose, can be both\"",
     "bx-skeleton: placeholder lines, a card shape and a table-row shape, count and widths by inputs; bx-spinner: small and inline, beside a label, sized by the font",
     "Theme tokens in every theme; no motion under prefers-reduced-motion (a still shape); the consumer gives a label, announced once as a polite status, and marks the region aria-busy",
-    "A failing spec first; in the catalogue in every theme; axe clean; 320 px; style guide and CHANGELOG updated"
+    "A failing spec first; in the catalogue in every theme; axe clean; 320 px; style guide and CHANGELOG updated",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #218 and #220 merged on green CI; published in @voidbrain/bricks 0.20.0 (tag v0.20.0, release run 48520632887)"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,10 +38,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-09",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0

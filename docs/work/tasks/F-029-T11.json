@@ -4,12 +4,13 @@
   "parent": "F-029",
   "title": "bx-calendar: items at their start time, and a night that runs into the next morning",
   "goal": "The owner sees when a session or a night run starts and ends, not only on which day",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-09 on the calendar: \"sessions and nights should show / position at starting time (nights should end at day after morning?)\"",
     "The week view places each item by its start and end time on an hour axis (a day column per day); the month view keeps whole days but shows each item's start time",
     "An item that crosses midnight (a night run from 23:00 to 05:00) is drawn from its start on one day to its end on the next, as one item that keeps one accessible name with both times",
-    "Items without a time stay at the top of their day; keyboard moves keep working; unit tests and Playwright with axe in every theme; 320 px"
+    "Items without a time stay at the top of their day; keyboard moves keep working; unit tests and Playwright with axe in every theme; 320 px",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #224 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
   ],
   "dependsOn": [
     "F-029-T08"
@@ -39,10 +40,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-09",
-    "agentHours": 3,
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "ownerHours": 0

@@ -4,14 +4,15 @@
   "parent": "F-038",
   "title": "Mono as a colour choice for simple and eva: greys only, status and chart tones by shape, greyscale images",
   "goal": "NERV and the other projects can pick a black, white and grey look",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-09 (NERV chat): \"monochromatic, black, white and shades. everything, icons too\"",
     "Owner 2026-12-09 (NERV chat): \"simple theme is rounded, eva is squared. mono at least squared\", then \"mono as color ok\": mono is a colour choice beside the five accents, so simple keeps its 6 px corners and eva its square ones",
     "accents.css and the themes API: data-bx-accent=\"mono\" (ACCENTS gains mono) for simple and eva in dark and light; every colour token black, white or a grey, status tones (ok, warn, danger, info) and chart tones included; base and plain unchanged",
     "Status and chart tones stay distinguishable without hue: icon, word, weight, line style or fill pattern; components that show a status already pair it with an icon or word, checked in the catalogue",
     "Images and emoji inside a mono root render in greys (filter: grayscale(1) on img, svg images and emoji text); icons follow currentColor",
-    "WCAG AA in all four mono combinations (4.5:1 text, 3:1 UI parts), axe clean, the contrast checks in the browser suite; the catalogue switcher offers mono; a failing spec first for the themes API; style guide Themes section and CHANGELOG updated"
+    "WCAG AA in all four mono combinations (4.5:1 text, 3:1 UI parts), axe clean, the contrast checks in the browser suite; the catalogue switcher offers mono; a failing spec first for the themes API; style guide Themes section and CHANGELOG updated",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #216, #218 and #220 merged on green CI; published in @voidbrain/bricks 0.20.0 (tag v0.20.0, release run 48520632887)"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,10 +41,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "3.5 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-09",
-    "agentHours": 3.5,
+    "agentHours": 0,
     "baselineAgentHours": 3.5,
     "estimateAgentHours": 3.5,
     "ownerHours": 0

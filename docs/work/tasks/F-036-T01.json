@@ -11,7 +11,8 @@
     "@voidbrain/bricks/surfaces re-exports the same names, so no consumer import breaks",
     "A failing test first: the built entry's bundle has no @angular import; answer validation rejects an unknown option id, a reordered list with a missing id, a past date and an extra field",
     "CHANGELOG and STYLE-GUIDE name the entry; a minor release after the owner's OK",
-    "2026-12-11 (Queue A batch 19): implemented without a release. Assumption (cheap to undo): 'a past date' is a Postpone day before the consumer's `today`, passed as validateSurfaceAnswer's third argument (no clock read in the contract); the proposal card itself still lets a past day through. The contract moved to projects/bricks/contract/ (the impact map and README name the new path; AGENTS.md and the documentation rule follow in F-036-T02). The minor release waits on the owner's OK"
+    "2026-12-11 (Queue A batch 19): implemented without a release. Assumption (cheap to undo): 'a past date' is a Postpone day before the consumer's `today`, passed as validateSurfaceAnswer's third argument (no clock read in the contract); the proposal card itself still lets a past day through. The contract moved to projects/bricks/contract/ (the impact map and README name the new path; AGENTS.md and the documentation rule follow in F-036-T02). The minor release waits on the owner's OK",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
