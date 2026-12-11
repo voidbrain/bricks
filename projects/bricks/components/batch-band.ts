@@ -25,9 +25,27 @@ export interface BatchBandStep {
   readonly waitsOnOwner?: boolean;
   /** The step as a full card, for the stacked look. */
   readonly card?: StepCardItem;
+  /** F-033-T14: why a skipped step was skipped, in its tooltip and its name. */
+  readonly reason?: string;
+  /** F-033-T14: the earlier batch a carried step came from. */
+  readonly carriedFrom?: BatchBandLink;
+  /** F-033-T14: the later batch a skipped step was carried to. */
+  readonly carriedTo?: BatchBandLink;
 }
 
-export const BATCH_BAND_STEP_STATES = ['done', 'running', 'todo'] as const;
+/** F-033-T14: another batch a step moved from or to: its id and its label. */
+export interface BatchBandLink {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** F-033-T14: a carried or skipped step's link to the other batch, selected. */
+export interface BatchBandItemSelect {
+  readonly step: string;
+  readonly batch: string;
+}
+
+export const BATCH_BAND_STEP_STATES = ['done', 'running', 'todo', 'skipped'] as const;
 export type BatchBandStepState = (typeof BATCH_BAND_STEP_STATES)[number];
 
 /** The band's step words (F-033-T09), English by default. */
@@ -43,6 +61,14 @@ export interface BatchBandLabels {
   readonly waitsOnOwner: string;
   /** The small mark beside such a step's icon. */
   readonly you: string;
+  /** F-033-T14: a skipped step's state. */
+  readonly skipped: string;
+  /** F-033-T14: the count, "2 skipped", and its "of" ("4 done, 2 skipped of 6"). */
+  readonly skippedCount: string;
+  readonly of: string;
+  /** F-033-T14: before the other batch's label, "from Q1·6" and "to Q1·8". */
+  readonly from: string;
+  readonly to: string;
 }
 
 const DEFAULT_LABELS: BatchBandLabels = {
@@ -53,9 +79,14 @@ const DEFAULT_LABELS: BatchBandLabels = {
   owner: 'yours',
   waitsOnOwner: 'waits on you',
   you: 'you',
+  skipped: 'skipped',
+  skippedCount: 'skipped',
+  of: 'of',
+  from: 'from',
+  to: 'to',
 };
 
-const STEP_ICON: Record<BatchBandStepState, string> = {
+const STEP_ICON: Record<Exclude<BatchBandStepState, 'skipped'>, string> = {
   done: 'check',
   running: 'runner',
   todo: 'chevron-right',
@@ -133,10 +164,28 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     @if (icons().length) {
       <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
         @for (i of icons(); track i.id) {
-          <li [attr.data-state]="i.state" [attr.data-owner]="i.owner ? '' : null">
-            <bx-icon [name]="i.icon" [label]="i.name" />
+          <li
+            [attr.data-state]="i.state"
+            [attr.data-owner]="i.owner ? '' : null"
+            [attr.title]="i.icon ? null : i.name"
+          >
+            @if (i.icon) {
+              <bx-icon [name]="i.icon" [label]="i.name" />
+            } @else {
+              <span class="bx-bb-skip" aria-hidden="true">↷</span>
+              <span class="bx-bb-sr">{{ i.name }}</span>
+            }
             @if (i.waitsOnOwner) {
               <span class="bx-bb-you" aria-hidden="true">{{ words().you }}</span>
+            }
+            @if (i.link) {
+              <button
+                type="button"
+                class="bx-bb-carry"
+                (click)="itemSelect.emit({ step: i.id, batch: i.link.id })"
+              >
+                {{ i.link.text }}
+              </button>
             }
           </li>
         }
@@ -247,6 +296,37 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-steps li[data-owner] {
       color: var(--bx-warn);
     }
+    .bx-bb-steps li[data-state='skipped'] {
+      position: relative;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-bb-skip {
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-bb-sr {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .bx-bb-carry {
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: 0;
+      background: none;
+      color: var(--bx-accent);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .bx-bb-carry:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 2px;
+    }
     .bx-bb-you {
       font-size: var(--bx-font-size-xs, 0.7em);
       line-height: 1;
@@ -313,6 +393,8 @@ export class BxBatchBand {
   readonly open = output<BatchBandItem>();
   /** A stacked step card's id. */
   readonly stepOpen = output<string>();
+  /** F-033-T14: a carried step's "from" or a skipped step's "to": the step and the other batch's id. */
+  readonly itemSelect = output<BatchBandItemSelect>();
 
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
   /** One icon per step once a step carries a state; none zoomed out to genes. */
@@ -322,14 +404,30 @@ export class BxBatchBand {
     const w = this.words();
     return steps.map((s) => {
       const state = s.state ?? 'todo';
-      const extra = s.owner ? w.owner : s.waitsOnOwner ? w.waitsOnOwner : null;
+      const extra =
+        state === 'skipped'
+          ? (s.reason ?? null)
+          : s.owner
+            ? w.owner
+            : s.waitsOnOwner
+              ? w.waitsOnOwner
+              : null;
+      const other = s.carriedFrom ?? s.carriedTo;
       return {
         id: s.id,
         state,
         owner: !!s.owner,
         waitsOnOwner: !s.owner && !!s.waitsOnOwner,
-        icon: s.owner && state !== 'done' ? 'owner-check' : STEP_ICON[state],
+        icon:
+          state === 'skipped'
+            ? null
+            : s.owner && state !== 'done'
+              ? 'owner-check'
+              : STEP_ICON[state],
         name: `${s.id}: ${w[state]}${extra ? `, ${extra}` : ''}`,
+        link: other
+          ? { id: other.id, text: `${s.carriedFrom ? w.from : w.to} ${other.label}` }
+          : null,
       };
     });
   });
@@ -351,9 +449,14 @@ export class BxBatchBand {
     const s = this.batch().status;
     return this.statusLabels()[s] ?? s;
   });
-  protected readonly doneText = computed(
-    () => `${this.batch().done}/${this.batch().total} ${this.doneLabel()}`,
-  );
+  /** F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". */
+  protected readonly doneText = computed(() => {
+    const { done, total, steps } = this.batch();
+    const skipped = steps.filter((s) => s.state === 'skipped').length;
+    if (!skipped) return `${done}/${total} ${this.doneLabel()}`;
+    const w = this.words();
+    return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
+  });
   protected readonly hoursText = computed(
     () => `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
   );

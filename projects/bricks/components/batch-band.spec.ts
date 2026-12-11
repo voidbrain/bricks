@@ -263,3 +263,71 @@ describe('BxBatchBand', () => {
     expect(button(el).getAttribute('aria-label')).toContain('6/10 done');
   });
 });
+
+describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
+  const moved: BatchBandItem = {
+    ...batch,
+    done: 4,
+    total: 6,
+    steps: [
+      { id: 'S-1', state: 'done' },
+      { id: 'S-2', state: 'done' },
+      { id: 'S-3', state: 'done' },
+      { id: 'S-4', state: 'done' },
+      {
+        id: 'S-5',
+        state: 'skipped',
+        reason: 'needs an owner decision',
+        carriedTo: { id: 'q1-8', label: 'Q1·8' },
+      },
+      { id: 'S-6', state: 'skipped', reason: 'context ran out' },
+      { id: 'S-7', state: 'todo', carriedFrom: { id: 'q1-6', label: 'Q1·6' } },
+    ],
+  };
+
+  it('a skipped step shows ↷ with its reason in its tooltip and its name, and is not counted as done', () => {
+    const { el } = make({ batch: moved });
+    const items = [...el.querySelectorAll<HTMLElement>('ul.bx-bb-steps li')];
+    const skipped = items[4]!;
+    expect(skipped.getAttribute('data-state')).toBe('skipped');
+    expect(skipped.querySelector('.bx-bb-skip')?.textContent?.trim()).toBe('↷');
+    expect(skipped.querySelector('.bx-bb-skip')?.getAttribute('aria-hidden')).toBe('true');
+    expect(skipped.getAttribute('title')).toBe('S-5: skipped, needs an owner decision');
+    expect(skipped.querySelector('.bx-bb-sr')?.textContent?.trim()).toBe(
+      'S-5: skipped, needs an owner decision',
+    );
+    const text = button(el).textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('4 done, 2 skipped of 6');
+    expect(button(el).getAttribute('aria-label')).toContain('4 done, 2 skipped of 6');
+    // Without a skipped step the count reads as before.
+    expect(button(make({}).el).textContent).toContain('6/10 done');
+  });
+
+  it('a carried step says where it came from, a skipped one where it went; each emits itemSelect with both ids', () => {
+    const { el, fixture } = make({ batch: moved });
+    const selected: unknown[] = [];
+    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
+    const links = [...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps button.bx-bb-carry')];
+    expect(links.map((b) => b.textContent!.trim())).toEqual(['to Q1·8', 'from Q1·6']);
+    links[0]!.click();
+    links[1]!.click();
+    expect(selected).toEqual([
+      { step: 'S-5', batch: 'q1-8' },
+      { step: 'S-7', batch: 'q1-6' },
+    ]);
+  });
+
+  it('takes the words through its labels input', () => {
+    const { el } = make({
+      batch: moved,
+      doneLabel: 'fatti',
+      labels: { skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'da', to: 'a' },
+    });
+    expect(button(el).textContent!.replace(/\s+/g, ' ')).toContain('4 fatti, 2 saltati su 6');
+    const links = [...el.querySelectorAll('button.bx-bb-carry')].map((b) => b.textContent!.trim());
+    expect(links).toEqual(['a Q1·8', 'da Q1·6']);
+    expect(el.querySelectorAll('ul.bx-bb-steps li')[5]!.getAttribute('title')).toBe(
+      'S-6: saltato, context ran out',
+    );
+  });
+});
