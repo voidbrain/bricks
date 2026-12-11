@@ -865,3 +865,31 @@ describe('BxRiver what-if', () => {
     ]);
   });
 });
+
+describe('BxRiver skipped and carried steps (F-033-T14)', () => {
+  it('a band step carried from an earlier batch emits itemSelect from the river with both ids, words passed through', () => {
+    const carried: readonly RiverBatch[] = [
+      {
+        ...batch('a1', 'Queue A', 'past'),
+        steps: [
+          { id: 'S-1', state: 'skipped', reason: 'context', carriedTo: { id: 'a2', label: 'A2' } },
+        ],
+      },
+      {
+        ...batch('a2', 'Queue A', 'running'),
+        steps: [{ id: 'S-1', state: 'todo', carriedFrom: { id: 'a1', label: 'A1' } }],
+      },
+    ];
+    const { fixture, el } = make({
+      queues: ['Queue A'],
+      batches: carried,
+      labels: { band: { from: 'da', to: 'a' } },
+    });
+    const selected: unknown[] = [];
+    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
+    const links = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-carry')];
+    expect(links.map((b) => b.textContent!.trim())).toEqual(['a A2', 'da A1']);
+    links[1]!.click();
+    expect(selected).toEqual([{ step: 'S-1', batch: 'a1' }]);
+  });
+});

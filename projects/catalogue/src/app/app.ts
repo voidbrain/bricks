@@ -644,6 +644,10 @@ const SPRITE =
           [statusLabels]="{ running: 'in corso' }"
           [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
         />
+        <bx-batch-band
+          [batch]="movedBand"
+          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+        />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
@@ -980,6 +984,19 @@ const SPRITE =
         <ng-template #projectPanel let-row>
           <p class="hint">{{ row.id }}: the project's steps open here, in place.</p>
         </ng-template>
+      </div>
+      <div class="bx-stack bx-gap-2" data-testid="table-group-demo">
+        <div class="row">
+          <bx-button size="sm" variant="ghost" (pressed)="setGroupFolds(key, [])">Expand all</bx-button>
+          <bx-button size="sm" variant="ghost" (pressed)="setGroupFolds(key, groupIds)">Collapse all</bx-button>
+        </div>
+        <bx-data-table
+          [label]="'Areas (' + key + ')'"
+          [columns]="groupColumns"
+          [rows]="groupRows"
+          [folded]="groupFolds()[key] ?? []"
+          (foldedChange)="setGroupFolds(key, $event)"
+        />
       </div>
 
       <h3>Dialog</h3>
@@ -1579,6 +1596,26 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
+  /** F-033-T14: a skipped step with its reason and where it went, and a step carried from an earlier batch. */
+  protected readonly movedBand: BatchBandItem = {
+    id: 'q2-4',
+    label: 'Q2·4',
+    queue: 'Queue 2',
+    done: 1,
+    total: 3,
+    hoursLeft: 2,
+    status: 'running',
+    steps: [
+      { id: 'S-51', state: 'done' },
+      {
+        id: 'S-52',
+        state: 'skipped',
+        reason: 'waits on a design review',
+        carriedTo: { id: 'q2-5', label: 'Q2·5' },
+      },
+      { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+    ],
+  };
   protected readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
@@ -2070,7 +2107,8 @@ export class App {
     );
   }
   /**
-   * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square.
+   * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
+   * from a slot (Radio) or, F-044-T02, any colour token (Mast).
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
   protected readonly projectColumns: readonly TableColumn[] = [
@@ -2095,13 +2133,72 @@ export class App {
       id: 'antenna',
       cells: {
         project: { kind: 'icon', icon: '📡', name: 'Antenna' },
-        area: { kind: 'area', label: 'Mast', colorSlot: 'series-orange' },
+        area: { kind: 'area', label: 'Mast', colorToken: '--bx-warn' },
         steps: '1',
         checked: '11 Dec',
       },
       sort: { checked: '2026-12-11' },
     },
   ];
+  /**
+   * F-003-T09: group rows that fold the rows under them; folds kept per theme, with Expand all and Collapse all.
+   * F-044-T03: a meter cell shows the steps done as a bar beside its number, on group rows too.
+   */
+  protected readonly groupColumns: readonly TableColumn[] = [
+    { id: 'area', label: 'Area', sortable: true },
+    { id: 'steps', label: 'Steps', sortable: true, align: 'end' },
+    { id: 'done', label: 'Done', sortable: true },
+  ];
+  protected readonly groupRows: readonly TableRow[] = [
+    {
+      id: 'group:build',
+      cells: {
+        area: 'Build',
+        steps: '7',
+        done: { kind: 'meter', value: 43, max: 100, label: '43 %', words: 'Build: 3 of 7 done' },
+      },
+    },
+    {
+      id: 'web',
+      group: 'group:build',
+      cells: {
+        area: { kind: 'area', label: 'Web', colorSlot: 'series-blue' },
+        steps: '4',
+        done: { kind: 'meter', value: 50, max: 100, label: '50 %', words: 'Web: 2 of 4 done' },
+      },
+    },
+    {
+      id: 'core',
+      group: 'group:build',
+      cells: {
+        area: { kind: 'area', label: 'Core', colorSlot: 'series-orange' },
+        steps: '3',
+        done: { kind: 'meter', value: 33, max: 100, label: '33 %', words: 'Core: 1 of 3 done' },
+      },
+    },
+    {
+      id: 'group:run',
+      cells: {
+        area: 'Run',
+        steps: '2',
+        done: { kind: 'meter', value: 100, max: 100, label: '100 %', words: 'Run: 2 of 2 done' },
+      },
+    },
+    {
+      id: 'ops',
+      group: 'group:run',
+      cells: {
+        area: { kind: 'area', label: 'Ops', colorSlot: 'series-green' },
+        steps: '2',
+        done: { kind: 'meter', value: 100, max: 100, label: '100 %', words: 'Ops: 2 of 2 done' },
+      },
+    },
+  ];
+  protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];
+  protected readonly groupFolds = signal<Readonly<Record<string, readonly string[]>>>({});
+  protected setGroupFolds(key: string, folded: readonly string[]): void {
+    this.groupFolds.update((all) => ({ ...all, [key]: folded }));
+  }
   /** F-030-T01: the menu demo, one open theme at a time. */
   protected readonly menuItems: readonly MenuItem[] = [
     { label: 'Open', value: 'open' },
