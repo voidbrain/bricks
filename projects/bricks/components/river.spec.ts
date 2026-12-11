@@ -745,3 +745,123 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     expect(strong.map((l) => l.getAttribute('data-kind'))).toEqual(['needs', 'waits']);
   });
 });
+
+// F-033-T12 (NERV F-181-T21, owner 2026-12-11: in place by default, a toggle to an A/B split, Apply or Discard in
+// both): a what-if redraws the river with a change label on what moved, a summary line, and the plan beside it.
+describe('BxRiver what-if', () => {
+  const flow: readonly RiverPoolGroup[] = [
+    { id: 'g1', label: '~22:00 today', steps: [{ id: 'S-1', title: 'Write the guide' }] },
+  ];
+  const whatIf = (over: Record<string, unknown> = {}) =>
+    make({
+      pool: flow,
+      milestones: [{ id: 'm1', label: '~12 Dec · Docs complete', group: 'g1' }],
+      changes: [
+        { id: 'a3', text: 'starts 2 h earlier' },
+        { id: 'S-1', text: 'ready tomorrow 07:00, was 11:00' },
+        { id: 'm1', text: 'was 14 Dec' },
+      ],
+      whatIf: { summary: '+1 agent now: queue C, 3 steps earlier' },
+      ...over,
+    });
+  const text = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('labels what moved, a band, a chip and a milestone, in the warning tone with the words', () => {
+    const { el } = whatIf();
+    const label = (id: string) => el.querySelector(`.bx-rv-change[data-change-for="${id}"]`);
+    expect(text(label('a3'))).toBe('starts 2 h earlier');
+    expect(text(label('S-1'))).toBe('ready tomorrow 07:00, was 11:00');
+    expect(text(label('m1'))).toBe('was 14 Dec');
+    expect(
+      [...el.querySelectorAll('.bx-rv-change')].map((c) => c.getAttribute('data-tone')),
+    ).toEqual(['warn', 'warn', 'warn']);
+    expect(el.querySelector('[data-batch-id="a3"]')?.hasAttribute('data-changed')).toBe(true);
+    expect(el.querySelector('[data-batch-id="a2"]')?.hasAttribute('data-changed')).toBe(false);
+    // No what-if: no labels and no summary line.
+    const { el: plain } = make({ pool: flow });
+    expect(plain.querySelector('.bx-rv-change, .bx-rv-whatif')).toBeNull();
+  });
+
+  it("draws the what-if's new queues and bands dashed in the accent", () => {
+    const { el } = whatIf({
+      queues: ['Queue A', 'Queue B', 'Queue C'],
+      batches: [...batches, batch('c1', 'Queue C', 'running')],
+      whatIf: { summary: '+1 agent now', added: ['Queue C', 'c1'] },
+    });
+    const heads = [...el.querySelectorAll('.bx-rv-head')];
+    expect(heads.map((h) => h.hasAttribute('data-whatif'))).toEqual([false, false, true]);
+    expect(el.querySelector('[data-batch-id="c1"]')?.hasAttribute('data-whatif')).toBe(true);
+    expect(el.querySelector('[data-batch-id="a2"]')?.hasAttribute('data-whatif')).toBe(false);
+  });
+
+  it('puts one summary line above the queues with Apply and Discard, which emit', () => {
+    const { fixture, el } = whatIf();
+    const line = el.querySelector('.bx-rv-whatif')!;
+    expect(line.getAttribute('role')).toBe('group');
+    expect(line.getAttribute('aria-label')).toBe('What if');
+    expect(text(line.querySelector('.bx-rv-whatif-summary'))).toBe(
+      '+1 agent now: queue C, 3 steps earlier',
+    );
+    expect(line.compareDocumentPosition(el.querySelector('.bx-rv-scroll')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const said: string[] = [];
+    fixture.componentInstance.apply.subscribe(() => said.push('apply'));
+    fixture.componentInstance.discard.subscribe(() => said.push('discard'));
+    (line.querySelector('[data-whatif-action="apply"]') as HTMLButtonElement).click();
+    (line.querySelector('[data-whatif-action="discard"]') as HTMLButtonElement).click();
+    expect(said).toEqual(['apply', 'discard']);
+    // Without a plan to compare there is nothing to split.
+    expect(line.querySelector('[data-whatif-action="split"]')).toBeNull();
+  });
+
+  it('toggles to an A/B split: the plan on the left, the what-if on the right with its labels; Apply and Discard stay', () => {
+    const { fixture, el } = whatIf({
+      whatIf: {
+        summary: '+1 agent now',
+        baseline: { queues: ['Queue A', 'Queue B'], batches, pool: flow },
+      },
+    });
+    const toggle = el.querySelector('[data-whatif-action="split"]') as HTMLButtonElement;
+    expect(text(toggle)).toBe('Side by side');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(el.querySelector('.bx-rv-split')).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.whatIfView()).toBe('split');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    const sides = [...el.querySelectorAll('.bx-rv-split > .bx-rv-side')];
+    expect(sides.map((s) => [s.getAttribute('data-side'), s.getAttribute('aria-label')])).toEqual([
+      ['plan', 'Plan'],
+      ['whatif', 'What if'],
+    ]);
+    // The plan is a river of its own with no change labels; the what-if side keeps them.
+    expect(sides[0]!.querySelector('bx-river bx-batch-band')).not.toBeNull();
+    expect(sides[0]!.querySelector('.bx-rv-change, .bx-rv-whatif')).toBeNull();
+    expect(sides[1]!.querySelectorAll('.bx-rv-change').length).toBe(3);
+    expect(el.querySelectorAll('[data-whatif-action="apply"]').length).toBe(1);
+    toggle.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.bx-rv-split')).toBeNull();
+  });
+
+  it('takes its words from labels', () => {
+    const { el } = whatIf({
+      whatIf: { summary: '+1 agente ora', baseline: { queues: ['Queue A'], batches: [] } },
+      labels: {
+        whatIf: 'E se',
+        apply: 'Applica',
+        discard: 'Scarta',
+        split: 'Affiancati',
+        plan: 'Piano',
+      },
+    });
+    const line = el.querySelector('.bx-rv-whatif')!;
+    expect(line.getAttribute('aria-label')).toBe('E se');
+    expect([...line.querySelectorAll('button')].map((b) => text(b))).toEqual([
+      'Affiancati',
+      'Applica',
+      'Scarta',
+    ]);
+  });
+});

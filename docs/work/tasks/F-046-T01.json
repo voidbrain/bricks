@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-046-T01",
+  "parent": "F-046",
+  "title": "bx-swipe-confirm: swipe to confirm, with a tap fallback",
+  "goal": "The owner confirms a consequential action on the phone by a swipe, and anyone can confirm it by a tap",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV:F-191-T02 (NERV docs/design/F-191-T02.md, build part 6; owner 2026-12-09 \"manually (buttons?) commit and merge when green? swipe\", kept on 2026-12-11 with a tap on Approve as the other way): bx-swipe-confirm, a track dragged to its end confirms (pointer and touch) and emits confirm once; a partial drag springs back and confirms nothing",
+    "A tap fallback: a button with the same accessible name, for keyboard, switch and screen-reader users and anyone who cannot swipe; the label in the host's words; a disabled state; motion removed under prefers-reduced-motion",
+    "A spec committed failing first; every theme and mode, axe clean, 320 px; a catalogue sample; a style guide line; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/public-api.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "CHANGELOG.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-046.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 249,
+      "note": "recorded (NERV Queue B batch 7)"
+    }
+  ]
+}

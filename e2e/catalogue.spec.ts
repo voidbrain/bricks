@@ -1215,6 +1215,51 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('river (F-033-T12): a what-if labels what moved, Apply and Discard emit, Side by side shows the plan beside it; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river-whatif"]');
+      const line = river.getByRole('group', { name: 'What if' }).first();
+      await expect(line.locator('.bx-rv-whatif-summary')).toHaveText(/^\+1 agent now: Queue C/);
+      await expect(river.locator('.bx-rv-change[data-change-for="r-4"]')).toHaveText(
+        'starts 2 h earlier',
+      );
+      await expect(river.locator('.bx-rv-change[data-change-for="S-51"]')).toHaveText(
+        'ready tomorrow 07:00, was 11:00',
+      );
+      await expect(river.locator('.bx-rv-change[data-change-for="m-1"]')).toHaveText('was 14 Dec');
+      await expect(river.locator('[data-batch-id="r-9"]')).toHaveAttribute('data-whatif', '');
+      await line.getByRole('button', { name: 'Apply' }).click();
+      await expect(section.locator('[data-testid="river-whatif-events"]')).toHaveText('apply');
+      await line.getByRole('button', { name: 'Discard' }).click();
+      await expect(section.locator('[data-testid="river-whatif-events"]')).toHaveText('discard');
+      const toggle = line.getByRole('button', { name: 'Side by side' });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      await expect(
+        river.getByRole('group', { name: 'Plan' }).locator('bx-batch-band').first(),
+      ).toBeVisible();
+      await expect(river.getByRole('group', { name: 'Plan' }).locator('.bx-rv-change')).toHaveCount(
+        0,
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river-whatif"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(
+      page.locator('[data-testid="river-whatif"]').first().locator('.bx-rv-split'),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
     page,
   }) => {

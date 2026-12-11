@@ -714,6 +714,28 @@ const SPRITE =
         [stacked]="riverStacked()"
         (stackToggle)="toggleRiverStack($event)"
       />
+      <h3>River what-if</h3>
+      <bx-river
+        data-testid="river-whatif"
+        [queues]="['Queue A', 'Queue B', 'Queue C']"
+        [batches]="riverWhatIfBatches"
+        nowLabel="now 16:40"
+        [pool]="riverPool"
+        [milestones]="[{ id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2' }]"
+        [changes]="[
+          { id: 'r-4', text: 'starts 2 h earlier' },
+          { id: 'S-51', text: 'ready tomorrow 07:00, was 11:00' },
+          { id: 'm-1', text: 'was 14 Dec' },
+        ]"
+        [whatIf]="{
+          summary: '+1 agent now: Queue C takes 3 steps, Docs complete 2 days earlier',
+          added: ['Queue C', 'r-9'],
+          baseline: { queues: ['Queue A', 'Queue B'], batches: riverBatches, pool: riverPool },
+        }"
+        (apply)="riverWhatIfEvent.set('apply')"
+        (discard)="riverWhatIfEvent.set('discard')"
+      />
+      <p class="hint" data-testid="river-whatif-events">{{ riverWhatIfEvent() || 'no event yet' }}</p>
 
       <h3>Work graph</h3>
       <p class="hint">
@@ -1525,6 +1547,7 @@ export class App {
     );
   });
   protected readonly riverEvent = signal('');
+  protected readonly riverWhatIfEvent = signal('');
   protected readonly riverBlockers: readonly RiverBlocker[] = [
     { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
     {
@@ -1649,6 +1672,11 @@ export class App {
         { label: '#44', state: 'waiting' },
       ],
     },
+  ];
+  /** F-033-T12: the river with a what-if: one batch more, in a new Queue C. */
+  protected readonly riverWhatIfBatches: readonly RiverBatch[] = [
+    ...this.riverBatches,
+    { ...this.batchBands[1]!, id: 'r-9', queue: 'Queue C', label: 'C·1', zone: 'running' },
   ];
   protected readonly riverPool: readonly RiverPoolGroup[] = [
     {
