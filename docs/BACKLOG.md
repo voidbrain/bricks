@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 103.75 h agent + 0.25 h owner across 66 open steps of 17 features and 22 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 108.75 h agent + 0.25 h owner across 68 open steps of 18 features and 23 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -522,6 +522,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="b-040"></a>[🐞 B-040](#top)
+
+**bx-river: dependency lines overlap, start and end at odd points and show no direction (a second line style beside bx-work-graph's)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-040-T01 — bx-river draws its lines with bx-work-graph's line style, through one shared line part (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 on the NERV River (screenshot, Week zoom, 3 queues): "lines will be fixed too in final layout? overlapping, weid start end point, no arrows". bx-river draws every link as a curve from the middle of one batch card to the middle of another: lines run through other cards and their text, several share one path, some end in empty space, and nothing says which side waits on which. |
+| **Reproduce** | catalogue river sample (or NERV River, Week zoom) with links across three queues and to the pool. |
+| **Check** | B-040-T01: a test committed failing first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-040-t01"></a>B-040-T01 — bx-river draws its lines with bx-work-graph's line style, through one shared line part | 3.5 h | 0 h | 3.5 h | Planned | library | [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 1 steps recorded) | 3.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-040.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-040-T01: [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded. Recorded in [#266](https://github.com/voidbrain/bricks/pull/266) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
 ### <a id="f-036"></a>[✨ F-036](#top)
 
 **The surface contract as a framework-free entry point**
@@ -709,6 +747,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-047-T01: [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded. Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+### <a id="f-048"></a>[✨ F-048](#top)
+
+**Scrollbars that show only while scrolling or hovering, as a theme setting**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-048-T01 — Thin themed scrollbars, hidden until the area is scrolled, hovered or focused (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 on the NERV River (screenshot with two vertical scrollbars side by side): "so i dont need to worry about scrollbars, right? thinking about hide them when not scrolling dragging." Bricks has no scrollbar style: every scroll area draws the browser's scrollbar, always visible. |
+| **Reproduce** | catalogue, any scroll area, every theme. |
+| **Check** | F-048-T01: a test committed failing first. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-048-t01"></a>F-048-T01 — Thin themed scrollbars, hidden until the area is scrolled, hovered or focused | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded |
+| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-048.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-048-T01: [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded. Recorded in [#266](https://github.com/voidbrain/bricks/pull/266) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |

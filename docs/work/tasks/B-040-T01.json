@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "B-040-T01",
+  "parent": "B-040",
+  "title": "bx-river draws its lines with bx-work-graph's line style, through one shared line part",
+  "goal": "The owner reads at a glance what waits on what",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-11 on the NERV River (screenshot, Week zoom, 3 queues): \"lines will be fixed too in final layout? overlapping, weid start end point, no arrows\"",
+    "Owner 2026-12-11: \"should be already a defined style for arrows\". It is bx-work-graph's: .bx-wg-edge 1.5 px var(--bx-border) with an arrowhead marker (path M 0 1 L 10 5 L 0 9), lit/hover/focus var(--bx-accent) 2.5 px, critical var(--bx-accent) 3 px, waits dashed 6 3, a 12 px transparent hit path, each line a focusable button with an aria-label \"from … to …\". bx-river draws its own unstyled curves instead: a second implementation",
+    "One version: the line drawing (markers, edge and hit paths, the CSS above, keyboard and label) moves into one shared part used by bx-work-graph and bx-river; bx-work-graph's tests pass unchanged; the style guide gets a \"Dependency lines\" entry naming the style and its tokens",
+    "A test committed failing first, on a river fixture with links across queues: each river line carries the shared arrowhead marker and edge class; it starts on the prerequisite card's bottom edge and ends on the dependent card's top edge (or the pool chip) with the arrowhead; it runs in the gutters between columns and rows, never over a card's text box; parallel lines between the same columns are spread so no two share a path; a line to a step outside the river ends on its chip, never in empty space",
+    "The selected batch's lines lit, the rest as the base style; axe; 320 px; reduced motion; every theme; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/work-graph.ts",
+    "projects/bricks/components/river.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/B-040.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 3.5,
+    "baselineAgentHours": 3.5,
+    "estimateAgentHours": 3.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 266,
+      "note": "recorded"
+    }
+  ]
+}
