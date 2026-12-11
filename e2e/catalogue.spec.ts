@@ -4154,6 +4154,40 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: bars and groups take their area colour and pattern as the work graph does, axe in every theme (F-029-T04)', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+        // Library is the second area (its colour, solid), Docs the seventh (the first colour again, striped)
+        await expect(gantt.locator('[data-testid="bx-gantt-swatch"]')).toHaveCount(2);
+        await expect(
+          gantt.locator('.bx-sc[data-size="bar"][data-area-pattern="solid"]'),
+        ).toHaveCount(2);
+        await expect(
+          gantt.locator('.bx-sc[data-size="bar"][data-area-pattern="stripe"]'),
+        ).toHaveCount(1);
+        for (const g of ['Library', 'Docs'])
+          await gantt.locator(`[data-gantt-group="${g}"]`).click();
+        await expect(
+          gantt.locator('[data-testid="bx-gantt-summary"][data-area-pattern="stripe"]'),
+        ).toHaveCount(1);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+        for (const g of ['Library', 'Docs'])
+          await gantt.locator(`[data-gantt-group="${g}"]`).click();
+      }
+    }
+  });
+
   test("bx-gantt (F-049-T01): the host's controls in its bar, wrapping with it at 320 px, axe in every theme", async ({
     page,
   }) => {
