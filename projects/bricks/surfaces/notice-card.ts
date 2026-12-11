@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { BxBadge, BxCard, type BadgeTone } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type NoticeSurface } from './surface';
+import { validateSurfaceResult, type NoticeSurface } from '@voidbrain/bricks/contract';
 
 const TONE: Record<NoticeSurface['props']['tone'], BadgeTone> = {
   info: 'info',

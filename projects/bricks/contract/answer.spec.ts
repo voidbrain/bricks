@@ -82,7 +82,7 @@ describe('validateSurfaceAnswer (F-036-T01)', () => {
     );
     expect(ok(order, { order: ['c', 'a', 'b'] })).toBe(true);
     expect(ok(proposal, { decision: 'postpone', until: today, reason: null })).toBe(true);
-    expect(ok(proposal, { decision: 'approve', until: null, reason: 'fine' })).toBe(true);
+    expect(ok(proposal, { decision: 'accept', until: null, reason: 'fine' })).toBe(true);
     expect(ok(check, { result: 'pass', note: null })).toBe(true);
     expect(ok(form, { values: { ml: 12.5, note: 'ok', day: '2026-02-01' } })).toBe(true);
     expect(ok(form, { values: { ml: 0, note: null, day: null } })).toBe(true);
@@ -120,7 +120,7 @@ describe('validateSurfaceAnswer (F-036-T01)', () => {
     expect(ok(form, { values: { ml: null, note: null, day: null } })).toBe(false);
     expect(ok(form, { values: { ml: 1, note: 'far too long', day: null } })).toBe(false);
     expect(ok(check, { result: 'maybe', note: null })).toBe(false);
-    expect(ok(proposal, { decision: 'approve', until: null, reason: 'x'.repeat(501) })).toBe(false);
+    expect(ok(proposal, { decision: 'accept', until: null, reason: 'x'.repeat(501) })).toBe(false);
     expect(ok(board, { op: 'move', by: 'owner', id: 'n9', x: 0, y: 0 })).toBe(false);
     expect(ok(order, null)).toBe(false);
   });

@@ -563,7 +563,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-036-T01 — A framework-free surface contract entry point: schemas, validation and answer checks (Planned).
+💻 **→** Next: F-036-T01 — A framework-free surface contract entry point: schemas, validation and answer checks (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -575,7 +575,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-036-t01"></a>F-036-T01 — A framework-free surface contract entry point: schemas, validation and answer checks | 2 h | 0 h | 2 h | Planned | library | [PR #184](https://github.com/voidbrain/bricks/pull/184) recorded |
+| 🟡 Medium | <a id="f-036-t01"></a>F-036-T01 — A framework-free surface contract entry point: schemas, validation and answer checks | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #184](https://github.com/voidbrain/bricks/pull/184) recorded |
 | 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>

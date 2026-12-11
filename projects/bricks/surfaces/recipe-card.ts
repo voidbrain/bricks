@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { BxBadge, BxCard } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type RecipePhoto } from './surface';
+import { validateSurfaceResult, type RecipePhoto } from '@voidbrain/bricks/contract';
 
 /** `nerv-recipe-card`: a category, a title, a body kept as written, optional photos and working notes. */
 @Component({

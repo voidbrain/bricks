@@ -12,7 +12,7 @@ import {
   validateSurfaceResult,
   type ImageChoiceCandidate,
   type SurfaceValidationOptions,
-} from './surface';
+} from '@voidbrain/bricks/contract';
 
 /** The choice the owner made: a candidate id, or null for "none of these". */
 export interface ImageChoice {

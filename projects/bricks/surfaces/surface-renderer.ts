@@ -5,14 +5,14 @@ import { BxImageChoiceCard, type ImageChoice } from './image-choice-card';
 import { BxNoticeCard } from './notice-card';
 import { BxRecipeCard } from './recipe-card';
 import { BxRunwayCard, type RunwayLabels } from './runway-card';
-import { BxOwnerCheckCard, type OwnerCheckAnswer, type OwnerCheckLabels } from './owner-check-card';
-import { BxProposalCard, type ProposalAnswer, type ProposalLabels } from './proposal-card';
-import { BxOrderCard, type OrderAnswer, type OrderLabels } from './order-card';
-import { BxChoiceCard, type ChoiceAnswer, type ChoiceLabels } from './choice-card';
-import { BxFormCard, type FormAnswer, type FormLabels } from './form-card';
+import { BxOwnerCheckCard, type OwnerCheckLabels } from './owner-check-card';
+import { BxProposalCard, type ProposalLabels } from './proposal-card';
+import { BxOrderCard, type OrderLabels } from './order-card';
+import { BxChoiceCard, type ChoiceLabels } from './choice-card';
+import { BxFormCard, type FormLabels } from './form-card';
 import { BxBoardCard, type BoardLabels } from './board-card';
 import { BxStatusCard } from './status-card';
-import { validateSurfaceResult, type BoardOp } from './surface';
+import { validateSurfaceResult, type SurfaceAnswer } from '@voidbrain/bricks/contract';
 
 /** The words of the cards added from F-021 on, per card; English defaults, the consumer passes its own. */
 export interface SurfaceLabels {
@@ -24,15 +24,6 @@ export interface SurfaceLabels {
   form?: Partial<FormLabels>;
   board?: Partial<BoardLabels>;
 }
-
-/** An input surface's validated answer, with the component that gave it (F-021). */
-export type SurfaceAnswer =
-  | { component: 'nerv-owner-check-card'; answer: OwnerCheckAnswer }
-  | { component: 'nerv-proposal-card'; answer: ProposalAnswer }
-  | { component: 'nerv-order-card'; answer: OrderAnswer }
-  | { component: 'nerv-choice-card'; answer: ChoiceAnswer }
-  | { component: 'nerv-form-card'; answer: FormAnswer }
-  | { component: 'nerv-board-card'; answer: BoardOp };
 
 /**
  * Renders one genUI surface from the registered catalogue, or a rejection notice. The payload is validated here;
