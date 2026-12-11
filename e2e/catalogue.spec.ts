@@ -1280,6 +1280,47 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('icon button tooltip (B-038-T01): at the inline end of a 320 px panel it stays inside, adds no scroll and has no button border', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
+      const close = demo.getByRole('button', { name: 'Close' });
+      await close.focus();
+      const tip = demo.locator('bx-icon-button [role="tooltip"]');
+      await expect(tip).toBeVisible();
+      const [panel, box] = await Promise.all([
+        demo.locator('.bx-gp').evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, scroll: el.scrollWidth - el.clientWidth };
+        }),
+        tip.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, border: getComputedStyle(el).borderTopWidth };
+        }),
+      ]);
+      expect(box.right, theme).toBeLessThanOrEqual(panel.right);
+      expect(box.right, theme).toBeLessThanOrEqual(320);
+      expect(box.left, theme).toBeGreaterThanOrEqual(panel.left);
+      expect(panel.scroll, theme).toBeLessThanOrEqual(0);
+      expect(box.border, theme).toBe('0px');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, theme).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('search popover (F-035-T01): typing opens results by kind, arrows and Enter open one, toggles filter, axe with it open in every theme', async ({
     page,
   }) => {
