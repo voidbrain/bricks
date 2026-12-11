@@ -48,5 +48,10 @@
   "areas": [
     "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 234,
+      "note": "recorded"
+    }
+  ]
 }
