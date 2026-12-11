@@ -52,6 +52,10 @@
     {
       "pr": 244,
       "note": "river v2 second pass"
+    },
+    {
+      "pr": 249,
+      "note": "NERV Queue B batch 7"
     }
   ]
 }
