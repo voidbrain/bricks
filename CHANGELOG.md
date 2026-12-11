@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-12
+
+River, calendar and colour fixes for 𖣂 NERV: dependency lines in bx-work-graph's style through one shared part (B-040), thin themed scrollbars (F-048), a host slot in the gantt bar (F-049), a code block with Copy (F-047), dark-host control colours (B-037), tooltips inside their panel (B-038), calendar chips with their text and day deselect (B-039, B-042), Stack card clicks (B-041) and row card fixes (B-033, B-034, B-035).
+
 ### Added
 - `bx-gantt` bar actions and an optional title (F-049-T01, for 𖣂 NERV B-327: the Timeline's own controls in the gantt's bar): content marked `bx-gantt-actions` is drawn in the bar after the zoom, navigation and view groups, in their order and wrapping with them on a phone; `showTitle` (true by default) set to false leaves the visible title out, while `label` still names the control groups and the chart. Nothing breaks.
 - Thin themed scrollbars (F-048-T01, 𖣂 NERV owner on the river's two side-by-side scrollbars: "hide them when not scrolling"): every scroll area under a theme root draws thin scrollbars in `--bx-scrollbar-thumb` and `--bx-scrollbar-track` (new component tokens) only while it is hovered (a wheel or a drag) or holds keyboard focus; hidden, they keep their room, so nothing shifts. Mono keeps them visible, and forced colours use the system's. A programmatic scroll with neither shows none. Nothing breaks; a host scroll area under a theme root takes the style too.
