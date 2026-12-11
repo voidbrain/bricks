@@ -47,13 +47,17 @@ import {
   BxStepCard,
   BxDraftBar,
   BxBatchBand,
+  BxGroupPanel,
+  type GroupPanelAction,
   BxRiver,
   BxSearchPopover,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
   type RiverBatch,
-  type RiverDay,
+  type RiverBlocker,
+  type RiverPoolGroup,
+  type RiverTrain,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -100,6 +104,7 @@ import {
 } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
 import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
 import { samples } from './samples';
@@ -180,9 +185,11 @@ const SPRITE =
     BxStepCard,
     BxDraftBar,
     BxBatchBand,
+    BxGroupPanel,
     BxSearchPopover,
     BxRiver,
     BxWorkGraph,
+    ChatDemo,
     CommsDemo,
     LiveDemo,
     NgTemplateOutlet,
@@ -503,6 +510,9 @@ const SPRITE =
       <h3>Message log and composer</h3>
       <cat-comms-demo [theme]="key" />
 
+      <h3>Chat, inline and in a floating popover</h3>
+      <cat-chat-demo [theme]="key" />
+
       <h3>Layout</h3>
       <div class="bx-stack bx-gap-4" data-testid="layout-stack">
         <div class="bx-cluster bx-gap-2">
@@ -546,6 +556,17 @@ const SPRITE =
           <bx-stat label="Open alerts" value="0" />
         </div>
       </bx-card>
+
+      <div class="card-room" data-testid="card-fill-room">
+        <bx-card [heading]="'Steps (' + key + ')'" [headingLevel]="4" fill data-testid="card-fill">
+          <p class="flush">Fill: the card takes the room's height and the list below takes the rest.</p>
+          <ul bx-card-grow class="card-fill-list" tabindex="0" [attr.aria-label]="'Steps list (' + key + ')'">
+            @for (n of fillSteps; track n) {
+              <li>Step {{ n }}</li>
+            }
+          </ul>
+        </bx-card>
+      </div>
 
       <h3>Live-view helper</h3>
       <cat-live-demo />
@@ -615,7 +636,31 @@ const SPRITE =
           hoursLeftLabel="h rimaste"
         />
       </div>
+      <div class="bx-stack bx-gap-2" data-testid="batch-bands-steps">
+        <bx-batch-band [batch]="steppedBand" [stacked]="true" (stepOpen)="batchEvent.set('step: ' + $event)" />
+        <bx-batch-band
+          [batch]="steppedBand"
+          [queued]="true"
+          [statusLabels]="{ running: 'in corso' }"
+          [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
+        />
+      </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
+
+      <h3>Group panel</h3>
+      <div class="group-panel-demo" data-testid="group-panel">
+        <bx-group-panel
+          [heading]="'Night run, Thursday (' + key + ')'"
+          kind="Night run"
+          [meta]="['Queue A', 'starts 22:00', '5 h']"
+          [steps]="groupSteps"
+          [actions]="groupActions"
+          (stepOpen)="groupEvent.set('step: ' + $event)"
+          (action)="groupEvent.set('action: ' + $event)"
+          (closed)="groupEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="group-events">{{ groupEvent() || 'no event yet' }}</p>
 
       <h3>Search popover</h3>
       <bx-search-popover
@@ -648,8 +693,14 @@ const SPRITE =
           { id: 'n1', label: 'Night 9 Dec 01:00', planned: true },
           { id: 'n2', label: 'Night 10 Dec 01:00', planned: false },
         ]"
-        [blockers]="[{ id: 'k1', text: 'S-24 waits for 15 Dec' }]"
-        [days]="riverDays"
+        [blockers]="riverBlockers"
+        [pool]="riverPool"
+        [milestones]="[{ id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2' }]"
+        [parked]="riverParked"
+        (stepOpen)="riverEvent.set('step: ' + $event)"
+        (stepMenu)="riverEvent.set('menu: ' + $event.id)"
+        (groupExpand)="riverEvent.set('expand: ' + $event)"
+        [trains]="riverTrains"
         [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
@@ -719,12 +770,24 @@ const SPRITE =
         [highlight]="workGraphLineage()"
         (nodeFocus)="workGraphFocus.set($event)"
       />
+      <p class="hint">Matrix rows by lane; each card and row names its queue with a runner icon.</p>
+      <bx-work-graph
+        data-testid="work-graph-lanes"
+        layoutMode="matrix"
+        matrixRowsBy="lane"
+        matrixColumnsBy="state"
+        [showControls]="true"
+        [label]="'Work by lane (' + key + ')'"
+        [nodes]="workGraphLaneNodes"
+        [edges]="[]"
+      />
 
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
         [items]="ganttItems"
         [markers]="ganttMarkers"
+        today="2026-12-07"
         (itemSelect)="ganttSelected.set($event)"
       />
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
@@ -740,8 +803,26 @@ const SPRITE =
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
+        (slotSelect)="calendarEvent.set('free: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Planner (week and month, the same cells)</h4>
+      <bx-calendar
+        data-testid="calendar-planner"
+        [label]="'Plan (' + key + ')'"
+        anchorDate="2026-12-07"
+        [planner]="true"
+        [sessions]="[
+          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+          { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+        ]"
+        [nightSlots]="[
+          { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
+          { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
+        ]"
+        (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
+        (daySelect)="calendarEvent.set('day: ' + $event)"
+      />
 
       <h3>Loading</h3>
       <div data-testid="loading" aria-busy="true">
@@ -877,6 +958,24 @@ const SPRITE =
           <p class="flush">Reset the relay to its defaults? This clears its queue and pairings.</p>
           <bx-button bx-dialog-actions variant="primary" (pressed)="openDialog.set(null)">Confirm</bx-button>
           <bx-button bx-dialog-actions variant="ghost" (pressed)="openDialog.set(null)">Cancel</bx-button>
+        </bx-dialog>
+      </div>
+
+      <h3>Side sheet</h3>
+      <div class="side-sheet-box" data-testid="side-sheet-demo">
+        <div class="row">
+          @for (relay of sideRelays; track relay) {
+            <bx-button size="sm" (pressed)="sideSheet.set({ key, relay })">{{ relay }} ({{ key }})</bx-button>
+          }
+        </div>
+        <bx-dialog
+          side
+          [open]="sideSheet()?.key === key"
+          [heading]="sideSheet()?.relay + ' (' + key + ')'"
+          resizeLabel="Resize the detail"
+          (closed)="closeSideSheet(key)"
+        >
+          <p class="flush">Queue depth, pairings and the last sync of this relay show here, beside the list.</p>
         </bx-dialog>
       </div>
 
@@ -1082,6 +1181,15 @@ const SPRITE =
     .series-blue {
       color: var(--bx-series-blue);
     }
+    /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
+    .side-sheet-box {
+      position: relative;
+      transform: translateZ(0);
+      min-block-size: 20rem;
+      padding: var(--bx-space-3);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius);
+    }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -1110,9 +1218,26 @@ const SPRITE =
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
     }
+    .group-panel-demo {
+      max-block-size: 220px;
+      max-inline-size: 480px;
+    }
+    .group-panel-demo bx-group-panel {
+      block-size: 220px;
+    }
     .hint {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
+    }
+    .card-room {
+      display: flex;
+      flex-direction: column;
+      block-size: 240px;
+      margin-block-start: var(--bx-space-3);
+    }
+    .card-fill-list {
+      margin: 0;
+      overflow: auto;
     }
     .stats {
       --bx-grid-min: 9rem;
@@ -1163,6 +1288,7 @@ export class App {
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;
   protected readonly icons = ICON_NAMES;
+  protected readonly fillSteps = Array.from({ length: 20 }, (_, i) => i + 1);
   protected readonly workshopViews = [
     { icon: 'graph', label: 'Graph' },
     { icon: 'tree', label: 'Tree' },
@@ -1321,6 +1447,42 @@ export class App {
   protected readonly stepCardEvent = signal('');
   protected readonly draftEvent = signal('');
   protected readonly batchEvent = signal('');
+  protected readonly groupEvent = signal('');
+  protected readonly groupActions: readonly GroupPanelAction[] = [
+    { id: 'pause', label: 'Pause' },
+    { id: 'move', label: 'Move' },
+    { id: 'stop', label: 'Stop', tone: 'danger' },
+  ];
+  protected readonly groupSteps: readonly StepCardItem[] = [
+    {
+      id: 'S-11',
+      title: 'Draw the river legend',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '2 h · agent',
+    },
+    {
+      id: 'S-12',
+      title: 'Sort the table by date',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '1.5 h · agent',
+    },
+    {
+      id: 'S-13',
+      title: 'Write the release notes',
+      projectMark: '▲',
+      projectLabel: 'Sample',
+      meta: '1 h · agent',
+    },
+    {
+      id: 'S-14',
+      title: 'Check the phone layout',
+      projectMark: '▲',
+      projectLabel: 'Sample',
+      meta: '0.5 h · owner',
+    },
+  ];
   protected readonly searchEvent = signal('');
   protected readonly searchQuery = signal('');
   protected readonly searchFields = signal<readonly string[]>(['id', 'title']);
@@ -1350,6 +1512,15 @@ export class App {
     );
   });
   protected readonly riverEvent = signal('');
+  protected readonly riverBlockers: readonly RiverBlocker[] = [
+    { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
+    {
+      id: 'S-31',
+      title: 'Read the old ledger',
+      text: 'waits on X-7, not in any backlog',
+      kind: 'problem',
+    },
+  ];
   protected readonly batchBands: readonly BatchBandItem[] = (
     [
       ['b-1', 'A·1', 'Queue A', 10, 10, 0, 'done'],
@@ -1372,8 +1543,43 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
+  protected readonly steppedBand: BatchBandItem = {
+    id: 'b-5',
+    label: 'A·5',
+    queue: 'Queue A',
+    done: 2,
+    total: 5,
+    hoursLeft: 6,
+    status: 'running',
+    steps: (
+      [
+        ['S-41', 'done', 'Draw the band'],
+        ['S-42', 'done', 'Test the band'],
+        ['S-43', 'running', 'Wire the river to the queue so every batch lands with its train'],
+        ['S-44', 'todo', 'Check the colours', true],
+        ['S-45', 'todo', 'Write the guide', false, true],
+      ] as const
+    ).map(([id, state, title, owner, waitsOnOwner]) => ({
+      id,
+      state,
+      owner,
+      waitsOnOwner,
+      category: workGraphAreaStyle(owner ? 'docs' : 'code', ['code', 'docs']),
+      card: {
+        id,
+        title,
+        projectMark: '📡',
+        projectLabel: 'Relay',
+        categoryIcon: owner ? 'owner-check' : 'code',
+        categoryLabel: owner ? 'Owner check' : 'Code',
+        state: state === 'done' ? ('done' as const) : ('available' as const),
+        stateWord: state === 'todo' ? 'to do' : state,
+        meta: '2 h · 18:00',
+      },
+    })),
+  };
   protected readonly riverBatches: readonly RiverBatch[] = [
-    { ...this.batchBands[0]!, id: 'r-1', zone: 'past' },
+    { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
@@ -1391,7 +1597,6 @@ export class App {
       label: 'B·3',
       status: 'waiting',
       zone: 'future',
-      day: 'd1',
     },
     {
       ...this.batchBands[1]!,
@@ -1399,21 +1604,64 @@ export class App {
       label: 'A·4',
       status: 'waiting',
       zone: 'future',
-      day: 'd2',
     },
   ];
-  protected readonly riverDays: readonly RiverDay[] = [
+  protected readonly riverTrains: readonly RiverTrain[] = [
     {
-      id: 'd1',
-      label: 'Wed 10 Dec',
-      night: { label: 'Night 01:00', planned: true, free: '3 h free' },
-      marks: [{ id: 'm1', label: 'Owner session 19:00' }],
+      id: 't-1',
+      label: 'Train 3',
+      state: 'passed',
+      landed: true,
+      day: 'Tue 9 Dec',
+      prs: [{ label: '#31', state: 'passed', merged: true }],
     },
     {
-      id: 'd2',
-      label: 'Thu 11 Dec',
-      night: { label: 'Night 01:00', planned: false, free: '6 h free' },
+      id: 't-2',
+      label: 'Train 4',
+      state: 'running',
+      prs: [
+        { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
+        { label: '#42', state: 'running' },
+        { label: '#43', state: 'failed' },
+        { label: '#44', state: 'waiting' },
+      ],
     },
+  ];
+  protected readonly riverPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g-1',
+      label: '~22:00 today',
+      steps: [
+        {
+          id: 'S-51',
+          title: 'Write the river guide',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          area: 'Docs',
+          areaStyle: workGraphAreaStyle('docs', ['core', 'web', 'docs']),
+          meta: '2 h',
+          dependsOn: ['r-4'],
+        },
+        {
+          id: 'S-52',
+          title: 'Check the colours on a phone',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          meta: '1 h',
+          owner: true,
+        },
+      ],
+    },
+    {
+      id: 'g-2',
+      label: 'tomorrow ~01:00',
+      day: 'Fri 12 Dec',
+      steps: [{ id: 'S-53', title: 'Ship the river', projectMark: '🛰', meta: '3 h' }],
+    },
+    { id: 'g-3', label: 'next week', day: 'Mon 15 Dec', count: 6 },
+  ];
+  protected readonly riverParked: readonly RiverBlocker[] = [
+    { id: 'S-61', title: 'Old idea', text: 'parked until January' },
   ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
@@ -1475,6 +1723,56 @@ export class App {
       critical: true,
     },
   ];
+  /** F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks. */
+  protected readonly workGraphLaneNodes: readonly WorkGraphNode[] = [
+    {
+      id: 'L-01',
+      label: 'Port the parser',
+      rank: 1,
+      remainingHours: 2,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+      lane: 'agent',
+      queue: 'Q1',
+    },
+    {
+      id: 'L-02',
+      label: 'Long test run',
+      rank: 2,
+      remainingHours: 6,
+      actualHours: null,
+      slack: null,
+      state: 'locked',
+      critical: false,
+      lane: 'night',
+      queue: 'Q2',
+    },
+    {
+      id: 'L-03',
+      label: 'Pick a colour',
+      rank: 3,
+      remainingHours: 0.5,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+      lane: 'owner',
+    },
+    {
+      id: 'L-04',
+      label: 'Write the guide',
+      rank: 4,
+      remainingHours: 1,
+      actualHours: null,
+      slack: null,
+      state: 'done',
+      critical: false,
+      lane: 'agent',
+      queue: 'Q1',
+    },
+  ];
   protected readonly workGraphEdges: readonly WorkGraphEdge[] = [
     { from: 'S-01', to: 'S-02', critical: false },
     { from: 'S-01', to: 'S-03', critical: false },
@@ -1496,17 +1794,25 @@ export class App {
       id: 'G-01',
       label: 'Core tokens',
       group: 'Library',
-      start: '2026-12-07',
+      // F-029-T03: an instant with its time; the Day view places it at 09:00, the others on its day.
+      start: '2026-12-07T09:00',
       end: '2026-12-10',
       tone: 'accent',
+      // F-029-T02: a compact row: an icon and a short label on the left, the full text in the bar's details.
+      icon: 'check',
+      short: 'G-01',
+      detail: 'Core tokens for every theme, with their contrast checks',
     },
     {
       id: 'G-02',
-      label: 'Weekend build',
+      // F-029-T02: a title longer than its bar: the bar shows a placeholder, the details the whole title.
+      label: 'Weekend build: the catalogue, the package and the release notes for every theme',
       group: 'Library',
       start: '2026-12-12',
       end: '2026-12-14',
       tone: 'ok',
+      icon: '🧱',
+      short: 'G-02',
     },
     { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
   ];
@@ -1515,7 +1821,13 @@ export class App {
     { id: 'M-2', label: 'Launch', date: '2026-12-18', kind: 'goal' },
   ];
   protected readonly calendarSessions = signal<CalendarSession[]>([
-    { id: 'SES-1', date: '2026-12-07', label: 'Owner check', items: ['F-01', 'F-02'] },
+    {
+      id: 'SES-1',
+      date: '2026-12-07',
+      label: 'Owner check',
+      items: ['F-01', 'F-02'],
+      time: { start: '19:00', end: '20:30' },
+    },
     {
       id: 'SES-2',
       date: '2026-12-13',
@@ -1533,13 +1845,21 @@ export class App {
   ]);
   protected readonly calendarEvent = signal('');
   protected readonly calendarNightSlots: CalendarNightSlot[] = [
-    { id: 'N-1', date: '2026-12-08', items: ['F-03'], hours: 4, model: 'gemma4:12b' },
+    {
+      id: 'N-1',
+      date: '2026-12-08',
+      items: ['F-03'],
+      hours: 4,
+      model: 'gemma4:12b',
+      time: { start: '23:00', end: '05:00' },
+    },
     {
       id: 'N-2',
       date: '2026-12-13',
       items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
       hours: 6,
       model: 'gemma4:12b',
+      free: 2,
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
@@ -1602,6 +1922,11 @@ export class App {
       this.workGraphNodes.map((n) => [n.id, lineage.has(n.id) ? 'lineage' : 'dim']),
     ) as Record<string, WorkGraphHighlight>;
   });
+  /** Opening another theme's sheet closes this one; its late `closed` must not clear the new one. */
+  protected closeSideSheet(key: string): void {
+    if (this.sideSheet()?.key === key) this.sideSheet.set(null);
+  }
+
   protected toggleWorkGraph(id: string): void {
     this.workGraphSelected.update((ids) =>
       ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
@@ -1615,6 +1940,8 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly openDialog = signal<string | null>(null);
+  protected readonly sideRelays = ['Relay north', 'Relay south'];
+  protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
   protected readonly timedToast = signal<string | null>(null);
   protected readonly approval = signal('');
   protected readonly emptyAction = signal('');
@@ -1691,20 +2018,37 @@ export class App {
       ),
     );
   }
-  /** F-006-T16: a first-column icon opens the row panel of an expandable row. */
+  /**
+   * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square.
+   * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
+   */
   protected readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },
+    { id: 'area', label: 'Area' },
     { id: 'steps', label: 'Steps', align: 'end' },
+    { id: 'checked', label: 'Checked', sortable: true },
   ];
   protected readonly projectRows: readonly TableRow[] = [
     {
       id: 'relay',
       expandable: true,
-      cells: { project: { kind: 'icon', icon: '🛰', name: 'Relay' }, steps: '3' },
+      cells: {
+        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
+        steps: '3',
+        checked: '1 Jan',
+      },
+      sort: { checked: '2027-01-01' },
     },
     {
       id: 'antenna',
-      cells: { project: { kind: 'icon', icon: '📡', name: 'Antenna' }, steps: '1' },
+      cells: {
+        project: { kind: 'icon', icon: '📡', name: 'Antenna' },
+        area: { kind: 'area', label: 'Mast', colorSlot: 'series-orange' },
+        steps: '1',
+        checked: '11 Dec',
+      },
+      sort: { checked: '2026-12-11' },
     },
   ];
   /** F-030-T01: the menu demo, one open theme at a time. */
@@ -1713,6 +2057,8 @@ export class App {
     { label: 'Archive', value: 'archive', disabled: true },
     { label: 'Rename', value: 'rename' },
     { label: 'Delete', value: 'delete' },
+    // B-027-T01: a label wider than the menu's 160 px minimum, as NERV's "Dai priorità a questo".
+    { label: 'Prioritise this one and what it needs', value: 'prioritise' },
   ];
   protected readonly openMenu = signal('');
   protected readonly menuAt = signal<MenuPoint | null>(null);

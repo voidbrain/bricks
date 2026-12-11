@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { BxBadge, BxCard, type BadgeTone } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type StatusSurface } from './surface';
+import { validateSurfaceResult, type StatusSurface } from '@voidbrain/bricks/contract';
 
 const TONE: Record<StatusSurface['props']['status'], BadgeTone> = {
   ok: 'ok',

@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-card fill: the card takes its parent's height and its body scrolls or hands the height to one child",
   "goal": "NERV's Workshop page can draw its panel as bx-card and keep the full-height layout (for 𖣂 NERV:F-130-T24)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV:F-130-T20 (Queue A, batch 1): NERV's Workshop page makes its panel fill the window below the header, with the steps view growing and scrolling inside (CSS on the panel's direct children). bx-card wraps its content in an inner body with overflow hidden, so a consumer cannot reach that layout from outside",
     "A fill input: the card takes its parent's height (flex 1, min-height 0), the body is a flex column that scrolls inside the card, and a projected child marked to grow takes the rest of the height",
-    "Without fill nothing changes. Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row"
+    "Without fill nothing changes. Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -47,6 +48,14 @@
   "prs": [
     {
       "pr": 188
+    },
+    {
+      "pr": 238,
+      "note": "NERV Queue A batch 18"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

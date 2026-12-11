@@ -16,7 +16,7 @@ const PURE_GLOBS = [
   'projects/bricks/themes/**/*.ts',
   'projects/bricks/foundations/**/*.ts',
   'projects/bricks/live/**/*.ts',
-  'projects/bricks/surfaces/surface.ts',
+  'projects/bricks/contract/**/*.ts',
 ];
 
 export default tseslint.config(

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "F-003-T08",
+  "parent": "F-003",
+  "title": "bx-data-table: a cell's sort value, so dates sort by day",
+  "goal": "A column of dates in words sorts by the day, not by its text",
+  "status": "implemented",
+  "acceptance": [
+    "Demand: 𖣂 NERV F-170-T21 (owner 2026-12-09: the calendar's Not scheduled as a real table, sortable by Proposed and Hours). The Proposed cell reads a day in words (\"11 Dec\"), and bx-data-table sorts by cell text, so \"1 Jan\" comes before \"11 Dec\"",
+    "A row may carry a sort value per column (for example `sort: { proposed: '2026-12-11' }`) that the sort compares instead of the cell's text; cells without one sort by text as now; nothing breaks",
+    "Unit tests committed failing first; the catalogue demo sorts a date column by day; Playwright with axe in every theme; CHANGELOG under Unreleased; a style-guide line",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/patterns/data-table.ts",
+    "projects/bricks/patterns/data-table.spec.ts",
+    "projects/catalogue/**",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-003.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 224,
+      "note": "recorded"
+    },
+    {
+      "pr": 234,
+      "note": "batch 14"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
+}

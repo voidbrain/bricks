@@ -4,9 +4,10 @@
   "parent": "F-004",
   "title": "🧑‍🔧 Owner creates the npm organisation voidbrain",
   "goal": "The @voidbrain scope exists on npm",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
-    "Done 2026-11-25 (owner, relayed by the coordinator): npm organisation `voidbrain` created; the @voidbrain scope is reserved"
+    "Done 2026-11-25 (owner, relayed by the coordinator): npm organisation `voidbrain` created; the @voidbrain scope is reserved",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: verified above; trusted publishing has published every release since 0.3.0 (latest 0.21.0, release run 48676956629)"
   ],
   "dependsOn": [
     "F-004-T02"
@@ -24,16 +25,22 @@
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
-  "ownerLink": "docs/work/records/F-004.md",
+  "ownerLink": "docs/archive/backlog-2026.md",
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Done 2026-11-25 by the owner. Not a measurement.",
+    "basis": "Done 2026-11-25 by the owner. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-11-25",
     "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0,
     "estimateAgentHours": 0,
     "ownerKind": "procedure"
-  }
+  },
+  "prs": [
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
 }

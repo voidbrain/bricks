@@ -8,12 +8,13 @@ import {
   output,
 } from '@angular/core';
 import { BxButton, BxCard, BxFormField } from '@voidbrain/bricks/components';
-import { isFormDate, validateSurfaceResult, type FormField, type FormSurface } from './surface';
-
-/** The owner's answer to a form surface: each field's typed value by id; `null` for an empty optional field. */
-export interface FormAnswer {
-  values: Record<string, number | string | null>;
-}
+import {
+  isFormDate,
+  validateSurfaceResult,
+  type FormField,
+  type FormSurface,
+  type FormAnswer,
+} from '@voidbrain/bricks/contract';
 
 /** Why a field's text is not a value it takes. */
 export type FormError = 'required' | 'number' | 'range' | 'date' | 'long';

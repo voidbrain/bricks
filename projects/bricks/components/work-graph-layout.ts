@@ -6,7 +6,7 @@ export type WorkGraphNodeState = 'done' | 'available' | 'locked' | 'blocked';
 export type WorkGraphKanbanColumn = 'in-progress' | 'in-pr' | 'planned' | 'done';
 export type WorkGraphLayoutMode =
   'queue' | 'situation' | 'matrix' | 'treemap' | 'tree' | 'list' | 'fixed' | 'free';
-export type WorkGraphMatrixRowBy = 'area' | 'project' | 'queue';
+export type WorkGraphMatrixRowBy = 'area' | 'project' | 'queue' | 'lane';
 export type WorkGraphMatrixColumnBy = 'state' | 'kanban' | 'week';
 
 export interface WorkGraphNode {
@@ -25,6 +25,8 @@ export interface WorkGraphNode {
   project?: string;
   projectIcon?: string;
   queue?: string;
+  /** F-017-T16: who runs the step (agent, night, owner), in the host's words; the matrix can group rows by it. */
+  lane?: string;
   kanban?: WorkGraphKanbanColumn;
   week?: string;
   /** F-006-T18: the step's category icon (a bricks icon name) and its label, shown on its card. */
@@ -586,7 +588,7 @@ const KANBAN_COLUMNS: readonly WorkGraphKanbanColumn[] = [
   'done',
 ];
 
-/** Matrix: rows by area, project or queue; columns by state, Kanban or forecast week. */
+/** Matrix: rows by area, project, queue or lane; columns by state, Kanban or forecast week. */
 export function layoutMatrix(
   nodes: readonly WorkGraphNode[],
   options: { rowsBy: WorkGraphMatrixRowBy; columnsBy: WorkGraphMatrixColumnBy },

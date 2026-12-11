@@ -4,10 +4,11 @@
   "parent": "F-003",
   "title": "Live-view helper: render once, update changed values, keyed rows",
   "goal": "A framework-free helper for non-Angular pages",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
     "setText, setAttr and a keyed-row patcher (add, remove, move, patch) in a framework-free folder, unit-tested",
-    "Same rules as NERV B-145; no innerHTML after first render"
+    "Same rules as NERV B-145; no innerHTML after first render",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: verified 2026-11-26 above; published since @voidbrain/bricks 0.3.0 (tag v0.3.0, release run 45722880536)"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,7 +33,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Implemented 2026-11-25 in PR #9 for non-Angular live views (NERV B-145); verification is green CI on PR #9 and merge. Verified 2026-11-26: PR #9 merged with green CI (cross-project audit proposal 2, accepted by the owner 2026-11-26). Not a measurement.",
+    "basis": "Implemented 2026-11-25 in PR #9 for non-Angular live views (NERV B-145); verification is green CI on PR #9 and merge. Verified 2026-11-26: PR #9 merged with green CI (cross-project audit proposal 2, accepted by the owner 2026-11-26). Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-11-26",
     "agentHours": 0,
     "ownerHours": 0,
@@ -45,6 +46,10 @@
     {
       "pr": 9,
       "note": "framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views)"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

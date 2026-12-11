@@ -67,3 +67,14 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 ## 2026-12-09 — merge train #211
 
 [#211](https://github.com/voidbrain/bricks/pull/211): #207, #209 merged together from main and tested by one CI run (owner 2026-12-09: trains in every project).
+
+## 2026-12-11 — main `9ccf17a`
+
+[#241](https://github.com/voidbrain/bricks/pull/241): Queue A batch 22 reconcile: PRs #67 to #240 (169) merged on green CI (`npm run reconcile:draft`, none failed). The header moves from `541f0c0` to `9ccf17a`.
+
+- Closed on their release (`work:close --release`): B-013, B-014, B-025 in 0.21.0 (release run 48676956629); B-023, F-038, F-039, F-041 in 0.20.0 (release run 48520632887); F-004 on its verified owner steps (trusted publishing since 0.3.0, release run 45722880536).
+- Steps closed in open records: F-006-T09, F-017-T16, F-029-T01, F-029-T10, F-029-T11, F-033-T06 (0.21.0); F-006-T18, F-029-T08, F-029-T09, F-033-T04 (0.20.0); F-003-T01, F-003-T03, F-003-T07 (verified 2026-11-26, published since 0.3.0).
+- Archived: B-002 to B-008, B-012, F-001, F-002, F-010, F-012, F-021 to F-024, F-026 to F-028 were already marked Closed (sweeps of 2026-12-06 to 2026-12-09) but still in the active records; they move to the archive under their closing day. The owner steps of F-001 and F-004 link the archive now.
+- Stay Implemented, merged after v0.21.0 and in no release yet: B-027-T01, B-029-T01, B-029-T02, F-003-T08, F-006-T19, F-006-T20, F-006-T21, F-029-T02, F-029-T03, F-036-T01, F-044-T01, F-045-T01. They close with the release that carries them (the owner's OK).
+- Named by no record, and needing none: #67, #138, #149, #150, #159 (closing sweeps), #96, #154, #155 (records only), #130 (release 0.12.0), #106 (dependency bump).
+- Left for later, outside a reconcile: the harness is on v10.27.0 and v12.9.2 is out (a harness reconcile with its own review); `check:freshness` asks to re-estimate the open steps (median actual/baseline 0.63).

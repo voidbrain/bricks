@@ -1,4 +1,4 @@
-import { Component, computed, input, numberAttribute } from '@angular/core';
+import { booleanAttribute, Component, computed, input, numberAttribute } from '@angular/core';
 
 export const CARD_HEADING_LEVELS = [2, 3, 4, 5, 6] as const;
 export type CardHeadingLevel = (typeof CARD_HEADING_LEVELS)[number];
@@ -14,9 +14,12 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
  * A raised panel. Give it a `heading` for a header row with a heading and a meta slot (`[bx-card-meta]`): the card
  * then is a region named by that heading. Without a heading, a `label` names the region instead. The header's look
  * comes from component tokens (`--bx-card-title`, `--bx-card-header-bg`, `--bx-card-header-fg`); eva fills it as a bar.
+ * With `fill` the card takes its parent's height, its body scrolls inside it, and a child marked `bx-card-grow` comes
+ * after the rest of the body and takes the height left (F-006-T19).
  */
 @Component({
   selector: 'bx-card',
+  host: { '[class.fill]': 'fill()' },
   template: `
     <section
       class="card"
@@ -48,6 +51,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       }
       <div class="body">
         <ng-content />
+        <div class="grow"><ng-content select="[bx-card-grow]" /></div>
       </div>
     </section>
   `,
@@ -101,6 +105,33 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       gap: var(--bx-card-gap);
       padding: var(--bx-card-padding);
     }
+    .grow {
+      display: contents;
+    }
+    :host(.fill) {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+    :host(.fill) .card {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      min-block-size: 0;
+    }
+    :host(.fill) .body {
+      flex: 1 1 0;
+      min-block-size: 0;
+      overflow: auto;
+    }
+    :host(.fill) .grow {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      flex: 1 1 0;
+      min-block-size: 0;
+    }
   `,
 })
 export class BxCard {
@@ -112,6 +143,8 @@ export class BxCard {
   readonly headingLevel = input<CardHeadingLevel, unknown>(2, { transform: toHeadingLevel });
   /** The heading's id (generated when empty), for links and `aria-labelledby` elsewhere. */
   readonly headingId = input<string>('');
+  /** Takes the parent's height; the body scrolls and a `bx-card-grow` child takes the height left. */
+  readonly fill = input(false, { transform: booleanAttribute });
 
   private readonly generatedId = `bx-card-heading-${nextHeadingId++}`;
   protected readonly id = computed(() => this.headingId() || this.generatedId);

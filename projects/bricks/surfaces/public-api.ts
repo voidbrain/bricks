@@ -1,4 +1,4 @@
-export * from './surface';
+export * from '@voidbrain/bricks/contract';
 export * from './status-card';
 export * from './notice-card';
 export * from './checklist-card';
