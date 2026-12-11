@@ -283,6 +283,57 @@ test.describe('catalogue', () => {
     await expect(menu).toBeHidden();
   });
 
+  test('B-027-T01: a bx-menu opened near the right edge of a 390 px page keeps each label on one line, inside the screen, axe clean in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
+      const area = demo.getByTestId('menu-area');
+      const openAt = async (x: number) => {
+        await area.scrollIntoViewIfNeeded();
+        const areaBox = (await area.boundingBox())!;
+        await area.dispatchEvent('contextmenu', { clientX: x, clientY: areaBox.y + 5 });
+      };
+      // Opened last far to the right on a wider window (a phone turned), the menu is measured where it was.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await openAt(1100);
+      await expect(demo.getByRole('menu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 390, height: 800 });
+      // Where NERV's card menu opens at 390 px: about 167 px from the right edge.
+      await openAt(223);
+      const menu = demo.getByRole('menu');
+      await expect(menu).toBeVisible();
+      const items = menu.getByRole('menuitem');
+      // One line each: a label's text boxes all start at one height.
+      const lines = await items.evaluateAll((list) =>
+        list.map((i) => {
+          const range = document.createRange();
+          range.selectNodeContents(i);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        }),
+      );
+      expect(lines, theme).toEqual(lines.map(() => 1));
+      const box = (await menu.boundingBox())!;
+      expect(box.x, theme).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, theme).toBeLessThanOrEqual(390);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      expect(
+        results.incomplete.map((v) => v.id),
+        theme,
+      ).not.toContain('color-contrast');
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
+  });
+
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
     page,
   }) => {
