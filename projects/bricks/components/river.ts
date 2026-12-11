@@ -15,6 +15,7 @@ import {
 import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
+import { BxMeter } from './meter';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
@@ -49,6 +50,8 @@ export interface RiverPrCell {
   readonly label: string;
   readonly state: RiverCheckState;
   readonly href?: string;
+  /** Merged into main: counted by the train's meter. */
+  readonly merged?: boolean;
 }
 
 /**
@@ -158,6 +161,8 @@ export interface RiverLabels {
   readonly hoursLeft: string;
   /** Names the Landing zone (F-033-T07). */
   readonly landing: string;
+  /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
+  readonly merged: string;
   /** Names the pool under the queues (F-033-T08). */
   readonly pool: string;
   /** The folded Parked group's word. */
@@ -194,6 +199,7 @@ const DEFAULT_LABELS: RiverLabels = {
   done: 'done',
   hoursLeft: 'h left',
   landing: 'Landing',
+  merged: '{merged} of {total} merged',
   pool: 'Not in a batch yet',
   parked: 'Parked',
   steps: 'steps',
@@ -262,6 +268,7 @@ interface RiverPath {
     BxBatchBand,
     BxDisclosure,
     BxIcon,
+    BxMeter,
     BxStepCard,
     BxTabs,
     BxTabPanel,
@@ -483,6 +490,13 @@ interface RiverPath {
           <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
           <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>
         </p>
+        @if (t.prs.length) {
+          <!-- Owner 2026-12-11: a train's progress bar, its PRs merged out of its PRs, in words. -->
+          <p class="bx-rv-train-progress">
+            <bx-meter [label]="mergedText(t)" [value]="mergedCount(t)" [max]="t.prs.length" tone="ok" />
+            <span class="bx-rv-train-merged" aria-hidden="true">{{ mergedText(t) }}</span>
+          </p>
+        }
         <ul class="bx-rv-prs">
           @for (pr of t.prs; track $index) {
             <li class="bx-rv-pr" [attr.data-state]="pr.state">
@@ -687,6 +701,16 @@ interface RiverPath {
     .bx-rv-train-label {
       font-weight: var(--bx-font-weight-bold);
     }
+    .bx-rv-train-progress {
+      display: grid;
+      grid-template-columns: minmax(0, 12rem) auto;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin: 0;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
     .bx-rv-prs {
       display: flex;
       flex-wrap: wrap;
@@ -859,6 +883,14 @@ export class BxRiver {
   }
   protected checkWord(state: RiverCheckState): string {
     return this.words().checks[state] ?? state;
+  }
+  protected mergedCount(t: RiverTrain): number {
+    return t.prs.filter((p) => p.merged).length;
+  }
+  protected mergedText(t: RiverTrain): string {
+    return this.words()
+      .merged.replace('{merged}', String(this.mergedCount(t)))
+      .replace('{total}', String(t.prs.length));
   }
   protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
   /** The landed trains in order, each with its past batches and a day line when its day differs from the one before. */

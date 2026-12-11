@@ -1613,14 +1613,14 @@ export class App {
       state: 'passed',
       landed: true,
       day: 'Tue 9 Dec',
-      prs: [{ label: '#31', state: 'passed' }],
+      prs: [{ label: '#31', state: 'passed', merged: true }],
     },
     {
       id: 't-2',
       label: 'Train 4',
       state: 'running',
       prs: [
-        { label: '#41', state: 'passed', href: '#river-pr-41' },
+        { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
         { label: '#42', state: 'running' },
         { label: '#43', state: 'failed' },
         { label: '#44', state: 'waiting' },

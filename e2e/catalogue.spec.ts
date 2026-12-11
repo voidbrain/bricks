@@ -968,6 +968,9 @@ test.describe('catalogue', () => {
       await expect(stacked.getByRole('img', { name: 'S-44: to do, yours' })).toBeVisible();
       await expect(stacked.getByRole('img', { name: 'S-45: to do, waits on you' })).toBeVisible();
       await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
+      // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
+      await expect(stacked.locator('bx-meter[role="meter"]')).toHaveAttribute('aria-valuenow', '2');
+      await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
       await stacked.locator('.bx-bb-stack summary').click();
       await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(2);
       await stacked.locator('.bx-bb-stack > bx-step-card').first().getByRole('button').click();
@@ -1189,6 +1192,10 @@ test.describe('catalogue', () => {
         /#44\s*waiting/,
       ]);
       await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
+      // Owner 2026-12-11: the train's progress bar, PRs merged out of its PRs, in words.
+      const merged = landing.getByRole('meter', { name: '1 of 4 merged' });
+      await expect(merged).toHaveAttribute('aria-valuenow', '1');
+      await expect(merged).toHaveAttribute('aria-valuemax', '4');
       const past = river.locator('[data-zone="past"]');
       await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
       await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
