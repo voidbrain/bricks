@@ -247,6 +247,7 @@ function mondayOf(day: number): number {
           role="region"
           [attr.aria-label]="label()"
           [attr.aria-describedby]="hintId"
+          (keydown.escape)="selectedDay() !== null && pickDay(null)"
         >
           <p class="bx-sr-only" [id]="hintId">{{ moveHint() }}</p>
           @if (timed().hours.length) {
@@ -288,7 +289,7 @@ function mondayOf(day: number): number {
                   type="button"
                   class="bx-cal-num bx-cal-daybtn"
                   [attr.aria-pressed]="selectedDay() === day.iso"
-                  (click)="pickDay(day.iso)"
+                  (click)="pickDay(selectedDay() === day.iso ? null : day.iso)"
                 >
                   {{ day.num }}<span class="bx-sr-only">&ngsp;{{ day.iso }}</span>
                 </button>
@@ -832,7 +833,8 @@ export class BxCalendar {
   readonly showNights = input(true);
   readonly slotLabels = input<Partial<Record<CalendarSlotState, string>>>({});
   readonly selectedDay = model<string | null>(null);
-  readonly daySelect = output<string>();
+  /** The picked day, or null when the selected day is clicked again or Escape is pressed in the grid (B-042-T01). */
+  readonly daySelect = output<string | null>();
   /** F-033-T10: a step dragged from outside (its id as text) dropped on a day or a slot. */
   readonly stepDrop = output<CalendarStepDrop>();
   protected readonly compact = computed(() => this.view() === 'month' || this.planner());
@@ -841,7 +843,7 @@ export class BxCalendar {
   protected stateText(slot: CalendarSession): string {
     return slot.state ? `, ${this.slotWords()[slot.state]}` : '';
   }
-  protected pickDay(iso: string): void {
+  protected pickDay(iso: string | null): void {
     this.selectedDay.set(iso);
     this.daySelect.emit(iso);
   }

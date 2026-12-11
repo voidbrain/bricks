@@ -39,6 +39,7 @@ import {
   type WorkGraphProblem,
   type WorkGraphTreemapColorBy,
 } from './work-graph-layout';
+import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 
 import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
@@ -101,7 +102,6 @@ export type WorkGraphRole = 'focus' | 'needs' | 'waits';
 /** A consumer's mark on a card: part of the focused card's lineage, or dimmed (by a border, never by fading). */
 export type WorkGraphHighlight = 'lineage' | 'dim';
 
-let nextId = 0;
 /** Lines are drawn for what is on screen plus this margin, never for the whole graph. */
 const VIEW_MARGIN = 400;
 /** A press that moves less than this many pixels is a click, not a lasso. */
@@ -114,7 +114,7 @@ const LASSO_MIN_DRAG = 4;
  */
 @Component({
   selector: 'bx-work-graph',
-  imports: [NgTemplateOutlet, BxIcon, BxStepCard],
+  imports: [NgTemplateOutlet, BxIcon, BxStepCard, BxDependencyLines],
   template: `
     <div class="bx-wg">
       <div class="bx-wg-head" data-testid="bx-wg-controls">
@@ -214,7 +214,7 @@ const LASSO_MIN_DRAG = 4;
             >
               <ng-container
                 [ngTemplateOutlet]="lineLayer"
-                [ngTemplateOutletContext]="{ $implicit: lowLines(), defs: true }"
+                [ngTemplateOutletContext]="{ $implicit: lowLines() }"
               />
 
               @for (p of layout().nodes; track p.node.id; let idx = $index) {
@@ -276,7 +276,7 @@ const LASSO_MIN_DRAG = 4;
               @if (raisedLines().length) {
                 <ng-container
                   [ngTemplateOutlet]="lineLayer"
-                  [ngTemplateOutletContext]="{ $implicit: raisedLines(), defs: false }"
+                  [ngTemplateOutletContext]="{ $implicit: raisedLines() }"
                 />
               }
             </div>
@@ -418,7 +418,7 @@ const LASSO_MIN_DRAG = 4;
       }
     </div>
 
-    <ng-template #lineLayer let-lines let-defs="defs">
+    <ng-template #lineLayer let-lines>
       <svg
         class="bx-wg-svg"
         [style.left.px]="view().x"
@@ -427,69 +427,13 @@ const LASSO_MIN_DRAG = 4;
         [attr.height]="view().height"
         [attr.viewBox]="view().x + ' ' + view().y + ' ' + view().width + ' ' + view().height"
       >
-        @if (defs) {
-          <defs>
-            <marker
-              [attr.id]="arrowId"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow" />
-            </marker>
-            <marker
-              [attr.id]="arrowCritId"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow-crit" />
-            </marker>
-          </defs>
-        }
-        @for (e of lines; track e) {
-          <g
-            class="bx-wg-line"
-            part="line"
-            role="button"
-            cursor="pointer"
-            tabindex="0"
-            [class.lit]="isLit(e.edge)"
-            [attr.data-role]="lineRole(e.edge)"
-            [attr.data-line]="e.edge.from + '->' + e.edge.to"
-            [attr.data-edge-kind]="e.edge.kind ?? null"
-            [attr.aria-label]="
-              words().lineFrom + ' ' + e.edge.from + ' ' + words().lineTo + ' ' + e.edge.to
-            "
-            (click)="selectLine(e.edge)"
-            (keydown.enter)="selectLine(e.edge)"
-            (keydown.space)="$event.preventDefault(); selectLine(e.edge)"
-          >
-            <path
-              class="bx-wg-hit"
-              fill="none"
-              stroke="transparent"
-              stroke-width="12"
-              pointer-events="stroke"
-              [attr.d]="e.path"
-            />
-            <path
-              class="bx-wg-edge"
-              part="edge"
-              [class.critical]="e.critical"
-              [attr.d]="e.path"
-              [attr.marker-end]="
-                'url(#' + (e.critical || isLit(e.edge) ? arrowCritId : arrowId) + ')'
-              "
-            />
-          </g>
-        }
+        <svg:g
+          bxDependencyLines
+          [lines]="lines"
+          [lineFrom]="words().lineFrom"
+          [lineTo]="words().lineTo"
+          (lineSelect)="lineSelect.emit($event)"
+        />
       </svg>
     </ng-template>
   `,
@@ -671,31 +615,9 @@ const LASSO_MIN_DRAG = 4;
       position: absolute;
       pointer-events: none;
     }
-    .bx-wg-line:is(.lit, :hover, :focus-visible) .bx-wg-edge {
-      stroke: var(--bx-accent);
-      stroke-width: 2.5;
-    }
-    .bx-wg-edge {
-      fill: none;
-      stroke: var(--bx-border);
-      stroke-width: 1.5;
-    }
-    .bx-wg-edge.critical {
-      stroke: var(--bx-accent);
-      stroke-width: 3;
-    }
-    .bx-wg-arrow {
-      fill: var(--bx-border);
-    }
-    .bx-wg-arrow-crit {
-      fill: var(--bx-accent);
-    }
     .bx-wg-node {
       position: absolute;
       box-sizing: border-box;
-    }
-    .bx-wg-line[data-role='waits'] .bx-wg-edge {
-      stroke-dasharray: 6 3;
     }
     .bx-wg-title {
       display: grid;
@@ -867,8 +789,6 @@ export class BxWorkGraph {
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
   protected readonly display = signal<'draw' | 'text'>('draw');
-  protected readonly arrowId = `bx-wg-arrow-${++nextId}`;
-  protected readonly arrowCritId = `bx-wg-arrow-crit-${nextId}`;
 
   private readonly columns = signal(4);
   protected readonly layout = computed(() => {
@@ -945,12 +865,15 @@ export class BxWorkGraph {
         e.box.y + e.box.height >= v.y,
     );
   });
-  protected readonly raisedLines = computed(() =>
+  private readonly raised = computed(() =>
     this.lines() === 'under' ? this.visibleLines().filter((e) => this.isLit(e.edge)) : [],
   );
+  protected readonly raisedLines = computed(() => this.raised().map((e) => this.drawnLine(e)));
   protected readonly lowLines = computed(() => {
-    const raised = new Set(this.raisedLines());
-    return this.visibleLines().filter((e) => !raised.has(e));
+    const raised = new Set(this.raised());
+    return this.visibleLines()
+      .filter((e) => !raised.has(e))
+      .map((e) => this.drawnLine(e));
   });
 
   private readonly visibleNodeIds = computed<readonly string[]>(() => {
@@ -1195,8 +1118,17 @@ export class BxWorkGraph {
     this.focusNode(id);
   }
 
-  protected selectLine(e: WorkGraphEdge): void {
-    this.lineSelect.emit({ from: e.from, to: e.to });
+  /** B-040: a laid-out edge as the shared dependency-line part draws it. */
+  private drawnLine(e: { edge: WorkGraphEdge; path: string; critical: boolean }): DependencyLine {
+    return {
+      from: e.edge.from,
+      to: e.edge.to,
+      d: e.path,
+      role: this.lineRole(e.edge),
+      lit: this.isLit(e.edge),
+      critical: e.critical,
+      kind: e.edge.kind ?? null,
+    };
   }
   protected stepCard(node: WorkGraphNode, index: number): StepCardItem {
     return {

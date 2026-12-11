@@ -4,7 +4,7 @@
   "parent": "B-035",
   "title": "bx-river's queue heads show no stray character",
   "goal": "bx-river's queue heads show no stray character",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV (Queue A batch 31, the 0.23.0 bump): `river.ts` has a second `>` line after the `.bx-rv-head` opening tag, so each head's text reads \"> Queue 2 Stack\". NERV's browser test now reads the head's `.bx-rv-head-name`, so it does not see it; the owner does.",
     "a spec committed failing first (a head's text is its name, its start and the Stack word, with no \">\"); CHANGELOG under Unreleased."
@@ -45,6 +45,10 @@
     {
       "pr": 256,
       "note": "recorded"
+    },
+    {
+      "pr": 272,
+      "note": "Queue B batch 15"
     }
   ]
 }

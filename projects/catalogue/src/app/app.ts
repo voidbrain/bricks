@@ -612,6 +612,12 @@ const SPRITE =
           </div>
         }
       </div>
+      <h4>Rows with a word or letter mark</h4>
+      <div class="bx-stack bx-gap-2" data-testid="step-card-rows">
+        @for (it of stepCardRows; track it.id) {
+          <bx-step-card size="row" [item]="it" (open)="stepCardEvent.set('open: ' + $event)" />
+        }
+      </div>
       <p class="hint" data-testid="step-card-events">{{ stepCardEvent() || 'no event yet' }}</p>
 
       <h3>Draft bar</h3>
@@ -849,7 +855,11 @@ const SPRITE =
         [markers]="ganttMarkers"
         today="2026-12-07"
         (itemSelect)="ganttSelected.set($event)"
-      />
+      >
+        <bx-button bx-gantt-actions size="sm" (pressed)="ganttSelected.set('host filter')">
+          Filter
+        </bx-button>
+      </bx-gantt>
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
 
       <h3>Calendar</h3>
@@ -883,7 +893,7 @@ const SPRITE =
           { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
-        (daySelect)="calendarEvent.set('day: ' + $event)"
+        (daySelect)="calendarEvent.set('day: ' + ($event ?? 'none'))"
         (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
@@ -1791,6 +1801,31 @@ export class App {
   ];
   protected readonly riverParked: readonly RiverBlocker[] = [
     { id: 'S-61', title: 'Old idea', text: 'parked until January' },
+  ];
+  /** B-033: a project with no icon shows its name, or a letter, as the mark. */
+  protected readonly stepCardRows: readonly StepCardItem[] = [
+    {
+      id: 'Alpha:F-001-T21',
+      title: 'Wire the relay',
+      projectMark: 'Alpha',
+      projectLabel: 'Alpha',
+      meta: '1 h',
+    },
+    {
+      id: 'Beta:B-002-T01',
+      title: 'Fix the sensor',
+      projectMark: 'β',
+      projectLabel: 'Beta',
+      meta: '2 h',
+    },
+    // B-034: a long meta in a narrow row
+    {
+      id: 'Alpha:F-155-T05',
+      title: 'Owner confirms the release notes',
+      projectMark: 'Alpha',
+      projectLabel: 'Alpha',
+      meta: '1 h · ▶ running now · claimed · 15:18',
+    },
   ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',

@@ -4,7 +4,7 @@
   "parent": "B-034",
   "title": "A row step card keeps its title visible and its meta inside the row at phone width",
   "goal": "A row step card keeps its title visible and its meta inside the row at phone width",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV:F-181-T13 (the group panel at 390 px): a row card whose meta is long (\"1 h · ▶ running now · claimed · 15:18\") keeps the meta at its full width (no `min-inline-size: 0`), so the title shrinks to 0 px and the meta overflows the button (right edge 358 px in a 335 px button). axe then reports `label-content-name-mismatch`: the visible text (ID, then meta) is no longer a run of the name. 𖣂 NERV works around it with a meta that shrinks with an ellipsis (`::ng-deep .bx-sc-meta-text`).",
     "a spec or e2e test committed failing first (at 320 px the title keeps some width, the meta ends in an ellipsis inside the row, axe passes in every theme); CHANGELOG under Unreleased; 𖣂 NERV drops its workaround after the release.",
@@ -50,6 +50,10 @@
     {
       "pr": 265,
       "note": "recorded"
+    },
+    {
+      "pr": 272,
+      "note": "Queue B batch 15"
     }
   ]
 }
