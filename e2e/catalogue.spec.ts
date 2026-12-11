@@ -1506,6 +1506,42 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('step card row at 320 px (B-034-T01): the whole title shows, the meta wraps to a second line inside the row, axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of THEMES) {
+      const rows = page.locator(`section[data-bx-theme="${theme}"] [data-testid="step-card-rows"]`);
+      const row = rows.locator('button', { hasText: 'Owner confirms the release notes' });
+      const box = await row.evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        const title = b.querySelector('.bx-sc-title')!;
+        const meta = b.querySelector('.bx-sc-meta-text')!;
+        const m = meta.getBoundingClientRect();
+        return {
+          titleWidth: title.getBoundingClientRect().width,
+          titleCut: title.scrollWidth - title.clientWidth,
+          metaRight: m.right - r.right,
+          metaCut: meta.scrollWidth - meta.clientWidth,
+          metaBelow: m.top >= title.getBoundingClientRect().bottom - 1,
+        };
+      });
+      expect(box.titleWidth, theme).toBeGreaterThan(40);
+      expect(box.titleCut, theme).toBeLessThanOrEqual(0);
+      expect(box.metaRight, theme).toBeLessThanOrEqual(0.5);
+      expect(box.metaCut, theme).toBeLessThanOrEqual(0);
+      expect(box.metaBelow, theme).toBe(true);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="step-card-rows"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme', async ({
     page,
   }) => {

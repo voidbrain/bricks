@@ -1818,6 +1818,14 @@ export class App {
       projectLabel: 'Beta',
       meta: '2 h',
     },
+    // B-034: a long meta in a narrow row
+    {
+      id: 'Alpha:F-155-T05',
+      title: 'Owner confirms the release notes',
+      projectMark: 'Alpha',
+      projectLabel: 'Alpha',
+      meta: '1 h · ▶ running now · claimed · 15:18',
+    },
   ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
