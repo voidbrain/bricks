@@ -13,8 +13,6 @@
   ],
   "dependsOn": [],
   "resources": [
-    ".github/workflows/release.yml",
-    "docs/work/records/B-030.md",
     "generated:backlog-views"
   ],
   "capabilities": [
