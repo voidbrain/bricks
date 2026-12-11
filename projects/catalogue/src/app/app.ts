@@ -56,7 +56,8 @@ import {
   type BatchBandItem,
   type RiverBatch,
   type RiverBlocker,
-  type RiverDay,
+  type RiverPoolGroup,
+  type RiverTrain,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -635,6 +636,15 @@ const SPRITE =
           hoursLeftLabel="h rimaste"
         />
       </div>
+      <div class="bx-stack bx-gap-2" data-testid="batch-bands-steps">
+        <bx-batch-band [batch]="steppedBand" [stacked]="true" (stepOpen)="batchEvent.set('step: ' + $event)" />
+        <bx-batch-band
+          [batch]="steppedBand"
+          [queued]="true"
+          [statusLabels]="{ running: 'in corso' }"
+          [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
+        />
+      </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
       <h3>Group panel</h3>
@@ -684,7 +694,13 @@ const SPRITE =
           { id: 'n2', label: 'Night 10 Dec 01:00', planned: false },
         ]"
         [blockers]="riverBlockers"
-        [days]="riverDays"
+        [pool]="riverPool"
+        [milestones]="[{ id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2' }]"
+        [parked]="riverParked"
+        (stepOpen)="riverEvent.set('step: ' + $event)"
+        (stepMenu)="riverEvent.set('menu: ' + $event.id)"
+        (groupExpand)="riverEvent.set('expand: ' + $event)"
+        [trains]="riverTrains"
         [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
@@ -790,6 +806,23 @@ const SPRITE =
         (slotSelect)="calendarEvent.set('free: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Planner (week and month, the same cells)</h4>
+      <bx-calendar
+        data-testid="calendar-planner"
+        [label]="'Plan (' + key + ')'"
+        anchorDate="2026-12-07"
+        [planner]="true"
+        [sessions]="[
+          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+          { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+        ]"
+        [nightSlots]="[
+          { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
+          { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
+        ]"
+        (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
+        (daySelect)="calendarEvent.set('day: ' + $event)"
+      />
 
       <h3>Loading</h3>
       <div data-testid="loading" aria-busy="true">
@@ -1510,8 +1543,43 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
+  protected readonly steppedBand: BatchBandItem = {
+    id: 'b-5',
+    label: 'A·5',
+    queue: 'Queue A',
+    done: 2,
+    total: 5,
+    hoursLeft: 6,
+    status: 'running',
+    steps: (
+      [
+        ['S-41', 'done', 'Draw the band'],
+        ['S-42', 'done', 'Test the band'],
+        ['S-43', 'running', 'Wire the river to the queue so every batch lands with its train'],
+        ['S-44', 'todo', 'Check the colours', true],
+        ['S-45', 'todo', 'Write the guide', false, true],
+      ] as const
+    ).map(([id, state, title, owner, waitsOnOwner]) => ({
+      id,
+      state,
+      owner,
+      waitsOnOwner,
+      category: workGraphAreaStyle(owner ? 'docs' : 'code', ['code', 'docs']),
+      card: {
+        id,
+        title,
+        projectMark: '📡',
+        projectLabel: 'Relay',
+        categoryIcon: owner ? 'owner-check' : 'code',
+        categoryLabel: owner ? 'Owner check' : 'Code',
+        state: state === 'done' ? ('done' as const) : ('available' as const),
+        stateWord: state === 'todo' ? 'to do' : state,
+        meta: '2 h · 18:00',
+      },
+    })),
+  };
   protected readonly riverBatches: readonly RiverBatch[] = [
-    { ...this.batchBands[0]!, id: 'r-1', zone: 'past' },
+    { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
@@ -1529,7 +1597,6 @@ export class App {
       label: 'B·3',
       status: 'waiting',
       zone: 'future',
-      day: 'd1',
     },
     {
       ...this.batchBands[1]!,
@@ -1537,21 +1604,64 @@ export class App {
       label: 'A·4',
       status: 'waiting',
       zone: 'future',
-      day: 'd2',
     },
   ];
-  protected readonly riverDays: readonly RiverDay[] = [
+  protected readonly riverTrains: readonly RiverTrain[] = [
     {
-      id: 'd1',
-      label: 'Wed 10 Dec',
-      night: { label: 'Night 01:00', planned: true, free: '3 h free' },
-      marks: [{ id: 'm1', label: 'Owner session 19:00' }],
+      id: 't-1',
+      label: 'Train 3',
+      state: 'passed',
+      landed: true,
+      day: 'Tue 9 Dec',
+      prs: [{ label: '#31', state: 'passed', merged: true }],
     },
     {
-      id: 'd2',
-      label: 'Thu 11 Dec',
-      night: { label: 'Night 01:00', planned: false, free: '6 h free' },
+      id: 't-2',
+      label: 'Train 4',
+      state: 'running',
+      prs: [
+        { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
+        { label: '#42', state: 'running' },
+        { label: '#43', state: 'failed' },
+        { label: '#44', state: 'waiting' },
+      ],
     },
+  ];
+  protected readonly riverPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g-1',
+      label: '~22:00 today',
+      steps: [
+        {
+          id: 'S-51',
+          title: 'Write the river guide',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          area: 'Docs',
+          areaStyle: workGraphAreaStyle('docs', ['core', 'web', 'docs']),
+          meta: '2 h',
+          dependsOn: ['r-4'],
+        },
+        {
+          id: 'S-52',
+          title: 'Check the colours on a phone',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          meta: '1 h',
+          owner: true,
+        },
+      ],
+    },
+    {
+      id: 'g-2',
+      label: 'tomorrow ~01:00',
+      day: 'Fri 12 Dec',
+      steps: [{ id: 'S-53', title: 'Ship the river', projectMark: '🛰', meta: '3 h' }],
+    },
+    { id: 'g-3', label: 'next week', day: 'Mon 15 Dec', count: 6 },
+  ];
+  protected readonly riverParked: readonly RiverBlocker[] = [
+    { id: 'S-61', title: 'Old idea', text: 'parked until January' },
   ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',

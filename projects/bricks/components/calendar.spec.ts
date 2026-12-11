@@ -549,3 +549,103 @@ describe('BxCalendar free night hours (F-029-T10)', () => {
     expect(el.querySelector('[data-cal-free="N-F"]')!.textContent!.trim()).toBe('2 h libere');
   });
 });
+
+// F-033-T10 (NERV river v2, second pass): the river's planning calendar.
+describe('BxCalendar planner (F-033-T10)', () => {
+  const sessions: CalendarSession[] = [
+    { id: 'SES-1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+  ];
+  const nights: CalendarNightSlot[] = [
+    { id: 'N-1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
+  ];
+  function planner(inputs: Record<string, unknown> = {}) {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-08');
+    f.componentRef.setInput('planner', true);
+    f.componentRef.setInput('sessions', sessions);
+    f.componentRef.setInput('nightSlots', nights);
+    for (const [k, v] of Object.entries(inputs)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    return { f, el: f.nativeElement as HTMLElement };
+  }
+  const day = (el: HTMLElement, iso = '2026-12-08') =>
+    el.querySelector(`[data-cal-day="${iso}"]`) as HTMLElement;
+  const drop = (target: Element, text: string) => {
+    const ev = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent;
+    Object.defineProperty(ev, 'dataTransfer', { value: { getData: () => text } });
+    target.dispatchEvent(ev);
+  };
+
+  it('keeps the square cells of the month in the week too', () => {
+    const { f, el } = planner();
+    expect(el.querySelector('.bx-cal-grid')!.classList.contains('squares')).toBe(true);
+    f.componentRef.setInput('view', 'month');
+    f.detectChanges();
+    expect(el.querySelector('.bx-cal-grid')!.classList.contains('squares')).toBe(true);
+  });
+
+  it('shows a night and a session side by side in a cell, each with its state in words', () => {
+    const { el } = planner();
+    const cell = day(el);
+    expect(cell.classList.contains('layers')).toBe(true);
+    const session = cell.querySelector('[data-cal-session="SES-1"]')!;
+    const night = cell.querySelector('[data-cal-night="N-1"]')!;
+    expect(session.getAttribute('aria-label')).toContain('kept');
+    expect(session.getAttribute('data-state')).toBe('kept');
+    expect(night.querySelector('.bx-sr-only')?.textContent?.trim()).toBe('planned');
+    expect(night.getAttribute('data-state')).toBe('planned');
+  });
+
+  it('hides either layer', () => {
+    const { el } = planner({ showNights: false });
+    expect(el.querySelector('[data-cal-night]')).toBeNull();
+    expect(el.querySelector('[data-cal-session]')).not.toBeNull();
+    const other = planner({ showSessions: false }).el;
+    expect(other.querySelector('[data-cal-session]')).toBeNull();
+    expect(other.querySelector('[data-cal-night]')).not.toBeNull();
+  });
+
+  it('takes a dropped step on a day or a slot, outlined while a step is over it', () => {
+    const { f, el } = planner();
+    const drops: unknown[] = [];
+    const moves: unknown[] = [];
+    f.componentInstance.stepDrop.subscribe((d) => drops.push(d));
+    f.componentInstance.sessionMove.subscribe((m) => moves.push(m));
+    const cell = day(el, '2026-12-09');
+    cell.dispatchEvent(new Event('dragover', { bubbles: true, cancelable: true }));
+    f.detectChanges();
+    expect(cell.hasAttribute('data-drop-over')).toBe(true);
+    drop(cell, 'S-7');
+    f.detectChanges();
+    expect(cell.hasAttribute('data-drop-over')).toBe(false);
+    drop(day(el).querySelector('[data-cal-night="N-1"]')!, 'S-8');
+    expect(drops).toEqual([
+      { stepId: 'S-7', date: '2026-12-09' },
+      { stepId: 'S-8', date: '2026-12-08', slot: 'N-1' },
+    ]);
+    expect(moves).toEqual([]);
+  });
+
+  it('selects a day on a click, without a dialog', () => {
+    const { f, el } = planner();
+    const picked: string[] = [];
+    f.componentInstance.daySelect.subscribe((d) => picked.push(d));
+    const btn = day(el, '2026-12-10').querySelector('button.bx-cal-daybtn') as HTMLButtonElement;
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    btn.click();
+    f.detectChanges();
+    expect(picked).toEqual(['2026-12-10']);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    expect(day(el, '2026-12-10').hasAttribute('data-selected')).toBe(true);
+  });
+
+  it('keeps the week view as it was without planner', () => {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-08');
+    f.componentRef.setInput('sessions', sessions);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.bx-cal-grid')!.classList.contains('squares')).toBe(false);
+    expect(el.querySelector('button.bx-cal-daybtn')).toBeNull();
+  });
+});

@@ -4,12 +4,13 @@
   "parent": "F-033",
   "title": "bx-batch-band: one icon per step, a dashed look for queued bands, and a stacked look with full step cards",
   "goal": "A batch card says at a glance which of its steps are done, running, to do, or the owner's",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-10 (NERV F-181-T12; the design is docs/design/river-v2.md in NERV): each batch is a card of steps, each step's kind or state as an icon; owner steps marked 🧑, an agent step that waits on an owner step with a smaller \"waits on you\" mark; the next batches wait dashed under the running one",
     "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): a stacked input shows the band's steps as full step cards (project icon, category colour on the leading edge, ID and title on one line, kind and state, hours and estimated start), done steps folded into one \"N done\" line that opens on click; every line stays on one line, cut with an ellipsis and the full text as the title",
     "A spec committed failing first: each BatchBandItem may carry a state (done, running, todo) and an owner flag and a waitsOnOwner flag; the band draws one icon per step with an accessible name in words; a queued band is drawn dashed and says \"waiting\" in words; the genes zoom is unchanged",
-    "Every theme and mode, axe clean, 320 px; the band words in Italian and English through its labels input; CHANGELOG; released only with the owner's OK"
+    "Every theme and mode, axe clean, 320 px; the band words in Italian and English through its labels input; CHANGELOG; released only with the owner's OK",
+    "𖣂 NERV owner 2026-12-11 (via the main session): \"river, progress bar in queues (and various containers like the delivering) is nice, will be kept in final version?\": bx-batch-band keeps its bx-meter (steps done out of total) beside the per-step icons; a test checks the meter (role, value, name in words) and axe"
   ],
   "dependsOn": [],
   "resources": [
@@ -56,6 +57,10 @@
     {
       "pr": 244,
       "note": "river v2 second pass"
+    },
+    {
+      "pr": 245,
+      "note": "Queue A batch 24"
     }
   ]
 }
