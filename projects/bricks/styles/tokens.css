@@ -73,6 +73,8 @@
   --bx-badge-radius: var(--bx-radius-badge);
   --bx-badge-font-size: var(--bx-font-size-xs);
   --bx-badge-padding: 2px var(--bx-space-2);
+  --bx-scrollbar-thumb: var(--bx-text-muted);
+  --bx-scrollbar-track: transparent;
   --bx-control-bg: var(--bx-surface-sunken);
   --bx-control-fg: var(--bx-text);
   --bx-control-border: var(--bx-border);

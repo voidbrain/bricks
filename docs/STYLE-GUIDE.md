@@ -78,6 +78,7 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-empty-state-gap`, `--bx-empty-state-padding`, `--bx-empty-state-fg`, `--bx-empty-state-hint`, `--bx-empty-state-icon` | empty state (`bx-empty-state`) gap between icon, title, hint and action; padding; title text, hint text and icon slot colours |
 | `--bx-data-table-bg`, `--bx-data-table-fg`, `--bx-data-table-border`, `--bx-data-table-header-fg`, `--bx-data-table-padding`, `--bx-data-table-sort` | data table (`bx-data-table`) surface, text, row lines, header text and cell padding; the sorted column's header text and chevron (the accent) |
 | `--bx-filter-bar-gap` | filter bar (`bx-filter-bar`) gap between the filter fields |
+| `--bx-scrollbar-thumb`, `--bx-scrollbar-track` | scrollbars (F-048-T01, `foundations.css`): thumb `--bx-text-muted`, track transparent; every scroll area under a theme root draws thin scrollbars in them only while it is hovered or holds focus (hidden ones keep their room, so nothing shifts), always in mono, and the system's own under forced colours |
 | `--bx-river-max-height` | river (`bx-river`) the height its own scroll area scrolls past (70 % of the window); a host sets it to the room below its header (F-041-T01) |
 | `--bx-river-column` | river (`bx-river`) the width of each queue column (15rem), narrow so the river keeps free width beside the queues (F-033-T11) |
 

@@ -974,6 +974,13 @@ test.describe('catalogue', () => {
         return { width: s.scrollbarWidth, color: s.scrollbarColor, muted };
       });
     const away = () => page.mouse.move(0, 0);
+    const shown = (theme = '') =>
+      expect
+        .poll(async () => {
+          const b = await bar();
+          return b.color.startsWith(b.muted);
+        }, theme)
+        .toBe(true);
     for (const theme of THEMES) {
       await page.selectOption('#variant-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-theme', theme);
@@ -987,16 +994,14 @@ test.describe('catalogue', () => {
         root.prepend(el);
       });
       await away();
-      let b = await bar();
+      const b = await bar();
       expect(b.width, theme).toBe('thin');
       expect(b.color, theme).toBe('rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)');
       await area.hover();
-      b = await bar();
-      expect(b.color.startsWith(b.muted), theme).toBe(true);
+      await shown(theme);
       await away();
       await area.focus();
-      b = await bar();
-      expect(b.color.startsWith(b.muted), theme).toBe(true);
+      await shown(theme);
       await area.blur();
       expect((await bar()).color, theme).toBe('rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)');
     }
@@ -1005,15 +1010,13 @@ test.describe('catalogue', () => {
     await page.selectOption('#variant-accent', 'mono');
     await expect(preview).toHaveAttribute('data-bx-accent', 'mono');
     await away();
-    let b = await bar();
-    expect(b.color.startsWith(b.muted)).toBe(true);
+    await shown();
     await page.selectOption('#variant-theme', 'base');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await away();
     expect((await bar()).color).toBe('rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)');
     await area.hover();
-    b = await bar();
-    expect(b.color.startsWith(b.muted)).toBe(true);
+    await shown();
     await page.emulateMedia({ reducedMotion: null, forcedColors: 'active' });
     await away();
     expect((await bar()).color).toBe('auto');

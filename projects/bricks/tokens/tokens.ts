@@ -166,6 +166,8 @@ export const COMPONENT_TOKENS = [
   '--bx-data-table-sort',
   '--bx-filter-bar-gap',
   '--bx-river-max-height',
+  '--bx-scrollbar-thumb',
+  '--bx-scrollbar-track',
 ] as const;
 export type ComponentToken = (typeof COMPONENT_TOKENS)[number];
 
