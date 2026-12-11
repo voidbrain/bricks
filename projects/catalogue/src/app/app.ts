@@ -47,6 +47,8 @@ import {
   BxStepCard,
   BxDraftBar,
   BxBatchBand,
+  BxGroupPanel,
+  type GroupPanelAction,
   BxRiver,
   BxSearchPopover,
   BxWorkGraph,
@@ -182,6 +184,7 @@ const SPRITE =
     BxStepCard,
     BxDraftBar,
     BxBatchBand,
+    BxGroupPanel,
     BxSearchPopover,
     BxRiver,
     BxWorkGraph,
@@ -622,6 +625,21 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
+
+      <h3>Group panel</h3>
+      <div class="group-panel-demo" data-testid="group-panel">
+        <bx-group-panel
+          [heading]="'Night run, Thursday (' + key + ')'"
+          kind="Night run"
+          [meta]="['Queue A', 'starts 22:00', '5 h']"
+          [steps]="groupSteps"
+          [actions]="groupActions"
+          (stepOpen)="groupEvent.set('step: ' + $event)"
+          (action)="groupEvent.set('action: ' + $event)"
+          (closed)="groupEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="group-events">{{ groupEvent() || 'no event yet' }}</p>
 
       <h3>Search popover</h3>
       <bx-search-popover
@@ -1129,6 +1147,13 @@ const SPRITE =
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
     }
+    .group-panel-demo {
+      max-block-size: 220px;
+      max-inline-size: 480px;
+    }
+    .group-panel-demo bx-group-panel {
+      block-size: 220px;
+    }
     .hint {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
@@ -1340,6 +1365,42 @@ export class App {
   protected readonly stepCardEvent = signal('');
   protected readonly draftEvent = signal('');
   protected readonly batchEvent = signal('');
+  protected readonly groupEvent = signal('');
+  protected readonly groupActions: readonly GroupPanelAction[] = [
+    { id: 'pause', label: 'Pause' },
+    { id: 'move', label: 'Move' },
+    { id: 'stop', label: 'Stop', tone: 'danger' },
+  ];
+  protected readonly groupSteps: readonly StepCardItem[] = [
+    {
+      id: 'S-11',
+      title: 'Draw the river legend',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '2 h · agent',
+    },
+    {
+      id: 'S-12',
+      title: 'Sort the table by date',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '1.5 h · agent',
+    },
+    {
+      id: 'S-13',
+      title: 'Write the release notes',
+      projectMark: '▲',
+      projectLabel: 'Sample',
+      meta: '1 h · agent',
+    },
+    {
+      id: 'S-14',
+      title: 'Check the phone layout',
+      projectMark: '▲',
+      projectLabel: 'Sample',
+      meta: '0.5 h · owner',
+    },
+  ];
   protected readonly searchEvent = signal('');
   protected readonly searchQuery = signal('');
   protected readonly searchFields = signal<readonly string[]>(['id', 'title']);

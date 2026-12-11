@@ -638,7 +638,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-045-T01 — bx-group-panel: a group of steps with its kind, times, step rows and actions (Planned).
+💻 **→** Next: F-045-T01 — bx-group-panel: a group of steps with its kind, times, step rows and actions (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -650,7 +650,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-045-t01"></a>F-045-T01 — bx-group-panel: a group of steps with its kind, times, step rows and actions | 2 h | 0 h | 2 h | Planned | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded |
+| 🟡 Medium | <a id="f-045-t01"></a>F-045-T01 — bx-group-panel: a group of steps with its kind, times, step rows and actions | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15 |
 | 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -660,7 +660,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-045-T01: [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded. Recorded in [#234](https://github.com/voidbrain/bricks/pull/234) |
+| PR / evidence | Steps: F-045-T01: [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15. Recorded in [#234](https://github.com/voidbrain/bricks/pull/234); implemented in [#235](https://github.com/voidbrain/bricks/pull/235) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
