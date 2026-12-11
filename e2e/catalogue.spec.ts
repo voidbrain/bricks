@@ -81,6 +81,65 @@ function contrastFailures(root: Element): string[] {
 }
 
 /**
+ * Controls drawn in light colours on a dark root (B-037-T01): every select, input, textarea and button under it,
+ * Bricks or native, whose opaque background is lighter than the root's surfaces and is none of its fills (accent,
+ * status, brand, focus), or whose text is the user agent's black on a dark ground. Runs in the page, so it closes over nothing.
+ */
+function lightControls(root: Element): string[] {
+  const probe = document.createElement('span');
+  root.append(probe);
+  const colour = (token: string) => {
+    probe.style.color = `var(${token})`;
+    return getComputedStyle(probe).color;
+  };
+  const parts = (value: string) => {
+    const n = value.match(/[\d.]+/g)!.map(Number);
+    const c = value.startsWith('color(srgb') ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3);
+    return [...c, n[3] ?? 1];
+  };
+  const lum = (value: string) => {
+    const [r, g, b] = parts(value).map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const fills = new Set(
+    [
+      '--bx-accent',
+      '--bx-ok',
+      '--bx-warn',
+      '--bx-danger',
+      '--bx-info',
+      '--bx-brand-bg',
+      '--bx-focus',
+    ].map(colour),
+  );
+  const limit = Math.max(
+    ...['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken'].map((t) => lum(colour(t))),
+  );
+  probe.remove();
+  const out: string[] = [];
+  for (const el of Array.from(root.querySelectorAll('select, input, textarea, button'))) {
+    if (el.matches('input[type=checkbox], input[type=radio], input[type=range], input[type=color]'))
+      continue;
+    const s = getComputedStyle(el);
+    const name = `${el.tagName.toLowerCase()}.${el.className || '-'} "${(el.textContent ?? '').trim().slice(0, 20)}"`;
+    const bg = s.backgroundColor;
+    // The ground the text sits on: the nearest opaque background, the control's own or an ancestor's.
+    let ground: Element | null = el;
+    while (ground && parts(getComputedStyle(ground).backgroundColor)[3]! < 0.5)
+      ground = ground.parentElement;
+    const under = ground ? getComputedStyle(ground).backgroundColor : 'rgb(255, 255, 255)';
+    if (s.color === 'rgb(0, 0, 0)' && lum(under) <= limit + 0.01)
+      out.push(`${name}: black text on ${under}`);
+    if (parts(bg)[3]! >= 0.5 && !fills.has(bg) && lum(bg) > limit + 0.01)
+      out.push(`${name}: background ${bg}`);
+  }
+  return out;
+}
+
+/**
  * The tokens no style rule matching this element itself declares. A computed-value check would miss a token a theme
  * forgot, because it inherits from the theme around it (base on :root); this reads the theme's own rules.
  */
@@ -830,6 +889,35 @@ test.describe('catalogue', () => {
         );
       expect(missing, theme).toEqual([]);
     }
+  });
+
+  test('no control is drawn in light colours in a dark theme or a dark host wrapper (B-037-T01)', async ({
+    page,
+  }) => {
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-mode', 'dark');
+    for (const theme of THEMES) {
+      await page.selectOption('#variant-theme', theme);
+      await expect(preview).toHaveAttribute('data-bx-theme', theme);
+      await expect(preview).toHaveAttribute('data-bx-mode', 'dark');
+      expect(await preview.evaluate(lightControls), theme).toEqual([]);
+    }
+    // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light
+    // section in plain's dark values, marked with the documented host hook and no data-bx-theme.
+    const host = page.locator('section[data-bx-theme="base"] > [data-bx-host]');
+    await page.locator('section[data-bx-theme="base"]').evaluate(
+      (section, tokens) => {
+        const dark = getComputedStyle(document.querySelector('section[data-bx-theme="plain"]')!);
+        const wrapper = document.createElement('div');
+        wrapper.setAttribute('data-bx-host', '');
+        wrapper.style.colorScheme = 'dark';
+        for (const t of tokens) wrapper.style.setProperty(t, dark.getPropertyValue(t));
+        wrapper.append(...Array.from(section.childNodes));
+        section.append(wrapper);
+      },
+      [...SEMANTIC_TOKENS],
+    );
+    expect(await host.evaluate(lightControls)).toEqual([]);
   });
 
   test('card header: a named region with a heading and meta; eva fills the bar and glows', async ({
