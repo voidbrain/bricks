@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 12 | 10 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 12 | 11 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
@@ -1647,6 +1647,40 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Field | Value |
 |---|---|
 | PR / evidence | [#257](https://github.com/voidbrain/bricks/pull/257) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-032
+
+**Bricks still commits the generated docs/BACKLOG.md, so parallel record PRs conflict on it**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-11: Closed 2026-12-11 (Queue B batch 13 closing sweep): bricks#260 merged as ef092164 (main CI run 48835476601 green on the rerun: two browser timeouts on attempt 1, first in 25 runs); backlog-views published; the live Coordinator reads Bricks (live index ready, 2026-12-11); two record PRs, #264 and #265, then landed one after the other with no conflict (the lander only updated #265's branch).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-11: six Bricks record PRs (#222 #223 #243 #247 #248 #251) conflicted on `docs/BACKLOG.md` after each merge and were folded into #252. 𖣂 NERV stopped committing its views in F-125-T02 (`workItems.views` built, the backlog-views workflow). 𖣂 NERV owner: "bricks still on BACKLOG.md?" 🦺 Harness:F-140-T01 makes built the default at a later major release; Bricks takes it through the harness reconcile, not a hand copy (owner: "isn't it harness? … adopted by default by all projects?"). |
+| **Reproduce** | Two open Bricks PRs that change different records: once one merges, the other conflicts on `docs/BACKLOG.md`. |
+| **Check** | `B-032-T01` (after 🦺 Harness:F-140-T01, by reconcile): `docs/BACKLOG.md` ignored and out of the index, `workItems.views` built, the backlog-views workflow publishing the built ledger, CI building and checking the views; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-11: Closed 2026-12-11 (Queue B batch 13 closing sweep): bricks#260 merged as ef092164 (main CI run 48835476601 green on the rerun: two browser timeouts on attempt 1, first in 25 runs); backlog-views published; the live Coordinator reads Bricks (live index ready, 2026-12-11); two record PRs, #264 and #265, then landed one after the other with no conflict (the lander only updated #265's branch). 2026-12-11: recorded by the main session after six record PRs conflicted (NERV owner: "bricks still on BACKLOG.md?").
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
