@@ -796,6 +796,53 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const panel = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-events"]`);
+      const region = panel.getByRole('region', { name: 'Night run, Thursday' });
+      await expect(region).toBeVisible();
+      await region.getByRole('button', { name: /S-12/ }).click();
+      await expect(events).toHaveText('step: S-12');
+      await region.getByRole('button', { name: 'Stop' }).click();
+      await expect(events).toHaveText('action: stop');
+      await region.getByRole('button', { name: 'Close' }).click();
+      await expect(events).toHaveText('closed');
+      await region.getByRole('button', { name: 'Pause' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(events).toHaveText('closed');
+      const list = region.locator('ul.bx-gp-steps');
+      const sizes = await list.evaluate((el) => ({
+        scroll: el.scrollHeight,
+        client: el.clientHeight,
+      }));
+      expect(sizes.scroll).toBeGreaterThan(sizes.client);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('group panel (F-045-T01): at 320 px it takes the full width without sideways scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('[data-testid="group-panel"]').first();
+    const [outer, inner] = await Promise.all([
+      demo.evaluate((el) => el.getBoundingClientRect().width),
+      demo.locator('bx-group-panel').evaluate((el) => el.getBoundingClientRect().width),
+    ]);
+    expect(inner).toBe(outer);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('search popover (F-035-T01): typing opens results by kind, arrows and Enter open one, toggles filter, axe with it open in every theme', async ({
     page,
   }) => {

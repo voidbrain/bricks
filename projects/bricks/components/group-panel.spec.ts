@@ -5,8 +5,20 @@ import type { StepCardItem } from './step-card';
 
 // F-045-T01: one panel for any group of steps (a batch, an owner session, a night run).
 const steps: StepCardItem[] = [
-  { id: 'S-1', title: 'Draw the list', projectMark: '◆', projectLabel: 'Demo', meta: '2 h · agent' },
-  { id: 'S-2', title: 'Check the phone', projectMark: '◆', projectLabel: 'Demo', meta: '1 h · owner' },
+  {
+    id: 'S-1',
+    title: 'Draw the list',
+    projectMark: '◆',
+    projectLabel: 'Demo',
+    meta: '2 h · agent',
+  },
+  {
+    id: 'S-2',
+    title: 'Check the phone',
+    projectMark: '◆',
+    projectLabel: 'Demo',
+    meta: '1 h · owner',
+  },
 ];
 const actions: GroupPanelAction[] = [
   { id: 'pause', label: 'Pause' },
@@ -53,7 +65,9 @@ describe('BxGroupPanel', () => {
 
   it('draws the host actions as buttons with their tone and emits action with the id', () => {
     const { el, events } = make();
-    const buttons = [...el.querySelectorAll('.bx-gp-actions bx-button button')] as HTMLButtonElement[];
+    const buttons = [
+      ...el.querySelectorAll('.bx-gp-actions bx-button button'),
+    ] as HTMLButtonElement[];
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Pause', 'Stop']);
     expect(buttons.map((b) => b.getAttribute('data-variant'))).toEqual(['secondary', 'danger']);
     buttons[1]!.click();
@@ -70,7 +84,9 @@ describe('BxGroupPanel', () => {
     const close = el.querySelector('bx-icon-button button') as HTMLButtonElement;
     expect(close.getAttribute('aria-label')).toBe('Chiudi');
     close.click();
-    el.querySelector('ul')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    el.querySelector('ul')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     expect(events).toEqual(['closed', 'closed']);
   });
 

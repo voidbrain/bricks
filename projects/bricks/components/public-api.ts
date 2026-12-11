@@ -37,6 +37,7 @@ export * from './tabs';
 export * from './dialog';
 export * from './draft-bar';
 export * from './batch-band';
+export * from './group-panel';
 export * from './search-popover';
 export * from './river';
 export * from './toast';
