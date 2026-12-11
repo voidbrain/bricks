@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
+import { BxBatchBand } from './batch-band';
+import { GANTT_ZOOMS } from './gantt';
 import {
   BxRiver,
   RIVER_ZONES,
@@ -209,31 +212,37 @@ describe('BxRiver', () => {
     batch('b3', 'Queue B', 'future'),
   ];
 
-  it('zooms through hours, day, week and genes with two buttons, genes bands from week out', () => {
-    expect(RIVER_ZOOMS).toEqual(['hours', 'day', 'week', 'genes']);
+  // F-033-T11 (owner 2026-12-11, deliberate change): the zoom takes bx-gantt's six levels as a select named Zoom;
+  // Hours and the genes view go.
+  const zoomSelect = (el: HTMLElement) =>
+    el.querySelector('.bx-rv-zoom select') as HTMLSelectElement;
+  const pick = (el: HTMLElement, value: string) => {
+    const select = zoomSelect(el);
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+  };
+
+  it("zooms through bx-gantt's six levels with a select named Zoom, Day by default; no genes bands", () => {
+    expect(RIVER_ZOOMS).toEqual(GANTT_ZOOMS.map((z) => z.id));
     const { fixture, el } = make({ batches: futureBatches });
-    const zoomIn = el.querySelector('[data-zoom-step="in"]') as HTMLButtonElement;
-    const zoomOut = el.querySelector('[data-zoom-step="out"]') as HTMLButtonElement;
     const level = () => el.querySelector('.bx-rv')!.getAttribute('data-zoom');
     expect(level()).toBe('day');
-    expect(el.querySelector('.bx-rv-zoom-level')?.textContent?.trim()).toBe('Day');
-    expect(zoomIn.getAttribute('aria-label')).toBe('Zoom in');
-    expect(zoomOut.getAttribute('aria-label')).toBe('Zoom out');
-    expect(el.querySelector('[data-genes]')).toBeNull();
-    zoomOut.click();
+    const select = zoomSelect(el);
+    expect(select.getAttribute('aria-label')).toBe('Zoom');
+    expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
+      'Day',
+      'Week',
+      'Month',
+      '3 months',
+      '6 months',
+      'All',
+    ]);
+    expect(el.querySelector('.bx-rv-zoom')?.textContent).toContain('Zoom:');
+    expect(el.querySelector('[data-zoom-step]')).toBeNull();
+    pick(el, 'week');
     fixture.detectChanges();
     expect(fixture.componentInstance.zoom()).toBe('week');
-    expect(el.querySelectorAll('bx-batch-band[data-genes]').length).toBe(futureBatches.length);
-    zoomOut.click();
-    fixture.detectChanges();
-    expect(level()).toBe('genes');
-    expect(zoomOut.disabled).toBe(true);
-    zoomIn.click();
-    zoomIn.click();
-    zoomIn.click();
-    fixture.detectChanges();
-    expect(level()).toBe('hours');
-    expect(zoomIn.disabled).toBe(true);
+    expect(level()).toBe('week');
     expect(el.querySelector('[data-genes]')).toBeNull();
   });
 
@@ -251,7 +260,9 @@ describe('BxRiver', () => {
     expect(fixture.componentInstance.zoom()).toBe('week');
     wheel(-40, true);
     wheel(-40, true);
-    expect(fixture.componentInstance.zoom()).toBe('hours');
+    expect(fixture.componentInstance.zoom()).toBe('day');
+    for (let i = 0; i < 8; i++) wheel(40, true);
+    expect(fixture.componentInstance.zoom()).toBe('all');
   });
 
   it('keeps the selected batch in view when zooming, else the now line', () => {
@@ -260,14 +271,13 @@ describe('BxRiver', () => {
     Element.prototype.scrollIntoView = spy;
     try {
       const { fixture, el } = make({ batches: futureBatches });
-      const zoomOut = el.querySelector('[data-zoom-step="out"]') as HTMLButtonElement;
-      zoomOut.click();
+      pick(el, 'week');
       fixture.detectChanges();
       expect(spy.mock.contexts.at(-1)).toBe(el.querySelector('.bx-rv-now'));
       (el.querySelector('[data-batch-id="b3"] button') as HTMLButtonElement).click();
       fixture.detectChanges();
       spy.mockClear();
-      zoomOut.click();
+      pick(el, 'month');
       fixture.detectChanges();
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy.mock.contexts[0]).toBe(el.querySelector('[data-batch-id="b3"]'));
@@ -278,14 +288,15 @@ describe('BxRiver', () => {
 
   it('names the zoom and its levels from labels', () => {
     const { el } = make({
-      labels: { zoom: 'Zoom tempo', zoomIn: 'Ingrandisci', zoomOut: 'Riduci', day: 'Giorno' },
+      labels: { zoom: 'Zoom tempo', zoomLevels: { day: 'Giorno', '3m': '3 mesi' } },
     });
-    expect(el.querySelector('.bx-rv-zoom')?.getAttribute('aria-label')).toBe('Zoom tempo');
-    expect(el.querySelector('[data-zoom-step="in"]')?.getAttribute('aria-label')).toBe(
-      'Ingrandisci',
-    );
-    expect(el.querySelector('[data-zoom-step="out"]')?.getAttribute('aria-label')).toBe('Riduci');
-    expect(el.querySelector('.bx-rv-zoom-level')?.textContent?.trim()).toBe('Giorno');
+    const select = zoomSelect(el);
+    expect(select.getAttribute('aria-label')).toBe('Zoom tempo');
+    expect(el.querySelector('.bx-rv-zoom')?.textContent).toContain('Zoom tempo:');
+    const words = [...select.options].map((o) => o.textContent?.trim());
+    expect(words[0]).toBe('Giorno');
+    expect(words[3]).toBe('3 mesi');
+    expect(words[1]).toBe('Week');
   });
 
   it('passes the band words from labels to every band, English by default', () => {
@@ -601,5 +612,100 @@ describe('BxRiver', () => {
     expect(it.querySelector('[data-zone="landing"] bx-meter')?.getAttribute('aria-label')).toBe(
       '1 di 3 uniti',
     );
+  });
+});
+
+// F-033-T11 (NERV owner review 2026-12-11 of the river v2 mock, second pass).
+describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
+  it('a queue that starts later has a dashed head with its words and a start line before its first band', () => {
+    const { el } = make({
+      queues: ['Queue A', { name: 'Queue C', start: 'starts tomorrow 01:00' }],
+      batches: [...batches, batch('c1', 'Queue C', 'queued'), batch('c2', 'Queue C', 'future')],
+    });
+    const heads = [...el.querySelectorAll('.bx-rv-head')];
+    expect(heads.map((h) => h.hasAttribute('data-later'))).toEqual([false, true]);
+    expect(heads[1]!.textContent).toContain('starts tomorrow 01:00');
+    expect(heads[1]!.getAttribute('title')).toBe('Queue C · starts tomorrow 01:00');
+    const starts = [...el.querySelectorAll('[data-queue-start]')];
+    expect(starts.map((p) => p.getAttribute('data-queue-start'))).toEqual(['Queue C']);
+    expect(starts[0]!.closest('[data-zone]')!.getAttribute('data-zone')).toBe('queued');
+    expect(starts[0]!.nextElementSibling?.getAttribute('data-batch-id')).toBe('c1');
+    expect(starts[0]!.textContent).toContain('starts tomorrow 01:00');
+  });
+
+  it('a Stack toggle per queue head emits stackToggle; stacked (all or a list) passes the stacked look', () => {
+    const { fixture, el } = make();
+    const toggled: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((q) => toggled.push(q));
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.bx-rv-head button.bx-rv-stack')];
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
+    expect(buttons[0]!.textContent?.trim()).toBe('Stack');
+    expect(buttons[1]!.getAttribute('aria-label')).toBe('Stack Queue B');
+    buttons[1]!.click();
+    expect(toggled).toEqual(['Queue B']);
+    const stackedOf = () =>
+      fixture.debugElement
+        .queryAll(By.directive(BxBatchBand))
+        .filter((d) => (d.componentInstance as BxBatchBand).stacked())
+        .map((d) => d.nativeElement.getAttribute('data-batch-id'));
+    fixture.componentRef.setInput('stacked', ['Queue B']);
+    fixture.detectChanges();
+    expect(buttons[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(stackedOf()).toEqual(['b1', 'b2']);
+    fixture.componentRef.setInput('stacked', true);
+    fixture.detectChanges();
+    expect(stackedOf().length).toBe(batches.length);
+  });
+
+  it('a Now button shows while the now line is out of view and scrolls it back', () => {
+    const spy = vi.fn();
+    const real = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = spy;
+    try {
+      const { fixture, el } = make({ labels: { now: 'Adesso' } });
+      expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
+      const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
+      const now = el.querySelector('.bx-rv-now') as HTMLElement;
+      area.getBoundingClientRect = () => ({ top: 0, bottom: 300 }) as DOMRect;
+      now.getBoundingClientRect = () => ({ top: 500, bottom: 520 }) as DOMRect;
+      area.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      const btn = el.querySelector('.bx-rv-nowbtn') as HTMLButtonElement;
+      expect(btn.textContent).toContain('Adesso');
+      btn.click();
+      expect(spy.mock.contexts.at(-1)).toBe(now);
+      now.getBoundingClientRect = () => ({ top: 100, bottom: 120 }) as DOMRect;
+      area.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
+    } finally {
+      Element.prototype.scrollIntoView = real;
+    }
+  });
+
+  it('from Month out the pool folds each group to its label and count; milestones stay', () => {
+    const pool: RiverPoolGroup[] = [
+      {
+        id: 'g-1',
+        label: '~22:00 today',
+        steps: [
+          { id: 'S-1', title: 'One' },
+          { id: 'S-2', title: 'Two' },
+        ],
+      },
+    ];
+    const { fixture, el } = make({
+      pool,
+      milestones: [{ id: 'm', label: 'Docs complete', group: 'g-1' }],
+      zoom: 'week',
+    });
+    expect(el.querySelectorAll('[data-pool-step]').length).toBe(2);
+    fixture.componentRef.setInput('zoom', 'month');
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-pool-step]').length).toBe(0);
+    expect(el.querySelector('[data-pool-group="g-1"] .bx-rv-pool-label')?.textContent).toContain(
+      '2 steps',
+    );
+    expect(el.querySelector('.bx-rv-milestone')?.textContent).toContain('Docs complete');
   });
 });
