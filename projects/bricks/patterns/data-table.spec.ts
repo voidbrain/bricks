@@ -493,3 +493,85 @@ describe('BxDataTable area cell (F-044-T01)', () => {
     expect(el.querySelector('tbody tr td:nth-child(3)')!.textContent!.trim()).toBe('2');
   });
 });
+
+@Component({
+  imports: [BxDataTable],
+  template: `
+    <bx-data-table label="Stations" [columns]="columns" [rows]="rows()" [(folded)]="folded" />
+  `,
+})
+class GroupHost {
+  readonly columns = COLUMNS;
+  readonly rows = signal<readonly TableRow[]>([
+    { id: 'g:hill', cells: { name: 'Hill', queue: '21' } },
+    { id: 'pine', group: 'g:hill', cells: { name: 'Pine', queue: '12' } },
+    { id: 'oak', group: 'g:hill', cells: { name: 'Oak', queue: '9' } },
+    { id: 'g:lake', cells: { name: 'Lake', queue: '4' } },
+    { id: 'reed', group: 'g:lake', cells: { name: 'Reed', queue: '4' } },
+    { id: 'alone', cells: { name: 'Alone', queue: '30' } },
+  ]);
+  readonly folded = signal<readonly string[]>([]);
+}
+
+describe('BxDataTable group rows that fold (F-003-T09)', () => {
+  function setupGroups() {
+    const fixture = TestBed.createComponent(GroupHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const names = () =>
+      [...el.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td')!.textContent!.trim());
+    const chevron = (name: string) =>
+      el.querySelector<HTMLButtonElement>(`tbody button.fold[aria-label="${name}"]`)!;
+    const headerButton = (label: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('thead button')].find((b) =>
+        b.textContent!.includes(label),
+      )!;
+    return { fixture, el, names, chevron, headerButton };
+  }
+
+  it('a group row gets a named chevron button with aria-expanded; other rows get none', () => {
+    const { el, chevron } = setupGroups();
+    expect(el.querySelectorAll('tbody button.fold').length).toBe(2);
+    const hill = chevron('Hill');
+    expect(hill.getAttribute('type')).toBe('button');
+    expect(hill.getAttribute('aria-expanded')).toBe('true');
+    expect(hill.querySelector('bx-icon')).not.toBeNull();
+    expect(hill.closest('td')).toBe(hill.closest('tr')!.querySelector('td'));
+    expect(chevron('Lake').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('the chevron folds and unfolds the rows under it and writes the folded ids back', () => {
+    const { fixture, names, chevron } = setupGroups();
+    expect(names()).toEqual(['Hill', 'Pine', 'Oak', 'Lake', 'Reed', 'Alone']);
+    chevron('Hill').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Lake', 'Reed', 'Alone']);
+    expect(fixture.componentInstance.folded()).toEqual(['g:hill']);
+    expect(chevron('Hill').getAttribute('aria-expanded')).toBe('false');
+    chevron('Hill').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Pine', 'Oak', 'Lake', 'Reed', 'Alone']);
+    expect(fixture.componentInstance.folded()).toEqual([]);
+  });
+
+  it('folds set by the consumer apply, so it can keep them and offer Expand all and Collapse all', () => {
+    const { fixture, names, chevron } = setupGroups();
+    fixture.componentInstance.folded.set(['g:hill', 'g:lake']);
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Lake', 'Alone']);
+    expect(chevron('Lake').getAttribute('aria-expanded')).toBe('false');
+    fixture.componentInstance.folded.set([]);
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Pine', 'Oak', 'Lake', 'Reed', 'Alone']);
+  });
+
+  it('a sort orders the group rows among themselves and keeps each row under its group row', () => {
+    const { fixture, names, headerButton } = setupGroups();
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Lake', 'Reed', 'Hill', 'Oak', 'Pine', 'Alone']);
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Alone', 'Hill', 'Pine', 'Oak', 'Lake', 'Reed']);
+  });
+});
