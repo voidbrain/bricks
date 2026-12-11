@@ -252,4 +252,14 @@ describe('BxBatchBand', () => {
     // Not stacked, no cards are drawn.
     expect(make({ batch: cards }).el.querySelector('.bx-bb-stack')).toBeNull();
   });
+
+  it('keeps its meter of steps done beside the step icons (owner 2026-12-11)', () => {
+    const { el } = make({ batch: stepped });
+    const meter = el.querySelector('bx-meter')!;
+    expect(meter.getAttribute('role')).toBe('meter');
+    expect(meter.getAttribute('aria-valuenow')).toBe('6');
+    expect(meter.getAttribute('aria-valuemax')).toBe('10');
+    expect(el.querySelector('ul.bx-bb-steps')).not.toBeNull();
+    expect(button(el).getAttribute('aria-label')).toContain('6/10 done');
+  });
 });

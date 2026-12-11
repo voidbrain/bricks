@@ -338,7 +338,7 @@ describe('BxRiver', () => {
       label: 'Train 4',
       state: 'running',
       prs: [
-        { label: '#14', state: 'passed', href: 'https://example.test/pr/14' },
+        { label: '#14', state: 'passed', href: 'https://example.test/pr/14', merged: true },
         { label: '#15', state: 'failed' },
         { label: '#16', state: 'waiting' },
       ],
@@ -582,5 +582,24 @@ describe('BxRiver', () => {
     expect(riverLinks([batch('x', 'Queue A', 'queued', ['S-1'])], 'x', pool[0]!.steps)).toEqual([
       { from: 'S-1', to: 'x', kind: 'needs' },
     ]);
+  });
+
+  it('gives each train a meter of its PRs merged, in words (owner 2026-12-11)', () => {
+    const { el } = make({ batches: trainBatches, trains });
+    const row = el.querySelector('[data-zone="landing"] .bx-rv-train')!;
+    const meter = row.querySelector('bx-meter')!;
+    expect(meter.getAttribute('role')).toBe('meter');
+    expect(meter.getAttribute('aria-valuenow')).toBe('1');
+    expect(meter.getAttribute('aria-valuemax')).toBe('3');
+    expect(meter.getAttribute('aria-label')).toBe('1 of 3 merged');
+    expect(row.querySelector('.bx-rv-train-merged')?.textContent?.trim()).toBe('1 of 3 merged');
+    const it = make({
+      batches: trainBatches,
+      trains,
+      labels: { merged: '{merged} di {total} uniti' },
+    }).el;
+    expect(it.querySelector('[data-zone="landing"] bx-meter')?.getAttribute('aria-label')).toBe(
+      '1 di 3 uniti',
+    );
   });
 });
