@@ -61,7 +61,8 @@ describe('BxGantt (F-024-T01)', () => {
     const zooms = [...el.querySelectorAll<HTMLButtonElement>('[data-gantt-zoom]')].map((b) =>
       b.getAttribute('data-gantt-zoom'),
     );
-    expect(zooms).toEqual(['week', 'month', '3m', '6m', 'all']);
+    // F-029-T03 (deliberate): a Day zoom comes first.
+    expect(zooms).toEqual(['day', 'week', 'month', '3m', '6m', 'all']);
     // Weekends are ordinary working days: no weekend-off shading
     expect(el.querySelector('.weekend-off')).toBeNull();
   });
@@ -141,5 +142,259 @@ describe('BxGantt collapsed group end (F-029-T09)', () => {
     expect(el.querySelector('[data-testid="bx-gantt-group-end"]')!.getAttribute('aria-label')).toBe(
       'Library finisce 14 dic 2026',
     );
+  });
+});
+
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt
+      label="Forecast"
+      [items]="items"
+      [(zoom)]="zoom"
+      [(from)]="from"
+      [locale]="locale()"
+      today="2026-12-20"
+    />
+  `,
+})
+class NavHost {
+  readonly zoom = signal<GanttZoom>('week');
+  readonly from = signal<string | null>(null);
+  readonly locale = signal('en-GB');
+  readonly items: GanttItem[] = [
+    { id: 'S-01', label: 'Tokens', group: 'Library', start: '2026-12-07', end: '2026-12-09' },
+    { id: 'S-02', label: 'Notes', group: 'Docs', start: '2026-12-15', end: '2026-12-16' },
+  ];
+}
+
+const tickTexts = (el: HTMLElement) =>
+  [...el.querySelectorAll('.bx-gantt-tick')].map((t) => t.textContent!.trim());
+
+describe('BxGantt readable dates and navigation (F-029-T01)', () => {
+  it('ticks fit the view and are written in the locale, never as a raw date', () => {
+    const f = TestBed.createComponent(NavHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(tickTexts(el)).toEqual([
+      'Mon 7',
+      'Tue 8',
+      'Wed 9',
+      'Thu 10',
+      'Fri 11',
+      'Sat 12',
+      'Sun 13',
+    ]);
+    f.componentInstance.zoom.set('month');
+    f.detectChanges();
+    expect(tickTexts(el)).toEqual(['7 Dec', '12 Dec', '17 Dec', '22 Dec', '27 Dec', '1 Jan']);
+    f.componentInstance.zoom.set('3m');
+    f.detectChanges();
+    expect(tickTexts(el)).toEqual(['Jan 2027', 'Feb', 'Mar']);
+    f.componentInstance.locale.set('it-IT');
+    f.detectChanges();
+    expect(tickTexts(el)).toEqual(['gen 2027', 'feb', 'mar']);
+    for (const t of tickTexts(el)) expect(t).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('Previous, Today and Next move one window at a time and keep the window start in `from`', () => {
+    const f = TestBed.createComponent(NavHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const nav = (name: string) =>
+      el.querySelector<HTMLButtonElement>(`[data-gantt-nav="${name}"]`)!;
+    expect(nav('previous').textContent!.trim()).toBe('Previous');
+    nav('next').click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-12-14');
+    expect(tickTexts(el)[0]).toBe('Mon 14');
+    // Only the Docs bar is in this week; it starts on its second day.
+    const bars = el.querySelectorAll<HTMLElement>('.bx-gantt-bar-host');
+    expect(bars.length).toBe(1);
+    expect(parseFloat(bars[0]!.style.left)).toBeCloseTo((1 / 7) * 100, 2);
+    nav('previous').click();
+    nav('previous').click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-11-30');
+    nav('today').click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-12-20');
+    // All shows everything: nothing to move.
+    f.componentInstance.zoom.set('all');
+    f.detectChanges();
+    expect(el.querySelector('[data-gantt-nav]')).toBeNull();
+  });
+
+  it('a sideways scroll moves the window by the days it covers', () => {
+    const f = TestBed.createComponent(NavHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const scroll = el.querySelector<HTMLElement>('.bx-gantt-scroll')!;
+    // jsdom has no layout: the track's width per day falls back to 1 px.
+    const wheel = (deltaX: number, deltaY = 0, shiftKey = false) => {
+      const ev = new WheelEvent('wheel', {
+        deltaX,
+        deltaY,
+        shiftKey,
+        cancelable: true,
+        bubbles: true,
+      });
+      scroll.dispatchEvent(ev);
+      f.detectChanges();
+      return ev.defaultPrevented;
+    };
+    expect(wheel(0, 30)).toBe(false);
+    expect(f.componentInstance.from()).toBeNull();
+    expect(wheel(3)).toBe(true);
+    expect(f.componentInstance.from()).toBe('2026-12-10');
+    expect(wheel(0, -2, true)).toBe(true);
+    expect(f.componentInstance.from()).toBe('2026-12-08');
+  });
+});
+
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt label="Forecast" [items]="items" [(zoom)]="zoom" [(from)]="from" today="2026-12-20" />
+  `,
+})
+class DayHost {
+  readonly zoom = signal<GanttZoom>('day');
+  readonly from = signal<string | null>('2026-12-07');
+  readonly items: GanttItem[] = [
+    {
+      id: 'S-01',
+      label: 'Morning run',
+      group: 'Night',
+      start: '2026-12-07T09:00:00Z',
+      end: '2026-12-07T12:00:00Z',
+    },
+    { id: 'S-02', label: 'All day', group: 'Night', start: '2026-12-07', end: '2026-12-08' },
+  ];
+}
+
+describe('BxGantt day view (F-029-T03)', () => {
+  it('a Day zoom shows one day with hour ticks and places an item at its hours', () => {
+    const f = TestBed.createComponent(DayHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const day = el.querySelector<HTMLButtonElement>('[data-gantt-zoom="day"]')!;
+    expect(day.textContent!.trim()).toBe('Day');
+    expect(day.getAttribute('aria-pressed')).toBe('true');
+    expect(tickTexts(el)).toEqual([
+      '00:00',
+      '03:00',
+      '06:00',
+      '09:00',
+      '12:00',
+      '15:00',
+      '18:00',
+      '21:00',
+    ]);
+    const bars = el.querySelectorAll<HTMLElement>('.bx-gantt-bar-host');
+    expect(bars.length).toBe(2);
+    expect(parseFloat(bars[0]!.style.left)).toBeCloseTo((9 / 24) * 100, 2);
+    expect(parseFloat(bars[0]!.style.width)).toBeCloseTo((3 / 24) * 100, 2);
+    // A plain day fills the whole day.
+    expect(parseFloat(bars[1]!.style.left)).toBe(0);
+    expect(parseFloat(bars[1]!.style.width)).toBeCloseTo(100, 2);
+    // Next moves one day.
+    el.querySelector<HTMLButtonElement>('[data-gantt-nav="next"]')!.click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-12-08');
+    expect(el.querySelectorAll('.bx-gantt-bar-host').length).toBe(1);
+  });
+
+  it('in the other views an item with a time sits on its day', () => {
+    const f = TestBed.createComponent(DayHost);
+    f.componentInstance.zoom.set('week');
+    f.detectChanges();
+    const bars = (f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+      '.bx-gantt-bar-host',
+    );
+    expect(parseFloat(bars[0]!.style.left)).toBe(0);
+    expect(parseFloat(bars[0]!.style.width)).toBeCloseTo((1 / 7) * 100, 2);
+    expect(parseFloat(bars[1]!.style.width)).toBeCloseTo((2 / 7) * 100, 2);
+  });
+});
+
+// F-029-T02: compact rows (an icon and a short label on the left), details on hover, focus or click, and the folded
+// groups as a model a consumer can set.
+@Component({
+  imports: [BxGantt],
+  template: `<bx-gantt label="Compact" [items]="items" [(collapsed)]="collapsed" />`,
+})
+class CompactHost {
+  readonly collapsed = signal<ReadonlySet<string>>(new Set(['Docs']));
+  readonly items: GanttItem[] = [
+    {
+      id: 'S-10',
+      label: 'Tokens for every theme',
+      group: 'Library',
+      start: '2026-12-07',
+      end: '2026-12-09',
+      icon: 'check',
+      short: 'S-10',
+      detail: 'Tokens for every theme, with their contrast checks',
+    },
+    {
+      id: 'S-11',
+      label: 'Weekend build',
+      group: 'Library',
+      start: '2026-12-08',
+      end: '2026-12-10',
+      icon: '🧱',
+      short: 'S-11',
+    },
+    { id: 'S-12', label: 'Guide', group: 'Docs', start: '2026-12-09', end: '2026-12-11' },
+  ];
+}
+
+describe('BxGantt compact rows (F-029-T02)', () => {
+  it('shows the icon and the short label on the left when given, and starts with the groups the model folds', () => {
+    const f = TestBed.createComponent(CompactHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const labels = [...el.querySelectorAll<HTMLElement>('.bx-gantt-item-label')];
+    expect(labels.map((l) => l.textContent!.trim())).toEqual(['S-10', '🧱 S-11']);
+    expect(labels[0]!.querySelector('bx-icon')).not.toBeNull();
+    expect(labels[1]!.querySelector('bx-icon')).toBeNull();
+    // Docs starts folded; a consumer folds every group at once, and a click writes back to the model.
+    expect(el.querySelectorAll('[data-testid="bx-gantt-summary"]').length).toBe(1);
+    f.componentInstance.collapsed.set(new Set(['Library', 'Docs']));
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-gantt-summary"]').length).toBe(2);
+    el.querySelector<HTMLButtonElement>('[data-gantt-group="Docs"]')!.click();
+    f.detectChanges();
+    expect([...f.componentInstance.collapsed()]).toEqual(['Library']);
+  });
+
+  it('opens a bar’s details on focus or hover, with its dates; Escape closes them and focus stays on the bar', () => {
+    const f = TestBed.createComponent(CompactHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const [first, second] = [
+      ...el.querySelectorAll<HTMLButtonElement>('[data-testid="bx-gantt-bar"]'),
+    ];
+    const popover = () => el.querySelector<HTMLElement>('[data-testid="bx-gantt-popover"]');
+    expect(popover()).toBeNull();
+    first!.focus();
+    f.detectChanges();
+    expect(popover()!.getAttribute('role')).toBe('tooltip');
+    expect(popover()!.textContent).toContain('Tokens for every theme, with their contrast checks');
+    expect(popover()!.textContent).toContain('2026-12-07 – 2026-12-09');
+    expect(first!.getAttribute('aria-describedby')).toBe(popover()!.id);
+    first!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    f.detectChanges();
+    expect(popover()).toBeNull();
+    expect(document.activeElement).toBe(first);
+    expect(first!.getAttribute('aria-describedby')).toBeNull();
+    // Hover: an item without detail shows its label.
+    second!.closest('bx-step-card')!.dispatchEvent(new MouseEvent('mouseenter'));
+    f.detectChanges();
+    expect(popover()!.textContent).toContain('Weekend build');
+    second!.closest('bx-step-card')!.dispatchEvent(new MouseEvent('mouseleave'));
+    f.detectChanges();
+    expect(popover()).toBeNull();
   });
 });

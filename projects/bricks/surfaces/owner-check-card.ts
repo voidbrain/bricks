@@ -1,14 +1,11 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { BxButton, BxCard } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type OwnerCheckSurface } from './surface';
-
-export type OwnerCheckResult = 'pass' | 'fail';
-
-/** The owner's answer to a check: Pass or Fail and an optional note. */
-export interface OwnerCheckAnswer {
-  result: OwnerCheckResult;
-  note: string | null;
-}
+import {
+  validateSurfaceResult,
+  type OwnerCheckSurface,
+  type OwnerCheckAnswer,
+  type OwnerCheckResult,
+} from '@voidbrain/bricks/contract';
 
 /** The owner check card's words; English defaults, the consumer passes its own. `{n}` is the command's number. */
 export interface OwnerCheckLabels {

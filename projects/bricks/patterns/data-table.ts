@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
-import { BxIcon } from '@voidbrain/bricks/components';
+import { AREA_COLOR_TOKEN, BxIcon, type WorkGraphAreaColor } from '@voidbrain/bricks/components';
 
 export type TableAlignment = 'start' | 'end';
 export type SortDirection = 'ascending' | 'descending';
@@ -38,7 +38,15 @@ export interface TableActionsCell {
   readonly actions: readonly TableActionItem[];
 }
 
-export type TableCell = string | TableIconCell | TableMarkCell | TableLinkCell | TableActionsCell;
+/** F-044-T01: a text cell with a square in an area colour slot before it; the text names and sorts the cell. */
+export interface TableAreaCell {
+  readonly kind: 'area';
+  readonly label: string;
+  readonly colorSlot: WorkGraphAreaColor;
+}
+
+export type TableCell =
+  string | TableIconCell | TableMarkCell | TableLinkCell | TableActionsCell | TableAreaCell;
 
 /** One column: its `id` keys the cells, `label` heads it; `sortable` adds a sort button, `align` places the text, `hint` explains the column on hover/focus and for screen readers. */
 export interface TableColumn {
@@ -49,10 +57,11 @@ export interface TableColumn {
   readonly hint?: string;
 }
 
-/** One row, keyed by `id`; `cells` holds a string or structured cell per column id. */
+/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words. */
 export interface TableRow {
   readonly id: string;
   readonly cells: Readonly<Record<string, TableCell>>;
+  readonly sort?: Readonly<Record<string, string | number>>;
   readonly expandable?: boolean;
 }
 
@@ -82,7 +91,7 @@ function cellSortText(cell: TableCell | undefined): string {
   if (typeof cell === 'string') return cell;
   if (cell.kind === 'icon') return cell.name;
   if (cell.kind === 'mark') return cell.label ?? cell.state;
-  if (cell.kind === 'link') return cell.label;
+  if (cell.kind === 'link' || cell.kind === 'area') return cell.label;
   return cell.actions.map((a) => a.label).join(' ');
 }
 
@@ -201,6 +210,16 @@ function cellSortText(cell: TableCell | undefined): string {
                         >
                           {{ cell.label }}
                         </a>
+                      }
+                      @case ('area') {
+                        <span class="area-cell">
+                          <span
+                            class="area-square"
+                            aria-hidden="true"
+                            [style.background]="areaColor(cell.colorSlot)"
+                          ></span>
+                          {{ cell.label }}
+                        </span>
                       }
                       @case ('actions') {
                         <span class="actions">
@@ -333,6 +352,19 @@ function cellSortText(cell: TableCell | undefined): string {
       align-items: center;
       white-space: nowrap;
     }
+    .area-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    /* F-044-T01: the square's border keeps 3:1 against the table surface whatever the area colour. */
+    .area-square {
+      flex: none;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      border: 1px solid var(--bx-text-muted);
+      border-radius: 2px;
+    }
     .select.icon-cell {
       justify-content: center;
       min-inline-size: 24px;
@@ -449,16 +481,19 @@ export class BxDataTable {
     const rows = this.rows();
     if (!active) return rows;
     const direction = active.direction === 'ascending' ? 1 : -1;
-    return [...rows].sort(
-      (a, b) =>
-        direction *
-        cellSortText(a.cells[active.column]).localeCompare(
-          cellSortText(b.cells[active.column]),
-          undefined,
-          { numeric: true },
-        ),
-    );
+    const key = (row: TableRow) =>
+      row.sort?.[active.column] ?? cellSortText(row.cells[active.column]);
+    return [...rows].sort((a, b) => {
+      const x = key(a);
+      const y = key(b);
+      if (typeof x === 'number' && typeof y === 'number') return direction * (x - y);
+      return direction * String(x).localeCompare(String(y), undefined, { numeric: true });
+    });
   });
+
+  protected areaColor(slot: WorkGraphAreaColor): string {
+    return AREA_COLOR_TOKEN[slot];
+  }
 
   protected hintId(columnId: string): string {
     return `${this.tableUid}-hint-${columnId}`;

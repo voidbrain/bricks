@@ -4,11 +4,12 @@
   "parent": "F-029",
   "title": "bx-gantt: a collapsed group shows its end as a marker",
   "goal": "A folded area still says when it ends",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV F-170-T09 (owner 2026-12-03, \"each area collapsible to one summary bar with its forecast end as a marker\"): bx-gantt has goal and milestone markers across the whole chart only; a folded group draws a span bar whose end is not marked",
     "A collapsed group draws a marker at its end on its own row, with the end date in words in its accessible name and tooltip (formatted, not YYYY-MM-DD, with B-010), never colour alone",
-    "Unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; CHANGELOG under Unreleased"
+    "Unit tests committed failing first; Playwright with axe in every theme; phone width; catalogue entry; CHANGELOG under Unreleased",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #218 and #220 merged on green CI; published in @voidbrain/bricks 0.20.0 (tag v0.20.0, release run 48520632887)"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-08 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-08",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
@@ -59,6 +60,10 @@
     {
       "pr": 220,
       "note": "0.20.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

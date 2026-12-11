@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
 import { ICON_NAMES } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
@@ -97,6 +97,35 @@ function undeclaredTokens(el: Element, tokens: string[]): string[] {
   return tokens.filter((t) => !declared.has(t));
 }
 
+/**
+ * Opens a bx-menu at a point with a real contextmenu MouseEvent (B-029-T02): Playwright's `dispatchEvent` makes a
+ * plain Event without coordinates, so the menu never stood at the point.
+ */
+async function contextMenuAt(area: Locator, clientX: number, clientY: number): Promise<void> {
+  await area.evaluate(
+    (el, [x, y]) =>
+      el.dispatchEvent(
+        new MouseEvent('contextmenu', { clientX: x, clientY: y, bubbles: true, cancelable: true }),
+      ),
+    [clientX, clientY],
+  );
+}
+
+/** The menu's top left corner is the point, moved inside the screen's 8 px edge only when it would overflow. */
+async function expectMenuAtPoint(
+  page: Page,
+  menu: Locator,
+  x: number,
+  y: number,
+  what: string,
+): Promise<void> {
+  const view = page.viewportSize()!;
+  const box = (await menu.boundingBox())!;
+  const at = (p: number, size: number, max: number) => Math.min(Math.max(p, 8), max - size - 8);
+  expect(Math.abs(box.x - at(x, box.width, view.width)), what).toBeLessThan(2);
+  expect(Math.abs(box.y - at(y, box.height, view.height)), what).toBeLessThan(2);
+}
+
 test.describe('catalogue', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -104,6 +133,9 @@ test.describe('catalogue', () => {
   });
 
   test('the whole page passes axe (WCAG 2.2 AA, colour contrast included)', async ({ page }) => {
+    // The whole catalogue in four themes takes about 30 s of axe on the CI runner (30.15 s on main on 2026-12-11), at
+    // the default limit; each new sample tipped it over (F-006-T19's card in CI run 48707887613).
+    test.setTimeout(90_000);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
@@ -274,13 +306,111 @@ test.describe('catalogue', () => {
     await expect(menu).toBeHidden();
     // Near the bottom right corner it moves inside the viewport.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await area.dispatchEvent('contextmenu', { clientX: view.width - 4, clientY: view.height - 4 });
+    await contextMenuAt(area, view.width - 4, view.height - 4);
     await expect(menu).toBeVisible();
     box = (await menu.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
-    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+    // It ends inside the screen, at the corner's 8 px edge.
+    expect(Math.abs(box.x + box.width - (view.width - 8))).toBeLessThan(2);
+    expect(Math.abs(box.y + box.height - (view.height - 8))).toBeLessThan(2);
     await page.mouse.click(2, 2);
     await expect(menu).toBeHidden();
+  });
+
+  test('B-027-T01: a bx-menu opened near the right edge of a 390 px page keeps each label on one line, inside the screen, axe clean in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
+      const area = demo.getByTestId('menu-area');
+      const openAt = async (x: number) => {
+        await area.scrollIntoViewIfNeeded();
+        const areaBox = (await area.boundingBox())!;
+        await contextMenuAt(area, x, areaBox.y + 5);
+        return areaBox.y + 5;
+      };
+      // Opened last far to the right on a wider window (a phone turned), the menu is measured where it was.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const wide = await openAt(1100);
+      await expect(demo.getByRole('menu')).toBeVisible();
+      await expectMenuAtPoint(page, demo.getByRole('menu'), 1100, wide, theme);
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 390, height: 800 });
+      // Where NERV's card menu opens at 390 px: about 167 px from the right edge.
+      const y = await openAt(223);
+      const menu = demo.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await expectMenuAtPoint(page, menu, 223, y, theme);
+      const items = menu.getByRole('menuitem');
+      // One line each: a label's text boxes all start at one height.
+      const lines = await items.evaluateAll((list) =>
+        list.map((i) => {
+          const range = document.createRange();
+          range.selectNodeContents(i);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        }),
+      );
+      expect(lines, theme).toEqual(lines.map(() => 1));
+      // Inside the screen is the F-030-T01 test's; after this resize the reopened menu loses its place (B-029-T01).
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      expect(
+        results.incomplete.map((v) => v.id),
+        theme,
+      ).not.toContain('color-contrast');
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
+  });
+
+  test('B-029-T01: a bx-menu reopened after the window narrows is placed inside the screen, left and top set, axe clean in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
+      const area = demo.getByTestId('menu-area');
+      const openAt = async (x: number) => {
+        await area.scrollIntoViewIfNeeded();
+        const areaBox = (await area.boundingBox())!;
+        await contextMenuAt(area, x, areaBox.y + 5);
+        return areaBox.y + 5;
+      };
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const wide = await openAt(1100);
+      await expect(demo.getByRole('menu')).toBeVisible();
+      await expectMenuAtPoint(page, demo.getByRole('menu'), 1100, wide, theme);
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 390, height: 800 });
+      const y = await openAt(223);
+      const menu = demo.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await expectMenuAtPoint(page, menu, 223, y, theme);
+      const style = await menu.evaluate((m: HTMLElement) => [m.style.left, m.style.top]);
+      expect(
+        style.every((v) => /^\d+(\.\d+)?px$/.test(v)),
+        `${theme}: ${style.join(' ')}`,
+      ).toBe(true);
+      const box = (await menu.boundingBox())!;
+      expect(box.x, theme).toBeGreaterThanOrEqual(0);
+      expect(box.y, theme).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, theme).toBeLessThanOrEqual(390);
+      expect(box.y + box.height, theme).toBeLessThanOrEqual(800);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
   });
 
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
@@ -368,6 +498,61 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
       await open.click();
       await expect(demo.locator('[data-testid="bx-dt-panel"]')).toHaveCount(0);
+    }
+  });
+
+  test('F-044-T01, F-003-T08: area cells keep 3:1 against the table, and a sort value sorts dates by day, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`,
+      );
+      await expect(demo.locator('.area-square')).toHaveCount(2);
+      // The square's border against the colour behind the cell, each CSS colour read through a canvas pixel.
+      const ratios = await demo.locator('.area-square').evaluateAll((squares) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const px = (c: string) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = c;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data];
+        };
+        const lum = ([r, g, b]: number[]) =>
+          [r!, g!, b!]
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+        return squares.map((sq) => {
+          let el: Element | null = sq.closest('td');
+          let bg = 'rgba(0, 0, 0, 0)';
+          while (el && /rgba\(.*,\s*0\)$|transparent/.test(bg)) {
+            bg = getComputedStyle(el).backgroundColor;
+            el = el.parentElement;
+          }
+          const [hi, lo] = [lum(px(getComputedStyle(sq).borderTopColor)), lum(px(bg))].sort(
+            (a, b) => b - a,
+          );
+          return (hi! + 0.05) / (lo! + 0.05);
+        });
+      });
+      for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3);
+      await expect(demo.locator('tbody tr').first()).toContainText('Radio');
+      const checked = demo.getByRole('button', { name: 'Checked' });
+      await checked.click();
+      const names = () =>
+        demo
+          .locator('tbody tr td:nth-child(2)')
+          .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+      await expect.poll(names).toEqual(['Mast', 'Radio']);
+      await checked.click();
+      await expect.poll(names).toEqual(['Radio', 'Mast']);
+      await checked.click();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
     }
   });
 
@@ -561,6 +746,35 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-card fill takes its parent height; the grow child takes the rest and scrolls (F-006-T19)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const box = await page
+        .locator(`section[data-bx-theme="${theme}"] [data-testid="card-fill-room"]`)
+        .evaluate((room) => {
+          const card = room.querySelector('bx-card')!.getBoundingClientRect();
+          const list = room.querySelector('[bx-card-grow]')!;
+          const r = list.getBoundingClientRect();
+          return {
+            room: room.getBoundingClientRect().height,
+            card: card.height,
+            inside: r.top >= card.top && r.bottom <= card.bottom + 1,
+            scrolls: list.scrollHeight > list.clientHeight,
+            rest: Math.round(card.bottom - r.bottom),
+          };
+        });
+      expect(box.card, theme).toBe(box.room);
+      expect(box.inside, theme).toBe(true);
+      expect(box.scrolls, theme).toBe(true);
+      expect(box.rest, `${theme}: the list reaches the card's bottom padding`).toBeLessThan(40);
+    }
+    const plain = await page
+      .locator('section[data-bx-theme="base"] [data-testid="card-header"] .body')
+      .evaluate((b) => getComputedStyle(b).overflowY);
+    expect(plain).toBe('visible');
+  });
+
   test('stat tiles wrap to one column at 320 px without overflow', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const columns = await page
@@ -725,13 +939,104 @@ test.describe('catalogue', () => {
       await expect(bands.locator('bx-batch-band[data-status="blocked"] bx-badge')).toHaveText(
         'blocked',
       );
+      // B-013 (deliberate change): zoomed out, the queue follows the status in the name
       await expect(
-        bands.getByRole('button', { name: /^B·1, Queue B, in attesa, 2\/10 fatti/ }),
+        bands.getByRole('button', { name: /^B·1, in attesa, Queue B, 2\/10 fatti/ }),
       ).toBeVisible();
       expect(await bands.locator('[data-genes] .bx-bb-cell[data-waiting]').count()).toBeGreaterThan(
         0,
       );
+      // B-013: wcag21a runs label-content-name-mismatch: each band's name contains its visible text
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
     }
+  });
+
+  test('batch band (F-033-T09): one icon per step named in words, owner marks, a dashed queued band, stacked step cards with the done ones folded; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
+      const stacked = box.locator('bx-batch-band').first();
+      await expect(stacked.getByRole('list', { name: 'Steps' }).getByRole('img')).toHaveCount(5);
+      await expect(stacked.getByRole('img', { name: 'S-44: to do, yours' })).toBeVisible();
+      await expect(stacked.getByRole('img', { name: 'S-45: to do, waits on you' })).toBeVisible();
+      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
+      // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
+      await expect(stacked.locator('bx-meter[role="meter"]')).toHaveAttribute('aria-valuenow', '2');
+      await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
+      await stacked.locator('.bx-bb-stack summary').click();
+      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(2);
+      await stacked.locator('.bx-bb-stack > bx-step-card').first().getByRole('button').click();
+      await expect(events).toHaveText('step: S-43');
+      const queued = box.locator('bx-batch-band[data-queued]');
+      await expect(queued.locator('.bx-bb-frame')).toHaveCSS('border-top-style', 'dashed');
+      await expect(queued.getByRole('list', { name: 'Passi' })).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="batch-bands-steps"]').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const panel = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-events"]`);
+      const region = panel.getByRole('region', { name: `Night run, Thursday (${theme})` });
+      await expect(region).toBeVisible();
+      await region.getByRole('button', { name: /S-12/ }).click();
+      await expect(events).toHaveText('step: S-12');
+      await region.getByRole('button', { name: 'Stop' }).click();
+      await expect(events).toHaveText('action: stop');
+      await region.getByRole('button', { name: 'Close' }).click();
+      await expect(events).toHaveText('closed');
+      await region.getByRole('button', { name: 'Pause' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(events).toHaveText('closed');
+      const list = region.locator('ul.bx-gp-steps');
+      const sizes = await list.evaluate((el) => ({
+        scroll: el.scrollHeight,
+        client: el.clientHeight,
+      }));
+      expect(sizes.scroll).toBeGreaterThan(sizes.client);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('group panel (F-045-T01): at 320 px it takes the full width without sideways scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('[data-testid="group-panel"]').first();
+    const [outer, inner] = await Promise.all([
+      demo.evaluate((el) => el.getBoundingClientRect().width),
+      demo.locator('bx-group-panel').evaluate((el) => el.getBoundingClientRect().width),
+    ]);
+    expect(inner).toBe(outer);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('search popover (F-035-T01): typing opens results by kind, arrows and Enter open one, toggles filter, axe with it open in every theme', async ({
@@ -781,13 +1086,33 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('step card row (B-025-T01): its name contains the text it shows, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const row = page.locator(
+        `section[data-bx-theme="${theme}"] .step-card-demo[data-size="row"]`,
+      );
+      await expect(
+        row.getByRole('button', { name: 'Relay · Code · S-02 · Build core · available · 3 h' }),
+      ).toBeVisible();
+      // wcag21a runs label-content-name-mismatch
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] .step-card-demo[data-size="row"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme', async ({
     page,
   }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
-      await expect(river.locator('[data-zone]')).toHaveCount(4);
+      // F-033-T07 (deliberate change): the Landing zone joins the four zones while a train lands
+      await expect(river.locator('[data-zone]')).toHaveCount(5);
       await expect(river.getByRole('separator', { name: 'now 16:40' })).toBeVisible();
       await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
@@ -795,40 +1120,34 @@ test.describe('catalogue', () => {
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
       await expect(river.locator('.bx-rv-line')).toHaveCount(2);
       await expect(river.locator('.bx-rv-line[data-kind="waits"]')).toHaveCount(1);
-      await expect(river.locator('.bx-rv-blocker')).toHaveText(/Blocked:\s*S-24 waits for 15 Dec/);
+      // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
+      const blocked = river.locator('bx-disclosure.bx-rv-blocked');
+      await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);
+      await expect(blocked.locator('.bx-sc[data-tone="danger"]')).toHaveCount(1);
       await expect(river.locator('.bx-rv-lane[data-planned="false"]')).toContainText('(unplanned)');
       // F-033-T04: the bands take the river's band words
       await expect(river.locator('[data-batch-id="r-2"]')).toContainText('h rimaste');
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
   });
 
-  test('river (F-033-T03): the future by day with nights and owner marks, zoom by buttons and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
+  test('river (F-033-T03): zoom by buttons and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
     page,
   }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
-      const day = river.getByRole('group', { name: 'Wed 10 Dec' });
-      await expect(day.locator('[data-batch-id="r-6"]')).toBeVisible();
-      await expect(day.locator('.bx-rv-night[data-planned="true"]')).toHaveText(
-        /Night 01:00\s*\(planned\)\s*· 3 h free/,
-      );
-      await expect(day.locator('.bx-rv-mark')).toHaveText('Owner session 19:00');
-      await expect(
-        river.getByRole('group', { name: 'Thu 11 Dec' }).locator('.bx-rv-night'),
-      ).toHaveAttribute('data-planned', 'false');
       const zoom = river.getByRole('group', { name: 'Zoom' });
       await zoom.getByRole('button', { name: 'Zoom out' }).click();
       await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'week');
       await expect(river.locator('bx-batch-band[data-genes]')).toHaveCount(7);
       const genes = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(genes.violations.map((v) => v.id)).toEqual([]);
       await river.locator('.bx-rv').hover();
@@ -842,18 +1161,160 @@ test.describe('catalogue', () => {
       await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(
-      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Wed 10 Dec' }),
+      page
+        .locator('[data-testid="river"]')
+        .first()
+        .getByRole('group', { name: 'Not in a batch yet' }),
     ).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+      const landing = river.getByRole('group', { name: 'Landing' });
+      await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
+      await expect(landing.locator('.bx-rv-pr')).toHaveText([
+        /#41\s*passed/,
+        /#42\s*running/,
+        /#43\s*failed/,
+        /#44\s*waiting/,
+      ]);
+      await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
+      // Owner 2026-12-11: the train's progress bar, PRs merged out of its PRs, in words.
+      const merged = landing.getByRole('meter', { name: '1 of 4 merged' });
+      await expect(merged).toHaveAttribute('aria-valuenow', '1');
+      await expect(merged).toHaveAttribute('aria-valuemax', '4');
+      const past = river.locator('[data-zone="past"]');
+      await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
+      await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
+      await expect(
+        past.getByRole('group', { name: 'Train 3' }).locator('[data-batch-id="r-1"]'),
+      ).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(
+      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Landing' }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river"]');
+      const events = section.locator('[data-testid="river-events"]');
+      const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+      await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
+      await expect(flow.locator('.bx-rv-milestone')).toHaveText(
+        /Milestone:\s*~12 Dec · Docs complete/,
+      );
+      await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
+      await expect(events).toHaveText('step: S-51');
+      await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
+      await expect(events).toHaveText('menu: S-52');
+      await flow.getByRole('button', { name: /S-53/ }).focus();
+      await page.keyboard.press('Shift+F10');
+      await expect(events).toHaveText('menu: S-53');
+      const more = flow.getByRole('button', { name: 'next week · 6 steps' });
+      await more.click();
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      await expect(events).toHaveText('expand: g-3');
+      await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(/Parked \(1\)/);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await more.click();
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const cal = section.locator('[data-testid="calendar-planner"]');
+      const events = section.locator('[data-testid="calendar-events"]');
+      const cell = cal.locator('[data-cal-day="2026-12-08"]');
+      const week = await cell.boundingBox();
+      await expect(cell.locator('[data-cal-session="P-S1"]')).toHaveAttribute('aria-label', /kept/);
+      await expect(cell.locator('[data-cal-night="P-N1"]')).toContainText('planned');
+      const dt = await page.evaluateHandle(() => {
+        const d = new DataTransfer();
+        d.setData('text/plain', 'S-9');
+        return d;
+      });
+      await cal.locator('[data-cal-day="2026-12-11"]').dispatchEvent('drop', { dataTransfer: dt });
+      await expect(events).toHaveText('drop: S-9 2026-12-11');
+      await cell.locator('[data-cal-night="P-N1"]').dispatchEvent('drop', { dataTransfer: dt });
+      await expect(events).toHaveText('drop: S-9 2026-12-08 P-N1');
+      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+      await expect(events).toHaveText('day: 2026-12-10');
+      await expect(cal.getByRole('button', { name: '10 2026-12-10', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await cal.locator('[data-cal-view="month"]').click();
+      const month = await cal.locator('[data-cal-day="2026-12-08"]').boundingBox();
+      expect(Math.abs(month!.width - week!.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(month!.height - week!.height)).toBeLessThanOrEqual(1);
+      await cal.locator('[data-cal-view="week"]').click();
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="calendar-planner"]').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('river on a phone (B-014): one queue at a time behind tabs named by queue, axe in every theme at 390 px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const theme of THEMES) {
+      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+      await expect(river.getByRole('tab', { name: 'Queue A' })).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
   });
 
   test('river (F-041-T01): scrolls in its own area, a drag on empty space pans it, keys scroll it, axe in every theme', async ({
@@ -923,7 +1384,7 @@ test.describe('catalogue', () => {
       await expect.poll(top).toBeGreaterThan(0);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
@@ -1747,6 +2208,10 @@ test.describe('catalogue', () => {
       await expect(input).toHaveAttribute('aria-expanded', 'true');
       const listbox = page.locator(`${section} bx-combobox bx-listbox`);
       await expect(listbox.locator('[role="group"]')).toHaveCount(3);
+      // F-006-T20: an option is active as soon as the list opens (the chosen one, else the first enabled one).
+      const active = await input.getAttribute('aria-activedescendant');
+      expect(active, theme).toBeTruthy();
+      await expect(listbox.locator(`[id="${active}"]`)).toHaveAttribute('role', 'option');
       const results = await new AxeBuilder({ page })
         .include(section)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
@@ -1936,6 +2401,78 @@ test.describe('catalogue', () => {
       await card('S-02').locator('.bx-wg-title').press('Escape');
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await expect(card('S-02')).not.toHaveAttribute('data-role');
+    }
+  });
+
+  test('bx-chat (F-006-T09): inline and in a floating popover; Escape returns focus; a bottom sheet on a phone; axe in every theme', async ({
+    page,
+  }) => {
+    const inline = page.locator('[data-testid="chat-inline-base"]');
+    await expect(inline.getByRole('log')).toHaveAttribute('aria-label', 'Chat (base)');
+    await inline.getByRole('textbox').fill('When is the fix on?');
+    await inline.getByRole('textbox').press('Enter');
+    await expect(inline.locator('bx-message')).toHaveCount(4);
+    await expect(inline.locator('bx-message').nth(2)).toContainText('When is the fix on?');
+    await expect(inline.locator('.bx-chat-context')).toContainText('About: S-12');
+    await inline.getByRole('button', { name: 'Clear context' }).click();
+    await expect(inline.locator('.bx-chat-context')).toHaveCount(0);
+
+    const box = page.locator('[data-testid="chat-popover-base"]');
+    const fab = box.getByRole('button', { name: 'Chat with the assistant' });
+    await expect(fab).toHaveAttribute('aria-expanded', 'false');
+    await fab.click();
+    const panel = box.getByRole('dialog', { name: 'Chat with the assistant' });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    for (const theme of THEMES) {
+      const themed = page.locator(`[data-testid="chat-popover-${theme}"] .bx-chat-fab`);
+      if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
+      const results = await new AxeBuilder({ page })
+        .include(`[data-testid="chat-inline-${theme}"]`)
+        .include(`[data-testid="chat-popover-${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    await panel.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(fab).toBeFocused();
+
+    // On a phone the panel is a bottom sheet: the full width of its box, at its bottom edge.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fab.click();
+    const [p, b] = [await panel.boundingBox(), await box.boundingBox()];
+    // Inside the box's 1 px dashed border.
+    expect(Math.abs(p!.width - b!.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
+  });
+
+  test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-lanes"]');
+    const matrix = graph.locator('[data-testid="bx-wg-matrix"]');
+    await expect(matrix.locator('tbody th')).toHaveText(['agent', 'night', 'owner']);
+    // A card's queue mark: the runner icon and the queue's name, so words carry it, not colour.
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('queue');
+    const mark = graph.locator('.bx-wg-node[data-node-id="L-01"] .bx-wg-queue');
+    await expect(mark).toHaveText('Q1');
+    await expect(mark.locator('bx-icon svg')).toHaveCount(1);
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('list');
+    await expect(graph.locator('[data-testid="bx-wg-text-list"] .bx-wg-queue')).toHaveText([
+      'Q1',
+      'Q2',
+      'Q1',
+    ]);
+    for (const theme of THEMES) {
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-lanes"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, theme).toEqual([]);
     }
   });
 
@@ -2394,6 +2931,66 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-dialog side sheet: non-modal beside the page, resizable, Escape closes it, full width on a phone, axe while open (F-006-T21)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`,
+      );
+      const north = demo.getByRole('button', { name: `Relay north (${theme})` });
+      const sheet = demo.getByRole('dialog');
+      await expect(sheet).toHaveCount(0);
+
+      await north.click();
+      await expect(sheet).toBeVisible();
+      await expect(sheet).toHaveAccessibleName(`Relay north (${theme})`);
+      // Docked to the inline end of its box.
+      const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
+      expect(Math.abs(s!.x + s!.width - (b!.x + b!.width))).toBeLessThanOrEqual(2);
+      expect(s!.width).toBeLessThan(b!.width);
+
+      // Non-modal: the page beside it still takes clicks, and the sheet shows what was clicked.
+      await demo.getByRole('button', { name: `Relay south (${theme})` }).click();
+      await expect(sheet).toHaveAccessibleName(`Relay south (${theme})`);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+
+      // The resize handle widens the sheet from the keyboard.
+      const handle = sheet.getByRole('separator', { name: 'Resize the detail' });
+      await handle.focus();
+      const before = (await sheet.boundingBox())!.width;
+      await page.keyboard.press('ArrowLeft');
+      await expect
+        .poll(async () => Math.round((await sheet.boundingBox())!.width))
+        .toBe(Math.round(before + 16));
+
+      // Escape closes it and focus returns to the opener.
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+      await expect(north).toBeFocused();
+    }
+
+    // On a phone the sheet covers its box and has no resize handle.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="side-sheet-demo"]');
+    await demo.getByRole('button', { name: 'Relay north (base)' }).click();
+    const sheet = demo.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
+    expect(Math.abs(s!.width - b!.width)).toBeLessThanOrEqual(2);
+    await expect(sheet.getByRole('separator')).toHaveCount(0);
+  });
+
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({
     page,
   }) => {
@@ -2833,6 +3430,55 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-gantt: compact rows, a placeholder for a title that does not fit, details by pointer and keyboard, axe in every theme (F-029-T02)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      await expect(gantt.locator('.bx-gantt-item-label')).toHaveText([
+        'G-01',
+        '🧱 G-02',
+        'Guide review',
+      ]);
+      const [first, second] = [0, 1].map((i) =>
+        gantt.locator('[data-testid="bx-gantt-bar"]').nth(i),
+      );
+      await expect(first!.locator('[data-testid="bx-sc-bar-placeholder"]')).toHaveCount(0);
+      await expect(second!.locator('[data-testid="bx-sc-bar-placeholder"]')).toBeVisible();
+      const popover = gantt.locator('[data-testid="bx-gantt-popover"]');
+      // Pointer: hover opens the details, leaving closes them.
+      await first!.hover();
+      await expect(popover).toBeVisible();
+      await expect(popover).toContainText(
+        'Core tokens for every theme, with their contrast checks',
+      );
+      await expect(popover).toContainText('2026-12-07T09:00 – 2026-12-10');
+      await page.mouse.move(0, 0);
+      await expect(popover).toHaveCount(0);
+      // Keyboard: focus opens them, Escape closes them and focus stays on the bar.
+      await second!.focus();
+      await expect(popover).toContainText(
+        'Weekend build: the catalogue, the package and the release notes for every theme',
+      );
+      await expect(second!).toHaveAttribute(
+        'aria-describedby',
+        (await popover.getAttribute('id'))!,
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(popover).toHaveCount(0);
+      await expect(second!).toBeFocused();
+      await second!.blur();
+    }
+  });
+
   test('bx-gantt: a collapsed group shows its end as a marker named in words, axe in every theme and at 320 px (F-029-T09)', async ({
     page,
   }) => {
@@ -2855,6 +3501,101 @@ test.describe('catalogue', () => {
         await gantt.locator('[data-gantt-group="Library"]').click();
         await expect(end).toHaveCount(0);
       }
+    }
+  });
+
+  test('bx-gantt: readable ticks, Previous/Today/Next, a sticky date header and label column, axe in every theme (F-029-T01)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const ticks = gantt.locator('.bx-gantt-tick');
+      await gantt.locator('[data-gantt-zoom="week"]').click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      await expect(ticks).toHaveCount(7);
+      await gantt.locator('[data-gantt-nav="next"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(ticks.first()).toHaveText('Mon 14');
+      await gantt.getByRole('button', { name: 'Previous' }).click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      await gantt.locator('[data-gantt-nav="next"]').click();
+      await gantt.getByRole('button', { name: 'Today' }).click();
+      await expect(ticks.first()).toHaveText('Mon 7');
+      // The week fits the box: nothing scrolls sideways at this width.
+      const box = gantt.locator('.bx-gantt-scroll');
+      expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      // Months: their names, never a raw date.
+      await gantt.locator('[data-gantt-zoom="3m"]').click();
+      await expect(ticks.first()).toHaveText('Jan 2027');
+      await gantt.locator('[data-gantt-zoom="all"]').click();
+      await expect(gantt.locator('[data-gantt-nav]')).toHaveCount(0);
+    }
+    // The date header stays at the top of the box while the rows scroll under it.
+    const gantt = page.locator('section[data-bx-theme="base"] bx-gantt');
+    const box = gantt.locator('.bx-gantt-scroll');
+    await gantt.evaluate((el) =>
+      (el as HTMLElement).style.setProperty('--bx-gantt-max-height', '90px'),
+    );
+    await box.evaluate((el) => (el.scrollTop = 60));
+    const [boxTop, axisTop] = await Promise.all([
+      box.evaluate((el) => el.getBoundingClientRect().top),
+      gantt.locator('.bx-gantt-axis').evaluate((el) => el.getBoundingClientRect().top),
+    ]);
+    expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(Math.abs(axisTop - boxTop)).toBeLessThanOrEqual(2);
+    // On a phone the box scrolls sideways and the labels stay at its left edge.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await gantt.evaluate((el) => (el as HTMLElement).style.removeProperty('--bx-gantt-max-height'));
+    await box.evaluate((el) => (el.scrollLeft = 200));
+    const [boxLeft, labelLeft] = await Promise.all([
+      box.evaluate((el) => el.getBoundingClientRect().left),
+      gantt
+        .locator('.bx-gantt-item-label')
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().left),
+    ]);
+    expect(await box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(Math.abs(labelLeft - boxLeft)).toBeLessThanOrEqual(2);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('bx-gantt: a Day view with hour ticks places an item at its time, axe in every theme (F-029-T03)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const ticks = gantt.locator('.bx-gantt-tick');
+      await gantt.locator('[data-gantt-zoom="day"]').click();
+      await gantt.getByRole('button', { name: 'Today' }).click();
+      await expect(ticks).toHaveCount(8);
+      await expect(ticks.first()).toHaveText('00:00');
+      await expect(ticks.nth(3)).toHaveText('09:00');
+      // Core tokens starts at 09:00 on 7 Dec: its bar starts 9/24 along the track.
+      const bar = gantt.locator('.bx-gantt-bar-host').first();
+      const left = await bar.evaluate((el) => parseFloat((el as HTMLElement).style.left));
+      expect(left).toBeCloseTo(37.5, 1);
+      await gantt.locator('[data-gantt-nav="next"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(gantt.locator('.bx-gantt-bar-host').first()).toHaveAttribute(
+        'style',
+        /left: 0%/,
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await gantt.locator('[data-gantt-zoom="all"]').click();
     }
   });
 
@@ -2898,16 +3639,22 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
+      const cal = page.locator(
+        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+      );
       await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
       // B-010-T01: a session's name holds what it shows (the best-practice rule NERV runs is on here too).
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .include(
+          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+        )
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
       const names = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .include(
+          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+        )
         .withRules(['label-content-name-mismatch'])
         .analyze();
       expect(names.violations.map((v) => v.id)).toEqual([]);
@@ -2920,7 +3667,7 @@ test.describe('catalogue', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const cal = section.locator('bx-calendar');
+      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
       const sunday = cal.locator('[data-cal-day="2026-12-13"]');
       await expect(sunday.locator('.bx-cal-lane-head')).toHaveText(['You', 'Night']);
       const item = cal.locator('[data-cal-item="I-1"] button');
@@ -2938,7 +3685,8 @@ test.describe('catalogue', () => {
           const name = ['data-cal-session', 'data-cal-night', 'data-cal-item']
             .map((a) => card.getAttribute(a))
             .find(Boolean)!;
-          const day = card.closest('.bx-cal-day')!.getBoundingClientRect();
+          // F-029-T11: a timed card sits in its day's part of the hour axis.
+          const day = card.closest('.bx-cal-day, .bx-cal-seg')!.getBoundingClientRect();
           const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
           for (let t = walker.nextNode(); t; t = walker.nextNode()) {
             if (!t.textContent!.trim()) continue;
@@ -2967,10 +3715,106 @@ test.describe('catalogue', () => {
       });
       expect(spill).toEqual([]);
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .include(
+          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+        )
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('bx-calendar places timed items on an hour axis; a night runs into the next morning (F-029-T11)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const cal = page.locator(
+        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+      );
+      const hour = (h: string) => cal.locator(`[data-cal-hour="${h}"]`);
+      // The session 19:00–20:30 starts on the 19:00 row of Monday's column.
+      const session = cal.locator('[data-cal-at="2026-12-07"]:has([data-cal-session="SES-1"])');
+      const [row19, seg, monday] = await Promise.all([
+        hour('19').boundingBox(),
+        session.boundingBox(),
+        cal.locator('[data-cal-day="2026-12-07"]').boundingBox(),
+      ]);
+      expect(Math.abs(seg!.y - row19!.y)).toBeLessThanOrEqual(1);
+      expect(seg!.x).toBeGreaterThanOrEqual(monday!.x - 1);
+      expect(seg!.x + seg!.width).toBeLessThanOrEqual(monday!.x + monday!.width + 1);
+      await expect(session.locator('button')).toHaveAttribute('aria-label', /19:00–20:30/);
+      // The night 23:00–05:00 starts on Tuesday's 23:00 row and goes on from Wednesday's 00:00 row.
+      const night = cal.locator('[data-cal-at="2026-12-08"]:has([data-cal-night="N-1"])');
+      const cont = cal.locator('[data-cal-cont="N-1"]');
+      await expect(cont).toHaveAttribute('data-cal-at', '2026-12-09');
+      await expect(cont).toContainText('05:00');
+      const [row23, nightBox, row0, contBox] = await Promise.all([
+        hour('23').boundingBox(),
+        night.boundingBox(),
+        hour('0').boundingBox(),
+        cont.boundingBox(),
+      ]);
+      expect(Math.abs(nightBox!.y - row23!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(contBox!.y - row0!.y)).toBeLessThanOrEqual(1);
+      await expect(night.locator('button')).toHaveAttribute('aria-label', /23:00–05:00/);
+      // Keyboard moves work on a timed card.
+      await session.locator('button').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(
+        cal.locator('[data-cal-at="2026-12-08"] [data-cal-session="SES-1"]'),
+      ).toHaveCount(1);
+      await cal.locator('[data-cal-session="SES-1"] button').focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(
+        cal.locator('[data-cal-at="2026-12-07"] [data-cal-session="SES-1"]'),
+      ).toHaveCount(1);
+      const results = await new AxeBuilder({ page })
+        .include(
+          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+        )
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    // 320 px: the week scrolls inside its box, never the page.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("bx-calendar shows a night's free hours as a slot to fill; Enter emits slotSelect (F-029-T10)", async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const lane = section.locator('[data-cal-day="2026-12-13"] [data-cal-lane="nights"]');
+        const slot = lane.locator('[data-cal-free="N-2"]');
+        await expect(slot).toHaveText('2 h free');
+        // After the night's item cards.
+        await expect(lane.locator('[data-cal-item], [data-cal-free]').last()).toHaveAttribute(
+          'data-cal-free',
+          'N-2',
+        );
+        await slot.focus();
+        await page.keyboard.press('Enter');
+        await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('free: N-2');
+        const results = await new AxeBuilder({ page })
+          .include(
+            `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+          )
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     }
   });
 
@@ -2978,7 +3822,9 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar`);
+      const cal = page.locator(
+        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+      );
       await expect(
         cal.locator('[data-cal-day="2026-12-08"] [data-cal-mark="holiday"]'),
       ).toContainText('Holiday: Immaculate Conception');
@@ -2989,7 +3835,9 @@ test.describe('catalogue', () => {
       await mode.click();
       await expect(mode).toHaveAttribute('aria-pressed', 'true');
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .include(
+          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
+        )
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -3015,7 +3863,9 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    const cal = page.locator('section[data-bx-theme="base"] bx-calendar');
+    const cal = page.locator(
+      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
+    );
     await cal.locator('[data-cal-view="month"]').click();
     await expect(cal.locator('.bx-cal-grid.squares [data-cal-day]')).toHaveCount(35);
     await expect(cal.locator('[data-cal-day="2026-12-08"] .bx-cal-num')).toHaveText('8');
@@ -3024,7 +3874,7 @@ test.describe('catalogue', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"] bx-calendar')
+      .include('section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);

@@ -40,6 +40,7 @@ import {
   type WorkGraphTreemapColorBy,
 } from './work-graph-layout';
 
+import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export * from './work-graph-layout';
@@ -113,7 +114,7 @@ const LASSO_MIN_DRAG = 4;
  */
 @Component({
   selector: 'bx-work-graph',
-  imports: [NgTemplateOutlet, BxStepCard],
+  imports: [NgTemplateOutlet, BxIcon, BxStepCard],
   template: `
     <div class="bx-wg">
       <div class="bx-wg-head" data-testid="bx-wg-controls">
@@ -349,6 +350,9 @@ const LASSO_MIN_DRAG = 4;
                   <span class="bx-wg-row-head">
                     <strong>{{ row.node.id }}</strong>
                     <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
+                    @if (row.node.queue) {
+                      <span class="bx-wg-queue"><bx-icon name="runner" />{{ row.node.queue }}</span>
+                    }
                   </span>
                   <span class="bx-wg-row-title">{{ row.node.label }}</span>
                 </button>
@@ -375,6 +379,9 @@ const LASSO_MIN_DRAG = 4;
                   <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
                   @if (row.node.critical) {
                     <span class="bx-wg-pill crit">{{ words().critical }}</span>
+                  }
+                  @if (row.node.queue) {
+                    <span class="bx-wg-queue"><bx-icon name="runner" />{{ row.node.queue }}</span>
                   }
                 </span>
                 <span class="bx-wg-row-title">{{ row.node.label }}</span>
@@ -509,6 +516,10 @@ const LASSO_MIN_DRAG = 4;
       gap: var(--bx-space-1);
     }
     .bx-wg-queue {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      --bx-icon-size: 1em;
       padding: 0 var(--bx-space-1);
       border-radius: var(--bx-radius-sm);
       border: var(--bx-line-width) solid var(--bx-accent);

@@ -6,6 +6,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { BxListbox, type ListboxOption } from './listbox';
@@ -304,9 +305,10 @@ export class BxCombobox {
     })),
   );
 
+  /** F-006-T20: while the list is open, a new list (a filter typed) makes its first enabled option active. */
   protected readonly active = linkedSignal({
     source: this.listboxOptions,
-    computation: () => -1,
+    computation: (list) => (untracked(this.open) ? this.startIndex(list) : -1),
   });
 
   protected readonly activeId = computed(() => {
@@ -320,6 +322,16 @@ export class BxCombobox {
     this.open.set(true);
     this.filtering.set(false);
     this.query.set('');
+    this.active.set(this.startIndex(this.listboxOptions()));
+  }
+
+  /** F-006-T20: the option active when the list opens: the chosen one unless filtering, else the first enabled one. */
+  private startIndex(list: readonly ListboxOption[]): number {
+    const value = untracked(this.value);
+    const chosen = untracked(this.filtering)
+      ? -1
+      : list.findIndex((o) => o.value === value && !o.disabled);
+    return chosen >= 0 ? chosen : list.findIndex((o) => !o.disabled);
   }
 
   protected onInput(event: Event): void {
