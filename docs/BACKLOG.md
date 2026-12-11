@@ -197,10 +197,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile | 1 h | 0 h | 1 h | Planned | maintenance |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile | 1 h | 0 h | 1 h | Planned | maintenance | [PR #258](https://github.com/voidbrain/bricks/pull/258) NERV Queue B batch 12: plan recorded, not started |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -209,7 +209,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
+| PR / evidence | Steps: B-032-T01: [PR #258](https://github.com/voidbrain/bricks/pull/258) NERV Queue B batch 12: plan recorded, not started. Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
