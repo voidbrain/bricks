@@ -6,9 +6,13 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-11
+
+River v2 parts for 𖣂 NERV: the Landing zone with trains, the future as a flow, batch band step icons, narrow queue columns with Stack and Now, the six-level zoom, lines without a selection, the what-if preview, and the planner calendar with session and night selection. Breaking for `bx-river` users: the zoom and the `days` input change (below).
+
 ### Removed
-- **Breaking** (next minor release): `bx-river`'s zoom is bx-gantt's six levels (F-033-T11, 𖣂 NERV owner 2026-12-11): `RiverZoom` is `GanttZoom` (`day`, `week`, `month`, `3m`, `6m`, `all`; Day by default), shown as a `bx-select` named Zoom; the Hours level, the genes view (the river no longer passes `genes` to its bands) and the − + buttons are gone, and so are `RiverLabels.hours`, `day`, `week`, `genes`, `zoomIn` and `zoomOut`. To move: give a level's word in `labels.zoomLevels` (keyed by level), and map a saved `hours` to `day` and `genes` to `week` or wider. From Month out the pool folds each group to its label and count (assumption, see F-033-T11).
-- **Breaking** (next minor release): `bx-river`'s `days` input, the `RiverDay`, `RiverNight` and `RiverMark` types and `RiverBatch.day` are gone (F-033-T08, 𖣂 NERV river v2: nights and owner sessions move to a calendar beside the river). To move: drop `[days]` and `day`; a future batch stays in the future zone's columns; give the work in no batch as `pool` groups instead, their `day` drawing the day lines.
+- **Breaking**: `bx-river`'s zoom is bx-gantt's six levels (F-033-T11, 𖣂 NERV owner 2026-12-11): `RiverZoom` is `GanttZoom` (`day`, `week`, `month`, `3m`, `6m`, `all`; Day by default), shown as a `bx-select` named Zoom; the Hours level, the genes view (the river no longer passes `genes` to its bands) and the − + buttons are gone, and so are `RiverLabels.hours`, `day`, `week`, `genes`, `zoomIn` and `zoomOut`. To move: give a level's word in `labels.zoomLevels` (keyed by level), and map a saved `hours` to `day` and `genes` to `week` or wider. From Month out the pool folds each group to its label and count (assumption, see F-033-T11).
+- **Breaking**: `bx-river`'s `days` input, the `RiverDay`, `RiverNight` and `RiverMark` types and `RiverBatch.day` are gone (F-033-T08, 𖣂 NERV river v2: nights and owner sessions move to a calendar beside the river). To move: drop `[days]` and `day`; a future batch stays in the future zone's columns; give the work in no batch as `pool` groups instead, their `day` drawing the day lines.
 
 ### Added
 - `bx-river` lines without a selection (F-033-T05, for 𖣂 NERV F-181-T08, owner 2026-12-09): every dependency line shows thin and muted (each batch or pool step from what it needs, and each batch from the one before it in its queue, the new `RiverLink` kind `queue`), the selected batch's lines stronger in the accent as before; a line to a step in no batch ends at its pool chip. `riverAllLinks(batches, pool)` gives every line. Nothing breaks, except that a `switch` over `RiverLink['kind']` meets the new `queue`.
