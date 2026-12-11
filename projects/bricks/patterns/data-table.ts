@@ -38,12 +38,20 @@ export interface TableActionsCell {
   readonly actions: readonly TableActionItem[];
 }
 
-/** F-044-T01: a text cell with a square in an area colour slot before it; the text names and sorts the cell. */
-export interface TableAreaCell {
+/**
+ * F-044-T01: a text cell with a square in an area colour before it; the text names and sorts the cell.
+ * The colour is one of Bricks' area slots (`colorSlot`) or, F-044-T02, any CSS colour custom property
+ * (`colorToken`, such as `--app-area-3`), so a consumer draws its own area colours.
+ */
+export type TableAreaCell = {
   readonly kind: 'area';
   readonly label: string;
-  readonly colorSlot: WorkGraphAreaColor;
-}
+} & (
+  | { readonly colorSlot: WorkGraphAreaColor; readonly colorToken?: never }
+  | { readonly colorToken: string; readonly colorSlot?: never }
+);
+
+const CUSTOM_PROPERTY = /^--[A-Za-z0-9_-]+$/;
 
 export type TableCell =
   string | TableIconCell | TableMarkCell | TableLinkCell | TableActionsCell | TableAreaCell;
@@ -229,7 +237,7 @@ function cellSortText(cell: TableCell | undefined): string {
                           <span
                             class="area-square"
                             aria-hidden="true"
-                            [style.background]="areaColor(cell.colorSlot)"
+                            [style.background]="areaColor(cell)"
                           ></span>
                           {{ cell.label }}
                         </span>
@@ -562,8 +570,10 @@ export class BxDataTable {
     );
   }
 
-  protected areaColor(slot: WorkGraphAreaColor): string {
-    return AREA_COLOR_TOKEN[slot];
+  /** The square's colour: the slot's token, or `var(colorToken)` when it names a custom property; else none. */
+  protected areaColor(cell: TableAreaCell): string | null {
+    if (cell.colorSlot) return AREA_COLOR_TOKEN[cell.colorSlot];
+    return CUSTOM_PROPERTY.test(cell.colorToken) ? `var(${cell.colorToken})` : null;
   }
 
   protected hintId(columnId: string): string {

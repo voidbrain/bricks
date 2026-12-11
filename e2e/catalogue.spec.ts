@@ -501,7 +501,7 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-044-T01, F-003-T08: area cells keep 3:1 against the table, and a sort value sorts dates by day, in every theme', async ({
+  test('F-044-T01, F-044-T02, F-003-T08: area cells keep 3:1 against the table, and a sort value sorts dates by day, in every theme', async ({
     page,
   }) => {
     for (const theme of THEMES) {
@@ -537,6 +537,19 @@ test.describe('catalogue', () => {
         });
       });
       for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3);
+      // F-044-T02: Mast's square takes a colour token, not a slot: it resolves to that token's colour.
+      const mast = await demo
+        .locator('.area-square')
+        .nth(1)
+        .evaluate((sq) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--bx-warn)';
+          sq.parentElement!.append(probe);
+          const want = getComputedStyle(probe).color;
+          probe.remove();
+          return { got: getComputedStyle(sq).backgroundColor, want };
+        });
+      expect(mast.got).toBe(mast.want);
       await expect(demo.locator('tbody tr').first()).toContainText('Radio');
       const checked = demo.getByRole('button', { name: 'Checked' });
       await checked.click();

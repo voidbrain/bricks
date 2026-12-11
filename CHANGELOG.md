@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 - `bx-data-table` group rows that fold (F-003-T09, for 𖣂 NERV F-198-T07): a row's `group` names the id of its group row; the group row's first cell gets a chevron button (named with the row, `aria-expanded`) that folds the rows under it, and `[(folded)]` binds the folded group ids, so the consumer keeps them across reloads and offers Expand all and Collapse all. A sort keeps each row under its group row. Rows without a group draw as before. Nothing breaks.
+- `bx-data-table` area cell colour token (F-044-T02, for 𖣂 NERV F-166-T30): `TableAreaCell` takes `colorToken`, any CSS colour custom property (such as `--app-area-3`), instead of `colorSlot`, so a consumer draws its own area colours without overriding Bricks tokens; a name that is not `--name` draws no colour. The square's border keeps 3:1 as before. Nothing breaks for `colorSlot` users; `TableAreaCell` is now a type alias of the two forms.
 
 ## [0.23.0] - 2026-12-11
 
