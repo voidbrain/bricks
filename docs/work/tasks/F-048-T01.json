@@ -51,6 +51,10 @@
     {
       "pr": 272,
       "note": "Queue B batch 15"
+    },
+    {
+      "pr": 273,
+      "note": "release 0.25.0"
     }
   ]
 }
