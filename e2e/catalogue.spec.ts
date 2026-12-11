@@ -1135,35 +1135,29 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('river (F-033-T03): zoom by buttons and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
+  test('river (F-033-T03, F-033-T11): the Zoom select and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
     page,
   }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
-      const zoom = river.getByRole('group', { name: 'Zoom' });
-      await zoom.getByRole('button', { name: 'Zoom out' }).click();
+      const zoom = river.getByRole('combobox', { name: 'Zoom' });
+      await expect(zoom).toHaveValue('day');
+      await zoom.selectOption({ label: 'Week' });
       await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'week');
-      await expect(river.locator('bx-batch-band[data-genes]')).toHaveCount(7);
-      const genes = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(genes.violations.map((v) => v.id)).toEqual([]);
       await river.locator('.bx-rv').hover();
       await page.keyboard.down('Control');
       await page.mouse.wheel(0, -100);
       await page.keyboard.up('Control');
       await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'day');
-      await zoom.getByRole('button', { name: 'Zoom in' }).focus();
-      await page.keyboard.press('Enter');
-      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'hours');
-      await expect(zoom.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
+      await zoom.selectOption({ label: 'Month' });
+      await expect(river.locator('[data-pool-step]')).toHaveCount(0);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+      await zoom.selectOption({ label: 'Day' });
     }
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(
@@ -1414,6 +1408,54 @@ test.describe('catalogue', () => {
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
+  });
+
+  test('river (F-033-T11): narrow queue columns, a later queue dashed, Stack per queue, a Now button; one line each; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river-queues"]');
+      const cols = river.locator('.bx-rv-head');
+      const rv = (await river.locator('.bx-rv').boundingBox())!;
+      const first = (await cols.first().boundingBox())!;
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      );
+      expect(first.width).toBeLessThanOrEqual(15 * rem + 1);
+      // The columns leave the river free width.
+      const last = (await cols.last().boundingBox())!;
+      expect(rv.x + rv.width - (last.x + last.width)).toBeGreaterThan(100);
+      const later = cols.last();
+      await expect(later).toHaveAttribute('data-later', '');
+      await expect(later).toContainText('starts tomorrow 01:00');
+      await expect(
+        river.locator('[data-zone="queued"] [data-queue-start="Queue C"]'),
+      ).toBeVisible();
+      for (const head of await cols.all())
+        expect((await head.boundingBox())!.height).toBeLessThan(44);
+      const stack = river.getByRole('button', { name: 'Stack Queue C' });
+      await expect(stack).toHaveAttribute('aria-pressed', 'false');
+      await stack.click();
+      await expect(stack).toHaveAttribute('aria-pressed', 'true');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river-queues"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await stack.click();
+    }
+    // A Now button shows once the now line is scrolled out of the river's area, and brings it back.
+    await page.setViewportSize({ width: 1440, height: 400 });
+    const river = page.locator('[data-testid="river"]').first();
+    const area = river.locator('.bx-rv-scroll');
+    await area.scrollIntoViewIfNeeded();
+    await area.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const now = river.getByRole('button', { name: 'Now' });
+    await expect(now).toBeVisible();
+    await now.click();
+    await expect(river.locator('.bx-rv-now')).toBeInViewport();
+    await expect(now).toHaveCount(0);
   });
 
   test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({

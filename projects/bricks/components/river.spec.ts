@@ -98,7 +98,8 @@ describe('BxRiver', () => {
     expect(ids(col('running', 1))).toEqual(['b1']);
     expect(ids(col('queued', 0))).toEqual(['a3']);
     expect(ids(col('future', 1))).toEqual(['b2']);
-    expect([...el.querySelectorAll('.bx-rv-head')].map((h) => h.textContent?.trim())).toEqual([
+    // F-033-T11 (deliberate change): a head also holds its Stack toggle; its name is the first part.
+    expect([...el.querySelectorAll('.bx-rv-head-name')].map((h) => h.textContent?.trim())).toEqual([
       'Queue A',
       'Queue B',
     ]);
