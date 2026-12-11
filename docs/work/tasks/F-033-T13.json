@@ -51,6 +51,10 @@
     {
       "pr": 245,
       "note": "Queue A batch 24"
+    },
+    {
+      "pr": 250,
+      "note": "Queue A batch 25"
     }
   ]
 }

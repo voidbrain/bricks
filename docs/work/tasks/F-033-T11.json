@@ -58,6 +58,10 @@
     {
       "pr": 246,
       "note": "owner: Day and Week"
+    },
+    {
+      "pr": 250,
+      "note": "Queue A batch 25"
     }
   ]
 }
