@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 76 h agent + 0.25 h owner across 45 open steps of 15 features and 12 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 77 h agent + 0.25 h owner across 46 open steps of 15 features and 13 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -711,6 +711,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-028-T01: [PR #233](https://github.com/voidbrain/bricks/pull/233) recorded. Recorded in [#233](https://github.com/voidbrain/bricks/pull/233) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+### <a id="b-030"></a>[🐞 B-030](#top)
+
+**Release: npm publish fails when the Sigstore transparency log answers 500, and each retry needs a new owner approval**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 releasing 0.22.0 (run 48738306578): `npm publish --provenance` failed three times with `TLOG_CREATE_ENTRY_ERROR`, rekor.sigstore.dev answering 500 to the provenance entry (three attempts each), while Rekor accepted hashedrekord and DSSE entries signed with a plain key at the same time. Nothing was published; each rerun of the publish job waits for the owner's npm environment approval again. |
+| **Reproduce** | The publish job of `.github/workflows/release.yml` while Rekor answers 5xx to the provenance entry. |
+| **Check** | `B-030-T01`: the publish step retries a failed provenance signing with a wait (a few minutes apart, a bounded number of times) inside the one approved job, and fails with a plain error naming Rekor when it gives up; a test of the retry script fails first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job | 1 h | 0 h | 1 h | Planned | maintenance |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-030.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in this PR |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
