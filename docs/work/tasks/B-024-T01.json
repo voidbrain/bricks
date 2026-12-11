@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "B-024-T01",
+  "parent": "B-024",
+  "title": "bx-search-popover: a project toggle's icon is hidden from the name and its label is read as text",
+  "goal": "Every project toggle passes axe, whatever its icon",
+  "status": "planned",
+  "acceptance": [
+    "Found by 𖣂 NERV:B-307-T01 (2026-12-10): axe label-content-name-mismatch on a toggle whose icon is the letter 𖣂 and whose aria-label is 'NERV'",
+    "A browser test committed failing first: in the catalogue, a popover with a toggle whose icon is a letter (and one with an emoji) passes axe in every theme while open; the toggle's accessible name is the project's name",
+    "The icon is aria-hidden and the name is visually hidden text inside the button (no aria-label that drops the visible text); the title stays; pressed state unchanged",
+    "CHANGELOG under Unreleased; a patch release after the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/search-popover.ts",
+    "e2e/catalogue.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-024.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 252,
+      "note": "recorded"
+    }
+  ]
+}

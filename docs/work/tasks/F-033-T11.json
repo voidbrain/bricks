@@ -9,7 +9,8 @@
     "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): queue columns are narrower so the river has room; a queue that starts later shows its head dashed with the host's words (\"starts tomorrow 01:00\") and its first band at that time below the now line; each queue head has a Stack button and the host can stack every queue at once (owner, second message); the zoom (hours, day, week, genes) is named, \"Zoom: Day\", as a select; a Now button scrolls back to the now line",
     "A spec committed failing first: a column width token (narrow by default) and the free width left to the river; a queue item with a start emits nothing new but draws its head dashed with its words and places its first band at that time; a Stack toggle button (aria-pressed) per head emits stackToggle with the queue, and a stacked input (every queue or a list) passes bx-batch-band's stacked look (F-033-T09); the − Day + buttons become a bx-select named Zoom showing its value (Ctrl and the wheel still zoom); a Now button shows while the now line is out of view and scrolls it back into view",
     "No text breaks across lines in heads, bands or controls (one line, ellipsis, the full text as the title); every theme and mode, axe clean, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK",
-    "𖣂 NERV owner decision 2026-12-11 (\"small zoom with just Day and Week\"): the river zoom has two values, Day (the default) and Week; the Hours zoom and the Genes view go (the compact card's step icons and Stack replace Genes); no dead code"
+    "𖣂 NERV owner decision 2026-12-11 (\"small zoom with just Day and Week\"): the river zoom has two values, Day (the default) and Week; the Hours zoom and the Genes view go (the compact card's step icons and Stack replace Genes); no dead code",
+    "𖣂 NERV owner, later on 2026-12-11 (replaces \"Day and Week only\"): the river zoom takes the same list as bx-gantt: Day, Week, Month, 3 months, 6 months and All (GANTT_ZOOMS), Day by default; Hours and Genes go; at Month and wider the river shows the future flow and its milestones"
   ],
   "dependsOn": [
     "F-033-T09"
@@ -62,6 +63,10 @@
     {
       "pr": 250,
       "note": "Queue A batch 25"
+    },
+    {
+      "pr": 252,
+      "note": "owner: six levels"
     }
   ]
 }
