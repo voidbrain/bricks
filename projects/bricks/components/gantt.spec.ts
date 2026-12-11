@@ -61,7 +61,8 @@ describe('BxGantt (F-024-T01)', () => {
     const zooms = [...el.querySelectorAll<HTMLButtonElement>('[data-gantt-zoom]')].map((b) =>
       b.getAttribute('data-gantt-zoom'),
     );
-    expect(zooms).toEqual(['week', 'month', '3m', '6m', 'all']);
+    // F-029-T03 (deliberate): a Day zoom comes first.
+    expect(zooms).toEqual(['day', 'week', 'month', '3m', '6m', 'all']);
     // Weekends are ordinary working days: no weekend-off shading
     expect(el.querySelector('.weekend-off')).toBeNull();
   });
@@ -248,5 +249,71 @@ describe('BxGantt readable dates and navigation (F-029-T01)', () => {
     expect(f.componentInstance.from()).toBe('2026-12-10');
     expect(wheel(0, -2, true)).toBe(true);
     expect(f.componentInstance.from()).toBe('2026-12-08');
+  });
+});
+
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt label="Forecast" [items]="items" [(zoom)]="zoom" [(from)]="from" today="2026-12-20" />
+  `,
+})
+class DayHost {
+  readonly zoom = signal<GanttZoom>('day');
+  readonly from = signal<string | null>('2026-12-07');
+  readonly items: GanttItem[] = [
+    {
+      id: 'S-01',
+      label: 'Morning run',
+      group: 'Night',
+      start: '2026-12-07T09:00:00Z',
+      end: '2026-12-07T12:00:00Z',
+    },
+    { id: 'S-02', label: 'All day', group: 'Night', start: '2026-12-07', end: '2026-12-08' },
+  ];
+}
+
+describe('BxGantt day view (F-029-T03)', () => {
+  it('a Day zoom shows one day with hour ticks and places an item at its hours', () => {
+    const f = TestBed.createComponent(DayHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const day = el.querySelector<HTMLButtonElement>('[data-gantt-zoom="day"]')!;
+    expect(day.textContent!.trim()).toBe('Day');
+    expect(day.getAttribute('aria-pressed')).toBe('true');
+    expect(tickTexts(el)).toEqual([
+      '00:00',
+      '03:00',
+      '06:00',
+      '09:00',
+      '12:00',
+      '15:00',
+      '18:00',
+      '21:00',
+    ]);
+    const bars = el.querySelectorAll<HTMLElement>('.bx-gantt-bar-host');
+    expect(bars.length).toBe(2);
+    expect(parseFloat(bars[0]!.style.left)).toBeCloseTo((9 / 24) * 100, 2);
+    expect(parseFloat(bars[0]!.style.width)).toBeCloseTo((3 / 24) * 100, 2);
+    // A plain day fills the whole day.
+    expect(parseFloat(bars[1]!.style.left)).toBe(0);
+    expect(parseFloat(bars[1]!.style.width)).toBeCloseTo(100, 2);
+    // Next moves one day.
+    el.querySelector<HTMLButtonElement>('[data-gantt-nav="next"]')!.click();
+    f.detectChanges();
+    expect(f.componentInstance.from()).toBe('2026-12-08');
+    expect(el.querySelectorAll('.bx-gantt-bar-host').length).toBe(1);
+  });
+
+  it('in the other views an item with a time sits on its day', () => {
+    const f = TestBed.createComponent(DayHost);
+    f.componentInstance.zoom.set('week');
+    f.detectChanges();
+    const bars = (f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+      '.bx-gantt-bar-host',
+    );
+    expect(parseFloat(bars[0]!.style.left)).toBe(0);
+    expect(parseFloat(bars[0]!.style.width)).toBeCloseTo((1 / 7) * 100, 2);
+    expect(parseFloat(bars[1]!.style.width)).toBeCloseTo((2 / 7) * 100, 2);
   });
 });

@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-gantt` Day view (F-029-T03, for 𖣂 NERV F-170-T09): a `GanttItem`'s `start` and `end` may be an instant with its time, read as written; the new `day` zoom (first in `GANTT_ZOOMS`, label "Day") shows one day with a tick every three hours in the `locale`'s words and places a timed item at its hours; Previous, Today and Next move one day. The other zooms keep a timed item on its day.
+
 ## [0.21.0] - 2026-12-11
 
 The chat and its floating popover, the queue mark and Matrix rows by lane, calendar times of day and free night hours, readable gantt dates with navigation, the river's blocked work as a folded group, and accessible names for the row step card, the batch band and tabs. Breaks only a test or style that looked for `.bx-rv-blocker` or the river's danger alert.

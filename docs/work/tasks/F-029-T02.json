@@ -12,7 +12,8 @@
     "Owner 2026-12-07 on NERV's Timeline (\"what is expand all doing? … instead of areas?\", \"just needs to compact all areas\"): the folded groups are a `model` (`collapsed`, the set of folded group keys), so a consumer can fold or open them all and start with every group folded",
     "Unit tests; Playwright check of the popover by pointer and keyboard; axe clean",
     "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering",
-    "2026-12-10, not started (NERV Queue B batch 6): left for a fresh context; the batch spent its context on the NERV batch river (NERV F-181-T07, F-181-T09)."
+    "2026-12-10, not started (NERV Queue B batch 6): left for a fresh context; the batch spent its context on the NERV batch river (NERV F-181-T07, F-181-T09).",
+    "2026-12-11, not started (NERV Queue A batch 13, agent context): left whole for a fresh context. Notes for whoever builds it: since F-029-T03 a bar's place is `from`/`to` in days (gantt.ts groups()); whether a label fits needs a measure (the bar's width against the label's text width), since CSS alone cannot tell a cut label from a whole one, and the bar is bx-step-card's `bar` size, so the placeholder and the popover belong in bx-step-card or around its host"
   ],
   "dependsOn": [
     "F-029-T01",
@@ -58,6 +59,10 @@
     {
       "pr": 229,
       "note": "NERV Queue B batch 6"
+    },
+    {
+      "pr": 232,
+      "note": "batch 13, not started"
     }
   ]
 }
