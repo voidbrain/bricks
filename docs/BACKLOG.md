@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 99.5 h agent + 0.25 h owner across 61 open steps of 17 features and 17 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 97 h agent + 0.25 h owner across 59 open steps of 16 features and 16 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -210,44 +210,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-032-T01: [PR #258](https://github.com/voidbrain/bricks/pull/258) NERV Queue B batch 12: plan recorded, not started. Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-036"></a>[🐞 B-036](#top)
-
-**bx-combobox (F-018) browser tests time out under CI load**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-036-T01 — bx-combobox browser tests: axe on the open combobox only, so they fit the 30 s budget under CI load (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11: two F-018 tests ("bx-combobox opens with groups, filters, sorts and passes axe while open in every theme" and "bx-combobox filters by an option description and marks the match, axe clean in every theme") failed with `locator.press: Test timeout of 30000ms exceeded` (call log: waiting for `#model-simple`, the last theme) in the CI runs of [#252](https://github.com/voidbrain/bricks/pull/252) (runs 48779559047 and 48784627875, record-only commits) and in the first attempt of [#255](https://github.com/voidbrain/bricks/pull/255)'s run 48792895170 (an unrelated change); the rerun passed. Cause: the press waits for nothing slow; it is the action in flight when the whole test's 30 s budget runs out. Each test runs axe on a whole theme section four times (one per theme), and the sections grow with every catalogue sample: about 3 s a section on this Mac, 9 s at 4x CPU throttling, so four runs pass 30 s under CI load. |
-| **Reproduce** | The two tests with Chrome's CPU throttled 4x (`Emulation.setCPUThrottlingRate`): they time out on the last theme. |
-| **Check** | `B-036-T01`: both tests run axe on the open combobox only (the page-wide axe test covers the rest of each section); they pass under 4x throttling and 20 times in a row under local load. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-036-t01"></a>B-036-T01 — bx-combobox browser tests: axe on the open combobox only, so they fit the 30 s budget under CI load | 1 h | 0 h | 1 h | Implemented; verification pending | catalogue | [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11 |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-036.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-036-T01: [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11. [#257](https://github.com/voidbrain/bricks/pull/257) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -481,44 +443,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-045-T01: [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. Recorded in [#234](https://github.com/voidbrain/bricks/pull/234); implemented in [#235](https://github.com/voidbrain/bricks/pull/235) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="f-046"></a>[✨ F-046](#top)
-
-**bx-swipe-confirm: swipe to confirm, with a tap fallback**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:F-191-T02 (NERV docs/design/F-191-T02.md, build part 6; owner 2026-12-09 "manually (buttons?) commit and merge when green? swipe", kept by the owner on 2026-12-11 with a tap on Approve as the other way): on the phone the owner lands a PR by swiping its Land card. Bricks has no swipe-to-confirm control. |
-| **Reproduce** | `components`: no control confirms by a drag to the end of a track; the catalogue shows none. |
-| **Check** | `F-046-T01`: `bx-swipe-confirm`: a track dragged to its end confirms (pointer and touch) and emits `confirm` once; a partial drag springs back and confirms nothing; a tap fallback (a button with the same name) for keyboard, switch and screen-reader users and anyone who cannot swipe; the label in the host's words; a disabled state; every theme and mode, axe clean, 320 px; spec first; catalogue sample; CHANGELOG; released only with the owner's OK. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-046-t01"></a>F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7); [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11 |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-046.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-046-T01: [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7); [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11. Recorded in [#249](https://github.com/voidbrain/bricks/pull/249) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
