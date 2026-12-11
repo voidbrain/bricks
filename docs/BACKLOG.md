@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 104.25 h agent + 0.25 h owner across 64 open steps of 19 features and 15 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 105.25 h agent + 0.25 h owner across 65 open steps of 19 features and 16 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -358,7 +358,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-027-T01 — bx-menu: a menu opened near the right edge keeps each label on one line (Planned).
+💻 **→** Next: B-027-T01 — bx-menu: a menu opened near the right edge keeps each label on one line (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -370,7 +370,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — bx-menu: a menu opened near the right edge keeps each label on one line | 0.5 h | 0 h | 0.5 h | Planned | library | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12 |
+| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — bx-menu: a menu opened near the right edge keeps each label on one line | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12 |
 | 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -384,6 +384,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+### <a id="b-029"></a>[🐞 B-029](#top)
+
+**bx-menu: reopened after the window shrinks, the menu has no left or top and draws off its place**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-029-T01 — bx-menu: reopened after the window narrows, the menu is placed inside the screen (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 🧱 Bricks:B-027-T01 (Queue A batch 16): in the catalogue at 1280 px a bx-menu opened at a point near the right edge, closed with Escape, then the window set to 390 px and the menu opened again at x = 223: its `style` is empty (no `left`, no `top`), so the fixed menu draws at its static place, off screen (its box at y ≈ 1413 in an 800 px window). Not yet explained; a phone turned with a menu used before could show it. |
+| **Reproduce** | The B-027-T01 e2e test with the bounds check put back after the resize (`e2e/catalogue.spec.ts`). |
+| **Check** | `B-029-T01`: a test committed failing first: a bx-menu reopened after the window narrows is placed inside the screen (left and top set), in every theme. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — bx-menu: reopened after the window narrows, the menu is placed inside the screen | 1 h | 0 h | 1 h | Planned | library |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-029.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in the Queue A batch 16 PR |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 
