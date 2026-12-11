@@ -85,6 +85,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       [class.critical]="item().critical === true"
       [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
       [style.--bx-sc-tone]="toneVar()"
+      [attr.data-area-pattern]="size() === 'bar' ? (item().areaStyle?.pattern ?? null) : null"
     >
       @if (size() === 'full' && (item().areaStyle || item().projectMark)) {
         <span
@@ -343,6 +344,21 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       background: var(--bx-sc-tone, var(--bx-accent));
       color: var(--bx-on-status, var(--bx-on-accent));
       overflow: hidden;
+    }
+    /* F-029-T04: a bar in an area's colour carries its pattern too, as the work graph's zone does. */
+    .bx-sc[data-size='bar'][data-area-pattern='stripe'] {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-sc[data-size='bar'][data-area-pattern='diag'] {
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
     }
     .bx-sc[data-size='box'] {
       min-block-size: 72px;

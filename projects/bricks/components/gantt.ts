@@ -1,7 +1,8 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { isIconName } from '@voidbrain/bricks/foundations';
 import { BxIcon } from './icon';
-import { BxStepCard, type StepCardItem } from './step-card';
+import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
+import { workGraphAreaStyle } from './work-graph-layout';
 
 export type GanttZoom = 'day' | 'week' | 'month' | '3m' | '6m' | 'all';
 export type GanttTone = 'accent' | 'ok' | 'warn' | 'danger' | 'neutral';
@@ -22,18 +23,30 @@ export interface GanttItem {
   readonly short?: string;
   /** F-029-T02: the full text the bar's details show on hover, focus or click; `label` when absent. */
   readonly detail?: string;
+  /** F-029-T04: the area key its colour and pattern come from, with `areaOrder`; `group` when absent. */
+  readonly colorKey?: string;
+  /** F-029-T04: the group's display name, apart from its key `group`; `group` when absent. */
+  readonly groupLabel?: string;
 }
 
-/** F-031-T02: maps a GanttItem to the shared StepCardItem model rendered in `bar` size. */
-export function ganttItemToStepCard(item: GanttItem): StepCardItem {
-  return {
+/**
+ * F-031-T02: maps a GanttItem to the shared StepCardItem model rendered in `bar` size. F-029-T04: with an `areaOrder`
+ * the bar takes its area's colour and pattern, as in the work graph, instead of its tone.
+ */
+export function ganttItemToStepCard(
+  item: GanttItem,
+  areaOrder?: readonly string[] | null,
+): StepCardItem {
+  const card = {
     id: item.id,
     title: item.label,
     area: item.group,
     start: item.start,
     end: item.end,
-    tone: item.tone ?? 'accent',
   };
+  return areaOrder
+    ? { ...card, areaStyle: workGraphAreaStyle(item.colorKey ?? item.group, areaOrder) }
+    : { ...card, tone: item.tone ?? 'accent' };
 }
 
 export interface GanttMarker {
@@ -171,7 +184,16 @@ function formatDay(day: number): string {
                   (click)="toggleGroup(g.name)"
                 >
                   <span aria-hidden="true">{{ isCollapsed(g.name) ? '▸' : '▾' }}</span>
-                  <span>{{ g.name }}</span>
+                  @if (g.area) {
+                    <span
+                      class="bx-gantt-swatch"
+                      data-testid="bx-gantt-swatch"
+                      aria-hidden="true"
+                      [attr.data-area-pattern]="g.area.pattern"
+                      [style.--bx-gantt-area]="areaToken(g.area.colorSlot)"
+                    ></span>
+                  }
+                  <span>{{ g.label }}</span>
                   <span class="bx-gantt-count">({{ g.items.length }})</span>
                 </button>
                 <div class="bx-gantt-track">
@@ -179,19 +201,22 @@ function formatDay(day: number): string {
                     <span
                       class="bx-gantt-bar summary"
                       data-testid="bx-gantt-summary"
+                      [class.bx-gantt-area]="!!g.area"
+                      [attr.data-area-pattern]="g.area?.pattern ?? null"
+                      [style.--bx-gantt-area]="g.area ? areaToken(g.area.colorSlot) : null"
                       [style.left.%]="barLeft(g.from)"
                       [style.width.%]="barWidth(g.from, g.to)"
-                      [attr.title]="g.name + ': ' + g.start + ' – ' + g.end"
+                      [attr.title]="g.label + ': ' + g.start + ' – ' + g.end"
                     >
-                      {{ g.name }} ({{ g.items.length }})
+                      {{ g.label }} ({{ g.items.length }})
                     </span>
                     <!-- F-029-T09: the folded group's end on its own row: a shape and words, never colour alone. -->
                     <span
                       class="bx-gantt-end"
                       data-testid="bx-gantt-group-end"
                       role="img"
-                      [attr.aria-label]="endText(g.name, g.end)"
-                      [attr.title]="endText(g.name, g.end)"
+                      [attr.aria-label]="endText(g.label, g.end)"
+                      [attr.title]="endText(g.label, g.end)"
                       [style.left.%]="endPct(g.endDay)"
                       >◆</span
                     >
@@ -228,7 +253,7 @@ function formatDay(day: number): string {
                           class="bx-gantt-bar-host"
                           size="bar"
                           buttonTestId="bx-gantt-bar"
-                          [item]="toStepCard(item)"
+                          [item]="toStepCard(item, areaOrder())"
                           [style.left.%]="barLeft(item.from)"
                           [style.width.%]="barWidth(item.from, item.to)"
                           barPlaceholder="…"
@@ -297,7 +322,7 @@ function formatDay(day: number): string {
             <tbody>
               @for (item of items(); track item.id) {
                 <tr>
-                  <td>{{ item.group }}</td>
+                  <td>{{ item.groupLabel ?? item.group }}</td>
                   <td>
                     <button
                       type="button"
@@ -474,6 +499,35 @@ function formatDay(day: number): string {
     .bx-gantt-popover-dates {
       color: var(--bx-text-muted);
     }
+    /* F-029-T04: a group's area as the work graph draws it: its colour, and its stripes or diagonals. */
+    .bx-gantt-swatch {
+      display: inline-block;
+      inline-size: 12px;
+      block-size: 12px;
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-gantt-area);
+    }
+    .bx-gantt-swatch[data-area-pattern='stripe'],
+    .bx-gantt-bar.summary.bx-gantt-area[data-area-pattern='stripe'] {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-gantt-swatch[data-area-pattern='diag'],
+    .bx-gantt-bar.summary.bx-gantt-area[data-area-pattern='diag'] {
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-gantt-bar.summary.bx-gantt-area {
+      border-color: var(--bx-gantt-area);
+      background-color: var(--bx-gantt-area);
+      color: var(--bx-on-status, var(--bx-on-accent));
+    }
     .bx-gantt-bar.summary {
       position: absolute;
       top: 4px;
@@ -575,6 +629,11 @@ export class BxGantt {
 
   protected readonly zooms = GANTT_ZOOMS;
   protected readonly toStepCard = ganttItemToStepCard;
+  /** F-029-T04: the work graph's area order; given, bars and groups take their area's colour and pattern. */
+  readonly areaOrder = input<readonly string[] | null>(null);
+  protected areaToken(slot: keyof typeof AREA_COLOR_TOKEN): string {
+    return AREA_COLOR_TOKEN[slot];
+  }
   protected readonly display = signal<'chart' | 'table'>('chart');
   /** F-029-T02: the folded groups, by key; a consumer can fold or open them all, or start with every group folded. */
   readonly collapsed = model<ReadonlySet<string>>(new Set());
@@ -632,10 +691,13 @@ export class BxGantt {
     // F-029-T03: `from` and `to` are where a bar starts and ends on the track, in days: in the Day view at the hours an
     // instant names, elsewhere on whole days.
     const hours = this.zoom() === 'day';
+    const order = this.areaOrder();
     const map = new Map<
       string,
       {
         name: string;
+        label: string;
+        area: ReturnType<typeof workGraphAreaStyle> | null;
         items: (GanttItem & { startDay: number; endDay: number; from: number; to: number })[];
         startDay: number;
         endDay: number;
@@ -666,6 +728,8 @@ export class BxGantt {
       } else {
         map.set(item.group, {
           name: item.group,
+          label: item.groupLabel ?? item.group,
+          area: order ? workGraphAreaStyle(item.group, order) : null,
           items: [{ ...item, startDay, endDay, from, to }],
           startDay,
           endDay,
