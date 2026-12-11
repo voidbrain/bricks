@@ -7,6 +7,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-data-table` area cells (F-044-T01, for 𖣂 NERV F-166-T30): a cell `{ kind: 'area', label, colorSlot }` (`TableAreaCell`) draws a square in the area colour slot (`AREA_COLOR_TOKEN`) before its text, hidden from screen readers, with a border that keeps 3:1 against the table in every theme; the text names the cell and sorts it. Nothing breaks.
+- `bx-data-table` sort values (F-003-T08, for 𖣂 NERV F-170-T26 and F-198-T05): a `TableRow` may carry `sort`, a value per column id that the sort compares instead of the cell's text, so a date written in words ("1 Jan", "11 Dec") sorts by day; two numbers compare as numbers. Cells without one sort by text as before. Nothing breaks.
 - `bx-gantt` Day view (F-029-T03, for 𖣂 NERV F-170-T09): a `GanttItem`'s `start` and `end` may be an instant with its time, read as written; the new `day` zoom (first in `GANTT_ZOOMS`, label "Day") shows one day with a tick every three hours in the `locale`'s words and places a timed item at its hours; Previous, Today and Next move one day. The other zooms keep a timed item on its day.
 
 ## [0.21.0] - 2026-12-11

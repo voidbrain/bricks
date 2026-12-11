@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "bx-data-table: a cell's sort value, so dates sort by day",
   "goal": "A column of dates in words sorts by the day, not by its text",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Demand: 𖣂 NERV F-170-T21 (owner 2026-12-09: the calendar's Not scheduled as a real table, sortable by Proposed and Hours). The Proposed cell reads a day in words (\"11 Dec\"), and bx-data-table sorts by cell text, so \"1 Jan\" comes before \"11 Dec\"",
     "A row may carry a sort value per column (for example `sort: { proposed: '2026-12-11' }`) that the sort compares instead of the cell's text; cells without one sort by text as now; nothing breaks",
@@ -52,6 +52,10 @@
     {
       "pr": 224,
       "note": "recorded"
+    },
+    {
+      "pr": 234,
+      "note": "batch 14"
     }
   ]
 }

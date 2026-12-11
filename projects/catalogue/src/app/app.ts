@@ -1784,20 +1784,37 @@ export class App {
       ),
     );
   }
-  /** F-006-T16: a first-column icon opens the row panel of an expandable row. */
+  /**
+   * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square.
+   * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
+   */
   protected readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },
+    { id: 'area', label: 'Area' },
     { id: 'steps', label: 'Steps', align: 'end' },
+    { id: 'checked', label: 'Checked', sortable: true },
   ];
   protected readonly projectRows: readonly TableRow[] = [
     {
       id: 'relay',
       expandable: true,
-      cells: { project: { kind: 'icon', icon: '🛰', name: 'Relay' }, steps: '3' },
+      cells: {
+        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
+        steps: '3',
+        checked: '1 Jan',
+      },
+      sort: { checked: '2027-01-01' },
     },
     {
       id: 'antenna',
-      cells: { project: { kind: 'icon', icon: '📡', name: 'Antenna' }, steps: '1' },
+      cells: {
+        project: { kind: 'icon', icon: '📡', name: 'Antenna' },
+        area: { kind: 'area', label: 'Mast', colorSlot: 'series-orange' },
+        steps: '1',
+        checked: '11 Dec',
+      },
+      sort: { checked: '2026-12-11' },
     },
   ];
   /** F-030-T01: the menu demo, one open theme at a time. */

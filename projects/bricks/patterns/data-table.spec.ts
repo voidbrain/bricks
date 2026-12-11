@@ -426,3 +426,70 @@ describe('BxDataTable icon first cell opens the row panel (F-006-T16)', () => {
     expect(rows[1].querySelector('.icon-cell')).not.toBeNull();
   });
 });
+
+describe('BxDataTable cell sort value (F-003-T08)', () => {
+  it('a row sort value sorts its column instead of the cell text; rows without one sort by text', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'A', queue: '11 Dec' }, sort: { queue: '2026-12-11' } },
+      { id: 'b', cells: { name: 'B', queue: '1 Jan' }, sort: { queue: '2027-01-01' } },
+      { id: 'c', cells: { name: 'C', queue: '3 Dec' }, sort: { queue: '2026-12-03' } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['C', 'A', 'B']);
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'A', 'C']);
+    // Another column has no sort value: it sorts by text as before.
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['A', 'B', 'C']);
+  });
+
+  it('number sort values compare as numbers', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'A', queue: 'about 2 days' }, sort: { queue: 48 } },
+      { id: 'b', cells: { name: 'B', queue: 'half an hour' }, sort: { queue: 0.5 } },
+      { id: 'c', cells: { name: 'C', queue: 'a week' }, sort: { queue: 168 } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'A', 'C']);
+  });
+});
+
+describe('BxDataTable area cell (F-044-T01)', () => {
+  it('draws a square in the area colour slot before its text; the text names the cell and sorts it', () => {
+    const { fixture, el, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'area', label: 'Web', colorSlot: 'series-orange' }, queue: '1' },
+      },
+      {
+        id: 'b',
+        cells: { name: { kind: 'area', label: 'Core', colorSlot: 'series-blue' }, queue: '2' },
+      },
+    ]);
+    fixture.detectChanges();
+    const cell = el.querySelector('tbody tr td')!;
+    const square = cell.querySelector<HTMLElement>('.area-square')!;
+    expect(square).not.toBeNull();
+    expect(square.getAttribute('aria-hidden')).toBe('true');
+    expect(square.style.background).toContain('--bx-series-orange');
+    expect(cell.textContent!.trim()).toBe('Web');
+    // The square comes before the text.
+    expect(cell.firstElementChild?.classList.contains('area-cell')).toBe(true);
+    expect(cell.querySelector('.area-cell')!.firstElementChild).toBe(square);
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Core', 'Web']);
+    // Other cells stay plain text.
+    expect(el.querySelectorAll('tbody .area-square').length).toBe(2);
+    expect(el.querySelector('tbody tr td:nth-child(3)')!.textContent!.trim()).toBe('2');
+  });
+});

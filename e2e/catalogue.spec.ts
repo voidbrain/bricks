@@ -371,6 +371,61 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-044-T01, F-003-T08: area cells keep 3:1 against the table, and a sort value sorts dates by day, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`,
+      );
+      await expect(demo.locator('.area-square')).toHaveCount(2);
+      // The square's border against the colour behind the cell, each CSS colour read through a canvas pixel.
+      const ratios = await demo.locator('.area-square').evaluateAll((squares) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const px = (c: string) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = c;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data];
+        };
+        const lum = ([r, g, b]: number[]) =>
+          [r!, g!, b!]
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+        return squares.map((sq) => {
+          let el: Element | null = sq.closest('td');
+          let bg = 'rgba(0, 0, 0, 0)';
+          while (el && /rgba\(.*,\s*0\)$|transparent/.test(bg)) {
+            bg = getComputedStyle(el).backgroundColor;
+            el = el.parentElement;
+          }
+          const [hi, lo] = [lum(px(getComputedStyle(sq).borderTopColor)), lum(px(bg))].sort(
+            (a, b) => b - a,
+          );
+          return (hi! + 0.05) / (lo! + 0.05);
+        });
+      });
+      for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3);
+      await expect(demo.locator('tbody tr').first()).toContainText('Radio');
+      const checked = demo.getByRole('button', { name: 'Checked' });
+      await checked.click();
+      const names = () =>
+        demo
+          .locator('tbody tr td:nth-child(2)')
+          .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+      await expect.poll(names).toEqual(['Mast', 'Radio']);
+      await checked.click();
+      await expect.poll(names).toEqual(['Radio', 'Mast']);
+      await checked.click();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('B-011-T01: the hints of columns past a narrow table box stay inside it; the page does not widen', async ({
     page,
   }) => {
