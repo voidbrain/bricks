@@ -556,6 +556,17 @@ const SPRITE =
         </div>
       </bx-card>
 
+      <div class="card-room" data-testid="card-fill-room">
+        <bx-card [heading]="'Steps (' + key + ')'" [headingLevel]="4" fill data-testid="card-fill">
+          <p class="flush">Fill: the card takes the room's height and the list below takes the rest.</p>
+          <ul bx-card-grow class="card-fill-list" tabindex="0" [attr.aria-label]="'Steps list (' + key + ')'">
+            @for (n of fillSteps; track n) {
+              <li>Step {{ n }}</li>
+            }
+          </ul>
+        </bx-card>
+      </div>
+
       <h3>Live-view helper</h3>
       <cat-live-demo />
 
@@ -1158,6 +1169,16 @@ const SPRITE =
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
     }
+    .card-room {
+      display: flex;
+      flex-direction: column;
+      block-size: 240px;
+      margin-block-start: var(--bx-space-3);
+    }
+    .card-fill-list {
+      margin: 0;
+      overflow: auto;
+    }
     .stats {
       --bx-grid-min: 9rem;
     }
@@ -1207,6 +1228,7 @@ export class App {
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;
   protected readonly icons = ICON_NAMES;
+  protected readonly fillSteps = Array.from({ length: 20 }, (_, i) => i + 1);
   protected readonly workshopViews = [
     { icon: 'graph', label: 'Graph' },
     { icon: 'tree', label: 'Tree' },

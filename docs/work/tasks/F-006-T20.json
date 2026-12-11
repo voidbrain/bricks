@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-combobox: an option is active as soon as the list opens",
   "goal": "NERV's models panel can use bx-combobox without losing its keyboard path (for 𖣂 NERV:F-130-T25)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV:F-130-T20 (Queue A, batch 1): NERV's combobox marks an option active when its list opens on focus, so Enter picks at once and aria-activedescendant names it (NERV's B-186 browser test). bx-combobox opens on focus with no active option; only ArrowDown or ArrowUp on a closed list marks one",
     "When the list opens on focus or click, the chosen option is active, or the first enabled one when nothing is chosen; aria-activedescendant names it; typing to filter keeps the first match active",
@@ -46,6 +46,10 @@
   "prs": [
     {
       "pr": 188
+    },
+    {
+      "pr": 238,
+      "note": "NERV Queue A batch 18"
     }
   ]
 }

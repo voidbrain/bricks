@@ -104,6 +104,9 @@ test.describe('catalogue', () => {
   });
 
   test('the whole page passes axe (WCAG 2.2 AA, colour contrast included)', async ({ page }) => {
+    // The whole catalogue in four themes takes about 30 s of axe on the CI runner (30.15 s on main on 2026-12-11), at
+    // the default limit; each new sample tipped it over (F-006-T19's card in CI run 48707887613).
+    test.setTimeout(90_000);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
@@ -705,6 +708,35 @@ test.describe('catalogue', () => {
       expect(r.bar).toBe('rgba(0, 0, 0, 0)');
       expect(r.glow).toBe('none');
     }
+  });
+
+  test('bx-card fill takes its parent height; the grow child takes the rest and scrolls (F-006-T19)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const box = await page
+        .locator(`section[data-bx-theme="${theme}"] [data-testid="card-fill-room"]`)
+        .evaluate((room) => {
+          const card = room.querySelector('bx-card')!.getBoundingClientRect();
+          const list = room.querySelector('[bx-card-grow]')!;
+          const r = list.getBoundingClientRect();
+          return {
+            room: room.getBoundingClientRect().height,
+            card: card.height,
+            inside: r.top >= card.top && r.bottom <= card.bottom + 1,
+            scrolls: list.scrollHeight > list.clientHeight,
+            rest: Math.round(card.bottom - r.bottom),
+          };
+        });
+      expect(box.card, theme).toBe(box.room);
+      expect(box.inside, theme).toBe(true);
+      expect(box.scrolls, theme).toBe(true);
+      expect(box.rest, `${theme}: the list reaches the card's bottom padding`).toBeLessThan(40);
+    }
+    const plain = await page
+      .locator('section[data-bx-theme="base"] [data-testid="card-header"] .body')
+      .evaluate((b) => getComputedStyle(b).overflowY);
+    expect(plain).toBe('visible');
   });
 
   test('stat tiles wrap to one column at 320 px without overflow', async ({ page }) => {
@@ -1984,6 +2016,10 @@ test.describe('catalogue', () => {
       await expect(input).toHaveAttribute('aria-expanded', 'true');
       const listbox = page.locator(`${section} bx-combobox bx-listbox`);
       await expect(listbox.locator('[role="group"]')).toHaveCount(3);
+      // F-006-T20: an option is active as soon as the list opens (the chosen one, else the first enabled one).
+      const active = await input.getAttribute('aria-activedescendant');
+      expect(active, theme).toBeTruthy();
+      await expect(listbox.locator(`[id="${active}"]`)).toHaveAttribute('role', 'option');
       const results = await new AxeBuilder({ page })
         .include(section)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
