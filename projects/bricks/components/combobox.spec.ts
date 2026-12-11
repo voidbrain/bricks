@@ -152,9 +152,8 @@ describe('bx-combobox groups, filter, sort and forms (F-018-T02)', () => {
       'Beta Draft',
     ]);
 
-    // ArrowDown skips group header and moves to first enabled option, ArrowDown again to second, Enter selects it
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
-    await fixture.whenStable();
+    // F-006-T20 changed this on purpose: the filter makes its first match (Dev 14B) active, so one ArrowDown moves to
+    // the second (Code 3B, past the group header) and Enter selects it
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
     await fixture.whenStable();
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
