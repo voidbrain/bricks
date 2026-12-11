@@ -636,6 +636,15 @@ const SPRITE =
           hoursLeftLabel="h rimaste"
         />
       </div>
+      <div class="bx-stack bx-gap-2" data-testid="batch-bands-steps">
+        <bx-batch-band [batch]="steppedBand" [stacked]="true" (stepOpen)="batchEvent.set('step: ' + $event)" />
+        <bx-batch-band
+          [batch]="steppedBand"
+          [queued]="true"
+          [statusLabels]="{ running: 'in corso' }"
+          [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
+        />
+      </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
       <h3>Group panel</h3>
@@ -1512,6 +1521,41 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
+  protected readonly steppedBand: BatchBandItem = {
+    id: 'b-5',
+    label: 'A·5',
+    queue: 'Queue A',
+    done: 2,
+    total: 5,
+    hoursLeft: 6,
+    status: 'running',
+    steps: (
+      [
+        ['S-41', 'done', 'Draw the band'],
+        ['S-42', 'done', 'Test the band'],
+        ['S-43', 'running', 'Wire the river to the queue so every batch lands with its train'],
+        ['S-44', 'todo', 'Check the colours', true],
+        ['S-45', 'todo', 'Write the guide', false, true],
+      ] as const
+    ).map(([id, state, title, owner, waitsOnOwner]) => ({
+      id,
+      state,
+      owner,
+      waitsOnOwner,
+      category: workGraphAreaStyle(owner ? 'docs' : 'code', ['code', 'docs']),
+      card: {
+        id,
+        title,
+        projectMark: '📡',
+        projectLabel: 'Relay',
+        categoryIcon: owner ? 'owner-check' : 'code',
+        categoryLabel: owner ? 'Owner check' : 'Code',
+        state: state === 'done' ? ('done' as const) : ('available' as const),
+        stateWord: state === 'todo' ? 'to do' : state,
+        meta: '2 h · 18:00',
+      },
+    })),
+  };
   protected readonly riverBatches: readonly RiverBatch[] = [
     { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },

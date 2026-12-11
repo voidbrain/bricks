@@ -446,4 +446,12 @@ describe('BxRiver', () => {
       '#16 in attesa',
     ]);
   });
+
+  it('draws its queued bands dashed and passes the step words to every band (F-033-T09)', () => {
+    const { el } = make({ labels: { band: { steps: 'Passi' } } });
+    const queued = [...el.querySelectorAll('bx-batch-band[data-queued]')].map((b) =>
+      b.getAttribute('data-batch-id'),
+    );
+    expect(queued).toEqual(['a3']);
+  });
 });

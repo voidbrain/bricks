@@ -955,6 +955,40 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('batch band (F-033-T09): one icon per step named in words, owner marks, a dashed queued band, stacked step cards with the done ones folded; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
+      const stacked = box.locator('bx-batch-band').first();
+      await expect(stacked.getByRole('list', { name: 'Steps' }).getByRole('img')).toHaveCount(5);
+      await expect(stacked.getByRole('img', { name: 'S-44: to do, yours' })).toBeVisible();
+      await expect(stacked.getByRole('img', { name: 'S-45: to do, waits on you' })).toBeVisible();
+      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
+      await stacked.locator('.bx-bb-stack summary').click();
+      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(2);
+      await stacked.locator('.bx-bb-stack > bx-step-card').first().getByRole('button').click();
+      await expect(events).toHaveText('step: S-43');
+      const queued = box.locator('bx-batch-band[data-queued]');
+      await expect(queued.locator('.bx-bb-frame')).toHaveCSS('border-top-style', 'dashed');
+      await expect(queued.getByRole('list', { name: 'Passi' })).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="batch-bands-steps"]').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme', async ({
     page,
   }) => {

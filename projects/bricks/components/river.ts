@@ -16,7 +16,12 @@ import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
-import { BxBatchBand, type BatchBandItem, type BatchBandStatus } from './batch-band';
+import {
+  BxBatchBand,
+  type BatchBandItem,
+  type BatchBandLabels,
+  type BatchBandStatus,
+} from './batch-band';
 import { BxTabPanel, BxTabs } from './tabs';
 
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
@@ -133,6 +138,8 @@ export interface RiverLabels {
   readonly landing: string;
   /** Each check state's word, for trains and their PR cells. */
   readonly checks: Partial<Record<RiverCheckState, string>>;
+  /** The bands' step words (F-033-T09), passed to each `bx-batch-band`. */
+  readonly band: Partial<BatchBandLabels>;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -157,6 +164,7 @@ const DEFAULT_LABELS: RiverLabels = {
   hoursLeft: 'h left',
   landing: 'Landing',
   checks: {},
+  band: {},
 };
 
 /** Below this width the river shows one queue at a time, chosen with a tab. */
@@ -418,6 +426,8 @@ interface RiverPath {
         [statusLabels]="words().status"
         [doneLabel]="words().done"
         [hoursLeftLabel]="words().hoursLeft"
+        [labels]="words().band"
+        [queued]="b.zone === 'queued'"
         (open)="choose(b)"
       />
     </ng-template>
