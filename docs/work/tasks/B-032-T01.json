@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "𖣂 NERV owner 2026-12-11: \"bricks still on BACKLOG.md?\" then \"isn't it harness? isn't the migration to be adopted by default by all projects?\" Yes: 🦺 Harness:F-140-T01 (owner \"yes\" 2026-12-10 for all eight projects) makes built views the default in a major release; Bricks takes it through the harness reconcile (Bricks is on 10.27.0), never a hand copy of NERV's opt-in",
-    "After the reconcile: docs/BACKLOG.md ignored and out of the index, views built and published by the template's workflow, CI building and checking them; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict"
+    "After the reconcile: docs/BACKLOG.md ignored and out of the index, views built and published by the template's workflow, CI building and checking them; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict",
+    "2026-12-11 (NERV Queue B batch 12): not started, left for a fresh context. The Coordinator reconciled to 13.0.0 first (coordinator#355, merged), so an unset views is safe here once the stamp is 13.0.0. reconcile-preview --to=v13.0.0 lists 29 copy updates, 17 adapted files to reconcile by hand (AGENTS.md, README.md, docs/BACKLOG-RULES.md, docs/backlog/*, docs/agents/pull-requests.md and angular.md, .github/workflows/ci.yml, package.json) and 9 new template copies to wire or decline (check-conflict-markers, check-pr-record, install-deps, check-source-sizes, test-timing-reporter, dependency-audit, new, overlap, axe-routes); 12.0.0 needs every workflow action pinned to a commit SHA, 12.7.0 the AGENTS landing sentence, 13.0.0 the built views."
   ],
   "dependsOn": [],
   "resources": [
@@ -39,5 +40,10 @@
   "areas": [
     "maintenance"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 258,
+      "note": "NERV Queue B batch 12: plan recorded, not started"
+    }
+  ]
 }
