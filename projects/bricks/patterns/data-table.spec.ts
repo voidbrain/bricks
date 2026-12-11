@@ -595,3 +595,79 @@ describe('BxDataTable area cell colour token (F-044-T02)', () => {
     expect(names()).toEqual(['Bad', 'Core', 'Web']);
   });
 });
+
+describe('BxDataTable meter cell (F-044-T03)', () => {
+  it('draws a named bx-meter beside its number and sorts the column by value', () => {
+    const { fixture, el, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: {
+          name: 'A',
+          queue: { kind: 'meter', value: 9, max: 10, label: '90 %', words: 'A: 9 of 10 done' },
+        },
+      },
+      {
+        id: 'b',
+        cells: {
+          name: 'B',
+          queue: { kind: 'meter', value: 1, max: 10, label: '10 %', words: 'B: 1 of 10 done' },
+        },
+      },
+      {
+        id: 'c',
+        cells: {
+          name: 'C',
+          queue: {
+            kind: 'meter',
+            value: 30,
+            max: 100,
+            label: '30 %',
+            words: 'C: 30 of 100 done',
+            colorToken: '--app-area-2',
+          },
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const cell = el.querySelector('tbody tr td:nth-child(3)')!;
+    const meter = cell.querySelector<HTMLElement>('bx-meter')!;
+    expect(meter.getAttribute('role')).toBe('meter');
+    expect(meter.getAttribute('aria-label')).toBe('A: 9 of 10 done');
+    expect(meter.getAttribute('aria-valuenow')).toBe('9');
+    expect(meter.getAttribute('aria-valuemax')).toBe('10');
+    expect(cell.textContent!.trim()).toBe('90 %');
+    // The number comes after the bar, as text.
+    expect(cell.querySelector('.meter-cell')!.lastElementChild!.textContent!.trim()).toBe('90 %');
+    const colored = el.querySelectorAll<HTMLElement>('tbody bx-meter')[2]!;
+    expect(colored.style.getPropertyValue('--tone')).toBe('var(--app-area-2)');
+    expect(
+      el.querySelectorAll<HTMLElement>('tbody bx-meter')[0]!.style.getPropertyValue('--tone'),
+    ).toBe('');
+    // Sorted by value (9/10 is 0.9 of the bar, but the column sorts by value: 1, 9, 30).
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'A', 'C']);
+  });
+
+  it('a group row can carry a meter cell beside its fold button', () => {
+    const fixture = TestBed.createComponent(GroupHost);
+    fixture.componentInstance.rows.set([
+      {
+        id: 'g:hill',
+        cells: {
+          name: 'Hill',
+          queue: { kind: 'meter', value: 2, max: 4, label: '2 of 4', words: 'Hill: 2 of 4 done' },
+        },
+      },
+      { id: 'pine', group: 'g:hill', cells: { name: 'Pine', queue: '1' } },
+    ]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const groupRow = el.querySelector('tbody tr')!;
+    expect(groupRow.querySelector('button.fold')).not.toBeNull();
+    expect(groupRow.querySelector('bx-meter')!.getAttribute('aria-label')).toBe(
+      'Hill: 2 of 4 done',
+    );
+  });
+});
