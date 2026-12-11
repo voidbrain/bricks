@@ -1,12 +1,10 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { BxButton, BxCard } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type ChoiceSurface } from './surface';
-
-/** The owner's answer to a choice surface: picked option ids (in the surface's order) and the Other text. */
-export interface ChoiceAnswer {
-  optionIds: string[];
-  other: string | null;
-}
+import {
+  validateSurfaceResult,
+  type ChoiceSurface,
+  type ChoiceAnswer,
+} from '@voidbrain/bricks/contract';
 
 /** The choice card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface ChoiceLabels {

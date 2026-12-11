@@ -105,9 +105,27 @@ describe('BxBatchBand', () => {
     expect(cells[0]!.getAttribute('data-waiting')).toBeNull();
     expect(el.querySelector('.bx-bb-genes')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('bx-badge')?.textContent?.trim()).toBe('running');
+    // B-013 (deliberate change): zoomed out the queue is not shown, so it follows the shown status in the name.
     expect(button(el).getAttribute('aria-label')).toBe(
-      'Q1·7, Queue 1, running, 6/10 done, 9.5 h left',
+      'Q1·7, running, Queue 1, 6/10 done, 9.5 h left',
     );
+  });
+
+  // B-013: axe's label-content-name-mismatch (wcag21a) compares the name with the visible text, punctuation dropped:
+  // the name must contain the text as the DOM gives it, in both zooms.
+  it('has a name that contains its visible text, as axe compares them', () => {
+    const plain = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    for (const genes of [false, true]) {
+      const { el } = make({ genes });
+      expect(plain(button(el).getAttribute('aria-label')!)).toContain(
+        plain(button(el).textContent!),
+      );
+    }
   });
 
   it('colours the cells by category when asked', () => {
@@ -115,5 +133,201 @@ describe('BxBatchBand', () => {
     const cells = [...el.querySelectorAll<HTMLElement>('.bx-bb-cell')];
     expect(cells[1]!.style.getPropertyValue('--bx-bb-cell-bg')).toBe('var(--bx-info)');
     expect(cells[0]!.style.getPropertyValue('--bx-bb-cell-bg')).toBe('var(--bx-text-muted)');
+  });
+
+  // F-033-T09 (NERV river v2): one icon per step, the owner's marks, a dashed queued band, the stacked look.
+  const stepped: BatchBandItem = {
+    ...batch,
+    steps: [
+      { id: 'S-1', state: 'done' },
+      { id: 'S-2', state: 'running' },
+      { id: 'S-3', state: 'todo', owner: true },
+      { id: 'S-4', state: 'todo', waitsOnOwner: true },
+    ],
+  };
+
+  it('draws one icon per step, each named in words, with the owner and "waits on you" marks', () => {
+    const { el } = make({ batch: stepped });
+    const list = el.querySelector('ul.bx-bb-steps')!;
+    expect(list.getAttribute('aria-label')).toBe('Steps');
+    const items = [...list.querySelectorAll('li')];
+    expect(items.map((i) => i.getAttribute('data-state'))).toEqual([
+      'done',
+      'running',
+      'todo',
+      'todo',
+    ]);
+    expect(items.map((i) => i.querySelector('bx-icon svg')?.getAttribute('aria-label'))).toEqual([
+      'S-1: done',
+      'S-2: running',
+      'S-3: to do, yours',
+      'S-4: to do, waits on you',
+    ]);
+    expect(items[2]!.hasAttribute('data-owner')).toBe(true);
+    // The small mark says it in a word too; the icon's name already does for a screen reader.
+    expect(items[3]!.querySelector('.bx-bb-you')?.textContent?.trim()).toBe('you');
+    expect(items[3]!.querySelector('.bx-bb-you')?.getAttribute('aria-hidden')).toBe('true');
+    // The icons sit outside the band's button, so their names reach a screen reader.
+    expect(button(el).querySelector('ul')).toBeNull();
+  });
+
+  it('draws no step icons for steps without a state, and none zoomed out to genes', () => {
+    expect(make({}).el.querySelector('ul.bx-bb-steps')).toBeNull();
+    const { el } = make({ batch: stepped, genes: true });
+    expect(el.querySelector('ul.bx-bb-steps')).toBeNull();
+    expect(el.querySelectorAll('.bx-bb-cell').length).toBe(4);
+  });
+
+  it('takes the step words in Italian through its labels input', () => {
+    const { el } = make({
+      batch: stepped,
+      labels: {
+        steps: 'Passi',
+        done: 'fatto',
+        running: 'in corso',
+        todo: 'da fare',
+        owner: 'tuo',
+        waitsOnOwner: 'aspetta te',
+        you: 'tu',
+      },
+    });
+    expect(el.querySelector('ul.bx-bb-steps')?.getAttribute('aria-label')).toBe('Passi');
+    const names = [...el.querySelectorAll('ul.bx-bb-steps bx-icon svg')].map((i) =>
+      i.getAttribute('aria-label'),
+    );
+    expect(names).toEqual([
+      'S-1: fatto',
+      'S-2: in corso',
+      'S-3: da fare, tuo',
+      'S-4: da fare, aspetta te',
+    ]);
+    expect(el.querySelector('.bx-bb-you')?.textContent?.trim()).toBe('tu');
+  });
+
+  it('draws a queued band dashed, and it says waiting in words', () => {
+    const { el } = make({ batch: { ...batch, status: 'waiting' }, queued: true });
+    expect(el.getAttribute('data-queued')).toBe('');
+    expect(el.querySelector('bx-badge')?.textContent?.trim()).toBe('waiting');
+    expect(make({}).el.hasAttribute('data-queued')).toBe(false);
+  });
+
+  it('stacked, shows the open steps as full step cards and folds the done ones into one "N done" line', () => {
+    const card = (id: string, title: string) => ({
+      id,
+      title,
+      projectMark: '📡',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
+      stateWord: 'to do',
+      meta: '2 h · 18:00',
+    });
+    const cards: BatchBandItem = {
+      ...batch,
+      steps: [
+        {
+          id: 'S-1',
+          state: 'done',
+          card: card('S-1', 'Draw the band'),
+          category: { area: 'code', colorSlot: 'series-blue', pattern: 'solid' },
+        },
+        { id: 'S-2', state: 'done', card: card('S-2', 'Test the band') },
+        { id: 'S-3', state: 'running', card: card('S-3', 'Wire the river') },
+        { id: 'S-4', state: 'todo', card: card('S-4', 'Write the guide') },
+      ],
+    };
+    const { el, fixture } = make({ batch: cards, stacked: true });
+    const open = el.querySelectorAll(':scope .bx-bb-stack > bx-step-card');
+    expect([...open].map((c) => c.querySelector('.bx-sc-id')?.textContent?.trim())).toEqual([
+      'S-3',
+      'S-4',
+    ]);
+    expect(open[0]!.getAttribute('title')).toBe('S-3 Wire the river');
+    const fold = el.querySelector('.bx-bb-stack bx-disclosure')!;
+    expect(fold.querySelector('summary')?.textContent?.trim()).toBe('2 done');
+    expect(fold.querySelectorAll('bx-step-card').length).toBe(2);
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    (open[1]!.querySelector('button') as HTMLButtonElement).click();
+    expect(opened).toEqual(['S-4']);
+    // Not stacked, no cards are drawn.
+    expect(make({ batch: cards }).el.querySelector('.bx-bb-stack')).toBeNull();
+  });
+
+  it('keeps its meter of steps done beside the step icons (owner 2026-12-11)', () => {
+    const { el } = make({ batch: stepped });
+    const meter = el.querySelector('bx-meter')!;
+    expect(meter.getAttribute('role')).toBe('meter');
+    expect(meter.getAttribute('aria-valuenow')).toBe('6');
+    expect(meter.getAttribute('aria-valuemax')).toBe('10');
+    expect(el.querySelector('ul.bx-bb-steps')).not.toBeNull();
+    expect(button(el).getAttribute('aria-label')).toContain('6/10 done');
+  });
+});
+
+describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
+  const moved: BatchBandItem = {
+    ...batch,
+    done: 4,
+    total: 6,
+    steps: [
+      { id: 'S-1', state: 'done' },
+      { id: 'S-2', state: 'done' },
+      { id: 'S-3', state: 'done' },
+      { id: 'S-4', state: 'done' },
+      {
+        id: 'S-5',
+        state: 'skipped',
+        reason: 'needs an owner decision',
+        carriedTo: { id: 'q1-8', label: 'Q1·8' },
+      },
+      { id: 'S-6', state: 'skipped', reason: 'context ran out' },
+      { id: 'S-7', state: 'todo', carriedFrom: { id: 'q1-6', label: 'Q1·6' } },
+    ],
+  };
+
+  it('a skipped step shows ↷ with its reason in its tooltip and its name, and is not counted as done', () => {
+    const { el } = make({ batch: moved });
+    const items = [...el.querySelectorAll<HTMLElement>('ul.bx-bb-steps li')];
+    const skipped = items[4]!;
+    expect(skipped.getAttribute('data-state')).toBe('skipped');
+    expect(skipped.querySelector('.bx-bb-skip')?.textContent?.trim()).toBe('↷');
+    expect(skipped.querySelector('.bx-bb-skip')?.getAttribute('aria-hidden')).toBe('true');
+    expect(skipped.getAttribute('title')).toBe('S-5: skipped, needs an owner decision');
+    expect(skipped.querySelector('.bx-bb-sr')?.textContent?.trim()).toBe(
+      'S-5: skipped, needs an owner decision',
+    );
+    const text = button(el).textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('4 done, 2 skipped of 6');
+    expect(button(el).getAttribute('aria-label')).toContain('4 done, 2 skipped of 6');
+    // Without a skipped step the count reads as before.
+    expect(button(make({}).el).textContent).toContain('6/10 done');
+  });
+
+  it('a carried step says where it came from, a skipped one where it went; each emits itemSelect with both ids', () => {
+    const { el, fixture } = make({ batch: moved });
+    const selected: unknown[] = [];
+    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
+    const links = [...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps button.bx-bb-carry')];
+    expect(links.map((b) => b.textContent!.trim())).toEqual(['to Q1·8', 'from Q1·6']);
+    links[0]!.click();
+    links[1]!.click();
+    expect(selected).toEqual([
+      { step: 'S-5', batch: 'q1-8' },
+      { step: 'S-7', batch: 'q1-6' },
+    ]);
+  });
+
+  it('takes the words through its labels input', () => {
+    const { el } = make({
+      batch: moved,
+      doneLabel: 'fatti',
+      labels: { skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'da', to: 'a' },
+    });
+    expect(button(el).textContent!.replace(/\s+/g, ' ')).toContain('4 fatti, 2 saltati su 6');
+    const links = [...el.querySelectorAll('button.bx-bb-carry')].map((b) => b.textContent!.trim());
+    expect(links).toEqual(['a Q1·8', 'da Q1·6']);
+    expect(el.querySelectorAll('ul.bx-bb-steps li')[5]!.getAttribute('title')).toBe(
+      'S-6: saltato, context ran out',
+    );
   });
 });

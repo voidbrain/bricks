@@ -2,7 +2,7 @@
 
 bricks is the shared Angular UI library of the voidbrain projects (NERV, Grover, FPVBuddy, Hobo), packaged as `@voidbrain/bricks`. It holds UI only: design tokens, themes, foundations, components, patterns and NERV's genUI surfaces, so every project looks consistent and restyles by theme instead of overriding components. No domain logic, maps or routing: shared domain logic lives in a separate monorepo, 🧊 blocks (`voidbrain/blocks`, npm workspaces, one package per domain such as `@voidbrain/geo` or `@voidbrain/blackbox`), created only when its first package is really shared.
 
-Status: published on the public npm registry as `@voidbrain/bricks` with trusted publishing (F-004); what each version changed is in the [changelog](CHANGELOG.md). The plan, in steps with estimates, is the [backlog](docs/BACKLOG.md).
+Status: published on the public npm registry as `@voidbrain/bricks` with trusted publishing (F-004); what each version changed is in the [changelog](CHANGELOG.md). The plan, in steps with estimates, is the [backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md).
 
 ## What is in it
 
@@ -13,7 +13,8 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | `bx-button`, `bx-input`, `bx-select`, `bx-toggle`, `bx-tag`, `bx-icon`, `bx-card`, `bx-badge` |
-| `@voidbrain/bricks/surfaces` | the genUI contract (schemas, `validateSurfaceResult`) and `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card`, `bx-surface` |
+| `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
+| `@voidbrain/bricks/surfaces` | the contract above, re-exported, and `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card`, `bx-surface` |
 | `@voidbrain/bricks/patterns` | `bx-status-row`, `bx-approval-card`, `bx-empty-state`, `bx-data-table`, `bx-filter-bar` (`PATTERNS`) |
 
 Using it in a project (once published on npm, F-004):
@@ -44,7 +45,7 @@ Node 24 or later.
 ## Where things are
 
 ```
-projects/bricks/          the library: tokens/, themes/, foundations/, components/, surfaces/, styles/ (CSS)
+projects/bricks/          the library: tokens/, themes/, foundations/, components/, contract/, surfaces/, styles/ (CSS)
 projects/catalogue/       the catalogue app, a demo page for visual and accessibility checks
 e2e/                      the browser suite (Playwright and axe on the built catalogue)
 docs/                     backlog, rules, style guide, audits, archives
@@ -55,7 +56,7 @@ tools/                    harness checks (backlog, freshness, conventions, cover
 ## Working on it
 
 - [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
-- [docs/BACKLOG.md](docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)).
+- [Backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)), published from `main` on the `backlog-views` branch (`npm run work:build` writes it locally).
 - [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): tokens, themes, components and voice.
 
 ## Licence

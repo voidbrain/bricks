@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "B-032-T01",
+  "parent": "B-032",
+  "title": "Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile",
+  "goal": "Bricks stops committing the generated docs/BACKLOG.md, so parallel record PRs no longer conflict on it",
+  "status": "implemented",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-11: \"bricks still on BACKLOG.md?\" then \"isn't it harness? isn't the migration to be adopted by default by all projects?\" Yes: 🦺 Harness:F-140-T01 (owner \"yes\" 2026-12-10 for all eight projects) makes built views the default in a major release; Bricks takes it through the harness reconcile (Bricks is on 10.27.0), never a hand copy of NERV's opt-in",
+    "After the reconcile: docs/BACKLOG.md ignored and out of the index, views built and published by the template's workflow, CI building and checking them; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict",
+    "2026-12-11 (NERV Queue B batch 12): not started, left for a fresh context. The Coordinator reconciled to 13.0.0 first (coordinator#355, merged), so an unset views is safe here once the stamp is 13.0.0. reconcile-preview --to=v13.0.0 lists 29 copy updates, 17 adapted files to reconcile by hand (AGENTS.md, README.md, docs/BACKLOG-RULES.md, docs/backlog/*, docs/agents/pull-requests.md and angular.md, .github/workflows/ci.yml, package.json) and 9 new template copies to wire or decline (check-conflict-markers, check-pr-record, install-deps, check-source-sizes, test-timing-reporter, dependency-audit, new, overlap, axe-routes); 12.0.0 needs every workflow action pinned to a commit SHA, 12.7.0 the AGENTS landing sentence, 13.0.0 the built views.",
+    "2026-12-11 (NERV Queue B batch 13): implemented, Harness 10.27.0 → 13.0.0. 29 copied tools and pages copied from the v13.0.0 tag; 8 new copied tools wired (check-conflict-markers, check-pr-record, install-deps, check-source-sizes, test-timing-reporter, dependency-audit, new, overlap: scripts, check:fast gains check:conflict-markers, CI gains deps:audit, check:overlap, check:pr-record and check:conflict-markers), .github/dependabot.yml and .github/workflows/backlog-views.yml copied, docs/decisions/README.md adapted with Bricks’ two decision pages; the template diffs three-way merged into the 14 adapted docs (README by hand: it links the published view), AGENTS gains the 12.7.0 landing sentence and the stop-every-process rule; CI on actions/setup-node 7.2.0 (every action was already pinned to a SHA, 12.0.0). Declined, with a project line in docs/agents/angular.md: tools/axe-routes.mjs (12.0.0), since the catalogue is Bricks’ one route and e2e/catalogue.spec.ts already runs axe on it in every theme. Built views (13.0.0): docs/BACKLOG.md untracked and git-ignored; workItems.views set to \"built\" explicitly because the live Coordinator checkout still runs 12.9.2 tools, which read an unset views as committed (13.md, rollout order). Left for after the merge: the backlog-views branch appears with the first push to main; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 258,
+      "note": "NERV Queue B batch 12: plan recorded, not started"
+    },
+    {
+      "pr": 260,
+      "note": "NERV Queue B batch 13: Harness 10.27.0 → 13.0.0, built views"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ import {
   type BoardItemKind,
   type BoardOp,
   type BoardSurface,
-} from './surface';
+} from '@voidbrain/bricks/contract';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface BoardLabels {

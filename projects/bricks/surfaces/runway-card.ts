@@ -1,6 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 import { BxCard, formatChartNumber } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type RunwayBlockKind, type RunwaySurface } from './surface';
+import {
+  validateSurfaceResult,
+  type RunwayBlockKind,
+  type RunwaySurface,
+} from '@voidbrain/bricks/contract';
 
 /** The runway card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface RunwayLabels {

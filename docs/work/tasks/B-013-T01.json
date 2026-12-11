@@ -4,11 +4,13 @@
   "parent": "B-013",
   "title": "bx-batch-band: its button's name contains its visible text",
   "goal": "A band passes axe's Label in Name rule wherever it is used",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-09 by NERV F-181-T03: axe label-content-name-mismatch on every bx-batch-band button (aria-label with commas, text with no separators)",
     "The band's accessible name contains its visible text; the catalogue's batch band and river axe runs add the wcag21a tag; a test that fails first",
-    "NERV then drops its exception for this rule in test/workshop-river.browser.mjs once the fix is released"
+    "NERV then drops its exception for this rule in test/workshop-river.browser.mjs once the fix is released",
+    "2026-12-10 (NERV Queue C batch 1): implemented, tests first (batch-band.spec: the name contains the visible text as axe compares them, in both zooms; e2e: axe with wcag21a on the batch bands and every river run). The band's parts are separated by spaces in the DOM, and zoomed out the name lists label, status, then queue (the queue is not shown there): the genes band's name changed deliberately in batch-band.spec and the catalogue test. NERV drops its exception once a release carries it.",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #226 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-09",
-    "agentHours": 1
+    "agentHours": 0
   },
   "areas": [
     "library"
@@ -46,6 +48,18 @@
     {
       "pr": 200,
       "note": "batch 6, recorded"
+    },
+    {
+      "pr": 226,
+      "note": "Queue C batch 1"
+    },
+    {
+      "pr": 231,
+      "note": "0.21.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

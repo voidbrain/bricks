@@ -1,6 +1,6 @@
 {
   "name": "@voidbrain/bricks",
-  "version": "0.20.0",
+  "version": "0.24.0",
   "description": "Bricks: shared Angular UI library for the voidbrain projects (tokens, themes, components, genUI surfaces)",
   "license": "MIT",
   "repository": {
@@ -21,6 +21,7 @@
     "./foundations": "./foundations/public-api.ts",
     "./live": "./live/public-api.ts",
     "./components": "./components/public-api.ts",
+    "./contract": "./contract/public-api.ts",
     "./surfaces": "./surfaces/public-api.ts",
     "./patterns": "./patterns/public-api.ts",
     "./styles/*": "./styles/*"

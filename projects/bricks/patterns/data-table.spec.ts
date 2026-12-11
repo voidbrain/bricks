@@ -426,3 +426,248 @@ describe('BxDataTable icon first cell opens the row panel (F-006-T16)', () => {
     expect(rows[1].querySelector('.icon-cell')).not.toBeNull();
   });
 });
+
+describe('BxDataTable cell sort value (F-003-T08)', () => {
+  it('a row sort value sorts its column instead of the cell text; rows without one sort by text', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'A', queue: '11 Dec' }, sort: { queue: '2026-12-11' } },
+      { id: 'b', cells: { name: 'B', queue: '1 Jan' }, sort: { queue: '2027-01-01' } },
+      { id: 'c', cells: { name: 'C', queue: '3 Dec' }, sort: { queue: '2026-12-03' } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['C', 'A', 'B']);
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'A', 'C']);
+    // Another column has no sort value: it sorts by text as before.
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['A', 'B', 'C']);
+  });
+
+  it('number sort values compare as numbers', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'A', queue: 'about 2 days' }, sort: { queue: 48 } },
+      { id: 'b', cells: { name: 'B', queue: 'half an hour' }, sort: { queue: 0.5 } },
+      { id: 'c', cells: { name: 'C', queue: 'a week' }, sort: { queue: 168 } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'A', 'C']);
+  });
+});
+
+describe('BxDataTable area cell (F-044-T01)', () => {
+  it('draws a square in the area colour slot before its text; the text names the cell and sorts it', () => {
+    const { fixture, el, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'area', label: 'Web', colorSlot: 'series-orange' }, queue: '1' },
+      },
+      {
+        id: 'b',
+        cells: { name: { kind: 'area', label: 'Core', colorSlot: 'series-blue' }, queue: '2' },
+      },
+    ]);
+    fixture.detectChanges();
+    const cell = el.querySelector('tbody tr td')!;
+    const square = cell.querySelector<HTMLElement>('.area-square')!;
+    expect(square).not.toBeNull();
+    expect(square.getAttribute('aria-hidden')).toBe('true');
+    expect(square.style.background).toContain('--bx-series-orange');
+    expect(cell.textContent!.trim()).toBe('Web');
+    // The square comes before the text.
+    expect(cell.firstElementChild?.classList.contains('area-cell')).toBe(true);
+    expect(cell.querySelector('.area-cell')!.firstElementChild).toBe(square);
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Core', 'Web']);
+    // Other cells stay plain text.
+    expect(el.querySelectorAll('tbody .area-square').length).toBe(2);
+    expect(el.querySelector('tbody tr td:nth-child(3)')!.textContent!.trim()).toBe('2');
+  });
+});
+
+@Component({
+  imports: [BxDataTable],
+  template: `
+    <bx-data-table label="Stations" [columns]="columns" [rows]="rows()" [(folded)]="folded" />
+  `,
+})
+class GroupHost {
+  readonly columns = COLUMNS;
+  readonly rows = signal<readonly TableRow[]>([
+    { id: 'g:hill', cells: { name: 'Hill', queue: '21' } },
+    { id: 'pine', group: 'g:hill', cells: { name: 'Pine', queue: '12' } },
+    { id: 'oak', group: 'g:hill', cells: { name: 'Oak', queue: '9' } },
+    { id: 'g:lake', cells: { name: 'Lake', queue: '4' } },
+    { id: 'reed', group: 'g:lake', cells: { name: 'Reed', queue: '4' } },
+    { id: 'alone', cells: { name: 'Alone', queue: '30' } },
+  ]);
+  readonly folded = signal<readonly string[]>([]);
+}
+
+describe('BxDataTable group rows that fold (F-003-T09)', () => {
+  function setupGroups() {
+    const fixture = TestBed.createComponent(GroupHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const names = () =>
+      [...el.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td')!.textContent!.trim());
+    const chevron = (name: string) =>
+      el.querySelector<HTMLButtonElement>(`tbody button.fold[aria-label="${name}"]`)!;
+    const headerButton = (label: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('thead button')].find((b) =>
+        b.textContent!.includes(label),
+      )!;
+    return { fixture, el, names, chevron, headerButton };
+  }
+
+  it('a group row gets a named chevron button with aria-expanded; other rows get none', () => {
+    const { el, chevron } = setupGroups();
+    expect(el.querySelectorAll('tbody button.fold').length).toBe(2);
+    const hill = chevron('Hill');
+    expect(hill.getAttribute('type')).toBe('button');
+    expect(hill.getAttribute('aria-expanded')).toBe('true');
+    expect(hill.querySelector('bx-icon')).not.toBeNull();
+    expect(hill.closest('td')).toBe(hill.closest('tr')!.querySelector('td'));
+    expect(chevron('Lake').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('the chevron folds and unfolds the rows under it and writes the folded ids back', () => {
+    const { fixture, names, chevron } = setupGroups();
+    expect(names()).toEqual(['Hill', 'Pine', 'Oak', 'Lake', 'Reed', 'Alone']);
+    chevron('Hill').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Lake', 'Reed', 'Alone']);
+    expect(fixture.componentInstance.folded()).toEqual(['g:hill']);
+    expect(chevron('Hill').getAttribute('aria-expanded')).toBe('false');
+    chevron('Hill').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Pine', 'Oak', 'Lake', 'Reed', 'Alone']);
+    expect(fixture.componentInstance.folded()).toEqual([]);
+  });
+
+  it('folds set by the consumer apply, so it can keep them and offer Expand all and Collapse all', () => {
+    const { fixture, names, chevron } = setupGroups();
+    fixture.componentInstance.folded.set(['g:hill', 'g:lake']);
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Lake', 'Alone']);
+    expect(chevron('Lake').getAttribute('aria-expanded')).toBe('false');
+    fixture.componentInstance.folded.set([]);
+    fixture.detectChanges();
+    expect(names()).toEqual(['Hill', 'Pine', 'Oak', 'Lake', 'Reed', 'Alone']);
+  });
+
+  it('a sort orders the group rows among themselves and keeps each row under its group row', () => {
+    const { fixture, names, headerButton } = setupGroups();
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Lake', 'Reed', 'Hill', 'Oak', 'Pine', 'Alone']);
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Alone', 'Hill', 'Pine', 'Oak', 'Lake', 'Reed']);
+  });
+});
+
+describe('BxDataTable area cell colour token (F-044-T02)', () => {
+  it('an area cell may name any CSS colour token instead of a slot; a name that is not a custom property draws no colour', () => {
+    const { fixture, el, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: { kind: 'area', label: 'Web', colorToken: '--app-area-3' } } },
+      { id: 'b', cells: { name: { kind: 'area', label: 'Core', colorSlot: 'series-blue' } } },
+      { id: 'c', cells: { name: { kind: 'area', label: 'Bad', colorToken: 'red; x: y' } } },
+    ]);
+    fixture.detectChanges();
+    const squares = [...el.querySelectorAll<HTMLElement>('tbody .area-square')];
+    expect(squares.length).toBe(3);
+    expect(squares[0]!.style.background).toBe('var(--app-area-3)');
+    expect(squares[1]!.style.background).toContain('--bx-series-blue');
+    expect(squares[2]!.style.background).toBe('');
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Bad', 'Core', 'Web']);
+  });
+});
+
+describe('BxDataTable meter cell (F-044-T03)', () => {
+  it('draws a named bx-meter beside its number and sorts the column by value', () => {
+    const { fixture, el, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: {
+          name: 'A',
+          queue: { kind: 'meter', value: 9, max: 10, label: '90 %', words: 'A: 9 of 10 done' },
+        },
+      },
+      {
+        id: 'b',
+        cells: {
+          name: 'B',
+          queue: { kind: 'meter', value: 1, max: 10, label: '10 %', words: 'B: 1 of 10 done' },
+        },
+      },
+      {
+        id: 'c',
+        cells: {
+          name: 'C',
+          queue: {
+            kind: 'meter',
+            value: 30,
+            max: 100,
+            label: '30 %',
+            words: 'C: 30 of 100 done',
+            colorToken: '--app-area-2',
+          },
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const cell = el.querySelector('tbody tr td:nth-child(3)')!;
+    const meter = cell.querySelector<HTMLElement>('bx-meter')!;
+    expect(meter.getAttribute('role')).toBe('meter');
+    expect(meter.getAttribute('aria-label')).toBe('A: 9 of 10 done');
+    expect(meter.getAttribute('aria-valuenow')).toBe('9');
+    expect(meter.getAttribute('aria-valuemax')).toBe('10');
+    expect(cell.textContent!.trim()).toBe('90 %');
+    // The number comes after the bar, as text.
+    expect(cell.querySelector('.meter-cell')!.lastElementChild!.textContent!.trim()).toBe('90 %');
+    const colored = el.querySelectorAll<HTMLElement>('tbody bx-meter')[2]!;
+    expect(colored.style.getPropertyValue('--tone')).toBe('var(--app-area-2)');
+    expect(
+      el.querySelectorAll<HTMLElement>('tbody bx-meter')[0]!.style.getPropertyValue('--tone'),
+    ).toBe('');
+    // Sorted by value (9/10 is 0.9 of the bar, but the column sorts by value: 1, 9, 30).
+    headerButton('Queue').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'A', 'C']);
+  });
+
+  it('a group row can carry a meter cell beside its fold button', () => {
+    const fixture = TestBed.createComponent(GroupHost);
+    fixture.componentInstance.rows.set([
+      {
+        id: 'g:hill',
+        cells: {
+          name: 'Hill',
+          queue: { kind: 'meter', value: 2, max: 4, label: '2 of 4', words: 'Hill: 2 of 4 done' },
+        },
+      },
+      { id: 'pine', group: 'g:hill', cells: { name: 'Pine', queue: '1' } },
+    ]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const groupRow = el.querySelector('tbody tr')!;
+    expect(groupRow.querySelector('button.fold')).not.toBeNull();
+    expect(groupRow.querySelector('bx-meter')!.getAttribute('aria-label')).toBe(
+      'Hill: 2 of 4 done',
+    );
+  });
+});

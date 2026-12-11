@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-gantt: readable dates, sticky header and left column, navigation in week and month",
   "goal": "Dates read as dates and stay in sight while scrolling, and the week, month, 3- and 6-month views move back and forward",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-07 on NERV's Timeline (screenshot): \"timeline dates not formatted. dates should be visible on scroll\"; \"week, month ... views should let me navigate\"",
     "Ticks formatted for a `locale` input (default 'en-GB'; 'it-IT' gives Italian month names), never raw YYYY-MM-DD",
@@ -12,7 +12,8 @@
     "The date header stays at the top and the label column at the left while the chart scrolls (sticky)",
     "Owner 2026-12-07: \"week, month ... views should let me navigate\", \".. navigate or scroll\": in Day, Week, Month, 3m and 6m you move through time either with Previous, Today and Next (one view at a time) or by scrolling sideways (trackpad, wheel with Shift, scrollbar), the window extending as you scroll; the window start is a `model` (`from`) so the consumer can keep it; the buttons are keyboard reachable and named",
     "Owner 2026-12-07: \"a way to see all the selection (week, month) in page without scroll\": the chosen window fits the component's width (no sideways scroll for the window itself); scrolling sideways or Previous and Next moves to the next window",
-    "Unit tests; Playwright check scrolls and navigates; axe clean in every theme"
+    "Unit tests; Playwright check scrolls and navigates; axe clean in every theme",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #224 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,10 +41,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-11.",
     "reviewed": "2026-12-07",
-    "agentHours": 3,
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "ownerHours": 0
@@ -54,6 +55,18 @@
   "prs": [
     {
       "pr": 157
+    },
+    {
+      "pr": 224,
+      "note": "batch 4"
+    },
+    {
+      "pr": 231,
+      "note": "0.21.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
     }
   ]
 }

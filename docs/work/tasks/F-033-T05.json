@@ -4,14 +4,17 @@
   "parent": "F-033",
   "title": "bx-river: dependency lines without a selection, and an outside column where lines to unqueued steps end",
   "goal": "The river shows how batches and the steps around them depend on each other at a glance",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-09 in chat (NERV F-181-T08): \"I'd show lines too, you can scroll, and zoom out, right?\": lines always on, not only for the selection",
     "A spec committed failing first: with no selection bx-river draws every RiverLink thin (needs and waits, across queue columns, consecutive batches in a queue joined), the selected batch's lines stronger; lines keep the bx-work-graph-layout routing",
     "An optional outside column (input: the steps a batch waits on that are in no batch, with id, title and area) on the river's side, one small card per step emitting stepOpen; lines from a batch end on its outside cards; at the genes zoom the cards shrink with the bands",
-    "Every theme and mode, axe clean, reduced motion, 320 px (the outside column folds under the queues on a phone); CHANGELOG; a minor release after the owner's OK"
+    "Every theme and mode, axe clean, reduced motion, 320 px (the outside column folds under the queues on a phone); CHANGELOG; a minor release after the owner's OK",
+    "2026-12-11 (𖣂 NERV F-181-T12, river v2): the outside column is replaced by the bottom pool of F-033-T08: lines to a step in no batch end at its pool chip there; build this step after F-033-T08 and drop the outside column input"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "F-033-T08"
+  ],
   "resources": [
     "projects/bricks/components/river.ts",
     "projects/bricks/components/river.spec.ts",
@@ -52,6 +55,10 @@
     {
       "pr": 212,
       "note": "recorded"
+    },
+    {
+      "pr": 250,
+      "note": "Queue A batch 25"
     }
   ]
 }

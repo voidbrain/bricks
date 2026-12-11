@@ -5,12 +5,11 @@ import {
   BxSortableList,
   type SortableLabels,
 } from '@voidbrain/bricks/components';
-import { validateSurfaceResult, type OrderSurface } from './surface';
-
-/** The owner's answer to an order surface: every item id once, in the new order. */
-export interface OrderAnswer {
-  order: string[];
-}
+import {
+  validateSurfaceResult,
+  type OrderSurface,
+  type OrderAnswer,
+} from '@voidbrain/bricks/contract';
 
 /** The order card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface OrderLabels {
