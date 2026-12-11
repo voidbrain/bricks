@@ -575,3 +575,23 @@ describe('BxDataTable group rows that fold (F-003-T09)', () => {
     expect(names()).toEqual(['Alone', 'Hill', 'Pine', 'Oak', 'Lake', 'Reed']);
   });
 });
+
+describe('BxDataTable area cell colour token (F-044-T02)', () => {
+  it('an area cell may name any CSS colour token instead of a slot; a name that is not a custom property draws no colour', () => {
+    const { fixture, el, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: { kind: 'area', label: 'Web', colorToken: '--app-area-3' } } },
+      { id: 'b', cells: { name: { kind: 'area', label: 'Core', colorSlot: 'series-blue' } } },
+      { id: 'c', cells: { name: { kind: 'area', label: 'Bad', colorToken: 'red; x: y' } } },
+    ]);
+    fixture.detectChanges();
+    const squares = [...el.querySelectorAll<HTMLElement>('tbody .area-square')];
+    expect(squares.length).toBe(3);
+    expect(squares[0]!.style.background).toBe('var(--app-area-3)');
+    expect(squares[1]!.style.background).toContain('--bx-series-blue');
+    expect(squares[2]!.style.background).toBe('');
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Bad', 'Core', 'Web']);
+  });
+});
