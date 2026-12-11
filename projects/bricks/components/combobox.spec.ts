@@ -277,3 +277,49 @@ describe('bx-combobox matches option hints (F-018-T03)', () => {
     expect(el.querySelector('bx-listbox .description')?.textContent).toContain('<img');
   });
 });
+
+describe('bx-combobox active option when the list opens (F-006-T20)', () => {
+  const setup = async (selected: string) => {
+    const fixture = TestBed.createComponent(ComboboxHost);
+    fixture.componentInstance.selected.set(selected);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const input = el.querySelector<HTMLInputElement>('bx-combobox input[role="combobox"]')!;
+    const optionId = (label: string) =>
+      Array.from(el.querySelectorAll('bx-listbox [role="option"]')).find(
+        (o) => o.querySelector('.label')?.textContent?.trim() === label,
+      )?.id;
+    return { fixture, input, optionId };
+  };
+
+  it('marks the chosen option active when the list opens on focus, so Enter keeps it', async () => {
+    const { fixture, input, optionId } = await setup('alpha-7b');
+    input.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(input.getAttribute('aria-activedescendant')).toBe(optionId('Alpha 7B'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.selected()).toBe('alpha-7b');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('marks the first enabled option active when nothing is chosen', async () => {
+    const { fixture, input, optionId } = await setup('');
+    input.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-activedescendant')).toBe(optionId('Zeta 4B'));
+  });
+
+  it('keeps the first match active while typing to filter, so Enter picks it', async () => {
+    const { fixture, input, optionId } = await setup('alpha-7b');
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'coding';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-activedescendant')).toBe(optionId('Dev 14B'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.selected()).toBe('dev-14b');
+  });
+});

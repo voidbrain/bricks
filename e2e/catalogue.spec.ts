@@ -1984,6 +1984,10 @@ test.describe('catalogue', () => {
       await expect(input).toHaveAttribute('aria-expanded', 'true');
       const listbox = page.locator(`${section} bx-combobox bx-listbox`);
       await expect(listbox.locator('[role="group"]')).toHaveCount(3);
+      // F-006-T20: an option is active as soon as the list opens (the chosen one, else the first enabled one).
+      const active = await input.getAttribute('aria-activedescendant');
+      expect(active, theme).toBeTruthy();
+      await expect(listbox.locator(`[id="${active}"]`)).toHaveAttribute('role', 'option');
       const results = await new AxeBuilder({ page })
         .include(section)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
