@@ -4,7 +4,7 @@
   "parent": "B-040",
   "title": "bx-river draws its lines with bx-work-graph's line style, through one shared line part",
   "goal": "The owner reads at a glance what waits on what",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-11 on the NERV River (screenshot, Week zoom, 3 queues): \"lines will be fixed too in final layout? overlapping, weid start end point, no arrows\"",
     "Owner 2026-12-11: \"should be already a defined style for arrows\". It is bx-work-graph's: .bx-wg-edge 1.5 px var(--bx-border) with an arrowhead marker (path M 0 1 L 10 5 L 0 9), lit/hover/focus var(--bx-accent) 2.5 px, critical var(--bx-accent) 3 px, waits dashed 6 3, a 12 px transparent hit path, each line a focusable button with an aria-label \"from … to …\". bx-river draws its own unstyled curves instead: a second implementation",
