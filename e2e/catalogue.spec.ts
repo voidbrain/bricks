@@ -2481,8 +2481,10 @@ test.describe('catalogue', () => {
       const active = await input.getAttribute('aria-activedescendant');
       expect(active, theme).toBeTruthy();
       await expect(listbox.locator(`[id="${active}"]`)).toHaveAttribute('role', 'option');
+      // B-036: axe on the open combobox only. Four section-wide runs took the whole 30 s test budget under CI load
+      // (about 3 s a section here, 9 s at 4x CPU throttling); the page-wide axe test covers the rest of the section.
       const results = await new AxeBuilder({ page })
-        .include(section)
+        .include(`${section} bx-combobox`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(
@@ -2548,8 +2550,9 @@ test.describe('catalogue', () => {
       const options = page.locator(`${section} bx-combobox bx-listbox [role="option"]`);
       await expect(options).toHaveCount(2);
       await expect(options.locator('.description mark').first()).toHaveText('Quick');
+      // B-036: axe on the open combobox only, as in the test above.
       const results = await new AxeBuilder({ page })
-        .include(section)
+        .include(`${section} bx-combobox`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(
