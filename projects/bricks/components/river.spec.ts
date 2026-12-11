@@ -926,3 +926,14 @@ describe('BxRiver skipped and carried steps (F-033-T14)', () => {
     expect(selected).toEqual([{ step: 'S-1', batch: 'a1' }]);
   });
 });
+
+// B-035-T01 (found by 𖣂 NERV Queue A batch 31): a queue head shows its name, its start and the Stack word, no ">".
+describe('BxRiver queue heads (B-035-T01)', () => {
+  it('shows no stray character in a head', () => {
+    const { el } = make({ queues: ['Queue A', { name: 'Queue B', start: 'starts 01:00' }] });
+    const heads = [...el.querySelectorAll('.bx-rv-head')].map((h) =>
+      h.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(heads).toEqual(['Queue A Stack', 'Queue B starts 01:00 Stack']);
+  });
+});
