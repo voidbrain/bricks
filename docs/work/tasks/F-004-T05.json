@@ -42,5 +42,11 @@
     "estimateAgentHours": 0,
     "ownerKind": "procedure",
     "days": 0
-  }
+  },
+  "prs": [
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
 }

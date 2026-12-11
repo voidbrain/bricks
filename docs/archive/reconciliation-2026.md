@@ -70,7 +70,7 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 
 ## 2026-12-11 — main `9ccf17a`
 
-Queue A batch 22 reconcile: PRs #67 to #240 (169) merged on green CI (`npm run reconcile:draft`, none failed). The header moves from `541f0c0` to `9ccf17a`.
+[#241](https://github.com/voidbrain/bricks/pull/241): Queue A batch 22 reconcile: PRs #67 to #240 (169) merged on green CI (`npm run reconcile:draft`, none failed). The header moves from `541f0c0` to `9ccf17a`.
 
 - Closed on their release (`work:close --release`): B-013, B-014, B-025 in 0.21.0 (release run 48676956629); B-023, F-038, F-039, F-041 in 0.20.0 (release run 48520632887); F-004 on its verified owner steps (trusted publishing since 0.3.0, release run 45722880536).
 - Steps closed in open records: F-006-T09, F-017-T16, F-029-T01, F-029-T10, F-029-T11, F-033-T06 (0.21.0); F-006-T18, F-029-T08, F-029-T09, F-033-T04 (0.20.0); F-003-T01, F-003-T03, F-003-T07 (verified 2026-11-26, published since 0.3.0).
