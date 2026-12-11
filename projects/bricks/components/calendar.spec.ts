@@ -628,7 +628,7 @@ describe('BxCalendar planner (F-033-T10)', () => {
 
   it('selects a day on a click, without a dialog', () => {
     const { f, el } = planner();
-    const picked: string[] = [];
+    const picked: (string | null)[] = []; // B-042-T01: daySelect may emit null
     f.componentInstance.daySelect.subscribe((d) => picked.push(d));
     const btn = day(el, '2026-12-10').querySelector('button.bx-cal-daybtn') as HTMLButtonElement;
     expect(btn.getAttribute('aria-pressed')).toBe('false');
