@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 108.75 h agent + 0.25 h owner across 68 open steps of 18 features and 23 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 107.75 h agent + 0.25 h owner across 67 open steps of 18 features and 22 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -175,44 +175,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
-
-</details>
-
----
-### <a id="b-032"></a>[🐞 B-032](#top)
-
-**Bricks still commits the generated docs/BACKLOG.md, so parallel record PRs conflict on it**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-032-T01 — Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-11: six Bricks record PRs (#222 #223 #243 #247 #248 #251) conflicted on `docs/BACKLOG.md` after each merge and were folded into #252. 𖣂 NERV stopped committing its views in F-125-T02 (`workItems.views` built, the backlog-views workflow). 𖣂 NERV owner: "bricks still on BACKLOG.md?" 🦺 Harness:F-140-T01 makes built the default at a later major release; Bricks takes it through the harness reconcile, not a hand copy (owner: "isn't it harness? … adopted by default by all projects?"). |
-| **Reproduce** | Two open Bricks PRs that change different records: once one merges, the other conflicts on `docs/BACKLOG.md`. |
-| **Check** | `B-032-T01` (after 🦺 Harness:F-140-T01, by reconcile): `docs/BACKLOG.md` ignored and out of the index, `workItems.views` built, the backlog-views workflow publishing the built ledger, CI building and checking the views; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile | 1 h | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #258](https://github.com/voidbrain/bricks/pull/258) NERV Queue B batch 12: plan recorded, not started; [PR #260](https://github.com/voidbrain/bricks/pull/260) NERV Queue B batch 13: Harness 10.27.0 → 13.0.0, built views |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-032.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-032-T01: [PR #258](https://github.com/voidbrain/bricks/pull/258) NERV Queue B batch 12: plan recorded, not started; [PR #260](https://github.com/voidbrain/bricks/pull/260) NERV Queue B batch 13: Harness 10.27.0 → 13.0.0, built views. Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
 
 </details>
 
