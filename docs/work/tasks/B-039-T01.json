@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column, ~18:40: \"calendar too, i know will be fixed but 3 scrollbars? a lot of space wasted\"): in the planner look (F-033-T10) a compact chip prints its start and label (\"Owner session\"); in a 320 px host the square week cells are about 40 px wide and the chip shows \"O.\", which says nothing. 𖣂 NERV's side is NERV:B-326.",
-    "a spec or e2e test committed failing first: in a cell too narrow for its label, a chip shows its layer icon (session or night) and its start time instead of a cut word, the full words stay its accessible name and title; at 320 px and in Month too; every theme, axe; CHANGELOG under Unreleased."
+    "a spec or e2e test committed failing first: in a cell too narrow for its label, a chip shows its layer icon (session or night) and its start time instead of a cut word, the full words stay its accessible name and title; at 320 px and in Month too; every theme, axe; CHANGELOG under Unreleased.",
+    "2026-12-11, 𖣂 NERV owner screenshots of the Timeline calendar in Month view (not the planner): every session chip is cut to \"19:00 Propo…\" (the host puts the whole session text in the label, since a session is named by its label only, B-010), and the Week, Month and Day off buttons run off the right edge while the grid fills about half the width. A chip in any view shows its time and a short label (or wraps) with the full label as its name and title; if the month grid or the view bar causes the width problem, it is fixed here too (spec first). 𖣂 NERV side: NERV:B-326-T02"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,12 +32,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed (1 → 1.5 h with the month view case the same day). Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
+    "agentHours": 1.5,
     "baselineAgentHours": 1,
-    "estimateAgentHours": 1,
+    "estimateAgentHours": 1.5,
     "ownerHours": 0
   },
   "areas": [
