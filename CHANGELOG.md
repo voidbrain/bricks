@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-11
+
+Summary table, batch band and release parts for 𖣂 NERV: bx-data-table folding group rows, the area cell's colour token and the meter cell (F-003-T09, F-044-T02, F-044-T03), skipped and carried steps on batch bands (F-033-T14), bx-swipe-confirm (F-046-T01), the publish step retrying Sigstore (B-030) and the combobox test fix (B-036).
+
 ### Added
 - `bx-swipe-confirm` (F-046-T01, for 𖣂 NERV F-191-T10): swipe to confirm a consequential action, with a tap fallback. A drag of the thumb to the end of the track (pointer or touch) emits `confirm` once; a partial drag springs back; a button beside the track, named with `label`, confirms by a tap, a key or a screen reader (the track itself is hidden from readers); `hint` gives the track's words; `disabled`. After a confirm it stays done; draw a new one to ask again. Nothing breaks.
 - `bx-data-table` group rows that fold (F-003-T09, for 𖣂 NERV F-198-T07): a row's `group` names the id of its group row; the group row's first cell gets a chevron button (named with the row, `aria-expanded`) that folds the rows under it, and `[(folded)]` binds the folded group ids, so the consumer keeps them across reloads and offers Expand all and Collapse all. A sort keeps each row under its group row. Rows without a group draw as before. Nothing breaks.
