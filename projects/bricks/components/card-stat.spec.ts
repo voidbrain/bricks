@@ -107,3 +107,40 @@ describe('bx-stat', () => {
     expect(el.querySelector('#full .label')!.id).not.toBe(stat.querySelector('.label')!.id);
   });
 });
+
+@Component({
+  imports: [BxCard],
+  template: `
+    <div class="room" style="display: flex; flex-direction: column; block-size: 300px">
+      <bx-card heading="Steps" fill id="filled">
+        <p>Controls</p>
+        <div bx-card-grow id="grow"><p style="block-size: 900px; margin: 0">Steps</p></div>
+      </bx-card>
+    </div>
+    <bx-card heading="Plain" id="plain"><p>Body</p></bx-card>
+  `,
+})
+class FillHost {}
+
+describe('bx-card fill (F-006-T19)', () => {
+  it('marks the host, lets the body scroll and gives the grow child its own row', async () => {
+    const fixture = TestBed.createComponent(FillHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const filled = el.querySelector<HTMLElement>('#filled')!;
+    const body = filled.querySelector<HTMLElement>('.body')!;
+    const grow = filled.querySelector<HTMLElement>('#grow')!;
+    // Heights are measured in the browser suite (e2e/catalogue.spec.ts); jsdom draws no layout.
+    expect(filled.classList.contains('fill')).toBe(true);
+    expect(getComputedStyle(body).overflowY).toBe('auto');
+    expect(grow.parentElement?.classList.contains('grow')).toBe(true);
+  });
+
+  it('changes nothing without fill', async () => {
+    const fixture = TestBed.createComponent(FillHost);
+    await fixture.whenStable();
+    const plain = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#plain')!;
+    expect(plain.classList.contains('fill')).toBe(false);
+    expect(getComputedStyle(plain.querySelector('.body')!).overflowY).toBe('visible');
+  });
+});

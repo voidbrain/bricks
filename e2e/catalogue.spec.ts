@@ -707,6 +707,35 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-card fill takes its parent height; the grow child takes the rest and scrolls (F-006-T19)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const box = await page
+        .locator(`section[data-bx-theme="${theme}"] [data-testid="card-fill-room"]`)
+        .evaluate((room) => {
+          const card = room.querySelector('bx-card')!.getBoundingClientRect();
+          const list = room.querySelector('[bx-card-grow]')!;
+          const r = list.getBoundingClientRect();
+          return {
+            room: room.getBoundingClientRect().height,
+            card: card.height,
+            inside: r.top >= card.top && r.bottom <= card.bottom + 1,
+            scrolls: list.scrollHeight > list.clientHeight,
+            rest: Math.round(card.bottom - r.bottom),
+          };
+        });
+      expect(box.card, theme).toBe(box.room);
+      expect(box.inside, theme).toBe(true);
+      expect(box.scrolls, theme).toBe(true);
+      expect(box.rest, `${theme}: the list reaches the card's bottom padding`).toBeLessThan(40);
+    }
+    const plain = await page
+      .locator('section[data-bx-theme="base"] [data-testid="card-header"] .body')
+      .evaluate((b) => getComputedStyle(b).overflowY);
+    expect(plain).toBe('visible');
+  });
+
   test('stat tiles wrap to one column at 320 px without overflow', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const columns = await page
