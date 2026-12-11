@@ -26,6 +26,8 @@ import {
   type BatchBandStatus,
 } from './batch-band';
 import { GANTT_ZOOMS, type GanttZoom } from './gantt';
+import { BxDependencyLines, type DependencyLine } from './dependency-lines';
+import { routeLines, type LineBox } from './river-lines';
 import { BxSelect } from './select';
 import { BxTabPanel, BxTabs } from './tabs';
 
@@ -220,6 +222,9 @@ export interface RiverLabels {
   readonly split: string;
   /** Names the split's plan side. */
   readonly plan: string;
+  /** Each dependency line's name: "{lineFrom} {from} {lineTo} {to}" (B-040). */
+  readonly lineFrom: string;
+  readonly lineTo: string;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -253,6 +258,8 @@ const DEFAULT_LABELS: RiverLabels = {
   discard: 'Discard',
   split: 'Side by side',
   plan: 'Plan',
+  lineFrom: 'Line from',
+  lineTo: 'to',
 };
 
 /** Below this width the river shows one queue at a time, chosen with a tab. */
@@ -316,14 +323,6 @@ export function riverAllLinks(
   return out;
 }
 
-interface RiverPath {
-  readonly key: string;
-  readonly d: string;
-  readonly kind: RiverLink['kind'];
-  /** A line of the selected batch, drawn stronger (F-033-T05). */
-  readonly strong: boolean;
-}
-
 /**
  * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
  * queued and future, with the present as a labelled line between past and running. Each queue is a column of
@@ -356,6 +355,7 @@ interface RiverPath {
     BxTabs,
     BxTabPanel,
     BxRiver,
+    BxDependencyLines,
   ],
   template: `
     @if (whatIf(); as w) {
@@ -636,15 +636,14 @@ interface RiverPath {
             }
           </div>
         }
-        <svg class="bx-rv-lines" aria-hidden="true">
-          @for (p of paths(); track p.key) {
-            <path
-              class="bx-rv-line"
-              [attr.d]="p.d"
-              [attr.data-kind]="p.kind"
-              [attr.data-strong]="p.strong ? '' : null"
-            />
-          }
+        <svg class="bx-rv-lines">
+          <svg:g
+            bxDependencyLines
+            [lines]="paths()"
+            [lineFrom]="words().lineFrom"
+            [lineTo]="words().lineTo"
+            (lineSelect)="lineSelect.emit($event)"
+          />
         </svg>
       </div>
       </div>
@@ -1116,18 +1115,6 @@ interface RiverPath {
       overflow: visible;
       pointer-events: none;
     }
-    .bx-rv-line {
-      fill: none;
-      stroke: var(--bx-text-muted);
-      stroke-width: 1;
-    }
-    .bx-rv-line[data-strong] {
-      stroke: var(--bx-accent);
-      stroke-width: 2;
-    }
-    .bx-rv-line[data-kind='waits'] {
-      stroke-dasharray: 6 4;
-    }
   `,
 })
 export class BxRiver {
@@ -1184,6 +1171,8 @@ export class BxRiver {
   readonly stackToggle = output<string>();
   /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
   readonly itemSelect = output<BatchBandItemSelect>();
+  /** B-040: a dependency line clicked, or Enter or Space on it: its two ends. */
+  readonly lineSelect = output<{ from: string; to: string }>();
 
   protected readonly zones = RIVER_ZONES;
   private readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
@@ -1332,7 +1321,7 @@ export class BxRiver {
       ...thin.map((l) => ({ ...l, strong: false })),
     ];
   });
-  protected readonly paths = signal<readonly RiverPath[]>([]);
+  protected readonly paths = signal<readonly DependencyLine[]>([]);
 
   constructor() {
     effect((onCleanup) => {
@@ -1450,34 +1439,47 @@ export class BxRiver {
     this.open.emit(batch);
   }
 
-  /** Each line from the bottom of the earlier band to the top of the later one, in the river's own box. */
-  private measure(links: readonly (RiverLink & { strong: boolean })[]): RiverPath[] {
+  /**
+   * B-040: each line from the bottom edge of the card it needs to the top edge of the card that waits, through the
+   * gutters between the queue columns (`routeLines`), in the river's own box; the selection's lines lit (F-033-T05).
+   */
+  private measure(links: readonly (RiverLink & { strong: boolean })[]): DependencyLine[] {
     const river = this.host.querySelector('.bx-rv');
     if (!river) return [];
     const origin = river.getBoundingClientRect();
-    const box = (id: string) =>
-      this.host
-        .querySelector(`[data-batch-id="${CSS.escape(id)}"], [data-pool-step="${CSS.escape(id)}"]`)
-        ?.getBoundingClientRect();
-    const out: RiverPath[] = [];
-    for (const l of links) {
-      const a = box(l.from);
-      const b = box(l.to);
-      if (!a || !b) continue;
-      const [top, bottom] = a.top <= b.top ? [a, b] : [b, a];
-      const x1 = top.left + top.width / 2 - origin.left;
-      const y1 = top.bottom - origin.top;
-      const x2 = bottom.left + bottom.width / 2 - origin.left;
-      const y2 = bottom.top - origin.top;
-      const mid = (y1 + y2) / 2;
-      out.push({
-        key: `${l.from}>${l.to}`,
-        d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`,
-        kind: l.kind,
-        strong: l.strong,
-      });
+    const local = (r: DOMRect): LineBox => ({
+      left: r.left - origin.left,
+      top: r.top - origin.top,
+      right: r.right - origin.left,
+      bottom: r.bottom - origin.top,
+    });
+    const boxes = new Map<string, LineBox>();
+    for (const card of this.host.querySelectorAll('[data-batch-id], [data-pool-step]')) {
+      const id = card.getAttribute('data-batch-id') ?? card.getAttribute('data-pool-step')!;
+      boxes.set(id, local(card.getBoundingClientRect()));
     }
-    return out;
+    const cols = [...this.host.querySelectorAll('.bx-rv-zone > .bx-rv-cols > .bx-rv-col')]
+      .slice(0, this.columns().length)
+      .map((c) => local(c.getBoundingClientRect()));
+    const gap = cols.length > 1 ? cols[1]!.left - cols[0]!.right : 12;
+    const gutters = cols.length
+      ? [cols[0]!.left - gap / 2, ...cols.map((c) => c.right + gap / 2)]
+      : [];
+    const paths = routeLines(links, boxes, gutters);
+    return links.flatMap((l, i) => {
+      const d = paths[i];
+      if (!d) return [];
+      return [
+        {
+          from: l.from,
+          to: l.to,
+          d,
+          kind: l.kind,
+          lit: l.strong,
+          role: l.kind === 'waits' ? 'waits' : l.strong ? 'needs' : null,
+        },
+      ];
+    });
   }
 }
 
