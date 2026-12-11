@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-033-T08",
+  "parent": "F-033",
+  "title": "bx-river: a bottom pool of unassigned steps under estimate labels, with a pick action; the future day strips go",
+  "goal": "Each queue visibly picks its next work from one ordered pool at the bottom of the river",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-10 (NERV F-181-T12; the design is docs/design/river-v2.md in NERV): at the bottom the queues reunite in the unassigned work, ordered and grouped by estimate labels (\"22:00\", \"tomorrow 01:00\", \"12 Dec\", ...), less precise the further down; night strips leave the river for a side panel",
+    "A spec committed failing first: an input of pool groups (label, and steps with id, title, area and hours, or only a count) draws them under the queues; folded Blocked and Parked groups close the pool; each chip emits stepOpen, and with a pick target set (an input naming it) each chip also offers an \"Add to <target>\" button that emits stepPick; lines to a step that is in no batch end at its chip (replaces F-033-T05's outside column)",
+    "The days input and its night bands and marks are removed (no dead code); the CHANGELOG says so as a breaking change for the next minor release",
+    "Every theme and mode, axe clean, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
