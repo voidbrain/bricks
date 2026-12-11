@@ -6,6 +6,7 @@ import {
   RIVER_ZOOMS,
   riverLinks,
   type RiverBatch,
+  type RiverPoolGroup,
   type RiverTrain,
 } from './river';
 
@@ -201,55 +202,16 @@ describe('BxRiver', () => {
     }
   });
 
-  // F-033-T03: the future by day (day lines, night bands with their free slot, owner marks) and the time zoom.
-  const days = [
-    {
-      id: 'd1',
-      label: 'Wed 10 Dec',
-      night: { label: 'night 01:00', planned: true, free: '3 h free' },
-      marks: [{ id: 'm1', label: 'owner session 19:00' }],
-    },
-    {
-      id: 'd2',
-      label: 'Thu 11 Dec',
-      night: { label: 'night 01:00', planned: false, free: '6 h free' },
-    },
-  ];
-  const dayBatches: readonly RiverBatch[] = [
+  // F-033-T03: the time zoom (F-033-T08 removed the future's days: the pool's day lines replace them).
+  const futureBatches: readonly RiverBatch[] = [
     ...batches,
-    { ...batch('a4', 'Queue A', 'future'), day: 'd1' },
-    { ...batch('b3', 'Queue B', 'future'), day: 'd2' },
+    batch('a4', 'Queue A', 'future'),
+    batch('b3', 'Queue B', 'future'),
   ];
-
-  it('divides the future by day: a date line, the day batches per queue, its night and its owner marks', () => {
-    const { el } = make({ batches: dayBatches, days });
-    const dayEls = [...el.querySelectorAll('[data-zone="future"] .bx-rv-day')];
-    expect(dayEls.map((d) => d.getAttribute('aria-label'))).toEqual(['Wed 10 Dec', 'Thu 11 Dec']);
-    expect(dayEls[0]!.querySelector('.bx-rv-day-line')?.textContent?.trim()).toBe('Wed 10 Dec');
-    expect(ids(dayEls[0]!)).toEqual(['a4']);
-    expect(ids(dayEls[1]!)).toEqual(['b3']);
-    expect(ids(dayEls[1]!.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['b3']);
-    // A future batch with no day stays in the zone's own columns, before the days.
-    expect(ids(el.querySelectorAll('[data-zone="future"] > .bx-rv-cols .bx-rv-col')[1]!)).toEqual([
-      'b2',
-    ]);
-    const nights = dayEls.map((d) => d.querySelector('.bx-rv-night')!);
-    expect(nights.map((n) => n.getAttribute('data-planned'))).toEqual(['true', 'false']);
-    expect(nights[0]!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'night 01:00 (planned) · 3 h free',
-    );
-    expect(nights[1]!.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'night 01:00 (unplanned) · 6 h free',
-    );
-    expect(
-      [...dayEls[0]!.querySelectorAll('.bx-rv-mark')].map((m) => m.textContent?.trim()),
-    ).toEqual(['owner session 19:00']);
-    expect(dayEls[1]!.querySelectorAll('.bx-rv-mark').length).toBe(0);
-  });
 
   it('zooms through hours, day, week and genes with two buttons, genes bands from week out', () => {
     expect(RIVER_ZOOMS).toEqual(['hours', 'day', 'week', 'genes']);
-    const { fixture, el } = make({ batches: dayBatches, days });
+    const { fixture, el } = make({ batches: futureBatches });
     const zoomIn = el.querySelector('[data-zoom-step="in"]') as HTMLButtonElement;
     const zoomOut = el.querySelector('[data-zoom-step="out"]') as HTMLButtonElement;
     const level = () => el.querySelector('.bx-rv')!.getAttribute('data-zoom');
@@ -261,7 +223,7 @@ describe('BxRiver', () => {
     zoomOut.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.zoom()).toBe('week');
-    expect(el.querySelectorAll('bx-batch-band[data-genes]').length).toBe(dayBatches.length);
+    expect(el.querySelectorAll('bx-batch-band[data-genes]').length).toBe(futureBatches.length);
     zoomOut.click();
     fixture.detectChanges();
     expect(level()).toBe('genes');
@@ -297,7 +259,7 @@ describe('BxRiver', () => {
     const real = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = spy;
     try {
-      const { fixture, el } = make({ batches: dayBatches, days });
+      const { fixture, el } = make({ batches: futureBatches });
       const zoomOut = el.querySelector('[data-zoom-step="out"]') as HTMLButtonElement;
       zoomOut.click();
       fixture.detectChanges();
@@ -453,5 +415,172 @@ describe('BxRiver', () => {
       b.getAttribute('data-batch-id'),
     );
     expect(queued).toEqual(['a3']);
+  });
+
+  // F-033-T08 (NERV river v2, owner decision 2026-12-11: the future as a flow): the pool under the queues.
+  const pool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g1',
+      label: '~22:00 today',
+      steps: [
+        {
+          id: 'S-1',
+          title: 'Write the guide',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          area: 'Docs',
+          areaStyle: { area: 'docs', colorSlot: 'series-blue', pattern: 'solid' },
+          meta: '2 h',
+        },
+        {
+          id: 'S-2',
+          title: 'Check the colours',
+          projectMark: '📡',
+          meta: '1 h',
+          owner: true,
+          dependsOn: ['a2'],
+        },
+      ],
+    },
+    {
+      id: 'g2',
+      label: 'tomorrow ~01:00',
+      day: 'Fri 12 Dec',
+      steps: [{ id: 'S-3', title: 'Ship it', meta: '3 h' }],
+    },
+    { id: 'g3', label: 'next week', day: 'Mon 15 Dec', count: 6 },
+  ];
+  const poolMake = (inputs: Record<string, unknown> = {}) => make({ pool, ...inputs });
+
+  it('draws the future under the queues as a flow: labels on the line, day lines, chips with icon, area, hours and owner mark', () => {
+    const { el } = poolMake();
+    const flow = el.querySelector('[data-zone="future"] .bx-rv-pool')!;
+    expect(flow.getAttribute('aria-label')).toBe('Not in a batch yet');
+    const sequence = [...flow.querySelectorAll('.bx-rv-dayline, .bx-rv-pool-label')].map((n) =>
+      n.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(sequence).toEqual([
+      '~22:00 today',
+      'Fri 12 Dec',
+      'tomorrow ~01:00',
+      'Mon 15 Dec',
+      'next week · 6 steps',
+    ]);
+    expect(flow.querySelector('.bx-rv-dayline bx-icon svg path')).not.toBeNull();
+    const chips = [...flow.querySelectorAll('.bx-rv-chip')];
+    expect(chips.map((c) => c.getAttribute('data-pool-step'))).toEqual(['S-1', 'S-2', 'S-3']);
+    expect(chips[0]!.textContent?.replace(/\s+/g, ' ').trim()).toBe('📡 S-1 Write the guide 2 h');
+    expect(chips[0]!.getAttribute('title')).toBe('Relay · Docs · S-1 Write the guide · 2 h');
+    expect(chips[0]!.querySelector('.bx-rv-chip-area')?.getAttribute('style')).toContain('--bx-');
+    expect(chips[1]!.querySelector('.bx-rv-chip-owner')?.textContent?.trim()).toBe('🧑');
+    expect(chips[1]!.querySelector('.bx-sr-only')?.textContent?.trim()).toBe('yours');
+    expect(chips[0]!.getAttribute('draggable')).toBe('true');
+    // The future's day strips are gone: no days input, no night bands.
+    expect(el.querySelector('.bx-rv-night, .bx-rv-mark')).toBeNull();
+  });
+
+  it('expands a counted group on click and asks the host for its steps when it has none', () => {
+    const { fixture, el } = poolMake();
+    const asked: string[] = [];
+    fixture.componentInstance.groupExpand.subscribe((id) => asked.push(id));
+    const toggle = el.querySelector(
+      '[data-pool-group="g3"] button.bx-rv-pool-label',
+    ) as HTMLButtonElement;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(asked).toEqual(['g3']);
+    fixture.componentRef.setInput('pool', [
+      ...pool.slice(0, 2),
+      { ...pool[2]!, steps: [{ id: 'S-9', title: 'Later work' }] },
+    ]);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-pool-group="g3"] [data-pool-step="S-9"]')).not.toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-pool-step="S-9"]')).toBeNull();
+    expect(asked).toEqual(['g3']);
+  });
+
+  it('draws each milestone as a marked row under the label the forecast places it', () => {
+    const { el } = poolMake({
+      milestones: [{ id: 'm1', label: '~12 Dec · Docs complete', group: 'g2' }],
+    });
+    const row = el.querySelector('[data-pool-group="g2"] .bx-rv-milestone')!;
+    expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe('Milestone: ~12 Dec · Docs complete');
+    expect(el.querySelectorAll('.bx-rv-milestone').length).toBe(1);
+  });
+
+  it('closes the pool with folded Blocked and Parked groups', () => {
+    const { el } = poolMake({
+      blockers: [{ id: 'S-7', text: 'waits on an owner step' }],
+      parked: [{ id: 'S-8', text: 'parked until January', title: 'Old idea' }],
+    });
+    const folds = [...el.querySelectorAll('[data-zone="future"] bx-disclosure')];
+    expect(folds.map((f) => f.querySelector('summary')?.textContent?.trim())).toEqual([
+      'Blocked (1)',
+      'Parked (1)',
+    ]);
+    expect(folds.every((f) => !f.querySelector('details')?.open)).toBe(true);
+    expect(el.querySelector('.bx-rv-pool')!.compareDocumentPosition(folds[0]!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('opens a chip, drags its step id, and asks for its menu on right-click, the context-menu key or Shift+F10', () => {
+    const { fixture, el } = poolMake();
+    const opened: string[] = [];
+    const menus: { id: string; x: number; y: number }[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    fixture.componentInstance.stepMenu.subscribe((m) => menus.push(m));
+    const chip = el.querySelector('[data-pool-step="S-1"]') as HTMLButtonElement;
+    chip.click();
+    expect(opened).toEqual(['S-1']);
+    const data = new Map<string, string>();
+    const drag = new Event('dragstart', { bubbles: true }) as DragEvent;
+    Object.defineProperty(drag, 'dataTransfer', {
+      value: { setData: (k: string, v: string) => data.set(k, v), effectAllowed: '' },
+    });
+    chip.dispatchEvent(drag);
+    expect(data.get('text/plain')).toBe('S-1');
+    const right = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 40,
+      clientY: 50,
+    });
+    chip.dispatchEvent(right);
+    expect(right.defaultPrevented).toBe(true);
+    const key = new KeyboardEvent('keydown', {
+      key: 'ContextMenu',
+      bubbles: true,
+      cancelable: true,
+    });
+    chip.dispatchEvent(key);
+    const shift = new KeyboardEvent('keydown', {
+      key: 'F10',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    chip.dispatchEvent(shift);
+    const plain = new KeyboardEvent('keydown', { key: 'F10', bubbles: true, cancelable: true });
+    chip.dispatchEvent(plain);
+    expect(menus.map((m) => m.id)).toEqual(['S-1', 'S-1', 'S-1']);
+    expect(menus[0]).toEqual({ id: 'S-1', x: 40, y: 50 });
+    expect(key.defaultPrevented && shift.defaultPrevented).toBe(true);
+    expect(plain.defaultPrevented).toBe(false);
+  });
+
+  it('ends a line to a step in no batch at its chip', () => {
+    expect(riverLinks(batches, 'a2', pool[0]!.steps)).toContainEqual({
+      from: 'a2',
+      to: 'S-2',
+      kind: 'waits',
+    });
+    expect(riverLinks([batch('x', 'Queue A', 'queued', ['S-1'])], 'x', pool[0]!.steps)).toEqual([
+      { from: 'S-1', to: 'x', kind: 'needs' },
+    ]);
   });
 });
