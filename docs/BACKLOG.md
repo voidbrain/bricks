@@ -355,7 +355,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-044-t01"></a>F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-044-T02](#f-044-t02) | library | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
-| 🟢 Small | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | 1 h | Planned | [F-044-T01](#f-044-t01) | — | library | — |
+| 🟢 Small | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | 1 h | Planned | [F-044-T01](#f-044-t01) | — | library | [PR #248](https://github.com/voidbrain/bricks/pull/248) recorded |
 | 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
 
 <details>
@@ -365,7 +365,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. Recorded in [#230](https://github.com/voidbrain/bricks/pull/230) |
+| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #248](https://github.com/voidbrain/bricks/pull/248) recorded. Recorded in [#230](https://github.com/voidbrain/bricks/pull/230) |
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
