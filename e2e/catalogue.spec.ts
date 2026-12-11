@@ -1111,6 +1111,40 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('batch band (F-033-T14): a skipped step shows ↷ with its reason, a carried one where it came from, each a link to the other batch; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
+      const band = box.locator('bx-batch-band').nth(2);
+      const skipped = band.locator('li[data-state="skipped"]');
+      await expect(skipped.locator('.bx-bb-skip')).toHaveText('↷');
+      await expect(skipped).toHaveAttribute('title', 'S-52: skipped, waits on a design review');
+      await expect(band.getByRole('button', { name: /1 done, 1 skipped of 3/ })).toBeVisible();
+      await band.getByRole('button', { name: 'to Q2·5' }).click();
+      await expect(events).toHaveText('item: S-52 in q2-5');
+      await band.getByRole('button', { name: 'from Q2·3' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('item: S-38 in q2-3');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(
+      page.locator('[data-testid="batch-bands-steps"] .bx-bb-carry').first(),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme', async ({
     page,
   }) => {

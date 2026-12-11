@@ -644,6 +644,10 @@ const SPRITE =
           [statusLabels]="{ running: 'in corso' }"
           [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
         />
+        <bx-batch-band
+          [batch]="movedBand"
+          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+        />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
@@ -1592,6 +1596,26 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
+  /** F-033-T14: a skipped step with its reason and where it went, and a step carried from an earlier batch. */
+  protected readonly movedBand: BatchBandItem = {
+    id: 'q2-4',
+    label: 'Q2·4',
+    queue: 'Queue 2',
+    done: 1,
+    total: 3,
+    hoursLeft: 2,
+    status: 'running',
+    steps: [
+      { id: 'S-51', state: 'done' },
+      {
+        id: 'S-52',
+        state: 'skipped',
+        reason: 'waits on a design review',
+        carriedTo: { id: 'q2-5', label: 'Q2·5' },
+      },
+      { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+    ],
+  };
   protected readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
