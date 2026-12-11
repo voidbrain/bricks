@@ -7,6 +7,7 @@ import {
   BxRiver,
   RIVER_ZONES,
   RIVER_ZOOMS,
+  riverAllLinks,
   riverLinks,
   type RiverBatch,
   type RiverPoolGroup,
@@ -708,5 +709,39 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
       '2 steps',
     );
     expect(el.querySelector('.bx-rv-milestone')?.textContent).toContain('Docs complete');
+  });
+});
+
+// F-033-T05 (𖣂 NERV owner 2026-12-09, F-181-T08): lines always on, not only for the selection.
+describe('BxRiver lines without a selection (F-033-T05)', () => {
+  const more: readonly RiverBatch[] = [...batches, batch('a4', 'Queue A', 'future')];
+  const steps = [{ id: 'S-1', title: 'One', dependsOn: ['a3', 'gone'] }];
+
+  it('links every batch and pool step to what it needs, and joins consecutive batches in a queue', () => {
+    expect(riverAllLinks(more, steps)).toEqual([
+      { from: 'a2', to: 'b1', kind: 'needs' },
+      { from: 'a2', to: 'a3', kind: 'needs' },
+      { from: 'b1', to: 'b2', kind: 'needs' },
+      { from: 'a3', to: 'S-1', kind: 'needs' },
+      { from: 'a3', to: 'a4', kind: 'queue' },
+    ]);
+  });
+
+  it("draws every line thin with no selection, and the selected batch's lines stronger", () => {
+    const { fixture, el } = make({
+      batches: more,
+      pool: [{ id: 'g', label: 'later', steps }],
+    });
+    fixture.detectChanges();
+    const lines = () => [...el.querySelectorAll('.bx-rv-line')];
+    expect(lines().length).toBe(5);
+    expect(lines().filter((l) => l.hasAttribute('data-strong'))).toEqual([]);
+    expect(el.querySelectorAll('.bx-rv-line[data-kind="queue"]').length).toBe(1);
+    (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(lines().length).toBe(5);
+    const strong = lines().filter((l) => l.hasAttribute('data-strong'));
+    expect(strong.map((l) => l.getAttribute('data-kind'))).toEqual(['needs', 'waits']);
   });
 });
