@@ -44,6 +44,10 @@
     {
       "pr": 257,
       "note": "NERV Queue B batch 11"
+    },
+    {
+      "pr": 258,
+      "note": "closed (NERV Queue B batch 12)"
     }
   ]
 }

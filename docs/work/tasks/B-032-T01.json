@@ -40,5 +40,10 @@
   "areas": [
     "maintenance"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 258,
+      "note": "NERV Queue B batch 12: plan recorded, not started"
+    }
+  ]
 }
