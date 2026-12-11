@@ -535,8 +535,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — bx-menu: reopened after the window narrows, the menu is placed inside the screen | 1 h | 0 h | 1 h | Implemented; verification pending | — | [B-029-T02](#b-029-t02) | library | [PR #236](https://github.com/voidbrain/bricks/pull/236) recorded, Queue A batch 16 |
-| 🟢 Small | <a id="b-029-t02"></a>B-029-T02 — Catalogue menu tests open bx-menu with a real MouseEvent, so the point placement is tested | 0.5 h | 0 h | 0.5 h | Planned | [B-029-T01](#b-029-t01) | — | library | — |
+| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — bx-menu: reopened after the window narrows, the menu is placed inside the screen | 1 h | 0 h | 1 h | Implemented; verification pending | — | [B-029-T02](#b-029-t02) | library | [PR #236](https://github.com/voidbrain/bricks/pull/236) recorded, Queue A batch 16; [PR #237](https://github.com/voidbrain/bricks/pull/237) Queue A batch 17 |
+| 🟢 Small | <a id="b-029-t02"></a>B-029-T02 — Catalogue menu tests open bx-menu with a real MouseEvent, so the point placement is tested | 0.5 h | 0 h | 0.5 h | Planned | [B-029-T01](#b-029-t01) | — | library | [PR #237](https://github.com/voidbrain/bricks/pull/237) recorded, Queue A batch 17 |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -546,7 +546,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-029-T01: [PR #236](https://github.com/voidbrain/bricks/pull/236) recorded, Queue A batch 16. Recorded in [#236](https://github.com/voidbrain/bricks/pull/236) |
+| PR / evidence | Steps: B-029-T01: [PR #236](https://github.com/voidbrain/bricks/pull/236) recorded, Queue A batch 16; [PR #237](https://github.com/voidbrain/bricks/pull/237) Queue A batch 17 · B-029-T02: [PR #237](https://github.com/voidbrain/bricks/pull/237) recorded, Queue A batch 17. Recorded in [#236](https://github.com/voidbrain/bricks/pull/236) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
