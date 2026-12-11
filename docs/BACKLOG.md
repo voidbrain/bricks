@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 88 h agent + 0.25 h owner across 50 open steps of 16 features and 12 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 89.5 h agent + 0.25 h owner across 51 open steps of 16 features and 12 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -519,7 +519,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 19.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 21 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-033-T07 — bx-river: a Landing zone with trains and their PR cells, and the past grouped by train with day lines (Implemented; verification pending).
 
@@ -535,13 +535,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-033-t07"></a>F-033-T07 — bx-river: a Landing zone with trains and their PR cells, and the past grouped by train with day lines | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | — | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #245](https://github.com/voidbrain/bricks/pull/245) Queue A batch 24 |
 | 🟡 Medium | <a id="f-033-t08"></a>F-033-T08 — bx-river: the future below the queues, unassigned steps under estimate labels with project icons, expanding groups and milestones; the future day strips go | 3.5 h | 0 h | 3.5 h | Implemented; verification pending | — | [F-033-T05](#f-033-t05) | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #245](https://github.com/voidbrain/bricks/pull/245) Queue A batch 24 |
-| 🟡 Medium | <a id="f-033-t09"></a>F-033-T09 — bx-batch-band: one icon per step, a dashed look for queued bands, and a stacked look with full step cards | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-033-T11](#f-033-t11) | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #245](https://github.com/voidbrain/bricks/pull/245) Queue A batch 24 |
+| 🟡 Medium | <a id="f-033-t09"></a>F-033-T09 — bx-batch-band: one icon per step, a dashed look for queued bands, and a stacked look with full step cards | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-033-T11](#f-033-t11), [F-033-T14](#f-033-t14) | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #245](https://github.com/voidbrain/bricks/pull/245) Queue A batch 24 |
 | 🟡 Medium | <a id="f-033-t10"></a>F-033-T10 — bx-calendar: the same cell size in week and month, nights and sessions side by side in a cell, and a day or slot that takes a dropped step | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | — | library | [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #245](https://github.com/voidbrain/bricks/pull/245) Queue A batch 24 |
 | 🟡 Medium | <a id="f-033-t12"></a>F-033-T12 — bx-river: what-if change labels on what moved, a summary line with Apply and Discard, and a toggle to an A/B split | 2 h | 0 h | 2 h | Implemented; verification pending | — | — | library | [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #249](https://github.com/voidbrain/bricks/pull/249) NERV Queue B batch 7 |
 | 🟢 Small | <a id="f-033-t13"></a>F-033-T13 — bx-calendar: a click on a session or a night emits it, so the host opens its group panel | 1 h | 0 h | 1 h | Planned | — | — | library | [PR #245](https://github.com/voidbrain/bricks/pull/245) Queue A batch 24 |
 | 🟡 Medium | <a id="f-033-t05"></a>F-033-T05 — bx-river: dependency lines without a selection, and an outside column where lines to unqueued steps end | 2.5 h | 0 h | 2.5 h | Planned | [F-033-T08](#f-033-t08) | — | library | [PR #212](https://github.com/voidbrain/bricks/pull/212) recorded |
 | 🟡 Medium | <a id="f-033-t11"></a>F-033-T11 — bx-river: narrower queue columns, a later queue's dashed head, Stack per queue and for all, the zoom as a named select and a Now button | 3 h | 0 h | 3 h | Planned | [F-033-T09](#f-033-t09) | — | library | [PR #244](https://github.com/voidbrain/bricks/pull/244) river v2 second pass; [PR #246](https://github.com/voidbrain/bricks/pull/246) owner: Day and Week |
-| 🟣 Very large | **Total** | 30.5 h (12 of 13 steps) | 0 h (0 of 13 steps recorded) | 19.5 h | 5 of 13 completed | | | | |
+| 🟡 Medium | <a id="f-033-t14"></a>F-033-T14 — bx-batch-band and bx-river: a skipped step shows ↷ with its reason, and a carried step shows where it came from | 1.5 h | 0 h | 1.5 h | Planned | [F-033-T09](#f-033-t09) | — | library | — |
+| 🟣 Very large | **Total** | 32 h (13 of 14 steps) | 0 h (0 of 14 steps recorded) | 21 h | 5 of 14 completed | | | | |
 
 <details><summary>Done steps (5)</summary>
 
