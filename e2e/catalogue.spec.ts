@@ -472,6 +472,43 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const text =
+      'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`);
+      await expect(demo.locator('pre')).toHaveText(text);
+      await expect(demo.locator('pre')).toHaveCSS('white-space', 'pre');
+      const status = demo.getByRole('status');
+      await expect(status).toHaveText('');
+      await demo.getByRole('button', { name: `Copy the commands (${theme})` }).click();
+      await expect(status).toHaveText('Copied');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    const pre = page.locator('[data-testid="copy-block"] pre').first();
+    expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await pre.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
     page,
   }) => {

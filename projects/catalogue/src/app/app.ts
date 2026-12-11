@@ -38,6 +38,7 @@ import {
   BxToast,
   BxToggle,
   BxIconButton,
+  BxCopyBlock,
   BxFileTree,
   type FileTreeEntry,
   BxMenu,
@@ -182,6 +183,7 @@ const SPRITE =
     BxToast,
     BxToggle,
     BxIconButton,
+    BxCopyBlock,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -317,6 +319,14 @@ const SPRITE =
           (chosen)="menuChosen.set($event)"
         />
         <span class="hint" data-testid="menu-chosen">chosen: {{ menuChosen() || 'none' }}</span>
+      </div>
+
+      <h3>Copy block</h3>
+      <div data-testid="copy-block">
+        <bx-copy-block
+          text="npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar"
+          [copyLabel]="'Copy the commands (' + key + ')'"
+        />
       </div>
 
       <h3>Icon buttons</h3>
