@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 109.25 h agent + 0.25 h owner across 68 open steps of 19 features and 22 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 109.75 h agent + 0.25 h owner across 69 open steps of 19 features and 23 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -324,6 +324,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-038-T01: [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14. Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+### <a id="b-042"></a>[🐞 B-042](#top)
+
+**bx-calendar: a selected day cannot be deselected**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-042-T01 — bx-calendar: a click on the selected day, or Escape, deselects it (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 on the NERV River's plan column (bx-calendar in planner mode): "once i click a day i cannot deselect". bx-calendar's day click always sets selectedDay to that day (calendar.ts, `this.selectedDay.set(iso)`): there is no way back to no day selected, so the host's day section stays open. |
+| **Reproduce** | catalogue calendar, planner mode: click a day, click it again: it stays selected. |
+| **Check** | B-042-T01: a test committed failing first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-042-t01"></a>B-042-T01 — bx-calendar: a click on the selected day, or Escape, deselects it | 0.5 h | 0 h | 0.5 h | Planned | library | [PR #271](https://github.com/voidbrain/bricks/pull/271) recorded |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-042.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-042-T01: [PR #271](https://github.com/voidbrain/bricks/pull/271) recorded. Recorded in [#271](https://github.com/voidbrain/bricks/pull/271) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
