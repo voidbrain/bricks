@@ -142,7 +142,10 @@ export class BxMenu {
       maxY = Math.max(EDGE, window.innerHeight - height - EDGE);
     const clamp = (v: number, max: number) => Math.min(Math.max(v, EDGE), max);
     const point = this.point();
-    if (point) return { x: clamp(point.x, maxX), y: clamp(point.y, maxY) };
+    // B-029-T01: a point without numbers (an event with no coordinates, as a synthetic contextmenu Event has) would set
+    // no left or top; the menu then opens at its anchor instead.
+    if (point && Number.isFinite(point.x) && Number.isFinite(point.y))
+      return { x: clamp(point.x, maxX), y: clamp(point.y, maxY) };
     const rect = this.anchor()?.getBoundingClientRect();
     if (!rect) return { x: EDGE, y: EDGE };
     const below = rect.bottom + 4;

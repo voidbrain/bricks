@@ -332,6 +332,48 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('B-029-T01: a bx-menu reopened after the window narrows is placed inside the screen, left and top set, axe clean in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
+      const area = demo.getByTestId('menu-area');
+      const openAt = async (x: number) => {
+        await area.scrollIntoViewIfNeeded();
+        const areaBox = (await area.boundingBox())!;
+        await area.dispatchEvent('contextmenu', { clientX: x, clientY: areaBox.y + 5 });
+      };
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await openAt(1100);
+      await expect(demo.getByRole('menu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 390, height: 800 });
+      await openAt(223);
+      const menu = demo.getByRole('menu');
+      await expect(menu).toBeVisible();
+      const style = await menu.evaluate((m: HTMLElement) => [m.style.left, m.style.top]);
+      expect(
+        style.every((v) => /^\d+(\.\d+)?px$/.test(v)),
+        `${theme}: ${style.join(' ')}`,
+      ).toBe(true);
+      const box = (await menu.boundingBox())!;
+      expect(box.x, theme).toBeGreaterThanOrEqual(0);
+      expect(box.y, theme).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, theme).toBeLessThanOrEqual(390);
+      expect(box.y + box.height, theme).toBeLessThanOrEqual(800);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
+  });
+
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
     page,
   }) => {
