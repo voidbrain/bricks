@@ -438,3 +438,80 @@ describe('BxGantt bar actions and title (F-049-T01)', () => {
     );
   });
 });
+
+@Component({
+  imports: [BxGantt],
+  template: `<bx-gantt label="Areas" [items]="items" [areaOrder]="order" [collapsed]="folded" />`,
+})
+class AreaHost {
+  readonly order = ['docs', 'library', 'a2', 'a3', 'a4', 'a5', 'stripe-area'];
+  folded: ReadonlySet<string> = new Set();
+  readonly items: GanttItem[] = [
+    {
+      id: 'A-01',
+      label: 'Tokens',
+      group: 'library',
+      groupLabel: 'Library',
+      start: '2026-12-07',
+      end: '2026-12-09',
+      tone: 'ok',
+    },
+    {
+      id: 'A-02',
+      label: 'Guide',
+      group: 'library',
+      groupLabel: 'Library',
+      colorKey: 'docs',
+      start: '2026-12-08',
+      end: '2026-12-10',
+    },
+    { id: 'A-03', label: 'Seventh', group: 'stripe-area', start: '2026-12-09', end: '2026-12-11' },
+  ];
+}
+
+describe('BxGantt area colours and patterns (F-029-T04)', () => {
+  it('with areaOrder, each bar takes its area colour and pattern as the work graph does', () => {
+    const f = TestBed.createComponent(AreaHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const cards = [...el.querySelectorAll<HTMLElement>('.bx-sc[data-size="bar"]')];
+    expect(cards.map((c) => c.style.getPropertyValue('--bx-sc-tone'))).toEqual([
+      'var(--bx-series-green)', // library, the second area: the area wins over the tone
+      'var(--bx-series-blue)', // colorKey docs, the first area
+      'var(--bx-series-blue)', // the seventh area: the first colour again, with the second pattern
+    ]);
+    expect(cards.map((c) => c.getAttribute('data-area-pattern'))).toEqual([
+      'solid',
+      'solid',
+      'stripe',
+    ]);
+  });
+
+  it('a group shows its display label and a swatch of its area; its key stays the key', () => {
+    const f = TestBed.createComponent(AreaHost);
+    f.componentInstance.folded = new Set(['library']);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const btn = el.querySelector<HTMLElement>('[data-gantt-group="library"]')!;
+    expect(btn.textContent).toContain('Library');
+    expect(btn.textContent).not.toContain('library');
+    const swatch = btn.querySelector<HTMLElement>('[data-testid="bx-gantt-swatch"]')!;
+    expect(swatch.style.getPropertyValue('--bx-gantt-area')).toBe('var(--bx-series-green)');
+    const summary = el.querySelector<HTMLElement>('[data-testid="bx-gantt-summary"]')!;
+    expect(summary.textContent!.trim()).toBe('Library (2)');
+    expect(summary.style.getPropertyValue('--bx-gantt-area')).toBe('var(--bx-series-green)');
+    expect(
+      el.querySelector('[data-testid="bx-gantt-group-end"]')!.getAttribute('aria-label'),
+    ).toMatch(/^Library ends /);
+  });
+
+  it('without areaOrder, bars keep their tone and no swatch is drawn', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-testid="bx-gantt-swatch"]')).toBeNull();
+    expect(
+      el.querySelector<HTMLElement>('.bx-sc[data-size="bar"]')!.getAttribute('data-area-pattern'),
+    ).toBeNull();
+  });
+});

@@ -852,6 +852,7 @@ const SPRITE =
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
         [items]="ganttItems"
+        [areaOrder]="ganttAreas"
         [markers]="ganttMarkers"
         today="2026-12-07"
         (itemSelect)="ganttSelected.set($event)"
@@ -1979,6 +1980,16 @@ export class App {
       short: 'G-02',
     },
     { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
+  ];
+  // F-029-T04: the work graph's area order: Library takes the second colour, Docs the first colour striped.
+  protected readonly ganttAreas = [
+    'Tokens',
+    'Library',
+    'Themes',
+    'Icons',
+    'Forms',
+    'Charts',
+    'Docs',
   ];
   protected readonly ganttMarkers: GanttMarker[] = [
     { id: 'M-1', label: 'Beta', date: '2026-12-14', kind: 'milestone' },
