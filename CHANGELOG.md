@@ -12,6 +12,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-data-table` sort values (F-003-T08, for 𖣂 NERV F-170-T26 and F-198-T05): a `TableRow` may carry `sort`, a value per column id that the sort compares instead of the cell's text, so a date written in words ("1 Jan", "11 Dec") sorts by day; two numbers compare as numbers. Cells without one sort by text as before. Nothing breaks.
 - `bx-gantt` Day view (F-029-T03, for 𖣂 NERV F-170-T09): a `GanttItem`'s `start` and `end` may be an instant with its time, read as written; the new `day` zoom (first in `GANTT_ZOOMS`, label "Day") shows one day with a tick every three hours in the `locale`'s words and places a timed item at its hours; Previous, Today and Next move one day. The other zooms keep a timed item on its day.
 
+- `bx-card` `fill` (F-006-T19, for 𖣂 NERV F-130-T20): the card takes its parent's height (flex 1, min-height 0), its body scrolls inside it, and a projected child marked `bx-card-grow` comes after the rest of the body and takes the height left. Without `fill` nothing changes.
+
 ### Changed
 - `bx-combobox` has an active option as soon as its list opens (F-006-T20, for 𖣂 NERV F-130-T25): on focus the chosen option, or the first enabled one when nothing is chosen, so Enter picks at once and `aria-activedescendant` names it; typing to filter makes the first match active. Before, only ArrowDown or ArrowUp on a closed list marked one.
 
