@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-004-T06",
+  "parent": "F-004",
+  "title": "First trusted publish (0.3.0) and an install check",
+  "goal": "0.3.0 is installable",
+  "status": "closed",
+  "acceptance": [
+    "Published: release run 45722880536 published 0.3.0 with provenance through trusted publishing (npm 2026-11-25 23:44 UTC; 0.1.0 is on npm too; 0.2.0 was never published)",
+    "Remaining: 0.3.0 installs in a scratch Angular 22 app; tokens, themes, surfaces and styles/*.css resolve. Close the step after this check",
+    "2026-12-06, closed (queue 2 batch 9): trusted publishing keeps publishing: release runs 47545249181 (v0.10.0, npm 2026-12-05 17:56 UTC) and 47621990159 (v0.11.0, npm 2026-12-06 07:25 UTC), with SLSA provenance on npm; latest is 0.11.0. Install check: @voidbrain/bricks@0.11.0 with @angular/core, common and compiler 22.3 in a scratch folder outside the repository: every entry point (., tokens, themes, foundations, surfaces, components, patterns, live) imports, THEMES is base, plain, eva, simple, and styles/*.css has 8 files (bricks.css, tokens.css, foundations.css, themes/*). 𖣂 NERV builds its Angular 22 client on 0.10.0 from npm (components, patterns, styles/bricks.css). Nothing was published. npm also lists 0.0.0-stage (2026-11-25 22:48 UTC, before 0.1.0 and the first trusted publish), not referenced by any tag or changelog: deprecating it is the owner's (FD-6)."
+  ],
+  "dependsOn": [
+    "F-004-T05"
+  ],
+  "resources": [
+    "docs/work/records/F-004.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Rewritten 2026-11-26 from \"first publish of 0.1.0\": 0.3.0 is published, only the install check remains (cross-project audit proposal 2, accepted by the owner 2026-11-26: \"accept all 17 proposals\"). F-005-T02 is no longer a prerequisite. Not a measurement.",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 1,
+    "days": 0,
+    "baselineDays": 1,
+    "actualAgentHours": 0.25,
+    "actualSource": "stated"
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 123,
+      "note": "done"
+    }
+  ]
+}

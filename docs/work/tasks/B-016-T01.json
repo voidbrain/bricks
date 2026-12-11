@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "B-016-T01",
+  "parent": "B-016",
+  "title": "Prefix components' internal class names so a host's global CSS cannot reach them",
+  "goal": "A project's own global styles never restyle a Bricks component's inner parts",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-09 by 𖣂 NERV B-291 (bx-tabs' class=\"panel\" took NERV's global .panel frame)",
+    "Every component's internal class names carry its bx- prefix (bx-tabs-panel, bx-tabs-tab, bx-tabs-tablist and the like across components); component styles updated with them",
+    "A browser test with a hostile page rule (.panel, .tab, .row, .head with a border) fails first and passes after, across the catalogue",
+    "No public selector, input or token changes: a patch release; CHANGELOG says so"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "docs/work/records/B-016.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 205,
+      "note": "recorded"
+    }
+  ]
+}

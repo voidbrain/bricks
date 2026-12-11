@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "B-027-T01",
+  "parent": "B-027",
+  "title": "bx-menu: a menu opened near the right edge keeps each label on one line",
+  "goal": "A bx-menu takes its natural width wherever it opens, so its labels never wrap for want of room on the right",
+  "status": "implemented",
+  "acceptance": [
+    "Found by 𖣂 NERV:B-313-T01 (2026-12-10): NERV's card menu at 390 px opens at x ≈ 223, shrinks to 160 px and wraps \"Dai priorità a questo\" on macOS; axe leaves the wrapped item undecided (partially overlaps other elements). With .bx-menu { inline-size: max-content } injected, NERV's test passes on a Mac",
+    "A test committed failing first: a bx-menu opened at a point near the right edge of a 390 px page keeps each label on one line (the menu at its natural width, at most the viewport minus the edges) and stays inside the screen; other placements unchanged",
+    "Axe in every theme at 390 px; CHANGELOG under Unreleased; a release after the owner's OK, then 𖣂 NERV:B-313-T01 takes it",
+    "2026-12-11 (Queue A batch 16): implemented, e2e test committed failing first (e2e/catalogue.spec.ts, every theme at 390 px: a label went to two lines): `.bx-menu { inline-size: max-content }`; the catalogue's menu gains a long item. It reproduces only where the menu is measured at its last place (NERV reuses one menu for every card; the test turns the window from 1280 to 390 px). After that resize the reopened menu's left and top styles were empty, so it drew off its place: recorded as 🧱 Bricks:B-029-T01; staying inside the screen stays the F-030-T01 test's. No release (owner OK).",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/menu.ts",
+    "e2e/catalogue.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-027.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 230,
+      "note": "recorded, Queue A batch 12"
+    },
+    {
+      "pr": 236,
+      "note": "Queue A batch 16"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
+}

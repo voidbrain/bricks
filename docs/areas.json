@@ -1,0 +1,20 @@
+{
+  "areas": [
+    {
+      "id": "one-version",
+      "title": "One version: no repeated code, rules or plans"
+    },
+    {
+      "id": "library",
+      "title": "Shared UI library"
+    },
+    {
+      "id": "adoption",
+      "title": "What bricks ships for each project"
+    },
+    {
+      "id": "maintenance",
+      "title": "Audits, settings and licences"
+    }
+  ]
+}

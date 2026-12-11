@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "B-009-T01",
+  "parent": "B-009",
+  "title": "bx-data-table: the scroll region takes keyboard focus",
+  "goal": "A table wider than its box can be scrolled from the keyboard, and axe passes scrollable-region-focusable",
+  "status": "closed",
+  "acceptance": [
+    "Found 2026-12-07 adopting 0.14.0 in 𖣂 NERV (NERV#1217): axe on NERV's Summary at 390 px reports scrollable-region-focusable on `bx-data-table[data-testid=\"li-summary-solution\"] > .scroll` (\"Element should have focusable content; Element should be focusable\"); with 0.13.0 the same check passed",
+    "A failing test first (Playwright, a table wider than its box at 390 px, no focusable cell): axe reports scrollable-region-focusable",
+    "The fix: the `.scroll` wrapper is a labelled region that takes focus (tabindex=0, role=region, aria-label from the table's label) with a visible focus ring on the theme tokens; arrow keys scroll it; axe clean in every theme",
+    "Release in the next patch (0.14.1) so NERV#1217 can land",
+    "2026-12-07: red first in projects/bricks/patterns/data-table.spec.ts (tabindex, role, label); the Playwright check (e2e/catalogue.spec.ts, B-009) narrows the demo table to 160 px at 320 px and checks Shift+Tab from the first sort button reaches the region, ArrowRight scrolls it and axe passes. It fails without the fix. A table with no focusable cell was not used: Chromium makes such a scroller focusable on its own, so it passes either way there; Safari does not, which is the case the fix covers",
+    "2026-12-09, closed by the full audit (docs/audits/2026-12-09-full.md, finding FD-B): shipped in 0.14.1, release run 47809654818 (https://github.com/voidbrain/bricks/actions/runs/47809654818), success; npm lists @voidbrain/bricks 0.14.1. The release did not close it, as docs/agents/areas.md (release step 6) asks"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/patterns/data-table.ts",
+    "projects/bricks/patterns/data-table.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-009.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 156
+    }
+  ]
+}

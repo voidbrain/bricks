@@ -1,0 +1,194 @@
+/*
+ * Bricks tokens, three layers (docs/STYLE-GUIDE.md, "Tokens"):
+ *  1. primitive: raw scales (spacing, type, radius, motion). Never read by a component.
+ *  2. semantic: what a value means (surface, text, accent, status). Every theme defines every one.
+ *  3. component: one component's slots, defined from semantic tokens only.
+ * Components read component and semantic tokens only, never a literal colour. Projects restyle by theme.
+ */
+:root {
+  /* 1. Primitive: spacing (4 px grid), type, radius, line, motion. */
+  --bx-space-1: 4px;
+  --bx-space-2: 8px;
+  --bx-space-3: 12px;
+  --bx-space-4: 16px;
+  --bx-space-5: 20px;
+  --bx-space-6: 24px;
+  --bx-space-8: 32px;
+  --bx-font-size-xs: 11px;
+  --bx-font-size-sm: 12px;
+  --bx-font-size-md: 14px;
+  --bx-font-size-lg: 16px;
+  --bx-font-size-xl: 18px;
+  --bx-font-size-2xl: 23px;
+  --bx-line-height-tight: 1.3;
+  --bx-line-height-body: 1.5;
+  --bx-font-weight-regular: 400;
+  --bx-font-weight-medium: 500;
+  --bx-font-weight-bold: 700;
+  --bx-radius-0: 0;
+  --bx-radius-sm: 3px;
+  --bx-radius-md: 6px;
+  --bx-radius-lg: 8px;
+  --bx-line-width: 1px;
+  --bx-focus-width: 3px;
+  --bx-focus-offset: 2px;
+  --bx-duration-fast: 120ms;
+  --bx-duration-base: 200ms;
+  --bx-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --bx-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bx-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Safe areas: a phone's notch and home indicator (needs viewport-fit=cover); 0 px elsewhere. */
+  --bx-safe-top: env(safe-area-inset-top, 0px);
+  --bx-safe-right: env(safe-area-inset-right, 0px);
+  --bx-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bx-safe-left: env(safe-area-inset-left, 0px);
+}
+
+/*
+ * 3. Component tokens: each reads semantic tokens only. Declared on every theme root, not only :root: a custom
+ * property's var() resolves where it is declared, so a :root-only declaration would carry base's colours into eva.
+ */
+:root,
+[data-bx-theme] {
+  --bx-card-bg: var(--bx-surface-raised);
+  --bx-card-fg: var(--bx-text);
+  --bx-card-border: var(--bx-border);
+  --bx-card-radius: var(--bx-radius);
+  --bx-card-padding: var(--bx-space-5);
+  --bx-card-gap: var(--bx-space-3);
+  --bx-card-title: var(--bx-text);
+  --bx-card-header-bg: transparent;
+  --bx-card-header-fg: var(--bx-text-muted);
+  --bx-card-header-padding: var(--bx-space-2) var(--bx-space-5);
+  --bx-card-glow: none;
+  --bx-stat-bg: var(--bx-surface-sunken);
+  --bx-stat-fg: var(--bx-text);
+  --bx-stat-muted: var(--bx-text-muted);
+  --bx-stat-border: var(--bx-border);
+  --bx-stat-radius: var(--bx-radius);
+  --bx-stat-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-badge-radius: var(--bx-radius-badge);
+  --bx-badge-font-size: var(--bx-font-size-xs);
+  --bx-badge-padding: 2px var(--bx-space-2);
+  --bx-control-bg: var(--bx-surface-sunken);
+  --bx-control-fg: var(--bx-text);
+  --bx-control-border: var(--bx-border);
+  --bx-control-radius: var(--bx-radius);
+  --bx-control-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-control-padding-sm: 2px var(--bx-space-2);
+  --bx-badge-outline-bg: transparent;
+  --bx-meter-height: 8px;
+  --bx-meter-track: var(--bx-surface-sunken);
+  --bx-meter-border: var(--bx-border);
+  --bx-meter-radius: var(--bx-radius-badge);
+  --bx-meter-mark: var(--bx-text);
+  --bx-ring-meter-size: 32px;
+  --bx-ring-meter-size-sm: 24px;
+  --bx-ring-meter-font-size: var(--bx-font-size-xs);
+  --bx-ring-meter-track: var(--bx-border);
+  --bx-disclosure-fg: var(--bx-text);
+  --bx-disclosure-indent: var(--bx-space-5);
+  --bx-alert-fg: var(--bx-text);
+  --bx-alert-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-alert-radius: var(--bx-radius);
+  --bx-alert-tint: 10%;
+  --bx-timeline-line: var(--bx-border);
+  --bx-timeline-marker-size: 8px;
+  --bx-timeline-marker-radius: var(--bx-radius-badge);
+  --bx-timeline-gap: var(--bx-space-3);
+  --bx-timeline-indent: var(--bx-space-4);
+  --bx-avatar-size-sm: 20px;
+  --bx-avatar-size-md: 32px;
+  --bx-avatar-bg: var(--bx-surface-sunken);
+  --bx-avatar-fg: var(--bx-text);
+  --bx-avatar-border: var(--bx-border);
+  --bx-avatar-radius: var(--bx-radius-badge);
+  --bx-avatar-stack-gap: var(--bx-space-1);
+  --bx-log-bg: var(--bx-surface-sunken);
+  --bx-log-border: var(--bx-border);
+  --bx-log-padding: var(--bx-space-2);
+  --bx-log-max-height: 300px;
+  --bx-message-gap: var(--bx-space-2);
+  --bx-message-muted: var(--bx-text-muted);
+  --bx-message-own-tint: 7%;
+  --bx-listbox-bg: var(--bx-surface-sunken);
+  --bx-listbox-border: var(--bx-border);
+  --bx-listbox-active: var(--bx-accent);
+  --bx-listbox-max-height: 180px;
+  --bx-combobox-popover-z: 10;
+  --bx-sortable-item-bg: var(--bx-surface-raised);
+  --bx-sortable-border: var(--bx-border);
+  --bx-sortable-active: var(--bx-accent);
+  --bx-sortable-gap: var(--bx-space-1);
+  --bx-board-height: 420px;
+  --bx-composer-gap: var(--bx-space-2);
+  --bx-form-field-gap: var(--bx-space-1);
+  --bx-form-field-label: var(--bx-text);
+  --bx-form-field-hint: var(--bx-text-muted);
+  --bx-form-field-error: var(--bx-danger);
+  --bx-form-field-required: var(--bx-danger);
+  --bx-list-row-bg: var(--bx-surface-raised);
+  --bx-list-row-border: var(--bx-border);
+  --bx-list-row-radius: var(--bx-radius);
+  --bx-list-row-padding: var(--bx-space-2);
+  --bx-list-row-gap: var(--bx-space-2);
+  --bx-list-row-active: var(--bx-accent);
+  --bx-list-row-detail: var(--bx-text-muted);
+  --bx-tabs-gap: var(--bx-space-2);
+  --bx-tabs-tab-bg: var(--bx-surface-raised);
+  --bx-tabs-tab-fg: var(--bx-text);
+  --bx-tabs-tab-border: var(--bx-border);
+  --bx-tabs-tab-radius: var(--bx-radius);
+  --bx-tabs-tab-padding: var(--bx-space-1) var(--bx-space-3);
+  --bx-tabs-active-bg: var(--bx-accent);
+  --bx-tabs-active-fg: var(--bx-on-accent);
+  --bx-tabs-active-border: var(--bx-accent);
+  --bx-tabs-panel-padding: var(--bx-space-3) 0;
+  --bx-dialog-bg: var(--bx-surface-raised);
+  --bx-dialog-fg: var(--bx-text);
+  --bx-dialog-border: var(--bx-border);
+  --bx-dialog-radius: var(--bx-radius);
+  --bx-dialog-padding: var(--bx-space-5);
+  --bx-dialog-gap: var(--bx-space-3);
+  --bx-dialog-width: 32rem;
+  --bx-dialog-side-width: 28rem;
+  --bx-dialog-backdrop: color-mix(in srgb, var(--bx-text) 45%, transparent);
+  --bx-toast-bg: var(--bx-surface-raised);
+  --bx-toast-fg: var(--bx-text);
+  --bx-toast-radius: var(--bx-radius);
+  --bx-toast-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-toast-gap: var(--bx-space-2);
+  --bx-toast-tint: 10%;
+  --bx-toast-max-width: 24rem;
+  --bx-tag-bg: var(--bx-surface-raised);
+  --bx-tag-fg: var(--bx-text);
+  --bx-tag-border: var(--bx-border);
+  --bx-tag-radius: var(--bx-radius-badge);
+  --bx-chart-bg: var(--bx-surface-raised);
+  --bx-chart-fg: var(--bx-text);
+  --bx-chart-axis: var(--bx-text-muted);
+  --bx-chart-grid: var(--bx-border);
+  --bx-chart-border: var(--bx-border);
+  --bx-chart-radius: var(--bx-radius);
+  --bx-chart-band-tint: 14%;
+  --bx-chart-hover-opacity: 0.75;
+  --bx-icon-size: 1.25em;
+  --bx-icon-stroke: 2;
+  --bx-status-row-gap: var(--bx-space-2);
+  --bx-approval-card-effect: var(--bx-text-muted);
+  --bx-approval-card-gap: var(--bx-space-2);
+  --bx-empty-state-gap: var(--bx-space-2);
+  --bx-empty-state-padding: var(--bx-space-6);
+  --bx-empty-state-fg: var(--bx-text);
+  --bx-empty-state-hint: var(--bx-text-muted);
+  --bx-empty-state-icon: var(--bx-text-muted);
+  --bx-data-table-bg: var(--bx-surface-raised);
+  --bx-data-table-fg: var(--bx-text);
+  --bx-data-table-border: var(--bx-border);
+  --bx-data-table-header-fg: var(--bx-text-muted);
+  --bx-data-table-padding: var(--bx-space-2) var(--bx-space-3);
+  --bx-data-table-sort: var(--bx-accent);
+  --bx-filter-bar-gap: var(--bx-space-3);
+  --bx-river-max-height: 70vh;
+  --bx-river-column: 15rem;
+}

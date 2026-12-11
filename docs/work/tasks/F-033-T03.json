@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "F-033-T03",
+  "parent": "F-033",
+  "title": "bx-river: day lines in the future zone, night bands with free slots, owner marks, and time zoom",
+  "goal": "The river's future reads day by day and zooms by hours, day and week",
+  "status": "closed",
+  "acceptance": [
+    "NERV F-181-T05, owner 2026-12-09 in chat: \"will i see a big future zone (how planned tasks, nights, humans handled) or the strip, day by day, every one with its nites and slots? will have a zoom in out/day-week-...?\"",
+    "Inputs for day lines (date and weekday text from the host), night bands with a free-slot length, and owner marks; planned dashed, unplanned dotted, as F-033-T02",
+    "A zoom input (hours, day, week, and the genes view) that keeps the now line and the selection in view; keyboard and pointer; axe clean in every theme; no horizontal scroll at 320 px; tests committed failing first",
+    "Released in the one 0.18.0 release (F-029-T06) when it is ready by then, else the next",
+    "2026-12-09, implemented (Queue B batch 6): projects/bricks/components/river.ts: `days` (RiverDay: id, label from the host, an optional night RiverNight with label, planned and free in words, and marks RiverMark) divide the future zone; a future batch with a known `day` is drawn in that day's queue columns, one without stays in the zone's own columns before the days; the night is a band dashed when planned, dotted when not, with the word and the free slot; marks follow with an accent diamond. `[(zoom)]` (RIVER_ZOOMS hours, day, week, genes; default day) changes with two 36 px buttons (− and +, disabled at the ends, the level in words with aria-live) or Ctrl and the wheel (a trackpad pinch), a plain scroll left alone; from week out the bands show as genes, week compacts each day to one row, hours spreads it; after a zoom change the selected batch, else the now line, is scrolled into view (block nearest). Spec committed failing first (5 new tests); catalogue days; e2e in every theme with axe at week and hours zoom, keyboard and Ctrl-wheel, no horizontal scroll at 320 px; style-guide line; CHANGELOG under Unreleased. Not done here: the release; 0.18.0 (F-029-T06) is already out, so it waits on the next one, after the owner's OK",
+    "2026-12-09: in the 0.19.0 release (owner OK in chat: \"OK for a 🧱 Bricks release after 0.18.0\")",
+    "2026-12-09, closed: shipped in 0.19.0, release run 48343221108 (https://github.com/voidbrain/bricks/actions/runs/48343221108), published with provenance; npm lists @voidbrain/bricks 0.19.0 as latest. Consumer: NERV F-181-T05 (the river by day) can adopt it"
+  ],
+  "dependsOn": [
+    "F-033-T02"
+  ],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
+    "baselineAgentHours": 3.5,
+    "estimateAgentHours": 3.5
+  },
+  "areas": [
+    "one-version"
+  ],
+  "prs": [
+    {
+      "pr": 182
+    },
+    {
+      "pr": 200,
+      "note": "batch 6"
+    },
+    {
+      "pr": 201,
+      "note": "0.19.0 release"
+    },
+    {
+      "pr": 203,
+      "note": "closed after the 0.19.0 release"
+    }
+  ]
+}

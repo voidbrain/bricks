@@ -1,0 +1,64 @@
+# 🧱 bricks
+
+bricks is the shared Angular UI library of the voidbrain projects (NERV, Grover, FPVBuddy, Hobo), packaged as `@voidbrain/bricks`. It holds UI only: design tokens, themes, foundations, components, patterns and NERV's genUI surfaces, so every project looks consistent and restyles by theme instead of overriding components. No domain logic, maps or routing: shared domain logic lives in a separate monorepo, 🧊 blocks (`voidbrain/blocks`, npm workspaces, one package per domain such as `@voidbrain/geo` or `@voidbrain/blackbox`), created only when its first package is really shared.
+
+Status: published on the public npm registry as `@voidbrain/bricks` with trusted publishing (F-004); what each version changed is in the [changelog](CHANGELOG.md). The plan, in steps with estimates, is the [backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md).
+
+## What is in it
+
+| Entry point | Holds |
+|---|---|
+| `@voidbrain/bricks/tokens` | the token names (`SEMANTIC_TOKENS`, `COMPONENT_TOKENS`, `cssVar`); CSS in `@voidbrain/bricks/styles/tokens.css` |
+| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
+| `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
+| `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
+| `@voidbrain/bricks/components` | `bx-button`, `bx-input`, `bx-select`, `bx-toggle`, `bx-tag`, `bx-icon`, `bx-card`, `bx-badge` |
+| `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
+| `@voidbrain/bricks/surfaces` | the contract above, re-exported, and `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card`, `bx-surface` |
+| `@voidbrain/bricks/patterns` | `bx-status-row`, `bx-approval-card`, `bx-empty-state`, `bx-data-table`, `bx-filter-bar` (`PATTERNS`) |
+
+Using it in a project (once published on npm, F-004):
+
+```css
+/* global styles: everything, or tokens.css + one theme (+ accents.css for simple or eva) + foundations.css */
+@import '@voidbrain/bricks/styles/bricks.css';
+```
+
+```html
+<body data-bx-theme="eva" data-bx-mode="light" data-bx-accent="blue">
+  <bx-surface [surface]="payload" (rejected)="log($event)" (checklistToggle)="save($event)" />
+</body>
+```
+
+## Run it
+
+```bash
+npm ci
+npm start              # the catalogue: every component in every theme, http://localhost:4200
+npm test               # unit tests (library and catalogue)
+npm run build          # dist/bricks (the package), then dist/catalogue
+npm run test:browser   # axe and theme checks on the built catalogue (npx playwright install chromium once)
+```
+
+Node 24 or later.
+
+## Where things are
+
+```
+projects/bricks/          the library: tokens/, themes/, foundations/, components/, contract/, surfaces/, styles/ (CSS)
+projects/catalogue/       the catalogue app, a demo page for visual and accessibility checks
+e2e/                      the browser suite (Playwright and axe on the built catalogue)
+docs/                     backlog, rules, style guide, audits, archives
+docs/work/                backlog record sources and steps (npm run work:build writes docs/BACKLOG.md)
+tools/                    harness checks (backlog, freshness, conventions, coverage)
+```
+
+## Working on it
+
+- [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
+- [Backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)), published from `main` on the `backlog-views` branch (`npm run work:build` writes it locally).
+- [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): tokens, themes, components and voice.
+
+## Licence
+
+[MIT](LICENSE).

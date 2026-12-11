@@ -1,0 +1,106 @@
+/**
+ * The bricks icon set: a few line icons drawn on one 24 px box with a 2 px stroke in `currentColor`, so an icon
+ * takes its colour from the text around it and every theme. Path data only, rendered inline by `bx-icon`
+ * (`@voidbrain/bricks/components`): no icon font, no sprite file, no CDN. Icons are added on real demand.
+ */
+export const ICON_VIEWBOX = '0 0 24 24';
+
+export const ICONS = {
+  check: ['M4 12l5 5L20 6'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  minus: ['M5 12h14'],
+  'chevron-up': ['M6 15l6-6 6 6'],
+  'chevron-down': ['M6 9l6 6 6-6'],
+  'chevron-left': ['M15 6l-6 6 6 6'],
+  'chevron-right': ['M9 6l6 6-6 6'],
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+  more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
+  search: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4'],
+  info: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v5', 'M12 8h.01'],
+  warning: ['M12 3L2 20h20z', 'M12 10v4', 'M12 17h.01'],
+  error: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M15 9l-6 6', 'M9 9l6 6'],
+  // F-006-T14: NERV's Workshop toolbar (NERV F-164-T70) and its views.
+  'collapse-all': ['M7 3l5 5 5-5', 'M7 21l5-5 5 5', 'M4 12h16'],
+  'expand-all': ['M7 8l5-5 5 5', 'M7 16l5 5 5-5', 'M4 12h16'],
+  'show-done': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M8 12l3 3 5-6'],
+  'hide-to-verify': [
+    'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z',
+    'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    'M4 4l16 16',
+  ],
+  'dependency-lines': [
+    'M5 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M19 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M7 6h4a2 2 0 0 1 2 2v8a2 2 0 0 0 2 2h2',
+  ],
+  'flow-lines': ['M3 18c5 0 5-12 11-12h7', 'M18 3l3 3-3 3'],
+  chain: [
+    'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1',
+    'M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
+  ],
+  area: ['M3 7l9-4 9 4-9 4z', 'M3 12l9 4 9-4', 'M3 17l9 4 9-4'],
+  record: ['M6 3h9l4 4v14H6z', 'M15 3v4h4', 'M9 12h7', 'M9 16h7'],
+  graph: [
+    'M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M18 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M8 7l8 4',
+    'M8 17l8-4',
+  ],
+  tree: ['M4 5h8', 'M7 5v13', 'M7 11h4', 'M7 18h4', 'M14 11h6', 'M14 18h6'],
+  kanban: ['M4 4h4v16H4z', 'M10 4h4v10h-4z', 'M16 4h4v13h-4z'],
+  treemap: ['M3 4h18v16H3z', 'M13 4v16', 'M3 13h10', 'M13 10h8'],
+  list: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
+  timeline: ['M4 6h8', 'M8 12h12', 'M6 18h8'],
+  // F-006-T17: one icon per step category (𖣂 NERV docs/decisions/workshop-v2.md), for 𖣂 NERV F-164-T22.
+  code: ['M8 7l-5 5 5 5', 'M16 7l5 5-5 5', 'M14 4l-4 16'],
+  docs: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'],
+  folder: ['M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'],
+  research: ['M9 3h6', 'M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3', 'M7.5 15h9'],
+  evaluation: ['M4 20h16', 'M7 20v-6', 'M12 20V6', 'M17 20v-10'],
+  'owner-check': [
+    'M9 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6',
+    'M15 11l2 2 4-4',
+  ],
+  'night-run': ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+  'day-off': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M5.6 5.6l12.8 12.8'],
+  holiday: ['M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.7l-5.3 2.8 1.1-6-4.4-4.2 6-.8z'],
+  purchase: ['M3 4h2l2.5 11h11L21 7H6.5', 'M9 19h.01', 'M17 19h.01'],
+  hardware: [
+    'M7 7h10v10H7z',
+    'M10 3v4',
+    'M14 3v4',
+    'M10 17v4',
+    'M14 17v4',
+    'M3 10h4',
+    'M3 14h4',
+    'M17 10h4',
+    'M17 14h4',
+  ],
+  // F-017-T16: a queue's mark on step cards and rows (𖣂 NERV F-185-T06): a runner, the queue that runs the step.
+  runner: [
+    'M14 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M7 11l3-3h4l2 4h3',
+    'M12 8l-2 6 4 3v4',
+    'M10 14l-2 3H4',
+  ],
+  // F-006-T09: the chat's floating button (𖣂 NERV F-164-T57): a speech bubble.
+  chat: ['M4 5h16v11H10l-6 4z'],
+  // F-033-T07: before each day line's date on the river (𖣂 NERV F-181-T20): a calendar page.
+  calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5', 'M16 3v5'],
+} as const satisfies Record<string, readonly string[]>;
+
+export type IconName = keyof typeof ICONS;
+export const ICON_NAMES = Object.keys(ICONS) as readonly IconName[];
+
+/** Whether `value` names an icon in the set (own names only, case-sensitive). */
+export function isIconName(value: unknown): value is IconName {
+  return typeof value === 'string' && Object.hasOwn(ICONS, value);
+}
+
+/** The path data of an icon, one `d` per path. */
+export function iconPaths(name: IconName): readonly string[] {
+  return ICONS[name];
+}

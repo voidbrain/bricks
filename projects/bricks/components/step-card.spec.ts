@@ -1,0 +1,175 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { BxStepCard, STEP_CARD_SIZES, type StepCardItem } from './step-card';
+
+const SAMPLE: StepCardItem = {
+  id: 'alpha:F-001-T01',
+  title: 'Wire sensor relay',
+  rank: 1,
+  projectMark: '🚦',
+  projectLabel: 'Alpha',
+  area: 'core',
+  areaStyle: { area: 'core', colorSlot: 'info', pattern: 'stripe' },
+  state: 'available',
+  stateWord: 'ready',
+  meta: '2 h · critical',
+  queue: 'Q1',
+  tone: 'accent',
+  start: '2026-12-08',
+  end: '2026-12-10',
+  subtitle: 'Evening session · 30 min',
+  critical: true,
+};
+
+describe('BxStepCard', () => {
+  it('renders all five sizes from one item model with accessible names', () => {
+    for (const size of STEP_CARD_SIZES) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', SAMPLE);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const root = fixture.nativeElement.querySelector('.bx-sc') as HTMLElement;
+      expect(root.dataset['size']).toBe(size);
+      expect(root.textContent).toContain(SAMPLE.title);
+      const btn = root.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      expect(btn).toBeTruthy();
+      fixture.destroy();
+    }
+  });
+
+  it('emits open, selectedChange and menuRequest in full size', () => {
+    const fixture = TestBed.createComponent(BxStepCard);
+    fixture.componentRef.setInput('item', SAMPLE);
+    fixture.componentRef.setInput('size', 'full');
+    fixture.componentRef.setInput('selectable', true);
+    fixture.componentRef.setInput('menu', true);
+    fixture.detectChanges();
+
+    const opened: string[] = [];
+    const toggled: boolean[] = [];
+    const menus: string[] = [];
+    fixture.componentInstance.open.subscribe((id) => opened.push(id));
+    fixture.componentInstance.selectedChange.subscribe((v) => toggled.push(v));
+    fixture.componentInstance.menuRequest.subscribe((id) => menus.push(id));
+
+    (fixture.nativeElement.querySelector('button.bx-sc-full-btn') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('input.bx-sc-check') as HTMLInputElement).click();
+    (fixture.nativeElement.querySelector('button.bx-sc-more') as HTMLButtonElement).click();
+
+    expect(opened).toEqual(['alpha:F-001-T01']);
+    expect(toggled).toEqual([true]);
+    expect(menus).toEqual(['alpha:F-001-T01']);
+    expect(
+      fixture.nativeElement.querySelector('.bx-sc-zone')?.getAttribute('data-area-pattern'),
+    ).toBe('stripe');
+    expect(fixture.nativeElement.querySelector('.bx-sc-glyph')?.getAttribute('data-glyph')).toBe(
+      'available',
+    );
+    fixture.destroy();
+  });
+
+  it('renders bar and block aria-labels with dates and subtitle', () => {
+    const barFixture = TestBed.createComponent(BxStepCard);
+    barFixture.componentRef.setInput('item', SAMPLE);
+    barFixture.componentRef.setInput('size', 'bar');
+    barFixture.detectChanges();
+    expect(
+      barFixture.nativeElement.querySelector('button.bx-sc-bar-btn')?.getAttribute('aria-label'),
+    ).toBe('Wire sensor relay, 2026-12-08 to 2026-12-10');
+    barFixture.destroy();
+
+    const blockFixture = TestBed.createComponent(BxStepCard);
+    blockFixture.componentRef.setInput('item', SAMPLE);
+    blockFixture.componentRef.setInput('size', 'block');
+    blockFixture.detectChanges();
+    expect(
+      blockFixture.nativeElement
+        .querySelector('button.bx-sc-block-btn')
+        ?.getAttribute('aria-label'),
+    ).toContain('Evening session · 30 min');
+    blockFixture.destroy();
+  });
+});
+
+describe('BxStepCard block name (B-010-T01)', () => {
+  it('starts with the words the block shows, in their order; the date comes last', () => {
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', {
+      id: 'S-1',
+      title: 'Owner review',
+      start: '2026-12-07',
+      subtitle: 'F-01, F-02',
+      meta: '1 h',
+      tone: 'accent',
+    } satisfies StepCardItem);
+    f.componentRef.setInput('size', 'block');
+    f.detectChanges();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-block-btn');
+    expect(button.getAttribute('aria-label')).toBe('Owner review, F-01, F-02, 1 h, 2026-12-07');
+    f.destroy();
+  });
+  it('F-006-T18: shows the step category icon named by its label in full, row and block sizes', () => {
+    const item: StepCardItem = { ...SAMPLE, categoryIcon: 'code', categoryLabel: 'Code' };
+    for (const size of ['full', 'row', 'block'] as const) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', item);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const cat = fixture.nativeElement.querySelector('.bx-sc-cat') as HTMLElement | null;
+      expect(cat, size).toBeTruthy();
+      expect(cat!.getAttribute('title')).toBe('Code');
+      expect(cat!.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe('Code');
+      const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      const name = btn.getAttribute('aria-label');
+      if (name !== null) expect(name, size).toContain('Code');
+      fixture.destroy();
+    }
+  });
+
+  it('F-006-T18: draws no category icon when the item names none', () => {
+    for (const size of STEP_CARD_SIZES) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', SAMPLE);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.bx-sc-cat'), size).toBeNull();
+      fixture.destroy();
+    }
+  });
+});
+
+/** The text a row card shows, as axe's Label in Name reads it: aria-hidden parts left out, a named icon by its name. */
+function shownText(el: Element): string {
+  let text = '';
+  for (const node of Array.from(el.childNodes)) {
+    if (node.nodeType === Node.TEXT_NODE) text += node.textContent ?? '';
+    else if (node instanceof Element && node.getAttribute('aria-hidden') !== 'true') {
+      text +=
+        node.getAttribute('role') === 'img'
+          ? (node.getAttribute('aria-label') ?? '')
+          : shownText(node);
+    }
+  }
+  return text;
+}
+const curated = (s: string) =>
+  s
+    .replace(/[\p{P}\p{S}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+describe('BxStepCard row name (B-025-T01)', () => {
+  it('holds the text the row shows, in its order, with a space between the parts', () => {
+    const item: StepCardItem = { ...SAMPLE, categoryIcon: 'code', categoryLabel: 'Code' };
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', item);
+    f.componentRef.setInput('size', 'row');
+    f.detectChanges();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-row-btn');
+    const shown = curated(shownText(button));
+    expect(shown).toBe('code alpha f 001 t01 wire sensor relay ready 2 h critical');
+    expect(curated(button.getAttribute('aria-label') ?? '')).toContain(shown);
+    f.destroy();
+  });
+});

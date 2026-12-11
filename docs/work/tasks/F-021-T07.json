@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-021-T07",
+  "parent": "F-021",
+  "title": "Board surface: boxes, notes, arrows and groups both the owner and a model edit",
+  "goal": "One canvas for planning, brainstorming, flowcharts and code views",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-03 in the 𖣂 NERV chat (\"flow chart elements for planning, brainstorming ... etc? other? human and agent create, genui chat\", \"can also be used to visualize code?\", then \"ok\")",
+    "A board schema (boxes, sticky notes, arrows, groups, labels) with size limits; pan and zoom; editing by pointer and by keys (move, connect, group) with a keyboard path for every drag; a read-only mode for generated views such as code graphs",
+    "A model changes a board only through validated operations (add, connect, move, group, label), never markup; edits carry who made them",
+    "Italian and English; catalogue demo in every theme passes axe; unit and browser tests committed failing first; released in a minor version; consumer 𖣂 nerv:F-175",
+    "2026-12-06: closed on @voidbrain/bricks 0.12.0, published on npm (release run 47634922998, success); its acceptance is automated: unit and e2e tests (axe in every theme) green in CI on #124 (run 47629187034); the last 15 ci runs on main passed, no flake seen"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-021.md",
+    "docs/work/records/F-002.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Rough 2026-12-03 at agent speed; keyboard-accessible dragging is the larger part. Not a measurement. Closed 2026-12-06.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 6,
+    "estimateAgentHours": 6
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 83,
+      "note": "Plan"
+    },
+    {
+      "pr": 124,
+      "note": "surface"
+    }
+  ]
+}

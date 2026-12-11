@@ -1,0 +1,271 @@
+import {
+  REGISTERED_COMPONENTS,
+  SURFACE_SCHEMAS,
+  validateSurface,
+  validateSurfaceResult,
+} from './surface';
+
+const status = {
+  version: 1,
+  component: 'nerv-status-card',
+  props: { title: 'Nodo', detail: 'Up', status: 'ok' },
+};
+const notice = {
+  version: 1,
+  component: 'nerv-notice-card',
+  props: { topic: 'T', message: 'M', tone: 'warn' },
+};
+const checklist = {
+  version: 1,
+  component: 'nerv-checklist-card',
+  props: { listId: 'l1', name: 'Pack', items: [{ id: 'i1', text: 'Charger', done: true }] },
+};
+const recipe = {
+  version: 1,
+  component: 'nerv-recipe-card',
+  props: {
+    title: 'Soup',
+    category: 'Dinner',
+    body: '1. Boil',
+    working: 'Notes',
+    photos: [{ id: 'p1', url: '/api/photos/p1', caption: 'Pot', stepIndex: 0 }],
+  },
+};
+const imageChoice = {
+  version: 1,
+  component: 'nerv-image-choice-card',
+  props: {
+    title: 'Recipe photo',
+    prompt: 'Choose one image',
+    candidates: [
+      {
+        id: 'c1',
+        imageUrl: '/api/photos/c1',
+        alt: 'A bowl of soup',
+        source: 'Openverse',
+        licence: 'CC0',
+        author: 'Anon',
+        sourceUrl: 'https://openverse.test/photo/c1',
+      },
+    ],
+    allowNone: true,
+  },
+};
+
+describe('surface contract', () => {
+  it('accepts every registered component and returns a clean copy', () => {
+    for (const s of [status, notice, checklist, recipe, imageChoice])
+      expect(validateSurface(s)).toEqual(s);
+  });
+
+  it('has one schema per registered component, naming that component', () => {
+    expect(Object.keys(SURFACE_SCHEMAS).sort()).toEqual([...REGISTERED_COMPONENTS].sort());
+    for (const [id, schema] of Object.entries(SURFACE_SCHEMAS))
+      expect(schema.properties.component.const).toBe(id);
+  });
+
+  it.each([
+    ['not an object', 'not a surface'],
+    ['an array', [status]],
+    ['an unregistered component', { ...status, component: 'nerv-iframe' }],
+    ['another version', { ...status, version: 2 }],
+    ['an extra root key', { ...status, extra: 1 }],
+    ['a forbidden root key', { ...status, script: 'x' }],
+    ['an event handler prop', { ...status, props: { ...status.props, onclick: 'x' } }],
+    ['a data- prop', { ...status, props: { ...status.props, 'data-x': 'x' } }],
+    ['an unknown status', { ...status, props: { ...status.props, status: 'maybe' } }],
+    [
+      'a title over 120 characters',
+      { ...status, props: { ...status.props, title: 'x'.repeat(121) } },
+    ],
+    ['an unknown tone', { ...notice, props: { ...notice.props, tone: 'loud' } }],
+    ['an empty checklist name', { ...checklist, props: { ...checklist.props, name: '' } }],
+    [
+      'more than 200 items',
+      {
+        ...checklist,
+        props: { ...checklist.props, items: Array(201).fill(checklist.props.items[0]) },
+      },
+    ],
+    [
+      'a non-boolean done',
+      { ...checklist, props: { ...checklist.props, items: [{ id: 'i', text: 't', done: 'yes' }] } },
+    ],
+    [
+      'a handler on an item',
+      {
+        ...checklist,
+        props: { ...checklist.props, items: [{ id: 'i', text: 't', done: true, onload: 1 }] },
+      },
+    ],
+    ['a recipe without a body', { ...recipe, props: { title: 'S', category: 'C' } }],
+    [
+      'a photo from another origin',
+      {
+        ...recipe,
+        props: { ...recipe.props, photos: [{ id: 'p', url: 'https://evil.test/p.png' }] },
+      },
+    ],
+    [
+      'a negative step index',
+      {
+        ...recipe,
+        props: { ...recipe.props, photos: [{ id: 'p', url: '/api/photos/p', stepIndex: -1 }] },
+      },
+    ],
+    [
+      'an image-choice javascript: url',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: 'javascript:alert(1)', alt: 'x' }],
+        },
+      },
+    ],
+    [
+      'an image-choice data: url other than image/',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: 'data:text/html,<script>bad()</script>', alt: 'x' }],
+        },
+      },
+    ],
+    [
+      'an image-choice third-party url under the default relative-only pattern',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: 'https://evil.test/p.png', alt: 'x' }],
+        },
+      },
+    ],
+    [
+      'an image-choice protocol-relative url',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: '//evil.test/p.png', alt: 'x' }],
+        },
+      },
+    ],
+    [
+      'an image-choice oversize title',
+      { ...imageChoice, props: { ...imageChoice.props, title: 'x'.repeat(161) } },
+    ],
+    [
+      'an image-choice candidate without alt',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: '/api/photos/c1' }],
+        },
+      },
+    ],
+    [
+      'an image-choice empty alt',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: '/api/photos/c1', alt: '' }],
+        },
+      },
+    ],
+    [
+      'an image-choice duplicate candidate id',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [
+            { id: 'c1', imageUrl: '/api/photos/c1', alt: 'a' },
+            { id: 'c1', imageUrl: '/api/photos/c2', alt: 'b' },
+          ],
+        },
+      },
+    ],
+    [
+      'an image-choice empty candidate list',
+      { ...imageChoice, props: { ...imageChoice.props, candidates: [] } },
+    ],
+    [
+      'an image-choice list over 12 candidates',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: Array.from({ length: 13 }, (_, i) => ({
+            id: `c${i}`,
+            imageUrl: `/api/photos/c${i}`,
+            alt: 'a',
+          })),
+        },
+      },
+    ],
+    [
+      'an image-choice non-boolean allowNone',
+      { ...imageChoice, props: { ...imageChoice.props, allowNone: 'yes' } },
+    ],
+    [
+      'an image-choice handler on a candidate',
+      {
+        ...imageChoice,
+        props: {
+          ...imageChoice.props,
+          candidates: [{ id: 'c1', imageUrl: '/api/photos/c1', alt: 'a', onerror: 'x' }],
+        },
+      },
+    ],
+  ])('rejects %s', (_name, value) => {
+    const result = validateSurfaceResult(value);
+    expect(result.ok).toBe(false);
+    expect(() => validateSurface(value)).toThrow();
+  });
+
+  it('drops empty optional recipe fields', () => {
+    const s = validateSurface({
+      ...recipe,
+      props: { title: 'S', category: 'C', body: 'B', working: '', photos: [] },
+    });
+    expect(s.props).toEqual({ title: 'S', category: 'C', body: 'B' });
+  });
+
+  it('drops empty optional image-choice fields and keeps a chosen candidate clean', () => {
+    const s = validateSurface({
+      version: 1,
+      component: 'nerv-image-choice-card',
+      props: {
+        title: 'T',
+        prompt: 'P',
+        candidates: [{ id: 'c1', imageUrl: 'images/c1.png', alt: 'a', source: '', licence: '' }],
+      },
+    });
+    expect(s.props).toEqual({
+      title: 'T',
+      prompt: 'P',
+      candidates: [{ id: 'c1', imageUrl: 'images/c1.png', alt: 'a' }],
+    });
+  });
+
+  it('accepts a relative image url by default and honours a consumer pattern', () => {
+    const relative = {
+      ...imageChoice,
+      props: {
+        ...imageChoice.props,
+        candidates: [{ id: 'c1', imageUrl: 'images/c1.png', alt: 'a' }],
+      },
+    };
+    expect(validateSurfaceResult(relative).ok).toBe(true);
+    // NERV passes a same-origin /api/ pattern: a bare relative path is then rejected.
+    const nerv = { imageUrlPattern: /^\/api\/[^\s]+$/ };
+    expect(validateSurfaceResult(relative, nerv).ok).toBe(false);
+    expect(validateSurfaceResult(imageChoice, nerv).ok).toBe(true);
+    expect(validateSurface(imageChoice, nerv).component).toBe('nerv-image-choice-card');
+  });
+});

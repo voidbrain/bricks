@@ -1,0 +1,931 @@
+// F-017-T02, reworked in F-017-T04 and F-017-T08 (lines routed in the gaps) (owner decision 2026-12-02, nerv:F-164 Workshop v2): cards flow in queue order
+// (rank), left to right then down, with dependency lines between them. Dependency depth is no layout axis.
+// No framework imports, no graph library, no calendar dates, no three-point (PERT) estimates.
+
+export type WorkGraphNodeState = 'done' | 'available' | 'locked' | 'blocked';
+export type WorkGraphKanbanColumn = 'in-progress' | 'in-pr' | 'planned' | 'done';
+export type WorkGraphLayoutMode =
+  'queue' | 'situation' | 'matrix' | 'treemap' | 'tree' | 'list' | 'fixed' | 'free';
+export type WorkGraphMatrixRowBy = 'area' | 'project' | 'queue' | 'lane';
+export type WorkGraphMatrixColumnBy = 'state' | 'kanban' | 'week';
+
+export interface WorkGraphNode {
+  id: string;
+  label: string;
+  /** Queue order, 1 first. Ties break by id. */
+  rank: number;
+  remainingHours: number | null;
+  actualHours: number | null;
+  slack: number | null;
+  state: WorkGraphNodeState;
+  critical: boolean;
+  link?: string | null;
+  subtitle?: string;
+  area?: string;
+  project?: string;
+  projectIcon?: string;
+  queue?: string;
+  /** F-017-T16: who runs the step (agent, night, owner), in the host's words; the matrix can group rows by it. */
+  lane?: string;
+  kanban?: WorkGraphKanbanColumn;
+  week?: string;
+  /** F-006-T18: the step's category icon (a bricks icon name) and its label, shown on its card. */
+  categoryIcon?: string;
+  categoryLabel?: string;
+  /** F-017-T10: caller-defined node kind (for example 'sephirah', 'note', 'box') and optional coordinates. */
+  kind?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
+export interface WorkGraphEdge {
+  from: string;
+  to: string;
+  critical?: boolean;
+  /** F-017-T10: caller-defined edge kind (for example 'dependency', 'order', 'route', 'arrow') and optional label. */
+  kind?: string;
+  label?: string;
+}
+
+export interface WorkGraphProblem {
+  kind: string;
+  message: string;
+}
+
+export interface WorkGraphPlacedNode {
+  node: WorkGraphNode;
+  /** Position in queue order, 0 first. */
+  index: number;
+  row: number;
+  column: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface WorkGraphPoint {
+  x: number;
+  y: number;
+}
+
+export interface WorkGraphBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface WorkGraphPlacedEdge {
+  edge: WorkGraphEdge;
+  path: string;
+  critical: boolean;
+  /** The line's corners, from the source card's border to the target card's border. */
+  points: WorkGraphPoint[];
+  /** The smallest box holding the line, to draw only the lines on screen. */
+  box: WorkGraphBox;
+}
+
+/** `gaps`: lines run through the gaps between cards; `under`: straight lines under the cards. */
+export type WorkGraphLineMode = 'gaps' | 'under';
+/** `rounded`: straight segments with small rounded corners; `square`: right angles. */
+export type WorkGraphLineShape = 'rounded' | 'square';
+
+export interface WorkGraphLayoutOptions {
+  lines?: WorkGraphLineMode;
+  shape?: WorkGraphLineShape;
+}
+
+export interface WorkGraphLayout {
+  width: number;
+  height: number;
+  columns: number;
+  nodes: WorkGraphPlacedNode[];
+  edges: WorkGraphPlacedEdge[];
+  cycle: string[] | null;
+}
+
+export const WORK_GRAPH_CARD_WIDTH = 224;
+const CARD_H = 104;
+const COL_GAP = 40;
+const ROW_GAP = 40;
+const PAD = 12;
+/** Space between lines that share a gap. */
+const LANE = 10;
+/** Space between lines that leave or reach one side of a card. */
+const PORT = 12;
+const RADIUS = 6;
+
+/** How many card columns fit in `width` pixels (at least one). */
+export function workGraphColumns(width: number): number {
+  return Math.max(1, Math.floor((width - PAD * 2 + COL_GAP) / (WORK_GRAPH_CARD_WIDTH + COL_GAP)));
+}
+
+function detectCycle(
+  nodeIds: readonly string[],
+  adj: ReadonlyMap<string, readonly string[]>,
+): string[] | null {
+  const color = new Map<string, number>(); // 0 = white, 1 = gray, 2 = black
+  const parent = new Map<string, string>();
+
+  const dfs = (u: string): string[] | null => {
+    color.set(u, 1);
+    for (const v of adj.get(u) ?? []) {
+      const c = color.get(v) ?? 0;
+      if (c === 1) {
+        const cycle = [v, u];
+        let cur = parent.get(u);
+        while (cur && cur !== v) {
+          cycle.push(cur);
+          cur = parent.get(cur);
+        }
+        return cycle.reverse();
+      }
+      if (c === 0) {
+        parent.set(v, u);
+        const found = dfs(v);
+        if (found) return found;
+      }
+    }
+    color.set(u, 2);
+    return null;
+  };
+
+  for (const id of [...nodeIds].sort()) {
+    if ((color.get(id) ?? 0) === 0) {
+      const found = dfs(id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+type Side = 'top' | 'bottom' | 'left' | 'right';
+
+interface Route {
+  edge: WorkGraphEdge;
+  a: WorkGraphPlacedNode;
+  b: WorkGraphPlacedNode;
+  /** Cards side by side in one row: one straight line between them. */
+  beside: boolean;
+  fromSide: Side;
+  toSide: Side;
+  /** Row gap the line leaves into and the row gap it reaches its target from (gap r sits above row r). */
+  gapFrom: number;
+  gapTo: number;
+  /** Column gap k (between columns k-1 and k) the line runs down or up in, when the two row gaps differ. */
+  colGap: number | null;
+  x1: number;
+  x2: number;
+  y1: number;
+  y2: number;
+  xc: number;
+}
+
+/** Greedy interval colouring: lines whose stretches overlap get different tracks. */
+function assignTracks(spans: { lo: number; hi: number; set: (track: number) => void }[]): number {
+  const ends: number[] = [];
+  for (const s of [...spans].sort((p, q) => p.lo - q.lo || p.hi - q.hi)) {
+    let t = ends.findIndex((end) => end < s.lo);
+    if (t < 0) t = ends.push(0) - 1;
+    ends[t] = s.hi;
+    s.set(t);
+  }
+  return ends.length;
+}
+
+function cleanPoints(points: WorkGraphPoint[]): WorkGraphPoint[] {
+  const out: WorkGraphPoint[] = [];
+  for (const p of points) {
+    const last = out[out.length - 1];
+    if (last && last.x === p.x && last.y === p.y) continue;
+    const prev = out[out.length - 2];
+    if (
+      prev &&
+      last &&
+      ((prev.x === last.x && last.x === p.x) || (prev.y === last.y && last.y === p.y))
+    ) {
+      out[out.length - 1] = p;
+      continue;
+    }
+    out.push(p);
+  }
+  return out;
+}
+
+const num = (v: number) => String(Number(v.toFixed(2)));
+
+function pathOf(points: readonly WorkGraphPoint[], shape: WorkGraphLineShape): string {
+  const first = points[0]!;
+  let d = `M ${num(first.x)} ${num(first.y)}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [a, p, b] = [points[i - 1]!, points[i]!, points[i + 1]!];
+    if (shape === 'square') {
+      d += ` L ${num(p.x)} ${num(p.y)}`;
+      continue;
+    }
+    const la = Math.hypot(a.x - p.x, a.y - p.y);
+    const lb = Math.hypot(b.x - p.x, b.y - p.y);
+    const r = Math.min(RADIUS, la / 2, lb / 2);
+    const p1 = { x: p.x + ((a.x - p.x) / la) * r, y: p.y + ((a.y - p.y) / la) * r };
+    const p2 = { x: p.x + ((b.x - p.x) / lb) * r, y: p.y + ((b.y - p.y) / lb) * r };
+    d += ` L ${num(p1.x)} ${num(p1.y)} Q ${num(p.x)} ${num(p.y)} ${num(p2.x)} ${num(p2.y)}`;
+  }
+  const last = points[points.length - 1]!;
+  return `${d} L ${num(last.x)} ${num(last.y)}`;
+}
+
+function boxOf(points: readonly WorkGraphPoint[]): WorkGraphBox {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+/** Where the straight line from the centre of `from` towards `to` leaves the card `from`. */
+function borderPoint(from: WorkGraphPlacedNode, to: WorkGraphPlacedNode): WorkGraphPoint {
+  const cx = from.x + from.width / 2;
+  const cy = from.y + from.height / 2;
+  const dx = to.x + to.width / 2 - cx;
+  const dy = to.y + to.height / 2 - cy;
+  if (!dx && !dy) return { x: cx, y: from.y };
+  const t = Math.min(
+    dx ? from.width / 2 / Math.abs(dx) : Infinity,
+    dy ? from.height / 2 / Math.abs(dy) : Infinity,
+  );
+  return { x: cx + dx * t, y: cy + dy * t };
+}
+
+/**
+ * Places cards by queue order in `columns` columns and draws a line per dependency. Deterministic.
+ * With `lines: 'gaps'` (the default) a line runs in straight segments through the gaps between rows and columns,
+ * never across a card; lines sharing a gap are spaced apart and a row gap grows with the lines that run in it.
+ * With `lines: 'under'` each line is one straight segment between the two cards, drawn under them by the host.
+ */
+export function layoutWorkGraph(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  columns: number,
+  options: WorkGraphLayoutOptions = {},
+): WorkGraphLayout {
+  const cols = Math.max(1, Math.floor(columns));
+  const mode = options.lines ?? 'gaps';
+  const shape = options.shape ?? 'rounded';
+  if (!nodes.length) {
+    return { width: 320, height: 120, columns: cols, nodes: [], edges: [], cycle: null };
+  }
+
+  const ids = new Set(nodes.map((n) => n.id));
+  const succs = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  for (const e of edges) {
+    if (ids.has(e.from) && ids.has(e.to)) succs.get(e.from)!.push(e.to);
+  }
+  const cycle = detectCycle([...ids], succs);
+
+  const ordered = [...nodes].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+  const rows = Math.ceil(ordered.length / cols);
+  const colX = (c: number) => PAD + c * (WORK_GRAPH_CARD_WIDTH + COL_GAP);
+  const placedNodes: WorkGraphPlacedNode[] = ordered.map((node, index) => {
+    const row = Math.floor(index / cols);
+    const column = index % cols;
+    return {
+      node,
+      index,
+      row,
+      column,
+      x: colX(column),
+      y: 0,
+      width: WORK_GRAPH_CARD_WIDTH,
+      height: CARD_H,
+    };
+  });
+  return routePlacedNodes(placedNodes, edges, cols, rows, cycle, mode, shape);
+}
+
+function routePlacedNodes(
+  placedNodes: WorkGraphPlacedNode[],
+  edges: readonly WorkGraphEdge[],
+  cols: number,
+  rows: number,
+  cycle: string[] | null,
+  mode: WorkGraphLineMode,
+  shape: WorkGraphLineShape,
+): WorkGraphLayout {
+  const colX = (c: number) => PAD + c * (WORK_GRAPH_CARD_WIDTH + COL_GAP);
+  const placedById = new Map(placedNodes.map((p) => [p.node.id, p]));
+
+  const routes: Route[] = [];
+  for (const edge of edges) {
+    const a = placedById.get(edge.from);
+    const b = placedById.get(edge.to);
+    if (!a || !b) continue;
+    const beside = a.row === b.row && b.column === a.column + 1;
+    const down = b.row > a.row;
+    const up = b.row < a.row;
+    const gapFrom = down ? a.row + 1 : a.row;
+    const gapTo = up ? b.row + 1 : b.row;
+    let colGap: number | null = null;
+    if (mode === 'gaps' && !beside && gapFrom !== gapTo) {
+      const ax = a.x + a.width / 2;
+      const choices = cols === 1 ? [1] : [b.column, b.column + 1].filter((k) => k >= 1 && k < cols);
+      colGap = choices.reduce((best, k) =>
+        Math.abs(colX(k) - COL_GAP / 2 - ax) < Math.abs(colX(best) - COL_GAP / 2 - ax) ? k : best,
+      );
+    }
+    routes.push({
+      edge,
+      a,
+      b,
+      beside,
+      fromSide: beside ? 'right' : down ? 'bottom' : 'top',
+      toSide: beside ? 'left' : up ? 'bottom' : 'top',
+      gapFrom,
+      gapTo,
+      colGap,
+      x1: 0,
+      x2: 0,
+      y1: 0,
+      y2: 0,
+      xc: 0,
+    });
+  }
+
+  const gapHeights = Array.from({ length: rows }, () => ROW_GAP);
+  const gapTracks = Array.from({ length: rows }, () => 0);
+  /** Per route, the track of its first and (with a column gap) second horizontal stretch. */
+  const rowTracks: number[] = [];
+  if (mode === 'gaps') {
+    // Lines in one column gap, each on its own track where their stretches overlap.
+    const byColGap = new Map<number, Route[]>();
+    for (const r of routes) {
+      if (r.colGap !== null) byColGap.set(r.colGap, [...(byColGap.get(r.colGap) ?? []), r]);
+    }
+    for (const [k, list] of byColGap) {
+      const tracks: number[] = [];
+      const count = assignTracks(
+        list.map((r, i) => ({
+          lo: Math.min(r.gapFrom, r.gapTo),
+          hi: Math.max(r.gapFrom, r.gapTo),
+          set: (t: number) => (tracks[i] = t),
+        })),
+      );
+      list.forEach(
+        (r, i) => (r.xc = colX(k) - COL_GAP + ((tracks[i]! + 1) * COL_GAP) / (count + 1)),
+      );
+    }
+
+    // Ports: lines leaving or reaching one side of a card are spread along it, ordered by where they head.
+    const ports = new Map<string, { r: Route; end: 'from' | 'to'; key: number }[]>();
+    const addPort = (
+      card: WorkGraphPlacedNode,
+      side: Side,
+      r: Route,
+      end: 'from' | 'to',
+      key: number,
+    ) => {
+      const k = `${card.node.id}\u0000${side}`;
+      ports.set(k, [...(ports.get(k) ?? []), { r, end, key }]);
+    };
+    routes.forEach((r, i) => {
+      const bx = r.b.x + r.b.width / 2;
+      const ax = r.a.x + r.a.width / 2;
+      addPort(r.a, r.fromSide, r, 'from', r.beside ? i : r.colGap !== null ? r.xc : bx);
+      addPort(r.b, r.toSide, r, 'to', r.beside ? i : r.colGap !== null ? r.xc : ax);
+    });
+    for (const [k, list] of ports) {
+      const side = k.slice(k.indexOf('\u0000') + 1) as Side;
+      const card = list[0]!.end === 'from' ? list[0]!.r.a : list[0]!.r.b;
+      const along = side === 'left' || side === 'right' ? card.height : card.width;
+      const step = Math.min(PORT, (along - 4 * RADIUS) / list.length);
+      // Bottom and top ports sit on different offsets, so a line leaving a card never runs on top of one
+      // reaching the card below it.
+      const shift = side === 'bottom' ? -step / 6 : side === 'top' ? step / 6 : 0;
+      list
+        .sort((p, q) => p.key - q.key)
+        .forEach((p, i) => {
+          const offset = (i - (list.length - 1) / 2) * step + shift;
+          if (side === 'left' || side === 'right') {
+            p.r.y1 = p.r.y2 = card.height / 2 + offset;
+          } else if (p.end === 'from') {
+            p.r.x1 = card.x + card.width / 2 + offset;
+          } else {
+            p.r.x2 = card.x + card.width / 2 + offset;
+          }
+        });
+    }
+
+    // Row gap tracks: horizontal stretches that overlap get different tracks; the gap grows to hold them.
+    const byGap = new Map<number, { lo: number; hi: number; set: (t: number) => void }[]>();
+    const addSpan = (gap: number, x1: number, x2: number, set: (t: number) => void) =>
+      byGap.set(gap, [
+        ...(byGap.get(gap) ?? []),
+        { lo: Math.min(x1, x2) - 1, hi: Math.max(x1, x2) + 1, set },
+      ]);
+    routes.forEach((r, i) => {
+      if (r.beside) return;
+      addSpan(r.gapFrom, r.x1, r.colGap !== null ? r.xc : r.x2, (t) => (rowTracks[i * 2] = t));
+      if (r.colGap !== null) addSpan(r.gapTo, r.xc, r.x2, (t) => (rowTracks[i * 2 + 1] = t));
+    });
+    for (const [gap, spans] of byGap) {
+      gapTracks[gap] = assignTracks(spans);
+      gapHeights[gap] = Math.max(ROW_GAP, (gapTracks[gap] + 1) * LANE);
+    }
+  }
+
+  const rowTop: number[] = [];
+  let y = PAD;
+  for (let r = 0; r < rows; r++) {
+    y += gapHeights[r]!;
+    rowTop.push(y);
+    y += CARD_H;
+  }
+  for (const p of placedNodes) p.y = rowTop[p.row]!;
+  const gapTop = (g: number) => (g === 0 ? PAD : rowTop[g - 1]! + CARD_H);
+  const trackY = (g: number, track: number) =>
+    gapTop(g) + ((track + 1) * gapHeights[g]!) / (gapTracks[g]! + 1);
+
+  const placedEdges: WorkGraphPlacedEdge[] = routes.map((r, i) => {
+    const { a, b } = r;
+    let points: WorkGraphPoint[];
+    if (mode === 'under') {
+      points = [borderPoint(a, b), borderPoint(b, a)];
+    } else if (r.beside) {
+      points = [
+        { x: a.x + a.width, y: a.y + r.y1 },
+        { x: b.x, y: b.y + r.y2 },
+      ];
+    } else {
+      const start = { x: r.x1, y: r.fromSide === 'bottom' ? a.y + a.height : a.y };
+      const end = { x: r.x2, y: r.toSide === 'bottom' ? b.y + b.height : b.y };
+      const t1 = trackY(r.gapFrom, rowTracks[i * 2]!);
+      points =
+        r.colGap === null
+          ? [start, { x: r.x1, y: t1 }, { x: r.x2, y: t1 }, end]
+          : [
+              start,
+              { x: r.x1, y: t1 },
+              { x: r.xc, y: t1 },
+              { x: r.xc, y: trackY(r.gapTo, rowTracks[i * 2 + 1]!) },
+              { x: r.x2, y: trackY(r.gapTo, rowTracks[i * 2 + 1]!) },
+              end,
+            ];
+    }
+    points = cleanPoints(points);
+    return {
+      edge: r.edge,
+      path: pathOf(points, shape),
+      critical: Boolean(r.edge.critical ?? (a.node.critical && b.node.critical)),
+      points,
+      box: boxOf(points),
+    };
+  });
+
+  const usedCols = Math.min(cols, placedNodes.length);
+  const sideChannel = cols === 1 && routes.some((r) => r.colGap !== null) ? COL_GAP : 0;
+  return {
+    width: PAD * 2 + usedCols * WORK_GRAPH_CARD_WIDTH + (usedCols - 1) * COL_GAP + sideChannel,
+    height: y + PAD,
+    columns: cols,
+    nodes: placedNodes,
+    edges: placedEdges,
+    cycle,
+  };
+}
+
+// --- F-017-T11: additional pure graph layouts ---
+
+/** Situation tree: rows by dependency depth (roots at row 0), queue order (`rank`, then `id`) inside each row. */
+export function layoutSituationTree(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  options: WorkGraphLayoutOptions = {},
+): WorkGraphLayout {
+  const mode = options.lines ?? 'gaps';
+  const shape = options.shape ?? 'rounded';
+  if (!nodes.length) {
+    return { width: 320, height: 120, columns: 1, nodes: [], edges: [], cycle: null };
+  }
+  const ids = new Set(nodes.map((n) => n.id));
+  const preds = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  const succs = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  for (const e of edges) {
+    if (ids.has(e.from) && ids.has(e.to)) {
+      preds.get(e.to)!.push(e.from);
+      succs.get(e.from)!.push(e.to);
+    }
+  }
+  const cycle = detectCycle([...ids], succs);
+
+  const depth = new Map<string, number>();
+  const visiting = new Set<string>();
+  const depthOf = (id: string): number => {
+    if (depth.has(id)) return depth.get(id)!;
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    const ps = preds.get(id) ?? [];
+    const d = ps.length ? Math.max(...ps.map((p) => depthOf(p) + 1)) : 0;
+    visiting.delete(id);
+    depth.set(id, d);
+    return d;
+  };
+  for (const n of nodes) depthOf(n.id);
+
+  const byRow = new Map<number, WorkGraphNode[]>();
+  for (const n of nodes) {
+    const d = depth.get(n.id) ?? 0;
+    const list = byRow.get(d) ?? [];
+    list.push(n);
+    byRow.set(d, list);
+  }
+  const maxRow = Math.max(...byRow.keys());
+  const rows = maxRow + 1;
+  let maxCols = 1;
+  const colX = (c: number) => PAD + c * (WORK_GRAPH_CARD_WIDTH + COL_GAP);
+  const placedNodes: WorkGraphPlacedNode[] = [];
+  let index = 0;
+  for (let r = 0; r < rows; r++) {
+    const list = (byRow.get(r) ?? []).sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+    maxCols = Math.max(maxCols, list.length);
+    list.forEach((node, column) => {
+      placedNodes.push({
+        node,
+        index: index++,
+        row: r,
+        column,
+        x: colX(column),
+        y: 0,
+        width: WORK_GRAPH_CARD_WIDTH,
+        height: CARD_H,
+      });
+    });
+  }
+  return routePlacedNodes(placedNodes, edges, maxCols, rows, cycle, mode, shape);
+}
+
+export interface WorkGraphMatrixCell {
+  column: string;
+  nodes: WorkGraphNode[];
+}
+
+export interface WorkGraphMatrixRow {
+  key: string;
+  cells: WorkGraphMatrixCell[];
+}
+
+export interface WorkGraphMatrix {
+  columns: string[];
+  rows: WorkGraphMatrixRow[];
+}
+
+const STATE_COLUMNS: readonly WorkGraphNodeState[] = ['available', 'locked', 'blocked', 'done'];
+const KANBAN_COLUMNS: readonly WorkGraphKanbanColumn[] = [
+  'in-progress',
+  'in-pr',
+  'planned',
+  'done',
+];
+
+/** Matrix: rows by area, project, queue or lane; columns by state, Kanban or forecast week. */
+export function layoutMatrix(
+  nodes: readonly WorkGraphNode[],
+  options: { rowsBy: WorkGraphMatrixRowBy; columnsBy: WorkGraphMatrixColumnBy },
+): WorkGraphMatrix {
+  const ordered = [...nodes].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+  const rowKey = (n: WorkGraphNode): string => n[options.rowsBy] ?? 'unassigned';
+  const colKey = (n: WorkGraphNode): string => {
+    if (options.columnsBy === 'state') return n.state;
+    if (options.columnsBy === 'kanban')
+      return n.kanban ?? (n.state === 'done' ? 'done' : 'planned');
+    return n.week ?? 'unscheduled';
+  };
+  const columns: string[] =
+    options.columnsBy === 'state'
+      ? [...STATE_COLUMNS]
+      : options.columnsBy === 'kanban'
+        ? [...KANBAN_COLUMNS]
+        : [...new Set(ordered.map(colKey))].sort();
+  const rowKeys = [...new Set(ordered.map(rowKey))].sort();
+  const rows: WorkGraphMatrixRow[] = rowKeys.map((key) => {
+    const inRow = ordered.filter((n) => rowKey(n) === key);
+    return {
+      key,
+      cells: columns.map((column) => ({
+        column,
+        nodes: inRow.filter((n) => colKey(n) === column),
+      })),
+    };
+  });
+  return { columns, rows };
+}
+
+/** F-017-T12: 6 non-state theme tokens × 6 patterns so area colours never collide with ok/warn/danger state colours. */
+export const WORK_GRAPH_AREA_COLORS = [
+  'series-blue',
+  'series-green',
+  'series-orange',
+  'info',
+  'accent',
+  'text-muted',
+] as const;
+export type WorkGraphAreaColor = (typeof WORK_GRAPH_AREA_COLORS)[number];
+
+export const WORK_GRAPH_AREA_PATTERNS = [
+  'solid',
+  'stripe',
+  'dots',
+  'diag',
+  'grid',
+  'band',
+] as const;
+export type WorkGraphAreaPattern = (typeof WORK_GRAPH_AREA_PATTERNS)[number];
+
+export interface WorkGraphAreaStyle {
+  area: string;
+  colorSlot: WorkGraphAreaColor;
+  pattern: WorkGraphAreaPattern;
+}
+
+export interface WorkGraphAreaLegendItem extends WorkGraphAreaStyle {
+  projectIcon?: string;
+  projectLabel?: string;
+}
+
+/** Stable colour + pattern for an area ID across projects, ordered by the caller's `areaOrder`. */
+export function workGraphAreaStyle(area: string, areaOrder: readonly string[]): WorkGraphAreaStyle {
+  const idx = Math.max(0, areaOrder.indexOf(area));
+  return {
+    area,
+    colorSlot: WORK_GRAPH_AREA_COLORS[idx % WORK_GRAPH_AREA_COLORS.length]!,
+    pattern:
+      WORK_GRAPH_AREA_PATTERNS[
+        Math.floor(idx / WORK_GRAPH_AREA_COLORS.length) % WORK_GRAPH_AREA_PATTERNS.length
+      ]!,
+  };
+}
+
+/** Legend helper: one band per area on screen with its colour, pattern and optional project icon. */
+export function workGraphAreaLegend(
+  nodes: readonly WorkGraphNode[],
+  areaOrder?: readonly string[],
+): WorkGraphAreaLegendItem[] {
+  const present = [...new Set(nodes.map((n) => n.area).filter((v): v is string => !!v))];
+  const order = areaOrder?.length ? areaOrder : [...present].sort();
+  return present
+    .sort((a, b) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib) || a.localeCompare(b);
+    })
+    .map((area) => {
+      const sample =
+        nodes.find((n) => n.area === area && n.projectIcon) ?? nodes.find((n) => n.area === area);
+      return {
+        ...workGraphAreaStyle(area, order),
+        ...(sample?.projectIcon ? { projectIcon: sample.projectIcon } : {}),
+        ...(sample?.project ? { projectLabel: sample.project } : {}),
+      };
+    });
+}
+
+export type WorkGraphTreemapColorBy = 'project' | 'area' | 'project-area';
+export const WORK_GRAPH_COLOR_SLOTS = [
+  'accent',
+  'ok',
+  'warn',
+  'info',
+  'series-green',
+  'series-orange',
+  'series-blue',
+  'danger',
+] as const;
+export type WorkGraphColorSlot = (typeof WORK_GRAPH_COLOR_SLOTS)[number];
+
+export interface WorkGraphLegendItem {
+  key: string;
+  label: string;
+  icon?: string;
+  tone: WorkGraphColorSlot;
+}
+
+export interface WorkGraphTreemapRect {
+  node: WorkGraphNode;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  weight: number;
+  /** Colour key (project or area) and semantic token slot, or null when uncoloured. */
+  colorKey: string | null;
+  tone: WorkGraphColorSlot | null;
+  /** Top-level project colour slot when colouring projects on the outer box and areas inside (NERV#1192). */
+  projectTone: WorkGraphColorSlot | null;
+}
+
+/** Deterministic colour legend mapping each distinct project or area on screen to a theme token slot. */
+export function workGraphColorLegend(
+  nodes: readonly WorkGraphNode[],
+  by: 'project' | 'area',
+): WorkGraphLegendItem[] {
+  const keys = [
+    ...new Set(
+      nodes.map((n) => (by === 'project' ? n.project : n.area)).filter((v): v is string => !!v),
+    ),
+  ].sort();
+  return keys.map((key, idx) => {
+    const sample = nodes.find((n) => (by === 'project' ? n.project : n.area) === key);
+    return {
+      key,
+      label: key,
+      ...(by === 'project' && sample?.projectIcon ? { icon: sample.projectIcon } : {}),
+      tone: WORK_GRAPH_COLOR_SLOTS[idx % WORK_GRAPH_COLOR_SLOTS.length]!,
+    };
+  });
+}
+
+/** Deterministic slice-and-dice treemap over nodes weighted by hours (minimum 1), coloured by project, area, or project-then-area. */
+export function layoutTreemap(
+  nodes: readonly WorkGraphNode[],
+  width: number,
+  height: number,
+  options: { colorBy?: WorkGraphTreemapColorBy } = {},
+): WorkGraphTreemapRect[] {
+  if (!nodes.length || width <= 0 || height <= 0) return [];
+  const colorBy = options.colorBy ?? 'project';
+  const projectLegend = new Map(workGraphColorLegend(nodes, 'project').map((i) => [i.key, i.tone]));
+  const areaLegend = new Map(workGraphColorLegend(nodes, 'area').map((i) => [i.key, i.tone]));
+  const colorFor = (n: WorkGraphNode) => {
+    const projectTone = n.project ? (projectLegend.get(n.project) ?? null) : null;
+    if (colorBy === 'project')
+      return { colorKey: n.project ?? null, tone: projectTone, projectTone };
+    const areaTone = n.area ? (areaLegend.get(n.area) ?? null) : null;
+    if (colorBy === 'area') return { colorKey: n.area ?? null, tone: areaTone, projectTone: null };
+    return { colorKey: n.area ?? n.project ?? null, tone: areaTone ?? projectTone, projectTone };
+  };
+  const items = [...nodes]
+    .map((node) => ({ node, weight: Math.max(1, node.remainingHours ?? node.actualHours ?? 1) }))
+    .sort(
+      (a, b) =>
+        b.weight - a.weight || a.node.rank - b.node.rank || a.node.id.localeCompare(b.node.id),
+    );
+  const out: WorkGraphTreemapRect[] = [];
+  const split = (list: typeof items, x: number, y: number, w: number, h: number): void => {
+    if (list.length === 1) {
+      const c = colorFor(list[0]!.node);
+      out.push({ node: list[0]!.node, x, y, width: w, height: h, weight: list[0]!.weight, ...c });
+      return;
+    }
+    const total = list.reduce((s, i) => s + i.weight, 0);
+    let acc = 0;
+    let cut = 1;
+    for (let i = 0; i < list.length - 1; i++) {
+      acc += list[i]!.weight;
+      cut = i + 1;
+      if (acc >= total / 2) break;
+    }
+    const left = list.slice(0, cut);
+    const right = list.slice(cut);
+    const ratio = left.reduce((s, i) => s + i.weight, 0) / total;
+    if (w >= h) {
+      const lw = w * ratio;
+      split(left, x, y, lw, h);
+      split(right, x + lw, y, w - lw, h);
+    } else {
+      const lh = h * ratio;
+      split(left, x, y, w, lh);
+      split(right, x, y + lh, w, h - lh);
+    }
+  };
+  split(items, 0, 0, width, height);
+  return out;
+}
+
+export interface WorkGraphTreeRow {
+  node: WorkGraphNode;
+  depth: number;
+  parentId: string | null;
+  hasChildren: boolean;
+}
+
+/** Indented tree rows: prerequisites leading to `goalId`, or downstream from roots when `goalId` is omitted. */
+export function layoutTreeRows(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  goalId?: string | null,
+): WorkGraphTreeRow[] {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const byRank = (a: string, b: string) =>
+    (byId.get(a)!.rank ?? 0) - (byId.get(b)!.rank ?? 0) || a.localeCompare(b);
+  const childrenOf = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
+  const hasParent = new Set<string>();
+  for (const e of edges) {
+    if (!byId.has(e.from) || !byId.has(e.to)) continue;
+    if (goalId) {
+      childrenOf.get(e.to)!.push(e.from);
+    } else {
+      childrenOf.get(e.from)!.push(e.to);
+      hasParent.add(e.to);
+    }
+  }
+  const roots =
+    goalId && byId.has(goalId)
+      ? [goalId]
+      : nodes
+          .filter((n) => !hasParent.has(n.id))
+          .map((n) => n.id)
+          .sort(byRank);
+  const out: WorkGraphTreeRow[] = [];
+  const seen = new Set<string>();
+  const walk = (id: string, depth: number, parentId: string | null) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const kids = [...new Set(childrenOf.get(id) ?? [])].sort(byRank);
+    out.push({ node: byId.get(id)!, depth, parentId, hasChildren: kids.length > 0 });
+    for (const k of kids) walk(k, depth + 1, id);
+  };
+  for (const r of roots) walk(r, 0, null);
+  return out;
+}
+
+export interface WorkGraphListRow {
+  index: number;
+  node: WorkGraphNode;
+  dependsOn: string[];
+  unlocks: string[];
+}
+
+/** Flat queue-ordered list rows with each step's upstream dependencies and downstream unlocks. */
+export function layoutListRows(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): WorkGraphListRow[] {
+  const ordered = [...nodes].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
+  const preds = new Map<string, string[]>();
+  const succs = new Map<string, string[]>();
+  for (const e of edges) {
+    preds.set(e.to, [...(preds.get(e.to) ?? []), e.from]);
+    succs.set(e.from, [...(succs.get(e.from) ?? []), e.to]);
+  }
+  return ordered.map((node, index) => ({
+    index,
+    node,
+    dependsOn: (preds.get(node.id) ?? []).sort(),
+    unlocks: (succs.get(node.id) ?? []).sort(),
+  }));
+}
+
+/** F-017-T10: fixed-map layout (for example Sephirot) placing nodes at caller `x`/`y` coordinates with direct typed edges. */
+export function layoutFixedMap(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): WorkGraphLayout {
+  return layoutPositioned(nodes, edges, false);
+}
+
+/** F-017-T10: free-placement layout (for example Boards) honouring caller `x`/`y`/`width`/`height` with direct typed arrows. */
+export function layoutFreePlacement(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+): WorkGraphLayout {
+  return layoutPositioned(nodes, edges, true);
+}
+
+function layoutPositioned(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  freeSize: boolean,
+): WorkGraphLayout {
+  if (!nodes.length) {
+    return { width: 320, height: 120, columns: 1, nodes: [], edges: [], cycle: null };
+  }
+  const placedNodes: WorkGraphPlacedNode[] = nodes.map((node, index) => ({
+    node,
+    index,
+    row: 0,
+    column: index,
+    x: node.x ?? PAD + (index % 3) * (WORK_GRAPH_CARD_WIDTH + COL_GAP),
+    y: node.y ?? PAD + Math.floor(index / 3) * (CARD_H + ROW_GAP),
+    width: freeSize && node.width ? node.width : WORK_GRAPH_CARD_WIDTH,
+    height: freeSize && node.height ? node.height : CARD_H,
+  }));
+  const byId = new Map(placedNodes.map((p) => [p.node.id, p]));
+  const placedEdges: WorkGraphPlacedEdge[] = [];
+  for (const edge of edges) {
+    const a = byId.get(edge.from);
+    const b = byId.get(edge.to);
+    if (!a || !b) continue;
+    const points = cleanPoints([borderPoint(a, b), borderPoint(b, a)]);
+    placedEdges.push({
+      edge,
+      path: pathOf(points, 'square'),
+      critical: Boolean(edge.critical ?? (a.node.critical && b.node.critical)),
+      points,
+      box: boxOf(points),
+    });
+  }
+  const width = Math.max(320, ...placedNodes.map((p) => p.x + p.width + PAD));
+  const height = Math.max(120, ...placedNodes.map((p) => p.y + p.height + PAD));
+  return { width, height, columns: 1, nodes: placedNodes, edges: placedEdges, cycle: null };
+}

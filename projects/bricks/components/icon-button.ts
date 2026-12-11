@@ -1,0 +1,143 @@
+import { Component, input, model, output, signal } from '@angular/core';
+import { BxIcon } from './icon';
+import type { ButtonSize } from './button';
+
+export const ICON_BUTTON_KINDS = ['button', 'toggle', 'switch'] as const;
+/** `button` acts once; `toggle` is pressed or not (`aria-pressed`); `switch` is on or off (`role="switch"`). */
+export type IconButtonKind = (typeof ICON_BUTTON_KINDS)[number];
+
+let nextId = 0;
+
+/**
+ * An icon-only button whose `label` is its accessible name and its tooltip on hover and focus (Escape hides it).
+ * `kind` `toggle` reports `aria-pressed`, `switch` reports `role="switch"` with `aria-checked`; both bind `[(on)]`,
+ * and the on state shows as a filled box with a bar under the icon, not by colour alone. Disabled stays in place
+ * and focusable (`aria-disabled`), so its name can still be read.
+ */
+@Component({
+  selector: 'bx-icon-button',
+  imports: [BxIcon],
+  host: {
+    '(mouseenter)': 'show()',
+    '(mouseleave)': 'hide()',
+    '(focusin)': 'show()',
+    '(focusout)': 'hide()',
+  },
+  template: `
+    <button
+      type="button"
+      class="icon-button"
+      [attr.data-size]="size()"
+      [attr.data-on]="kind() !== 'button' && on() ? '' : null"
+      [attr.role]="kind() === 'switch' ? 'switch' : null"
+      [attr.aria-checked]="kind() === 'switch' ? on() : null"
+      [attr.aria-pressed]="kind() === 'toggle' ? on() : null"
+      [attr.aria-disabled]="disabled() || null"
+      [attr.aria-label]="label()"
+      (click)="onClick($event)"
+      (keydown.escape)="hide()"
+    >
+      <bx-icon [name]="icon()" />
+    </button>
+    <span class="tip" role="tooltip" [id]="tipId" [hidden]="!tipShown()">{{ label() }}</span>
+  `,
+  styles: `
+    :host {
+      position: relative;
+      display: inline-block;
+    }
+    .icon-button {
+      box-sizing: border-box;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 36px;
+      min-block-size: 36px;
+      padding: 0;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-control-radius);
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      cursor: pointer;
+    }
+    .icon-button[data-size='sm'] {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      --bx-icon-size: 16px;
+    }
+    @media (pointer: coarse) {
+      .icon-button,
+      .icon-button[data-size='sm'] {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+    .icon-button[data-on] {
+      background: var(--bx-accent);
+      border-color: var(--bx-accent);
+      color: var(--bx-on-accent);
+    }
+    .icon-button[data-on]::after {
+      content: '';
+      position: absolute;
+      inset-inline: 25%;
+      inset-block-end: 1px;
+      block-size: 2px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+    .icon-button[aria-disabled='true'] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .tip {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: calc(100% + var(--bx-space-1));
+      inset-inline-start: 0;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-sm);
+      line-height: var(--bx-line-height-tight);
+      white-space: nowrap;
+    }
+    .tip[hidden] {
+      display: none;
+    }
+  `,
+})
+export class BxIconButton {
+  /** The icon's name in the set (`ICON_NAMES`). */
+  readonly icon = input.required<string>();
+  /** The button's name: its accessible name and its tooltip. */
+  readonly label = input.required<string>();
+  readonly kind = input<IconButtonKind>('button');
+  /** `sm` is a 24 px target for dense toolbars; any size grows to 44 px on a coarse pointer. */
+  readonly size = input<ButtonSize>('md');
+  /** Pressed (`toggle`) or checked (`switch`); ignored for `button`. */
+  readonly on = model(false);
+  readonly disabled = input(false);
+  readonly pressed = output<MouseEvent>();
+
+  protected readonly tipId = `bx-icon-button-tip-${nextId++}`;
+  protected readonly tipShown = signal(false);
+
+  protected show(): void {
+    this.tipShown.set(true);
+  }
+
+  protected hide(): void {
+    this.tipShown.set(false);
+  }
+
+  protected onClick(event: MouseEvent): void {
+    if (this.disabled()) return;
+    if (this.kind() !== 'button') this.on.update((on) => !on);
+    this.pressed.emit(event);
+  }
+}

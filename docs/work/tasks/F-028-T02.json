@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "F-028-T02",
+  "parent": "F-028",
+  "title": "Interactive chart legend toggles series and slices on or off",
+  "goal": "Clicking or pressing Enter/Space on any chart legend item toggles that series, slice or branch on or off",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-06: clicking on legend of charts enables/disables that series or slice",
+    "BxChartFrame supports interactiveLegend and legendToggle; hidden items stay in the legend (aria-pressed=false, struck-through, AA contrast kept) even if all items are toggled off",
+    "BxDonutChart, BxStackedBarChart, BxLineChart, and BxSunburstChart wire interactive legends and exclude hidden items from totals, bars, arcs, lines, and scales",
+    "Unit tests in chart.spec.ts and sunburst-chart.spec.ts plus Playwright test with axe clean in every theme; changelog under ## [Unreleased]"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/components/donut-chart.ts",
+    "projects/bricks/components/stacked-bar-chart.ts",
+    "projects/bricks/components/line-chart.ts",
+    "projects/bricks/components/sunburst-chart.ts",
+    "projects/bricks/components/chart.spec.ts",
+    "projects/bricks/components/sunburst-chart.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-028.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement. Closed 2026-12-07 (closing sweep): #152 merged on green CI; every acceptance check automated; main CI green since (latest run 47812798245); published in @voidbrain/bricks 0.14.0 (tag v0.14.0, #153).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 152,
+      "note": "implemented"
+    }
+  ]
+}

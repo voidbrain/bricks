@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "F-017-T08",
+  "parent": "F-017",
+  "title": "Lines routed in the gaps between cards, with an arrowhead at each target",
+  "goal": "Every line visibly joins the two cards it names, in every layout",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47)",
+    "The layout routes a line between cards that are not neighbours through the gaps between rows and columns, never behind a card; lines sharing a gap are spaced apart; a dependency and an order line between the same two cards never share one route; every arrowhead shows at its target in every highlight state (nerv:B-210 builds it first in NERV as a self-contained layout function, moved here as is)",
+    "NERV owner 2026-12-04: \"i'm afraid they will overlap a lot. maybe worth keeping the alternative: lines above items when there is a hover or select. will choose the best\": two line modes, switchable by the host: gap routing (above) and straight lines drawn under the cards, raised above them only for the hovered or selected card's lines; the owner picks one after trying both on the Workshop",
+    "\"worth select when clicking lines too?\": yes: a line is a target with a wider invisible hit area; clicking it selects the line and its two cards (an event to the host), keyboard reachable with a label naming both ends",
+    "NERV owner 2026-12-04: \"also curved vs rect angles lines, since sephiroth has no curves\": a line shape switch, curved or right-angled (horizontal and vertical segments with square corners), independent of the line mode; the Sephirot uses right angles",
+    "Failing layout test first; axe clean",
+    "From nerv:B-217 (2026-12-04): the lines draw only what can be seen plus a margin, never a canvas or layer the size of the whole graph; NERV measured about 400 ms a hover with a 1004 x 22,070 px canvas on 720 cards and about 55 ms after the fix",
+    "𖣂 NERV owner 2026-12-05 in chat, with a screenshot of dotted lines running behind a row of cards: \"arrow still behind cards, yet to come? maybe more vertical space would help with arrows / lines and rounded angles instead of full curves? should turn around cards better.\": lines are straight segments with small rounded corners (no long Bézier curves); the gap between rows grows with the number of lines that run in it, so lines never squeeze behind a card; a layout unit test measures that no segment crosses a card",
+    "2026-12-06: in the 0.11.0 release (version and changelog in the release PR; the agent tags v0.11.0 once it merges on green CI; the npm publish then runs through the npm environment)",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#85, #92, #97), green main CI run 47692030616."
+  ],
+  "dependsOn": [
+    "F-017-T04"
+  ],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3.5 h agent",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 3.5
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 85,
+      "note": "recorded"
+    },
+    {
+      "pr": 92,
+      "note": "visible-lines rule"
+    },
+    {
+      "pr": 97,
+      "note": "line modes"
+    }
+  ]
+}

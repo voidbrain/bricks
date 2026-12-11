@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "F-029-T03",
+  "parent": "F-029",
+  "title": "bx-gantt: a Day view with hours",
+  "goal": "A Day view shows one day by hours, with items placed at their start time instead of all at 00:00",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-07 on NERV's Timeline (screenshot): \"all items of the day starts at 00. make a day view\"",
+    "GanttItem start and end accept an ISO instant (with time) as well as a day; a new zoom 'day' shows hour ticks for one day, with Previous, Today, Next from T01",
+    "In the other views an item with a time still sits on its day",
+    "Unit tests; Playwright check; axe clean",
+    "2026-12-10, not started (NERV Queue B batch 6): left for a fresh context; the batch spent its context on the NERV batch river (NERV F-181-T07, F-181-T09).",
+    "2026-12-11 (NERV Queue A batch 13): implemented. GanttItem start and end take an instant read as written (its date and HH:MM, no time-zone shift); zoom 'day' (label Day) shows one day with a tick every three hours in the locale's words, places a timed item at its hours and a plain day across the whole day; Previous, Today and Next move one day; the other zooms keep a timed item on its day. Tests: gantt.spec.ts (committed failing first; the zoom list expectation gains 'day', deliberate) and the catalogue e2e (Day, Today, Next by keyboard, axe in every theme; the catalogue's Core tokens starts at 09:00). No release",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+  ],
+  "dependsOn": [
+    "F-029-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 229,
+      "note": "NERV Queue B batch 6"
+    },
+    {
+      "pr": 232,
+      "note": "batch 13"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
+}

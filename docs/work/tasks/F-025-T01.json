@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-025-T01",
+  "parent": "F-025",
+  "title": "base gains a dark mode and plain a light mode",
+  "goal": "Every theme in light and dark",
+  "status": "closed",
+  "acceptance": [
+    "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
+    "base and plain join the variant themes (data-bx-mode light and dark) with all semantic tokens in both modes; catalogue in both modes; the browser suite's axe and token checks pass in both",
+    "2026-12-06, implemented (Antigravity queue): base gains data-bx-mode=\"dark\" and plain gains data-bx-mode=\"light\" with all semantic tokens defined in both modes; both join VARIANT_THEMES (THEME_COMBINATIONS covers all 40 combinations); themes.spec.ts updated for the deliberate requirement change; browser axe + contrast + token checks verified across all 40 combinations.",
+    "Closed 2026-12-06 (closing sweep): merged in PR #135 on green CI run 47644969491; all acceptance checks automated, no failing CI run since."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/styles/**",
+    "projects/bricks/themes/**",
+    "projects/bricks/tokens/**",
+    "e2e/**",
+    "docs/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 135,
+      "note": "implemented"
+    }
+  ]
+}

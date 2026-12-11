@@ -1,0 +1,2275 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, signal } from '@angular/core';
+import {
+  BADGE_TONES,
+  BUTTON_VARIANTS,
+  BxAlert,
+  BxAvatar,
+  BxAvatarStack,
+  BxBadge,
+  BxButton,
+  BxCard,
+  BxCheckbox,
+  BxCombobox,
+  BxDialog,
+  BxDisclosure,
+  BxFormField,
+  BxIcon,
+  BxInput,
+  BxBarChart,
+  BxDonutChart,
+  BxSunburstChart,
+  BxLineChart,
+  BxListRow,
+  BxStackedBarChart,
+  BxMeter,
+  BxRingMeter,
+  BxSelect,
+  BxSkeleton,
+  BxSortableList,
+  BxSpinner,
+  BxStat,
+  BxSwipeConfirm,
+  BxTabPanel,
+  BxTabs,
+  BxTag,
+  BxTimeline,
+  BxTimelineItem,
+  BxToast,
+  BxToggle,
+  BxIconButton,
+  BxFileTree,
+  type FileTreeEntry,
+  BxMenu,
+  type MenuItem,
+  type MenuPoint,
+  BxGantt,
+  BxCalendar,
+  BxStepCard,
+  BxDraftBar,
+  BxBatchBand,
+  BxGroupPanel,
+  type GroupPanelAction,
+  BxRiver,
+  BxSearchPopover,
+  BxWorkGraph,
+  STEP_CARD_SIZES,
+  type BatchBandItem,
+  type RiverBatch,
+  type RiverBlocker,
+  type RiverPoolGroup,
+  type RiverTrain,
+  type SearchResult,
+  workGraphAreaStyle,
+  type BarChartDatum,
+  type CalendarDayMark,
+  type CalendarMarkKind,
+  type CalendarNightSlot,
+  type CalendarSession,
+  type GanttItem,
+  type GanttMarker,
+  type StepCardItem,
+  type ComboboxOption,
+  type ComboboxSort,
+  type DonutChartSlice,
+  type SunburstNode,
+  type LineChartBand,
+  type LineChartMarker,
+  type LineChartSeries,
+  type StackedBarSeries,
+  type SelectOption,
+  type SortableItem,
+  type TabItem,
+  type WorkGraphEdge,
+  type WorkGraphHighlight,
+  type WorkGraphLabels,
+  type WorkGraphNode,
+} from '@voidbrain/bricks/components';
+import {
+  BxApprovalCard,
+  BxDataTable,
+  BxEmptyState,
+  BxFilterBar,
+  BxStatusRow,
+  type FilterDefinition,
+  type TableColumn,
+  type TableRow,
+} from '@voidbrain/bricks/patterns';
+import { ICON_NAMES } from '@voidbrain/bricks/foundations';
+import {
+  MODES,
+  THEMES,
+  THEME_ACCENTS,
+  VARIANT_THEMES,
+  themeChoice,
+} from '@voidbrain/bricks/themes';
+import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
+import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { ChatDemo } from './chat-demo';
+import { CommsDemo } from './comms-demo';
+import { LiveDemo } from './live-demo';
+import { samples } from './samples';
+
+function options(values: readonly string[]): readonly SelectOption[] {
+  return values.map((value) => ({ value, label: value }));
+}
+
+/** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
+const TABLE_ROWS: readonly TableRow[] = [
+  { id: 'north', cells: { name: 'Relay north', channel: 'ch-1', queue: '12' } },
+  { id: 'south', cells: { name: 'Relay south', channel: 'ch-2', queue: '4' } },
+  { id: 'east', cells: { name: 'Relay east', channel: 'ch-1', queue: '9' } },
+  { id: 'west', cells: { name: 'Relay west', channel: 'ch-2', queue: '2' } },
+];
+
+const SPRITE =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">' +
+      '<rect width="8" height="8" fill="#1d3b5a"/><rect x="2" y="1" width="4" height="4" fill="#f2c79b"/>' +
+      '<rect x="2" y="1" width="4" height="1" fill="#5a3a1d"/><rect x="3" y="3" width="1" height="1" fill="#000"/>' +
+      '<rect x="5" y="3" width="1" height="1" fill="#000"/><rect x="1" y="5" width="6" height="3" fill="#3a7d44"/></svg>',
+  );
+
+/**
+ * The bricks catalogue: every component and surface in every theme, side by side, and a Theme · Mode · Accent
+ * switcher whose preview shows them in any of the 20 variant combinations. The browser suite
+ * (e2e/catalogue.spec.ts) runs axe on this page and checks each theme defines every semantic token.
+ */
+@Component({
+  selector: 'cat-root',
+  imports: [
+    BxAlert,
+    BxFileTree,
+    BxMenu,
+    BxApprovalCard,
+    BxAvatar,
+    BxAvatarStack,
+    BxBadge,
+    BxButton,
+    BxCard,
+    BxCheckbox,
+    BxCombobox,
+    BxDataTable,
+    BxDialog,
+    BxDisclosure,
+    BxEmptyState,
+    BxFilterBar,
+    BxFormField,
+    BxIcon,
+    BxInput,
+    BxBarChart,
+    BxDonutChart,
+    BxSunburstChart,
+    BxLineChart,
+    BxListRow,
+    BxStackedBarChart,
+    BxMeter,
+    BxRingMeter,
+    BxSelect,
+    BxSkeleton,
+    BxSortableList,
+    BxSpinner,
+    BxStat,
+    BxSwipeConfirm,
+    BxStatusRow,
+    BxSurface,
+    BxTabPanel,
+    BxTabs,
+    BxTag,
+    BxTimeline,
+    BxTimelineItem,
+    BxToast,
+    BxToggle,
+    BxIconButton,
+    BxGantt,
+    BxCalendar,
+    BxStepCard,
+    BxDraftBar,
+    BxBatchBand,
+    BxGroupPanel,
+    BxSearchPopover,
+    BxRiver,
+    BxWorkGraph,
+    ChatDemo,
+    CommsDemo,
+    LiveDemo,
+    NgTemplateOutlet,
+  ],
+  template: `
+    <header class="page-head">
+      <h1>Bricks catalogue</h1>
+      <p>Every foundation, component and genUI surface in every theme. Themes: {{ themes.join(', ') }}.</p>
+    </header>
+    <main class="bx-safe-area">
+      @for (theme of themes; track theme) {
+        <section class="theme" [attr.data-bx-theme]="theme" [attr.aria-labelledby]="'theme-' + theme">
+          <h2 [id]="'theme-' + theme">Theme: {{ theme }}</h2>
+          <ng-container *ngTemplateOutlet="body; context: { $implicit: theme }" />
+        </section>
+      }
+
+      <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
+        <h2 id="theme-variants">Theme · Mode · Accent</h2>
+        <p class="flush">
+          Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
+        </p>
+        <div class="controls" data-testid="theme-switcher">
+          <div class="field">
+            <label for="variant-theme">Theme</label>
+            <bx-select selectId="variant-theme" [options]="variantThemeOptions" [(value)]="variantTheme" />
+          </div>
+          <div class="field">
+            <label for="variant-mode">Mode</label>
+            <bx-select selectId="variant-mode" [options]="modeOptions" [(value)]="variantMode" />
+          </div>
+          <div class="field">
+            <label for="variant-accent">Accent</label>
+            <bx-select selectId="variant-accent" [options]="accentOptions()" [(value)]="variantAccent" />
+          </div>
+        </div>
+        <div
+          class="variant"
+          data-testid="variant-preview"
+          [attr.data-bx-theme]="preview().theme"
+          [attr.data-bx-mode]="preview().mode"
+          [attr.data-bx-accent]="preview().accent"
+        >
+          <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
+        </div>
+      </section>
+    </main>
+
+    <ng-template #body let-key>
+      <h3>Semantic tokens</h3>
+      <ul class="swatches">
+        @for (token of colourTokens; track token) {
+          <li><span class="swatch" [style.background]="'var(' + token + ')'"></span><code>{{ token }}</code></li>
+        }
+      </ul>
+
+      <h3>Brand and series</h3>
+      <div class="row" data-testid="brand-series">
+        <span class="brand">Relay mark</span>
+        <span class="series-green">uplink 12</span>
+        <span class="series-orange">queue 4</span>
+        <span class="series-blue">downlink 9</span>
+      </div>
+
+      <h3>Button</h3>
+      <div class="row">
+        @for (variant of buttonVariants; track variant) {
+          <bx-button [variant]="variant">{{ variant }}</bx-button>
+        }
+        <bx-button variant="primary" [disabled]="true">disabled</bx-button>
+      </div>
+      <div class="row" data-testid="compact-buttons">
+        <bx-button size="sm">compact</bx-button>
+        <bx-button size="sm" variant="primary">compact primary</bx-button>
+        <bx-button size="sm" variant="ghost">compact ghost</bx-button>
+      </div>
+      <div class="row" data-testid="expand-button">
+        <bx-button
+          size="sm"
+          [expanded]="!!shownDetails()[key]"
+          [controls]="'button-details-' + key"
+          (pressed)="toggleDetails(key)"
+          >Details</bx-button
+        >
+        @if (shownDetails()[key]) {
+          <p class="hint" [id]="'button-details-' + key">Shown by the Details button (aria-expanded).</p>
+        }
+      </div>
+
+      <h3>File tree</h3>
+      <div class="row" data-testid="file-tree-demo">
+        <bx-file-tree
+          [label]="'Project files (' + key + ')'"
+          [entries]="fileTree()"
+          [maxName]="24"
+          [expanded]="fileTreeOpen()[key] ?? []"
+          (expandedChange)="setFileTreeOpen(key, $event)"
+          [(selected)]="fileTreeSelected"
+          (opened)="loadFolder($event)"
+        />
+        <span class="hint" data-testid="file-tree-selected">selected: {{ fileTreeSelected() || 'none' }}</span>
+      </div>
+
+      <h3>Menu</h3>
+      <div class="row" data-testid="menu-demo">
+        <span #menuOpener
+          ><bx-button size="sm" (pressed)="menuAt.set(null); openMenu.set(key)">Step actions</bx-button></span
+        >
+        <p
+          class="hint"
+          data-testid="menu-area"
+          (contextmenu)="$event.preventDefault(); menuAt.set({ x: $event.clientX, y: $event.clientY }); openMenu.set(key)"
+        >
+          Right click here for the same menu at the pointer.
+        </p>
+        <bx-menu
+          [label]="'Step actions (' + key + ')'"
+          [items]="menuItems"
+          [anchor]="menuOpener"
+          [point]="menuAt()"
+          [open]="openMenu() === key"
+          (openChange)="openMenu.set($event ? key : '')"
+          (chosen)="menuChosen.set($event)"
+        />
+        <span class="hint" data-testid="menu-chosen">chosen: {{ menuChosen() || 'none' }}</span>
+      </div>
+
+      <h3>Icon buttons</h3>
+      <div class="row" role="toolbar" aria-label="Workshop tools" data-testid="icon-buttons">
+        <bx-icon-button icon="collapse-all" label="Collapse all" size="sm" />
+        <bx-icon-button icon="expand-all" label="Expand all" size="sm" />
+        <bx-icon-button icon="show-done" label="Show done" size="sm" kind="switch" />
+        <bx-icon-button icon="hide-to-verify" label="Hide to verify" size="sm" kind="toggle" [on]="true" />
+        <bx-icon-button icon="dependency-lines" label="Dependency lines" size="sm" kind="toggle" />
+        <bx-icon-button icon="flow-lines" label="Flow lines" size="sm" kind="toggle" [on]="true" />
+        <bx-icon-button icon="chain" label="Chain" size="sm" [disabled]="true" />
+        <bx-icon-button icon="area" label="Area" size="sm" />
+        <bx-icon-button icon="record" label="Record" size="sm" />
+      </div>
+      <div class="row" role="group" aria-label="Workshop views">
+        @for (view of workshopViews; track view.icon) {
+          <bx-icon-button [icon]="view.icon" [label]="view.label" kind="toggle" [on]="view.icon === 'graph'" />
+        }
+      </div>
+
+      <h3>Input and select</h3>
+      <div class="controls">
+        <div class="field">
+          <label [for]="'filter-' + key">Filter query ({{ key }})</label>
+          <bx-input
+            [inputId]="'filter-' + key"
+            placeholder="Type a station code"
+            [(value)]="filterText"
+          />
+        </div>
+        <div class="field">
+          <label [for]="'invalid-' + key">Invalid sample ({{ key }})</label>
+          <bx-input
+            [inputId]="'invalid-' + key"
+            value="bad-port"
+            [invalid]="true"
+          />
+        </div>
+        <div class="field">
+          <label [for]="'channel-' + key">Channel ({{ key }})</label>
+          <bx-select
+            [selectId]="'channel-' + key"
+            [options]="channelOptions"
+            [(value)]="selectedChannel"
+          />
+        </div>
+        <div class="field">
+          <label [for]="'grouped-channel-' + key">Grouped route ({{ key }})</label>
+          <bx-select
+            [selectId]="'grouped-channel-' + key"
+            [options]="groupedRouteOptions"
+            [(value)]="selectedRoute"
+          />
+        </div>
+        <div class="field">
+          <label [for]="'model-' + key">Model combobox ({{ key }})</label>
+          <bx-combobox
+            [inputId]="'model-' + key"
+            [listboxLabel]="'Models (' + key + ')'"
+            [sortLabel]="'Sort models (' + key + ')'"
+            placeholder="Filter by name, group or description"
+            [options]="modelOptions"
+            [(value)]="selectedModel"
+            [(sort)]="modelSort"
+          />
+        </div>
+      </div>
+
+      <h3>Form field</h3>
+      <div class="controls" data-testid="form-fields">
+        <bx-form-field label="Station code" hint="Letters and digits, up to 12 characters.">
+          <bx-input placeholder="relay-01" />
+        </bx-form-field>
+        <bx-form-field label="Port" [required]="true" error="Enter a number between 1 and 65535.">
+          <bx-input value="bad-port" />
+        </bx-form-field>
+        <bx-form-field label="Channel" hint="The relay listens on this channel.">
+          <bx-select [options]="channelOptions" [(value)]="selectedChannel" />
+        </bx-form-field>
+      </div>
+
+      <h3>Toggle</h3>
+      <div class="row">
+        <bx-toggle>Telemetry relay</bx-toggle>
+        <bx-toggle [checked]="true">Auto reconnect</bx-toggle>
+        <bx-toggle [disabled]="true">Maintenance lock</bx-toggle>
+      </div>
+
+      <h3>Swipe to confirm</h3>
+      <div class="swipe-demo">
+        <bx-swipe-confirm
+          label="Land #12"
+          hint="Swipe to land"
+          (confirm)="swipeConfirmed.set(swipeConfirmed() + 1)"
+        />
+        <p class="hint" aria-live="polite">Confirmations: {{ swipeConfirmed() }}</p>
+        <bx-swipe-confirm label="Land #13" hint="Swipe to land" [disabled]="true" />
+      </div>
+
+      <h3>Date, time and checkbox</h3>
+      <div class="controls" data-testid="date-time-checkbox">
+        <bx-form-field label="Cycle date">
+          <bx-input type="date" value="2026-06-15" min="2026-01-01" max="2026-12-31" />
+        </bx-form-field>
+        <bx-form-field label="Cycle time">
+          <bx-input type="time" value="08:30" min="06:00" max="22:00" [step]="900" />
+        </bx-form-field>
+        <div class="row">
+          <bx-checkbox>Active schedule</bx-checkbox>
+          <bx-checkbox [checked]="true">Repeat daily</bx-checkbox>
+          <bx-checkbox [disabled]="true">Locked</bx-checkbox>
+        </div>
+      </div>
+
+      <h3>Tag</h3>
+      <div class="row">
+        <bx-tag>sector-north</bx-tag>
+        <bx-tag [removable]="true" [removeLabel]="'Remove sector-east in ' + key">sector-east</bx-tag>
+      </div>
+
+      <h3>Badge</h3>
+      <div class="row">
+        @for (tone of tones; track tone) {
+          <bx-badge [tone]="tone">{{ tone }}</bx-badge>
+        }
+      </div>
+      <div class="row" data-testid="outline-badges">
+        <bx-badge tone="ok" appearance="outline">Seat one: approve ✓</bx-badge>
+        <bx-badge tone="danger" appearance="outline">Seat two: reject ✗</bx-badge>
+        <bx-badge tone="warn" appearance="outline">Seat three: pending</bx-badge>
+        <bx-badge tone="neutral" appearance="outline">Seat four: abstain ·</bx-badge>
+        <bx-badge tone="ok" appearance="dashed">Peer: approve (shadow)</bx-badge>
+      </div>
+
+      <h3>Meter</h3>
+      <div class="bx-stack bx-gap-2" data-testid="meters">
+        <span class="hint">Budget 30 of 120, forecast mark at 90</span>
+        <bx-meter label="Budget used" [value]="30" [max]="120" [threshold]="90" />
+        <span class="hint">Sync 62 %, threshold 75 %</span>
+        <bx-meter label="Sync" [value]="62" [threshold]="75" tone="warn" valueText="62 percent, below the 75 percent threshold" />
+        <span class="hint">Storage 92 %</span>
+        <bx-meter label="Storage" [value]="92" tone="danger" />
+      </div>
+
+      <h3>Ring meter</h3>
+      <div class="bx-cluster bx-gap-2" data-testid="ring-meters">
+        <bx-ring-meter label="Session 64% used, resets 14:00" text="S" [value]="64" />
+        <bx-ring-meter
+          label="Week 27% used, 30% expected, resets Tue 01:00"
+          text="W"
+          [value]="27"
+          [threshold]="30"
+          tone="warn"
+        />
+        <bx-ring-meter label="Month 91% used" text="M" [value]="91" tone="danger" size="sm" />
+        <bx-ring-meter label="Opus week usage unknown" text="O" [value]="null" size="sm" />
+      </div>
+
+      <h3>Disclosure</h3>
+      <bx-disclosure summary="Show the route brief" data-testid="disclosure">
+        <p class="flush">Three relays, two waypoints, one fallback channel.</p>
+      </bx-disclosure>
+
+      <h3>Inline alert</h3>
+      <div class="bx-stack bx-gap-2" data-testid="alerts">
+        <bx-alert tone="warn">
+          Shadow mode: the extra seat votes, but its vote is not counted.
+          <bx-button bx-alert-actions size="sm">Details</bx-button>
+        </bx-alert>
+        <bx-alert tone="info">A note read in place, with no live announcement.</bx-alert>
+        <bx-alert tone="danger" announce="assertive">Relay unreachable: retry in 30 s.</bx-alert>
+      </div>
+
+      <h3>Timeline</h3>
+      <bx-timeline label="Coming up" data-testid="timeline">
+        <bx-timeline-item time="09:30" datetime="2026-11-27T09:30" detail="in 2 hours">
+          <bx-badge bx-timeline-meta tone="neutral" appearance="outline">Reminder</bx-badge>
+          Water the basil on the balcony
+          <bx-button bx-timeline-actions size="sm">Edit</bx-button>
+          <bx-button bx-timeline-actions size="sm" variant="ghost">Cancel</bx-button>
+        </bx-timeline-item>
+        <bx-timeline-item time="11:00" datetime="2026-11-27T11:00" detail="in 3 hours" tone="info">
+          <bx-badge bx-timeline-meta tone="info">Trigger</bx-badge>
+          Check the relay queue
+        </bx-timeline-item>
+        <bx-timeline-item time="2026-11-20" tone="ok" detail="release notes · relay log">
+          <span bx-timeline-meta class="hint">v2.1</span>
+          Second relay joined the mesh.
+        </bx-timeline-item>
+      </bx-timeline>
+
+      <h3>Avatar</h3>
+      <div class="row" data-testid="avatars">
+        <bx-avatar-stack label="Crew on the relay node">
+          <bx-avatar name="Robin Vale" [src]="sprite" [pixelated]="true" />
+          <bx-avatar name="Sam Okafor" />
+          <bx-avatar name="Kit" />
+        </bx-avatar-stack>
+        <bx-avatar name="Robin Vale" size="md" [src]="sprite" [pixelated]="true" />
+        <bx-avatar name="Sam Okafor" size="md" />
+        <span class="row"><bx-avatar name="Kit" [decorative]="true" /> Kit (decorative avatar)</span>
+      </div>
+
+      <h3>Message log and composer</h3>
+      <cat-comms-demo [theme]="key" />
+
+      <h3>Chat, inline and in a floating popover</h3>
+      <cat-chat-demo [theme]="key" />
+
+      <h3>Layout</h3>
+      <div class="bx-stack bx-gap-4" data-testid="layout-stack">
+        <div class="bx-cluster bx-gap-2">
+          <bx-badge tone="info">cluster</bx-badge>
+          <bx-badge tone="ok">wraps</bx-badge>
+          <bx-badge tone="warn">on a phone</bx-badge>
+        </div>
+        <div class="bx-columns three" data-testid="layout-columns">
+          <bx-card><p class="flush">One column on a phone.</p></bx-card>
+          <bx-card><p class="flush">Three from the md breakpoint.</p></bx-card>
+          <bx-card><p class="flush">Gaps on the spacing scale.</p></bx-card>
+        </div>
+        <div class="bx-columns bx-columns-phone" data-testid="layout-columns-phone">
+          <bx-card><p class="flush">Two columns</p></bx-card>
+          <bx-card><p class="flush">on a phone too.</p></bx-card>
+        </div>
+        <p class="flush">
+          Visually hidden text follows<span class="bx-sr-only" data-testid="sr-only">, read only by a screen reader</span>.
+        </p>
+        <div class="bx-safe-area safe" data-testid="layout-safe-area">
+          <p class="flush">A safe area: clear of a notch, at least 12 px in.</p>
+        </div>
+      </div>
+
+      <h3>Icons</h3>
+      <ul class="icons bx-grid bx-gap-2" data-testid="icons">
+        @for (icon of icons; track icon) {
+          <li><bx-icon [name]="icon" /><code>{{ icon }}</code></li>
+        }
+        <li><bx-icon name="warning" label="Warning" /><span>labelled: Warning</span></li>
+      </ul>
+
+      <h3>Card</h3>
+      <bx-card><p class="flush">A card holds any content on the raised surface.</p></bx-card>
+      <bx-card [heading]="'Relay health (' + key + ')'" [headingLevel]="4" data-testid="card-header">
+        <span bx-card-meta>updated 2 min ago</span>
+        <p class="flush">A card header: a heading and a meta slot.</p>
+        <div class="bx-grid bx-gap-2 stats" data-testid="stats">
+          <bx-stat label="Queue depth" value="12" detail="peak 40 at noon" />
+          <bx-stat label="Uptime" value="99.2 %" detail="last 30 days" />
+          <bx-stat label="Open alerts" value="0" />
+        </div>
+      </bx-card>
+
+      <div class="card-room" data-testid="card-fill-room">
+        <bx-card [heading]="'Steps (' + key + ')'" [headingLevel]="4" fill data-testid="card-fill">
+          <p class="flush">Fill: the card takes the room's height and the list below takes the rest.</p>
+          <ul bx-card-grow class="card-fill-list" tabindex="0" [attr.aria-label]="'Steps list (' + key + ')'">
+            @for (n of fillSteps; track n) {
+              <li>Step {{ n }}</li>
+            }
+          </ul>
+        </bx-card>
+      </div>
+
+      <h3>Live-view helper</h3>
+      <cat-live-demo />
+
+      <h3>Step card (five sizes)</h3>
+      <div class="bx-stack bx-gap-2" data-testid="step-cards">
+        @for (sz of stepCardSizes; track sz) {
+          <div class="step-card-demo" [attr.data-size]="sz">
+            <span class="hint">{{ sz }}</span>
+            <bx-step-card
+              [item]="stepCardItem"
+              [size]="sz"
+              [selectable]="sz === 'full'"
+              [menu]="sz === 'full'"
+              [selected]="stepCardSelected()"
+              (open)="stepCardEvent.set('open: ' + $event)"
+              (selectedChange)="stepCardSelected.set($event)"
+              (menuRequest)="stepCardEvent.set('menuRequest: ' + $event)"
+            />
+          </div>
+        }
+      </div>
+      <p class="hint" data-testid="step-card-events">{{ stepCardEvent() || 'no event yet' }}</p>
+
+      <h3>Draft bar</h3>
+      <div class="bx-stack bx-gap-2" data-testid="draft-bars">
+        <bx-draft-bar
+          [hasDraft]="true"
+          draftText="3 steps moved"
+          idleNote="Commit opens one reorder PR."
+          commitTestId="draft-commit"
+          dropTestId="draft-drop"
+          (commit)="draftEvent.set('commit')"
+          (dropDraft)="draftEvent.set('drop')"
+        />
+        <bx-draft-bar
+          [hasDraft]="true"
+          [conflict]="true"
+          reapplyTestId="draft-reapply"
+          (reapply)="draftEvent.set('reapply')"
+        />
+        <bx-draft-bar
+          state="done"
+          [prUrls]="['https://example.test/pull/1']"
+          prLabel="Reorder PR #1"
+        />
+        <bx-draft-bar state="error" errorText="The commit failed: try again." [errorAlert]="true" />
+        <div>
+          Toolbar:
+          <bx-draft-bar [compact]="true" [hasDraft]="true" draftText="2 moves" state="waiting" waitingText="Waiting for CI" />
+        </div>
+      </div>
+      <p class="hint" data-testid="draft-events">{{ draftEvent() || 'no event yet' }}</p>
+
+      <h3>Batch band</h3>
+      <div class="bx-stack bx-gap-2" data-testid="batch-bands">
+        @for (b of batchBands; track b.id) {
+          <bx-batch-band [batch]="b" (open)="batchEvent.set('open: ' + $event.id)" />
+        }
+        <bx-batch-band [batch]="batchBands[0]" [genes]="true" />
+        <bx-batch-band
+          [batch]="batchBands[2]"
+          [genes]="true"
+          colourBy="category"
+          [statusLabels]="{ waiting: 'in attesa' }"
+          doneLabel="fatti"
+          hoursLeftLabel="h rimaste"
+        />
+      </div>
+      <div class="bx-stack bx-gap-2" data-testid="batch-bands-steps">
+        <bx-batch-band [batch]="steppedBand" [stacked]="true" (stepOpen)="batchEvent.set('step: ' + $event)" />
+        <bx-batch-band
+          [batch]="steppedBand"
+          [queued]="true"
+          [statusLabels]="{ running: 'in corso' }"
+          [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
+        />
+        <bx-batch-band
+          [batch]="movedBand"
+          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+        />
+      </div>
+      <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
+
+      <h3>Group panel</h3>
+      <div class="group-panel-demo" data-testid="group-panel">
+        <bx-group-panel
+          [heading]="'Night run, Thursday (' + key + ')'"
+          kind="Night run"
+          [meta]="['Queue A', 'starts 22:00', '5 h']"
+          [steps]="groupSteps"
+          [actions]="groupActions"
+          (stepOpen)="groupEvent.set('step: ' + $event)"
+          (action)="groupEvent.set('action: ' + $event)"
+          (closed)="groupEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="group-events">{{ groupEvent() || 'no event yet' }}</p>
+
+      <h3>Search popover</h3>
+      <bx-search-popover
+        data-testid="search-popover"
+        [kinds]="searchKinds"
+        [results]="searchResults()"
+        [(query)]="searchQuery"
+        [limit]="2"
+        [fields]="[
+          { id: 'id', label: 'ID' },
+          { id: 'title', label: 'Title' },
+        ]"
+        [(fieldsOn)]="searchFields"
+        [projects]="[
+          { id: 'a', label: 'Project A', icon: '🅰' },
+          { id: 'b', label: 'Project B', icon: '🅱' },
+        ]"
+        [(projectsOn)]="searchProjects"
+        placeholder="Search records, steps, areas"
+        (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
+      />
+      <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+      <h3>River</h3>
+      <bx-river
+        data-testid="river"
+        [queues]="['Queue A', 'Queue B']"
+        [batches]="riverBatches"
+        nowLabel="now 16:40"
+        [lanes]="[
+          { id: 'n1', label: 'Night 9 Dec 01:00', planned: true },
+          { id: 'n2', label: 'Night 10 Dec 01:00', planned: false },
+        ]"
+        [blockers]="riverBlockers"
+        [pool]="riverPool"
+        [milestones]="[{ id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2' }]"
+        [parked]="riverParked"
+        (stepOpen)="riverEvent.set('step: ' + $event)"
+        (stepMenu)="riverEvent.set('menu: ' + $event.id)"
+        (groupExpand)="riverEvent.set('expand: ' + $event)"
+        [trains]="riverTrains"
+        [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
+        (open)="riverEvent.set('open: ' + $event.id)"
+      />
+      <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
+      <h4>A queue that starts later, stacked on demand</h4>
+      <bx-river
+        data-testid="river-queues"
+        [queues]="['Queue A', { name: 'Queue C', start: 'starts tomorrow 01:00' }]"
+        [batches]="riverQueueBatches"
+        nowLabel="now 16:40"
+        [stacked]="riverStacked()"
+        (stackToggle)="toggleRiverStack($event)"
+      />
+      <h3>River what-if</h3>
+      <bx-river
+        data-testid="river-whatif"
+        [queues]="['Queue A', 'Queue B', 'Queue C']"
+        [batches]="riverWhatIfBatches"
+        nowLabel="now 16:40"
+        [pool]="riverPool"
+        [milestones]="[{ id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2' }]"
+        [changes]="[
+          { id: 'r-4', text: 'starts 2 h earlier' },
+          { id: 'S-51', text: 'ready tomorrow 07:00, was 11:00' },
+          { id: 'm-1', text: 'was 14 Dec' },
+        ]"
+        [whatIf]="{
+          summary: '+1 agent now: Queue C takes 3 steps, Docs complete 2 days earlier',
+          added: ['Queue C', 'r-9'],
+          baseline: { queues: ['Queue A', 'Queue B'], batches: riverBatches, pool: riverPool },
+        }"
+        (apply)="riverWhatIfEvent.set('apply')"
+        (discard)="riverWhatIfEvent.set('discard')"
+      />
+      <p class="hint" data-testid="river-whatif-events">{{ riverWhatIfEvent() || 'no event yet' }}</p>
+
+      <h3>Work graph</h3>
+      <p class="hint">
+        <button
+          type="button"
+          [attr.aria-pressed]="workGraphLines() === 'under'"
+          data-testid="work-graph-lines"
+          (click)="workGraphLines.set(workGraphLines() === 'gaps' ? 'under' : 'gaps')"
+        >
+          Lines under the cards
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="workGraphShape() === 'square'"
+          data-testid="work-graph-shape"
+          (click)="workGraphShape.set(workGraphShape() === 'rounded' ? 'square' : 'rounded')"
+        >
+          Right angles
+        </button>
+      </p>
+      <bx-work-graph
+        #workGraphRef
+        [showControls]="true"
+        [lines]="workGraphLines()"
+        [lineShape]="workGraphShape()"
+        (lineSelect)="workGraphEvent.set('lineSelect: ' + $event.from + ' -> ' + $event.to)"
+        (visibleNodes)="workGraphVisible.set($event)"
+        [label]="'Work graph (' + key + ')'"
+        [nodes]="workGraphNodes"
+        [edges]="workGraphEdges"
+        [selectedIds]="workGraphSelected()"
+        [handleTemplate]="workGraphHandle"
+        (nodeOpen)="workGraphEvent.set('nodeOpen: ' + $event)"
+        (selectionToggle)="toggleWorkGraph($event.id)"
+        (lassoSelect)="lassoWorkGraph($event)"
+        (menuRequest)="workGraphEvent.set('menuRequest: ' + $event)"
+      />
+      <ng-template #workGraphHandle><span class="hint" aria-hidden="true">⠿</span></ng-template>
+      <p class="hint" data-testid="work-graph-events">{{ workGraphEvent() }}</p>
+      <p class="hint" data-testid="work-graph-visible">
+        On screen: {{ workGraphVisible().join(', ') || 'none' }} ·
+        <button
+          type="button"
+          class="bx-btn"
+          data-testid="work-graph-scroll-to"
+          (click)="workGraphRef.scrollTo(workGraphNodes[workGraphNodes.length - 1].id)"
+        >
+          Jump to last step
+        </button>
+      </p>
+      <p class="hint">
+        In Italian, with no checkbox or menu: hover or focus a card to light its lineage.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-it"
+        lang="it"
+        [label]="'Grafo dei lavori (' + key + ')'"
+        [nodes]="workGraphNodes"
+        [edges]="workGraphEdges"
+        [labels]="workGraphItalian"
+        [selectable]="false"
+        [menu]="false"
+        [highlight]="workGraphLineage()"
+        (nodeFocus)="workGraphFocus.set($event)"
+      />
+      <p class="hint">Matrix rows by lane; each card and row names its queue with a runner icon.</p>
+      <bx-work-graph
+        data-testid="work-graph-lanes"
+        layoutMode="matrix"
+        matrixRowsBy="lane"
+        matrixColumnsBy="state"
+        [showControls]="true"
+        [label]="'Work by lane (' + key + ')'"
+        [nodes]="workGraphLaneNodes"
+        [edges]="[]"
+      />
+
+      <h3>Gantt timeline</h3>
+      <bx-gantt
+        [label]="'Forecast (' + key + ')'"
+        [items]="ganttItems"
+        [markers]="ganttMarkers"
+        today="2026-12-07"
+        (itemSelect)="ganttSelected.set($event)"
+      />
+      <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
+
+      <h3>Calendar</h3>
+      <bx-calendar
+        [label]="'Schedule (' + key + ')'"
+        anchorDate="2026-12-07"
+        [sessions]="calendarSessions()"
+        [nightSlots]="calendarNightSlots"
+        [marks]="calendarMarks()"
+        [lanes]="{ sessions: 'You', nights: 'Night' }"
+        (sessionMove)="moveCalendarSession($event)"
+        (dayToggle)="toggleCalendarMark($event)"
+        (itemSelect)="calendarEvent.set('item: ' + $event)"
+        (slotSelect)="calendarEvent.set('free: ' + $event.id)"
+        (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
+        (nightSelect)="calendarEvent.set('night: ' + $event.id)"
+      />
+      <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Planner (week and month, the same cells)</h4>
+      <bx-calendar
+        data-testid="calendar-planner"
+        [label]="'Plan (' + key + ')'"
+        anchorDate="2026-12-07"
+        [planner]="true"
+        [sessions]="[
+          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+          { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+        ]"
+        [nightSlots]="[
+          { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
+          { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
+        ]"
+        (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
+        (daySelect)="calendarEvent.set('day: ' + $event)"
+        (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
+        (nightSelect)="calendarEvent.set('night: ' + $event.id)"
+      />
+
+      <h3>Loading</h3>
+      <div data-testid="loading" aria-busy="true">
+        <bx-skeleton label="Loading the queue" />
+      </div>
+      <bx-skeleton label="Loading the cards" shape="card" [count]="1" />
+      <bx-skeleton label="Loading the table" shape="row" [count]="2" />
+      <p><bx-spinner label="Refreshing" /></p>
+
+      <h3>Sortable list</h3>
+      <bx-sortable-list
+        [label]="'Build order (' + key + ')'"
+        [items]="sortableItems()"
+        (orderChange)="applySortableOrder($event)"
+      />
+      <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+
+      <h3>List row</h3>
+      <div class="bx-stack bx-gap-2" data-testid="list-rows">
+        <bx-list-row
+          label="Relay north"
+          detail="online · 12 ms"
+          icon="check"
+          [interactive]="true"
+          [active]="listRow() === 'north'"
+          (rowSelect)="listRow.set('north')"
+        >
+          <bx-button bx-list-row-trailing size="sm" variant="ghost">Details</bx-button>
+        </bx-list-row>
+        <bx-list-row
+          label="Relay south"
+          detail="offline since 09:10 · in view"
+          icon="warning"
+          [interactive]="true"
+          [active]="listRow() === 'south'"
+          [inView]="true"
+          (rowSelect)="listRow.set('south')"
+        />
+        <bx-list-row label="Relay east" detail="a static row, not selectable" />
+      </div>
+      <p class="hint" data-testid="list-row-selected">rowSelect: {{ listRow() || 'none' }}</p>
+
+      <h3>Tabs</h3>
+      <bx-tabs
+        [label]="'Relay views (' + key + ')'"
+        [tabs]="demoTabs"
+        [(selected)]="demoTab"
+        data-testid="tabs"
+      >
+        <ng-template bxTabPanel="status">
+          <p class="flush">Three relays online, one in maintenance.</p>
+        </ng-template>
+        <ng-template bxTabPanel="queue">
+          <p class="flush">Four messages waiting, oldest first.</p>
+        </ng-template>
+        <ng-template bxTabPanel="log">
+          <p class="flush">The log tab is disabled in this sample.</p>
+        </ng-template>
+      </bx-tabs>
+
+      <h3>Status row</h3>
+      <div class="bx-stack bx-gap-2" data-testid="status-rows">
+        <bx-status-row label="Relay north" status="ok" tone="ok" detail="online · 12 ms">
+          <bx-button bx-status-row-actions size="sm" variant="ghost">Details</bx-button>
+        </bx-status-row>
+        <bx-status-row label="Relay south" status="offline" tone="danger" detail="since 09:10" />
+        <bx-status-row label="Relay east" status="waiting" tone="accent" />
+      </div>
+
+      <h3>Approval card</h3>
+      <bx-approval-card
+        [heading]="'Clear relay queue (' + key + ')'"
+        [headingLevel]="3"
+        effect="This clears the relay's queue and pairings."
+        data-testid="approval-card"
+        (approved)="approval.set(key + ': approved')"
+        (rejected)="approval.set(key + ': rejected')"
+      >
+        <p class="flush">Relay south asks to reset to its defaults.</p>
+      </bx-approval-card>
+      <p class="hint" data-testid="approval-result">{{ approval() || 'no decision yet' }}</p>
+
+      <h3>Empty state</h3>
+      <div class="bx-stack bx-gap-2" data-testid="empty-states">
+        <bx-empty-state
+          title="No relays yet"
+          hint="Pair a relay to see it here."
+          actionLabel="Pair a relay"
+          (action)="emptyAction.set(key)"
+        >
+          <bx-icon bx-empty-state-icon name="search" />
+        </bx-empty-state>
+        <bx-empty-state title="Nothing waits" hint="Approvals appear here when a step needs you." />
+      </div>
+      <p class="hint" data-testid="empty-action">
+        {{ emptyAction() ? 'action: ' + emptyAction() : 'no action yet' }}
+      </p>
+
+      <h3>Filter bar and data table</h3>
+      <div class="bx-stack bx-gap-2" data-testid="table-demo">
+        <bx-filter-bar [filters]="tableFilters" [(values)]="filterValues" />
+        <bx-data-table
+          [label]="'Relays (' + key + ')'"
+          [columns]="tableColumns"
+          [rows]="tableRows()"
+          [selectable]="true"
+          (rowSelect)="tableSelected.set($event)"
+          (sortChange)="tableSort.set($event ? $event.column + ' ' + $event.direction : 'none')"
+        />
+      </div>
+      <p class="hint" data-testid="table-selected">rowSelect: {{ tableSelected() || 'none' }}</p>
+      <p class="hint" data-testid="table-sort">sortChange: {{ tableSort() }}</p>
+      <div data-testid="table-panel-demo">
+        <bx-data-table
+          [label]="'Projects (' + key + ')'"
+          [columns]="projectColumns"
+          [rows]="projectRows"
+          [rowPanel]="projectPanel"
+        />
+        <ng-template #projectPanel let-row>
+          <p class="hint">{{ row.id }}: the project's steps open here, in place.</p>
+        </ng-template>
+      </div>
+      <div class="bx-stack bx-gap-2" data-testid="table-group-demo">
+        <div class="row">
+          <bx-button size="sm" variant="ghost" (pressed)="setGroupFolds(key, [])">Expand all</bx-button>
+          <bx-button size="sm" variant="ghost" (pressed)="setGroupFolds(key, groupIds)">Collapse all</bx-button>
+        </div>
+        <bx-data-table
+          [label]="'Areas (' + key + ')'"
+          [columns]="groupColumns"
+          [rows]="groupRows"
+          [folded]="groupFolds()[key] ?? []"
+          (foldedChange)="setGroupFolds(key, $event)"
+        />
+      </div>
+
+      <h3>Dialog</h3>
+      <div class="row" data-testid="dialog-demo">
+        <bx-button size="sm" (pressed)="openDialog.set(key)">Open dialog ({{ key }})</bx-button>
+        <bx-dialog
+          [open]="openDialog() === key"
+          [heading]="'Reset relay (' + key + ')'"
+          (closed)="openDialog.set(null)"
+        >
+          <p class="flush">Reset the relay to its defaults? This clears its queue and pairings.</p>
+          <bx-button bx-dialog-actions variant="primary" (pressed)="openDialog.set(null)">Confirm</bx-button>
+          <bx-button bx-dialog-actions variant="ghost" (pressed)="openDialog.set(null)">Cancel</bx-button>
+        </bx-dialog>
+      </div>
+
+      <h3>Side sheet</h3>
+      <div class="side-sheet-box" data-testid="side-sheet-demo">
+        <div class="row">
+          @for (relay of sideRelays; track relay) {
+            <bx-button size="sm" (pressed)="sideSheet.set({ key, relay })">{{ relay }} ({{ key }})</bx-button>
+          }
+        </div>
+        <bx-dialog
+          side
+          [open]="sideSheet()?.key === key"
+          [heading]="sideSheet()?.relay + ' (' + key + ')'"
+          resizeLabel="Resize the detail"
+          (closed)="closeSideSheet(key)"
+        >
+          <p class="flush">Queue depth, pairings and the last sync of this relay show here, beside the list.</p>
+        </bx-dialog>
+      </div>
+
+      <h3>Toast</h3>
+      <div class="bx-stack bx-gap-2" data-testid="toasts">
+        <bx-toast message="Relay north joined the mesh." tone="ok" />
+        <bx-toast message="Queue depth above 40." tone="warn" />
+        <bx-toast message="Relay south unreachable." tone="danger" />
+        <bx-toast message="Sync scheduled for 09:30." />
+      </div>
+      <div class="row" data-testid="timed-toast-demo">
+        <bx-button size="sm" (pressed)="timedToast.set(key)">Show timed toast</bx-button>
+      </div>
+      @if (timedToast() === key) {
+        <bx-toast
+          message="Saved the relay settings."
+          tone="ok"
+          [duration]="600"
+          (dismissed)="timedToast.set(null)"
+          data-testid="timed-toast"
+        />
+      }
+
+      <h3>Charts</h3>
+      <div class="bx-stack bx-gap-4" data-testid="charts">
+        <bx-line-chart
+          [label]="'Probe readings (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          [series]="lineSeries"
+          [bands]="lineBands"
+          [markers]="lineMarkers"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
+        <bx-line-chart
+          data-testid="line-chart-local"
+          [label]="'Probe readings, local time (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          timeZone="local"
+          [series]="lineSeries"
+          [bands]="lineBands"
+          [markers]="lineMarkers"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
+        <bx-bar-chart
+          [label]="'Flights per month (' + key + ')'"
+          unit="flights"
+          [bars]="barData"
+          categoryHeader="Month"
+        />
+        <bx-bar-chart
+          [label]="'Open steps per repository (' + key + ')'"
+          orientation="horizontal"
+          [bars]="barStepsData"
+          categoryHeader="Repository"
+          valueHeader="Open steps"
+        />
+        <bx-stacked-bar-chart
+          [label]="'Records per status (' + key + ')'"
+          [categories]="stackCategories"
+          [series]="stackSeries"
+          categoryHeader="Repository"
+        />
+        <div class="columns-pair" data-testid="column-charts">
+          <bx-bar-chart
+            data-testid="bar-chart-columns"
+            [label]="'Flights as columns (' + key + ')'"
+            orientation="vertical"
+            unit="flights"
+            [bars]="barData"
+            categoryHeader="Month"
+          />
+          <bx-stacked-bar-chart
+            data-testid="stacked-bar-columns"
+            [label]="'Records as columns (' + key + ')'"
+            orientation="vertical"
+            [categories]="stackCategories"
+            [series]="stackSeries"
+            categoryHeader="Repository"
+          />
+        </div>
+        <div class="columns-pair" data-testid="icon-charts">
+          <bx-bar-chart
+            [label]="'Open steps by project icon (' + key + ')'"
+            orientation="vertical"
+            [bars]="barIconData"
+            categoryHeader="Repository"
+            valueHeader="Open steps"
+          />
+          <bx-stacked-bar-chart
+            [label]="'Records by project icon (' + key + ')'"
+            orientation="vertical"
+            [categories]="stackCategories"
+            [categoryIcons]="stackIcons"
+            [series]="stackSeries"
+            categoryHeader="Repository"
+          />
+        </div>
+        <bx-donut-chart
+          [label]="'Battery states (' + key + ')'"
+          unit="packs"
+          [slices]="donutSlices"
+          [maxSlices]="5"
+        />
+        <bx-sunburst-chart
+          [label]="'Hours left by project (' + key + ')'"
+          unit="h"
+          [data]="sunburstTree"
+        />
+      </div>
+
+      @if (key === 'eva') {
+        <h3>Nested theme</h3>
+        <div class="nested" data-bx-theme="base" data-testid="nested-theme">
+          <bx-card><p class="flush">A base card inside eva: themes nest without leaking.</p></bx-card>
+          <bx-badge tone="ok">ok</bx-badge>
+        </div>
+      }
+
+      <h3>Surfaces</h3>
+      <div class="grid">
+        @for (sample of samplesFor(key); track sample.name) {
+          <div>
+            <h4>{{ sample.name }}</h4>
+            <bx-surface
+              [surface]="sample.surface"
+              [imageUrlPattern]="imagePattern"
+              (chosen)="imageChoice.set(key + ': ' + ($event.candidateId ?? 'none'))"
+            />
+          </div>
+        }
+      </div>
+      <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
+    </ng-template>
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+    .page-head {
+      padding: var(--bx-space-6) var(--bx-space-6) 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--bx-font-size-2xl);
+    }
+    .theme,
+    .variants,
+    .variant {
+      padding: var(--bx-space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-3);
+    }
+    .variant {
+      padding: var(--bx-space-3);
+      border: var(--bx-line-width) solid var(--bx-border);
+    }
+    h2,
+    h3,
+    h4,
+    .flush {
+      margin: 0;
+    }
+    h4 {
+      font-size: var(--bx-font-size-sm);
+      color: var(--bx-text-muted);
+      margin-bottom: var(--bx-space-2);
+    }
+    .swatches {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: var(--bx-space-2);
+    }
+    .swatches li {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .swatch {
+      inline-size: 24px;
+      block-size: 24px;
+      border: var(--bx-line-width) solid var(--bx-border);
+    }
+    .brand {
+      padding: 2px var(--bx-space-2);
+      background: var(--bx-brand-bg);
+      color: var(--bx-brand-fg);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .series-green {
+      color: var(--bx-series-green);
+    }
+    .series-orange {
+      color: var(--bx-series-orange);
+    }
+    .series-blue {
+      color: var(--bx-series-blue);
+    }
+    /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
+    .side-sheet-box {
+      position: relative;
+      transform: translateZ(0);
+      min-block-size: 20rem;
+      padding: var(--bx-space-3);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    /* two column charts side by side (F-019): they pair up when there is room and stack on a phone */
+    .columns-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: var(--bx-space-4);
+      min-inline-size: 0;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+      gap: var(--bx-space-3);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+    }
+    .field label {
+      font-size: var(--bx-font-size-sm);
+      color: var(--bx-text-muted);
+    }
+    .group-panel-demo {
+      max-block-size: 220px;
+      max-inline-size: 480px;
+    }
+    .group-panel-demo bx-group-panel {
+      block-size: 220px;
+    }
+    .swipe-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 28rem;
+    }
+    .hint {
+      font-size: var(--bx-font-size-sm);
+      color: var(--bx-text-muted);
+    }
+    .card-room {
+      display: flex;
+      flex-direction: column;
+      block-size: 240px;
+      margin-block-start: var(--bx-space-3);
+    }
+    .card-fill-list {
+      margin: 0;
+      overflow: auto;
+    }
+    .stats {
+      --bx-grid-min: 9rem;
+    }
+    .three {
+      --bx-columns: 3;
+    }
+    .safe {
+      --bx-safe-min: var(--bx-space-3);
+      border: var(--bx-line-width) dashed var(--bx-border);
+    }
+    .icons {
+      --bx-grid-min: 10rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .icons li {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .nested {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-3);
+      padding: var(--bx-space-4);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--bx-space-4);
+    }
+    .step-card-demo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bx-space-1);
+      max-inline-size: 320px;
+    }
+    .step-card-demo[data-size='box'] {
+      block-size: 84px;
+    }
+  `,
+})
+export class App {
+  protected readonly themes = THEMES;
+  protected readonly swipeConfirmed = signal(0);
+  /** An invented 8 × 8 pixel-art sprite, inline: the catalogue loads nothing from another origin. */
+  protected readonly sprite = SPRITE;
+  protected readonly tones = BADGE_TONES;
+  protected readonly icons = ICON_NAMES;
+  protected readonly fillSteps = Array.from({ length: 20 }, (_, i) => i + 1);
+  protected readonly workshopViews = [
+    { icon: 'graph', label: 'Graph' },
+    { icon: 'tree', label: 'Tree' },
+    { icon: 'kanban', label: 'Kanban' },
+    { icon: 'treemap', label: 'Treemap' },
+    { icon: 'list', label: 'List' },
+    { icon: 'timeline', label: 'Timeline' },
+  ];
+  protected readonly buttonVariants = BUTTON_VARIANTS;
+  protected readonly filterText = signal('relay-01');
+  protected readonly selectedChannel = signal('ch-1');
+  protected readonly channelOptions: readonly SelectOption[] = [
+    { value: 'ch-1', label: 'Primary channel' },
+    { value: 'ch-2', label: 'Backup channel' },
+    { value: 'ch-3', label: 'Standby (offline)', disabled: true },
+  ];
+  protected readonly selectedRoute = signal('rt-alpha');
+  protected readonly groupedRouteOptions: readonly SelectOption[] = [
+    { value: 'rt-alpha', label: 'Alpha relay', group: 'Local' },
+    { value: 'rt-beta', label: 'Beta relay', group: 'Local' },
+    { value: 'rt-cloud', label: 'Fallback uplink', group: 'Remote' },
+  ];
+  protected readonly selectedModel = signal('north-7b');
+  protected readonly modelSort = signal<ComboboxSort>('given');
+  protected readonly modelOptions: readonly ComboboxOption[] = [
+    {
+      value: 'north-7b',
+      label: 'North 7B',
+      group: 'General',
+      rank: 82,
+      hint: 'Quick replies · 7B · 82%',
+    },
+    {
+      value: 'south-4b',
+      label: 'South 4B',
+      group: 'General',
+      rank: 64,
+      hint: 'Short summaries · 4B · 64%',
+    },
+    {
+      value: 'forge-14b',
+      label: 'Forge Coder 14B',
+      group: 'Coding',
+      rank: 94,
+      hint: 'Long refactors · 14B · 94%',
+    },
+    {
+      value: 'anvil-7b',
+      label: 'Anvil Coder 7B',
+      group: 'Coding',
+      rank: 79,
+      hint: 'Quick fixes · 7B · 79%',
+    },
+    {
+      value: 'optic-8b',
+      label: 'Optic Vision 8B',
+      group: 'Vision',
+      rank: 76,
+      hint: 'Reads screenshots · 8B · 76%',
+    },
+  ];
+  protected readonly lineSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy',
+      name: 'Canopy',
+      tone: 'accent',
+      points: [
+        { x: Date.UTC(2026, 10, 27, 6, 0), y: 21.4 },
+        { x: Date.UTC(2026, 10, 27, 9, 0), y: 23.1 },
+        { x: Date.UTC(2026, 10, 27, 12, 0), y: 24.6 },
+        { x: Date.UTC(2026, 10, 27, 15, 0), y: 22.8 },
+      ],
+    },
+    {
+      id: 'root',
+      name: 'Root zone',
+      tone: 'green',
+      points: [
+        { x: Date.UTC(2026, 10, 27, 6, 0), y: 19.8 },
+        { x: Date.UTC(2026, 10, 27, 9, 0), y: 20.4 },
+        { x: Date.UTC(2026, 10, 27, 12, 0), y: 21.2 },
+        { x: Date.UTC(2026, 10, 27, 15, 0), y: 20.7 },
+      ],
+    },
+  ];
+  protected readonly lineBands: readonly LineChartBand[] = [
+    { min: 20, max: 25, tone: 'ok', label: 'Target band (20–25 °C)' },
+  ];
+  protected readonly lineMarkers: readonly LineChartMarker[] = [
+    { at: Date.UTC(2026, 10, 27, 9, 0), label: 'Ventilation cycle' },
+  ];
+  protected readonly barData: readonly BarChartDatum[] = [
+    { label: 'Aug', value: 7 },
+    { label: 'Sep', value: 12 },
+    { label: 'Oct', value: 9 },
+    { label: 'Nov', value: 4 },
+  ];
+  protected readonly barStepsData: readonly BarChartDatum[] = [
+    { label: 'relay', value: 14 },
+    { label: 'garden', value: 6 },
+    { label: 'hangar', value: 9 },
+  ];
+  /** F-023: a project's icon on the axis, its name on hover and in the table. */
+  protected readonly barIconData: readonly BarChartDatum[] = [
+    { label: 'relay', value: 14, icon: '📡' },
+    { label: 'garden', value: 6, icon: '🪴' },
+    { label: 'hangar', value: 9, icon: '🛩' },
+  ];
+  protected readonly stackIcons: Readonly<Record<string, string>> = {
+    relay: '📡',
+    garden: '🪴',
+    hangar: '🛩',
+  };
+  protected readonly stackCategories: readonly string[] = ['relay', 'garden', 'hangar'];
+  protected readonly stackSeries: readonly StackedBarSeries[] = [
+    { name: 'Open', values: [5, 2, 4] },
+    { name: 'In progress', values: [3, 1, 2] },
+    { name: 'Verified', values: [6, 3, 1] },
+  ];
+  protected readonly donutSlices: readonly DonutChartSlice[] = [
+    { label: 'Ready', value: 8 },
+    { label: 'Storage charge', value: 4 },
+    { label: 'Check due', value: 2 },
+    { label: 'Charging', value: 3 },
+    { label: 'Retired', value: 1 },
+    { label: 'Lent out', value: 1 },
+  ];
+  protected readonly sunburstTree: SunburstNode = {
+    label: 'Solution',
+    children: [
+      {
+        label: 'Relay',
+        children: [
+          {
+            label: 'Radio',
+            children: [
+              { label: 'Pairing', value: 6 },
+              { label: 'Range test', value: 3 },
+            ],
+          },
+          { label: 'Power', value: 4 },
+        ],
+      },
+      {
+        label: 'Garden',
+        children: [
+          { label: 'Sensors', value: 5 },
+          { label: 'Watering', value: 2 },
+        ],
+      },
+      { label: 'Docs', value: 1 },
+    ],
+  };
+  protected readonly stepCardSizes = STEP_CARD_SIZES;
+  protected readonly stepCardSelected = signal(false);
+  protected readonly stepCardEvent = signal('');
+  protected readonly draftEvent = signal('');
+  protected readonly batchEvent = signal('');
+  protected readonly groupEvent = signal('');
+  protected readonly groupActions: readonly GroupPanelAction[] = [
+    { id: 'pause', label: 'Pause' },
+    { id: 'move', label: 'Move' },
+    { id: 'stop', label: 'Stop', tone: 'danger' },
+  ];
+  protected readonly groupSteps: readonly StepCardItem[] = [
+    {
+      id: 'S-11',
+      title: 'Draw the river legend',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '2 h · agent',
+    },
+    {
+      id: 'S-12',
+      title: 'Sort the table by date',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '1.5 h · agent',
+    },
+    {
+      id: 'S-13',
+      title: 'Write the release notes',
+      projectMark: '▲',
+      projectLabel: 'Sample',
+      meta: '1 h · agent',
+    },
+    {
+      id: 'S-14',
+      title: 'Check the phone layout',
+      projectMark: '▲',
+      projectLabel: 'Sample',
+      meta: '0.5 h · owner',
+    },
+  ];
+  protected readonly searchEvent = signal('');
+  protected readonly searchQuery = signal('');
+  protected readonly searchFields = signal<readonly string[]>(['id', 'title']);
+  protected readonly searchProjects = signal<readonly string[]>(['a', 'b']);
+  protected readonly searchKinds = [
+    { id: 'record', label: 'Records' },
+    { id: 'step', label: 'Steps' },
+    { id: 'area', label: 'Areas' },
+  ];
+  private readonly searchAll: readonly (SearchResult & { readonly project: string })[] = [
+    { kind: 'record', id: 'R-1', title: 'River page', icon: '🅰', project: 'a' },
+    { kind: 'record', id: 'R-2', title: 'River colours', icon: '🅱', project: 'b' },
+    { kind: 'step', id: 'R-1-T01', title: 'River zones', icon: '🅰', project: 'a' },
+    { kind: 'step', id: 'R-1-T02', title: 'River lanes', icon: '🅰', project: 'a' },
+    { kind: 'step', id: 'R-2-T01', title: 'River blockers', icon: '🅱', project: 'b' },
+    { kind: 'area', id: 'river', title: 'The river', project: 'a' },
+  ];
+  /** The app filters: by the typed words in the fields switched on, and by the projects switched on. */
+  protected readonly searchResults = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const fields = this.searchFields();
+    return this.searchAll.filter(
+      (r) =>
+        this.searchProjects().includes(r.project) &&
+        ((fields.includes('id') && r.id.toLowerCase().includes(q)) ||
+          (fields.includes('title') && r.title.toLowerCase().includes(q))),
+    );
+  });
+  protected readonly riverEvent = signal('');
+  protected readonly riverWhatIfEvent = signal('');
+  protected readonly riverBlockers: readonly RiverBlocker[] = [
+    { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
+    {
+      id: 'S-31',
+      title: 'Read the old ledger',
+      text: 'waits on X-7, not in any backlog',
+      kind: 'problem',
+    },
+  ];
+  protected readonly batchBands: readonly BatchBandItem[] = (
+    [
+      ['b-1', 'A·1', 'Queue A', 10, 10, 0, 'done'],
+      ['b-2', 'A·2', 'Queue A', 6, 10, 9.5, 'running'],
+      ['b-3', 'B·1', 'Queue B', 2, 10, 14, 'waiting'],
+      ['b-4', 'B·2', 'Queue B', 0, 8, 16, 'blocked'],
+    ] as const
+  ).map(([id, label, queue, done, total, hoursLeft, status]) => ({
+    id,
+    label,
+    queue,
+    done,
+    total,
+    hoursLeft,
+    status,
+    steps: Array.from({ length: total }, (_, i) => ({
+      id: `${id}-${i}`,
+      area: workGraphAreaStyle(['core', 'web', 'docs'][i % 3]!, ['core', 'web', 'docs']),
+      category: workGraphAreaStyle(['code', 'docs'][i % 2]!, ['code', 'docs']),
+      waiting: status !== 'done' && i >= done + 2,
+    })),
+  }));
+  /** F-033-T14: a skipped step with its reason and where it went, and a step carried from an earlier batch. */
+  protected readonly movedBand: BatchBandItem = {
+    id: 'q2-4',
+    label: 'Q2·4',
+    queue: 'Queue 2',
+    done: 1,
+    total: 3,
+    hoursLeft: 2,
+    status: 'running',
+    steps: [
+      { id: 'S-51', state: 'done' },
+      {
+        id: 'S-52',
+        state: 'skipped',
+        reason: 'waits on a design review',
+        carriedTo: { id: 'q2-5', label: 'Q2·5' },
+      },
+      { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+    ],
+  };
+  protected readonly steppedBand: BatchBandItem = {
+    id: 'b-5',
+    label: 'A·5',
+    queue: 'Queue A',
+    done: 2,
+    total: 5,
+    hoursLeft: 6,
+    status: 'running',
+    steps: (
+      [
+        ['S-41', 'done', 'Draw the band'],
+        ['S-42', 'done', 'Test the band'],
+        ['S-43', 'running', 'Wire the river to the queue so every batch lands with its train'],
+        ['S-44', 'todo', 'Check the colours', true],
+        ['S-45', 'todo', 'Write the guide', false, true],
+      ] as const
+    ).map(([id, state, title, owner, waitsOnOwner]) => ({
+      id,
+      state,
+      owner,
+      waitsOnOwner,
+      category: workGraphAreaStyle(owner ? 'docs' : 'code', ['code', 'docs']),
+      card: {
+        id,
+        title,
+        projectMark: '📡',
+        projectLabel: 'Relay',
+        categoryIcon: owner ? 'owner-check' : 'code',
+        categoryLabel: owner ? 'Owner check' : 'Code',
+        state: state === 'done' ? ('done' as const) : ('available' as const),
+        stateWord: state === 'todo' ? 'to do' : state,
+        meta: '2 h · 18:00',
+      },
+    })),
+  };
+  protected readonly riverQueueBatches: readonly RiverBatch[] = [
+    { ...this.batchBands[1]!, id: 'q-1', queue: 'Queue A', zone: 'running' },
+    { ...this.batchBands[3]!, id: 'q-2', queue: 'Queue C', zone: 'queued' },
+  ];
+  protected readonly riverStacked = signal<readonly string[]>([]);
+  protected toggleRiverStack(queue: string): void {
+    this.riverStacked.update((list) =>
+      list.includes(queue) ? list.filter((q) => q !== queue) : [...list, queue],
+    );
+  }
+  protected readonly riverBatches: readonly RiverBatch[] = [
+    { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
+    { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
+    { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
+    { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
+    {
+      ...this.batchBands[1]!,
+      id: 'r-5',
+      label: 'A·3',
+      status: 'waiting',
+      zone: 'future',
+      dependsOn: ['r-2'],
+    },
+    {
+      ...this.batchBands[2]!,
+      id: 'r-6',
+      label: 'B·3',
+      status: 'waiting',
+      zone: 'future',
+    },
+    {
+      ...this.batchBands[1]!,
+      id: 'r-7',
+      label: 'A·4',
+      status: 'waiting',
+      zone: 'future',
+    },
+  ];
+  protected readonly riverTrains: readonly RiverTrain[] = [
+    {
+      id: 't-1',
+      label: 'Train 3',
+      state: 'passed',
+      landed: true,
+      day: 'Tue 9 Dec',
+      prs: [{ label: '#31', state: 'passed', merged: true }],
+    },
+    {
+      id: 't-2',
+      label: 'Train 4',
+      state: 'running',
+      prs: [
+        { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
+        { label: '#42', state: 'running' },
+        { label: '#43', state: 'failed' },
+        { label: '#44', state: 'waiting' },
+      ],
+    },
+  ];
+  /** F-033-T12: the river with a what-if: one batch more, in a new Queue C. */
+  protected readonly riverWhatIfBatches: readonly RiverBatch[] = [
+    ...this.riverBatches,
+    { ...this.batchBands[1]!, id: 'r-9', queue: 'Queue C', label: 'C·1', zone: 'running' },
+  ];
+  protected readonly riverPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g-1',
+      label: '~22:00 today',
+      steps: [
+        {
+          id: 'S-51',
+          title: 'Write the river guide',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          area: 'Docs',
+          areaStyle: workGraphAreaStyle('docs', ['core', 'web', 'docs']),
+          meta: '2 h',
+          dependsOn: ['r-4'],
+        },
+        {
+          id: 'S-52',
+          title: 'Check the colours on a phone',
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          meta: '1 h',
+          owner: true,
+        },
+      ],
+    },
+    {
+      id: 'g-2',
+      label: 'tomorrow ~01:00',
+      day: 'Fri 12 Dec',
+      steps: [{ id: 'S-53', title: 'Ship the river', projectMark: '🛰', meta: '3 h' }],
+    },
+    { id: 'g-3', label: 'next week', day: 'Mon 15 Dec', count: 6 },
+  ];
+  protected readonly riverParked: readonly RiverBlocker[] = [
+    { id: 'S-61', title: 'Old idea', text: 'parked until January' },
+  ];
+  protected readonly stepCardItem: StepCardItem = {
+    id: 'S-02',
+    title: 'Build core',
+    projectMark: '📡',
+    projectLabel: 'Relay',
+    area: 'Core',
+    areaStyle: { area: 'Core', colorSlot: 'series-blue', pattern: 'stripe' },
+    state: 'available',
+    stateWord: 'available',
+    rank: 2,
+    meta: '3 h',
+    start: '2026-12-07',
+    end: '2026-12-10',
+    critical: true,
+    tone: 'accent',
+    categoryIcon: 'code',
+    categoryLabel: 'Code',
+  };
+  protected readonly workGraphNodes: readonly WorkGraphNode[] = [
+    {
+      id: 'S-01',
+      label: 'Design contract',
+      rank: 1,
+      remainingHours: 0,
+      actualHours: 1,
+      slack: null,
+      state: 'done',
+      critical: false,
+    },
+    {
+      id: 'S-02',
+      label: 'Build core',
+      rank: 2,
+      remainingHours: 3,
+      actualHours: null,
+      slack: 0,
+      state: 'available',
+      critical: true,
+    },
+    {
+      id: 'S-03',
+      label: 'Write guide',
+      rank: 3,
+      remainingHours: 1,
+      actualHours: null,
+      slack: 2,
+      state: 'available',
+      critical: false,
+    },
+    {
+      id: 'S-04',
+      label: 'Owner check',
+      rank: 4,
+      remainingHours: 0.5,
+      actualHours: null,
+      slack: 0,
+      state: 'locked',
+      critical: true,
+    },
+  ];
+  /** F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks. */
+  protected readonly workGraphLaneNodes: readonly WorkGraphNode[] = [
+    {
+      id: 'L-01',
+      label: 'Port the parser',
+      rank: 1,
+      remainingHours: 2,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+      lane: 'agent',
+      queue: 'Q1',
+    },
+    {
+      id: 'L-02',
+      label: 'Long test run',
+      rank: 2,
+      remainingHours: 6,
+      actualHours: null,
+      slack: null,
+      state: 'locked',
+      critical: false,
+      lane: 'night',
+      queue: 'Q2',
+    },
+    {
+      id: 'L-03',
+      label: 'Pick a colour',
+      rank: 3,
+      remainingHours: 0.5,
+      actualHours: null,
+      slack: null,
+      state: 'available',
+      critical: false,
+      lane: 'owner',
+    },
+    {
+      id: 'L-04',
+      label: 'Write the guide',
+      rank: 4,
+      remainingHours: 1,
+      actualHours: null,
+      slack: null,
+      state: 'done',
+      critical: false,
+      lane: 'agent',
+      queue: 'Q1',
+    },
+  ];
+  protected readonly workGraphEdges: readonly WorkGraphEdge[] = [
+    { from: 'S-01', to: 'S-02', critical: false },
+    { from: 'S-01', to: 'S-03', critical: false },
+    { from: 'S-02', to: 'S-04', critical: true },
+    { from: 'S-03', to: 'S-04', critical: false },
+  ];
+  protected readonly sortableItems = signal<readonly SortableItem[]>([
+    { id: 'survey', label: 'Site survey', detail: 'roof access and power' },
+    { id: 'mount', label: 'Mount antenna', detail: 'mast and bracket' },
+    { id: 'cable', label: 'Run cable', detail: 'shielded, grounded' },
+    { id: 'test', label: 'Test link' },
+  ]);
+  protected readonly sortableOrder = signal<readonly string[]>([]);
+  protected readonly workGraphSelected = signal<readonly string[]>([]);
+  protected readonly workGraphEvent = signal('');
+  protected readonly ganttSelected = signal('');
+  protected readonly ganttItems: GanttItem[] = [
+    {
+      id: 'G-01',
+      label: 'Core tokens',
+      group: 'Library',
+      // F-029-T03: an instant with its time; the Day view places it at 09:00, the others on its day.
+      start: '2026-12-07T09:00',
+      end: '2026-12-10',
+      tone: 'accent',
+      // F-029-T02: a compact row: an icon and a short label on the left, the full text in the bar's details.
+      icon: 'check',
+      short: 'G-01',
+      detail: 'Core tokens for every theme, with their contrast checks',
+    },
+    {
+      id: 'G-02',
+      // F-029-T02: a title longer than its bar: the bar shows a placeholder, the details the whole title.
+      label: 'Weekend build: the catalogue, the package and the release notes for every theme',
+      group: 'Library',
+      start: '2026-12-12',
+      end: '2026-12-14',
+      tone: 'ok',
+      icon: '🧱',
+      short: 'G-02',
+    },
+    { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
+  ];
+  protected readonly ganttMarkers: GanttMarker[] = [
+    { id: 'M-1', label: 'Beta', date: '2026-12-14', kind: 'milestone' },
+    { id: 'M-2', label: 'Launch', date: '2026-12-18', kind: 'goal' },
+  ];
+  protected readonly calendarSessions = signal<CalendarSession[]>([
+    {
+      id: 'SES-1',
+      date: '2026-12-07',
+      label: 'Owner check',
+      items: ['F-01', 'F-02'],
+      time: { start: '19:00', end: '20:30' },
+    },
+    {
+      id: 'SES-2',
+      date: '2026-12-13',
+      label: 'Session · 90 min · F-05 · Check the relay antenna, F-06 · Label the spare cables',
+      items: [
+        {
+          id: 'I-1',
+          icon: '📡',
+          title: 'Review the contract',
+          duration: '45 min',
+          description: 'Read the draft and mark the open points before the call',
+        },
+      ],
+    },
+  ]);
+  protected readonly calendarEvent = signal('');
+  protected readonly calendarNightSlots: CalendarNightSlot[] = [
+    {
+      id: 'N-1',
+      date: '2026-12-08',
+      items: ['F-03'],
+      hours: 4,
+      model: 'gemma4:12b',
+      time: { start: '23:00', end: '05:00' },
+    },
+    {
+      id: 'N-2',
+      date: '2026-12-13',
+      items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
+      hours: 6,
+      model: 'gemma4:12b',
+      free: 2,
+    },
+  ];
+  protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
+    { date: '2026-12-08', kind: 'holiday', label: 'Immaculate Conception' },
+    { date: '2026-12-12', kind: 'off' },
+  ]);
+  /** The host saves a day toggle: the mark is added, or removed when the day has it. */
+  protected toggleCalendarMark(ev: { date: string; kind: CalendarMarkKind }): void {
+    this.calendarMarks.update((marks) =>
+      marks.some((m) => m.date === ev.date && m.kind === ev.kind)
+        ? marks.filter((m) => !(m.date === ev.date && m.kind === ev.kind))
+        : [...marks, { date: ev.date, kind: ev.kind }],
+    );
+  }
+  protected moveCalendarSession(ev: { id: string; date: string }): void {
+    this.calendarSessions.update((list) =>
+      list.map((s) => (s.id === ev.id ? { ...s, date: ev.date } : s)),
+    );
+  }
+  protected readonly workGraphVisible = signal<readonly string[]>([]);
+  protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
+  protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
+  protected readonly workGraphItalian: Partial<WorkGraphLabels> = {
+    graph: 'Grafo',
+    textList: 'Elenco',
+    view: '(vista)',
+    lineFrom: 'Linea da',
+    lineTo: 'a',
+    dependsOn: 'Dipende da',
+    unlocks: 'Sblocca',
+    critical: 'critico',
+    slack: 'di margine',
+    cycle: 'Ciclo di dipendenze',
+    done: 'fatto',
+    available: 'pronto',
+    locked: 'in attesa',
+    blocked: 'bloccato',
+    needs: 'serve',
+    waits: 'attende',
+  };
+  protected readonly workGraphFocus = signal<string | null>(null);
+  /** The focused card's upstream and downstream are its lineage; every other card is dimmed. */
+  protected readonly workGraphLineage = computed(() => {
+    const focus = this.workGraphFocus();
+    if (!focus) return {};
+    const lineage = new Set([focus]);
+    for (const dir of ['from', 'to'] as const) {
+      const other = dir === 'from' ? 'to' : 'from';
+      const queue = [focus];
+      for (let id = queue.pop(); id; id = queue.pop()) {
+        for (const e of this.workGraphEdges) {
+          if (e[other] === id && !lineage.has(e[dir])) {
+            lineage.add(e[dir]);
+            queue.push(e[dir]);
+          }
+        }
+      }
+    }
+    return Object.fromEntries(
+      this.workGraphNodes.map((n) => [n.id, lineage.has(n.id) ? 'lineage' : 'dim']),
+    ) as Record<string, WorkGraphHighlight>;
+  });
+  /** Opening another theme's sheet closes this one; its late `closed` must not clear the new one. */
+  protected closeSideSheet(key: string): void {
+    if (this.sideSheet()?.key === key) this.sideSheet.set(null);
+  }
+
+  protected toggleWorkGraph(id: string): void {
+    this.workGraphSelected.update((ids) =>
+      ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
+    );
+  }
+  /** The lasso replaces the selection, or adds to it with Shift. */
+  protected lassoWorkGraph(ev: { ids: readonly string[]; add: boolean }): void {
+    this.workGraphSelected.update((ids) => (ev.add ? [...new Set([...ids, ...ev.ids])] : ev.ids));
+    this.workGraphEvent.set(`lassoSelect: ${ev.ids.join(', ')}${ev.add ? ' (add)' : ''}`);
+  }
+  protected readonly listRow = signal('');
+  protected readonly demoTab = signal('status');
+  protected readonly openDialog = signal<string | null>(null);
+  protected readonly sideRelays = ['Relay north', 'Relay south'];
+  protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
+  protected readonly timedToast = signal<string | null>(null);
+  protected readonly approval = signal('');
+  protected readonly emptyAction = signal('');
+  protected readonly tableColumns: readonly TableColumn[] = [
+    { id: 'name', label: 'Relay', sortable: true },
+    { id: 'channel', label: 'Channel', hint: 'The radio channel it listens on' },
+    {
+      id: 'queue',
+      label: 'Queue',
+      sortable: true,
+      align: 'end',
+      hint: 'Messages waiting to be sent',
+    },
+  ];
+  protected readonly tableFilters: readonly FilterDefinition[] = [
+    { id: 'q', kind: 'text', label: 'Search relays', placeholder: 'Type a relay name' },
+    {
+      id: 'channel',
+      kind: 'select',
+      label: 'Channel',
+      options: [
+        { value: '', label: 'All channels' },
+        { value: 'ch-1', label: 'Primary channel' },
+        { value: 'ch-2', label: 'Backup channel' },
+      ],
+    },
+  ];
+  protected readonly filterValues = signal<Readonly<Record<string, string>>>({});
+  protected readonly tableRows = computed(() => {
+    const q = (this.filterValues()['q'] ?? '').trim().toLowerCase();
+    const channel = this.filterValues()['channel'] ?? '';
+    return TABLE_ROWS.filter(
+      (row) =>
+        (!q ||
+          String(row.cells['name'] ?? '')
+            .toLowerCase()
+            .includes(q)) &&
+        (!channel || row.cells['channel'] === channel),
+    );
+  });
+  /** F-006-T10: the file tree demo; src loads its children when first opened, as a host would. */
+  protected readonly fileTree = signal<readonly FileTreeEntry[]>([
+    { path: 'src', name: 'src', kind: 'folder' },
+    {
+      path: 'docs',
+      name: 'docs',
+      kind: 'folder',
+      children: [{ path: 'docs/guide.md', name: 'guide.md', kind: 'file' }],
+    },
+    { path: 'README.md', name: 'README.md', kind: 'file' },
+  ]);
+  protected readonly fileTreeOpen = signal<Record<string, readonly string[]>>({});
+  protected readonly fileTreeSelected = signal('');
+  protected setFileTreeOpen(key: string, open: readonly string[]): void {
+    this.fileTreeOpen.update((all) => ({ ...all, [key]: open }));
+  }
+  protected loadFolder(path: string): void {
+    this.fileTree.update((list) =>
+      list.map((e) =>
+        e.path === path && !e.children
+          ? {
+              ...e,
+              children: [
+                { path: 'src/app', name: 'app', kind: 'folder', children: [] },
+                { path: 'src/main.ts', name: 'main.ts', kind: 'file' },
+                {
+                  path: 'src/station-weather-forecast-adapter.service.ts',
+                  name: 'station-weather-forecast-adapter.service.ts',
+                  kind: 'file',
+                },
+              ],
+            }
+          : e,
+      ),
+    );
+  }
+  /**
+   * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
+   * from a slot (Radio) or, F-044-T02, any colour token (Mast).
+   * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
+   */
+  protected readonly projectColumns: readonly TableColumn[] = [
+    { id: 'project', label: 'Project' },
+    { id: 'area', label: 'Area' },
+    { id: 'steps', label: 'Steps', align: 'end' },
+    { id: 'checked', label: 'Checked', sortable: true },
+  ];
+  protected readonly projectRows: readonly TableRow[] = [
+    {
+      id: 'relay',
+      expandable: true,
+      cells: {
+        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
+        steps: '3',
+        checked: '1 Jan',
+      },
+      sort: { checked: '2027-01-01' },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: { kind: 'icon', icon: '📡', name: 'Antenna' },
+        area: { kind: 'area', label: 'Mast', colorToken: '--bx-warn' },
+        steps: '1',
+        checked: '11 Dec',
+      },
+      sort: { checked: '2026-12-11' },
+    },
+  ];
+  /**
+   * F-003-T09: group rows that fold the rows under them; folds kept per theme, with Expand all and Collapse all.
+   * F-044-T03: a meter cell shows the steps done as a bar beside its number, on group rows too.
+   */
+  protected readonly groupColumns: readonly TableColumn[] = [
+    { id: 'area', label: 'Area', sortable: true },
+    { id: 'steps', label: 'Steps', sortable: true, align: 'end' },
+    { id: 'done', label: 'Done', sortable: true },
+  ];
+  protected readonly groupRows: readonly TableRow[] = [
+    {
+      id: 'group:build',
+      cells: {
+        area: 'Build',
+        steps: '7',
+        done: { kind: 'meter', value: 43, max: 100, label: '43 %', words: 'Build: 3 of 7 done' },
+      },
+    },
+    {
+      id: 'web',
+      group: 'group:build',
+      cells: {
+        area: { kind: 'area', label: 'Web', colorSlot: 'series-blue' },
+        steps: '4',
+        done: { kind: 'meter', value: 50, max: 100, label: '50 %', words: 'Web: 2 of 4 done' },
+      },
+    },
+    {
+      id: 'core',
+      group: 'group:build',
+      cells: {
+        area: { kind: 'area', label: 'Core', colorSlot: 'series-orange' },
+        steps: '3',
+        done: { kind: 'meter', value: 33, max: 100, label: '33 %', words: 'Core: 1 of 3 done' },
+      },
+    },
+    {
+      id: 'group:run',
+      cells: {
+        area: 'Run',
+        steps: '2',
+        done: { kind: 'meter', value: 100, max: 100, label: '100 %', words: 'Run: 2 of 2 done' },
+      },
+    },
+    {
+      id: 'ops',
+      group: 'group:run',
+      cells: {
+        area: { kind: 'area', label: 'Ops', colorSlot: 'series-green' },
+        steps: '2',
+        done: { kind: 'meter', value: 100, max: 100, label: '100 %', words: 'Ops: 2 of 2 done' },
+      },
+    },
+  ];
+  protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];
+  protected readonly groupFolds = signal<Readonly<Record<string, readonly string[]>>>({});
+  protected setGroupFolds(key: string, folded: readonly string[]): void {
+    this.groupFolds.update((all) => ({ ...all, [key]: folded }));
+  }
+  /** F-030-T01: the menu demo, one open theme at a time. */
+  protected readonly menuItems: readonly MenuItem[] = [
+    { label: 'Open', value: 'open' },
+    { label: 'Archive', value: 'archive', disabled: true },
+    { label: 'Rename', value: 'rename' },
+    { label: 'Delete', value: 'delete' },
+    // B-027-T01: a label wider than the menu's 160 px minimum, as NERV's "Dai priorità a questo".
+    { label: 'Prioritise this one and what it needs', value: 'prioritise' },
+  ];
+  protected readonly openMenu = signal('');
+  protected readonly menuAt = signal<MenuPoint | null>(null);
+  protected readonly menuChosen = signal('');
+  /** F-006-T13: which theme's Details panel is shown. */
+  protected readonly shownDetails = signal<Readonly<Record<string, boolean>>>({});
+  protected toggleDetails(key: string): void {
+    this.shownDetails.update((shown) => ({ ...shown, [key]: !shown[key] }));
+  }
+  protected readonly tableSelected = signal('');
+  protected readonly tableSort = signal('none');
+  /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
+  protected readonly imagePattern = /^data:image\/svg\+xml,/;
+  protected readonly imageChoice = signal('');
+  protected readonly demoTabs: readonly TabItem[] = [
+    { id: 'status', label: 'Status' },
+    { id: 'queue', label: 'Queue' },
+    { id: 'log', label: 'Log', disabled: true },
+  ];
+  protected applySortableOrder(ids: readonly string[]): void {
+    const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
+    this.sortableItems.set(ids.map((id) => byId.get(id)!));
+    this.sortableOrder.set(ids);
+  }
+  protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
+  protected readonly variantThemeOptions = options(VARIANT_THEMES);
+  protected readonly modeOptions = options(MODES);
+  /** The switcher's choice, checked part by part, on the preview's data-bx-theme, -mode and -accent. */
+  protected readonly variantTheme = signal<string>('simple');
+  /** The accents the chosen theme takes: mono only for simple and eva (F-038-T01). */
+  protected readonly accentOptions = computed(() =>
+    options(THEME_ACCENTS[themeChoice({ theme: this.variantTheme() }).theme]),
+  );
+  protected readonly variantMode = signal<string>('dark');
+  protected readonly variantAccent = signal<string>('orange');
+  protected readonly preview = computed(() =>
+    themeChoice({
+      theme: this.variantTheme(),
+      mode: this.variantMode(),
+      accent: this.variantAccent(),
+    }),
+  );
+  private readonly byKey = new Map([...THEMES, 'variant'].map((k) => [k, samples(k)]));
+  protected samplesFor(key: string) {
+    return this.byKey.get(key) ?? [];
+  }
+}

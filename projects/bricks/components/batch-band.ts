@@ -1,0 +1,484 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, output } from '@angular/core';
+import { BxBadge, type BadgeTone } from './badge';
+import { BxDisclosure } from './disclosure';
+import { BxIcon } from './icon';
+import { BxMeter, type MeterTone } from './meter';
+import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
+import type { WorkGraphAreaStyle } from './work-graph-layout';
+
+export const BATCH_BAND_STATUSES = ['running', 'waiting', 'done', 'blocked'] as const;
+export type BatchBandStatus = (typeof BATCH_BAND_STATUSES)[number];
+
+/** One step of a batch, drawn as one cell when zoomed out. */
+export interface BatchBandStep {
+  readonly id: string;
+  readonly area?: WorkGraphAreaStyle | null;
+  readonly category?: WorkGraphAreaStyle | null;
+  /** A waiting step's cell is hatched. */
+  readonly waiting?: boolean;
+  /** F-033-T09: the step's state, drawn as one icon per step with its name in words. */
+  readonly state?: BatchBandStepState;
+  /** The owner's step: its icon is the owner's and its name says so. */
+  readonly owner?: boolean;
+  /** An agent step that waits on an owner step: a small "you" mark. */
+  readonly waitsOnOwner?: boolean;
+  /** The step as a full card, for the stacked look. */
+  readonly card?: StepCardItem;
+  /** F-033-T14: why a skipped step was skipped, in its tooltip and its name. */
+  readonly reason?: string;
+  /** F-033-T14: the earlier batch a carried step came from. */
+  readonly carriedFrom?: BatchBandLink;
+  /** F-033-T14: the later batch a skipped step was carried to. */
+  readonly carriedTo?: BatchBandLink;
+}
+
+/** F-033-T14: another batch a step moved from or to: its id and its label. */
+export interface BatchBandLink {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** F-033-T14: a carried or skipped step's link to the other batch, selected. */
+export interface BatchBandItemSelect {
+  readonly step: string;
+  readonly batch: string;
+}
+
+export const BATCH_BAND_STEP_STATES = ['done', 'running', 'todo', 'skipped'] as const;
+export type BatchBandStepState = (typeof BATCH_BAND_STEP_STATES)[number];
+
+/** The band's step words (F-033-T09), English by default. */
+export interface BatchBandLabels {
+  /** Names the list of step icons. */
+  readonly steps: string;
+  readonly done: string;
+  readonly running: string;
+  readonly todo: string;
+  /** Said after an owner step's state. */
+  readonly owner: string;
+  /** Said after the state of a step that waits on an owner step. */
+  readonly waitsOnOwner: string;
+  /** The small mark beside such a step's icon. */
+  readonly you: string;
+  /** F-033-T14: a skipped step's state. */
+  readonly skipped: string;
+  /** F-033-T14: the count, "2 skipped", and its "of" ("4 done, 2 skipped of 6"). */
+  readonly skippedCount: string;
+  readonly of: string;
+  /** F-033-T14: before the other batch's label, "from Q1·6" and "to Q1·8". */
+  readonly from: string;
+  readonly to: string;
+}
+
+const DEFAULT_LABELS: BatchBandLabels = {
+  steps: 'Steps',
+  done: 'done',
+  running: 'running',
+  todo: 'to do',
+  owner: 'yours',
+  waitsOnOwner: 'waits on you',
+  you: 'you',
+  skipped: 'skipped',
+  skippedCount: 'skipped',
+  of: 'of',
+  from: 'from',
+  to: 'to',
+};
+
+const STEP_ICON: Record<Exclude<BatchBandStepState, 'skipped'>, string> = {
+  done: 'check',
+  running: 'runner',
+  todo: 'chevron-right',
+};
+
+/** One batch: a queue's closed run of steps. */
+export interface BatchBandItem {
+  readonly id: string;
+  /** Queue and number, for example "Q1·7". */
+  readonly label: string;
+  readonly queue: string;
+  readonly done: number;
+  readonly total: number;
+  readonly hoursLeft: number;
+  readonly status: BatchBandStatus;
+  readonly steps: readonly BatchBandStep[];
+}
+
+const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
+  running: 'accent',
+  waiting: 'warn',
+  done: 'ok',
+  blocked: 'danger',
+};
+
+/**
+ * One batch as a band (F-033-T01; NERV's batch river, layout A): its label and queue, a meter of steps done, the
+ * count and the hours left, and its status as a word on a toned badge. `genes` zooms it out to a strip of one cell per
+ * step, coloured by the step's area or category (`colourBy`), a waiting cell hatched. The band is one button: a click
+ * or Enter emits the batch. Every word is an input (English by default).
+ */
+@Component({
+  selector: 'bx-batch-band',
+  imports: [NgTemplateOutlet, BxBadge, BxDisclosure, BxIcon, BxMeter, BxStepCard],
+  host: {
+    '[attr.data-status]': 'batch().status',
+    '[attr.data-genes]': 'genes() || null',
+    '[attr.data-queued]': "queued() ? '' : null",
+  },
+  template: `
+    <div class="bx-bb-frame">
+    <button type="button" class="bx-bb" [attr.aria-label]="name()" (click)="open.emit(batch())">
+      <span class="bx-bb-head">
+        <span class="bx-bb-label">{{ batch().label }}&ngsp;</span>
+        @if (!genes()) {
+          <span class="bx-bb-queue">{{ batch().queue }}&ngsp;</span>
+        }
+        <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>&ngsp;
+      </span>
+      @if (genes()) {
+        <span class="bx-bb-genes" aria-hidden="true">
+          @for (cell of cells(); track cell.id) {
+            <span
+              class="bx-bb-cell"
+              [style.--bx-bb-cell-bg]="cell.bg"
+              [attr.data-pattern]="cell.pattern"
+              [attr.data-waiting]="cell.waiting || null"
+            ></span>
+          }
+        </span>
+      } @else {
+        <bx-meter
+          aria-hidden="true"
+          label=""
+          [value]="batch().done"
+          [max]="batch().total"
+          [tone]="tone()"
+        />
+        <span class="bx-bb-meta">
+          <span>{{ doneText() }}&ngsp;</span>
+          <span>{{ hoursText() }}</span>
+        </span>
+      }
+    </button>
+    @if (icons().length) {
+      <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
+        @for (i of icons(); track i.id) {
+          <li
+            [attr.data-state]="i.state"
+            [attr.data-owner]="i.owner ? '' : null"
+            [attr.title]="i.icon ? null : i.name"
+          >
+            @if (i.icon) {
+              <bx-icon [name]="i.icon" [label]="i.name" />
+            } @else {
+              <span class="bx-bb-skip" aria-hidden="true">↷</span>
+              <span class="bx-bb-sr">{{ i.name }}</span>
+            }
+            @if (i.waitsOnOwner) {
+              <span class="bx-bb-you" aria-hidden="true">{{ words().you }}</span>
+            }
+            @if (i.link) {
+              <button
+                type="button"
+                class="bx-bb-carry"
+                (click)="itemSelect.emit({ step: i.id, batch: i.link.id })"
+              >
+                {{ i.link.text }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (stacked() && !genes()) {
+      <div class="bx-bb-stack">
+        @for (s of openCards(); track s.id) {
+          <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+        }
+        @if (doneCards().length) {
+          <bx-disclosure [summary]="doneCards().length + ' ' + doneLabel()">
+            @for (s of doneCards(); track s.id) {
+              <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+            }
+          </bx-disclosure>
+        }
+      </div>
+    }
+    </div>
+    <ng-template #cardTpl let-s>
+      <bx-step-card
+        size="row"
+        [item]="s.card"
+        [attr.title]="s.card.id + ' ' + s.card.title"
+        [style.--bx-sc-tone]="s.edge"
+        (open)="stepOpen.emit($event)"
+      />
+    </ng-template>
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+    .bx-bb-frame {
+      display: grid;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+    }
+    :host([data-queued]) .bx-bb-frame {
+      border-style: dashed;
+      border-width: calc(var(--bx-line-width) * 2);
+    }
+    .bx-bb {
+      display: grid;
+      gap: var(--bx-space-1);
+      inline-size: 100%;
+      box-sizing: border-box;
+      padding: var(--bx-space-2) var(--bx-space-3);
+      border: 0;
+      border-radius: var(--bx-radius);
+      background: transparent;
+      color: var(--bx-text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-bb-frame:has(.bx-bb:hover) {
+      border-color: var(--bx-accent);
+    }
+    .bx-bb:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 2px;
+    }
+    :host([data-status='blocked']) .bx-bb-frame {
+      border: calc(var(--bx-line-width) * 3) dashed var(--bx-danger);
+    }
+    .bx-bb-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .bx-bb-label {
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-bb-queue,
+    .bx-bb-meta {
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-bb-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--bx-space-2);
+    }
+    .bx-bb-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      list-style: none;
+    }
+    .bx-bb-steps li {
+      display: inline-flex;
+      align-items: flex-start;
+      color: var(--bx-text-muted);
+    }
+    .bx-bb-steps li[data-state='done'] {
+      color: var(--bx-ok);
+    }
+    .bx-bb-steps li[data-state='running'] {
+      color: var(--bx-accent);
+    }
+    .bx-bb-steps li[data-owner] {
+      color: var(--bx-warn);
+    }
+    .bx-bb-steps li[data-state='skipped'] {
+      position: relative;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-bb-skip {
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-bb-sr {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .bx-bb-carry {
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: 0;
+      background: none;
+      color: var(--bx-accent);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .bx-bb-carry:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 2px;
+    }
+    .bx-bb-you {
+      font-size: var(--bx-font-size-xs, 0.7em);
+      line-height: 1;
+      color: var(--bx-text);
+    }
+    .bx-bb-stack {
+      display: grid;
+      gap: var(--bx-space-1);
+      padding: 0 var(--bx-space-2) var(--bx-space-2);
+      min-inline-size: 0;
+    }
+    .bx-bb-genes {
+      display: flex;
+      gap: 2px;
+    }
+    .bx-bb-cell {
+      flex: 1 1 0;
+      min-inline-size: 4px;
+      block-size: 12px;
+      border-radius: 2px;
+      background: var(--bx-bb-cell-bg, var(--bx-text-muted));
+    }
+    .bx-bb-cell[data-pattern='stripe'] {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-bb-cell[data-pattern='diag'] {
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
+      );
+    }
+    .bx-bb-cell[data-waiting] {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent 0 2px,
+        var(--bx-surface) 2px 4px
+      );
+      outline: var(--bx-line-width) solid var(--bx-bb-cell-bg, var(--bx-text-muted));
+      outline-offset: -1px;
+    }
+  `,
+})
+export class BxBatchBand {
+  readonly batch = input.required<BatchBandItem>();
+  /** Zoomed out: a strip of one cell per step instead of the meter and the counts. */
+  readonly genes = input(false);
+  /** What a cell's colour says: the step's area (default) or its category. */
+  readonly colourBy = input<'area' | 'category'>('area');
+  readonly statusLabels = input<Partial<Record<BatchBandStatus, string>>>({});
+  readonly doneLabel = input('done');
+  readonly hoursLeftLabel = input('h left');
+  /** F-033-T09: a queued batch, drawn dashed. */
+  readonly queued = input(false);
+  /** F-033-T09: the steps as full step cards (`BatchBandStep.card`), the done ones folded into one line. */
+  readonly stacked = input(false);
+  /** The step words (F-033-T09). */
+  readonly labels = input<Partial<BatchBandLabels>>({});
+
+  readonly open = output<BatchBandItem>();
+  /** A stacked step card's id. */
+  readonly stepOpen = output<string>();
+  /** F-033-T14: a carried step's "from" or a skipped step's "to": the step and the other batch's id. */
+  readonly itemSelect = output<BatchBandItemSelect>();
+
+  protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  /** One icon per step once a step carries a state; none zoomed out to genes. */
+  protected readonly icons = computed(() => {
+    const steps = this.batch().steps;
+    if (this.genes() || !steps.some((s) => s.state)) return [];
+    const w = this.words();
+    return steps.map((s) => {
+      const state = s.state ?? 'todo';
+      const extra =
+        state === 'skipped'
+          ? (s.reason ?? null)
+          : s.owner
+            ? w.owner
+            : s.waitsOnOwner
+              ? w.waitsOnOwner
+              : null;
+      const other = s.carriedFrom ?? s.carriedTo;
+      return {
+        id: s.id,
+        state,
+        owner: !!s.owner,
+        waitsOnOwner: !s.owner && !!s.waitsOnOwner,
+        icon:
+          state === 'skipped'
+            ? null
+            : s.owner && state !== 'done'
+              ? 'owner-check'
+              : STEP_ICON[state],
+        name: `${s.id}: ${w[state]}${extra ? `, ${extra}` : ''}`,
+        link: other
+          ? { id: other.id, text: `${s.carriedFrom ? w.from : w.to} ${other.label}` }
+          : null,
+      };
+    });
+  });
+  private readonly cards = computed(() =>
+    this.batch()
+      .steps.filter((s) => s.card)
+      .map((s) => ({
+        id: s.id,
+        done: s.state === 'done',
+        card: s.card!,
+        edge: s.category ? AREA_COLOR_TOKEN[s.category.colorSlot] : null,
+      })),
+  );
+  protected readonly openCards = computed(() => this.cards().filter((c) => !c.done));
+  protected readonly doneCards = computed(() => this.cards().filter((c) => c.done));
+
+  protected readonly tone = computed(() => STATUS_TONE[this.batch().status]);
+  protected readonly statusWord = computed(() => {
+    const s = this.batch().status;
+    return this.statusLabels()[s] ?? s;
+  });
+  /** F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". */
+  protected readonly doneText = computed(() => {
+    const { done, total, steps } = this.batch();
+    const skipped = steps.filter((s) => s.state === 'skipped').length;
+    if (!skipped) return `${done}/${total} ${this.doneLabel()}`;
+    const w = this.words();
+    return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
+  });
+  protected readonly hoursText = computed(
+    () => `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
+  );
+  // B-013: the name starts with the words the band shows, in their order (zoomed out the queue is not shown, so it
+  // follows the status), so it contains the visible text.
+  protected readonly name = computed(() =>
+    (this.genes()
+      ? [this.batch().label, this.statusWord(), this.batch().queue]
+      : [this.batch().label, this.batch().queue, this.statusWord()]
+    )
+      .concat(this.doneText(), this.hoursText())
+      .join(', '),
+  );
+  protected readonly cells = computed(() =>
+    this.batch().steps.map((s) => {
+      const style = this.colourBy() === 'category' ? s.category : s.area;
+      return {
+        id: s.id,
+        bg: style ? AREA_COLOR_TOKEN[style.colorSlot] : 'var(--bx-text-muted)',
+        pattern: style?.pattern ?? 'solid',
+        waiting: !!s.waiting,
+      };
+    }),
+  );
+}

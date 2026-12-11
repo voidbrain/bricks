@@ -1,0 +1,67 @@
+import { ICONS, ICON_NAMES, ICON_VIEWBOX, iconPaths, isIconName } from './icons';
+
+describe('icon foundations', () => {
+  it('ships a small set, each drawn on the same 24 px box', () => {
+    expect(ICON_VIEWBOX).toBe('0 0 24 24');
+    expect(ICON_NAMES.length).toBeGreaterThanOrEqual(10);
+    // A small set, grown on real demand (41 with F-017-T16's runner).
+    expect(ICON_NAMES.length).toBeLessThanOrEqual(48);
+    expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
+  });
+
+  it('draws every icon with path data only: no colour, no markup, no remote reference', () => {
+    for (const name of ICON_NAMES) {
+      const paths = iconPaths(name);
+      expect(paths.length).toBeGreaterThan(0);
+      for (const d of paths) expect(d).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/);
+    }
+  });
+
+  it('has the Workshop toolbar and view icons (F-006-T14)', () => {
+    for (const name of [
+      'collapse-all',
+      'expand-all',
+      'show-done',
+      'hide-to-verify',
+      'dependency-lines',
+      'flow-lines',
+      'chain',
+      'area',
+      'record',
+      'graph',
+      'tree',
+      'kanban',
+      'treemap',
+      'list',
+      'timeline',
+    ]) {
+      expect(isIconName(name)).toBe(true);
+    }
+  });
+
+  it('has an icon for each step category (F-006-T17, for 𖣂 NERV F-164-T22)', () => {
+    for (const name of [
+      'code',
+      'docs',
+      'research',
+      'evaluation',
+      'owner-check',
+      'night-run',
+      'purchase',
+      'hardware',
+    ]) {
+      expect(isIconName(name)).toBe(true);
+    }
+  });
+
+  it('has a runner icon for a queue mark (F-017-T16, for 𖣂 NERV F-185-T06)', () => {
+    expect(isIconName('runner')).toBe(true);
+  });
+
+  it('recognises only known icon names', () => {
+    expect(isIconName('check')).toBe(true);
+    expect(isIconName('Check')).toBe(false);
+    expect(isIconName('constructor')).toBe(false);
+    expect(isIconName(undefined)).toBe(false);
+  });
+});

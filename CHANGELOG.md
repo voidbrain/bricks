@@ -1,0 +1,363 @@
+# Changelog
+
+All notable changes to `@voidbrain/bricks` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0 a minor version may break: each entry says what breaks and how to move.
+
+`npm run check:changelog` fails when the version in `projects/bricks/package.json` has no `## [X.Y.Z] - YYYY-MM-DD` heading here. The release that publishes a version sets its date to the release day.
+
+## [Unreleased]
+
+## [0.24.0] - 2026-12-11
+
+Summary table, batch band and release parts for 𖣂 NERV: bx-data-table folding group rows, the area cell's colour token and the meter cell (F-003-T09, F-044-T02, F-044-T03), skipped and carried steps on batch bands (F-033-T14), bx-swipe-confirm (F-046-T01), the publish step retrying Sigstore (B-030) and the combobox test fix (B-036).
+
+### Added
+- `bx-swipe-confirm` (F-046-T01, for 𖣂 NERV F-191-T10): swipe to confirm a consequential action, with a tap fallback. A drag of the thumb to the end of the track (pointer or touch) emits `confirm` once; a partial drag springs back; a button beside the track, named with `label`, confirms by a tap, a key or a screen reader (the track itself is hidden from readers); `hint` gives the track's words; `disabled`. After a confirm it stays done; draw a new one to ask again. Nothing breaks.
+- `bx-data-table` group rows that fold (F-003-T09, for 𖣂 NERV F-198-T07): a row's `group` names the id of its group row; the group row's first cell gets a chevron button (named with the row, `aria-expanded`) that folds the rows under it, and `[(folded)]` binds the folded group ids, so the consumer keeps them across reloads and offers Expand all and Collapse all. A sort keeps each row under its group row. Rows without a group draw as before. Nothing breaks.
+- `bx-data-table` area cell colour token (F-044-T02, for 𖣂 NERV F-166-T30): `TableAreaCell` takes `colorToken`, any CSS colour custom property (such as `--app-area-3`), instead of `colorSlot`, so a consumer draws its own area colours without overriding Bricks tokens; a name that is not `--name` draws no colour. The square's border keeps 3:1 as before. Nothing breaks for `colorSlot` users; `TableAreaCell` is now a type alias of the two forms.
+- `bx-data-table` meter cell (F-044-T03, for 𖣂 NERV F-198-T08): `TableMeterCell` (`value`, `max`, the number as `label`, `words` naming the bar for screen readers, an optional `colorToken` for the bar) draws a `bx-meter` beside its number; the column sorts by `value`; a group row can carry one; at 320 px the bar shrinks before the number wraps. Nothing breaks, except that a `switch` over `TableCell['kind']` meets the new `meter`.
+- `bx-batch-band` and `bx-river` skipped and carried steps (F-033-T14, for 𖣂 NERV F-185-T19): a `BatchBandStep` may be `skipped` with a `reason` (↷, the reason in its tooltip and its name, not counted as done; the count reads "4 done, 2 skipped of 6"), and carry `carriedFrom` or `carriedTo` (`BatchBandLink`: the other batch's id and label), shown as a "from Q1·6" or "to Q1·8" link that emits `itemSelect` (`BatchBandItemSelect`: step and batch ids); `bx-river` emits it too. New words in `BatchBandLabels`: `skipped`, `skippedCount`, `of`, `from`, `to`. Nothing breaks, except that `BATCH_BAND_STEP_STATES` and a `switch` over `BatchBandStepState` meet the new `skipped`.
+
+## [0.23.0] - 2026-12-11
+
+River v2 parts for 𖣂 NERV: the Landing zone with trains, the future as a flow, batch band step icons, narrow queue columns with Stack and Now, the six-level zoom, lines without a selection, the what-if preview, and the planner calendar with session and night selection. Breaking for `bx-river` users: the zoom and the `days` input change (below).
+
+### Removed
+- **Breaking**: `bx-river`'s zoom is bx-gantt's six levels (F-033-T11, 𖣂 NERV owner 2026-12-11): `RiverZoom` is `GanttZoom` (`day`, `week`, `month`, `3m`, `6m`, `all`; Day by default), shown as a `bx-select` named Zoom; the Hours level, the genes view (the river no longer passes `genes` to its bands) and the − + buttons are gone, and so are `RiverLabels.hours`, `day`, `week`, `genes`, `zoomIn` and `zoomOut`. To move: give a level's word in `labels.zoomLevels` (keyed by level), and map a saved `hours` to `day` and `genes` to `week` or wider. From Month out the pool folds each group to its label and count (assumption, see F-033-T11).
+- **Breaking**: `bx-river`'s `days` input, the `RiverDay`, `RiverNight` and `RiverMark` types and `RiverBatch.day` are gone (F-033-T08, 𖣂 NERV river v2: nights and owner sessions move to a calendar beside the river). To move: drop `[days]` and `day`; a future batch stays in the future zone's columns; give the work in no batch as `pool` groups instead, their `day` drawing the day lines.
+
+### Added
+- `bx-river` lines without a selection (F-033-T05, for 𖣂 NERV F-181-T08, owner 2026-12-09): every dependency line shows thin and muted (each batch or pool step from what it needs, and each batch from the one before it in its queue, the new `RiverLink` kind `queue`), the selected batch's lines stronger in the accent as before; a line to a step in no batch ends at its pool chip. `riverAllLinks(batches, pool)` gives every line. Nothing breaks, except that a `switch` over `RiverLink['kind']` meets the new `queue`.
+- `bx-river` narrow queue columns, later queues, Stack and Now (F-033-T11, for 𖣂 NERV F-181-T20, river v2 second pass): queue columns take the new `--bx-river-column` token (15rem) and leave the river free width; `queues` also takes `RiverQueue`s (`name`, `start`): a queue with a `start` draws its head dashed with those words and a dashed start line before its first band; each head has a Stack toggle (`aria-pressed`, `labels.stack`) that emits `stackToggle` with the queue, and `stacked` (true, or a list of queue names) gives those bands `bx-batch-band`'s stacked look; a Now button (`labels.now`) shows while the now line is out of the river's view and scrolls it back. Heads, start lines and controls stay on one line.
+- `bx-calendar` `sessionSelect` and `nightSelect` (F-033-T13, for 𖣂 NERV F-181-T10): a click or Enter on a session or a night itself (its chip in the month and the planner, its card in the week, timed or not) emits the `CalendarSession` or the `CalendarNightSlot`, so the host can open its group panel; a night chip is now a button. Moving a session by drag or arrow keys still emits only `sessionMove`. Nothing breaks.
+- `bx-river` what-if preview (F-033-T12, for 𖣂 NERV F-181-T21; owner decision 2026-12-11: in place by default, a toggle to an A/B split, Apply or Discard in both): `changes` (`RiverChange`: a band, pool step or milestone id and the host's words) draws a change label in the warning tone with the words on each, and a dashed warning outline on a changed band; `whatIf` (`RiverWhatIf`: `summary`, the queue names and batch ids it `added`, drawn dashed in the accent, and an optional `baseline` `RiverPlan`) draws one summary line above the river with Apply and Discard (outputs `apply`, `discard`) and, with a baseline, a Side by side toggle (`[(whatIfView)]`, `RiverWhatIfView`: `inplace` or `split`) that shows the plan as a river of its own on the left and the what-if on the right, one column on a phone; new words `whatIf`, `apply`, `discard`, `split`, `plan`.
+- `bx-river` the future as a flow (F-033-T08, for 𖣂 NERV F-181-T14; owner decision 2026-12-11): under the queues, a `pool` of `RiverPoolGroup`s (an estimate label, an optional `day`, `steps` as `RiverPoolStep`s or a `count`) drawn on a dashed accent line that continues the now line, each label a position on it, a day line (calendar icon and the host's date words) before a new day; a step is a chip (project icon, area square, id, title cut with an ellipsis, hours, 🧑 and the word for an owner step; its full text as the tooltip) that emits `stepOpen`, drags its id as `text/plain`, and emits `stepMenu` (id and point) on right-click, the context-menu key or Shift+F10; a group given as a count is a button that expands into its steps and emits `groupExpand` when it has none; `milestones` (`RiverMilestone`) draw as marked rows under their group; `parked` adds a folded Parked (N) group after Blocked; `riverLinks` takes the pool steps, so a line to a step in no batch ends at its chip. New words: `pool`, `parked`, `steps`, `owner`, `milestone`.
+- `bx-river` Landing zone and the past by train (F-033-T07, for 𖣂 NERV F-181-T18, river v2): a `trains` input (`RiverTrain`: id, label, state, `prs` as `RiverPrCell`s with a label, a state and an optional `href`, `landed`, `day`); the trains still landing draw a Landing zone between the past and the now line, each with its state on a toned badge and its PRs as cells (`passed`, `running`, `failed`, `waiting`, always in words; `labels.checks` and `labels.landing` translate them); a landed train groups the past batches whose `train` names it, under a day line that starts with the new `calendar` icon before the host's date words. Each train has a `bx-meter` of its PRs merged out of its PRs (`RiverPrCell.merged`), named and written in words (`labels.merged`, "1 of 3 merged"; owner 2026-12-11). Without `trains` nothing changes. Nothing breaks.
+- `bx-calendar` `planner` (F-033-T10, for 𖣂 NERV F-181-T13 and F-181-T15, river v2): the month's square day cells in the week too (no hour axis), a session and a night side by side in a cell, each chip's `state` (`CalendarSlotState`: kept, planned, unplanned) in words for screen readers and repeated by its border (solid, dashed, dotted; words through `slotLabels`); `showSessions` and `showNights` hide either layer; a step dragged in (its id as text) dropped on a day or on a session or night chip emits `stepDrop` (`CalendarStepDrop`: step id, date, slot id), with a dashed accent outline while it is over; the day number is a button that picks the day (`[(selectedDay)]`, `daySelect`). A session dragged within the calendar still emits `sessionMove`; anything else dropped emits `stepDrop` instead. Without `planner` the views look as before.
+- `bx-batch-band` step icons, a queued look and a stacked look (F-033-T09, for 𖣂 NERV F-181-T16, river v2): a `BatchBandStep` may carry `state` (`done`, `running`, `todo`), `owner` and `waitsOnOwner`; once a step has a state the band lists one icon per step under its button, keeping its meter of steps done (owner 2026-12-11) (check, runner, chevron; the owner's `owner-check`), each named in words ("S-3: to do, yours"), and a step that waits on the owner gets a small "you" mark; `queued` draws the band dashed; `stacked` draws each step's `card` as a `bx-step-card` row (the category colour on its leading edge, its ID and title as the tooltip), the done ones folded into one "N done" `bx-disclosure`, a card emitting `stepOpen`; the words through the new `labels` input (`BatchBandLabels`). The band's frame now carries its border, so the icons and cards sit inside it. `bx-river` draws its queued bands dashed and passes `labels.band` to every band. Nothing breaks.
+
+## [0.22.0] - 2026-12-11
+
+The group panel, Gantt compact rows and a Day view, area cells and sort values in the data table, a non-modal side dialog, a filling card, the framework-free contract entry point, an active option when a combobox opens, and the menu keeping its width near the screen edge.
+
+### Added
+- `bx-gantt` compact rows (F-029-T02, for 𖣂 NERV's Timeline): a `GanttItem` may carry `icon` (a Bricks icon name or a short emoji), `short` (the left column's one-line label, for example an id) and `detail` (the full text); a bar whose title does not fit shows a neutral `…` instead (bx-step-card's new `barPlaceholder` input, measured after each render and on resize); hover, focus or click opens the bar's details (its `detail` or label, and its dates) as a tooltip the bar's `aria-describedby` names, closed by Escape or leaving the bar, with focus kept on it (bx-step-card's new `describedBy` input). The folded groups are a `collapsed` model (`ReadonlySet<string>` of group keys), so a consumer can fold or open them all and start with every group folded.
+- `bx-group-panel` (F-045-T01, for 𖣂 NERV F-181-T10 and F-170-T16): one panel for any group of steps (a batch, an owner session, a night run): `kind`, `heading` and `meta` words, the host's `actions` (`GroupPanelAction`: id, label, button variant as `tone`; emits `action` with the id), one `bx-step-card` row per step (emits `stepOpen` with the id), a close button named by `labels.close` that emits `closed`, as Escape does; the step list scrolls inside the panel. Nothing breaks.
+- `bx-data-table` area cells (F-044-T01, for 𖣂 NERV F-166-T30): a cell `{ kind: 'area', label, colorSlot }` (`TableAreaCell`) draws a square in the area colour slot (`AREA_COLOR_TOKEN`) before its text, hidden from screen readers, with a border that keeps 3:1 against the table in every theme; the text names the cell and sorts it. Nothing breaks.
+- `bx-data-table` sort values (F-003-T08, for 𖣂 NERV F-170-T26 and F-198-T05): a `TableRow` may carry `sort`, a value per column id that the sort compares instead of the cell's text, so a date written in words ("1 Jan", "11 Dec") sorts by day; two numbers compare as numbers. Cells without one sort by text as before. Nothing breaks.
+- `bx-gantt` Day view (F-029-T03, for 𖣂 NERV F-170-T09): a `GanttItem`'s `start` and `end` may be an instant with its time, read as written; the new `day` zoom (first in `GANTT_ZOOMS`, label "Day") shows one day with a tick every three hours in the `locale`'s words and places a timed item at its hours; Previous, Today and Next move one day. The other zooms keep a timed item on its day.
+
+- `@voidbrain/bricks/contract` (F-036-T01, for 𖣂 NERV F-004-T11): a secondary entry point with no framework import, so a backend reads the genUI surface contract: `REGISTERED_COMPONENTS`, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface types, the answer types (`ChoiceAnswer`, `OrderAnswer`, `ProposalAnswer`, `OwnerCheckAnswer`, `OwnerCheckResult`, `FormAnswer`, `SurfaceAnswer`, moved from the card files) and the new `validateSurfaceAnswer(surface, answer, { today })`, which checks an answer with the card builders' rules and rejects a Postpone day before `today`. `@voidbrain/bricks/surfaces` re-exports all of it, so no import breaks.
+- `bx-dialog` `side` (F-006-T21, for 𖣂 NERV F-178-T04): a non-modal side sheet for a detail beside the page. It opens with `show`, so the page stays usable; it is docked to the inline end, `--bx-dialog-side-width` (new token, 28 rem) wide, with a resize handle (a vertical separator named `resizeLabel`: drag it, or the arrow keys, Home and End, between 280 px and the viewport less 48 px), and full width under 480 px; Escape inside it closes it, focus returns to the opener and `closed` reports every close. Without `side` nothing changes.
+- `bx-card` `fill` (F-006-T19, for 𖣂 NERV F-130-T20): the card takes its parent's height (flex 1, min-height 0), its body scrolls inside it, and a projected child marked `bx-card-grow` comes after the rest of the body and takes the height left. Without `fill` nothing changes.
+
+### Changed
+- `bx-combobox` has an active option as soon as its list opens (F-006-T20, for 𖣂 NERV F-130-T25): on focus the chosen option, or the first enabled one when nothing is chosen, so Enter picks at once and `aria-activedescendant` names it; typing to filter makes the first match active. Before, only ArrowDown or ArrowUp on a closed list marked one.
+
+### Fixed
+- `bx-menu` opens at its anchor when its `point` has no finite `x` and `y` (B-029, found by B-027-T01): a point read from an event without coordinates, as a synthetic `contextmenu` Event has, used to set no `left` or `top`, so the menu drew at its static place, off screen. Nothing breaks.
+- `bx-menu` keeps its natural width wherever it opens (B-027, for 𖣂 NERV B-313-T01): measured where it last stood, a menu opened again near the right edge shrank to the room left there and wrapped a longer label (axe then could not decide its contrast); it now takes its labels' width, at most the viewport minus 16 px, before it is placed. Nothing breaks.
+
+## [0.21.0] - 2026-12-11
+
+The chat and its floating popover, the queue mark and Matrix rows by lane, calendar times of day and free night hours, readable gantt dates with navigation, the river's blocked work as a folded group, and accessible names for the row step card, the batch band and tabs. Breaks only a test or style that looked for `.bx-rv-blocker` or the river's danger alert.
+
+### Added
+- `bx-chat` and `bx-chat-popover` (`BxChat`, `BxChatPopover`, `ChatMessage`; F-006-T09, for 𖣂 NERV F-130-T16 and F-164-T57): a chat with a named message log, a pending line, an error line, an optional context chip the host sets and the user can clear (`contextClear`), and a composer that emits `send`; the host owns sending and receiving, and `messageTemplate` draws a message body its own way (a surface card). `bx-chat-popover` is a floating button in the corner (the new `chat` icon) that opens its content in a non-modal panel above it, a bottom sheet under 480 px; Escape or the button closes it and focus returns to the button; `[(open)]`. Nothing breaks.
+- A queue mark with a runner icon, and Matrix rows by lane (F-017-T16, for 𖣂 NERV F-185-T06): the icon set gains `runner`; `bx-step-card`'s full card and `bx-work-graph`'s tree and list rows draw a node's `queue` as the runner icon beside the queue's name, so the words carry it, never colour alone. `WorkGraphNode` gains an optional `lane` (who runs the step, in the host's words, such as agent, night or owner) and `WorkGraphMatrixRowBy` gains `lane`, so `matrixRowsBy="lane"` groups the Matrix rows by it (a node with none sits in `unassigned`). Nothing breaks.
+- `bx-calendar` times of day (F-029-T11, for 𖣂 NERV F-170-T03): a session or a night slot may take a `time` (`CalendarTime`: `start` and `end`, "HH:MM"; an end at or before the start is the next day). The week view then adds an hour axis over the hours its items use and places each timed item by its start and end; a night from 23:00 to 05:00 is drawn on its day until midnight and goes on the next morning as a hidden mark, so it stays one item whose name holds both times. Items without a time stay at the top of their day, and the month view shows each start time before the words. Nothing breaks.
+- `bx-calendar` free night hours (F-029-T10, for 𖣂 NERV F-170-T15): a night slot's `free` hours show after its items as an empty slot in words ("2 h free", `freeLabel` gives the words); a click or Enter on it emits `slotSelect` with the night, so the host can put a step there. Nothing breaks.
+- `bx-gantt` readable dates and navigation (F-029-T01, for 𖣂 NERV F-170-T11): ticks fit the window and follow `locale` (a tick a day up to two weeks, "Mon 8"; a day every few days up to two months, "8 Dec"; longer, the month's name, "Jan 2027" when the year changes), never a raw date. In Week, Month, 3 and 6 months, Previous, Today and Next move one window at a time (`navLabels` gives the words; `today` the day Today goes to) and a sideways scroll moves it by the days it covers; the window's first day is the `from` model. The date header stays at the top and the labels at the left while the chart scrolls inside its box, at most `--bx-gantt-max-height` (70vh) tall. Bars outside the window are not drawn. Nothing breaks; a host that scrolled the chart in its own box can drop that box.
+
+### Changed
+- `bx-river` blocked work (F-033-T06, for 𖣂 NERV F-181): the red dashed danger band goes; `blockers` become one folded "Blocked (N)" group of `bx-step-card` rows, each with its title and what it waits on in words, neutral with the waiting glyph; a blocker of `kind: 'problem'` keeps the danger tone. `RiverBlocker` gains optional `title` and `kind`, and the river emits `blockerOpen` with a row's id. Breaks only a test or style that looked for `.bx-rv-blocker` or the danger alert.
+
+### Fixed
+- `bx-step-card`'s `row` button name contains its visible text (B-025, for 𖣂 NERV F-201-T02; axe label-content-name-mismatch, wcag21a): the row's parts are separated by spaces, and its name lists the category before the ID, in the order the row shows them. Breaks only a test that matched a row's name with the category after the title.
+- `bx-batch-band`'s button name contains its visible text (B-013, for 𖣂 NERV F-181-T03; axe label-content-name-mismatch, wcag21a): the band's parts are separated by spaces, and zoomed out (`genes`) the name lists the label, the status, then the queue it does not show. Breaks only a test that matched a genes band's name with the queue second.
+- `bx-tabs` tab and panel ids stay valid for any tab id (B-014, for 𖣂 NERV F-181-T03; axe aria-valid-attr-value): the id is encoded, so `bx-river`'s phone tabs work with a queue named "Queue 1". Nothing breaks; simple ids are unchanged.
+
+## [0.20.0] - 2026-12-10
+
+Mono for simple and eva, the river scrolling in its own area, calendar item cards and lanes, the gantt group end, skeleton and spinner, step-card category icons and band words, and block cards that stay inside their calendar day. Breaks only code that assumes every theme takes every accent: read `THEME_ACCENTS[theme]` instead.
+
+### Added
+- `bx-step-card` shows a step's category icon (F-006-T18, for 𖣂 NERV F-164-T22): `StepCardItem` gains optional `categoryIcon` (a bricks icon name, such as `code`) and `categoryLabel`; the full, row and block sizes draw the icon, muted, with the label as its accessible name and tooltip, and the row and block names include the label. `WorkGraphNode` gains the same two fields and `bx-work-graph` passes them to its cards. Nothing changes without them; nothing breaks.
+- `bx-river` passes the band words to every `bx-batch-band` (F-033-T04): `RiverLabels` gains `status` (each status word), `done` and `hoursLeft`, English by default, so a host shows the bands in its own language. Nothing breaks.
+- Mono, a colour choice for `simple` and `eva` (F-038-T01): `data-bx-accent="mono"` (`ACCENTS` gains `mono`; `THEME_ACCENTS` lists the accents each theme takes) turns every colour token black, white or grey in dark and light, status and series tones included; images render in greys and emoji in their text glyph where the platform has one. `base` and `plain` do not take it: `themeChoice()` gives them their default accent. `THEME_COMBINATIONS` has 44 entries (was 40). Breaks only code that assumes every theme takes every entry of `ACCENTS`: read `THEME_ACCENTS[theme]` instead.
+- `bx-calendar` item cards and lanes (F-029-T08): a session's or a night's `items` may hold `CalendarItem`s (`id`, `icon`, `title`, `duration`, `description`), each drawn in the week view as a block step card under its session or night; a click or Enter emits `itemSelect` with its id. `lanes` (`CalendarLanes`) shows a day's sessions and nights as two lanes under the host's headings. Text items work as before. Nothing breaks.
+- `bx-gantt` group end (F-029-T09): a collapsed group draws a ◆ at its end on its own row, named and titled with the end date in words ("Library ends 14 Dec 2026"); new inputs `endLabel` (`ends`) and `locale` (`en-GB`) give the host's words and date format. Nothing breaks.
+- `bx-skeleton` and `bx-spinner` (`BxSkeleton`, `SkeletonShape`, `BxSpinner`; F-039-T01): a placeholder (lines, cards or table rows) for a first load and a small inline spinner beside its label for a refresh; each announces the host's label once as a polite status and stays still under reduced motion. Nothing breaks.
+- `bx-river` scrolls in its own area (F-041-T01): the river sits in a focusable group (named by the new `RiverLabels.river` word, `River` by default) that scrolls past `--bx-river-max-height` (new component token, 70 % of the window) without scrolling the page at its ends; pressing on empty river space and dragging 4 px or more pans it (a press on a band or a control does not, so a click still opens a band); arrow keys and Page Up/Down scroll it when focused. Nothing breaks; a host that wants the river to fill the room below its header sets the token.
+
+### Fixed
+- `bx-step-card` block size (B-023-T01): a long title or subtitle no longer runs past its calendar day; the card takes its cell's width, each line is cut with an ellipsis, and the card's title (tooltip) holds the whole text. Nothing breaks.
+## [0.19.0] - 2026-12-09
+
+The batch river by day: date lines, night bands with free slots, owner marks and a time zoom on bx-river. Nothing breaks.
+
+### Added
+- `bx-river` by day and time zoom (`RiverDay`, `RiverNight`, `RiverMark`, `RiverZoom`, `RIVER_ZOOMS`; F-033-T03): `days` divide the future zone with a date line (the host's text, such as "Wed 10 Dec"); a future batch with a `day` is drawn in its day, per queue; a day's night is a band with its free slot, dashed when planned, dotted when not, with the word; its `marks` (an owner session) follow. `[(zoom)]` moves through hours, day, week and genes with two buttons or Ctrl and the wheel (a trackpad pinch); from week out the bands show as genes, and zooming keeps the selected batch, else the now line, in view. New `RiverLabels` words for the zoom. Nothing breaks.
+
+## [0.18.0] - 2026-12-09
+
+The batch river and its pieces (bx-river, bx-batch-band), the search popover, lasso selection, bx-menu, bx-file-tree, calendar days off and holidays, and accessibility fixes. Nothing breaks.
+
+### Added
+- `bx-file-tree` (`BxFileTree`, `FileTreeEntry`, `truncateMiddle`; F-006-T10): a folder tree with lazy folders (the host loads children on `opened`), the ARIA tree keyboard, `[(expanded)]` and `[(selected)]`, and long names cut in the middle; a `folder` icon joins the set.
+- `bx-data-table` icon first cell (F-006-T16): in an expandable row with a `rowPanel`, a first-column `icon` cell is a button (at least 24 px) that opens and closes the panel in place, named by the icon's name for screen readers and on hover, as a text first cell does. Catalogue: a Projects table.
+- `bx-menu` (`BxMenu`, `MenuItem`, `MenuPoint`; F-030-T01): a menu popup at an anchor element or a pointer point, kept inside the viewport; `role="menu"` with arrow, Home/End, Enter and Space keys, disabled items skipped; Escape, Tab and an outside press close it and return focus to the opener.
+- `bx-button` show/hide (F-006-T13): optional `expanded` (sets `aria-expanded`) and `controls` (an id, sets `aria-controls`) for a button that shows or hides a panel; neither attribute is rendered when unset. Catalogue: a Details button.
+- `bx-calendar` days off and holidays (F-034-T01): `marks` (`CalendarDayMark`: date, `off` or `holiday`, an optional holiday name) show an icon and words on their day; a holiday is not a day off unless it is marked so. A Day off or Holiday mode turns each day into a toggle that emits `dayToggle` ({date, kind}) for the host to save; `markLabels` gives the words. The month view draws small day squares with their marks, sessions and night slots, and fits a 320 px phone. New icons `day-off` and `holiday`. Nothing breaks.
+- `bx-work-graph` selection (F-017-T15): dragging on the empty stage with a mouse or pen draws a rubber band and emits `lassoSelect` with the ids of the cards it touches (`add` with Shift); a plain click on the stage still lets the focus go. Ctrl-click (Cmd-click on the Mac) on a card emits `selectionToggle` with `range: false`, Shift-click with `range: true`, without opening the card; the checkbox stays. The consumer still owns `selectedIds`. Nothing breaks.
+- `bx-batch-band` (`BxBatchBand`, `BatchBandItem`, `BatchBandStep`, `BatchBandStatus`, `BATCH_BAND_STATUSES`; F-033-T01): one batch as a band — label, queue, a meter of steps done, hours left and the status as a word — and, with `genes`, a strip of one cell per step coloured by area or category, a waiting cell hatched. A click or Enter emits the batch; the words are inputs. `AREA_COLOR_TOKEN` (the area colour slot to its token) is now exported. Nothing breaks.
+- `bx-search-popover` (`BxSearchPopover`, `SearchKind`, `SearchResult`, `SearchToggle`, `SearchResultRef`; F-035-T01): a search box whose popover lists results by kind, each kind a group headed with its count, its first `limit` matches (icon, ID, title and detail, the typed words marked) and a "more" row for the rest; arrows move, Enter or a click emits `resultOpen` with the kind and id, Escape closes, focus stays in the box; field toggles and project icon toggles inside report their state through `[(fieldsOn)]` and `[(projectsOn)]`, and the app filters `results`. Every word is an input. Nothing breaks.
+- `bx-river` (`BxRiver`, `RiverBatch`, `RiverLane`, `RiverBlocker`, `RiverLabels`, `RiverLink`, `RiverZone`, `RIVER_ZONES`, `riverLinks`; F-033-T02): the batch river, time running downward through past, running, queued and future with the present as a labelled line; one column of `bx-batch-band`s per queue, one queue at a time with `bx-tabs` below 480 px; future lanes dashed when planned and dotted when not, with the word; blockers as a band across the river (a danger `bx-alert`, a thick dashed border and the word); a click selects a batch (`[(selected)]`), emits `open`, marks the batches it needs and those that wait on it, and draws their lines. Nothing breaks.
+
+### Fixed
+- `bx-calendar` session names (B-010-T01): a session's name holds what it shows (its label and items, then its date), so axe's label-content-name-mismatch passes; the move instruction is read once as the grid's description. New inputs `weekdayNames` (Monday first) and `moveHint` take the host's words (English by default). `bx-step-card` in `block` size names itself with the words it shows, in their order, then its date.
+- `bx-data-table` header hints (B-011-T01): the scroll box is positioned, so the screen-reader hints of columns past it stay inside it and no longer widen the page on a phone.
+
+## [0.17.0] - 2026-12-08
+
+Icons for each step category (F-006-T17). Nothing breaks.
+
+### Added
+- Icons for each step category (F-006-T17): `code`, `docs`, `research`, `evaluation`, `owner-check`, `night-run`, `purchase` and `hardware`, on the same 24 px box and stroke, shown in the catalogue. Nothing breaks.
+
+## [0.16.0] - 2026-12-08
+
+One draft and commit bar: `bx-draft-bar` (F-032). Nothing breaks.
+
+### Added
+- `bx-draft-bar` (`BxDraftBar`, `DraftBarState`, `DRAFT_BAR_STATES`; F-032-T01): one bar for a pending change and its commit — Commit and Drop, Re-apply on a conflict, the commit's state (saving, waiting, done with a PR link each, error, optionally an alert) in a polite status note, and a `compact` toolbar form. Labels, texts and test ids are inputs. It is NERV's `nerv-draft-bar` (NERV F-184-T07) moved here with the same inputs and outputs, except `drop`, which is `dropDraft` here (`drop` is a DOM event). Nothing breaks.
+
+## [0.15.0] - 2026-12-08
+
+One step card for every item view: `bx-step-card` in five sizes, drawn by `bx-work-graph`, `bx-gantt` and `bx-calendar` (F-031). Breaks only styles aimed at the internal `.bx-gantt-bar` and `.bx-cal-session` nodes; inputs and outputs stay compatible. To move: style `bx-step-card` or the theme tokens instead.
+
+### Added
+- `bx-step-card` (`BxStepCard`, `StepCardItem`, `StepCardSize`, `STEP_CARD_SIZES`; F-031-T01): one step item model (ID, title, project mark, area colour and pattern, state word with decorative Eva glyph, rank, hours, start and end) rendered in five sizes — `full` (work graph card with optional selection checkbox, ⋯ menu and `handleTemplate`), `row` (lists), `block` (calendar and Timeline), `bar` (Gantt), and `box` (treemap). Nothing breaks.
+
+### Changed
+- `bx-work-graph`, `bx-gantt`, and `bx-calendar` now draw items through `bx-step-card` (F-031-T02): `bx-work-graph` renders `full` cards and `box` treemap tiles, `bx-gantt` renders `bar` items via `ganttItemToStepCard`, and `bx-calendar` renders `block` sessions and night slots via `calendarSessionToStepCard` and `calendarNightToStepCard`; the old duplicate card, bar, and block renderings and CSS were removed. To move: existing `WorkGraphNode`, `GanttItem`, `CalendarSession`, and `CalendarNightSlot` inputs and outputs stay compatible; consumers that styled internal `.bx-gantt-bar` or `.bx-cal-session` DOM nodes directly should target `bx-step-card` or theme tokens instead.
+
+## [0.14.1] - 2026-12-07
+
+Keyboard scrolling for wide data tables (B-009-T01). Nothing breaks.
+
+### Fixed
+- `bx-data-table` scroll region (B-009-T01): the wrapper that scrolls a table wider than its box is now a labelled region in the Tab order (`tabindex="0"`, `role="region"`, `aria-label` from the table's `label`) with the theme focus ring, so a keyboard user can scroll it with the arrow keys and axe's `scrollable-region-focusable` passes on a table with no focusable cell (found adopting 0.14.0 in NERV at 390 px). The table gains one Tab stop.
+
+## [0.14.0] - 2026-12-07
+
+Data-table icons, marks, hints and an in-place row panel; date, time and checkbox inputs; clickable chart legends and sunburst branch colours; no layout shift on chart hover; auto theme mode; work-graph typed nodes, fixed and free layouts, area zones with a 6×6 palette and treemap colour legends (B-008-T01, F-006-T15, F-008-T03, F-017-T10, F-017-T12, F-017-T14, F-025-T02, F-028-T01, F-028-T02). Nothing breaks: every new input has a default.
+
+### Fixed
+- Chart hover readout layout shift (`bx-chart-frame`, B-008-T01): `.readout` now stays mounted with a reserved single-line height (`line-height: 1.5; min-block-size: 1.5em`) when idle so hovering or focusing a datum in `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-line-chart`, or `bx-sunburst-chart` never shifts the legend or content below.
+
+### Added
+- Sunburst zoomed-in branch colours and interactive chart legends (F-028-T01, F-028-T02): `bx-sunburst-chart` now colours rings by the current focus level's direct children (honouring each child's `tone` or `seriesTone`) and updates its legend when zoomed; `bx-chart-frame` (`interactiveLegend`, `legendToggle`, `ChartLegendItem.hidden`), `bx-donut-chart`, `bx-stacked-bar-chart`, `bx-line-chart`, and `bx-sunburst-chart` let users click or press Enter/Space on legend items to toggle series/slices on or off (dimmed/struck-through with AA contrast, excluded from totals/bars/arcs/lines). Nothing breaks.
+- Date, time and checkbox inputs (F-008-T03, Gap G1): `bx-input` accepts `type="date"` and `type="time"` and forwards optional `min`, `max` and `step` attributes; `bx-checkbox` (`BxCheckbox`) provides an accessible token-styled checkbox bound with `[(checked)]`, `formControlName` or `[formField]`. Nothing breaks.
+- `bx-work-graph` typed nodes/edges, fixed-map and free-placement layouts (F-017-T10): `WorkGraphNode.kind` (`data-kind`), `WorkGraphEdge.kind` (`data-edge-kind`) and `label`, plus `layoutFixedMap` (`fixed`, for Sephirot) and `layoutFreePlacement` (`free`, for Boards); treemap tile labels now sit bottom-left with a compact contrast pill behind the text only. Nothing breaks.
+- `bx-data-table` header hints, rich cells and in-place row panel (F-006-T15): columns accept `hint` (hover/focus tooltip + `aria-describedby` description); cells accept structured `icon`, `mark` (`✓`/`•`/`✗`/`?` with accessible word and hint), `link`, and `actions` (`cellAction` output); rows/mark cells can expand one in-place consumer-projected panel (`rowPanel`, `panelOpen`, `aria-expanded`, Escape closes and returns focus); headers and marks never wrap mid-word. Nothing breaks.
+- Auto theme mode (`mode: 'auto'`, F-025-T02): `themeChoice` defaults omitted/unknown `mode` to `'auto'`, and `applyThemeChoice` follows `prefers-color-scheme` and its live changes (with `stopAutoTheme` cleanup); explicit `'light'` and `'dark'` choices stay explicit.
+- `bx-work-graph` card area zone and 6×6 area palette (F-017-T12): cards with `area` render a leading-edge coloured area zone holding `projectIcon` (accessible name + tooltip), assigned stably by `areaOrder` from 6 non-state theme tokens × 6 patterns (`workGraphAreaStyle`, `workGraphAreaLegend`), preserved across all skins. Nothing breaks.
+
+- `bx-work-graph` treemap colours and colour legend (F-017-T14): `treemapColorBy` (`project`, `area`, or `project-area` matching 𖣂 NERV#1192), `workGraphColorLegend`, leading-edge semantic-token stripe on treemap boxes, and `showLegend` to show the colour legend in other layouts. Nothing breaks.
+
+## [0.13.0] - 2026-12-06
+
+One colour per category in charts, light and dark modes for every theme, a Gantt timeline and a schedule calendar, work-graph layouts with a visible window and scrollTo, and legible column chart icons in dark themes (B-007-T01, F-017-T11, F-017-T13, F-024-T01, F-024-T02, F-025-T01, F-027-T01). Nothing breaks: every new input has a default and the existing themes keep their default mode.
+
+### Fixed
+
+- Column chart category icons (`bx-bar-chart` and `bx-stacked-bar-chart`, B-007-T01): `text.icon` now fills with `var(--bx-chart-fg)` so text glyphs stay legible in dark themes instead of inheriting SVG's default black.
+
+### Added
+
+- One colour per category in every chart (F-027-T01; for 𖣂 NERV:F-164-T85): a top-level `SunburstNode` takes an optional `tone`, used by its whole branch and its legend entry; a new `violet` chart tone drawn with the token `--bx-series-violet` in every theme, light and dark. Nothing breaks: a branch without a tone keeps the colour of its place.
+- Light and dark modes for `base` and `plain` themes (F-025-T01): `base` gains `data-bx-mode="dark"` and `plain` gains `data-bx-mode="light"` with all semantic tokens defined in both modes; both join `VARIANT_THEMES` (`THEME_COMBINATIONS` now covers all 40 theme × mode × accent combinations). Defaults unchanged (`base` light/blue, `plain` dark/blue).
+- `bx-calendar` schedule calendar (F-024-T02): week and month views placing sessions (with items) and night slots (items, hours, model) on days; sessions move by drag-and-drop or arrow keys (`sessionMove`). Nothing breaks.
+- `bx-gantt` Gantt-style timeline (F-024-T01): one bar per item, collapsible grouped rows summarised to one span bar, goal/milestone markers, zoom levels (`week`, `month`, `3m`, `6m`, `all`), weekends treated as working days, keyboard navigation, and a semantic table fallback. Nothing breaks.
+- `bx-work-graph` layouts and sticky controls (F-017-T11): pure layout functions (`layoutSituationTree`, `layoutMatrix`, `layoutTreemap`, `layoutTreeRows`, `layoutListRows`) and `layoutMode` (`queue`, `situation`, `matrix`, `treemap`, `tree`, `list`), matrix rows by area/project/queue and columns by state/Kanban/week, queue marks on cards, and sticky controls (`showControls`, `zoom`) staying together at the top while scrolling. Nothing breaks.
+- `bx-work-graph` visible window and `scrollTo(id)` + `bx-list-row` `inView` (F-017-T13): `bx-work-graph` emits `visibleNodes` (node ids currently on screen from the same visible window, at most once per animation frame) and exposes `scrollTo(id)` to bring a step into view and focus it; `bx-list-row` accepts `inView` (`aria-current="location"` and a token-only leading accent bar distinct from `active`). Nothing breaks.
+
+## [0.12.0] - 2026-12-06
+
+Icon buttons, a ring meter, the form and board surfaces, category icons on column charts, a translatable work graph with kept focus, and a smoother sortable drag (F-006-T14, F-017-T07, F-017-T09, F-021-T06, F-021-T07, F-022-T01, F-023-T01, F-026-T01). Nothing breaks: every new input has a default; `bx-sortable-list` now changes the order on the drop, and hovering a work-graph card lights its whole chain.
+
+### Added
+
+- `bx-work-graph` kept focus (F-017-T09; for 𖣂 NERV:F-164-T46): `[(focus)]` keeps a clicked card focused while the view scrolls (Escape or a click on the empty stage lets it go); the cards it needs and the cards that wait on it are told apart by colour, line style and a word (`labels.needs`, `labels.waits`), and the rest dim without fading. Hovering a card now lights its whole chain and dims the other cards. Nothing breaks.
+- `bx-icon-button`: an icon-only button whose `label` is its accessible name and its tooltip on hover and focus (F-006-T14; for 𖣂 NERV:F-164-T70, owner: "can use icon buttons"). `kind` `button`, `toggle` (`aria-pressed`) or `switch` (`role="switch"`, `aria-checked`), bound with `[(on)]`; `size` `md` or `sm` (24 px), 44 px on a coarse pointer; disabled stays in place and focusable. New icons for NERV's Workshop: `collapse-all`, `expand-all`, `show-done`, `hide-to-verify`, `dependency-lines`, `flow-lines`, `chain`, `area`, `record`, `graph`, `tree`, `kanban`, `treemap`, `list`, `timeline`. Nothing breaks.
+- `bx-work-graph` text, focus and controls (F-017-T07; for 𖣂 NERV:F-130-T21): `labels` (`WorkGraphLabels`) translates every shown or spoken word, English by default; `nodeFocus` emits the hovered or focused card (null on leave); `highlight` (`WorkGraphHighlight`: `lineage` or `dim`) marks cards with a ring or a dotted border, never by fading; `selectable` and `menu` switch off the checkbox and the ⋯ button; `focusNode(id)` returns focus to a card. Nothing breaks.
+- The board surface `nerv-board-card` with `bx-board-card` (F-021-T07; for 𖣂 NERV:F-175): boxes, notes, groups and arrows the owner edits by pointer or keys and a model edits by validated operations (`BoardOp`, `applyBoardOps`), each attributed; read-only for generated views. Token `--bx-board-height`.
+- Category icons on column charts (F-023-T01; for 𖣂 NERV's Workshop steps chart, owner: "can use just the proj icon so dont need to rotate (proper proj name on hover)"): `BarChartDatum` takes an optional `icon`, `bx-stacked-bar-chart` an optional `categoryIcons` (by category name). A vertical chart draws the icon unrotated under the column, the name as its tooltip; the name stays the accessible name and in the table; a category without an icon shows its name; horizontal bars show names. Nothing breaks.
+- The form surface `nerv-form-card` with `bx-form-card` (F-021-T06; for 𖣂 NERV:F-004-T11, uses such as Grover doses and estimate edits): typed fields (number with a unit, text, date) with bounds, the answer typed and validated by `formAnswer` (a decimal comma or point; errors shown next to each field). `bx-surface` forwards `labels.form` and emits its answer through `answered`. Nothing breaks.
+- `bx-ring-meter`: a small ring meter for a header line (F-026-T01; for 𖣂 NERV:F-170-T06, owner: "small donut for each metric"). The full circle is `max`, the filled arc is `value`, an optional `threshold` tick, one or two letters of `text` inside, a `tone` and a `size` (`md` 32 px, `sm` 24 px); the required `label` is its accessible name and tooltip. A `null` value draws an empty ring. New tokens `--bx-ring-meter-size`, `--bx-ring-meter-size-sm`, `--bx-ring-meter-font-size`, `--bx-ring-meter-track`. Nothing breaks.
+
+### Changed
+
+- `bx-sortable-list` drag (F-022-T01; ported from 𖣂 NERV's list, nerv#1004, owner 2026-12-04): the dragged row follows the pointer above the others, the rows it passes slide to open the gap, and a dashed placeholder the size of the row marks the landing slot; the slot comes from the row boxes measured when the drag starts, so nothing flips back and forth. The order now changes on the drop instead of during the drag: `orderChange` is emitted as before, on the drop. Keyboard, move buttons and touch unchanged; reduced motion stops the slide. Nothing to change in a consumer.
+
+## [0.11.0] - 2026-12-06
+
+Work graph lines routed in the gaps between cards, and listbox rows that never overlap (F-017-T08, B-006-T01). No input or output is removed; the work graph's lines look different by default.
+
+### Added
+
+- `bx-work-graph` routes its lines through the gaps between rows and columns, never across a card (F-017-T08; for 𖣂 NERV's Workshop, owner: "should turn around cards better"): straight segments with rounded corners, lines that share a gap spaced apart, row gaps that grow with the lines in them, and only the lines near the screen drawn. New inputs `lines` (`WorkGraphLineMode`: `'gaps'`, the default, or `'under'`, straight lines under the cards raised for the hovered or selected card) and `lineShape` (`WorkGraphLineShape`: `'rounded'`, the default, or `'square'`); each line is a keyboard-reachable button that emits `lineSelect` (`{ from, to }`). The layout exports `WorkGraphPoint`, `WorkGraphBox` and `WorkGraphLayoutOptions`. To move: nothing to change; a host that wants lines under the cards sets `lines="under"`.
+
+### Fixed
+
+- `bx-listbox` (and so `bx-combobox`) options keep their content height when the list scrolls, so a wrapped name or description no longer spills over the next option, and the description always sits on its own line under the name (B-006-T01; from 𖣂 NERV:B-234, owner: "issues on rich ui selects"). Nothing breaks.
+
+## [0.10.0] - 2026-12-05
+
+A sunburst chart, description search in the combobox and five genUI surfaces: runway, choice, order, proposal and owner check (F-018-T03, F-020-T01, F-021-T01 to T05). Nothing breaks: the surface contract stays version 1 with new component ids only, and every new input has a default.
+
+### Added
+
+- The owner check surface `nerv-owner-check-card` with `bx-owner-check-card` (F-021-T05; for 𖣂 NERV:F-004-T11's owner checks): commands to copy, the expected result, Pass or Fail with a note, the answer validated by `ownerCheckAnswer`. Nothing breaks.
+- The proposal surface `nerv-proposal-card` with `bx-proposal-card` (F-021-T04; for 𖣂 NERV:F-004-T11's gap proposals, approval cards and reorder PRs): a diff or preview, Accept, Decline, Postpone until a date or Re-evaluate with an optional reason, the answer validated by `proposalAnswer`. Nothing breaks.
+- The order surface `nerv-order-card` with `bx-order-card` (F-021-T03; for 𖣂 NERV:F-004-T11's solution order, priorities and night queue): reorder by drag and drop or keys, the answer validated by `orderAnswer`. `bx-sortable-list` gains `labels` (`SortableLabels`): its handle, move buttons, instructions and announcements come from the consumer, English by default. Nothing breaks.
+- The choice surface `nerv-choice-card` with `bx-choice-card` (F-021-T02; for 𖣂 NERV:F-004-T11's Agent questions and owner decisions): single or multiple choice with an Other text, the answer validated by `choiceAnswer`. `bx-surface` gains the `answered` output (`SurfaceAnswer`: the component and its validated answer) for every input surface. Nothing breaks.
+- The runway surface `nerv-runway-card` with `bx-runway-card` (F-021-T01; for 𖣂 NERV:F-164-T31's runway panel and a model's chat answer): per project agent hours, blocks and the owner hours that unblock, then the idle projects; `runwaySurfaceSchema` and validation with size limits. `bx-surface` gains a `labels` input (`SurfaceLabels`) that carries each newer card's words, so a consumer passes Italian. The surface contract stays version 1: a new component id only. Nothing breaks.
+- `bx-sunburst-chart`: a hierarchy as rings, sized by value (F-020-T01; for 𖣂 NERV:F-149-T04, the Workshop's hours left by project, area and record). Rings per depth, colours per top-level branch, keyboard across siblings and levels, zoom into a branch and back, labels only where they fit, a data table. `layoutSunburst` gives the arcs; `donutArc` is now exported for it. Nothing breaks.
+- `bx-combobox` filters by each option's `hint` too, besides its label and group, and marks the typed text in the label and the hint (F-018-T03; requested by 𖣂 NERV for the Workshop's Project, Lane, Area and Goal filters: "search in the dropdowns also in description?"). `bx-listbox` gains the `highlight` input that does the marking. Nothing breaks.
+
+## [0.9.2] - 2026-12-03
+
+Chart text at readable sizes (B-005). Nothing breaks.
+
+### Fixed
+
+- `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-line-chart` and `bx-donut-chart` draw category labels and values at `--bx-font-size-md` (14 px) and ticks and legends at `--bx-font-size-sm` (12 px), up from `--bx-font-size-xs` (B-005; owner feedback on 𖣂 NERV's charts: "text and numbers aren't still too small?"). Category labels are cut at 160 px (`CHART_LABEL_MAX`, was 128) with the full name as a tooltip, and the plot padding and rotated label depth grow with the font so nothing overlaps. The catalogue's browser test checks the sizes in every theme.
+
+## [0.9.1] - 2026-12-03
+
+Readable bar charts (B-004). Nothing breaks.
+
+### Fixed
+
+- `bx-bar-chart` and `bx-stacked-bar-chart` stay readable in a narrow card (B-004; owner feedback on 𖣂 NERV's "Steps by repository and state"): the chart lays out in its measured width (`chartWidth`, a `ResizeObserver` on the `<svg>`), so its viewBox maps one unit to one CSS pixel and tick, category and value labels keep `--bx-font-size-xs` instead of shrinking with the chart. Bars and stacked columns are at most `CHART_BAR_MAX` (40 px) thick, centred in their slot (`bandScale` takes an optional `max`), so a few categories leave space. Category labels longer than `CHART_LABEL_MAX` (128 px) are cut with an ellipsis by `fitChartLabel`, the full name in a `<title>` tooltip (the aria labels, `<desc>` and data table keep the full name). Hover lowers the fill opacity (new token `--bx-chart-hover-opacity`) instead of drawing an axis-coloured stroke, and focus draws an outline ring (`--bx-focus`, `--bx-focus-width`, `--bx-focus-offset`) instead of widening the stroke: neither changes a mark's outline or box. Nothing breaks; a chart is as tall as before and may be narrower in its bars.
+
+## [0.9.0] - 2026-12-03
+
+### Changed (breaking)
+
+- `bx-work-graph` lays its cards out by queue order, not by dependency depth (F-017-T04; owner decision 2026-12-02 for 𖣂 nerv's Workshop v2): `WorkGraphNode` gains a required `rank` (1 first) and loses `lane`, `mustFollow` and `mustPrecede`; `layoutWorkGraph(nodes, edges, columns)` takes the column count (`workGraphColumns(width)` gives it) and returns `index`, `row` and `column` per card instead of lanes and layers. Cards flow left to right then down, one column on a phone, with a dependency line per edge and a rank number on every card. The `part="lane"` CSS part is gone. To move: pass `rank` instead of `lane`.
+- `bx-work-graph` cards follow the Workshop v2 card (F-017-T06): the title is a button that emits `nodeOpen` (replaces `nodeSelect`); a checkbox per card emits `selectionToggle` (`{ id, range }`) and the new `selectedIds` input shows the selection with an outline; a ⋯ button, the Menu key and Shift+F10 emit `menuRequest`; `handleTemplate` holds the consumer's drag handle; an Eva glyph per state sits beside the state word. Cards are 104 px tall. To move: listen to `nodeOpen` instead of `nodeSelect`, and pass `selectedIds` if you select.
+
+## [0.8.0] - 2026-12-02
+
+Column charts that sit side by side (F-019). The default orientation is unchanged; nothing breaks.
+
+### Added
+
+- `bx-bar-chart` and `bx-stacked-bar-chart` now lean on their vertical (column) orientation as the side-by-side variant (F-019-T01, T02; requested by 𖣂 nerv, which pairs two charts): column category labels rotate −45° when the widest label's diagonal footprint fits the band step and −90° when it does not (`categoryLabelRotation` and `chartLabelWidth` in `@voidbrain/bricks/components`), the bottom pad and the height floor grow so rotated labels stay inside the plot, and the `orientation` input is guarded like the other transforms — a value that is neither `horizontal` nor `vertical` reads as the default. The value axis keeps its nice whole ticks (B-003), and the data table, point readout, `<desc>` and keyboard behaviour are the same as horizontal, so a screen-reader and a keyboard see one chart in two shapes. The catalogue shows the two column variants side by side, axe-checked in every theme and at 320 px. Nothing breaks: the `orientation` default stays `vertical`, as shipped since 0.5.0.
+
+## [0.7.1] - 2026-12-02
+
+One axis fix (B-003). Nothing changes for consumers that do not read tick labels; the charts just stop inventing decimals.
+
+### Fixed
+
+- Chart value axes show nice ticks (B-003): `linearTicks` (the 1/2/5 × 10ⁿ step) picks round values instead of splitting the domain into equal parts (no more 0, 168.48, 336.96 labels on count axes), and the new `niceLinearTicks` helper returns those ticks with the domain extended to the first and last tick (like d3's `nice`); `bx-line-chart`, `bx-bar-chart` and `bx-stacked-bar-chart` now scale to that extended domain, so the round top tick covers the data. With `integerValues` (what the charts pass when every plotted value is a whole number) the step never drops below 1, so a counts axis never shows decimals.
+
+## [0.7.0] - 2026-12-02
+
+A surface and an axis: an image-choice card for genUI (F-013) and a viewer-local time axis for the charts (F-016). Nothing existing changes; the surface contract stays version 1 (additive component id).
+
+### Added
+
+- `@voidbrain/bricks/surfaces` + `components`: the `nerv-image-choice-card` surface — `imageChoiceSurfaceSchema` (title, prompt, 1–12 candidates with required `alt`, source, licence, author; optional `allowNone`) and `bx-image-choice-card`: a radio-group gallery with roving-tabindex keyboard choice (arrows/Home/End, Space/Enter or click), a "none of these" option, a source/licence line per candidate and a `chosen` event; `imageUrl` is validated against the consumer-passed `SurfaceValidationOptions.imageUrlPattern` (default: relative paths only, no scheme), so no third-party image loads unasked; `bx-surface` forwards the pattern, the none label and the event (F-013-T01/T02). First consumer: nerv:F-143.
+- `bx-line-chart` `timeZone` input (`utc` by default, `local` for the viewer's zone): a time axis, its point readout and the data table label in local time, DST-correct, without shifting the data (x, bands, markers, domain and `pointSelect` keep real instants). `formatChartTime` takes the zone as an optional third argument; new `ChartTimeZone` type (F-016-T01). Requested by grover:F-029 so its offset-shift workaround can go.
+
+## [0.6.0] - 2026-12-01
+
+One component: a list the consumer reorders (F-015). Nothing existing changes.
+
+### Added
+
+- `@voidbrain/bricks/components`: `bx-sortable-list` (`BxSortableList`, `SortableItem`, `moveItem`): pointer and touch drag with a live drop position, move up/down buttons, Space grab / arrows move / Space drop / Escape cancel, every move announced in a polite live region, `orderChange` (the ids in the new order) and `reorderCancel` outputs, never persists; CSS parts `item` and `handle`; component tokens `--bx-sortable-item-bg`, `--bx-sortable-border`, `--bx-sortable-active`, `--bx-sortable-gap` (F-015-T01). First consumer: nerv:F-150.
+
+## [0.5.0] - 2026-11-27
+
+Four chart components in plain SVG, themed by tokens only (F-014). Nothing existing changes.
+
+### Added
+
+- `@voidbrain/bricks/components`: shared chart frame and scale/axis helpers (`BxChartFrame`, `linearDomain`, `linearScale`, `linearTicks`, `formatChartNumber`, `formatChartTime`, `stepChartIndex`, `CHART_TONES`) and `bx-line-chart` (`BxLineChart`, plain SVG over number or UTC-time axes with target bands, event markers, non-colour series dashes and point glyphs, roving keyboard focus, `<title>`/`<desc>` and a `bx-disclosure` data-table fallback), plus `--bx-chart-*` component tokens in `COMPONENT_TOKENS` (F-014-T03).
+- `@voidbrain/bricks/components`: `bx-bar-chart` (`BxBarChart`, vertical or horizontal, value labels), `bx-stacked-bar-chart` (`BxStackedBarChart`, totals, series told apart by colour and fill pattern) and `bx-donut-chart` (`BxDonutChart`, percentages, centre total, an Other slice past `maxSlices`), on the shared chart frame, with the helpers `bandScale`, `formatChartShare`, `seriesPattern`, `CHART_PATTERNS` and `ChartRoving`; the legend draws a pattern swatch (F-014-T04, T05, T06).
+
+## [0.4.0] - 2026-11-26
+
+**Breaking (minor under 1.0):** `eva.css` now builds its colours from the accent shades in `styles/themes/accents.css`. A page that imports `eva.css` on its own (not through `bricks.css`) must also import `@voidbrain/bricks/styles/themes/accents.css`, or eva loses its accent colours. Importing `bricks.css` needs no change. Other changes that may affect a consumer are under Changed.
+
+### Added
+
+- `bx-card` header: `heading`, `headingLevel` (2 to 6) and `headingId` inputs and a `[bx-card-meta]` slot; a headed card is a region named by its heading. Component tokens `--bx-card-title`, `--bx-card-header-bg`, `--bx-card-header-fg`, `--bx-card-header-padding`, `--bx-card-glow`; eva sets a filled accent header bar and an inset glow (F-006-T04).
+- `bx-stat`: a stat tile with label, value and detail, and its `--bx-stat-*` component tokens (F-006-T04).
+- `bx-button` `size="sm"` (compact, 24 px target; `--bx-control-padding-sm`); `bx-badge` `appearance` (`solid`, `outline`, `dashed`) and a `neutral` tone (`--bx-badge-outline-bg`) (F-006-T05).
+- `bx-meter` (value, range, threshold mark, tone; `--bx-meter-*`), `bx-disclosure` (native `details`, `[(open)]`; `--bx-disclosure-*`) and `bx-alert` (inline note, status or alert; `--bx-alert-*`) (F-006-T05).
+- Foundations: `bx-sr-only` (`SR_ONLY_CLASS`) and `bx-columns-phone`, which keeps `bx-columns` columns on a phone (in `LAYOUT_CLASSES`) (F-006-T05).
+- `bx-timeline` and `bx-timeline-item` (time, meta and actions slots, detail, marker tone; `--bx-timeline-*`), `bx-avatar` (image or initials, decorative, pixelated, `sm` and `md`; `--bx-avatar-*`) and `bx-avatar-stack` (F-006-T06).
+- `bx-message-log` and `bx-message` (log role, keeps the newest in view; `--bx-log-*`, `--bx-message-*`), `bx-composer` (labelled field, send, actions slot, slash-command menu as a WAI-ARIA combobox; `--bx-composer-gap`) and `bx-listbox` (a combobox popup; `--bx-listbox-*`) (F-006-T07).
+- Theme `simple` (NERV's Simple: monospace, 6 px corners; dark and orange by default, NERV's `/full` default) and theme variants: `simple` and `eva` take `data-bx-mode` (`dark`, `light`) and `data-bx-accent` (`orange`, `blue`, `green`, `violet`, `ochre`), NERV's 20 Theme · Mode · Accent combinations, each at WCAG AA. `styles/themes/accents.css` (accent shades `--bx-hue-*`, imported by `bricks.css`; import it with `simple.css` or `eva.css` when importing files one by one). `@voidbrain/bricks/themes`: `VARIANT_THEMES`, `MODES`, `ACCENTS`, `MODE_ATTRIBUTE`, `ACCENT_ATTRIBUTE`, `VARIANT_DEFAULTS`, `THEME_COMBINATIONS`, `themeChoice()`, `applyThemeChoice()` and the `isVariantTheme`, `isMode`, `isAccent` guards (F-006-T02).
+- Semantic tokens `--bx-brand-bg`, `--bx-brand-fg` (a brand chip or mark; eva light keeps the bright accent with black text) and `--bx-series-green`, `--bx-series-orange`, `--bx-series-blue` (series and sub-label colours, AA on every surface) in every theme and in `SEMANTIC_TOKENS` (F-006-T08).
+
+### Changed
+
+- eva's card header bar reads `--bx-brand-bg` and `--bx-brand-fg` instead of the accent: the same colours in dark mode.
+- `THEMES` lists `simple` too; `applyTheme()` now also sets the default `data-bx-mode` and `data-bx-accent` on `simple` and `eva`, and removes both on `base` and `plain`. `eva` builds its colours from the accent shades: a page importing `eva.css` without `bricks.css` needs `accents.css` too.
+- `bx-card` wraps its content in a padded `.body`; the `section.card` itself has no padding now (it holds the header and the body). Content projected into the card is unaffected.
+- `bx-badge` has a 1 px transparent border (the outlined appearances draw it), so a solid badge is 2 px larger than before.
+
+### Breaking
+
+- Import `styles/themes/accents.css` together with `eva.css` (or `simple.css`) when importing theme files one by one; `bricks.css` already does.
+
+## [0.3.0] - 2026-11-26
+
+Published from the release workflow with npm trusted publishing and provenance. It also carries everything listed under 0.2.0, which was tagged but never reached npm (its publish failed, F-004-T04).
+
+### Added
+
+- `@voidbrain/bricks/live`: framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) that render once with DOM nodes (no `innerHTML`) and patch only changed values and keyed rows (F-003-T03).
+
+### Breaking
+
+- Nothing.
+
+## [0.2.0] - 2026-11-26
+
+Tagged `v0.2.0` but not published on npm: the publish step failed (F-004-T04). Its changes ship in 0.3.0.
+
+### Added
+
+- `@voidbrain/bricks/components`: `bx-button`, `bx-input`, `bx-select`, `bx-toggle` and `bx-tag` form primitives (`bx-input`, `bx-select` and `bx-toggle` bind `[(value)]`/`[(checked)]`, signal forms `[formField]` and reactive form controls, and emit `touch` on blur), plus `--bx-control-*` and `--bx-tag-*` component tokens (`COMPONENT_TOKENS`) (F-003-T01).
+- `@voidbrain/bricks/foundations`: layout classes in `foundations.css` (`bx-stack`, `bx-cluster`, `bx-grid`, `bx-columns`, `bx-safe-area`, `bx-gap-1` to `bx-gap-8`) and their names (`LAYOUT_CLASSES`, `gapClass()`), breakpoints (`BREAKPOINTS`, `minWidth()`), safe-area tokens (`--bx-safe-top`, `-right`, `-bottom`, `-left`, `SAFE_AREA_TOKENS`), and a 14-icon inline SVG set (`ICONS`, `ICON_NAMES`, `iconPaths()`, `isIconName()`) (F-003-T07).
+- `@voidbrain/bricks/components`: `bx-icon`, an inline SVG icon in `currentColor`, decorative unless given a `label`; component tokens `--bx-icon-size` and `--bx-icon-stroke` (F-003-T07).
+
+### Breaking
+
+- Nothing.
+
+## [0.1.0] - 2026-11-25
+
+First version.
+
+### Added
+
+- `@voidbrain/bricks/tokens`: primitive, semantic and component CSS custom properties and their names (`SEMANTIC_TOKENS`).
+- `@voidbrain/bricks/themes`: the base, plain and eva themes (`THEMES`), applied with `data-bx-theme`.
+- `@voidbrain/bricks/foundations`: type, spacing, layout, icons, focus and motion.
+- `@voidbrain/bricks/components`: badge and card.
+- `@voidbrain/bricks/patterns`: the entry point, with no patterns yet.
+- `@voidbrain/bricks/surfaces`: the genUI surface contract, version 1 (NERV's component ids, schemas and validation), the status, notice, checklist and recipe cards, and `bx-surface`.
+- `@voidbrain/bricks/styles/*`: `bricks.css`, `tokens.css`, `foundations.css` and the theme files.
+
+### Breaking
+
+- Nothing: first version.

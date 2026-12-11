@@ -1,0 +1,1493 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+} from '@angular/core';
+import { BxBadge, type BadgeTone } from './badge';
+import { BxDisclosure } from './disclosure';
+import { BxIcon } from './icon';
+import { BxMeter } from './meter';
+import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
+import type { WorkGraphAreaStyle } from './work-graph-layout';
+import {
+  BxBatchBand,
+  type BatchBandItem,
+  type BatchBandItemSelect,
+  type BatchBandLabels,
+  type BatchBandStatus,
+} from './batch-band';
+import { GANTT_ZOOMS, type GanttZoom } from './gantt';
+import { BxSelect } from './select';
+import { BxTabPanel, BxTabs } from './tabs';
+
+export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
+export type RiverZone = (typeof RIVER_ZONES)[number];
+
+/** The time zoom (F-033-T11, owner 2026-12-11): bx-gantt's levels, from Day to All. */
+export type RiverZoom = GanttZoom;
+export const RIVER_ZOOMS: readonly RiverZoom[] = GANTT_ZOOMS.map((z) => z.id);
+
+/** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
+export interface RiverQueue {
+  readonly name: string;
+  readonly start?: string;
+}
+
+/** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
+export interface RiverBatch extends BatchBandItem {
+  readonly zone: RiverZone;
+  readonly dependsOn?: readonly string[];
+  /** A past batch's train (a `RiverTrain` id, F-033-T07): it is drawn under that train once the train landed. */
+  readonly train?: string;
+}
+
+/** A check's state, said in words (F-033-T07). */
+export const RIVER_CHECK_STATES = ['passed', 'running', 'failed', 'waiting'] as const;
+export type RiverCheckState = (typeof RIVER_CHECK_STATES)[number];
+
+/** One PR of a train: its label ("#1446"), its checks' state and an optional link. */
+export interface RiverPrCell {
+  readonly label: string;
+  readonly state: RiverCheckState;
+  readonly href?: string;
+  /** Merged into main: counted by the train's meter. */
+  readonly merged?: boolean;
+}
+
+/**
+ * A merge train (F-033-T07): in the Landing zone while it lands; once `landed`, a group of the past holding the
+ * batches it carried, under a day line for its `day` (the host's words, "Wed 10 Dec").
+ */
+export interface RiverTrain {
+  readonly id: string;
+  readonly label: string;
+  readonly state: RiverCheckState;
+  readonly prs: readonly RiverPrCell[];
+  readonly landed?: boolean;
+  readonly day?: string;
+}
+
+const CHECK_TONE: Record<RiverCheckState, BadgeTone> = {
+  passed: 'ok',
+  running: 'accent',
+  failed: 'danger',
+  waiting: 'warn',
+};
+
+/** A step in no batch yet (F-033-T08): a chip of the pool under the queues. */
+export interface RiverPoolStep {
+  readonly id: string;
+  readonly title: string;
+  readonly projectMark?: string;
+  readonly projectLabel?: string;
+  readonly area?: string;
+  /** Draws the area's square before the id. */
+  readonly areaStyle?: WorkGraphAreaStyle | null;
+  /** The hours, in the host's words ("2 h"). */
+  readonly meta?: string;
+  /** The owner's step: drawn 🧑, and said in words. */
+  readonly owner?: boolean;
+  /** Batches or pool steps it needs: a line to it ends at its chip. */
+  readonly dependsOn?: readonly string[];
+}
+
+/**
+ * A group of the pool under one estimate label ("~22:00 today", "next week"), less precise further down. A `day`
+ * (the host's words) draws a day line before the group when it differs from the one before. A group given with a
+ * `count` is folded to its label and the count, and expands on click into its `steps`.
+ */
+export interface RiverPoolGroup {
+  readonly id: string;
+  readonly label: string;
+  readonly day?: string;
+  readonly steps?: readonly RiverPoolStep[];
+  readonly count?: number;
+}
+
+/** A milestone, in words, drawn under the pool group (`group`, an id) where the forecast places it. */
+export interface RiverMilestone {
+  readonly id: string;
+  readonly label: string;
+  readonly group: string;
+}
+
+/** A chip's request for its menu (the host's Assign to…): the step id and the point to open it at. */
+export interface RiverStepMenu {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Incoming work in the future zone, such as a night run or an owner session: dashed when planned, dotted when not. */
+export interface RiverLane {
+  readonly id: string;
+  readonly label: string;
+  readonly planned: boolean;
+}
+
+/** Blocked work (F-033-T06): one row of the river's folded Blocked group. */
+export interface RiverBlocker {
+  readonly id: string;
+  /** What it waits on, in words ("waits on an owner step"). */
+  readonly text: string;
+  readonly title?: string;
+  /** Something is wrong (an unknown prerequisite, say): the row keeps the danger tone. */
+  readonly kind?: 'wait' | 'problem';
+}
+
+/** What a what-if moved (F-033-T12): a band, pool step or milestone id, and the host's words ("starts 2 h earlier"). */
+export interface RiverChange {
+  readonly id: string;
+  readonly text: string;
+}
+
+/** The plan without the what-if: the queues, batches, pool and milestones the A/B split draws on its left. */
+export interface RiverPlan {
+  readonly queues: readonly string[];
+  readonly batches: readonly RiverBatch[];
+  readonly pool?: readonly RiverPoolGroup[];
+  readonly milestones?: readonly RiverMilestone[];
+}
+
+/**
+ * A what-if being previewed (F-033-T12): one summary line in the host's words above the queues; the queue names and
+ * batch ids it `added`, drawn dashed in the accent; with a `baseline`, a toggle to the A/B split.
+ */
+export interface RiverWhatIf {
+  readonly summary: string;
+  readonly added?: readonly string[];
+  readonly baseline?: RiverPlan;
+}
+
+/** A what-if in place over the river, or the A/B split: the plan on the left, the what-if on the right. */
+export type RiverWhatIfView = 'inplace' | 'split';
+
+export interface RiverLabels {
+  readonly past: string;
+  readonly running: string;
+  readonly queued: string;
+  readonly future: string;
+  /** Names the queue tabs on a phone. */
+  readonly queues: string;
+  readonly blocked: string;
+  readonly planned: string;
+  readonly unplanned: string;
+  /** Names the river's own scroll area (F-041-T01). */
+  readonly river: string;
+  /** Names the zoom select. */
+  readonly zoom: string;
+  /** Each zoom level's word (bx-gantt's labels by default). */
+  readonly zoomLevels: Partial<Record<RiverZoom, string>>;
+  /** A queue head's Stack toggle (F-033-T11). */
+  readonly stack: string;
+  /** The button that scrolls back to the now line. */
+  readonly now: string;
+  /** The bands' words (F-033-T04): each status word, the done count's word and the hours left's word. */
+  readonly status: Partial<Record<BatchBandStatus, string>>;
+  readonly done: string;
+  readonly hoursLeft: string;
+  /** Names the Landing zone (F-033-T07). */
+  readonly landing: string;
+  /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
+  readonly merged: string;
+  /** Names the pool under the queues (F-033-T08). */
+  readonly pool: string;
+  /** The folded Parked group's word. */
+  readonly parked: string;
+  /** Follows a folded group's count ("6 steps"). */
+  readonly steps: string;
+  /** Said for an owner step's 🧑. */
+  readonly owner: string;
+  readonly milestone: string;
+  /** Each check state's word, for trains and their PR cells. */
+  readonly checks: Partial<Record<RiverCheckState, string>>;
+  /** The bands' step words (F-033-T09), passed to each `bx-batch-band`. */
+  readonly band: Partial<BatchBandLabels>;
+  /** Names the what-if's summary line and the split's what-if side (F-033-T12). */
+  readonly whatIf: string;
+  readonly apply: string;
+  readonly discard: string;
+  /** The toggle to the A/B split. */
+  readonly split: string;
+  /** Names the split's plan side. */
+  readonly plan: string;
+}
+
+const DEFAULT_LABELS: RiverLabels = {
+  past: 'Past',
+  running: 'Running',
+  queued: 'Queued',
+  future: 'Future',
+  queues: 'Queues',
+  river: 'River',
+  blocked: 'Blocked',
+  planned: 'planned',
+  unplanned: 'unplanned',
+  zoom: 'Zoom',
+  zoomLevels: {},
+  stack: 'Stack',
+  now: 'Now',
+  status: {},
+  done: 'done',
+  hoursLeft: 'h left',
+  landing: 'Landing',
+  merged: '{merged} of {total} merged',
+  pool: 'Not in a batch yet',
+  parked: 'Parked',
+  steps: 'steps',
+  owner: 'yours',
+  milestone: 'Milestone',
+  checks: {},
+  band: {},
+  whatIf: 'What if',
+  apply: 'Apply',
+  discard: 'Discard',
+  split: 'Side by side',
+  plan: 'Plan',
+};
+
+/** Below this width the river shows one queue at a time, chosen with a tab. */
+const RIVER_PHONE_WIDTH = 480;
+
+export interface RiverLink {
+  readonly from: string;
+  readonly to: string;
+  /**
+   * `needs`: `to` needs `from` (for the selection: the selected batch needs `from`); `waits`: `to` waits on the
+   * selected batch; `queue` (F-033-T05): `to` follows `from` in its queue.
+   */
+  readonly kind: 'needs' | 'waits' | 'queue';
+}
+
+/** The dependency lines of the selected batch: from each batch it needs, and to each batch that waits on it. */
+export function riverLinks(
+  batches: readonly RiverBatch[],
+  selected: string | null,
+  pool: readonly Pick<RiverPoolStep, 'id' | 'dependsOn'>[] = [],
+): RiverLink[] {
+  if (selected === null) return [];
+  const known = new Set([...batches, ...pool].map((b) => b.id));
+  const self = batches.find((b) => b.id === selected);
+  if (!self) return [];
+  const needs = (self.dependsOn ?? [])
+    .filter((id) => known.has(id))
+    .map((id): RiverLink => ({ from: id, to: selected, kind: 'needs' }));
+  const waits = [...batches, ...pool]
+    .filter((b) => b.dependsOn?.includes(selected))
+    .map((b): RiverLink => ({ from: selected, to: b.id, kind: 'waits' }));
+  return [...needs, ...waits];
+}
+
+/**
+ * F-033-T05: every line, with no selection: each batch or pool step from what it needs, and each batch (not past)
+ * from the one before it in its queue, unless a dependency already joins them.
+ */
+export function riverAllLinks(
+  batches: readonly RiverBatch[],
+  pool: readonly Pick<RiverPoolStep, 'id' | 'dependsOn'>[] = [],
+): RiverLink[] {
+  const known = new Set([...batches, ...pool].map((b) => b.id));
+  const out = [...batches, ...pool].flatMap((b) =>
+    (b.dependsOn ?? [])
+      .filter((id) => known.has(id))
+      .map((id): RiverLink => ({ from: id, to: b.id, kind: 'needs' })),
+  );
+  const joined = new Set(out.map((l) => `${l.from}>${l.to}`));
+  const order: readonly RiverZone[] = RIVER_ZONES;
+  const flowing = batches
+    .filter((b) => b.zone !== 'past')
+    .sort((a, b) => order.indexOf(a.zone) - order.indexOf(b.zone));
+  const last = new Map<string, string>();
+  for (const b of flowing) {
+    const before = last.get(b.queue);
+    if (before !== undefined && !joined.has(`${before}>${b.id}`))
+      out.push({ from: before, to: b.id, kind: 'queue' });
+    last.set(b.queue, b.id);
+  }
+  return out;
+}
+
+interface RiverPath {
+  readonly key: string;
+  readonly d: string;
+  readonly kind: RiverLink['kind'];
+  /** A line of the selected batch, drawn stronger (F-033-T05). */
+  readonly strong: boolean;
+}
+
+/**
+ * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
+ * queued and future, with the present as a labelled line between past and running. Each queue is a column of
+ * `bx-batch-band`s; narrower than a phone, one queue shows at a time, chosen with `bx-tabs`. The future zone also
+ * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blocked work as one folded
+ * Blocked (N) group of step rows that say what each waits on (F-033-T06; red only for a problem). A band's click selects it (`[(selected)]`)
+ * and emits `open`; every dependency line is drawn thin (F-033-T05: needs, and consecutive batches in a queue), the
+ * selection's stronger, solid to what it needs and dashed to what waits on it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
+ *
+ * F-033-T08 (owner decision 2026-12-11: a flow): under the queues the future flows on as the `pool` of work in no
+ * batch yet, its estimate labels as positions on a line that continues the now line, crossed by day lines; each
+ * step a chip that opens it, drags its id and asks for its menu; `milestones` under their label; folded Blocked and
+ * Parked groups close it. The time zoom
+ * (`[(zoom)]`, bx-gantt's levels from Day to All, F-033-T11) is a select named Zoom, or Ctrl and the wheel (a
+ * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
+ * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
+ * (`--bx-river-column`), a later queue's dashed head, a Stack toggle per head (`stackToggle`, `stacked`).
+ */
+@Component({
+  selector: 'bx-river',
+  imports: [
+    NgTemplateOutlet,
+    BxBadge,
+    BxBatchBand,
+    BxDisclosure,
+    BxIcon,
+    BxMeter,
+    BxSelect,
+    BxStepCard,
+    BxTabs,
+    BxTabPanel,
+    BxRiver,
+  ],
+  template: `
+    @if (whatIf(); as w) {
+      <div class="bx-rv-whatif" role="group" [attr.aria-label]="words().whatIf">
+        <span class="bx-rv-whatif-summary">{{ w.summary }}</span>
+        @if (w.baseline) {
+          <button
+            type="button"
+            class="bx-rv-whatif-btn"
+            data-whatif-action="split"
+            [attr.aria-pressed]="split()"
+            (click)="whatIfView.set(split() ? 'inplace' : 'split')"
+          >
+            {{ words().split }}
+          </button>
+        }
+        <button type="button" class="bx-rv-whatif-btn" data-whatif-action="apply" (click)="apply.emit()">
+          {{ words().apply }}
+        </button>
+        <button type="button" class="bx-rv-whatif-btn" data-whatif-action="discard" (click)="discard.emit()">
+          {{ words().discard }}
+        </button>
+      </div>
+    }
+    @if (split() && whatIf()?.baseline; as plan) {
+      <div class="bx-rv-split">
+        <div class="bx-rv-side" role="group" data-side="plan" [attr.aria-label]="words().plan">
+          <p class="bx-rv-side-label" aria-hidden="true">{{ words().plan }}</p>
+          <bx-river
+            [queues]="plan.queues"
+            [batches]="plan.batches"
+            [pool]="plan.pool ?? []"
+            [milestones]="plan.milestones ?? []"
+            [nowLabel]="nowLabel()"
+            [lanes]="lanes()"
+            [blockers]="blockers()"
+            [parked]="parked()"
+            [trains]="trains()"
+            [labels]="labels()"
+            [(zoom)]="zoom"
+          />
+        </div>
+        <div class="bx-rv-side" role="group" data-side="whatif" [attr.aria-label]="words().whatIf">
+          <p class="bx-rv-side-label" aria-hidden="true">{{ words().whatIf }}</p>
+          <ng-container *ngTemplateOutlet="body" />
+        </div>
+      </div>
+    } @else {
+      <ng-container *ngTemplateOutlet="body" />
+    }
+    <ng-template #body>
+    <div class="bx-rv-tools">
+      @if (nowAway()) {
+        <button type="button" class="bx-rv-nowbtn" (click)="toNow()">
+          <span aria-hidden="true">↕</span>&ngsp;{{ words().now }}
+        </button>
+      }
+      <span class="bx-rv-zoom">
+        <span aria-hidden="true">{{ words().zoom }}:</span>
+        <bx-select
+          [options]="zoomOptions()"
+          [ariaLabel]="words().zoom"
+          [value]="zoom()"
+          (valueChange)="setZoom($event)"
+        />
+      </span>
+    </div>
+    @if (narrow()) {
+      <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
+        <ng-template [bxTabPanel]="tab()">
+          <ng-container *ngTemplateOutlet="river" />
+        </ng-template>
+      </bx-tabs>
+    } @else {
+      <ng-container *ngTemplateOutlet="river" />
+    }
+    </ng-template>
+    <ng-template #river>
+      <!-- F-041-T01: the river scrolls in its own area; a drag on empty space pans it, keys scroll it when focused. -->
+      <div
+        class="bx-rv-scroll"
+        role="group"
+        tabindex="0"
+        [attr.aria-label]="words().river"
+        [attr.data-panning]="panning() ? '' : null"
+        (scroll)="checkNow()"
+        (pointerdown)="panStart($event)"
+        (pointermove)="panMove($event)"
+        (pointerup)="panEnd($event)"
+        (pointercancel)="panEnd($event)"
+      >
+      <div
+        class="bx-rv"
+        [attr.data-zoom]="zoom()"
+        [style.--bx-rv-columns]="columns().length"
+        (wheel)="wheel($event)"
+      >
+        @if (!narrow()) {
+          <div class="bx-rv-cols">
+            @for (q of columns(); track q) {
+              <div
+                class="bx-rv-head"
+                [attr.data-later]="startOf(q) ? '' : null"
+                [attr.data-whatif]="isAdded(q) ? '' : null"
+                [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
+              >
+              >
+                <span class="bx-rv-head-name">{{ q }}</span>
+                @if (startOf(q); as start) {
+                  <span class="bx-rv-head-start">{{ start }}</span>
+                }
+                <button
+                  type="button"
+                  class="bx-rv-stack"
+                  [attr.aria-pressed]="isStacked(q)"
+                  [attr.aria-label]="words().stack + ' ' + q"
+                  (click)="stackToggle.emit(q)"
+                >
+                  {{ words().stack }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+        @for (zone of zones; track zone) {
+          @if (zone === 'running' && landing().length) {
+            <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
+              <span class="bx-rv-zone-label" aria-hidden="true">{{ words().landing }}</span>
+              @for (t of landing(); track t.id) {
+                <ng-container *ngTemplateOutlet="train; context: { $implicit: t, batches: [] }" />
+              }
+            </div>
+          }
+          @if (zone === 'running') {
+            <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
+              <span>{{ nowLabel() }}</span>
+            </div>
+          }
+          <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
+            <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
+            @if (zone === 'past') {
+              @for (g of pastGroups(); track g.train.id) {
+                @if (g.dayLine) {
+                  <p class="bx-rv-dayline">
+                    <bx-icon name="calendar" /><span>{{ g.train.day }}</span>
+                  </p>
+                }
+                <ng-container
+                  *ngTemplateOutlet="train; context: { $implicit: g.train, batches: g.batches }"
+                />
+              }
+            }
+            @if (zone === 'future') {
+              @for (lane of lanes(); track lane.id) {
+                <p class="bx-rv-lane" [attr.data-planned]="lane.planned">
+                  {{ lane.label }}
+                  <span class="bx-rv-lane-word"
+                    >({{ lane.planned ? words().planned : words().unplanned }})</span
+                  >
+                </p>
+              }
+            }
+            <div class="bx-rv-cols">
+              @for (q of columns(); track q) {
+                <div class="bx-rv-col">
+                  @if (startZone().get(q) === zone) {
+                    <p class="bx-rv-start" [attr.data-queue-start]="q" [attr.title]="startOf(q)">
+                      {{ startOf(q) }}
+                    </p>
+                  }
+                  @for (b of byZone()[zone]; track b.id) {
+                    @if (b.queue === q) {
+                      <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
+                    }
+                  }
+                </div>
+              }
+            </div>
+            @if (zone === 'future') {
+              @if (pool().length) {
+                <div class="bx-rv-pool" role="group" [attr.aria-label]="words().pool">
+                  @for (g of poolGroups(); track g.group.id) {
+                    @if (g.dayLine) {
+                      <p class="bx-rv-dayline">
+                        <bx-icon name="calendar" /><span>{{ g.group.day }}</span>
+                      </p>
+                    }
+                    <div class="bx-rv-pool-group" [attr.data-pool-group]="g.group.id">
+                      @if (far()) {
+                        <p class="bx-rv-pool-label">
+                          {{ g.group.label }} · {{ g.group.count ?? g.group.steps?.length ?? 0 }}
+                          {{ words().steps }}
+                        </p>
+                      } @else if (g.group.count !== undefined) {
+                        <button
+                          type="button"
+                          class="bx-rv-pool-label"
+                          [attr.aria-expanded]="g.open"
+                          (click)="toggleGroup(g.group)"
+                        >
+                          {{ g.group.label }} · {{ g.group.count }} {{ words().steps }}
+                        </button>
+                      } @else {
+                        <p class="bx-rv-pool-label">{{ g.group.label }}</p>
+                      }
+                      @if (!far() && g.open && g.group.steps?.length) {
+                        <ul class="bx-rv-chips">
+                          @for (s of g.group.steps; track s.id) {
+                            <li>
+                              <button
+                                type="button"
+                                class="bx-rv-chip"
+                                draggable="true"
+                                [attr.data-pool-step]="s.id"
+                                [attr.title]="chipTitle(s)"
+                                (click)="stepOpen.emit(s.id)"
+                                (dragstart)="dragStart($event, s.id)"
+                                (contextmenu)="menuAt($event, s.id)"
+                                (keydown)="menuKey($event, s.id)"
+                              >
+                                @if (s.projectMark) {
+                                  <span aria-hidden="true">{{ s.projectMark }}</span>&ngsp;
+                                }
+                                @if (s.areaStyle) {
+                                  <span
+                                    class="bx-rv-chip-area"
+                                    aria-hidden="true"
+                                    [style.--bx-rv-area]="areaToken(s.areaStyle)"
+                                  ></span>
+                                }
+                                <span class="bx-rv-chip-id">{{ s.id }}</span>&ngsp;
+                                <span class="bx-rv-chip-title">{{ s.title }}</span>
+                                @if (s.meta) {
+                                  &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
+                                }
+                                @if (s.owner) {
+                                  &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">🧑</span>
+                                  <span class="bx-sr-only">{{ words().owner }}</span>
+                                }
+                              </button>
+                              <ng-container *ngTemplateOutlet="change; context: { $implicit: s.id }" />
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @for (m of milestonesOf(g.group.id); track m.id) {
+                        <p class="bx-rv-milestone">
+                          <span class="bx-rv-milestone-word">{{ words().milestone }}:</span>&ngsp;{{
+                            m.label
+                          }}
+                          <ng-container *ngTemplateOutlet="change; context: { $implicit: m.id }" />
+                        </p>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @if (blockers().length) {
+                <bx-disclosure
+                  class="bx-rv-blocked"
+                  [summary]="words().blocked + ' (' + blockers().length + ')'"
+                >
+                  @for (k of blockerItems(); track k.id) {
+                    <bx-step-card size="row" [item]="k" (open)="blockerOpen.emit($event)" />
+                  }
+                </bx-disclosure>
+              }
+              @if (parked().length) {
+                <bx-disclosure
+                  class="bx-rv-parked"
+                  [summary]="words().parked + ' (' + parked().length + ')'"
+                >
+                  @for (k of parkedItems(); track k.id) {
+                    <bx-step-card size="row" [item]="k" (open)="stepOpen.emit($event)" />
+                  }
+                </bx-disclosure>
+              }
+            }
+          </div>
+        }
+        <svg class="bx-rv-lines" aria-hidden="true">
+          @for (p of paths(); track p.key) {
+            <path
+              class="bx-rv-line"
+              [attr.d]="p.d"
+              [attr.data-kind]="p.kind"
+              [attr.data-strong]="p.strong ? '' : null"
+            />
+          }
+        </svg>
+      </div>
+      </div>
+    </ng-template>
+    <ng-template #train let-t let-tb="batches">
+      <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
+        <p class="bx-rv-train-head">
+          <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
+          <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>
+        </p>
+        @if (t.prs.length) {
+          <!-- Owner 2026-12-11: a train's progress bar, its PRs merged out of its PRs, in words. -->
+          <p class="bx-rv-train-progress">
+            <bx-meter [label]="mergedText(t)" [value]="mergedCount(t)" [max]="t.prs.length" tone="ok" />
+            <span class="bx-rv-train-merged" aria-hidden="true">{{ mergedText(t) }}</span>
+          </p>
+        }
+        <ul class="bx-rv-prs">
+          @for (pr of t.prs; track $index) {
+            <li class="bx-rv-pr" [attr.data-state]="pr.state">
+              @if (pr.href) {
+                <a [href]="pr.href">{{ pr.label }}</a>&ngsp;
+              } @else {
+                <span>{{ pr.label }}</span>&ngsp;
+              }
+              <span class="bx-rv-pr-word">{{ checkWord(pr.state) }}</span>
+            </li>
+          }
+        </ul>
+        @if (tb.length) {
+          <div class="bx-rv-cols">
+            @for (q of columns(); track q) {
+              <div class="bx-rv-col">
+                @for (b of tb; track b.id) {
+                  @if (b.queue === q) {
+                    <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </ng-template>
+    <ng-template #band let-b>
+      <bx-batch-band
+        [attr.data-batch-id]="b.id"
+        [attr.data-link]="linkOf(b.id)"
+        [batch]="b"
+        [statusLabels]="words().status"
+        [doneLabel]="words().done"
+        [hoursLeftLabel]="words().hoursLeft"
+        [labels]="words().band"
+        [queued]="b.zone === 'queued'"
+        [stacked]="isStacked(b.queue)"
+        [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
+        [attr.data-whatif]="isAdded(b.id) ? '' : null"
+        (open)="choose(b)"
+        (itemSelect)="itemSelect.emit($event)"
+      />
+      <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
+    </ng-template>
+    <ng-template #change let-id>
+      @if (changeOf(id); as moved) {
+        <bx-badge class="bx-rv-change" tone="warn" [attr.data-change-for]="id">{{ moved }}</bx-badge>
+      }
+    </ng-template>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-inline-size: 0;
+    }
+    .bx-rv-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--bx-space-2);
+      margin-block-end: var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
+    .bx-rv-zoom {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-rv-nowbtn,
+    .bx-rv-stack {
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .bx-rv-nowbtn {
+      min-block-size: 36px;
+      color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-stack {
+      flex: none;
+      margin-inline-start: auto;
+      font-weight: normal;
+    }
+    .bx-rv-stack[aria-pressed='true'] {
+      border-color: var(--bx-accent);
+      color: var(--bx-accent);
+    }
+    .bx-rv-nowbtn:focus-visible,
+    .bx-rv-stack:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-dayline {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding-block-start: var(--bx-space-1);
+      border-block-start: var(--bx-line-width) dashed var(--bx-border);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+      white-space: nowrap;
+    }
+    .bx-rv-pool {
+      display: grid;
+      gap: var(--bx-space-2);
+      margin-inline-start: var(--bx-space-1);
+      padding-inline-start: var(--bx-space-3);
+      border-inline-start: calc(var(--bx-line-width) * 2) dashed var(--bx-accent);
+      min-inline-size: 0;
+    }
+    .bx-rv-pool-group {
+      display: grid;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+    }
+    .bx-rv-pool-label {
+      position: relative;
+      justify-self: start;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+      white-space: nowrap;
+    }
+    .bx-rv-pool-label::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(-1 * var(--bx-space-3) - 6px);
+      inset-block-start: 0.35em;
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--bx-accent);
+    }
+    button.bx-rv-pool-label {
+      min-block-size: 24px;
+      cursor: pointer;
+    }
+    button.bx-rv-pool-label:focus-visible,
+    .bx-rv-chip:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      min-inline-size: 0;
+    }
+    .bx-rv-chips li {
+      display: flex;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+    }
+    .bx-rv-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-inline-size: 100%;
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+      cursor: grab;
+    }
+    .bx-rv-chip:hover {
+      border-color: var(--bx-accent);
+    }
+    .bx-rv-chip-title {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-rv-chip-meta {
+      color: var(--bx-text-muted);
+    }
+    .bx-rv-chip-area {
+      flex: none;
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 2px;
+      background: var(--bx-rv-area);
+    }
+    .bx-rv-milestone {
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-whatif {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin-block-end: var(--bx-space-2);
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) dashed var(--bx-accent);
+      border-radius: var(--bx-radius);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-whatif-summary {
+      flex: 1 1 12em;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-whatif-btn {
+      min-block-size: 36px;
+      padding-inline: var(--bx-space-3);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      cursor: pointer;
+    }
+    .bx-rv-whatif-btn[aria-pressed='true'] {
+      border-color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-whatif-btn:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: var(--bx-space-3);
+    }
+    .bx-rv-side {
+      min-inline-size: 0;
+    }
+    .bx-rv-side-label {
+      margin: 0 0 var(--bx-space-1);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-change {
+      margin-inline-start: var(--bx-space-1);
+      overflow-wrap: anywhere;
+    }
+    bx-batch-band[data-changed] {
+      outline: var(--bx-line-width) dashed var(--bx-warn);
+      outline-offset: 2px;
+    }
+    bx-batch-band[data-whatif],
+    .bx-rv-head[data-whatif] {
+      outline: var(--bx-line-width) dashed var(--bx-accent);
+      outline-offset: 2px;
+    }
+    .bx-rv-milestone::before {
+      content: '◆ ';
+      color: var(--bx-accent);
+    }
+    .bx-rv-train {
+      display: grid;
+      gap: var(--bx-space-1);
+    }
+    .bx-rv-train-head {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-train-label {
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-train-progress {
+      display: grid;
+      grid-template-columns: minmax(0, 12rem) auto;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin: 0;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
+    .bx-rv-prs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-pr {
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+      white-space: nowrap;
+    }
+    .bx-rv-pr[data-state='passed'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-rv-pr[data-state='running'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-rv-pr[data-state='failed'] {
+      border: calc(var(--bx-line-width) * 2) solid var(--bx-danger);
+    }
+    .bx-rv-pr[data-state='waiting'] {
+      border-style: dashed;
+    }
+    .bx-rv-pr a {
+      color: var(--bx-link, var(--bx-accent));
+    }
+    .bx-rv-pr-word {
+      color: var(--bx-text-muted);
+    }
+    .bx-rv-scroll {
+      max-block-size: var(--bx-river-max-height);
+      overflow: auto;
+      overscroll-behavior: contain;
+      cursor: grab;
+    }
+    .bx-rv-scroll[data-panning] {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .bx-rv-scroll:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv {
+      position: relative;
+      display: grid;
+      gap: var(--bx-space-3);
+    }
+    .bx-rv-cols {
+      display: grid;
+      grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, var(--bx-river-column)));
+      gap: var(--bx-space-3);
+    }
+    .bx-rv-head,
+    .bx-rv-zone-label {
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-head {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+      padding-block-end: var(--bx-space-1);
+      border-block-end: var(--bx-line-width) solid transparent;
+      white-space: nowrap;
+    }
+    .bx-rv-head[data-later] {
+      border-block-end: var(--bx-line-width) dashed var(--bx-text-muted);
+    }
+    .bx-rv-head-name,
+    .bx-rv-head-start,
+    .bx-rv-start {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-rv-head-name {
+      flex: none;
+      max-inline-size: 60%;
+    }
+    .bx-rv-head-start {
+      font-weight: normal;
+    }
+    .bx-rv-start {
+      margin: 0;
+      padding-block-start: var(--bx-space-1);
+      border-block-start: var(--bx-line-width) dashed var(--bx-text-muted);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-zone {
+      display: grid;
+      gap: var(--bx-space-2);
+      padding-block-start: var(--bx-space-2);
+      border-block-start: var(--bx-line-width) solid var(--bx-border);
+    }
+    .bx-rv-col {
+      display: grid;
+      align-content: start;
+      gap: var(--bx-space-2);
+    }
+    .bx-rv-now {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      color: var(--bx-accent);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-now::after {
+      content: '';
+      flex: 1;
+      border-block-start: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
+    }
+    .bx-rv-lane {
+      margin: 0;
+      padding-inline-start: var(--bx-space-2);
+      border-inline-start: calc(var(--bx-line-width) * 2) dashed var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-lane[data-planned='false'] {
+      border-inline-start-style: dotted;
+    }
+    .bx-rv-lane-word {
+      color: var(--bx-text-muted);
+    }
+    bx-batch-band[data-link='selected'] {
+      outline: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
+      outline-offset: 2px;
+      border-radius: var(--bx-radius);
+    }
+    bx-batch-band[data-link='needs'],
+    bx-batch-band[data-link='waits'] {
+      outline: var(--bx-line-width) solid var(--bx-text-muted);
+      outline-offset: 2px;
+      border-radius: var(--bx-radius);
+    }
+    bx-batch-band[data-link='waits'] {
+      outline-style: dashed;
+    }
+    .bx-rv-lines {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .bx-rv-line {
+      fill: none;
+      stroke: var(--bx-text-muted);
+      stroke-width: 1;
+    }
+    .bx-rv-line[data-strong] {
+      stroke: var(--bx-accent);
+      stroke-width: 2;
+    }
+    .bx-rv-line[data-kind='waits'] {
+      stroke-dasharray: 6 4;
+    }
+  `,
+})
+export class BxRiver {
+  /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
+  readonly queues = input.required<readonly (string | RiverQueue)[]>();
+  /** F-033-T11: the queues drawn stacked (`bx-batch-band`'s stacked look): every queue, or the names listed. */
+  readonly stacked = input<boolean | readonly string[]>(false);
+  readonly batches = input.required<readonly RiverBatch[]>();
+  /** The present, for example "now 16:40". */
+  readonly nowLabel = input.required<string>();
+  readonly lanes = input<readonly RiverLane[]>([]);
+  readonly blockers = input<readonly RiverBlocker[]>([]);
+  /** The work in no batch yet (F-033-T08), in order, drawn under the queues as a flow. */
+  readonly pool = input<readonly RiverPoolGroup[]>([]);
+  readonly milestones = input<readonly RiverMilestone[]>([]);
+  /** Parked work: one folded Parked (N) group after Blocked; a row emits `stepOpen`. */
+  readonly parked = input<readonly RiverBlocker[]>([]);
+  /** Merge trains (F-033-T07), oldest first: the landed ones group the past, the others fill the Landing zone. */
+  readonly trains = input<readonly RiverTrain[]>([]);
+  /** What a what-if moved (F-033-T12): a change label in the warning tone, with the words, on each. */
+  readonly changes = input<readonly RiverChange[]>([]);
+  /** The what-if being previewed: its summary line with Apply and Discard, and the A/B split with a baseline. */
+  readonly whatIf = input<RiverWhatIf | null>(null);
+  /** In place (the default) or the A/B split; the split needs `whatIf.baseline`. */
+  readonly whatIfView = model<RiverWhatIfView>('inplace');
+  readonly apply = output<void>();
+  readonly discard = output<void>();
+  protected readonly split = computed(
+    () => this.whatIfView() === 'split' && !!this.whatIf()?.baseline,
+  );
+  private readonly changeTexts = computed(() => new Map(this.changes().map((c) => [c.id, c.text])));
+  private readonly addedIds = computed(() => new Set(this.whatIf()?.added ?? []));
+  protected changeOf(id: string): string | undefined {
+    return this.changeTexts().get(id);
+  }
+  protected isAdded(id: string): boolean {
+    return this.addedIds().has(id);
+  }
+  readonly zoom = model<RiverZoom>('day');
+  readonly labels = input<Partial<RiverLabels>>({});
+  /** The selected batch's id. */
+  readonly selected = model<string | null>(null);
+
+  readonly open = output<RiverBatch>();
+  /** A Blocked row's id (F-033-T06). */
+  readonly blockerOpen = output<string>();
+  /** A pool chip's or a Parked row's step id (F-033-T08). */
+  readonly stepOpen = output<string>();
+  /** A pool chip's menu: right-click, the context-menu key or Shift+F10 (the host's Assign to…). */
+  readonly stepMenu = output<RiverStepMenu>();
+  /** A folded group opened with no steps: the host may give them. */
+  readonly groupExpand = output<string>();
+  /** F-033-T11: a queue head's Stack toggle, with the queue's name; the host changes `stacked`. */
+  readonly stackToggle = output<string>();
+  /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
+  readonly itemSelect = output<BatchBandItemSelect>();
+
+  protected readonly zones = RIVER_ZONES;
+  private readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
+  /** From Month out the pool folds each group to its label and count. */
+  protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
+  protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  protected readonly zoomOptions = computed(() =>
+    GANTT_ZOOMS.map((z) => ({ value: z.id, label: this.words().zoomLevels[z.id] ?? z.label })),
+  );
+  protected setZoom(value: string): void {
+    const zoom = RIVER_ZOOMS.find((z) => z === value);
+    if (zoom) this.zoom.set(zoom);
+  }
+  private readonly queueItems = computed(() =>
+    this.queues().map((q): RiverQueue => (typeof q === 'string' ? { name: q } : q)),
+  );
+  protected startOf(queue: string): string | undefined {
+    return this.queueItems().find((q) => q.name === queue)?.start;
+  }
+  /** The zone where a later queue's first band (not past) sits, where its start line goes. */
+  protected readonly startZone = computed(() => {
+    const out = new Map<string, RiverZone>();
+    for (const q of this.queueItems()) {
+      if (!q.start) continue;
+      const zone = (['running', 'queued', 'future'] as const).find((z) =>
+        this.byZone()[z].some((b) => b.queue === q.name),
+      );
+      if (zone) out.set(q.name, zone);
+    }
+    return out;
+  });
+  protected isStacked(queue: string): boolean {
+    const stacked = this.stacked();
+    return stacked === true || (Array.isArray(stacked) && stacked.includes(queue));
+  }
+  protected checkTone(state: RiverCheckState): BadgeTone {
+    return CHECK_TONE[state];
+  }
+  protected checkWord(state: RiverCheckState): string {
+    return this.words().checks[state] ?? state;
+  }
+  protected mergedCount(t: RiverTrain): number {
+    return t.prs.filter((p) => p.merged).length;
+  }
+  protected mergedText(t: RiverTrain): string {
+    return this.words()
+      .merged.replace('{merged}', String(this.mergedCount(t)))
+      .replace('{total}', String(t.prs.length));
+  }
+  protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
+  /** The landed trains in order, each with its past batches and a day line when its day differs from the one before. */
+  protected readonly pastGroups = computed(() => {
+    let day: string | undefined;
+    return this.trains()
+      .filter((t) => t.landed)
+      .map((train) => {
+        const dayLine = train.day !== undefined && train.day !== day;
+        day = train.day ?? day;
+        const batches = this.batches().filter((b) => b.zone === 'past' && b.train === train.id);
+        return { train, dayLine, batches };
+      });
+  });
+  protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
+  protected readonly parkedItems = computed(() => this.parked().map(blockerItem));
+  private readonly expanded = signal<ReadonlySet<string>>(new Set());
+  /** Each pool group with its day line (when its day differs from the one before) and whether its steps show. */
+  protected readonly poolGroups = computed(() => {
+    let day: string | undefined;
+    const open = this.expanded();
+    return this.pool().map((group) => {
+      const dayLine = group.day !== undefined && group.day !== day;
+      day = group.day ?? day;
+      return { group, dayLine, open: group.count === undefined || open.has(group.id) };
+    });
+  });
+  private readonly poolSteps = computed(() => this.pool().flatMap((g) => g.steps ?? []));
+  protected milestonesOf(group: string): RiverMilestone[] {
+    return this.milestones().filter((m) => m.group === group);
+  }
+  protected chipTitle(s: RiverPoolStep): string {
+    return [s.projectLabel, s.area, `${s.id} ${s.title}`, s.meta].filter(Boolean).join(' · ');
+  }
+  protected areaToken(style: WorkGraphAreaStyle): string {
+    return AREA_COLOR_TOKEN[style.colorSlot];
+  }
+  protected toggleGroup(group: RiverPoolGroup): void {
+    const next = new Set(this.expanded());
+    if (next.delete(group.id)) {
+      this.expanded.set(next);
+      return;
+    }
+    next.add(group.id);
+    this.expanded.set(next);
+    if (!group.steps?.length) this.groupExpand.emit(group.id);
+  }
+  protected dragStart(event: DragEvent, id: string): void {
+    if (!event.dataTransfer) return;
+    event.dataTransfer.setData('text/plain', id);
+    event.dataTransfer.effectAllowed = 'move';
+  }
+  protected menuAt(event: MouseEvent, id: string): void {
+    event.preventDefault();
+    this.stepMenu.emit({ id, x: event.clientX, y: event.clientY });
+  }
+  protected menuKey(event: KeyboardEvent, id: string): void {
+    if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return;
+    event.preventDefault();
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.stepMenu.emit({ id, x: box.left, y: box.bottom });
+  }
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly width = signal(0);
+  protected readonly narrow = computed(() => this.width() > 0 && this.width() < RIVER_PHONE_WIDTH);
+  private readonly names = computed(() => this.queueItems().map((q) => q.name));
+  protected readonly tab = linkedSignal(() => this.names()[0] ?? '');
+  protected readonly tabs = computed(() => this.names().map((q) => ({ id: q, label: q })));
+  protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.names()));
+
+  protected readonly byZone = computed(() => {
+    const out: Record<RiverZone, RiverBatch[]> = { past: [], running: [], queued: [], future: [] };
+    const landed = new Set(
+      this.trains()
+        .filter((t) => t.landed)
+        .map((t) => t.id),
+    );
+    for (const b of this.batches()) {
+      if (b.zone === 'past' && b.train !== undefined && landed.has(b.train)) continue;
+      out[b.zone].push(b);
+    }
+    return out;
+  });
+
+  private readonly links = computed(() =>
+    riverLinks(this.batches(), this.selected(), this.poolSteps()),
+  );
+  /** F-033-T05: the selection's lines, strong, then every other line, thin. */
+  private readonly drawn = computed(() => {
+    const strong = this.links();
+    const keys = new Set(strong.map((l) => `${l.from}>${l.to}`));
+    const thin = riverAllLinks(this.batches(), this.poolSteps()).filter(
+      (l) => !keys.has(`${l.from}>${l.to}`),
+    );
+    return [
+      ...strong.map((l) => ({ ...l, strong: true })),
+      ...thin.map((l) => ({ ...l, strong: false })),
+    ];
+  });
+  protected readonly paths = signal<readonly RiverPath[]>([]);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) =>
+        this.width.set(Math.round(entry!.contentRect.width)),
+      );
+      observer.observe(this.host);
+      onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect({
+      earlyRead: () => {
+        this.width();
+        this.columns();
+        this.zoom();
+        return this.measure(this.drawn());
+      },
+      write: (paths) => this.paths.set(paths()),
+    });
+    // F-033-T11: new content or width may move the now line out of view (or back).
+    afterRenderEffect(() => {
+      this.batches();
+      this.width();
+      this.checkNow();
+    });
+    let shown: RiverZoom | null = null;
+    afterRenderEffect(() => {
+      const zoom = this.zoom();
+      if (shown !== null && shown !== zoom) this.keepInView();
+      shown = zoom;
+    });
+  }
+
+  /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
+  protected readonly nowAway = signal(false);
+  protected checkNow(): void {
+    const area = this.host.querySelector('.bx-rv-scroll');
+    const now = this.host.querySelector('.bx-rv-now');
+    if (!area || !now) return;
+    const a = area.getBoundingClientRect();
+    const n = now.getBoundingClientRect();
+    this.nowAway.set(n.bottom < a.top || n.top > a.bottom);
+  }
+  protected toNow(): void {
+    this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
+  }
+
+  private step(by: 1 | -1): void {
+    const at = Math.min(RIVER_ZOOMS.length - 1, Math.max(0, this.zoomAt() + by));
+    this.zoom.set(RIVER_ZOOMS[at]!);
+  }
+
+  /** Ctrl and the wheel, or a trackpad pinch (which the browser sends as one), zoom; a plain scroll scrolls. */
+  protected wheel(event: WheelEvent): void {
+    if (!event.ctrlKey || event.deltaY === 0) return;
+    event.preventDefault();
+    this.step(event.deltaY > 0 ? 1 : -1);
+  }
+
+  /** A press that moves 4 px or more on empty river space (not a band or control) pans the area; touch scrolls natively. */
+  private pan: { id: number; x: number; y: number; left: number; top: number } | null = null;
+  protected readonly panning = signal(false);
+
+  protected panStart(event: PointerEvent): void {
+    if (event.button !== 0 || event.pointerType === 'touch') return;
+    if ((event.target as Element).closest('bx-batch-band, button, a, input, select, textarea'))
+      return;
+    const area = event.currentTarget as HTMLElement;
+    // The area holds the pointer from the press, so a drag that leaves it at once still pans (CI, F-041-T01).
+    area.setPointerCapture?.(event.pointerId);
+    this.pan = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: area.scrollLeft,
+      top: area.scrollTop,
+    };
+  }
+
+  protected panMove(event: PointerEvent): void {
+    const pan = this.pan;
+    if (!pan || pan.id !== event.pointerId) return;
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    if (!this.panning()) {
+      if (Math.hypot(dx, dy) < 4) return;
+      this.panning.set(true);
+    }
+    const area = event.currentTarget as HTMLElement;
+    area.scrollLeft = pan.left - dx;
+    area.scrollTop = pan.top - dy;
+  }
+
+  protected panEnd(event: PointerEvent): void {
+    if (this.pan?.id !== event.pointerId) return;
+    this.pan = null;
+    this.panning.set(false);
+  }
+
+  private keepInView(): void {
+    const id = this.selected();
+    const target =
+      (id === null ? null : this.host.querySelector(`[data-batch-id="${CSS.escape(id)}"]`)) ??
+      this.host.querySelector('.bx-rv-now');
+    target?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  protected linkOf(id: string): string | null {
+    if (id === this.selected()) return 'selected';
+    return this.links().find((l) => l.from === id || l.to === id)?.kind ?? null;
+  }
+
+  protected choose(batch: RiverBatch): void {
+    this.selected.set(batch.id);
+    this.open.emit(batch);
+  }
+
+  /** Each line from the bottom of the earlier band to the top of the later one, in the river's own box. */
+  private measure(links: readonly (RiverLink & { strong: boolean })[]): RiverPath[] {
+    const river = this.host.querySelector('.bx-rv');
+    if (!river) return [];
+    const origin = river.getBoundingClientRect();
+    const box = (id: string) =>
+      this.host
+        .querySelector(`[data-batch-id="${CSS.escape(id)}"], [data-pool-step="${CSS.escape(id)}"]`)
+        ?.getBoundingClientRect();
+    const out: RiverPath[] = [];
+    for (const l of links) {
+      const a = box(l.from);
+      const b = box(l.to);
+      if (!a || !b) continue;
+      const [top, bottom] = a.top <= b.top ? [a, b] : [b, a];
+      const x1 = top.left + top.width / 2 - origin.left;
+      const y1 = top.bottom - origin.top;
+      const x2 = bottom.left + bottom.width / 2 - origin.left;
+      const y2 = bottom.top - origin.top;
+      const mid = (y1 + y2) / 2;
+      out.push({
+        key: `${l.from}>${l.to}`,
+        d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`,
+        kind: l.kind,
+        strong: l.strong,
+      });
+    }
+    return out;
+  }
+}
+
+// F-033-T06: a wait is neutral with the waiting (locked) glyph; only a problem is red.
+function blockerItem(k: RiverBlocker): StepCardItem {
+  return {
+    id: k.id,
+    title: k.title ?? '',
+    state: k.kind === 'problem' ? 'blocked' : 'locked',
+    stateWord: k.text,
+    tone: k.kind === 'problem' ? 'danger' : 'neutral',
+  };
+}

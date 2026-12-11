@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-024-T02",
+  "parent": "F-024",
+  "title": "Calendar: sessions and night slots on days",
+  "goal": "nerv:F-170-T03's owner sessions and night queue",
+  "status": "closed",
+  "acceptance": [
+    "NERV owner 2026-12-04 (Bricks first, nerv:F-178), for nerv:F-170's forecast: \"calendar? gantt?\"",
+    "A week and month calendar placing sessions (with their items) and night slots (items, hours, model); a session can be moved by drag and keyboard; catalogue page; failing tests first; axe clean",
+    "2026-12-06, implemented (Antigravity queue): bx-calendar (BxCalendar) week and month calendar placing sessions (with items) and night slots (items, hours, model) on days, moving sessions by drag-and-drop or arrow keys (sessionMove); catalogue demo, failing-first unit tests and Playwright axe check across all themes.",
+    "Closed 2026-12-06 (closing sweep): merged in PR #134 on green CI run 47643614597; all acceptance checks automated, no failing CI run since."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 134,
+      "note": "implemented"
+    }
+  ]
+}

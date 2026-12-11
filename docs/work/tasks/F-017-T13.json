@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "F-017-T13",
+  "parent": "F-017",
+  "title": "The work graph reports what is on screen and scrolls to a step; a list row marks itself in view",
+  "goal": "An areas list can follow the graph's scroll",
+  "status": "closed",
+  "acceptance": [
+    "NERV owner 2026-12-04: \"scroll areas together with steps?(is it always possible?)\", then \"y\" to: a side panel that stays in view, and areas that follow the steps (in views grouped by area one block per area; in the tree and treemap every area with steps on screen is marked, and a click jumps to its first step, then the next)",
+    "The work graph emits the steps (and so the areas) on screen as it scrolls, once a frame at most, from the same visible window its lines use (F-017-T08), and has a scrollTo(step) that brings a step into view and focuses it",
+    "list-row takes an in-view state (aria-current=\"location\", a token-only mark distinct from selected); catalogue entries and tests for both, in every layout of F-017-T11",
+    "2026-12-06, implemented (Antigravity queue): bx-work-graph emits visibleNodes from the same requestAnimationFrame-throttled onScreen window and provides scrollTo(id) to scroll into view and focus the step; bx-list-row takes inView (aria-current=\"location\" + token-only leading accent bar distinct from active); catalogue demos and unit tests added. Note: F-017-T11 layouts are implemented next and will inherit visibleNodes/scrollTo.",
+    "Closed 2026-12-06 (closing sweep): merged in PR #131 on green CI run 47635979760; all acceptance checks automated, no failing CI run since."
+  ],
+  "dependsOn": [
+    "F-017-T08"
+  ],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-04 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 93,
+      "note": "recorded"
+    },
+    {
+      "pr": 131,
+      "note": "implemented"
+    }
+  ]
+}

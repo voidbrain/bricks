@@ -1,0 +1,275 @@
+/** Invented sample payloads for the catalogue, one set per theme section (and the variant preview) so every landmark name stays unique on the page. */
+export function samples(theme: string): { name: string; surface: unknown }[] {
+  return [
+    { name: 'Status: ok', surface: status('Nodo online', 'Last heartbeat 12 s ago.', 'ok') },
+    {
+      name: 'Status: waiting',
+      surface: status('Backup', 'Queued behind the nightly sync.', 'waiting'),
+    },
+    {
+      name: 'Status: error',
+      surface: status('Printer', 'No answer on the local network.', 'error'),
+    },
+    {
+      name: 'Notice: info',
+      surface: notice('Update', 'Version 0.1.0 is ready to install.', 'info'),
+    },
+    { name: 'Notice: warn', surface: notice('Storage', 'The disk is 92 % full.', 'warn') },
+    { name: 'Notice: success', surface: notice('Sync', 'All lists are up to date.', 'success') },
+    {
+      name: 'Checklist',
+      surface: {
+        version: 1,
+        component: 'nerv-checklist-card',
+        props: {
+          listId: `pack-${theme}`,
+          name: `Packing list (${theme})`,
+          items: [
+            { id: 'charger', text: 'Charger', done: true },
+            { id: 'goggles', text: 'Goggles', done: false },
+            { id: 'spare-props', text: 'Spare propellers', done: false },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Recipe',
+      surface: {
+        version: 1,
+        component: 'nerv-recipe-card',
+        props: {
+          title: `Tomato soup (${theme})`,
+          category: 'Dinner',
+          body: '1. Soften an onion in olive oil.\n2. Add tomatoes and simmer for 20 minutes.\n3. Blend and season.',
+          working: 'Doubles well; freezes for a month.',
+        },
+      },
+    },
+    {
+      name: 'Image choice',
+      surface: {
+        version: 1,
+        component: 'nerv-image-choice-card',
+        props: {
+          title: `Recipe photo (${theme})`,
+          prompt: 'Choose one image for the recipe, or none.',
+          candidates: [
+            {
+              id: `soup-${theme}`,
+              imageUrl: placeholder('#b5651d'),
+              alt: 'A bowl of tomato soup',
+              author: 'A. Cook',
+              source: 'Openverse',
+              licence: 'CC0',
+              sourceUrl: 'https://openverse.test/photo/soup',
+            },
+            {
+              id: `basil-${theme}`,
+              imageUrl: placeholder('#3a7d44'),
+              alt: 'Fresh basil leaves',
+              author: 'B. Gardener',
+              source: 'Openverse',
+              licence: 'CC BY',
+              sourceUrl: 'https://openverse.test/photo/basil',
+            },
+            {
+              id: `tomato-${theme}`,
+              imageUrl: placeholder('#c0392b'),
+              alt: 'Ripe tomatoes on the vine',
+              author: 'Owner',
+              source: 'Chat',
+              licence: 'Owner photo',
+            },
+          ],
+          allowNone: true,
+        },
+      },
+    },
+    {
+      name: 'Runway',
+      surface: {
+        version: 1,
+        component: 'nerv-runway-card',
+        props: {
+          title: `Agent runway (${theme})`,
+          projects: [
+            {
+              name: 'Relay',
+              agentHours: 6.5,
+              atLeast: true,
+              blocks: [{ kind: 'owner', id: 'relay:F-002-T03' }],
+              unblockOwnerHours: 0.5,
+            },
+            {
+              name: 'Garden',
+              agentHours: 3,
+              atLeast: false,
+              blocks: [{ kind: 'cycle', id: 'garden:F-004' }],
+              unblockOwnerHours: null,
+            },
+          ],
+          idle: [{ name: 'Docs', reason: 'Every open step waits for the owner.' }],
+        },
+      },
+    },
+    {
+      name: 'Board',
+      surface: {
+        version: 1,
+        component: 'nerv-board-card',
+        props: {
+          title: `Release plan (${theme})`,
+          readOnly: false,
+          items: [
+            { id: 'week', kind: 'group', x: 0, y: 0, w: 380, h: 130, label: 'Week 1' },
+            {
+              id: 'draft',
+              kind: 'box',
+              x: 20,
+              y: 40,
+              w: 140,
+              h: 60,
+              label: 'Draft the relay',
+              group: 'week',
+              by: 'owner',
+            },
+            {
+              id: 'review',
+              kind: 'box',
+              x: 220,
+              y: 40,
+              w: 140,
+              h: 60,
+              label: 'Review',
+              group: 'week',
+            },
+            {
+              id: 'ask',
+              kind: 'note',
+              x: 20,
+              y: 170,
+              w: 180,
+              h: 70,
+              label: 'Ask about the antenna',
+              by: 'agent',
+            },
+          ],
+          links: [{ id: 'next', from: 'draft', to: 'review', label: 'then', by: 'agent' }],
+        },
+      },
+    },
+    {
+      name: 'Form',
+      surface: {
+        version: 1,
+        component: 'nerv-form-card',
+        props: {
+          title: `Tank doses (${theme})`,
+          fields: [
+            {
+              kind: 'number',
+              id: 'grow',
+              label: 'Grow',
+              required: true,
+              unit: 'mL',
+              min: 0,
+              max: 50,
+            },
+            { kind: 'date', id: 'from', label: 'Starting', required: true, min: '2026-01-01' },
+            {
+              kind: 'text',
+              id: 'note',
+              label: 'Note',
+              required: false,
+              maxLength: 200,
+              hint: 'Optional',
+            },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Choice',
+      surface: {
+        version: 1,
+        component: 'nerv-choice-card',
+        props: {
+          title: `Tonight's step (${theme})`,
+          prompt: 'Which step should run tonight?',
+          multiple: false,
+          allowOther: true,
+          options: [
+            { id: 'relay', label: 'Relay pairing', hint: '2 h agent' },
+            { id: 'garden', label: 'Garden sensors' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Order',
+      surface: {
+        version: 1,
+        component: 'nerv-order-card',
+        props: {
+          title: `Night queue (${theme})`,
+          prompt: 'Put tonight\u2019s steps in order',
+          items: [
+            { id: 'relay', label: 'Relay pairing', detail: '2 h agent' },
+            { id: 'garden', label: 'Garden sensors' },
+            { id: 'docs', label: 'Docs pass' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Proposal',
+      surface: {
+        version: 1,
+        component: 'nerv-proposal-card',
+        props: {
+          title: `Move Garden sensors first (${theme})`,
+          summary: 'The relay waits for hardware, so the sensors step can run tonight.',
+          diff: [
+            { kind: 'remove', text: '1. Relay pairing' },
+            { kind: 'add', text: '1. Garden sensors' },
+            { kind: 'same', text: '2. Docs pass' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Owner check',
+      surface: {
+        version: 1,
+        component: 'nerv-owner-check-card',
+        props: {
+          title: `Relay answers on the network (${theme})`,
+          commands: ['ping -c 1 relay.example.test', 'curl -s http://relay.example.test/health'],
+          expected: 'One reply, then {"ok":true}.',
+        },
+      },
+    },
+    {
+      name: 'Rejected payload',
+      surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
+    },
+  ];
+}
+
+/** An invented inline SVG placeholder; the catalogue loads nothing from another origin. */
+function placeholder(fill: string): string {
+  return (
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="${fill}"/><circle cx="2" cy="1.5" r="0.8" fill="#ffffff" opacity="0.5"/></svg>`,
+    )
+  );
+}
+
+function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
+  return { version: 1, component: 'nerv-status-card', props: { title, detail, status } };
+}
+
+function notice(topic: string, message: string, tone: 'info' | 'warn' | 'success'): unknown {
+  return { version: 1, component: 'nerv-notice-card', props: { topic, message, tone } };
+}

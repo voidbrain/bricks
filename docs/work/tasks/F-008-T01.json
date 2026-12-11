@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-008-T01",
+  "parent": "F-008",
+  "title": "Inventory Grover's UI against bricks",
+  "goal": "What Grover needs from bricks",
+  "status": "closed",
+  "acceptance": [
+    "Grover tokens and components mapped to bricks and F-003 steps (read only)",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged (#56), green main CI run 47692030616."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-008.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. 2026-12-02: implemented as the Grover UI inventory (docs/inventories/2026-12-02-grover-ui.md), read-only on Grover origin/main; gap candidates G1-G6 named in the F-008 record. No actual: not measured separately.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "days": 0,
+    "baselineDays": 1
+  },
+  "prs": [
+    {
+      "pr": 56,
+      "note": "T01"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

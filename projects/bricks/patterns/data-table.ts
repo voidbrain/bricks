@@ -1,0 +1,689 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
+import {
+  AREA_COLOR_TOKEN,
+  BxIcon,
+  BxMeter,
+  type WorkGraphAreaColor,
+} from '@voidbrain/bricks/components';
+
+export type TableAlignment = 'start' | 'end';
+export type SortDirection = 'ascending' | 'descending';
+export type TableMarkState = 'fine' | 'due' | 'overdue' | 'unknown';
+
+export interface TableIconCell {
+  readonly kind: 'icon';
+  readonly icon: string;
+  readonly name: string;
+}
+
+export interface TableMarkCell {
+  readonly kind: 'mark';
+  readonly state: TableMarkState;
+  readonly label?: string;
+  readonly hint?: string;
+  readonly expandable?: boolean;
+}
+
+export interface TableLinkCell {
+  readonly kind: 'link';
+  readonly label: string;
+  readonly href: string;
+  readonly external?: boolean;
+}
+
+export interface TableActionItem {
+  readonly id: string;
+  readonly label: string;
+  readonly tone?: 'accent' | 'danger' | 'neutral';
+}
+
+export interface TableActionsCell {
+  readonly kind: 'actions';
+  readonly actions: readonly TableActionItem[];
+}
+
+/**
+ * F-044-T01: a text cell with a square in an area colour before it; the text names and sorts the cell.
+ * The colour is one of Bricks' area slots (`colorSlot`) or, F-044-T02, any CSS colour custom property
+ * (`colorToken`, such as `--app-area-3`), so a consumer draws its own area colours.
+ */
+export type TableAreaCell = {
+  readonly kind: 'area';
+  readonly label: string;
+} & (
+  | { readonly colorSlot: WorkGraphAreaColor; readonly colorToken?: never }
+  | { readonly colorToken: string; readonly colorSlot?: never }
+);
+
+const CUSTOM_PROPERTY = /^--[A-Za-z0-9_-]+$/;
+
+/**
+ * F-044-T03: completion as a bar (`bx-meter`, `value` of `max`, named by `words` for screen readers) beside its
+ * number (`label`); the column sorts by `value`. An optional `colorToken` (a CSS colour custom property) colours the bar.
+ */
+export interface TableMeterCell {
+  readonly kind: 'meter';
+  readonly value: number;
+  readonly max: number;
+  readonly label: string;
+  readonly words: string;
+  readonly colorToken?: string;
+}
+
+export type TableCell =
+  | string
+  | TableIconCell
+  | TableMarkCell
+  | TableLinkCell
+  | TableActionsCell
+  | TableAreaCell
+  | TableMeterCell;
+
+/** One column: its `id` keys the cells, `label` heads it; `sortable` adds a sort button, `align` places the text, `hint` explains the column on hover/focus and for screen readers. */
+export interface TableColumn {
+  readonly id: string;
+  readonly label: string;
+  readonly sortable?: boolean;
+  readonly align?: TableAlignment;
+  readonly hint?: string;
+}
+
+/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with. */
+export interface TableRow {
+  readonly id: string;
+  readonly cells: Readonly<Record<string, TableCell>>;
+  readonly sort?: Readonly<Record<string, string | number>>;
+  readonly expandable?: boolean;
+  readonly group?: string;
+}
+
+/** The active sort: a column id and a direction. */
+export interface TableSort {
+  readonly column: string;
+  readonly direction: SortDirection;
+}
+
+export interface TableCellActionEvent {
+  readonly rowId: string;
+  readonly columnId: string;
+  readonly actionId: string;
+}
+
+const MARK_GLYPHS: Readonly<Record<TableMarkState, string>> = {
+  fine: '✓',
+  due: '•',
+  overdue: '✗',
+  unknown: '?',
+};
+
+let nextTableId = 0;
+
+function cellSortText(cell: TableCell | undefined): string {
+  if (cell === undefined) return '';
+  if (typeof cell === 'string') return cell;
+  if (cell.kind === 'icon') return cell.name;
+  if (cell.kind === 'mark') return cell.label ?? cell.state;
+  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter') return cell.label;
+  return cell.actions.map((a) => a.label).join(' ');
+}
+
+function cellSortKey(cell: TableCell | undefined): string | number {
+  return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
+}
+
+function tokenColor(token: string | undefined): string | null {
+  return token !== undefined && CUSTOM_PROPERTY.test(token) ? `var(${token})` : null;
+}
+
+/**
+ * A data table with keyed rows (`track row.id`), sortable headers, optional header hints, rich cell
+ * kinds (icon, mark, link, actions), and an optional in-place row panel projected by the consumer
+ * (one open at a time, Escape closes and returns focus).
+ */
+@Component({
+  selector: 'bx-data-table',
+  imports: [BxIcon, BxMeter, NgTemplateOutlet],
+  template: `
+    <!-- B-009: focusable so a keyboard user can scroll a table wider than its box -->
+    <div class="scroll" tabindex="0" role="region" [attr.aria-label]="label()">
+      <table class="table" [attr.aria-label]="label()">
+        <thead>
+          <tr>
+            @for (column of columns(); track column.id) {
+              <th
+                scope="col"
+                [attr.aria-sort]="ariaSort(column)"
+                [style.text-align]="column.align ?? 'start'"
+              >
+                @if (column.sortable) {
+                  <button
+                    type="button"
+                    class="sort"
+                    [attr.title]="column.hint ?? null"
+                    [attr.aria-describedby]="column.hint ? hintId(column.id) : null"
+                    (click)="cycleSort(column)"
+                  >
+                    {{ column.label }}
+                    @if (sort()?.column === column.id) {
+                      <bx-icon
+                        [name]="sort()!.direction === 'ascending' ? 'chevron-up' : 'chevron-down'"
+                      />
+                    }
+                  </button>
+                } @else if (column.hint) {
+                  <span
+                    class="hint-head"
+                    tabindex="0"
+                    [attr.title]="column.hint"
+                    [attr.aria-describedby]="hintId(column.id)"
+                  >
+                    {{ column.label }}
+                  </span>
+                } @else {
+                  {{ column.label }}
+                }
+                @if (column.hint) {
+                  <span class="sr-only" [id]="hintId(column.id)">{{ column.hint }}</span>
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of sortedRows(); track row.id) {
+            <tr>
+              @for (column of columns(); track column.id) {
+                <td [style.text-align]="column.align ?? 'start'">
+                  @let cell = row.cells[column.id];
+                  @if ($first && groupIds().has(row.id)) {
+                    <!-- F-003-T09: a group row folds the rows under it. -->
+                    <button
+                      type="button"
+                      class="fold"
+                      [attr.aria-label]="cellText(cell)"
+                      [attr.aria-expanded]="!isFolded(row.id)"
+                      (click)="toggleFold(row.id)"
+                    >
+                      <bx-icon [name]="isFolded(row.id) ? 'chevron-right' : 'chevron-down'" />
+                    </button>
+                  }
+                  @if (cell && typeof cell !== 'string') {
+                    @switch (cell.kind) {
+                      @case ('icon') {
+                        @if (row.expandable && $first && rowPanel()) {
+                          <!-- F-006-T16: a first-column icon opens the row panel, as a text first cell does. -->
+                          <button
+                            type="button"
+                            class="select icon-cell"
+                            [attr.title]="cell.name"
+                            [attr.aria-expanded]="isPanelOpen(row.id, null)"
+                            (click)="togglePanel(row.id, null, $event)"
+                          >
+                            <span aria-hidden="true">{{ cell.icon }}</span>
+                            <span class="sr-only">{{ cell.name }}</span>
+                          </button>
+                        } @else {
+                          <span class="icon-cell" [attr.title]="cell.name">
+                            <span aria-hidden="true">{{ cell.icon }}</span>
+                            <span class="sr-only">{{ cell.name }}</span>
+                          </span>
+                        }
+                      }
+                      @case ('mark') {
+                        @if (cell.expandable || row.expandable) {
+                          <button
+                            type="button"
+                            class="mark-btn"
+                            [attr.data-state]="cell.state"
+                            [attr.title]="cell.hint ?? cell.label ?? cell.state"
+                            [attr.aria-expanded]="isPanelOpen(row.id, column.id)"
+                            (click)="togglePanel(row.id, column.id, $event)"
+                          >
+                            <span aria-hidden="true">{{ glyph(cell.state) }}</span>
+                            <span class="sr-only">{{ cell.label ?? cell.state }}</span>
+                          </button>
+                        } @else {
+                          <span
+                            class="mark"
+                            [attr.data-state]="cell.state"
+                            [attr.title]="cell.hint ?? cell.label ?? cell.state"
+                          >
+                            <span aria-hidden="true">{{ glyph(cell.state) }}</span>
+                            <span class="sr-only">{{ cell.label ?? cell.state }}</span>
+                          </span>
+                        }
+                      }
+                      @case ('link') {
+                        <a
+                          class="link"
+                          [href]="cell.href"
+                          [attr.target]="cell.external ? '_blank' : null"
+                          [attr.rel]="cell.external ? 'noopener noreferrer' : null"
+                        >
+                          {{ cell.label }}
+                        </a>
+                      }
+                      @case ('area') {
+                        <span class="area-cell">
+                          <span
+                            class="area-square"
+                            aria-hidden="true"
+                            [style.background]="areaColor(cell)"
+                          ></span>
+                          {{ cell.label }}
+                        </span>
+                      }
+                      @case ('meter') {
+                        <span class="meter-cell">
+                          <bx-meter
+                            class="meter-bar"
+                            [label]="cell.words"
+                            [value]="cell.value"
+                            [max]="cell.max"
+                            [style.--tone]="meterColor(cell)"
+                          />
+                          <span class="meter-number">{{ cell.label }}</span>
+                        </span>
+                      }
+                      @case ('actions') {
+                        <span class="actions">
+                          @for (a of cell.actions; track a.id) {
+                            <button
+                              type="button"
+                              class="action"
+                              [attr.data-tone]="a.tone ?? 'neutral'"
+                              (click)="
+                                cellAction.emit({
+                                  rowId: row.id,
+                                  columnId: column.id,
+                                  actionId: a.id,
+                                })
+                              "
+                            >
+                              {{ a.label }}
+                            </button>
+                          }
+                        </span>
+                      }
+                    }
+                  } @else if (selectable() && $first) {
+                    <button type="button" class="select" (click)="rowSelect.emit(row.id)">
+                      {{ cell ?? '' }}
+                    </button>
+                  } @else if (row.expandable && $first && rowPanel()) {
+                    <button
+                      type="button"
+                      class="select"
+                      [attr.aria-expanded]="isPanelOpen(row.id, null)"
+                      (click)="togglePanel(row.id, null, $event)"
+                    >
+                      {{ cell ?? '' }}
+                    </button>
+                  } @else {
+                    {{ cell ?? '' }}
+                  }
+                </td>
+              }
+            </tr>
+            @if (rowPanel(); as tpl) {
+              @if (panelOpen()?.rowId === row.id) {
+                <tr
+                  class="panel-row"
+                  data-testid="bx-dt-panel"
+                  (keydown.escape)="closePanel()"
+                >
+                  <td [attr.colspan]="columns().length">
+                    <ng-container
+                      [ngTemplateOutlet]="tpl"
+                      [ngTemplateOutletContext]="{
+                        $implicit: row,
+                        columnId: panelOpen()!.columnId,
+                      }"
+                    />
+                  </td>
+                </tr>
+              }
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-inline-size: 0;
+    }
+    .scroll {
+      /* B-011-T01: the box holds the sr-only header hints, so hints of columns past it never widen the page. */
+      position: relative;
+      overflow-x: auto;
+    }
+    .scroll:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      background: var(--bx-data-table-bg);
+      color: var(--bx-data-table-fg);
+    }
+    th,
+    td {
+      padding: var(--bx-data-table-padding);
+      border-bottom: var(--bx-line-width) solid var(--bx-data-table-border);
+      text-align: start;
+    }
+    thead th {
+      color: var(--bx-data-table-header-fg);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-medium);
+      white-space: nowrap;
+    }
+    .hint-head {
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+      cursor: help;
+    }
+    .sort {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: color var(--bx-duration-fast) var(--bx-easing-standard);
+    }
+    th[aria-sort='ascending'] .sort,
+    th[aria-sort='descending'] .sort {
+      color: var(--bx-data-table-sort);
+    }
+    .select {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    .fold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      margin-inline-end: var(--bx-space-1);
+      padding: 0;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: none;
+      color: inherit;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+    .fold:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    .icon-cell {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .area-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    /* F-044-T01: the square's border keeps 3:1 against the table surface whatever the area colour. */
+    .area-square {
+      flex: none;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      border: 1px solid var(--bx-text-muted);
+      border-radius: 2px;
+    }
+    /* F-044-T03: at a narrow width the bar shrinks before the number wraps. */
+    .meter-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .meter-bar {
+      flex: 0 1 5rem;
+      min-inline-size: 1.5rem;
+    }
+    .meter-number {
+      flex: none;
+      white-space: nowrap;
+    }
+    .select.icon-cell {
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+    }
+    .mark,
+    .mark-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      white-space: nowrap;
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .mark-btn {
+      border: var(--bx-line-width) solid transparent;
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      cursor: pointer;
+    }
+    .mark-btn[aria-expanded='true'] {
+      border-color: var(--bx-accent);
+      background: var(--bx-surface-sunken);
+    }
+    [data-state='fine'] {
+      color: var(--bx-ok);
+    }
+    [data-state='due'] {
+      color: var(--bx-warn);
+    }
+    [data-state='overdue'] {
+      color: var(--bx-danger);
+    }
+    [data-state='unknown'] {
+      color: var(--bx-text-muted);
+    }
+    .link {
+      color: var(--bx-accent);
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+    }
+    .action {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      padding: 2px var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+      cursor: pointer;
+    }
+    .action[data-tone='accent'] {
+      background: var(--bx-accent);
+      border-color: var(--bx-accent);
+      color: var(--bx-on-accent);
+    }
+    .action[data-tone='danger'] {
+      border-color: var(--bx-danger);
+      color: var(--bx-danger);
+    }
+    .panel-row td {
+      background: var(--bx-surface-sunken);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sort {
+        transition: none;
+      }
+    }
+  `,
+})
+export class BxDataTable {
+  /** Names the table. */
+  readonly label = input.required<string>();
+  readonly columns = input.required<readonly TableColumn[]>();
+  readonly rows = input.required<readonly TableRow[]>();
+  /** The first cell of every row becomes a button that emits `rowSelect` with the row id. */
+  readonly selectable = input(false);
+  /** Optional consumer-projected panel rendered in place below the expanded row (one open at a time). */
+  readonly rowPanel = input<TemplateRef<{
+    $implicit: TableRow;
+    columnId: string | null;
+  }> | null>(null);
+  readonly panelOpen = model<{ rowId: string; columnId: string | null } | null>(null);
+  /** F-003-T09: ids of the group rows whose rows are folded away; bind two-way to keep them. */
+  readonly folded = model<readonly string[]>([]);
+  readonly rowSelect = output<string>();
+  /** The new sort after a header cycle, or null when the sort clears. */
+  readonly sortChange = output<TableSort | null>();
+  /** Emitted when a button in an `actions` cell is clicked. */
+  readonly cellAction = output<TableCellActionEvent>();
+
+  protected readonly sort = signal<TableSort | null>(null);
+  private readonly tableUid = `bx-dt-${++nextTableId}`;
+  private panelTrigger: HTMLElement | null = null;
+
+  /** Ids of the rows that another row names as its group. */
+  protected readonly groupIds = computed(() => {
+    const ids = new Set(this.rows().map((row) => row.id));
+    return new Set(
+      this.rows()
+        .map((row) => row.group)
+        .filter((group): group is string => group !== undefined && ids.has(group)),
+    );
+  });
+
+  /** The rows in display order: sorted if a sort is active, each row under its group row, folded rows left out. */
+  protected readonly sortedRows = computed<readonly TableRow[]>(() => {
+    const active = this.sort();
+    const groups = this.groupIds();
+    const folded = new Set(this.folded());
+    let rows = this.rows();
+    if (active) {
+      const direction = active.direction === 'ascending' ? 1 : -1;
+      const key = (row: TableRow) =>
+        row.sort?.[active.column] ?? cellSortKey(row.cells[active.column]);
+      rows = [...rows].sort((a, b) => {
+        const x = key(a);
+        const y = key(b);
+        if (typeof x === 'number' && typeof y === 'number') return direction * (x - y);
+        return direction * String(x).localeCompare(String(y), undefined, { numeric: true });
+      });
+    }
+    if (groups.size === 0) return rows;
+    const inGroup = (row: TableRow) => row.group !== undefined && groups.has(row.group);
+    return rows
+      .filter((row) => !inGroup(row))
+      .flatMap((row) =>
+        groups.has(row.id) && !folded.has(row.id)
+          ? [row, ...rows.filter((child) => inGroup(child) && child.group === row.id)]
+          : [row],
+      );
+  });
+
+  protected cellText(cell: TableCell | undefined): string {
+    return cellSortText(cell);
+  }
+
+  protected isFolded(rowId: string): boolean {
+    return this.folded().includes(rowId);
+  }
+
+  protected toggleFold(rowId: string): void {
+    this.folded.update((ids) =>
+      ids.includes(rowId) ? ids.filter((id) => id !== rowId) : [...ids, rowId],
+    );
+  }
+
+  /** The square's colour: the slot's token, or `var(colorToken)` when it names a custom property; else none. */
+  protected areaColor(cell: TableAreaCell): string | null {
+    return cell.colorSlot ? AREA_COLOR_TOKEN[cell.colorSlot] : tokenColor(cell.colorToken);
+  }
+
+  /** The bar's colour from the cell's `colorToken` over bx-meter's tone; none keeps the meter's own. */
+  protected meterColor(cell: TableMeterCell): string | null {
+    return tokenColor(cell.colorToken);
+  }
+
+  protected hintId(columnId: string): string {
+    return `${this.tableUid}-hint-${columnId}`;
+  }
+
+  protected glyph(state: TableMarkState): string {
+    return MARK_GLYPHS[state];
+  }
+
+  protected isPanelOpen(rowId: string, columnId: string | null): boolean {
+    const cur = this.panelOpen();
+    return cur !== null && cur.rowId === rowId && cur.columnId === columnId;
+  }
+
+  protected togglePanel(rowId: string, columnId: string | null, ev: MouseEvent): void {
+    if (this.isPanelOpen(rowId, columnId)) {
+      this.panelOpen.set(null);
+      this.panelTrigger = null;
+      return;
+    }
+    this.panelTrigger = ev.currentTarget as HTMLElement | null;
+    this.panelOpen.set({ rowId, columnId });
+  }
+
+  protected closePanel(): void {
+    this.panelOpen.set(null);
+    this.panelTrigger?.focus();
+    this.panelTrigger = null;
+  }
+
+  /** `aria-sort` for a sortable column: its direction when active, `none` otherwise; null when not sortable. */
+  protected ariaSort(column: TableColumn): SortDirection | 'none' | null {
+    if (!column.sortable) return null;
+    const active = this.sort();
+    return active?.column === column.id ? active.direction : 'none';
+  }
+
+  /** Cycle none → ascending → descending → none on this column and emit the new state. */
+  protected cycleSort(column: TableColumn): void {
+    const current = this.sort();
+    const next: TableSort | null =
+      current?.column !== column.id
+        ? { column: column.id, direction: 'ascending' }
+        : current.direction === 'ascending'
+          ? { column: column.id, direction: 'descending' }
+          : null;
+    this.sort.set(next);
+    this.sortChange.emit(next);
+  }
+}

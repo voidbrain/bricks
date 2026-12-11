@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "F-029-T06",
+  "parent": "F-029",
+  "title": "Release 0.20.0 with the Gantt changes",
+  "goal": "Release 0.20.0 with the Gantt changes",
+  "status": "planned",
+  "acceptance": [
+    "CHANGELOG entry and version 0.19.0 in a release PR",
+    "After F-029-T07 (the owner's OK): tag v0.19.0 after merge; the npm environment asks the owner to approve the publish",
+    "2026-12-08: renumbered from 0.15.0, which shipped F-031 (bx-step-card) first",
+    "Owner 2026-12-08 in chat (\"one release\", twice): one release carries bx-batch-band (F-033-T01), bx-river (F-033-T02), the search popover (F-035-T01), lasso and modifier clicks (F-017-T15) and the card category field (F-006-T18) together with the Gantt changes; it waits for the last of them to merge, then the owner approves it once",
+    "Owner 2026-12-09 in chat: \"release bricks\": 0.18.0 shipped what had merged (bx-river, bx-batch-band, the search popover, lasso, bx-menu, bx-file-tree, calendar marks); the Gantt changes (F-029-T01..T05, T08, T09) and the card category field (F-006-T18) move to 0.19.0",
+    "2026-12-09 evening: owner OK'd \"a Bricks release after 0.18.0\" for bx-river by day (F-033-T03) before the Gantt changes are ready, so 0.19.0 ships the river alone and the Gantt changes move to 0.20.0"
+  ],
+  "dependsOn": [
+    "F-006-T18",
+    "F-029-T07"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 166
+    },
+    {
+      "pr": 181
+    },
+    {
+      "pr": 198
+    },
+    {
+      "pr": 201,
+      "note": "0.19.0 release"
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { iconPaths } from '@voidbrain/bricks/foundations';
+import {
+  BxWorkGraph,
+  layoutFixedMap,
+  layoutFreePlacement,
+  layoutListRows,
+  layoutMatrix,
+  layoutSituationTree,
+  layoutTreeRows,
+  layoutTreemap,
+  workGraphAreaLegend,
+  workGraphAreaStyle,
+  workGraphColorLegend,
+  WORK_GRAPH_AREA_COLORS,
+  WORK_GRAPH_AREA_PATTERNS,
+  type WorkGraphEdge,
+  type WorkGraphLayoutMode,
+  type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixRowBy,
+  type WorkGraphNode,
+} from './work-graph';
+
+function node(id: string, over: Partial<WorkGraphNode> = {}): WorkGraphNode {
+  return {
+    id,
+    label: `Step ${id}`,
+    rank: 1,
+    remainingHours: 2,
+    actualHours: null,
+    slack: 0,
+    state: 'available',
+    critical: false,
+    ...over,
+  };
+}
+
+describe('Work graph pure layouts (F-017-T11)', () => {
+  const sampleNodes: WorkGraphNode[] = [
+    node('A', {
+      rank: 2,
+      area: 'ui',
+      project: 'bricks',
+      queue: 'Q1',
+      kanban: 'done',
+      state: 'done',
+      week: '2026-W50',
+      remainingHours: 0,
+      actualHours: 3,
+    }),
+    node('B', {
+      rank: 1,
+      area: 'core',
+      project: 'nerv',
+      queue: 'Q1',
+      kanban: 'in-progress',
+      state: 'available',
+      week: '2026-W50',
+      remainingHours: 4,
+    }),
+    node('C', {
+      rank: 3,
+      area: 'ui',
+      project: 'bricks',
+      queue: 'Q2',
+      kanban: 'in-pr',
+      state: 'locked',
+      week: '2026-W51',
+      remainingHours: 2,
+    }),
+    node('D', {
+      rank: 4,
+      area: 'core',
+      project: 'nerv',
+      queue: 'Q2',
+      kanban: 'planned',
+      state: 'blocked',
+      week: '2026-W51',
+      remainingHours: 6,
+    }),
+  ];
+  const sampleEdges: WorkGraphEdge[] = [
+    { from: 'A', to: 'C' },
+    { from: 'B', to: 'C' },
+    { from: 'C', to: 'D' },
+  ];
+
+  it('layoutSituationTree puts each dependency depth on its own row, sorted by queue rank inside', () => {
+    const res = layoutSituationTree(sampleNodes, sampleEdges);
+    const byId = new Map(res.nodes.map((p) => [p.node.id, p]));
+    expect(byId.get('B')!.row).toBe(0);
+    expect(byId.get('A')!.row).toBe(0);
+    // B has rank 1, A has rank 2 -> B comes before A in depth 0
+    expect(byId.get('B')!.column).toBe(0);
+    expect(byId.get('A')!.column).toBe(1);
+    expect(byId.get('C')!.row).toBe(1);
+    expect(byId.get('D')!.row).toBe(2);
+    expect(res.edges.length).toBe(3);
+    expect(res.cycle).toBeNull();
+  });
+
+  it('layoutMatrix groups rows by area, project or queue and columns by state, kanban or week', () => {
+    const kanban = layoutMatrix(sampleNodes, { rowsBy: 'area', columnsBy: 'kanban' });
+    expect(kanban.columns).toEqual(['in-progress', 'in-pr', 'planned', 'done']);
+    expect(kanban.rows.map((r) => r.key)).toEqual(['core', 'ui']);
+    const uiRow = kanban.rows.find((r) => r.key === 'ui')!;
+    expect(uiRow.cells.find((c) => c.column === 'done')!.nodes.map((n) => n.id)).toEqual(['A']);
+    expect(uiRow.cells.find((c) => c.column === 'in-pr')!.nodes.map((n) => n.id)).toEqual(['C']);
+
+    const byQueue = layoutMatrix(sampleNodes, { rowsBy: 'queue', columnsBy: 'week' });
+    expect(byQueue.rows.map((r) => r.key)).toEqual(['Q1', 'Q2']);
+    expect(byQueue.columns).toEqual(['2026-W50', '2026-W51']);
+
+    // F-017-T16: rows by lane (agent, night, owner, as the host words them); a node with none sits in unassigned.
+    const byLane = layoutMatrix(
+      sampleNodes.map((n, i) => ({
+        ...n,
+        lane: i < 3 ? ['agent', 'owner', 'agent'][i] : undefined,
+      })),
+      { rowsBy: 'lane', columnsBy: 'state' },
+    );
+    expect(byLane.rows.map((r) => r.key)).toEqual(['agent', 'owner', 'unassigned']);
+
+    const byProject = layoutMatrix(sampleNodes, { rowsBy: 'project', columnsBy: 'state' });
+    expect(byProject.rows.map((r) => r.key)).toEqual(['bricks', 'nerv']);
+    expect(byProject.columns).toEqual(['available', 'locked', 'blocked', 'done']);
+  });
+
+  it('layoutTreemap fits every node inside the box with positive area and no overlap', () => {
+    const rects = layoutTreemap(sampleNodes, 400, 200);
+    expect(rects.length).toBe(4);
+    for (const r of rects) {
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.y).toBeGreaterThanOrEqual(0);
+      expect(r.width).toBeGreaterThan(0);
+      expect(r.height).toBeGreaterThan(0);
+      expect(r.x + r.width).toBeLessThanOrEqual(400.01);
+      expect(r.y + r.height).toBeLessThanOrEqual(200.01);
+    }
+    const totalArea = rects.reduce((s, r) => s + r.width * r.height, 0);
+    expect(Math.round(totalArea)).toBe(400 * 200);
+  });
+
+  it('layoutTreeRows builds indented rows to a goal (prerequisites) and from roots', () => {
+    const toGoal = layoutTreeRows(sampleNodes, sampleEdges, 'D');
+    expect(toGoal.map((r) => [r.node.id, r.depth])).toEqual([
+      ['D', 0],
+      ['C', 1],
+      ['B', 2],
+      ['A', 2],
+    ]);
+    const fromRoots = layoutTreeRows(sampleNodes, sampleEdges);
+    expect(fromRoots[0].node.id).toBe('B');
+    expect(fromRoots[0].depth).toBe(0);
+  });
+
+  it('layoutListRows orders nodes by rank with dependsOn and unlocks', () => {
+    const rows = layoutListRows(sampleNodes, sampleEdges);
+    expect(rows.map((r) => r.node.id)).toEqual(['B', 'A', 'C', 'D']);
+    const c = rows.find((r) => r.node.id === 'C')!;
+    expect(c.dependsOn).toEqual(['A', 'B']);
+    expect(c.unlocks).toEqual(['D']);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [nodes]="nodes"
+      [edges]="edges"
+      [(layoutMode)]="mode"
+      [matrixRowsBy]="rowsBy()"
+      [matrixColumnsBy]="colsBy()"
+      [goalId]="goal()"
+      [showControls]="true"
+    />
+  `,
+})
+class LayoutHost {
+  readonly mode = signal<WorkGraphLayoutMode>('situation');
+  readonly rowsBy = signal<WorkGraphMatrixRowBy>('queue');
+  readonly colsBy = signal<WorkGraphMatrixColumnBy>('kanban');
+  readonly goal = signal<string | null>('B');
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, queue: 'Q1', area: 'core', kanban: 'in-progress' }),
+    node('B', { rank: 2, queue: 'Q2', area: 'ui', kanban: 'planned' }),
+  ];
+  readonly edges: WorkGraphEdge[] = [{ from: 'A', to: 'B' }];
+}
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `<bx-work-graph [nodes]="nodes" [edges]="[]" />`,
+})
+class CategoryHost {
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, categoryIcon: 'docs', categoryLabel: 'Docs' }),
+    node('B', { rank: 2 }),
+  ];
+}
+
+describe('BxWorkGraph step category (F-006-T18)', () => {
+  it('passes each node category icon to its card', () => {
+    const f = TestBed.createComponent(CategoryHost);
+    f.detectChanges();
+    const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-sc-cat')];
+    expect(cats.map((c) => c.getAttribute('title'))).toEqual(['Docs']);
+  });
+});
+
+describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
+  it('renders situation, matrix (with queue rows), treemap, tree, list and queue mark on cards', () => {
+    const f = TestBed.createComponent(LayoutHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+
+    // Controls stay together in the sticky bar
+    expect(el.querySelector('[data-testid="bx-wg-layout-select"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="bx-wg-zoom-in"]')).not.toBeNull();
+    // Queue mark on cards: F-017-T16, the runner icon with the queue's name (words and icon, never colour alone)
+    expect(el.querySelector('.bx-wg-queue')?.textContent?.trim()).toBe('Q1');
+    expect(el.querySelector('.bx-wg-queue bx-icon path')?.getAttribute('d')).toBe(
+      iconPaths('runner')[0],
+    );
+
+    f.componentInstance.mode.set('matrix');
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-wg-matrix"]')).not.toBeNull();
+    expect(el.textContent).toContain('Q1');
+    expect(el.textContent).toContain('in-progress');
+
+    // F-017-T16: tree and list rows carry the same queue mark.
+    for (const mode of ['tree', 'list'] as const) {
+      f.componentInstance.mode.set(mode);
+      f.detectChanges();
+      const marks = [
+        ...el.querySelectorAll(
+          `[data-testid="${mode === 'tree' ? 'bx-wg-tree' : 'bx-wg-text-list'}"] .bx-wg-queue`,
+        ),
+      ];
+      expect(marks.map((m) => m.textContent?.trim()).sort()).toEqual(['Q1', 'Q2']);
+      expect(marks[0]!.querySelector('bx-icon path')?.getAttribute('d')).toBe(
+        iconPaths('runner')[0],
+      );
+    }
+
+    f.componentInstance.mode.set('treemap');
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-wg-treemap"] [data-node-id]').length).toBe(2);
+    // F-017-T14: treemap tiles carry semantic tone and legend lists every area on screen
+    expect(
+      el
+        .querySelector('[data-testid="bx-wg-treemap"] [data-node-id="A"]')
+        ?.getAttribute('data-tone'),
+    ).toBeTruthy();
+    expect(el.querySelectorAll('[data-testid="bx-wg-legend"] li').length).toBe(2);
+
+    const projLegend = workGraphColorLegend(
+      [
+        node('P1', { project: 'bricks', projectIcon: '🧱', area: 'ui' }),
+        node('P2', { project: 'nerv', projectIcon: '𖣂', area: 'core' }),
+      ],
+      'project',
+    );
+    expect(projLegend.map((i) => [i.key, i.icon])).toEqual([
+      ['bricks', '🧱'],
+      ['nerv', '𖣂'],
+    ]);
+    const pa = layoutTreemap([node('P1', { project: 'bricks', area: 'ui' })], 200, 100, {
+      colorBy: 'project-area',
+    });
+    expect(pa[0].colorKey).toBe('ui');
+    expect(pa[0].projectTone).toBeTruthy();
+
+    f.componentInstance.mode.set('tree');
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-wg-tree"] [data-node-id]').length).toBe(2);
+
+    f.componentInstance.mode.set('list');
+    f.detectChanges();
+    expect(el.querySelectorAll('[data-testid="bx-wg-text-list"] [data-node-id]').length).toBe(2);
+  });
+
+  it('F-017-T12: assigns 6 non-state colours × 6 patterns stably by areaOrder and renders area zone with project icon', () => {
+    expect(WORK_GRAPH_AREA_COLORS.length).toBe(6);
+    expect(WORK_GRAPH_AREA_PATTERNS.length).toBe(6);
+    // No state colours (ok/warn/danger) in the area palette
+    for (const c of WORK_GRAPH_AREA_COLORS) {
+      expect(['ok', 'warn', 'danger']).not.toContain(c);
+    }
+    const order = ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const s0 = workGraphAreaStyle('a0', order);
+    const s6 = workGraphAreaStyle('a6', order);
+    // Same colour slot wraps at 6, pattern advances to second channel
+    expect(s0.colorSlot).toBe(s6.colorSlot);
+    expect(s0.pattern).not.toBe(s6.pattern);
+    // Same area in different projects gets identical colour & pattern
+    const legend = workGraphAreaLegend(
+      [
+        node('N1', { area: 'a1', project: 'bricks', projectIcon: '🧱' }),
+        node('N2', { area: 'a1', project: 'nerv', projectIcon: '𖣂' }),
+      ],
+      order,
+    );
+    expect(legend.length).toBe(1);
+    expect(legend[0].colorSlot).toBe(workGraphAreaStyle('a1', order).colorSlot);
+    expect(legend[0].projectIcon).toBe('🧱');
+
+    const f = TestBed.createComponent(LayoutHost);
+    f.componentInstance.nodes[0].project = 'bricks';
+    f.componentInstance.nodes[0].projectIcon = '🧱';
+    f.detectChanges();
+    const zone = (f.nativeElement as HTMLElement).querySelector('.bx-wg-area-zone');
+    expect(zone).not.toBeNull();
+    expect(zone!.textContent).toContain('🧱');
+    expect(zone!.getAttribute('aria-label')).toContain('bricks');
+
+    // Cover remaining branch paths: legend without areaOrder, unknown area in areaOrder, zoom/select/empty treemap
+    expect(
+      workGraphAreaLegend([node('Z', { area: 'zeta' }), node('A', { area: 'alpha' })]).map(
+        (i) => i.area,
+      ),
+    ).toEqual(['alpha', 'zeta']);
+    expect(
+      workGraphAreaLegend(
+        [node('U', { area: 'unlisted' }), node('K', { area: 'known' })],
+        ['known'],
+      ).map((i) => i.area),
+    ).toEqual(['known', 'unlisted']);
+    expect(layoutTreemap([], 100, 100)).toEqual([]);
+    expect(layoutTreemap([node('X')], 0, 100)).toEqual([]);
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'project' })[0].tone).toBeNull();
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'area' })[0].tone).toBeNull();
+    expect(layoutTreemap([node('X')], 100, 100, { colorBy: 'project-area' })[0].tone).toBeNull();
+    expect(
+      workGraphColorLegend([node('P', { project: 'solo' })], 'project')[0].icon,
+    ).toBeUndefined();
+    const zoomIn = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="bx-wg-zoom-in"]',
+    )!;
+    const zoomOut = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="bx-wg-zoom-out"]',
+    )!;
+    zoomIn.click();
+    zoomOut.click();
+    const sel = (f.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      '[data-testid="bx-wg-layout-select"]',
+    )!;
+    sel.value = 'tree';
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    expect(
+      (f.nativeElement as HTMLElement).querySelector('[data-testid="bx-wg-tree"]'),
+    ).not.toBeNull();
+  });
+
+  it('F-017-T10: supports typed nodes/edges and fixed-map and free-placement layouts', () => {
+    const fixedNodes: WorkGraphNode[] = [
+      node('Kether', { kind: 'sephirah', x: 200, y: 20 }),
+      node('Tiferet', { kind: 'sephirah', x: 200, y: 180 }),
+    ];
+    const fixedEdges: WorkGraphEdge[] = [
+      { from: 'Kether', to: 'Tiferet', kind: 'route', label: 'sortie' },
+    ];
+    const fixed = layoutFixedMap(fixedNodes, fixedEdges);
+    expect(fixed.nodes[0].x).toBe(200);
+    expect(fixed.nodes[0].y).toBe(20);
+    expect(fixed.edges.length).toBe(1);
+    expect(fixed.edges[0].edge.kind).toBe('route');
+    expect(layoutFixedMap([], []).nodes).toEqual([]);
+
+    const free = layoutFreePlacement(
+      [
+        node('N1', { kind: 'note', x: 40, y: 60, width: 160, height: 80 }),
+        node('N2', { kind: 'box', x: 300, y: 120, width: 200, height: 90 }),
+      ],
+      [{ from: 'N1', to: 'N2', kind: 'arrow' }],
+    );
+    expect(free.nodes[0].width).toBe(160);
+    expect(free.nodes[1].x).toBe(300);
+    expect(free.edges[0].edge.kind).toBe('arrow');
+
+    const f = TestBed.createComponent(LayoutHost);
+    f.componentInstance.nodes[0].kind = 'sephirah';
+    f.componentInstance.nodes[0].x = 40;
+    f.componentInstance.nodes[0].y = 20;
+    f.componentInstance.nodes[1].kind = 'sephirah';
+    f.componentInstance.nodes[1].x = 320;
+    f.componentInstance.nodes[1].y = 140;
+    f.componentInstance.edges[0].kind = 'route';
+    f.componentInstance.mode.set('fixed');
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-node-id="A"]')?.getAttribute('data-kind')).toBe('sephirah');
+    expect(el.querySelector('[data-line="A->B"]')?.getAttribute('data-edge-kind')).toBe('route');
+
+    f.componentInstance.mode.set('free');
+    f.detectChanges();
+    expect(el.querySelector('[data-node-id="A"]')?.getAttribute('data-kind')).toBe('sephirah');
+  });
+});

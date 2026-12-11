@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-006-T13",
+  "parent": "F-006",
+  "title": "bx-button takes aria-expanded and aria-controls for buttons that show or hide a panel",
+  "goal": "NERV's Workshop side-panel button (nerv:F-164-T72) uses bx-button instead of a plain styled button",
+  "status": "closed",
+  "acceptance": [
+    "Found by NERV queue 1 on 2026-12-05: bx-button has no aria-expanded input, so nerv#1104 used a plain button",
+    "bx-button takes optional expanded (boolean, sets aria-expanded) and controls (id, sets aria-controls); neither attribute is rendered when unset",
+    "Catalogue example of a show/hide button; axe clean; tests committed failing first",
+    "2026-12-09, implemented (Queue A, batch 4): test first (primitives.spec.ts: aria-expanded follows expanded, aria-controls names the panel, a plain button renders neither); inputs expanded and controls on bx-button; catalogue Details button per theme with an e2e (state, controls, panel shown, axe in every theme). CHANGELOG under Unreleased (Added), STYLE-GUIDE row. Release is the owner's",
+    "2026-12-09, closed by the full audit (docs/audits/2026-12-09-full.md, finding FD-B): shipped in 0.18.0, release run 48244184599 (https://github.com/voidbrain/bricks/actions/runs/48244184599), success; npm lists @voidbrain/bricks 0.18.0. The release did not close it, as docs/agents/areas.md (release step 6) asks"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-006.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 195
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

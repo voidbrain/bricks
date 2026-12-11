@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "F-029-T05",
+  "parent": "F-029",
+  "title": "bx-gantt: drag a bar or a group row, with a draft the consumer confirms",
+  "goal": "A bar can be dragged earlier, later or to another row, with a keyboard path, and the consumer decides what the move means",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-07 on NERV's Timeline: \"items should be draggable, correct?\"; \"drag (areas? batches? tasks?) will reorder others. a draft / confirm like in other pages?\"",
+    "Pointer drag and a keyboard path (pick up with Space, arrows to move, Space to drop, Escape to cancel) for a bar (emits `itemMove {id, group, before?}`) and for a group row (emits `groupMove {group, before?}`); while dragging, the others shift to show where it lands",
+    "The component never commits: the consumer's new items or groups do. A `draft` input marks the moved bars and rows (a dashed outline and a Draft word, not colour alone), so the consumer can show Confirm and Discard as on the work graph's reorder",
+    "Opt-in `movable` input; a non-movable item is not draggable",
+    "Unit tests; Playwright for pointer and keyboard; axe clean",
+    "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering"
+  ],
+  "dependsOn": [
+    "F-029-T02",
+    "F-031-T02"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-07",
+    "agentHours": 4,
+    "baselineAgentHours": 4,
+    "estimateAgentHours": 4,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 161
+    }
+  ]
+}

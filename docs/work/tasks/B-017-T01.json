@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "B-017-T01",
+  "parent": "B-017",
+  "title": "Sunburst: clear the hover readout on zoom and on leaving the chart; legend labels wrap left with an unbroken value",
+  "goal": "The readout always describes what the pointer is on, and long legend labels stay readable",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-09 (screenshot of the Summary sunburst): the readout \"Hobo › Places, trips…\" freezes after a click on Hobo until a legend label is hovered; a long legend label wraps centred and breaks \"10.7 %\"",
+    "A spec committed failing first: after a zoom (click or Enter) the hovered index clears; leaving the drawing area clears it (a leave handler on the drawing, not only per arc)",
+    "A long legend label wraps left-aligned under its swatch; the value (h · %) stays on one line (no break inside it)",
+    "The readout's reserved height (B-008) holds; axe clean in every theme; CHANGELOG; a patch release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/sunburst-chart.ts",
+    "projects/bricks/components/chart-base.ts",
+    "projects/bricks/components/sunburst-chart.spec.ts",
+    "docs/work/records/B-017.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 208,
+      "note": "recorded"
+    }
+  ]
+}

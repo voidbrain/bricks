@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-006-T14",
+  "parent": "F-006",
+  "title": "Icon buttons and icon toggles with a name on hover, and the Workshop toolbar icons",
+  "goal": "NERV's Workshop toolbar can be one quiet line of icons",
+  "status": "closed",
+  "acceptance": [
+    "For 𖣂 NERV:F-164-T70 (owner 2026-12-05 in a NERV session: \"very noisy, needs all? can use icon buttons\"; on Chain, Area and Record: \"icon / icons\")",
+    "An icon-only button (an icon with no text, 24 px target in `sm`, 44 px on a coarse pointer) whose name is its accessible name and its tooltip on hover and focus; a pressed variant (`aria-pressed`) and a switch variant (`role=switch`, `aria-checked`), the on state shown by more than colour; disabled in place, never removed",
+    "Icons added to the set on this demand: collapse all, expand all, show done, hide to verify, dependency lines, flow lines, chain, area, record, and one per Workshop view (graph, tree, kanban, treemap, list, timeline)",
+    "Catalogue example; failing tests first; axe clean in every theme and mode; a release NERV can install",
+    "2026-12-06: closed on @voidbrain/bricks 0.12.0, published on npm (release run 47634922998, success); its acceptance is automated: unit and e2e tests (axe in every theme) green in CI on #125 (run 47630765650); the last 15 ci runs on main passed, no flake seen"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "projects/bricks/foundations/**",
+    "docs/work/records/F-006.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-05 at agent speed. Not a measurement. Closed 2026-12-06.",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 125,
+      "note": "failing tests first (8fc84b8), then bx-icon-button and the Workshop icons"
+    }
+  ]
+}

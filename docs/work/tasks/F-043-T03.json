@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-043-T03",
+  "parent": "F-043",
+  "title": "Board surface: pads on a box, wires pad to pad, a tone per item",
+  "goal": "The board surface draws a wiring diagram: parts with labelled pads, wires from pad to pad, a part marked in a tone such as red for damaged",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "Serves blueprints:F-005-T02 (wiring and top views) and the drone view of fpvbuddy:F-027-T02; evaluation question 7; extends the board surface of F-021-T07 (boxes, notes, groups, arrows), which has no pads or tones",
+    "Pads with labels on a box, a wire joins two pads and follows them when a box moves, a tone per box, wire or pad from the theme tokens; the board schema validates them and the operations add and remove them; keyboard and axe pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private files in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5
+  },
+  "areas": [
+    "adoption"
+  ],
+  "prs": [
+    {
+      "pr": 227,
+      "note": "planned"
+    }
+  ]
+}

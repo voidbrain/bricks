@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "F-033-T06",
+  "parent": "F-033",
+  "title": "bx-river: blocked work as a folded Blocked group of rows, not red danger bands",
+  "goal": "Blocked work in the river reads as it does on every other page: waiting, with its reason, not as an error",
+  "status": "closed",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-09 in chat, on the river's red dashed blocker bands: \"after bricks reconciliation, will still be red? i mean, this is not standard on other pages\". Elsewhere (NERV's Your turn, a bx-disclosure Blocked group) blocked work is a folded group whose rows name what they wait on, in neutral tones; red marks failures",
+    "A spec committed failing first: blockers render as one bx-disclosure \"Blocked (N)\" across the river, folded by default, each row a bx-step-card row with its reason in words (\"waits on an owner step\", \"waits on X\"); neutral tone with a waiting icon, never --bx-danger; a blocker the host marks as a problem (kind: 'problem', for example an unknown prerequisite) keeps the danger tone, so red still means something is wrong",
+    "The thick dashed danger border goes (no dead CSS); text contrast 4.5:1 in every theme and mode; axe; catalogue sample; CHANGELOG (a visible change); a minor release after the owner's OK",
+    "2026-12-10 (NERV Queue C batch 1): implemented, spec first (river.spec; its text check loosened to the three words, since a step-card row's DOM text has no separators, Bricks:B-025). Blockers are one folded bx-disclosure 'Blocked (N)' of bx-step-card rows (state locked, neutral; kind 'problem' is state blocked, tone danger); RiverBlocker gains title and kind, the river emits blockerOpen; the dashed danger CSS and BxAlert import are gone; catalogue sample with one problem; e2e river tests (axe with wcag21a in every theme, the group folded) pass; CHANGELOG and STYLE-GUIDE. Rows inside an open group are measured by bx-step-card's own tests. No release (owner OK first).",
+    "2026-12-11 (Queue A batch 22 reconcile), closed: #226 merged on green CI; published in @voidbrain/bricks 0.21.0 (tag v0.21.0, release run 48676956629)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "CHANGELOG.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-11.",
+    "reviewed": "2026-12-09",
+    "agentHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 213,
+      "note": "recorded"
+    },
+    {
+      "pr": 226,
+      "note": "Queue C batch 1"
+    },
+    {
+      "pr": 231,
+      "note": "0.21.0 release"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
+}

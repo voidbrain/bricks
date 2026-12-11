@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "F-036-T01",
+  "parent": "F-036",
+  "title": "A framework-free surface contract entry point: schemas, validation and answer checks",
+  "goal": "NERV's backend and web check surfaces and answers with bricks' own contract",
+  "status": "implemented",
+  "acceptance": [
+    "Found 2026-12-09 starting 𖣂 NERV F-004-T11: @voidbrain/bricks/surfaces imports Angular, so NERV's backend (no framework imports) cannot read bricks' schemas or validator",
+    "A secondary entry point with no Angular import exports the contract: REGISTERED_COMPONENTS, SURFACE_SCHEMAS, validateSurfaceResult, the surface and answer types, and a validateSurfaceAnswer that checks an answer against its surface (the same rules as the answer builders)",
+    "@voidbrain/bricks/surfaces re-exports the same names, so no consumer import breaks",
+    "A failing test first: the built entry's bundle has no @angular import; answer validation rejects an unknown option id, a reordered list with a missing id, a past date and an extra field",
+    "CHANGELOG and STYLE-GUIDE name the entry; a minor release after the owner's OK",
+    "2026-12-11 (Queue A batch 19): implemented without a release. Assumption (cheap to undo): 'a past date' is a Postpone day before the consumer's `today`, passed as validateSurfaceAnswer's third argument (no clock read in the contract); the proposal card itself still lets a past day through. The contract moved to projects/bricks/contract/ (the impact map and README name the new path; AGENTS.md and the documentation rule follow in F-036-T02). The minor release waits on the owner's OK",
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/surfaces/surface.ts",
+    "projects/bricks/surfaces/public-api.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-036.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-09",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 184,
+      "note": "recorded"
+    },
+    {
+      "pr": 239,
+      "note": "Queue A batch 19"
+    },
+    {
+      "pr": 241,
+      "note": "Queue A batch 22 reconcile"
+    }
+  ]
+}

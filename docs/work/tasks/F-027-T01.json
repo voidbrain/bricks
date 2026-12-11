@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-027-T01",
+  "parent": "F-027",
+  "title": "A sunburst branch takes the tone its consumer chose; a violet chart tone",
+  "goal": "nerv:F-164-T85's one colour per project, NERV purple, in every chart",
+  "status": "closed",
+  "acceptance": [
+    "NERV owner 2026-12-06 for nerv:F-164-T85: \"nerv is green in sunburst. purple in treemap. i feel nerv is purple or orange\"",
+    "A top-level SunburstNode takes an optional tone (ChartTone): its arc, every ring under it and its legend entry use it; a branch without one keeps the colour of its place; nothing breaks",
+    "A violet chart tone: CHART_TONES gains 'violet', drawn with a new --bx-series-violet token defined in every theme, light and dark; tests first; CHANGELOG",
+    "2026-12-06, implemented: sunburst-chart.spec.ts \"a branch colour chosen by the consumer\" committed failing first; --bx-series-violet #6d28d9 on light surfaces, #a78bfa on dark (eva dark #9b5cff, NERV's own purple); tokens list and its spec updated; CHANGELOG Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/**",
+    "e2e/**",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-06 at agent speed. Not a measurement. Closed 2026-12-06 (Batch #3 closing sweep, item 28): #139 merged on green CI (run 47654063441) and shipped in @voidbrain/bricks 0.13.0 (tag v0.13.0, Bricks#142, release run 47674866929).",
+    "reviewed": "2026-12-06",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 139,
+      "note": "F-027-T01"
+    }
+  ]
+}

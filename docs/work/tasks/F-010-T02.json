@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-010-T02",
+  "parent": "F-010",
+  "title": "Turn audit.enforce on",
+  "goal": "audit.enforce is true after a valid full baseline exists",
+  "status": "closed",
+  "acceptance": [
+    "`audit.enforce` is `true` in .harness.json (a project setting, not a harness-rule change) once F-010-T01's full manifest passes `npm run check:audits`",
+    "`npm run check:freshness` still passes with enforcement on",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged, green main CI run 47692030616."
+  ],
+  "dependsOn": [
+    "F-010-T01"
+  ],
+  "resources": [
+    "docs/audits/**",
+    ".harness.json",
+    "docs/work/records/F-010.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run check:audits",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h remaining",
+    "basis": "Planned 2026-11-26 from cross-project audit proposal 16, accepted by the owner in chat 2026-11-26 (\"accept all 17 proposals\"). Not a measurement. 2026-12-02: implemented after the full manifest validated: audit.enforce true in .harness.json; check-audits and check:freshness green with enforcement on.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "days": 0,
+    "baselineDays": 0
+  },
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-014-T02",
+  "parent": "F-014",
+  "title": "Owner decides how charts are drawn",
+  "goal": "The decision is recorded on the page and in F-014",
+  "status": "closed",
+  "acceptance": [
+    "The owner's answer is quoted with its date on docs/decisions/charts.md and in F-014",
+    "T03 to T06 follow it"
+  ],
+  "dependsOn": [
+    "F-014-T01"
+  ],
+  "resources": [
+    "docs/decisions/charts.md",
+    "docs/work/records/F-014.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Owner decision 2026-11-27 ~00:10 CET, in chat (\"ok\" to the recommendation): plain SVG, no chart library: no new dependency, theme tokens and light/dark exact, accessibility under our control, matches Grover's hand-made SVG chart. Decided before T01's comparison page was written. No actual: owner time not measured.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerHours": 0,
+    "ownerKind": "decision"
+  },
+  "prs": [
+    {
+      "pr": 29,
+      "note": "plan"
+    },
+    {
+      "pr": 30,
+      "note": "decision"
+    }
+  ],
+  "ownerLink": "docs/decisions/charts.md"
+}

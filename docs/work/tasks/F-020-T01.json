@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-020-T01",
+  "parent": "F-020",
+  "title": "bx-sunburst-chart: rings per depth, sized by value, keyboard and zoom",
+  "goal": "A hierarchy chart for the NERV Workshop",
+  "status": "closed",
+  "acceptance": [
+    "bx-sunburst-chart as in F-020 Check: tree input, rings, value-sized angles, theme colours, hover and focus details, keyboard navigation, zoom into a branch and back, labels only where they fit, table alternative",
+    "Catalogue demo in every theme passes axe; unit and browser tests committed failing first",
+    "Released in a minor version; first consumer nerv:F-149-T04",
+    "2026-12-05, implemented in #99 (queue 2 batch 8): projects/bricks/components/sunburst-chart.ts (bx-sunburst-chart, layoutSunburst) as in F-020's Check; catalogue demo in every theme; tests committed first: sunburst-chart.spec.ts (layout, zoom, labels that fit, keyboard, centre button in the given language, hostile labels, empty) and e2e/catalogue.spec.ts (keyboard, zoom and back, axe while zoomed in every theme). Looked at in base and eva (screenshots on this Mac): labels readable with a background halo. In CHANGELOG Unreleased: the minor release that ships it is still to do (with F-021's surfaces), then nerv:F-149-T04 adopts it",
+    "2026-12-05: in the 0.10.0 release (version and changelog in the release PR; the agent tags v0.10.0 once it merges on green CI; the npm publish then waits for the owner's approval of the npm environment)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/decisions/work-graph.md",
+    "docs/decisions/charts.md",
+    "docs/work/records/F-017.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "documentation"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-03 at agent speed. Not a measurement. Implemented 2026-12-05: about 1.5 h, stated. Closed 2026-12-05.",
+    "reviewed": "2026-12-05",
+    "agentHours": 0,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "actualAgentHours": 1.5,
+    "actualSource": "stated"
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 99,
+      "note": "implemented"
+    }
+  ]
+}

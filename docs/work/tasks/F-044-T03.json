@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-044-T03",
+  "parent": "F-044",
+  "title": "bx-data-table meter cell: a progress bar with its number, also on group rows",
+  "goal": "A table cell shows completion as a bar beside its number (bx-meter), so a consumer's progress column reads at a glance",
+  "status": "implemented",
+  "acceptance": [
+    "𖣂 NERV owner 2026-12-11, on the Summary areas table: \"a visual progress bar/ block to visually show completation too?\" (NERV F-198-T08). The owner chose no row dragging in that table (\"view plus Reorder button\")",
+    "A spec committed failing first: TableMeterCell (value, max, words for screen readers, optional colorToken as F-044-T02) drawn with bx-meter beside the number; the column still sorts by value; a group row can carry one; 3:1 contrast for the bar in every theme; at 320 px the bar shrinks before the number wraps; catalogue entry; axe",
+    "2026-12-11 (NERV Queue B batch 10): implemented, spec committed failing first: `TableMeterCell` (`value`, `max`, `label` the number, `words` the bar's name, optional `colorToken`) draws `bx-meter` beside its number, sorts by value, works on group rows; the catalogue Done column; Playwright: bar 3:1 against its track in every theme, sort, 320 px (bar shrinks to 1.5rem, number on one line), axe. Closes with the release that carries it (the owner's OK)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/patterns/data-table.ts",
+    "e2e/catalogue.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/F-044.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 255,
+      "note": "NERV Queue B batch 10"
+    }
+  ]
+}
