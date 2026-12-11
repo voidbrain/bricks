@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-033-T01",
+  "parent": "B-033",
+  "title": "A row step card's read text keeps the mark apart from the ID, so a word or letter mark passes Label in Name",
+  "goal": "A row step card's read text keeps the mark apart from the ID, so a word or letter mark passes Label in Name",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 by 𖣂 NERV:F-181-T10 (the group panel on 0.23.0): a row card with `projectMark` \"Alpha\" (a project with no icon, its name as the mark) renders the aria-hidden mark span straight before the ID span with no space, so the row's read text is \"AlphaAlpha:F-001-T21 …\" and axe reports `label-content-name-mismatch` (\"Text inside the element is not included in the accessible name\"). An emoji mark passes (axe drops symbols); a letter mark such as 𖣂 fails the same way (as B-024). 𖣂 NERV now passes only a real icon as the mark.",
+    "a spec committed failing first (a row with a word mark and with 𖣂 keeps a space between the mark and the ID in its read text, and passes axe label-content-name-mismatch in every theme); CHANGELOG under Unreleased."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
