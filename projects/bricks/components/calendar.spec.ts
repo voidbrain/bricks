@@ -724,7 +724,8 @@ describe('BxCalendar session and night select (F-033-T13)', () => {
       el.querySelector('[data-cal-day="2026-12-11"]')!.dispatchEvent(
         new Event('drop', { bubbles: true, cancelable: true }),
       );
-      expect(moves).toHaveLength(2);
+      expect(moves).toContainEqual({ id: 'S-A', date: '2026-12-09' });
+      expect(moves).toContainEqual({ id: 'S-A', date: '2026-12-11' });
       expect(picked).toEqual([]);
     }
   });

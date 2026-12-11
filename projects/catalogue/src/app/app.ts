@@ -804,6 +804,8 @@ const SPRITE =
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
         (slotSelect)="calendarEvent.set('free: ' + $event.id)"
+        (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
+        (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
       <h4>Planner (week and month, the same cells)</h4>
@@ -822,6 +824,8 @@ const SPRITE =
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
         (daySelect)="calendarEvent.set('day: ' + $event)"
+        (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
+        (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
 
       <h3>Loading</h3>

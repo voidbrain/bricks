@@ -1302,6 +1302,32 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('bx-calendar (F-033-T13): Enter or a click on a session or a night emits it, in the week and the planner; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const events = section.locator('[data-testid="calendar-events"]');
+      const week = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      await week.locator('[data-cal-session="SES-1"] button').focus();
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('session: SES-1');
+      await week.locator('[data-cal-night="N-1"] button').click();
+      await expect(events).toHaveText('night: N-1');
+      const planner = section.locator('[data-testid="calendar-planner"]');
+      await planner.locator('[data-cal-night="P-N1"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('night: P-N1');
+      await planner.locator('[data-cal-session="P-S1"]').click();
+      await expect(events).toHaveText('session: P-S1');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('river on a phone (B-014): one queue at a time behind tabs named by queue, axe in every theme at 390 px', async ({
     page,
   }) => {
