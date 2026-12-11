@@ -1,9 +1,9 @@
 {
   "version": 1,
   "id": "B-031-T01",
-  "parent": "B-030",
+  "parent": "B-031",
   "title": "Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile",
-  "goal": "A Sigstore transparency-log 5xx during npm publish --provenance no longer ends the release: the step retries with a wait, so one owner approval is enough",
+  "goal": "Bricks stops committing the generated docs/BACKLOG.md, so parallel record PRs no longer conflict on it",
   "status": "planned",
   "acceptance": [
     "𖣂 NERV owner 2026-12-11: \"bricks still on BACKLOG.md?\" then \"isn't it harness? isn't the migration to be adopted by default by all projects?\" Yes: 🦺 Harness:F-140-T01 (owner \"yes\" 2026-12-10 for all eight projects) makes built views the default in a major release; Bricks takes it through the harness reconcile (Bricks is on 10.27.0), never a hand copy of NERV's opt-in",
