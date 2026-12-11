@@ -1132,21 +1132,12 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('river (F-033-T03): the future by day with nights and owner marks, zoom by buttons and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
+  test('river (F-033-T03): zoom by buttons and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
     page,
   }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
-      const day = river.getByRole('group', { name: 'Wed 10 Dec' });
-      await expect(day.locator('[data-batch-id="r-6"]')).toBeVisible();
-      await expect(day.locator('.bx-rv-night[data-planned="true"]')).toHaveText(
-        /Night 01:00\s*\(planned\)\s*· 3 h free/,
-      );
-      await expect(day.locator('.bx-rv-mark')).toHaveText('Owner session 19:00');
-      await expect(
-        river.getByRole('group', { name: 'Thu 11 Dec' }).locator('.bx-rv-night'),
-      ).toHaveAttribute('data-planned', 'false');
       const zoom = river.getByRole('group', { name: 'Zoom' });
       await zoom.getByRole('button', { name: 'Zoom out' }).click();
       await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'week');
@@ -1173,7 +1164,10 @@ test.describe('catalogue', () => {
     }
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(
-      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Wed 10 Dec' }),
+      page
+        .locator('[data-testid="river"]')
+        .first()
+        .getByRole('group', { name: 'Not in a batch yet' }),
     ).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -1211,6 +1205,45 @@ test.describe('catalogue', () => {
     await expect(
       page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Landing' }),
     ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river"]');
+      const events = section.locator('[data-testid="river-events"]');
+      const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+      await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
+      await expect(flow.locator('.bx-rv-milestone')).toHaveText(
+        /Milestone:\s*~12 Dec · Docs complete/,
+      );
+      await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
+      await expect(events).toHaveText('step: S-51');
+      await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
+      await expect(events).toHaveText('menu: S-52');
+      await flow.getByRole('button', { name: /S-53/ }).focus();
+      await page.keyboard.press('Shift+F10');
+      await expect(events).toHaveText('menu: S-53');
+      const more = flow.getByRole('button', { name: 'next week · 6 steps' });
+      await more.click();
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      await expect(events).toHaveText('expand: g-3');
+      await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(/Parked \(1\)/);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await more.click();
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
