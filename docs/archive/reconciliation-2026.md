@@ -78,3 +78,12 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 - Stay Implemented, merged after v0.21.0 and in no release yet: B-027-T01, B-029-T01, B-029-T02, F-003-T08, F-006-T19, F-006-T20, F-006-T21, F-029-T02, F-029-T03, F-036-T01, F-044-T01, F-045-T01. They close with the release that carries them (the owner's OK).
 - Named by no record, and needing none: #67, #138, #149, #150, #159 (closing sweeps), #96, #154, #155 (records only), #130 (release 0.12.0), #106 (dependency bump).
 - Left for later, outside a reconcile: the harness is on v10.27.0 and v12.9.2 is out (a harness reconcile with its own review); `check:freshness` asks to re-estimate the open steps (median actual/baseline 0.63).
+
+## 2026-12-11 — main `4910b33`
+
+PRs #241 to #257 (12) merged on green CI (`npm run reconcile:draft`, none failed; main CI run 48811168817 on `4910b33` green). NERV Queue B batch 12 closing sweep for batch 11:
+
+- Closed and archived: F-046 (bx-swipe-confirm) and B-036 (combobox axe tests), both merged in #257.
+- Stays Implemented: B-030-T01 until the 0.24.0 publish runs.
+- Named by no record, and needing none: #241 (reconcile), #242 and #253 (releases 0.22.0, 0.23.0), #246 (a river zoom note under F-033-T11), #254 (records only).
+- Left: the harness reconcile 10.27.0 → 13.0.0 (B-032-T01, its plan in the step), and the re-estimate `check:freshness` asks for.
