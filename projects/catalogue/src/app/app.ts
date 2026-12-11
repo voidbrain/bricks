@@ -758,6 +758,7 @@ const SPRITE =
       <p class="hint">
         <button
           type="button"
+          class="demo-button"
           [attr.aria-pressed]="workGraphLines() === 'under'"
           data-testid="work-graph-lines"
           (click)="workGraphLines.set(workGraphLines() === 'gaps' ? 'under' : 'gaps')"
@@ -766,6 +767,7 @@ const SPRITE =
         </button>
         <button
           type="button"
+          class="demo-button"
           [attr.aria-pressed]="workGraphShape() === 'square'"
           data-testid="work-graph-shape"
           (click)="workGraphShape.set(workGraphShape() === 'rounded' ? 'square' : 'rounded')"
@@ -796,7 +798,7 @@ const SPRITE =
         On screen: {{ workGraphVisible().join(', ') || 'none' }} ·
         <button
           type="button"
-          class="bx-btn"
+          class="demo-button"
           data-testid="work-graph-scroll-to"
           (click)="workGraphRef.scrollTo(workGraphNodes[workGraphNodes.length - 1].id)"
         >
@@ -1182,6 +1184,16 @@ const SPRITE =
   styles: `
     :host {
       display: block;
+    }
+    /* The catalogue's own plain buttons on the control tokens, so a dark theme never shows the user agent's (B-037). */
+    .demo-button {
+      padding: var(--bx-control-padding-sm);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-control-bg);
+      color: var(--bx-control-fg);
+      font: inherit;
+      cursor: pointer;
     }
     .page-head {
       padding: var(--bx-space-6) var(--bx-space-6) 0;

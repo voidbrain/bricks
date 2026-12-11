@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- A host that remaps the semantic tokens on its own wrapper (B-037-T01, 𖣂 NERV B-299: the river's Zoom select drawn white in a dark theme) marks it with the new `data-bx-host` attribute: component tokens are declared there too, so `bx-select`, `bx-input` and every other control resolve from the host's colours instead of keeping the theme root's light ones. Set the wrapper's `color-scheme` to its mode as well (STYLE-GUIDE, "Themes"). A browser test fails for any select, input, textarea or button drawn light, or in the user agent's black text, in every theme's dark mode and in a dark host wrapper.
+
 ## [0.24.0] - 2026-12-11
 
 Summary table, batch band and release parts for 𖣂 NERV: bx-data-table folding group rows, the area cell's colour token and the meter cell (F-003-T09, F-044-T02, F-044-T03), skipped and carried steps on batch bands (F-033-T14), bx-swipe-confirm (F-046-T01), the publish step retrying Sigstore (B-030) and the combobox test fix (B-036).
