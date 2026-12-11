@@ -38,6 +38,7 @@ import {
   BxToast,
   BxToggle,
   BxIconButton,
+  BxCopyBlock,
   BxFileTree,
   type FileTreeEntry,
   BxMenu,
@@ -182,6 +183,7 @@ const SPRITE =
     BxToast,
     BxToggle,
     BxIconButton,
+    BxCopyBlock,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -317,6 +319,14 @@ const SPRITE =
           (chosen)="menuChosen.set($event)"
         />
         <span class="hint" data-testid="menu-chosen">chosen: {{ menuChosen() || 'none' }}</span>
+      </div>
+
+      <h3>Copy block</h3>
+      <div data-testid="copy-block">
+        <bx-copy-block
+          text="npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar"
+          [copyLabel]="'Copy the commands (' + key + ')'"
+        />
       </div>
 
       <h3>Icon buttons</h3>
@@ -758,6 +768,7 @@ const SPRITE =
       <p class="hint">
         <button
           type="button"
+          class="demo-button"
           [attr.aria-pressed]="workGraphLines() === 'under'"
           data-testid="work-graph-lines"
           (click)="workGraphLines.set(workGraphLines() === 'gaps' ? 'under' : 'gaps')"
@@ -766,6 +777,7 @@ const SPRITE =
         </button>
         <button
           type="button"
+          class="demo-button"
           [attr.aria-pressed]="workGraphShape() === 'square'"
           data-testid="work-graph-shape"
           (click)="workGraphShape.set(workGraphShape() === 'rounded' ? 'square' : 'rounded')"
@@ -796,7 +808,7 @@ const SPRITE =
         On screen: {{ workGraphVisible().join(', ') || 'none' }} ·
         <button
           type="button"
-          class="bx-btn"
+          class="demo-button"
           data-testid="work-graph-scroll-to"
           (click)="workGraphRef.scrollTo(workGraphNodes[workGraphNodes.length - 1].id)"
         >
@@ -863,7 +875,7 @@ const SPRITE =
         anchorDate="2026-12-07"
         [planner]="true"
         [sessions]="[
-          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept', time: { start: '19:00', end: '20:30' } },
           { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
         ]"
         [nightSlots]="[
@@ -1182,6 +1194,16 @@ const SPRITE =
   styles: `
     :host {
       display: block;
+    }
+    /* The catalogue's own plain buttons on the control tokens, so a dark theme never shows the user agent's (B-037). */
+    .demo-button {
+      padding: var(--bx-control-padding-sm);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-control-bg);
+      color: var(--bx-control-fg);
+      font: inherit;
+      cursor: pointer;
     }
     .page-head {
       padding: var(--bx-space-6) var(--bx-space-6) 0;

@@ -47,9 +47,12 @@
 /*
  * 3. Component tokens: each reads semantic tokens only. Declared on every theme root, not only :root: a custom
  * property's var() resolves where it is declared, so a :root-only declaration would carry base's colours into eva.
+ * A host that remaps the semantic tokens on its own wrapper marks it with data-bx-host (B-037), so the component
+ * tokens resolve again from its values there instead of keeping the theme root's (a light control in a dark host).
  */
 :root,
-[data-bx-theme] {
+[data-bx-theme],
+[data-bx-host] {
   --bx-card-bg: var(--bx-surface-raised);
   --bx-card-fg: var(--bx-text);
   --bx-card-border: var(--bx-border);

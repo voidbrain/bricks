@@ -4,7 +4,7 @@
   "parent": "B-038",
   "title": "bx-icon-button's tooltip runs past its container at the right edge and reads as a second button",
   "goal": "bx-icon-button's tooltip runs past its container at the right edge and reads as a second button",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column's group panel, ~18:40: \"back? anyway not clickable.\"): the panel's close `bx-icon-button`, named \"Back\" by the host, shows its tooltip under the X, anchored at the button's start (`inset-inline-start: 0`, `white-space: nowrap`); at the right edge of a 320 px column it runs past the container, which then scrolls sideways, and its bordered box looks like a button that does nothing. 𖣂 NERV's side is NERV:B-325.",
     "a spec or e2e test committed failing first: a tooltip of a button at the inline end of its container stays inside the container and the screen (aligned to the button's end, or placed where it fits), adds no scroll, and does not look like a button (no button border); every theme, axe; CHANGELOG under Unreleased."
@@ -46,6 +46,10 @@
     {
       "pr": 265,
       "note": "recorded"
+    },
+    {
+      "pr": 269,
+      "note": "Queue B batch 14"
     }
   ]
 }
