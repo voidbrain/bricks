@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 76 h agent + 0.25 h owner across 45 open steps of 15 features and 12 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 85.5 h agent + 0.25 h owner across 48 open steps of 15 features and 12 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -481,7 +481,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 9 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 18.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-033-T07 — bx-river: a Landing zone with trains and their PR cells, and the past grouped by train with day lines (Planned).
 
@@ -496,10 +496,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-033-t07"></a>F-033-T07 — bx-river: a Landing zone with trains and their PR cells, and the past grouped by train with day lines | 2.5 h | 0 h | 2.5 h | Planned | — | — | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded |
-| 🟡 Medium | <a id="f-033-t08"></a>F-033-T08 — bx-river: a bottom pool of unassigned steps under estimate labels, with a pick action; the future day strips go | 2.5 h | 0 h | 2.5 h | Planned | — | [F-033-T05](#f-033-t05) | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded |
-| 🟡 Medium | <a id="f-033-t09"></a>F-033-T09 — bx-batch-band: one icon per step (kind or state, owner marker, waits-on-you mark) and a dashed look for queued bands | 1.5 h | 0 h | 1.5 h | Planned | — | — | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded |
+| 🟡 Medium | <a id="f-033-t08"></a>F-033-T08 — bx-river: the future below the queues, unassigned steps under estimate labels with project icons, expanding groups and milestones; the future day strips go | 3.5 h | 0 h | 3.5 h | Planned | — | [F-033-T05](#f-033-t05) | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded |
+| 🟡 Medium | <a id="f-033-t09"></a>F-033-T09 — bx-batch-band: one icon per step, a dashed look for queued bands, and a stacked look with full step cards | 2.5 h | 0 h | 2.5 h | Planned | — | [F-033-T11](#f-033-t11) | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded |
+| 🟡 Medium | <a id="f-033-t10"></a>F-033-T10 — bx-calendar: the same cell size in week and month, nights and sessions side by side in a cell, and a day or slot that takes a dropped step | 2.5 h | 0 h | 2.5 h | Planned | — | — | library | — |
+| 🟡 Medium | <a id="f-033-t12"></a>F-033-T12 — bx-river: what-if change labels on what moved, a summary line with Apply and Discard | 2 h | 0 h | 2 h | Planned | — | — | library | — |
 | 🟡 Medium | <a id="f-033-t05"></a>F-033-T05 — bx-river: dependency lines without a selection, and an outside column where lines to unqueued steps end | 2.5 h | 0 h | 2.5 h | Planned | [F-033-T08](#f-033-t08) | — | library | [PR #212](https://github.com/voidbrain/bricks/pull/212) recorded |
-| 🟣 Very large | **Total** | 20 h (8 of 9 steps) | 0 h (0 of 9 steps recorded) | 9 h | 5 of 9 completed | | | | |
+| 🟡 Medium | <a id="f-033-t11"></a>F-033-T11 — bx-river: narrower queue columns, a later queue's dashed head, Stack per queue and for all, the zoom as a named select and a Now button | 3 h | 0 h | 3 h | Planned | [F-033-T09](#f-033-t09) | — | library | — |
+| 🟣 Very large | **Total** | 29.5 h (11 of 12 steps) | 0 h (0 of 12 steps recorded) | 18.5 h | 5 of 12 completed | | | | |
 
 <details><summary>Done steps (5)</summary>
 

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-033-T12",
+  "parent": "F-033",
+  "title": "bx-river: what-if change labels on what moved, a summary line with Apply and Discard",
+  "goal": "A what-if shows what it changes in the river before the owner applies it",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): a what-if (for example \"+1 agent now\") redraws the river in place with change labels on what moved (\"starts 2 h earlier\", \"ready tomorrow 07:00, was 11:00\"), a short summary line, and Apply or Discard (assumed by NERV's main session; the owner picks this or an A/B split, NERV F-181-T20)",
+    "A spec committed failing first: an input of changes (a band, chip or milestone id and the host's words) draws a change label on each in the warning tone with the words, never colour alone; new what-if queues and bands draw dashed in the accent; a summary input draws one line above the queues with Apply and Discard buttons that emit apply and discard",
+    "If the owner picks the A/B split instead, this step is re-cut first (two rivers side by side, the changed parts outlined); every theme and mode, axe clean, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
