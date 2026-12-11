@@ -3,7 +3,7 @@
 Current work ledger, reviewed 2 December 2026 against main `541f0c0` ([log](archive/reconciliation-2026.md); PRs #32–#66 green; 0.8.0 published with the rotated column charts (F-019, closed here) on top of the nice-tick axes (B-003, 0.7.1) and the image-choice surface (F-013, closed); F-010 full audit with enforcement on (#57); F-011 first reviews (#58); F-012 licence gate (#59); F-015 closed (#61)) Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 94.75 h agent + 0.25 h owner across 59 open steps of 18 features and 14 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
+**Remaining effort:** 95.75 h agent + 0.25 h owner across 60 open steps of 18 features and 15 other records. 12.75 h of actual effort recorded on 12 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -828,6 +828,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+### <a id="b-028"></a>[🐞 B-028](#top)
+
+**The catalogue's whole-page axe test times out at 30 s when it runs first in the browser suite**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-028-T01 — The whole-page axe test passes as the first browser test in CI (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 on bricks#232 (Queue A batch 13): in CI the whole-page axe test timed out at 30 s as the first test of the browser suite, then passed on rerun; the run before the 0.21.0 merge passed. A cold first page load plus axe over the whole catalogue may not fit 30 s. |
+| **Reproduce** | Run the browser suite in CI with the whole-page axe test first; watch for the 30 s timeout (it does not fail every run). |
+| **Check** | `B-028-T01`: the whole-page axe test passes as the first test in five CI runs in a row without a rerun; the timeout is raised only with a measured reason. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-028-t01"></a>B-028-T01 — The whole-page axe test passes as the first browser test in CI | 0.5 h | 0 h | 1 h | Planned | library | [PR #233](https://github.com/voidbrain/bricks/pull/233) recorded |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-028-T01: [PR #233](https://github.com/voidbrain/bricks/pull/233) recorded. Recorded in [#233](https://github.com/voidbrain/bricks/pull/233) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
 
 </details>
 
