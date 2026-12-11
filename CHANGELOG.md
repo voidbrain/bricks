@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Fixed
+- `bx-icon-button`'s tooltip stays inside its container (B-038-T01, 𖣂 NERV B-325: the river group panel's close tooltip ran past a 320 px column, scrolled it sideways and looked like a second button): it aligns to the button's end when the button sits in the inline-end half of its clipping container, stays inside that container and the screen, and is drawn as text on `--bx-text` with no border.
 - A host that remaps the semantic tokens on its own wrapper (B-037-T01, 𖣂 NERV B-299: the river's Zoom select drawn white in a dark theme) marks it with the new `data-bx-host` attribute: component tokens are declared there too, so `bx-select`, `bx-input` and every other control resolve from the host's colours instead of keeping the theme root's light ones. Set the wrapper's `color-scheme` to its mode as well (STYLE-GUIDE, "Themes"). A browser test fails for any select, input, textarea or button drawn light, or in the user agent's black text, in every theme's dark mode and in a dark host wrapper.
 
 ## [0.24.0] - 2026-12-11
