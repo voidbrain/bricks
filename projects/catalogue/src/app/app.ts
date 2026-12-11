@@ -2116,28 +2116,58 @@ export class App {
       sort: { checked: '2026-12-11' },
     },
   ];
-  /** F-003-T09: group rows that fold the rows under them; folds kept per theme, with Expand all and Collapse all. */
+  /**
+   * F-003-T09: group rows that fold the rows under them; folds kept per theme, with Expand all and Collapse all.
+   * F-044-T03: a meter cell shows the steps done as a bar beside its number, on group rows too.
+   */
   protected readonly groupColumns: readonly TableColumn[] = [
     { id: 'area', label: 'Area', sortable: true },
     { id: 'steps', label: 'Steps', sortable: true, align: 'end' },
+    { id: 'done', label: 'Done', sortable: true },
   ];
   protected readonly groupRows: readonly TableRow[] = [
-    { id: 'group:build', cells: { area: 'Build', steps: '7' } },
+    {
+      id: 'group:build',
+      cells: {
+        area: 'Build',
+        steps: '7',
+        done: { kind: 'meter', value: 43, max: 100, label: '43 %', words: 'Build: 3 of 7 done' },
+      },
+    },
     {
       id: 'web',
       group: 'group:build',
-      cells: { area: { kind: 'area', label: 'Web', colorSlot: 'series-blue' }, steps: '4' },
+      cells: {
+        area: { kind: 'area', label: 'Web', colorSlot: 'series-blue' },
+        steps: '4',
+        done: { kind: 'meter', value: 50, max: 100, label: '50 %', words: 'Web: 2 of 4 done' },
+      },
     },
     {
       id: 'core',
       group: 'group:build',
-      cells: { area: { kind: 'area', label: 'Core', colorSlot: 'series-orange' }, steps: '3' },
+      cells: {
+        area: { kind: 'area', label: 'Core', colorSlot: 'series-orange' },
+        steps: '3',
+        done: { kind: 'meter', value: 33, max: 100, label: '33 %', words: 'Core: 1 of 3 done' },
+      },
     },
-    { id: 'group:run', cells: { area: 'Run', steps: '2' } },
+    {
+      id: 'group:run',
+      cells: {
+        area: 'Run',
+        steps: '2',
+        done: { kind: 'meter', value: 100, max: 100, label: '100 %', words: 'Run: 2 of 2 done' },
+      },
+    },
     {
       id: 'ops',
       group: 'group:run',
-      cells: { area: { kind: 'area', label: 'Ops', colorSlot: 'series-green' }, steps: '2' },
+      cells: {
+        area: { kind: 'area', label: 'Ops', colorSlot: 'series-green' },
+        steps: '2',
+        done: { kind: 'meter', value: 100, max: 100, label: '100 %', words: 'Ops: 2 of 2 done' },
+      },
     },
   ];
   protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];

@@ -1,6 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
-import { AREA_COLOR_TOKEN, BxIcon, type WorkGraphAreaColor } from '@voidbrain/bricks/components';
+import {
+  AREA_COLOR_TOKEN,
+  BxIcon,
+  BxMeter,
+  type WorkGraphAreaColor,
+} from '@voidbrain/bricks/components';
 
 export type TableAlignment = 'start' | 'end';
 export type SortDirection = 'ascending' | 'descending';
@@ -53,8 +58,27 @@ export type TableAreaCell = {
 
 const CUSTOM_PROPERTY = /^--[A-Za-z0-9_-]+$/;
 
+/**
+ * F-044-T03: completion as a bar (`bx-meter`, `value` of `max`, named by `words` for screen readers) beside its
+ * number (`label`); the column sorts by `value`. An optional `colorToken` (a CSS colour custom property) colours the bar.
+ */
+export interface TableMeterCell {
+  readonly kind: 'meter';
+  readonly value: number;
+  readonly max: number;
+  readonly label: string;
+  readonly words: string;
+  readonly colorToken?: string;
+}
+
 export type TableCell =
-  string | TableIconCell | TableMarkCell | TableLinkCell | TableActionsCell | TableAreaCell;
+  | string
+  | TableIconCell
+  | TableMarkCell
+  | TableLinkCell
+  | TableActionsCell
+  | TableAreaCell
+  | TableMeterCell;
 
 /** One column: its `id` keys the cells, `label` heads it; `sortable` adds a sort button, `align` places the text, `hint` explains the column on hover/focus and for screen readers. */
 export interface TableColumn {
@@ -100,8 +124,16 @@ function cellSortText(cell: TableCell | undefined): string {
   if (typeof cell === 'string') return cell;
   if (cell.kind === 'icon') return cell.name;
   if (cell.kind === 'mark') return cell.label ?? cell.state;
-  if (cell.kind === 'link' || cell.kind === 'area') return cell.label;
+  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter') return cell.label;
   return cell.actions.map((a) => a.label).join(' ');
+}
+
+function cellSortKey(cell: TableCell | undefined): string | number {
+  return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
+}
+
+function tokenColor(token: string | undefined): string | null {
+  return token !== undefined && CUSTOM_PROPERTY.test(token) ? `var(${token})` : null;
 }
 
 /**
@@ -111,7 +143,7 @@ function cellSortText(cell: TableCell | undefined): string {
  */
 @Component({
   selector: 'bx-data-table',
-  imports: [BxIcon, NgTemplateOutlet],
+  imports: [BxIcon, BxMeter, NgTemplateOutlet],
   template: `
     <!-- B-009: focusable so a keyboard user can scroll a table wider than its box -->
     <div class="scroll" tabindex="0" role="region" [attr.aria-label]="label()">
@@ -240,6 +272,18 @@ function cellSortText(cell: TableCell | undefined): string {
                             [style.background]="areaColor(cell)"
                           ></span>
                           {{ cell.label }}
+                        </span>
+                      }
+                      @case ('meter') {
+                        <span class="meter-cell">
+                          <bx-meter
+                            class="meter-bar"
+                            [label]="cell.words"
+                            [value]="cell.value"
+                            [max]="cell.max"
+                            [style.--tone]="meterColor(cell)"
+                          />
+                          <span class="meter-number">{{ cell.label }}</span>
                         </span>
                       }
                       @case ('actions') {
@@ -405,6 +449,20 @@ function cellSortText(cell: TableCell | undefined): string {
       border: 1px solid var(--bx-text-muted);
       border-radius: 2px;
     }
+    /* F-044-T03: at a narrow width the bar shrinks before the number wraps. */
+    .meter-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .meter-bar {
+      flex: 0 1 5rem;
+      min-inline-size: 1.5rem;
+    }
+    .meter-number {
+      flex: none;
+      white-space: nowrap;
+    }
     .select.icon-cell {
       justify-content: center;
       min-inline-size: 24px;
@@ -537,7 +595,7 @@ export class BxDataTable {
     if (active) {
       const direction = active.direction === 'ascending' ? 1 : -1;
       const key = (row: TableRow) =>
-        row.sort?.[active.column] ?? cellSortText(row.cells[active.column]);
+        row.sort?.[active.column] ?? cellSortKey(row.cells[active.column]);
       rows = [...rows].sort((a, b) => {
         const x = key(a);
         const y = key(b);
@@ -572,8 +630,12 @@ export class BxDataTable {
 
   /** The square's colour: the slot's token, or `var(colorToken)` when it names a custom property; else none. */
   protected areaColor(cell: TableAreaCell): string | null {
-    if (cell.colorSlot) return AREA_COLOR_TOKEN[cell.colorSlot];
-    return CUSTOM_PROPERTY.test(cell.colorToken) ? `var(${cell.colorToken})` : null;
+    return cell.colorSlot ? AREA_COLOR_TOKEN[cell.colorSlot] : tokenColor(cell.colorToken);
+  }
+
+  /** The bar's colour from the cell's `colorToken` over bx-meter's tone; none keeps the meter's own. */
+  protected meterColor(cell: TableMeterCell): string | null {
+    return tokenColor(cell.colorToken);
   }
 
   protected hintId(columnId: string): string {

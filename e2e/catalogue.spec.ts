@@ -607,6 +607,74 @@ test.describe('catalogue', () => {
     expect(widths.page).toBeLessThanOrEqual(widths.window);
   });
 
+  test('F-044-T03: meter cells keep 3:1 between bar and track, sort by value, and at 320 px the bar shrinks before the number wraps', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`,
+      );
+      const meters = demo.locator('tbody bx-meter');
+      await expect(meters).toHaveCount(5);
+      await expect(meters.first()).toHaveAttribute('aria-label', 'Build: 3 of 7 done');
+      const ratios = await meters.evaluateAll((els) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const px = (c: string) => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = c;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data];
+        };
+        const lum = ([r, g, b]: number[]) =>
+          [r!, g!, b!]
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+        return els.map((m) => {
+          const fill = getComputedStyle(
+            m.shadowRoot?.querySelector('.fill') ?? m.querySelector('.fill')!,
+          ).backgroundColor;
+          const [hi, lo] = [lum(px(fill)), lum(px(getComputedStyle(m).backgroundColor))].sort(
+            (a, b) => b - a,
+          );
+          return (hi! + 0.05) / (lo! + 0.05);
+        });
+      });
+      for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3);
+    }
+    const demo = page.locator('[data-testid="table-group-demo"]').first();
+    const names = () =>
+      demo
+        .locator('tbody tr td:first-child')
+        .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+    await demo.getByRole('button', { name: 'Done' }).click();
+    await expect.poll(names).toEqual(['Build', 'Core', 'Web', 'Run', 'Ops']);
+    await demo.getByRole('button', { name: 'Done' }).click();
+    await demo.getByRole('button', { name: 'Done' }).click();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const sizes = await demo.locator('.meter-cell').evaluateAll((cells) =>
+      cells.map((c) => {
+        const num = c.querySelector('.meter-number') as HTMLElement;
+        return {
+          bar: (c.querySelector('bx-meter') as HTMLElement).getBoundingClientRect().width,
+          lines:
+            num.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(num).fontSize)
+              ? 1
+              : 2,
+        };
+      }),
+    );
+    for (const s of sizes) {
+      expect(s.lines).toBe(1);
+      expect(s.bar).toBeGreaterThanOrEqual(24);
+    }
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="table-group-demo"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('B-011-T01: the hints of columns past a narrow table box stay inside it; the page does not widen', async ({
     page,
   }) => {
