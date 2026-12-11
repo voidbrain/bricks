@@ -1,6 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { BxRiver, RIVER_ZONES, RIVER_ZOOMS, riverLinks, type RiverBatch } from './river';
+import {
+  BxRiver,
+  RIVER_ZONES,
+  RIVER_ZOOMS,
+  riverLinks,
+  type RiverBatch,
+  type RiverTrain,
+} from './river';
 
 // F-033-T02: the batch river, layout A (NERV docs/design/batch-river.md): zones top to bottom, the now line,
 // one column per queue, future lanes, the blocker band and the selection's dependency lines.
@@ -336,5 +343,109 @@ describe('BxRiver', () => {
     }
     expect(el.textContent).toContain('in corso');
     expect(el.textContent).toContain('waiting');
+  });
+
+  // F-033-T07 (NERV river v2): the Landing zone with trains and their PR cells, the past grouped by train.
+  const trains: readonly RiverTrain[] = [
+    {
+      id: 't1',
+      label: 'Train 1',
+      state: 'passed',
+      landed: true,
+      day: 'Tue 9 Dec',
+      prs: [{ label: '#11', state: 'passed', href: 'https://example.test/pr/11' }],
+    },
+    {
+      id: 't2',
+      label: 'Train 2',
+      state: 'passed',
+      landed: true,
+      day: 'Tue 9 Dec',
+      prs: [{ label: '#12', state: 'passed' }],
+    },
+    {
+      id: 't3',
+      label: 'Train 3',
+      state: 'passed',
+      landed: true,
+      day: 'Wed 10 Dec',
+      prs: [{ label: '#13', state: 'passed' }],
+    },
+    {
+      id: 't4',
+      label: 'Train 4',
+      state: 'running',
+      prs: [
+        { label: '#14', state: 'passed', href: 'https://example.test/pr/14' },
+        { label: '#15', state: 'failed' },
+        { label: '#16', state: 'waiting' },
+      ],
+    },
+  ];
+  const trainBatches: readonly RiverBatch[] = [
+    { ...batch('p1', 'Queue A', 'past'), train: 't1' },
+    { ...batch('p2', 'Queue B', 'past'), train: 't2' },
+    { ...batch('p3', 'Queue A', 'past'), train: 't3' },
+    batch('p0', 'Queue B', 'past'),
+    ...batches.slice(1),
+  ];
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('draws a Landing zone between the past and the now line, each train with its PR cells and states in words', () => {
+    const { el } = make({ batches: trainBatches, trains });
+    const order = [...el.querySelectorAll('[data-zone], .bx-rv-now')].map(
+      (n) => n.getAttribute('data-zone') ?? 'now',
+    );
+    expect(order).toEqual(['past', 'landing', 'now', 'running', 'queued', 'future']);
+    const landing = el.querySelector('[data-zone="landing"]')!;
+    expect(landing.getAttribute('aria-label')).toBe('Landing');
+    const rows = [...landing.querySelectorAll('.bx-rv-train')];
+    expect(rows.map((r) => r.getAttribute('data-train-id'))).toEqual(['t4']);
+    expect(flat(rows[0]!.querySelector('.bx-rv-train-head'))).toBe('Train 4 running');
+    const cells = [...rows[0]!.querySelectorAll('.bx-rv-pr')];
+    expect(cells.map((c) => flat(c))).toEqual(['#14 passed', '#15 failed', '#16 waiting']);
+    expect(cells.map((c) => c.getAttribute('data-state'))).toEqual(['passed', 'failed', 'waiting']);
+    expect(cells[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/14');
+    expect(cells[1]!.querySelector('a')).toBeNull();
+  });
+
+  it('groups the past by landed train, with a day line and a calendar icon per date', () => {
+    const { el } = make({ batches: trainBatches, trains });
+    const past = el.querySelector('[data-zone="past"]')!;
+    const groups = [...past.querySelectorAll('.bx-rv-train')];
+    expect(groups.map((g) => g.getAttribute('data-train-id'))).toEqual(['t1', 't2', 't3']);
+    expect(ids(groups[0]!)).toEqual(['p1']);
+    expect(ids(groups[1]!.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['p2']);
+    expect(flat(groups[2]!.querySelector('.bx-rv-train-head'))).toBe('Train 3 passed');
+    // One day line per date, before its first train, the date in words beside the icon.
+    const lines = [...past.querySelectorAll('.bx-rv-dayline')];
+    expect(lines.map((l) => flat(l))).toEqual(['Tue 9 Dec', 'Wed 10 Dec']);
+    expect(lines[0]!.querySelector('bx-icon')?.getAttribute('ng-reflect-name') ?? 'calendar').toBe(
+      'calendar',
+    );
+    expect(lines[0]!.querySelector('bx-icon svg')?.getAttribute('aria-hidden')).toBe('true');
+    const sequence = [...past.querySelectorAll('.bx-rv-dayline, .bx-rv-train')].map(
+      (n) => n.getAttribute('data-train-id') ?? flat(n),
+    );
+    expect(sequence).toEqual(['Tue 9 Dec', 't1', 't2', 'Wed 10 Dec', 't3']);
+    // A past batch with no landed train stays in the zone's own columns.
+    expect(ids(past.querySelector(':scope > .bx-rv-cols')!)).toEqual(['p0']);
+  });
+
+  it('draws no Landing zone without trains, and takes its words from labels', () => {
+    expect(make().el.querySelector('[data-zone="landing"]')).toBeNull();
+    const { el } = make({
+      batches: trainBatches,
+      trains,
+      labels: { landing: 'Atterraggio', checks: { failed: 'fallito', waiting: 'in attesa' } },
+    });
+    const landing = el.querySelector('[data-zone="landing"]')!;
+    expect(landing.getAttribute('aria-label')).toBe('Atterraggio');
+    expect(flat(landing.querySelector('.bx-rv-zone-label'))).toBe('Atterraggio');
+    expect([...landing.querySelectorAll('.bx-rv-pr')].map((c) => flat(c))).toEqual([
+      '#14 passed',
+      '#15 fallito',
+      '#16 in attesa',
+    ]);
   });
 });
