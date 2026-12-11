@@ -806,6 +806,23 @@ const SPRITE =
         (slotSelect)="calendarEvent.set('free: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Planner (week and month, the same cells)</h4>
+      <bx-calendar
+        data-testid="calendar-planner"
+        [label]="'Plan (' + key + ')'"
+        anchorDate="2026-12-07"
+        [planner]="true"
+        [sessions]="[
+          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+          { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+        ]"
+        [nightSlots]="[
+          { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
+          { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
+        ]"
+        (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
+        (daySelect)="calendarEvent.set('day: ' + $event)"
+      />
 
       <h3>Loading</h3>
       <div data-testid="loading" aria-busy="true">
