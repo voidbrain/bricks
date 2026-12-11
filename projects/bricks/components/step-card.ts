@@ -209,8 +209,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           (keydown)="cardKey.emit($event)"
         >
           <!-- B-025-T01: a space between the parts, so the text read in the name is "category id title state meta". -->
+          <!-- B-033-T01: the mark too, so a word or letter mark is read apart from the ID. -->
           @if (item().projectMark) {
-            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
           }
           @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
@@ -715,7 +716,12 @@ export class BxStepCard {
   protected readonly fullAriaLabel = computed(() => {
     const it = this.item();
     // B-025-T01: the row's words in the order it shows them (the category icon first), so the name holds the text.
-    return [it.projectLabel, it.categoryLabel, it.id, it.title, it.stateWord, it.meta]
+    // B-033-T01: axe reads the hidden mark as shown text; a word or letter mark (not an emoji) is named too.
+    const mark =
+      it.projectMark && /\p{L}/u.test(it.projectMark) && it.projectMark !== it.projectLabel
+        ? it.projectMark
+        : undefined;
+    return [it.projectLabel, mark, it.categoryLabel, it.id, it.title, it.stateWord, it.meta]
       .filter(Boolean)
       .join(' · ');
   });
