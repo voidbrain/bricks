@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-data-table` group rows that fold (F-003-T09, for 𖣂 NERV F-198-T07): a row's `group` names the id of its group row; the group row's first cell gets a chevron button (named with the row, `aria-expanded`) that folds the rows under it, and `[(folded)]` binds the folded group ids, so the consumer keeps them across reloads and offers Expand all and Collapse all. A sort keeps each row under its group row. Rows without a group draw as before. Nothing breaks.
+
 ## [0.23.0] - 2026-12-11
 
 River v2 parts for 𖣂 NERV: the Landing zone with trains, the future as a flow, batch band step icons, narrow queue columns with Stack and Now, the six-level zoom, lines without a selection, the what-if preview, and the planner calendar with session and night selection. Breaking for `bx-river` users: the zoom and the `days` input change (below).

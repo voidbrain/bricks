@@ -981,6 +981,19 @@ const SPRITE =
           <p class="hint">{{ row.id }}: the project's steps open here, in place.</p>
         </ng-template>
       </div>
+      <div class="bx-stack bx-gap-2" data-testid="table-group-demo">
+        <div class="row">
+          <bx-button size="sm" variant="ghost" (pressed)="setGroupFolds(key, [])">Expand all</bx-button>
+          <bx-button size="sm" variant="ghost" (pressed)="setGroupFolds(key, groupIds)">Collapse all</bx-button>
+        </div>
+        <bx-data-table
+          [label]="'Areas (' + key + ')'"
+          [columns]="groupColumns"
+          [rows]="groupRows"
+          [folded]="groupFolds()[key] ?? []"
+          (foldedChange)="setGroupFolds(key, $event)"
+        />
+      </div>
 
       <h3>Dialog</h3>
       <div class="row" data-testid="dialog-demo">
@@ -2102,6 +2115,35 @@ export class App {
       sort: { checked: '2026-12-11' },
     },
   ];
+  /** F-003-T09: group rows that fold the rows under them; folds kept per theme, with Expand all and Collapse all. */
+  protected readonly groupColumns: readonly TableColumn[] = [
+    { id: 'area', label: 'Area', sortable: true },
+    { id: 'steps', label: 'Steps', sortable: true, align: 'end' },
+  ];
+  protected readonly groupRows: readonly TableRow[] = [
+    { id: 'group:build', cells: { area: 'Build', steps: '7' } },
+    {
+      id: 'web',
+      group: 'group:build',
+      cells: { area: { kind: 'area', label: 'Web', colorSlot: 'series-blue' }, steps: '4' },
+    },
+    {
+      id: 'core',
+      group: 'group:build',
+      cells: { area: { kind: 'area', label: 'Core', colorSlot: 'series-orange' }, steps: '3' },
+    },
+    { id: 'group:run', cells: { area: 'Run', steps: '2' } },
+    {
+      id: 'ops',
+      group: 'group:run',
+      cells: { area: { kind: 'area', label: 'Ops', colorSlot: 'series-green' }, steps: '2' },
+    },
+  ];
+  protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];
+  protected readonly groupFolds = signal<Readonly<Record<string, readonly string[]>>>({});
+  protected setGroupFolds(key: string, folded: readonly string[]): void {
+    this.groupFolds.update((all) => ({ ...all, [key]: folded }));
+  }
   /** F-030-T01: the menu demo, one open theme at a time. */
   protected readonly menuItems: readonly MenuItem[] = [
     { label: 'Open', value: 'open' },

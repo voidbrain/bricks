@@ -556,6 +556,44 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-003-T09: group rows fold the rows under them by keyboard, Collapse all and Expand all, axe in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`,
+      );
+      const names = () =>
+        demo
+          .locator('tbody tr td:first-child')
+          .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+      await expect.poll(names).toEqual(['Build', 'Web', 'Core', 'Run', 'Ops']);
+      const build = demo.getByRole('button', { name: 'Build', exact: true });
+      await expect(build).toHaveAttribute('aria-expanded', 'true');
+      await build.focus();
+      await page.keyboard.press('Enter');
+      await expect(build).toHaveAttribute('aria-expanded', 'false');
+      await expect.poll(names).toEqual(['Build', 'Run', 'Ops']);
+      await page.keyboard.press('Space');
+      await expect.poll(names).toEqual(['Build', 'Web', 'Core', 'Run', 'Ops']);
+      await demo.getByRole('button', { name: 'Collapse all' }).click();
+      await expect.poll(names).toEqual(['Build', 'Run']);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await demo.getByRole('button', { name: 'Expand all' }).click();
+      await expect.poll(names).toEqual(['Build', 'Web', 'Core', 'Run', 'Ops']);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+  });
+
   test('B-011-T01: the hints of columns past a narrow table box stay inside it; the page does not widen', async ({
     page,
   }) => {
