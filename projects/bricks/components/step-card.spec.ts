@@ -195,6 +195,10 @@ describe('BxStepCard row mark (B-033-T01)', () => {
       expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe(
         `${mark} ${label}:F-001-T21 Wire the relay`,
       );
+      // axe reads the aria-hidden mark as shown text too: a letter mark must be in the name, an emoji is dropped.
+      expect(curated(button.getAttribute('aria-label') ?? '')).toContain(
+        curated(button.textContent ?? ''),
+      );
       f.destroy();
     });
   }
