@@ -453,17 +453,22 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       outline-offset: 2px;
       border-radius: var(--bx-radius-sm);
     }
+    /* B-034-T01: the whole title shows; a row too narrow for its meta puts it on a second line, inside the row. */
     .bx-sc-row-btn {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--bx-space-2);
+      gap: 2px var(--bx-space-2);
     }
     .bx-sc-row-btn .bx-sc-title {
-      flex: 1 1 auto;
+      flex: 1 1 8rem;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
+    }
+    .bx-sc-row-btn .bx-sc-meta-text {
+      min-inline-size: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .bx-sc-row-state {
       display: inline-flex;
