@@ -78,3 +78,5 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 - Stay Implemented, merged after v0.21.0 and in no release yet: B-027-T01, B-029-T01, B-029-T02, F-003-T08, F-006-T19, F-006-T20, F-006-T21, F-029-T02, F-029-T03, F-036-T01, F-044-T01, F-045-T01. They close with the release that carries them (the owner's OK).
 - Named by no record, and needing none: #67, #138, #149, #150, #159 (closing sweeps), #96, #154, #155 (records only), #130 (release 0.12.0), #106 (dependency bump).
 - Left for later, outside a reconcile: the harness is on v10.27.0 and v12.9.2 is out (a harness reconcile with its own review); `check:freshness` asks to re-estimate the open steps (median actual/baseline 0.63).
+
+[#260](https://github.com/voidbrain/bricks/pull/260) (NERV Queue B batch 13): Harness 10.27.0 → 13.0.0 reconcile with built backlog views (B-032-T01 implemented): docs/BACKLOG.md leaves git and is published on `backlog-views` from the first push to main after this PR; `tools/axe-routes.mjs` declined (the catalogue is the one route and already runs axe in every theme).

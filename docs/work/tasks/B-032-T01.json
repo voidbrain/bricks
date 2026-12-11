@@ -45,6 +45,10 @@
     {
       "pr": 258,
       "note": "NERV Queue B batch 12: plan recorded, not started"
+    },
+    {
+      "pr": 260,
+      "note": "NERV Queue B batch 13: Harness 10.27.0 → 13.0.0, built views"
     }
   ]
 }
