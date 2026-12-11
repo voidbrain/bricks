@@ -21,6 +21,7 @@ import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
   BxBatchBand,
   type BatchBandItem,
+  type BatchBandItemSelect,
   type BatchBandLabels,
   type BatchBandStatus,
 } from './batch-band';
@@ -702,6 +703,7 @@ interface RiverPath {
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
+        (itemSelect)="itemSelect.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
     </ng-template>
@@ -1180,6 +1182,8 @@ export class BxRiver {
   readonly groupExpand = output<string>();
   /** F-033-T11: a queue head's Stack toggle, with the queue's name; the host changes `stacked`. */
   readonly stackToggle = output<string>();
+  /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
+  readonly itemSelect = output<BatchBandItemSelect>();
 
   protected readonly zones = RIVER_ZONES;
   private readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));

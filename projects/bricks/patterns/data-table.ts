@@ -1,6 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
-import { AREA_COLOR_TOKEN, BxIcon, type WorkGraphAreaColor } from '@voidbrain/bricks/components';
+import {
+  AREA_COLOR_TOKEN,
+  BxIcon,
+  BxMeter,
+  type WorkGraphAreaColor,
+} from '@voidbrain/bricks/components';
 
 export type TableAlignment = 'start' | 'end';
 export type SortDirection = 'ascending' | 'descending';
@@ -38,15 +43,42 @@ export interface TableActionsCell {
   readonly actions: readonly TableActionItem[];
 }
 
-/** F-044-T01: a text cell with a square in an area colour slot before it; the text names and sorts the cell. */
-export interface TableAreaCell {
+/**
+ * F-044-T01: a text cell with a square in an area colour before it; the text names and sorts the cell.
+ * The colour is one of Bricks' area slots (`colorSlot`) or, F-044-T02, any CSS colour custom property
+ * (`colorToken`, such as `--app-area-3`), so a consumer draws its own area colours.
+ */
+export type TableAreaCell = {
   readonly kind: 'area';
   readonly label: string;
-  readonly colorSlot: WorkGraphAreaColor;
+} & (
+  | { readonly colorSlot: WorkGraphAreaColor; readonly colorToken?: never }
+  | { readonly colorToken: string; readonly colorSlot?: never }
+);
+
+const CUSTOM_PROPERTY = /^--[A-Za-z0-9_-]+$/;
+
+/**
+ * F-044-T03: completion as a bar (`bx-meter`, `value` of `max`, named by `words` for screen readers) beside its
+ * number (`label`); the column sorts by `value`. An optional `colorToken` (a CSS colour custom property) colours the bar.
+ */
+export interface TableMeterCell {
+  readonly kind: 'meter';
+  readonly value: number;
+  readonly max: number;
+  readonly label: string;
+  readonly words: string;
+  readonly colorToken?: string;
 }
 
 export type TableCell =
-  string | TableIconCell | TableMarkCell | TableLinkCell | TableActionsCell | TableAreaCell;
+  | string
+  | TableIconCell
+  | TableMarkCell
+  | TableLinkCell
+  | TableActionsCell
+  | TableAreaCell
+  | TableMeterCell;
 
 /** One column: its `id` keys the cells, `label` heads it; `sortable` adds a sort button, `align` places the text, `hint` explains the column on hover/focus and for screen readers. */
 export interface TableColumn {
@@ -57,12 +89,13 @@ export interface TableColumn {
   readonly hint?: string;
 }
 
-/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words. */
+/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with. */
 export interface TableRow {
   readonly id: string;
   readonly cells: Readonly<Record<string, TableCell>>;
   readonly sort?: Readonly<Record<string, string | number>>;
   readonly expandable?: boolean;
+  readonly group?: string;
 }
 
 /** The active sort: a column id and a direction. */
@@ -91,8 +124,16 @@ function cellSortText(cell: TableCell | undefined): string {
   if (typeof cell === 'string') return cell;
   if (cell.kind === 'icon') return cell.name;
   if (cell.kind === 'mark') return cell.label ?? cell.state;
-  if (cell.kind === 'link' || cell.kind === 'area') return cell.label;
+  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter') return cell.label;
   return cell.actions.map((a) => a.label).join(' ');
+}
+
+function cellSortKey(cell: TableCell | undefined): string | number {
+  return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
+}
+
+function tokenColor(token: string | undefined): string | null {
+  return token !== undefined && CUSTOM_PROPERTY.test(token) ? `var(${token})` : null;
 }
 
 /**
@@ -102,7 +143,7 @@ function cellSortText(cell: TableCell | undefined): string {
  */
 @Component({
   selector: 'bx-data-table',
-  imports: [BxIcon, NgTemplateOutlet],
+  imports: [BxIcon, BxMeter, NgTemplateOutlet],
   template: `
     <!-- B-009: focusable so a keyboard user can scroll a table wider than its box -->
     <div class="scroll" tabindex="0" role="region" [attr.aria-label]="label()">
@@ -155,6 +196,18 @@ function cellSortText(cell: TableCell | undefined): string {
               @for (column of columns(); track column.id) {
                 <td [style.text-align]="column.align ?? 'start'">
                   @let cell = row.cells[column.id];
+                  @if ($first && groupIds().has(row.id)) {
+                    <!-- F-003-T09: a group row folds the rows under it. -->
+                    <button
+                      type="button"
+                      class="fold"
+                      [attr.aria-label]="cellText(cell)"
+                      [attr.aria-expanded]="!isFolded(row.id)"
+                      (click)="toggleFold(row.id)"
+                    >
+                      <bx-icon [name]="isFolded(row.id) ? 'chevron-right' : 'chevron-down'" />
+                    </button>
+                  }
                   @if (cell && typeof cell !== 'string') {
                     @switch (cell.kind) {
                       @case ('icon') {
@@ -216,9 +269,21 @@ function cellSortText(cell: TableCell | undefined): string {
                           <span
                             class="area-square"
                             aria-hidden="true"
-                            [style.background]="areaColor(cell.colorSlot)"
+                            [style.background]="areaColor(cell)"
                           ></span>
                           {{ cell.label }}
+                        </span>
+                      }
+                      @case ('meter') {
+                        <span class="meter-cell">
+                          <bx-meter
+                            class="meter-bar"
+                            [label]="cell.words"
+                            [value]="cell.value"
+                            [max]="cell.max"
+                            [style.--tone]="meterColor(cell)"
+                          />
+                          <span class="meter-number">{{ cell.label }}</span>
                         </span>
                       }
                       @case ('actions') {
@@ -347,6 +412,25 @@ function cellSortText(cell: TableCell | undefined): string {
       text-align: start;
       cursor: pointer;
     }
+    .fold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      margin-inline-end: var(--bx-space-1);
+      padding: 0;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: none;
+      color: inherit;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+    .fold:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
     .icon-cell {
       display: inline-flex;
       align-items: center;
@@ -364,6 +448,20 @@ function cellSortText(cell: TableCell | undefined): string {
       block-size: 0.75rem;
       border: 1px solid var(--bx-text-muted);
       border-radius: 2px;
+    }
+    /* F-044-T03: at a narrow width the bar shrinks before the number wraps. */
+    .meter-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .meter-bar {
+      flex: 0 1 5rem;
+      min-inline-size: 1.5rem;
+    }
+    .meter-number {
+      flex: none;
+      white-space: nowrap;
     }
     .select.icon-cell {
       justify-content: center;
@@ -466,6 +564,8 @@ export class BxDataTable {
     columnId: string | null;
   }> | null>(null);
   readonly panelOpen = model<{ rowId: string; columnId: string | null } | null>(null);
+  /** F-003-T09: ids of the group rows whose rows are folded away; bind two-way to keep them. */
+  readonly folded = model<readonly string[]>([]);
   readonly rowSelect = output<string>();
   /** The new sort after a header cycle, or null when the sort clears. */
   readonly sortChange = output<TableSort | null>();
@@ -476,23 +576,66 @@ export class BxDataTable {
   private readonly tableUid = `bx-dt-${++nextTableId}`;
   private panelTrigger: HTMLElement | null = null;
 
-  protected readonly sortedRows = computed<readonly TableRow[]>(() => {
-    const active = this.sort();
-    const rows = this.rows();
-    if (!active) return rows;
-    const direction = active.direction === 'ascending' ? 1 : -1;
-    const key = (row: TableRow) =>
-      row.sort?.[active.column] ?? cellSortText(row.cells[active.column]);
-    return [...rows].sort((a, b) => {
-      const x = key(a);
-      const y = key(b);
-      if (typeof x === 'number' && typeof y === 'number') return direction * (x - y);
-      return direction * String(x).localeCompare(String(y), undefined, { numeric: true });
-    });
+  /** Ids of the rows that another row names as its group. */
+  protected readonly groupIds = computed(() => {
+    const ids = new Set(this.rows().map((row) => row.id));
+    return new Set(
+      this.rows()
+        .map((row) => row.group)
+        .filter((group): group is string => group !== undefined && ids.has(group)),
+    );
   });
 
-  protected areaColor(slot: WorkGraphAreaColor): string {
-    return AREA_COLOR_TOKEN[slot];
+  /** The rows in display order: sorted if a sort is active, each row under its group row, folded rows left out. */
+  protected readonly sortedRows = computed<readonly TableRow[]>(() => {
+    const active = this.sort();
+    const groups = this.groupIds();
+    const folded = new Set(this.folded());
+    let rows = this.rows();
+    if (active) {
+      const direction = active.direction === 'ascending' ? 1 : -1;
+      const key = (row: TableRow) =>
+        row.sort?.[active.column] ?? cellSortKey(row.cells[active.column]);
+      rows = [...rows].sort((a, b) => {
+        const x = key(a);
+        const y = key(b);
+        if (typeof x === 'number' && typeof y === 'number') return direction * (x - y);
+        return direction * String(x).localeCompare(String(y), undefined, { numeric: true });
+      });
+    }
+    if (groups.size === 0) return rows;
+    const inGroup = (row: TableRow) => row.group !== undefined && groups.has(row.group);
+    return rows
+      .filter((row) => !inGroup(row))
+      .flatMap((row) =>
+        groups.has(row.id) && !folded.has(row.id)
+          ? [row, ...rows.filter((child) => inGroup(child) && child.group === row.id)]
+          : [row],
+      );
+  });
+
+  protected cellText(cell: TableCell | undefined): string {
+    return cellSortText(cell);
+  }
+
+  protected isFolded(rowId: string): boolean {
+    return this.folded().includes(rowId);
+  }
+
+  protected toggleFold(rowId: string): void {
+    this.folded.update((ids) =>
+      ids.includes(rowId) ? ids.filter((id) => id !== rowId) : [...ids, rowId],
+    );
+  }
+
+  /** The square's colour: the slot's token, or `var(colorToken)` when it names a custom property; else none. */
+  protected areaColor(cell: TableAreaCell): string | null {
+    return cell.colorSlot ? AREA_COLOR_TOKEN[cell.colorSlot] : tokenColor(cell.colorToken);
+  }
+
+  /** The bar's colour from the cell's `colorToken` over bx-meter's tone; none keeps the meter's own. */
+  protected meterColor(cell: TableMeterCell): string | null {
+    return tokenColor(cell.colorToken);
   }
 
   protected hintId(columnId: string): string {

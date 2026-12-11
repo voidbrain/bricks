@@ -4,11 +4,12 @@
   "parent": "F-003",
   "title": "bx-data-table: group rows that fold, with a chevron button (aria-expanded), and the folds bound by the consumer",
   "goal": "A table's group row (a subtotal row) shows or hides the rows under it, so 𖣂 NERV's Summary areas table folds each macro-area",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Demand: 𖣂 NERV:F-198-T07 (owner 2026-12-11 with a screenshot of the Summary's Areas section: \"All its areas open close?\"): each macro-area subtotal row of the Summary areas table folds its areas, with Expand all and Collapse all above the table; the table stays a view (no row drag)",
     "A row may name its group row (for example `group: 'macro:build'`); a group row gets a chevron button in its first cell with aria-expanded, named with the row; the folded group ids bind two-way (a model), so the consumer keeps them across reloads and offers Expand all and Collapse all; a sort keeps each row under its group row; rows without a group draw as now",
-    "Unit tests committed failing first; a catalogue sample in every theme; Playwright with axe, keyboard and 320 px; CHANGELOG under Unreleased; a style-guide line"
+    "Unit tests committed failing first; a catalogue sample in every theme; Playwright with axe, keyboard and 320 px; CHANGELOG under Unreleased; a style-guide line",
+    "2026-12-11 (NERV Queue B batch 10): implemented, spec committed failing first: `TableRow.group`, a chevron button on the group row (named with the row, aria-expanded), `[(folded)]`, a sort keeps rows under their group row; catalogue sample with Expand all and Collapse all; Playwright keyboard, axe in every theme, 320 px. Assumption: one level of groups (a group row is never itself in a group). Closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [
@@ -52,6 +53,10 @@
     {
       "pr": 254,
       "note": "recorded, NERV Queue B batch 9"
+    },
+    {
+      "pr": 255,
+      "note": "NERV Queue B batch 10"
     }
   ]
 }
