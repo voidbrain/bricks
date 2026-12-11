@@ -104,6 +104,9 @@ test.describe('catalogue', () => {
   });
 
   test('the whole page passes axe (WCAG 2.2 AA, colour contrast included)', async ({ page }) => {
+    // The whole catalogue in four themes takes about 30 s of axe on the CI runner (30.15 s on main on 2026-12-11), at
+    // the default limit; each new sample tipped it over (F-006-T19's card in CI run 48707887613).
+    test.setTimeout(90_000);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
