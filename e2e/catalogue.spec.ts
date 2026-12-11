@@ -4260,6 +4260,74 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-calendar chips (B-039-T01): a narrow chip shows its icon and time, never a cut word; wide month chips wrap; the month fills its box', async ({
+    page,
+  }) => {
+    // Every visible text in a chip is whole: no ellipsis, nothing clipped sideways or below.
+    const cut = (chip: Locator) =>
+      chip.evaluate((el) =>
+        [el, ...Array.from(el.querySelectorAll('span'))]
+          .filter((e) => (e as HTMLElement).offsetParent !== null)
+          .filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
+          .map((e) => e.textContent!.trim()),
+      );
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const planner = section.locator('[data-testid="calendar-planner"]');
+      const session = planner.locator('[data-cal-session="P-S1"]');
+      const night = planner.locator('[data-cal-night="P-N1"]');
+      for (const chip of [session, night]) {
+        await expect(chip.locator('bx-icon')).toBeVisible();
+        await expect(chip.locator('.bx-cal-chip-words')).toBeHidden();
+        expect(await cut(chip), theme).toEqual([]);
+      }
+      await expect(session.locator('.bx-cal-chip-time')).toHaveText('19:00');
+      await expect(session).toHaveAttribute('title', '19:00 Review');
+      await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);
+      await expect(night).toHaveAttribute('title', '6 h · night');
+      await expect(night).toHaveAccessibleName(/6 h · night/);
+      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      await cal.locator('[data-cal-view="month"]').click();
+      const owner = cal.locator('.bx-cal-chip', { hasText: 'Owner check' });
+      await expect(owner.locator('.bx-cal-chip-time')).toBeVisible();
+      await expect(owner.locator('.bx-cal-chip-words')).toBeHidden();
+      await expect(owner).toHaveAttribute('title', '19:00 Owner check');
+      expect(await cut(owner), theme).toEqual([]);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await cal.locator('[data-cal-view="week"]').click();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // A wide month: the grid fills its box, and every chip shows its whole words, wrapped.
+    await page.setViewportSize({ width: 1200, height: 900 });
+    const cal = page.locator(
+      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
+    );
+    await cal.locator('[data-cal-view="month"]').click();
+    const [grid, box] = await Promise.all([
+      cal.locator('.bx-cal-grid').evaluate((el) => el.getBoundingClientRect().width),
+      cal.locator('.bx-cal-scroll').evaluate((el) => el.clientWidth),
+    ]);
+    expect(grid).toBeGreaterThanOrEqual(box - 1);
+    const chips = cal.locator('.bx-cal-chip');
+    for (let i = 0; i < (await chips.count()); i++) {
+      await expect(chips.nth(i).locator('.bx-cal-chip-words')).toBeVisible();
+      expect(await cut(chips.nth(i))).toEqual([]);
+    }
+    await cal.locator('[data-cal-view="week"]').click();
+  });
+
   test('bx-calendar month view: small day squares fit a 320 px phone and pass axe (F-034-T01)', async ({
     page,
   }) => {

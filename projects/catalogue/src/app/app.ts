@@ -865,7 +865,7 @@ const SPRITE =
         anchorDate="2026-12-07"
         [planner]="true"
         [sessions]="[
-          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept' },
+          { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept', time: { start: '19:00', end: '20:30' } },
           { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
         ]"
         [nightSlots]="[
