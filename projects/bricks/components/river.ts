@@ -462,10 +462,9 @@ export function riverAllLinks(
                 [attr.data-whatif]="isAdded(q) ? '' : null"
                 [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
               >
-              >
                 <span class="bx-rv-head-name">{{ q }}</span>
                 @if (startOf(q); as start) {
-                  <span class="bx-rv-head-start">{{ start }}</span>
+                  &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
                 }
                 <button
                   type="button"
