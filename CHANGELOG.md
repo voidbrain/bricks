@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-11
+
+The group panel, Gantt compact rows and a Day view, area cells and sort values in the data table, a non-modal side dialog, a filling card, the framework-free contract entry point, an active option when a combobox opens, and the menu keeping its width near the screen edge.
+
 ### Added
 - `bx-gantt` compact rows (F-029-T02, for 𖣂 NERV's Timeline): a `GanttItem` may carry `icon` (a Bricks icon name or a short emoji), `short` (the left column's one-line label, for example an id) and `detail` (the full text); a bar whose title does not fit shows a neutral `…` instead (bx-step-card's new `barPlaceholder` input, measured after each render and on resize); hover, focus or click opens the bar's details (its `detail` or label, and its dates) as a tooltip the bar's `aria-describedby` names, closed by Escape or leaving the bar, with focus kept on it (bx-step-card's new `describedBy` input). The folded groups are a `collapsed` model (`ReadonlySet<string>` of group keys), so a consumer can fold or open them all and start with every group folded.
 - `bx-group-panel` (F-045-T01, for 𖣂 NERV F-181-T10 and F-170-T16): one panel for any group of steps (a batch, an owner session, a night run): `kind`, `heading` and `meta` words, the host's `actions` (`GroupPanelAction`: id, label, button variant as `tone`; emits `action` with the id), one `bx-step-card` row per step (emits `stepOpen` with the id), a close button named by `labels.close` that emits `closed`, as Escape does; the step list scrolls inside the panel. Nothing breaks.
@@ -22,6 +26,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Fixed
 - `bx-menu` opens at its anchor when its `point` has no finite `x` and `y` (B-029, found by B-027-T01): a point read from an event without coordinates, as a synthetic `contextmenu` Event has, used to set no `left` or `top`, so the menu drew at its static place, off screen. Nothing breaks.
+- `bx-menu` keeps its natural width wherever it opens (B-027, for 𖣂 NERV B-313-T01): measured where it last stood, a menu opened again near the right edge shrank to the room left there and wrapped a longer label (axe then could not decide its contrast); it now takes its labels' width, at most the viewport minus 16 px, before it is placed. Nothing breaks.
 
 ## [0.21.0] - 2026-12-11
 
@@ -38,7 +43,6 @@ The chat and its floating popover, the queue mark and Matrix rows by lane, calen
 - `bx-river` blocked work (F-033-T06, for 𖣂 NERV F-181): the red dashed danger band goes; `blockers` become one folded "Blocked (N)" group of `bx-step-card` rows, each with its title and what it waits on in words, neutral with the waiting glyph; a blocker of `kind: 'problem'` keeps the danger tone. `RiverBlocker` gains optional `title` and `kind`, and the river emits `blockerOpen` with a row's id. Breaks only a test or style that looked for `.bx-rv-blocker` or the danger alert.
 
 ### Fixed
-- `bx-menu` keeps its natural width wherever it opens (B-027, for 𖣂 NERV B-313-T01): measured where it last stood, a menu opened again near the right edge shrank to the room left there and wrapped a longer label (axe then could not decide its contrast); it now takes its labels' width, at most the viewport minus 16 px, before it is placed. Nothing breaks.
 - `bx-step-card`'s `row` button name contains its visible text (B-025, for 𖣂 NERV F-201-T02; axe label-content-name-mismatch, wcag21a): the row's parts are separated by spaces, and its name lists the category before the ID, in the order the row shows them. Breaks only a test that matched a row's name with the category after the title.
 - `bx-batch-band`'s button name contains its visible text (B-013, for 𖣂 NERV F-181-T03; axe label-content-name-mismatch, wcag21a): the band's parts are separated by spaces, and zoomed out (`genes`) the name lists the label, the status, then the queue it does not show. Breaks only a test that matched a genes band's name with the queue second.
 - `bx-tabs` tab and panel ids stay valid for any tab id (B-014, for 𖣂 NERV F-181-T03; axe aria-valid-attr-value): the id is encoded, so `bx-river`'s phone tabs work with a queue named "Queue 1". Nothing breaks; simple ids are unchanged.
