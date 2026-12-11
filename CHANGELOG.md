@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-12
+
+River, calendar and colour fixes for 𖣂 NERV: dependency lines in bx-work-graph's style through one shared part (B-040), thin themed scrollbars (F-048), a host slot in the gantt bar (F-049), a code block with Copy (F-047), dark-host control colours (B-037), tooltips inside their panel (B-038), calendar chips with their text and day deselect (B-039, B-042), Stack card clicks (B-041) and row card fixes (B-033, B-034, B-035).
+
 ### Added
 - `bx-gantt` area colours and patterns (F-029-T04, for 𖣂 NERV's Timeline, owner 2026-12-07: "uses ids and not using colors / stripes"): with an `areaOrder` input each bar and group takes `workGraphAreaStyle` (`WORK_GRAPH_AREA_COLORS` × `WORK_GRAPH_AREA_PATTERNS`) from the item's new `colorKey` (else its `group`), so an area looks the same in the work graph and the timeline; a group shows a swatch and its display name, the item's new `groupLabel`, apart from its key; `bx-step-card` in `bar` size draws its area's pattern. Without `areaOrder` nothing changes.
 - `bx-gantt` bar actions and an optional title (F-049-T01, for 𖣂 NERV B-327: the Timeline's own controls in the gantt's bar): content marked `bx-gantt-actions` is drawn in the bar after the zoom, navigation and view groups, in their order and wrapping with them on a phone; `showTitle` (true by default) set to false leaves the visible title out, while `label` still names the control groups and the chart. Nothing breaks.
