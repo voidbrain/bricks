@@ -2,42 +2,50 @@
   "version": 1,
   "id": "B-031-T01",
   "parent": "B-031",
-  "title": "Bricks adopts the Harness release that builds backlog views by default (🦺 Harness:F-140-T01), by reconcile",
-  "goal": "Bricks stops committing the generated docs/BACKLOG.md, so parallel record PRs no longer conflict on it",
+  "title": "bx-calendar: one arrow key on a week session card emits one sessionMove",
+  "goal": "A host that moves a session per event moves it by the key's one step",
   "status": "planned",
   "acceptance": [
-    "𖣂 NERV owner 2026-12-11: \"bricks still on BACKLOG.md?\" then \"isn't it harness? isn't the migration to be adopted by default by all projects?\" Yes: 🦺 Harness:F-140-T01 (owner \"yes\" 2026-12-10 for all eight projects) makes built views the default in a major release; Bricks takes it through the harness reconcile (Bricks is on 10.27.0), never a hand copy of NERV's opt-in",
-    "After the reconcile: docs/BACKLOG.md ignored and out of the index, views built and published by the template's workflow, CI building and checking them; the Coordinator still reads Bricks; two record PRs merged one after the other with no conflict"
+    "Found 2026-12-11 by 🧱 Bricks:F-033-T13 (Queue A batch 25): the week session card binds both the host's (keydown) and (cardKey) to onSessionKey, so one key emits two moves",
+    "A test committed failing first: one ArrowRight on a week session card's button emits exactly one sessionMove; the month chip still emits one; CHANGELOG under Unreleased"
   ],
   "dependsOn": [],
   "resources": [
-    ".github/workflows/release.yml",
-    "docs/work/records/B-030.md",
+    "projects/bricks/components/calendar.ts",
+    "projects/bricks/components/calendar.spec.ts",
+    "CHANGELOG.md",
+    "docs/work/records/B-031.md",
     "generated:backlog-views"
   ],
   "capabilities": [
-    "typescript"
+    "typescript",
+    "angular"
   ],
   "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
   "validation": [
-    "npm run check:fast",
-    "npm test"
+    "npm test",
+    "npm run check:fast"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
-    "baselineAgentHours": 1,
-    "estimateAgentHours": 1,
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
     "ownerHours": 0
   },
   "areas": [
-    "maintenance"
+    "library"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 250,
+      "note": "recorded, Queue A batch 25"
+    }
+  ]
 }

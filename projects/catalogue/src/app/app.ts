@@ -705,6 +705,15 @@ const SPRITE =
         (open)="riverEvent.set('open: ' + $event.id)"
       />
       <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
+      <h4>A queue that starts later, stacked on demand</h4>
+      <bx-river
+        data-testid="river-queues"
+        [queues]="['Queue A', { name: 'Queue C', start: 'starts tomorrow 01:00' }]"
+        [batches]="riverQueueBatches"
+        nowLabel="now 16:40"
+        [stacked]="riverStacked()"
+        (stackToggle)="toggleRiverStack($event)"
+      />
       <h3>River what-if</h3>
       <bx-river
         data-testid="river-whatif"
@@ -826,6 +835,8 @@ const SPRITE =
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
         (slotSelect)="calendarEvent.set('free: ' + $event.id)"
+        (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
+        (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
       <h4>Planner (week and month, the same cells)</h4>
@@ -844,6 +855,8 @@ const SPRITE =
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
         (daySelect)="calendarEvent.set('day: ' + $event)"
+        (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
+        (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
 
       <h3>Loading</h3>
@@ -1601,6 +1614,16 @@ export class App {
       },
     })),
   };
+  protected readonly riverQueueBatches: readonly RiverBatch[] = [
+    { ...this.batchBands[1]!, id: 'q-1', queue: 'Queue A', zone: 'running' },
+    { ...this.batchBands[3]!, id: 'q-2', queue: 'Queue C', zone: 'queued' },
+  ];
+  protected readonly riverStacked = signal<readonly string[]>([]);
+  protected toggleRiverStack(queue: string): void {
+    this.riverStacked.update((list) =>
+      list.includes(queue) ? list.filter((q) => q !== queue) : [...list, queue],
+    );
+  }
   protected readonly riverBatches: readonly RiverBatch[] = [
     { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },

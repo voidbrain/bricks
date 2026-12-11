@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: narrower queue columns, a later queue's dashed head, Stack per queue and for all, the zoom as a named select and a Now button",
   "goal": "The river's queues stay compact and leave room for the river, and a scroll away from now comes back in one click",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): queue columns are narrower so the river has room; a queue that starts later shows its head dashed with the host's words (\"starts tomorrow 01:00\") and its first band at that time below the now line; each queue head has a Stack button and the host can stack every queue at once (owner, second message); the zoom (hours, day, week, genes) is named, \"Zoom: Day\", as a select; a Now button scrolls back to the now line",
     "A spec committed failing first: a column width token (narrow by default) and the free width left to the river; a queue item with a start emits nothing new but draws its head dashed with its words and places its first band at that time; a Stack toggle button (aria-pressed) per head emits stackToggle with the queue, and a stacked input (every queue or a list) passes bx-batch-band's stacked look (F-033-T09); the − Day + buttons become a bx-select named Zoom showing its value (Ctrl and the wheel still zoom); a Now button shows while the now line is out of view and scrolls it back into view",
@@ -59,6 +59,10 @@
     {
       "pr": 246,
       "note": "owner: Day and Week"
+    },
+    {
+      "pr": 250,
+      "note": "Queue A batch 25"
     },
     {
       "pr": 252,
