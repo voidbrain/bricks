@@ -2,7 +2,7 @@
 
 bricks is the shared Angular UI library of the voidbrain projects (NERV, Grover, FPVBuddy, Hobo), packaged as `@voidbrain/bricks`. It holds UI only: design tokens, themes, foundations, components, patterns and NERV's genUI surfaces, so every project looks consistent and restyles by theme instead of overriding components. No domain logic, maps or routing: shared domain logic lives in a separate monorepo, 🧊 blocks (`voidbrain/blocks`, npm workspaces, one package per domain such as `@voidbrain/geo` or `@voidbrain/blackbox`), created only when its first package is really shared.
 
-Status: published on the public npm registry as `@voidbrain/bricks` with trusted publishing (F-004); what each version changed is in the [changelog](CHANGELOG.md). The plan, in steps with estimates, is the [backlog](docs/BACKLOG.md).
+Status: published on the public npm registry as `@voidbrain/bricks` with trusted publishing (F-004); what each version changed is in the [changelog](CHANGELOG.md). The plan, in steps with estimates, is the [backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md).
 
 ## What is in it
 
@@ -56,7 +56,7 @@ tools/                    harness checks (backlog, freshness, conventions, cover
 ## Working on it
 
 - [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
-- [docs/BACKLOG.md](docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)).
+- [Backlog](https://github.com/voidbrain/bricks/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)), published from `main` on the `backlog-views` branch (`npm run work:build` writes it locally).
 - [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): tokens, themes, components and voice.
 
 ## Licence
