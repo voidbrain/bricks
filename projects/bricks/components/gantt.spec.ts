@@ -422,7 +422,9 @@ describe('BxGantt bar actions and title (F-049-T01)', () => {
     const el = f.nativeElement as HTMLElement;
     const controls = el.querySelector('.bx-gantt-controls')!;
     expect(controls.lastElementChild?.textContent?.trim()).toBe('Filter');
-    expect(controls.querySelectorAll(':scope > .bx-gantt-group').length).toBe(3);
+    expect(controls.lastElementChild?.previousElementSibling?.getAttribute('aria-label')).toBe(
+      'Plan view',
+    );
     expect(el.querySelector('.bx-gantt-title')).toBeNull();
     expect(el.querySelector('.bx-gantt-group')?.getAttribute('aria-label')).toBe('Plan zoom');
     expect(el.querySelector('.bx-gantt-grid')?.getAttribute('aria-label')).toBe('Plan');

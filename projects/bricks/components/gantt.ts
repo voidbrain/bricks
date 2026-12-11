@@ -94,7 +94,9 @@ function formatDay(day: number): string {
   template: `
     <div class="bx-gantt" data-testid="bx-gantt">
       <div class="bx-gantt-head">
-        <span class="bx-gantt-title">{{ label() }}</span>
+        @if (showTitle()) {
+          <span class="bx-gantt-title">{{ label() }}</span>
+        }
         <div class="bx-gantt-controls">
           <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' zoom'">
             @for (z of zooms; track z.id) {
@@ -141,6 +143,7 @@ function formatDay(day: number): string {
               Table
             </button>
           </div>
+          <ng-content select="[bx-gantt-actions]" />
         </div>
       </div>
 
@@ -551,6 +554,11 @@ function formatDay(day: number): string {
 })
 export class BxGantt {
   readonly label = input('Timeline');
+  /**
+   * F-049-T01: false leaves the visible title out (a host that names the view itself); `label` still names the
+   * control groups and the chart. Content marked `bx-gantt-actions` is drawn in the bar after its own groups.
+   */
+  readonly showTitle = input(true);
   readonly items = input<readonly GanttItem[]>([]);
   readonly markers = input<readonly GanttMarker[]>([]);
   readonly emptyText = input('No scheduled items.');

@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-gantt` bar actions and an optional title (F-049-T01, for 𖣂 NERV B-327: the Timeline's own controls in the gantt's bar): content marked `bx-gantt-actions` is drawn in the bar after the zoom, navigation and view groups, in their order and wrapping with them on a phone; `showTitle` (true by default) set to false leaves the visible title out, while `label` still names the control groups and the chart. Nothing breaks.
 - Thin themed scrollbars (F-048-T01, 𖣂 NERV owner on the river's two side-by-side scrollbars: "hide them when not scrolling"): every scroll area under a theme root draws thin scrollbars in `--bx-scrollbar-thumb` and `--bx-scrollbar-track` (new component tokens) only while it is hovered (a wheel or a drag) or holds keyboard focus; hidden, they keep their room, so nothing shifts. Mono keeps them visible, and forced colours use the system's. A programmatic scroll with neither shows none. Nothing breaks; a host scroll area under a theme root takes the style too.
 - `bx-copy-block` (F-047-T01, for 𖣂 NERV F-207-T01, the commands and chat text an owner step asks to paste): monospace text on the sunken surface with a copy button named in the host's words (`copyLabel`); the button puts exactly `text` on the clipboard and a polite status says `copiedLabel` ("Copied"); long lines scroll inside the block at 320 px. A new `copy` icon.
 
