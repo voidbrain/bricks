@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-049-T01",
+  "parent": "F-049",
+  "title": "bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out",
+  "goal": "bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out",
+  "status": "planned",
+  "acceptance": [
+    "A catalogue example and a component test: content projected into bx-gantt (for example [bx-gantt-actions]) is drawn in its bar beside the zoom, navigation and view groups, in the bar's order and wrapping with it on a phone; a host can hide the visible title while label still names the groups and the region; axe; then a release NERV can pin"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 267,
+      "note": "recorded (NERV Queue A batch 33)"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
