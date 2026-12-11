@@ -2743,7 +2743,9 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`);
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`,
+      );
       const north = demo.getByRole('button', { name: `Relay north (${theme})` });
       const sheet = demo.getByRole('dialog');
       await expect(sheet).toHaveCount(0);
@@ -2776,7 +2778,9 @@ test.describe('catalogue', () => {
       await handle.focus();
       const before = (await sheet.boundingBox())!.width;
       await page.keyboard.press('ArrowLeft');
-      await expect.poll(async () => Math.round((await sheet.boundingBox())!.width)).toBe(Math.round(before + 16));
+      await expect
+        .poll(async () => Math.round((await sheet.boundingBox())!.width))
+        .toBe(Math.round(before + 16));
 
       // Escape closes it and focus returns to the opener.
       await page.keyboard.press('Escape');

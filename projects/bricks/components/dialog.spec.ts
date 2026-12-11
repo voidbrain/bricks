@@ -209,7 +209,9 @@ describe('BxDialog side sheet (F-006-T21)', () => {
       fixture.detectChanges();
     };
     const key = (target: HTMLElement, name: string) => {
-      target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+      );
       fixture.detectChanges();
     };
     return { fixture, el, dialog, handle, open, key };
@@ -255,10 +257,12 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     key(handle(), 'ArrowLeft');
     expect(Number(handle().getAttribute('aria-valuenow'))).toBe(start + 16);
     expect(dialog().style.getPropertyValue('--bx-dialog-side-width')).toBe(`${start + 16}px`);
+    key(handle(), 'ArrowLeft');
     key(handle(), 'ArrowRight');
-    key(handle(), 'ArrowRight');
-    expect(Number(handle().getAttribute('aria-valuenow'))).toBe(start - 16);
+    expect(Number(handle().getAttribute('aria-valuenow'))).toBe(start + 16);
     key(handle(), 'Home');
+    expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemin'));
+    key(handle(), 'ArrowRight');
     expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemin'));
     key(handle(), 'End');
     expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemax'));
