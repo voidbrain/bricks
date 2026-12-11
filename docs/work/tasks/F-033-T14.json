@@ -6,7 +6,7 @@
   "goal": "The owner sees a batch's skipped steps and where each went, instead of a lower done count only",
   "status": "planned",
   "acceptance": [
-    "𖣂 NERV owner 2026-12-11: \"will i see skipped relocated?\" (NERV F-185-T15)",
+    "𖣂 NERV owner 2026-12-11: \"will i see skipped relocated?\" (NERV F-185-T16)",
     "A spec committed failing first: a band item takes state skipped with a reason (↷, the reason in its tooltip and for screen readers, not counted as done; the meter says \"4 done, 2 skipped of 6\"), and carriedFrom (the earlier batch's id and label) shown as \"from batch N\"; a carried item and its skipped original link to each other (an itemSelect with both ids); words through the band's labels; axe in every theme; 320 px"
   ],
   "dependsOn": [
