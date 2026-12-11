@@ -2739,6 +2739,62 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-dialog side sheet: non-modal beside the page, resizable, Escape closes it, full width on a phone, axe while open (F-006-T21)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`);
+      const north = demo.getByRole('button', { name: `Relay north (${theme})` });
+      const sheet = demo.getByRole('dialog');
+      await expect(sheet).toHaveCount(0);
+
+      await north.click();
+      await expect(sheet).toBeVisible();
+      await expect(sheet).toHaveAccessibleName(`Relay north (${theme})`);
+      // Docked to the inline end of its box.
+      const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
+      expect(Math.abs(s!.x + s!.width - (b!.x + b!.width))).toBeLessThanOrEqual(2);
+      expect(s!.width).toBeLessThan(b!.width);
+
+      // Non-modal: the page beside it still takes clicks, and the sheet shows what was clicked.
+      await demo.getByRole('button', { name: `Relay south (${theme})` }).click();
+      await expect(sheet).toHaveAccessibleName(`Relay south (${theme})`);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+
+      // The resize handle widens the sheet from the keyboard.
+      const handle = sheet.getByRole('separator', { name: 'Resize the detail' });
+      await handle.focus();
+      const before = (await sheet.boundingBox())!.width;
+      await page.keyboard.press('ArrowLeft');
+      await expect.poll(async () => Math.round((await sheet.boundingBox())!.width)).toBe(Math.round(before + 16));
+
+      // Escape closes it and focus returns to the opener.
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+      await expect(north).toBeFocused();
+    }
+
+    // On a phone the sheet covers its box and has no resize handle.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="side-sheet-demo"]');
+    await demo.getByRole('button', { name: 'Relay north (base)' }).click();
+    const sheet = demo.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
+    expect(Math.abs(s!.width - b!.width)).toBeLessThanOrEqual(2);
+    await expect(sheet.getByRole('separator')).toHaveCount(0);
+  });
+
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({
     page,
   }) => {

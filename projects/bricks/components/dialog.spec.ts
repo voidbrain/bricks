@@ -10,6 +10,9 @@ if (typeof proto.showModal !== 'function') {
   proto.showModal = function (this: HTMLDialogElement): void {
     this.setAttribute('open', '');
   };
+  proto.show = function (this: HTMLDialogElement): void {
+    this.setAttribute('open', '');
+  };
   proto.close = function (this: HTMLDialogElement): void {
     if (!this.open) return;
     this.removeAttribute('open');
@@ -50,6 +53,27 @@ class Host {
   `,
 })
 class PairHost {}
+
+@Component({
+  imports: [BxDialog],
+  template: `
+    <button type="button" class="opener" (click)="open.set(true)">Open</button>
+    <button type="button" class="outside">Another card</button>
+    <bx-dialog
+      side
+      [(open)]="open"
+      heading="Step detail"
+      resizeLabel="Resize the detail"
+      (closed)="closedCount.set(closedCount() + 1)"
+    >
+      <input class="field" />
+    </bx-dialog>
+  `,
+})
+class SideHost {
+  readonly open = signal(false);
+  readonly closedCount = signal(0);
+}
 
 function setup() {
   const fixture = TestBed.createComponent(Host);
@@ -169,5 +193,85 @@ describe('BxDialog (F-003-T04)', () => {
     const ids = Array.from(el.querySelectorAll('.heading')).map((node) => node.id);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
+  });
+});
+
+describe('BxDialog side sheet (F-006-T21)', () => {
+  function setupSide() {
+    const fixture = TestBed.createComponent(SideHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const dialog = () => el.querySelector('dialog')!;
+    const handle = () => el.querySelector<HTMLElement>('[role="separator"]')!;
+    const open = () => {
+      el.querySelector<HTMLButtonElement>('.opener')!.focus();
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+    };
+    const key = (target: HTMLElement, name: string) => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+    };
+    return { fixture, el, dialog, handle, open, key };
+  }
+
+  it('opens non-modally (show, not showModal) so the page stays usable', () => {
+    const { dialog, open } = setupSide();
+    let modal = 0;
+    const original = proto.showModal;
+    proto.showModal = function (this: HTMLDialogElement): void {
+      modal++;
+      original.call(this);
+    };
+    try {
+      open();
+    } finally {
+      proto.showModal = original;
+    }
+    expect(dialog().open).toBe(true);
+    expect(modal).toBe(0);
+    expect(dialog().classList.contains('side')).toBe(true);
+  });
+
+  it('Escape closes it, emits closed once and returns focus to the opener', () => {
+    const { fixture, el, dialog, open, key } = setupSide();
+    open();
+    el.querySelector<HTMLInputElement>('.field')!.focus();
+    key(el.querySelector<HTMLInputElement>('.field')!, 'Escape');
+    expect(dialog().open).toBe(false);
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(fixture.componentInstance.closedCount()).toBe(1);
+    expect(document.activeElement).toBe(el.querySelector('.opener'));
+  });
+
+  it('has a named vertical resize handle that the arrow keys widen and narrow, within limits', () => {
+    const { dialog, handle, open, key } = setupSide();
+    open();
+    expect(handle().getAttribute('aria-label')).toBe('Resize the detail');
+    expect(handle().getAttribute('aria-orientation')).toBe('vertical');
+    expect(handle().tabIndex).toBe(0);
+    const start = Number(handle().getAttribute('aria-valuenow'));
+    expect(start).toBeGreaterThan(0);
+    key(handle(), 'ArrowLeft');
+    expect(Number(handle().getAttribute('aria-valuenow'))).toBe(start + 16);
+    expect(dialog().style.getPropertyValue('--bx-dialog-side-width')).toBe(`${start + 16}px`);
+    key(handle(), 'ArrowRight');
+    key(handle(), 'ArrowRight');
+    expect(Number(handle().getAttribute('aria-valuenow'))).toBe(start - 16);
+    key(handle(), 'Home');
+    expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemin'));
+    key(handle(), 'End');
+    expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemax'));
+  });
+
+  it('a modal dialog has no resize handle and ignores Escape keydown (the browser cancel closes it)', () => {
+    const { fixture, el, dialog } = setup();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(el.querySelector('[role="separator"]')).toBeNull();
+    expect(dialog().classList.contains('side')).toBe(false);
+    dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(dialog().open).toBe(true);
   });
 });
