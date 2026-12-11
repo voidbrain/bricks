@@ -40,5 +40,10 @@
   "areas": [
     "catalogue"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 257,
+      "note": "NERV Queue B batch 11"
+    }
+  ]
 }

@@ -235,10 +235,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-036-t01"></a>B-036-T01 — bx-combobox browser tests: axe on the open combobox only, so they fit the 30 s budget under CI load | 1 h | 0 h | 1 h | Implemented; verification pending | catalogue |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-036-t01"></a>B-036-T01 — bx-combobox browser tests: axe on the open combobox only, so they fit the 30 s budget under CI load | 1 h | 0 h | 1 h | Implemented; verification pending | catalogue | [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -247,7 +247,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Queue B batch 11 PR |
+| PR / evidence | Steps: B-036-T01: [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11. [#257](https://github.com/voidbrain/bricks/pull/257) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -508,7 +508,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-046-t01"></a>F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7) |
+| 🟡 Medium | <a id="f-046-t01"></a>F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7); [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11 |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -518,7 +518,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-046-T01: [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7). Recorded in [#249](https://github.com/voidbrain/bricks/pull/249) |
+| PR / evidence | Steps: F-046-T01: [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7); [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11. Recorded in [#249](https://github.com/voidbrain/bricks/pull/249) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -897,7 +897,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job | 1 h | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded |
+| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job | 1 h | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11 |
 | 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -907,7 +907,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-030-T01: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded. Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
+| PR / evidence | Steps: B-030-T01: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #257](https://github.com/voidbrain/bricks/pull/257) NERV Queue B batch 11. Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
