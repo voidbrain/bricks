@@ -30,7 +30,12 @@
     "agentHours": 1.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 267,
+      "note": "recorded (NERV Queue A batch 33)"
+    }
+  ],
   "areas": [
     "library"
   ]
