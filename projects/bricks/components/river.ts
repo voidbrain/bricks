@@ -220,8 +220,11 @@ const RIVER_PHONE_WIDTH = 480;
 export interface RiverLink {
   readonly from: string;
   readonly to: string;
-  /** `needs`: the selected batch needs `from`; `waits`: `to` waits on the selected batch. */
-  readonly kind: 'needs' | 'waits';
+  /**
+   * `needs`: `to` needs `from` (for the selection: the selected batch needs `from`); `waits`: `to` waits on the
+   * selected batch; `queue` (F-033-T05): `to` follows `from` in its queue.
+   */
+  readonly kind: 'needs' | 'waits' | 'queue';
 }
 
 /** The dependency lines of the selected batch: from each batch it needs, and to each batch that waits on it. */
@@ -243,10 +246,41 @@ export function riverLinks(
   return [...needs, ...waits];
 }
 
+/**
+ * F-033-T05: every line, with no selection: each batch or pool step from what it needs, and each batch (not past)
+ * from the one before it in its queue, unless a dependency already joins them.
+ */
+export function riverAllLinks(
+  batches: readonly RiverBatch[],
+  pool: readonly Pick<RiverPoolStep, 'id' | 'dependsOn'>[] = [],
+): RiverLink[] {
+  const known = new Set([...batches, ...pool].map((b) => b.id));
+  const out = [...batches, ...pool].flatMap((b) =>
+    (b.dependsOn ?? [])
+      .filter((id) => known.has(id))
+      .map((id): RiverLink => ({ from: id, to: b.id, kind: 'needs' })),
+  );
+  const joined = new Set(out.map((l) => `${l.from}>${l.to}`));
+  const order: readonly RiverZone[] = RIVER_ZONES;
+  const flowing = batches
+    .filter((b) => b.zone !== 'past')
+    .sort((a, b) => order.indexOf(a.zone) - order.indexOf(b.zone));
+  const last = new Map<string, string>();
+  for (const b of flowing) {
+    const before = last.get(b.queue);
+    if (before !== undefined && !joined.has(`${before}>${b.id}`))
+      out.push({ from: before, to: b.id, kind: 'queue' });
+    last.set(b.queue, b.id);
+  }
+  return out;
+}
+
 interface RiverPath {
   readonly key: string;
   readonly d: string;
   readonly kind: RiverLink['kind'];
+  /** A line of the selected batch, drawn stronger (F-033-T05). */
+  readonly strong: boolean;
 }
 
 /**
@@ -255,8 +289,8 @@ interface RiverPath {
  * `bx-batch-band`s; narrower than a phone, one queue shows at a time, chosen with `bx-tabs`. The future zone also
  * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blocked work as one folded
  * Blocked (N) group of step rows that say what each waits on (F-033-T06; red only for a problem). A band's click selects it (`[(selected)]`)
- * and emits `open`; the selection's dependency lines are drawn, solid to what it needs and dashed to what waits on
- * it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
+ * and emits `open`; every dependency line is drawn thin (F-033-T05: needs, and consecutive batches in a queue), the
+ * selection's stronger, solid to what it needs and dashed to what waits on it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
  *
  * F-033-T08 (owner decision 2026-12-11: a flow): under the queues the future flows on as the `pool` of work in no
  * batch yet, its estimate labels as positions on a line that continues the now line, crossed by day lines; each
@@ -508,7 +542,12 @@ interface RiverPath {
         }
         <svg class="bx-rv-lines" aria-hidden="true">
           @for (p of paths(); track p.key) {
-            <path class="bx-rv-line" [attr.d]="p.d" [attr.data-kind]="p.kind" />
+            <path
+              class="bx-rv-line"
+              [attr.d]="p.d"
+              [attr.data-kind]="p.kind"
+              [attr.data-strong]="p.strong ? '' : null"
+            />
           }
         </svg>
       </div>
@@ -914,6 +953,10 @@ interface RiverPath {
     }
     .bx-rv-line {
       fill: none;
+      stroke: var(--bx-text-muted);
+      stroke-width: 1;
+    }
+    .bx-rv-line[data-strong] {
       stroke: var(--bx-accent);
       stroke-width: 2;
     }
@@ -1091,6 +1134,18 @@ export class BxRiver {
   private readonly links = computed(() =>
     riverLinks(this.batches(), this.selected(), this.poolSteps()),
   );
+  /** F-033-T05: the selection's lines, strong, then every other line, thin. */
+  private readonly drawn = computed(() => {
+    const strong = this.links();
+    const keys = new Set(strong.map((l) => `${l.from}>${l.to}`));
+    const thin = riverAllLinks(this.batches(), this.poolSteps()).filter(
+      (l) => !keys.has(`${l.from}>${l.to}`),
+    );
+    return [
+      ...strong.map((l) => ({ ...l, strong: true })),
+      ...thin.map((l) => ({ ...l, strong: false })),
+    ];
+  });
   protected readonly paths = signal<readonly RiverPath[]>([]);
 
   constructor() {
@@ -1106,7 +1161,8 @@ export class BxRiver {
       earlyRead: () => {
         this.width();
         this.columns();
-        return this.measure(this.links());
+        this.zoom();
+        return this.measure(this.drawn());
       },
       write: (paths) => this.paths.set(paths()),
     });
@@ -1209,7 +1265,7 @@ export class BxRiver {
   }
 
   /** Each line from the bottom of the earlier band to the top of the later one, in the river's own box. */
-  private measure(links: readonly RiverLink[]): RiverPath[] {
+  private measure(links: readonly (RiverLink & { strong: boolean })[]): RiverPath[] {
     const river = this.host.querySelector('.bx-rv');
     if (!river) return [];
     const origin = river.getBoundingClientRect();
@@ -1232,6 +1288,7 @@ export class BxRiver {
         key: `${l.from}>${l.to}`,
         d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`,
         kind: l.kind,
+        strong: l.strong,
       });
     }
     return out;

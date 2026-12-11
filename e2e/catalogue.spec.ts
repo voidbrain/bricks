@@ -1114,12 +1114,15 @@ test.describe('catalogue', () => {
       // F-033-T07 (deliberate change): the Landing zone joins the four zones while a train lands
       await expect(river.locator('[data-zone]')).toHaveCount(5);
       await expect(river.getByRole('separator', { name: 'now 16:40' })).toBeVisible();
+      // F-033-T05 (deliberate change): every line shows thin before a selection; the selection's lines are stronger.
+      await expect(river.locator('.bx-rv-line[data-kind="queue"]').first()).toBeAttached();
+      await expect(river.locator('.bx-rv-line[data-strong]')).toHaveCount(0);
       await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
       await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
-      await expect(river.locator('.bx-rv-line')).toHaveCount(2);
-      await expect(river.locator('.bx-rv-line[data-kind="waits"]')).toHaveCount(1);
+      await expect(river.locator('.bx-rv-line[data-strong]')).toHaveCount(2);
+      await expect(river.locator('.bx-rv-line[data-strong][data-kind="waits"]')).toHaveCount(1);
       // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
       const blocked = river.locator('bx-disclosure.bx-rv-blocked');
       await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);

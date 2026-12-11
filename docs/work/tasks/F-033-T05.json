@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: dependency lines without a selection, and an outside column where lines to unqueued steps end",
   "goal": "The river shows how batches and the steps around them depend on each other at a glance",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-09 in chat (NERV F-181-T08): \"I'd show lines too, you can scroll, and zoom out, right?\": lines always on, not only for the selection",
     "A spec committed failing first: with no selection bx-river draws every RiverLink thin (needs and waits, across queue columns, consecutive batches in a queue joined), the selected batch's lines stronger; lines keep the bx-work-graph-layout routing",
