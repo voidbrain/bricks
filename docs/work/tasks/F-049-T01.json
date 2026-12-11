@@ -4,7 +4,7 @@
   "parent": "F-049",
   "title": "bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out",
   "goal": "bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A catalogue example and a component test: content projected into bx-gantt (for example [bx-gantt-actions]) is drawn in its bar beside the zoom, navigation and view groups, in the bar's order and wrapping with it on a phone; a host can hide the visible title while label still names the groups and the region; axe; then a release NERV can pin"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 267,
       "note": "recorded (NERV Queue A batch 33)"
+    },
+    {
+      "pr": 272,
+      "note": "Queue B batch 15"
     }
   ],
   "areas": [

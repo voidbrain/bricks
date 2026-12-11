@@ -398,3 +398,43 @@ describe('BxGantt compact rows (F-029-T02)', () => {
     expect(popover()).toBeNull();
   });
 });
+
+// F-049-T01 (for 𖣂 NERV B-327: the Timeline's own controls in the gantt's bar): a slot for the host's controls,
+// and the visible title left out while `label` still names the groups and the region.
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt label="Plan" [showTitle]="false" [items]="items">
+      <button bx-gantt-actions type="button">Filter</button>
+    </bx-gantt>
+  `,
+})
+class GanttActionsHost {
+  readonly items: GanttItem[] = [
+    { id: 'S-01', label: 'Tokens', group: 'Library', start: '2026-12-07', end: '2026-12-09' },
+  ];
+}
+
+describe('BxGantt bar actions and title (F-049-T01)', () => {
+  it("draws the host's controls in its bar after its own groups, and leaves the title out", () => {
+    const f = TestBed.createComponent(GanttActionsHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const controls = el.querySelector('.bx-gantt-controls')!;
+    expect(controls.lastElementChild?.textContent?.trim()).toBe('Filter');
+    expect(controls.lastElementChild?.previousElementSibling?.getAttribute('aria-label')).toBe(
+      'Plan view',
+    );
+    expect(el.querySelector('.bx-gantt-title')).toBeNull();
+    expect(el.querySelector('.bx-gantt-group')?.getAttribute('aria-label')).toBe('Plan zoom');
+    expect(el.querySelector('.bx-gantt-grid')?.getAttribute('aria-label')).toBe('Plan');
+  });
+
+  it('shows the title by default', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('.bx-gantt-title')?.textContent).toBe(
+      'Forecast schedule',
+    );
+  });
+});

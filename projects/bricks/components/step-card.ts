@@ -209,8 +209,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           (keydown)="cardKey.emit($event)"
         >
           <!-- B-025-T01: a space between the parts, so the text read in the name is "category id title state meta". -->
+          <!-- B-033-T01: the mark too, so a word or letter mark is read apart from the ID. -->
           @if (item().projectMark) {
-            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+            <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
           }
           @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" [attr.title]="item().categoryLabel || null" />&ngsp;
@@ -452,17 +453,22 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       outline-offset: 2px;
       border-radius: var(--bx-radius-sm);
     }
+    /* B-034-T01: the whole title shows; a row too narrow for its meta puts it on a second line, inside the row. */
     .bx-sc-row-btn {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--bx-space-2);
+      gap: 2px var(--bx-space-2);
     }
     .bx-sc-row-btn .bx-sc-title {
-      flex: 1 1 auto;
+      flex: 1 1 8rem;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
+    }
+    .bx-sc-row-btn .bx-sc-meta-text {
+      min-inline-size: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .bx-sc-row-state {
       display: inline-flex;
@@ -715,7 +721,12 @@ export class BxStepCard {
   protected readonly fullAriaLabel = computed(() => {
     const it = this.item();
     // B-025-T01: the row's words in the order it shows them (the category icon first), so the name holds the text.
-    return [it.projectLabel, it.categoryLabel, it.id, it.title, it.stateWord, it.meta]
+    // B-033-T01: axe reads the hidden mark as shown text; a word or letter mark (not an emoji) is named too.
+    const mark =
+      it.projectMark && /\p{L}/u.test(it.projectMark) && it.projectMark !== it.projectLabel
+        ? it.projectMark
+        : undefined;
+    return [it.projectLabel, mark, it.categoryLabel, it.id, it.title, it.stateWord, it.meta]
       .filter(Boolean)
       .join(' · ');
   });
