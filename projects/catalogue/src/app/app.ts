@@ -893,7 +893,7 @@ const SPRITE =
           { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
-        (daySelect)="calendarEvent.set('day: ' + $event)"
+        (daySelect)="calendarEvent.set('day: ' + ($event ?? 'none'))"
         (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />

@@ -1846,6 +1846,16 @@ test.describe('catalogue', () => {
         'aria-pressed',
         'true',
       );
+      // B-042-T01: Escape in the grid, or a second click, deselects the day
+      await page.keyboard.press('Escape');
+      await expect(events).toHaveText('day: none');
+      await expect(cal.getByRole('button', { name: '10 2026-12-10', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+      await expect(events).toHaveText('day: none');
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
