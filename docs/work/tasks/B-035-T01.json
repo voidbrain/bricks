@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "B-035-T01",
+  "parent": "B-035",
+  "title": "bx-river's queue heads show no stray character",
+  "goal": "bx-river's queue heads show no stray character",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 by 𖣂 NERV (Queue A batch 31, the 0.23.0 bump): `river.ts` has a second `>` line after the `.bx-rv-head` opening tag, so each head's text reads \"> Queue 2 Stack\". NERV's browser test now reads the head's `.bx-rv-head-name`, so it does not see it; the owner does.",
+    "a spec committed failing first (a head's text is its name, its start and the Stack word, with no \">\"); CHANGELOG under Unreleased."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.25,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 256,
+      "note": "recorded"
+    }
+  ]
+}
