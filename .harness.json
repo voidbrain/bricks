@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "10.27.0",
+  "version": "13.0.0",
   "stacks": [
     "core",
     "angular"
@@ -69,7 +69,17 @@
     "docs/agents/work-usage-sources.md": "core/docs/agents/work-usage-sources.md",
     "docs/agents/work-usage-effectiveness.md": "core/docs/agents/work-usage-effectiveness.md",
     "docs/agents/work-usage-launch.md": "core/docs/agents/work-usage-launch.md",
-    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs"
+    "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
+    "tools/check-conflict-markers.mjs": "core/tools/check-conflict-markers.mjs",
+    "tools/check-pr-record.mjs": "core/tools/check-pr-record.mjs",
+    "tools/install-deps.mjs": "core/tools/install-deps.mjs",
+    "tools/check-source-sizes.mjs": "core/tools/check-source-sizes.mjs",
+    "tools/test-timing-reporter.mjs": "core/tools/test-timing-reporter.mjs",
+    "tools/dependency-audit.mjs": "core/tools/dependency-audit.mjs",
+    "tools/new.mjs": "core/tools/new.mjs",
+    "tools/overlap.mjs": "core/tools/overlap.mjs",
+    ".github/dependabot.yml": "core/.github/dependabot.yml",
+    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
   },
   "forked": {},
   "freshness": {
@@ -192,7 +202,8 @@
     ".gitattributes": "core/gitattributes.txt",
     ".prettierignore": "core/prettierignore.txt",
     ".prettierrc": "angular/.prettierrc",
-    ".vscode/extensions.json": "angular/.vscode/extensions.json"
+    ".vscode/extensions.json": "angular/.vscode/extensions.json",
+    "docs/decisions/README.md": "core/docs/decisions/README.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -270,6 +281,7 @@
   },
   "workItems": {
     "enabled": true,
+    "views": "built",
     "layout": "docs/work/layout.json",
     "records": "docs/work/records",
     "tasks": "docs/work/tasks",
