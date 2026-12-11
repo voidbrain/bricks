@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-river` Landing zone and the past by train (F-033-T07, for 𖣂 NERV F-181-T18, river v2): a `trains` input (`RiverTrain`: id, label, state, `prs` as `RiverPrCell`s with a label, a state and an optional `href`, `landed`, `day`); the trains still landing draw a Landing zone between the past and the now line, each with its state on a toned badge and its PRs as cells (`passed`, `running`, `failed`, `waiting`, always in words; `labels.checks` and `labels.landing` translate them); a landed train groups the past batches whose `train` names it, under a day line that starts with the new `calendar` icon before the host's date words. Without `trains` nothing changes. Nothing breaks.
+
 ## [0.22.0] - 2026-12-11
 
 The group panel, Gantt compact rows and a Day view, area cells and sort values in the data table, a non-modal side dialog, a filling card, the framework-free contract entry point, an active option when a combobox opens, and the menu keeping its width near the screen edge.

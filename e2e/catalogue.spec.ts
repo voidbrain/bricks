@@ -1074,7 +1074,8 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
-      await expect(river.locator('[data-zone]')).toHaveCount(4);
+      // F-033-T07 (deliberate change): the Landing zone joins the four zones while a train lands
+      await expect(river.locator('[data-zone]')).toHaveCount(5);
       await expect(river.getByRole('separator', { name: 'now 16:40' })).toBeVisible();
       await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
@@ -1139,6 +1140,42 @@ test.describe('catalogue', () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(
       page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Wed 10 Dec' }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+      const landing = river.getByRole('group', { name: 'Landing' });
+      await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
+      await expect(landing.locator('.bx-rv-pr')).toHaveText([
+        /#41\s*passed/,
+        /#42\s*running/,
+        /#43\s*failed/,
+        /#44\s*waiting/,
+      ]);
+      await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
+      const past = river.locator('[data-zone="past"]');
+      await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
+      await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
+      await expect(
+        past.getByRole('group', { name: 'Train 3' }).locator('[data-batch-id="r-1"]'),
+      ).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(
+      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Landing' }),
     ).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

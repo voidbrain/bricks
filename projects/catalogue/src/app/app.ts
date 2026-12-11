@@ -57,6 +57,7 @@ import {
   type RiverBatch,
   type RiverBlocker,
   type RiverDay,
+  type RiverTrain,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -685,6 +686,7 @@ const SPRITE =
         ]"
         [blockers]="riverBlockers"
         [days]="riverDays"
+        [trains]="riverTrains"
         [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
@@ -1511,7 +1513,7 @@ export class App {
     })),
   }));
   protected readonly riverBatches: readonly RiverBatch[] = [
-    { ...this.batchBands[0]!, id: 'r-1', zone: 'past' },
+    { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
@@ -1538,6 +1540,27 @@ export class App {
       status: 'waiting',
       zone: 'future',
       day: 'd2',
+    },
+  ];
+  protected readonly riverTrains: readonly RiverTrain[] = [
+    {
+      id: 't-1',
+      label: 'Train 3',
+      state: 'passed',
+      landed: true,
+      day: 'Tue 9 Dec',
+      prs: [{ label: '#31', state: 'passed' }],
+    },
+    {
+      id: 't-2',
+      label: 'Train 4',
+      state: 'running',
+      prs: [
+        { label: '#41', state: 'passed', href: '#river-pr-41' },
+        { label: '#42', state: 'running' },
+        { label: '#43', state: 'failed' },
+        { label: '#44', state: 'waiting' },
+      ],
     },
   ];
   protected readonly riverDays: readonly RiverDay[] = [

@@ -420,9 +420,7 @@ describe('BxRiver', () => {
     // One day line per date, before its first train, the date in words beside the icon.
     const lines = [...past.querySelectorAll('.bx-rv-dayline')];
     expect(lines.map((l) => flat(l))).toEqual(['Tue 9 Dec', 'Wed 10 Dec']);
-    expect(lines[0]!.querySelector('bx-icon')?.getAttribute('ng-reflect-name') ?? 'calendar').toBe(
-      'calendar',
-    );
+    expect(lines[0]!.querySelector('bx-icon svg path')).not.toBeNull();
     expect(lines[0]!.querySelector('bx-icon svg')?.getAttribute('aria-hidden')).toBe('true');
     const sequence = [...past.querySelectorAll('.bx-rv-dayline, .bx-rv-train')].map(
       (n) => n.getAttribute('data-train-id') ?? flat(n),

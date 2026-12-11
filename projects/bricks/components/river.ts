@@ -12,7 +12,9 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
+import { BxIcon } from './icon';
 import { BxStepCard, type StepCardItem } from './step-card';
 import { BxBatchBand, type BatchBandItem, type BatchBandStatus } from './batch-band';
 import { BxTabPanel, BxTabs } from './tabs';
@@ -30,7 +32,40 @@ export interface RiverBatch extends BatchBandItem {
   readonly dependsOn?: readonly string[];
   /** A future batch's day (a `RiverDay` id); without one it stays in the future zone's own columns. */
   readonly day?: string;
+  /** A past batch's train (a `RiverTrain` id, F-033-T07): it is drawn under that train once the train landed. */
+  readonly train?: string;
 }
+
+/** A check's state, said in words (F-033-T07). */
+export const RIVER_CHECK_STATES = ['passed', 'running', 'failed', 'waiting'] as const;
+export type RiverCheckState = (typeof RIVER_CHECK_STATES)[number];
+
+/** One PR of a train: its label ("#1446"), its checks' state and an optional link. */
+export interface RiverPrCell {
+  readonly label: string;
+  readonly state: RiverCheckState;
+  readonly href?: string;
+}
+
+/**
+ * A merge train (F-033-T07): in the Landing zone while it lands; once `landed`, a group of the past holding the
+ * batches it carried, under a day line for its `day` (the host's words, "Wed 10 Dec").
+ */
+export interface RiverTrain {
+  readonly id: string;
+  readonly label: string;
+  readonly state: RiverCheckState;
+  readonly prs: readonly RiverPrCell[];
+  readonly landed?: boolean;
+  readonly day?: string;
+}
+
+const CHECK_TONE: Record<RiverCheckState, BadgeTone> = {
+  passed: 'ok',
+  running: 'accent',
+  failed: 'danger',
+  waiting: 'warn',
+};
 
 /** A day's night run: dashed when planned, dotted when not, with its free slot in words ("3 h free"). */
 export interface RiverNight {
@@ -94,6 +129,10 @@ export interface RiverLabels {
   readonly status: Partial<Record<BatchBandStatus, string>>;
   readonly done: string;
   readonly hoursLeft: string;
+  /** Names the Landing zone (F-033-T07). */
+  readonly landing: string;
+  /** Each check state's word, for trains and their PR cells. */
+  readonly checks: Partial<Record<RiverCheckState, string>>;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -116,6 +155,8 @@ const DEFAULT_LABELS: RiverLabels = {
   status: {},
   done: 'done',
   hoursLeft: 'h left',
+  landing: 'Landing',
+  checks: {},
 };
 
 /** Below this width the river shows one queue at a time, chosen with a tab. */
@@ -165,7 +206,16 @@ interface RiverPath {
  */
 @Component({
   selector: 'bx-river',
-  imports: [NgTemplateOutlet, BxBatchBand, BxDisclosure, BxStepCard, BxTabs, BxTabPanel],
+  imports: [
+    NgTemplateOutlet,
+    BxBadge,
+    BxBatchBand,
+    BxDisclosure,
+    BxIcon,
+    BxStepCard,
+    BxTabs,
+    BxTabPanel,
+  ],
   template: `
     <div class="bx-rv-zoom" role="group" [attr.aria-label]="words().zoom">
       <button
@@ -226,6 +276,14 @@ interface RiverPath {
           </div>
         }
         @for (zone of zones; track zone) {
+          @if (zone === 'running' && landing().length) {
+            <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
+              <span class="bx-rv-zone-label" aria-hidden="true">{{ words().landing }}</span>
+              @for (t of landing(); track t.id) {
+                <ng-container *ngTemplateOutlet="train; context: { $implicit: t, batches: [] }" />
+              }
+            </div>
+          }
           @if (zone === 'running') {
             <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
               <span>{{ nowLabel() }}</span>
@@ -233,6 +291,18 @@ interface RiverPath {
           }
           <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
             <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
+            @if (zone === 'past') {
+              @for (g of pastGroups(); track g.train.id) {
+                @if (g.dayLine) {
+                  <p class="bx-rv-dayline">
+                    <bx-icon name="calendar" /><span>{{ g.train.day }}</span>
+                  </p>
+                }
+                <ng-container
+                  *ngTemplateOutlet="train; context: { $implicit: g.train, batches: g.batches }"
+                />
+              }
+            }
             @if (zone === 'future') {
               @for (lane of lanes(); track lane.id) {
                 <p class="bx-rv-lane" [attr.data-planned]="lane.planned">
@@ -304,6 +374,39 @@ interface RiverPath {
           }
         </svg>
       </div>
+      </div>
+    </ng-template>
+    <ng-template #train let-t let-tb="batches">
+      <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
+        <p class="bx-rv-train-head">
+          <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
+          <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>
+        </p>
+        <ul class="bx-rv-prs">
+          @for (pr of t.prs; track $index) {
+            <li class="bx-rv-pr" [attr.data-state]="pr.state">
+              @if (pr.href) {
+                <a [href]="pr.href">{{ pr.label }}</a>&ngsp;
+              } @else {
+                <span>{{ pr.label }}</span>&ngsp;
+              }
+              <span class="bx-rv-pr-word">{{ checkWord(pr.state) }}</span>
+            </li>
+          }
+        </ul>
+        @if (tb.length) {
+          <div class="bx-rv-cols">
+            @for (q of columns(); track q) {
+              <div class="bx-rv-col">
+                @for (b of tb; track b.id) {
+                  @if (b.queue === q) {
+                    <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
       </div>
     </ng-template>
     <ng-template #band let-b>
@@ -394,6 +497,65 @@ interface RiverPath {
     .bx-rv-mark::before {
       content: '◆ ';
       color: var(--bx-accent);
+    }
+    .bx-rv-dayline {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding-block-start: var(--bx-space-1);
+      border-block-start: var(--bx-line-width) dashed var(--bx-border);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+      white-space: nowrap;
+    }
+    .bx-rv-train {
+      display: grid;
+      gap: var(--bx-space-1);
+    }
+    .bx-rv-train-head {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-train-label {
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-prs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-pr {
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+      white-space: nowrap;
+    }
+    .bx-rv-pr[data-state='passed'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-rv-pr[data-state='running'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-rv-pr[data-state='failed'] {
+      border: calc(var(--bx-line-width) * 2) solid var(--bx-danger);
+    }
+    .bx-rv-pr[data-state='waiting'] {
+      border-style: dashed;
+    }
+    .bx-rv-pr a {
+      color: var(--bx-link, var(--bx-accent));
+    }
+    .bx-rv-pr-word {
+      color: var(--bx-text-muted);
     }
     .bx-rv-scroll {
       max-block-size: var(--bx-river-max-height);
@@ -503,6 +665,8 @@ export class BxRiver {
   readonly blockers = input<readonly RiverBlocker[]>([]);
   /** The future zone's days, in order; a future batch with a `day` is drawn in it. */
   readonly days = input<readonly RiverDay[]>([]);
+  /** Merge trains (F-033-T07), oldest first: the landed ones group the past, the others fill the Landing zone. */
+  readonly trains = input<readonly RiverTrain[]>([]);
   readonly zoom = model<RiverZoom>('day');
   readonly labels = input<Partial<RiverLabels>>({});
   /** The selected batch's id. */
@@ -517,6 +681,25 @@ export class BxRiver {
   protected readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
   protected readonly genes = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('week'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  protected checkTone(state: RiverCheckState): BadgeTone {
+    return CHECK_TONE[state];
+  }
+  protected checkWord(state: RiverCheckState): string {
+    return this.words().checks[state] ?? state;
+  }
+  protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
+  /** The landed trains in order, each with its past batches and a day line when its day differs from the one before. */
+  protected readonly pastGroups = computed(() => {
+    let day: string | undefined;
+    return this.trains()
+      .filter((t) => t.landed)
+      .map((train) => {
+        const dayLine = train.day !== undefined && train.day !== day;
+        day = train.day ?? day;
+        const batches = this.batches().filter((b) => b.zone === 'past' && b.train === train.id);
+        return { train, dayLine, batches };
+      });
+  });
   // F-033-T06: a wait is neutral with the waiting (locked) glyph; only a problem is red.
   protected readonly blockerItems = computed(() =>
     this.blockers().map((k): StepCardItem => ({
@@ -538,8 +721,14 @@ export class BxRiver {
   protected readonly byZone = computed(() => {
     const out: Record<RiverZone, RiverBatch[]> = { past: [], running: [], queued: [], future: [] };
     const known = new Set(this.days().map((d) => d.id));
+    const landed = new Set(
+      this.trains()
+        .filter((t) => t.landed)
+        .map((t) => t.id),
+    );
     for (const b of this.batches()) {
       if (b.zone === 'future' && b.day !== undefined && known.has(b.day)) continue;
+      if (b.zone === 'past' && b.train !== undefined && landed.has(b.train)) continue;
       out[b.zone].push(b);
     }
     return out;
