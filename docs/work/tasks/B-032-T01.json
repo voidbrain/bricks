@@ -47,6 +47,10 @@
     {
       "pr": 260,
       "note": "NERV Queue B batch 13: Harness 10.27.0 → 13.0.0, built views"
+    },
+    {
+      "pr": 268,
+      "note": "closing sweep"
     }
   ]
 }
