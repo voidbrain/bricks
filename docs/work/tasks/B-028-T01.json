@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-028-T01",
+  "parent": "B-028",
+  "title": "The whole-page axe test passes as the first browser test in CI",
+  "goal": "Measure the first test's cold load and axe time in CI, then warm the page or split the axe run by section",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 on bricks#232 (Queue A batch 13): the whole-page axe test timed out at 30 s as the first test of the browser suite in CI, then passed on rerun",
+    "Measure first: the cold page load and the axe run, in CI, logged in the PR; then the least change that fits (a warm-up load, or axe per catalogue section); the timeout is raised only with that measure",
+    "Five CI runs in a row pass with the test first, without a rerun"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "e2e/catalogue.spec.ts",
+    "playwright.config.ts",
+    "docs/work/records/B-028.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
