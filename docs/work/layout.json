@@ -2,7 +2,7 @@
   "version": 1,
   "segments": [
     {
-      "text": "# <a id=\"top\"></a>bricks backlog\n\nCurrent work ledger, reviewed 11 December 2026 against main `4910b33` ([log](archive/reconciliation-2026.md); PRs #241–#257 green; F-046 and B-036 closed and archived; B-030-T01 waits for the 0.24.0 publish; the harness reconcile to 13.0.0 is B-032-T01).\n\n<!-- totals:start -->\n<!-- totals:end -->\n\n## Work items\n\nBugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.\n\n"
+      "text": "# <a id=\"top\"></a>bricks backlog\n\nCurrent work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).\n\n<!-- totals:start -->\n<!-- totals:end -->\n\n## Work items\n\nBugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.\n\n"
     },
     {
       "records": "all"

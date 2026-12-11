@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 12 | 10 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 11 | 9 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
@@ -1582,74 +1582,6 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | Unit/integration · 2026-11-27 · F-004-T04 and F-004-T05 verified by trusted-publishing releases v0.3.0 (run 45722880536) and v0.4.0 (run 45840855018); F-004-T01 visual check and F-004-T06 scratch Angular 22 install · Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### F-046
-
-**bx-swipe-confirm: swipe to confirm, with a tap fallback**
-
-| Signal | Priority | Status | Effort |
-|:---:|---|---|---|
-| 🔵 | ◻️ P2 | Closed | 🟢 Small |
-
-💻 **→ Human action required: No**<br />Closed 2026-12-11: merged in #257 (NERV Queue B batch 11); green main CI run 48811168817 on 4910b33.
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:F-191-T02 (NERV docs/design/F-191-T02.md, build part 6; owner 2026-12-09 "manually (buttons?) commit and merge when green? swipe", kept by the owner on 2026-12-11 with a tap on Approve as the other way): on the phone the owner lands a PR by swiping its Land card. Bricks has no swipe-to-confirm control. |
-| **Reproduce** | `components`: no control confirms by a drag to the end of a track; the catalogue shows none. |
-| **Check** | `F-046-T01`: `bx-swipe-confirm`: a track dragged to its end confirms (pointer and touch) and emits `confirm` once; a partial drag springs back and confirms nothing; a tap fallback (a button with the same name) for keyboard, switch and screen-reader users and anyone who cannot swipe; the label in the host's words; a disabled state; every theme and mode, axe clean, 320 px; spec first; catalogue sample; CHANGELOG; released only with the owner's OK. |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-**Next action / closure evidence:** Closed 2026-12-11: merged in #257 (NERV Queue B batch 11); green main CI run 48811168817 on 4910b33. 2026-12-11: recorded from 𖣂 NERV:F-191-T02 (NERV Queue B batch 7); 𖣂 NERV's swipe on the Land card waits on a release that carries F-046-T01.
-
-**Estimates:** No remaining effort.
-
-| Field | Value |
-|---|---|
-| PR / evidence | Recorded in [#249](https://github.com/voidbrain/bricks/pull/249) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-
-### B-036
-
-**bx-combobox (F-018) browser tests time out under CI load**
-
-| Signal | Priority | Status | Effort |
-|:---:|---|---|---|
-| 🔵 | ◻️ P2 | Closed | 🟢 Small |
-
-💻 **→ Human action required: No**<br />Closed 2026-12-11: merged in #257 (NERV Queue B batch 11); green main CI run 48811168817 on 4910b33.
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11: two F-018 tests ("bx-combobox opens with groups, filters, sorts and passes axe while open in every theme" and "bx-combobox filters by an option description and marks the match, axe clean in every theme") failed with `locator.press: Test timeout of 30000ms exceeded` (call log: waiting for `#model-simple`, the last theme) in the CI runs of [#252](https://github.com/voidbrain/bricks/pull/252) (runs 48779559047 and 48784627875, record-only commits) and in the first attempt of [#255](https://github.com/voidbrain/bricks/pull/255)'s run 48792895170 (an unrelated change); the rerun passed. Cause: the press waits for nothing slow; it is the action in flight when the whole test's 30 s budget runs out. Each test runs axe on a whole theme section four times (one per theme), and the sections grow with every catalogue sample: about 3 s a section on this Mac, 9 s at 4x CPU throttling, so four runs pass 30 s under CI load. |
-| **Reproduce** | The two tests with Chrome's CPU throttled 4x (`Emulation.setCPUThrottlingRate`): they time out on the last theme. |
-| **Check** | `B-036-T01`: both tests run axe on the open combobox only (the page-wide axe test covers the rest of each section); they pass under 4x throttling and 20 times in a row under local load. |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-**Next action / closure evidence:** Closed 2026-12-11: merged in #257 (NERV Queue B batch 11); green main CI run 48811168817 on 4910b33. 2026-12-11: recorded and fixed by NERV Queue B batch 11.
-
-**Estimates:** No remaining effort.
-
-| Field | Value |
-|---|---|
-| PR / evidence | [#257](https://github.com/voidbrain/bricks/pull/257) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
 
 </details>
 

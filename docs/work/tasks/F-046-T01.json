@@ -4,7 +4,7 @@
   "parent": "F-046",
   "title": "bx-swipe-confirm: swipe to confirm, with a tap fallback",
   "goal": "The owner confirms a consequential action on the phone by a swipe, and anyone can confirm it by a tap",
-  "status": "closed",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:F-191-T02 (NERV docs/design/F-191-T02.md, build part 6; owner 2026-12-09 \"manually (buttons?) commit and merge when green? swipe\", kept on 2026-12-11 with a tap on Approve as the other way): bx-swipe-confirm, a track dragged to its end confirms (pointer and touch) and emits confirm once; a partial drag springs back and confirms nothing",
     "A tap fallback: a button with the same accessible name, for keyboard, switch and screen-reader users and anyone who cannot swipe; the label in the host's words; a disabled state; motion removed under prefers-reduced-motion",
@@ -36,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-11.",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 0,
+    "agentHours": 1.5,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
@@ -55,10 +55,6 @@
     {
       "pr": 257,
       "note": "NERV Queue B batch 11"
-    },
-    {
-      "pr": 258,
-      "note": "closed (NERV Queue B batch 12)"
     }
   ]
 }

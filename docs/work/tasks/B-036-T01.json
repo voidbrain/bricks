@@ -4,7 +4,7 @@
   "parent": "B-036",
   "title": "bx-combobox browser tests: axe on the open combobox only, so they fit the 30 s budget under CI load",
   "goal": "The F-018 combobox tests stop timing out under CI load, so record-only and unrelated PRs pass on their first run",
-  "status": "closed",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11: the two F-018 tests timed out at 30 s (locator.press on #model-simple) in #252 runs 48779559047 and 48784627875 and #255 run 48792895170 attempt 1, all on record-only or unrelated commits",
     "The cause named with a measurement: axe on a whole theme section takes about 3 s here and 9 s at 4x CPU throttling, four times a test; the press is only the action in flight when the budget runs out",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-11.",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 0,
+    "agentHours": 1,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0
@@ -44,10 +44,6 @@
     {
       "pr": 257,
       "note": "NERV Queue B batch 11"
-    },
-    {
-      "pr": 258,
-      "note": "closed (NERV Queue B batch 12)"
     }
   ]
 }
