@@ -4,11 +4,13 @@
   "parent": "F-033",
   "title": "bx-river: a Landing zone with trains and their PR cells, and the past grouped by train with day lines",
   "goal": "The river shows what lands now and what landed before, train by train",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-10 (NERV F-181-T12; the design is docs/design/river-v2.md in NERV): river v2 has a Landing zone on top, each train's PRs as cells with their state (passed, failed, waiting); scrolling up shows the past grouped by train with a date line between days",
+    "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): every day line (the past and the future) starts with a calendar icon before its date, the date in words beside it (the icon is not the only cue)",
     "A spec committed failing first: an input of trains (id, label, state, and PR cells each with a label, a state and an optional href) draws a Landing zone between the past and the now line; past batches group under their train, with a day line per date; every state is written as a word, never colour alone",
-    "Every theme and mode, axe clean, reduced motion, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK"
+    "Every theme and mode, axe clean, reduced motion, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK",
+    "𖣂 NERV owner 2026-12-11 (via the main session): \"river, progress bar in queues (and various containers like the delivering) is nice, will be kept in final version?\": each train in the Landing zone gets a bx-meter of its PRs merged out of its PRs, said in words (\"1 of 3 merged\"); a test checks the meter (role, value, name in words) and axe"
   ],
   "dependsOn": [],
   "resources": [
@@ -51,6 +53,14 @@
     {
       "pr": 234,
       "note": "recorded"
+    },
+    {
+      "pr": 244,
+      "note": "river v2 second pass"
+    },
+    {
+      "pr": 245,
+      "note": "Queue A batch 24"
     }
   ]
 }

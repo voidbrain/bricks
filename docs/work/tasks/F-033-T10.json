@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "F-033-T10",
+  "parent": "F-033",
+  "title": "bx-calendar: the same cell size in week and month, nights and sessions side by side in a cell, and a day or slot that takes a dropped step",
+  "goal": "NERV's river plans nights and owner sessions from one small calendar beside it",
+  "status": "implemented",
+  "acceptance": [
+    "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): the river's side column holds one calendar with a Week and a Month view whose day cells are the same size; nights and sessions are two layers the host shows or hides (two toggles, both on by default), side by side in a day cell; a step dragged from the river drops on a day or a slot; a click on a day selects it (no dialog)",
+    "A spec committed failing first: in week and month the day cells keep one size (squares, the month's); a cell shows a night and a session side by side, each with its kept or planned state in words for screen readers; inputs hide either layer; a day and a slot accept a dropped step id and emit stepDrop (step id, day, slot id when on a slot), with a dashed accent outline while a step is over them; a day click emits daySelect and marks the day selected",
+    "Every theme and mode, axe clean, 320 px; keyboard: the drop has no keyboard path here, the host offers Assign to… (a menu); a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/calendar.ts",
+    "projects/bricks/components/calendar.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "CHANGELOG.md",
+    "docs/work/records/F-033.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 244,
+      "note": "river v2 second pass"
+    },
+    {
+      "pr": 245,
+      "note": "Queue A batch 24"
+    }
+  ]
+}

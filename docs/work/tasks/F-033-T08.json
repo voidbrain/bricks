@@ -2,12 +2,13 @@
   "version": 1,
   "id": "F-033-T08",
   "parent": "F-033",
-  "title": "bx-river: a bottom pool of unassigned steps under estimate labels, with a pick action; the future day strips go",
+  "title": "bx-river: the future below the queues, unassigned steps under estimate labels with project icons, expanding groups and milestones; the future day strips go",
   "goal": "Each queue visibly picks its next work from one ordered pool at the bottom of the river",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-10 (NERV F-181-T12; the design is docs/design/river-v2.md in NERV): at the bottom the queues reunite in the unassigned work, ordered and grouped by estimate labels (\"22:00\", \"tomorrow 01:00\", \"12 Dec\", ...), less precise the further down; night strips leave the river for a side panel",
-    "A spec committed failing first: an input of pool groups (label, and steps with id, title, area and hours, or only a count) draws them under the queues; folded Blocked and Parked groups close the pool; each chip emits stepOpen, and with a pick target set (an input naming it) each chip also offers an \"Add to <target>\" button that emits stepPick; lines to a step that is in no batch end at its chip (replaces F-033-T05's outside column)",
+    "A spec committed failing first: an input of pool groups (label, and steps with id, title, project icon, area and hours, an owner flag drawn 🧑, or only a count) draws them under the queues; a group given as a count expands on click into its steps (an output asks the host for them when it has none); milestones (words and the label they fall under) draw as marked rows where the forecast places them; folded Blocked and Parked groups close the pool; each chip emits stepOpen, is a drag source carrying its step id, and emits stepMenu (id and point) on right-click, the context-menu key or Shift+F10, for the host's Assign to… menu (replaces the pick action); lines to a step that is in no batch end at its chip",
+    "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): the layout is the one the owner picks there: a flow on the river's time axis (the labels as positions on a line continuing the now line, with day lines; proposed) or the grouped list of the first pass; the step builds the picked one only",
     "The days input and its night bands and marks are removed (no dead code); the CHANGELOG says so as a breaking change for the next minor release",
     "Every theme and mode, axe clean, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK"
   ],
@@ -37,12 +38,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
+    "estimate": "3.5 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 2.5,
+    "agentHours": 3.5,
     "baselineAgentHours": 2.5,
-    "estimateAgentHours": 2.5,
+    "estimateAgentHours": 3.5,
     "ownerHours": 0
   },
   "areas": [
@@ -52,6 +53,14 @@
     {
       "pr": 234,
       "note": "recorded"
+    },
+    {
+      "pr": 244,
+      "note": "river v2 second pass"
+    },
+    {
+      "pr": 245,
+      "note": "Queue A batch 24"
     }
   ]
 }

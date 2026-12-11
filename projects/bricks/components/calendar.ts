@@ -38,6 +38,24 @@ export interface CalendarSession {
   readonly items: readonly (string | CalendarItem)[];
   /** F-029-T11: when it starts and ends; without it the session sits at the top of its day. */
   readonly time?: CalendarTime;
+  /** F-033-T10: kept, planned or unplanned, in words in the planner's cells; the border repeats it. */
+  readonly state?: CalendarSlotState;
+}
+
+/** F-033-T10: a session's or a night's state, said in words. */
+export type CalendarSlotState = 'kept' | 'planned' | 'unplanned';
+
+const SLOT_LABELS: Record<CalendarSlotState, string> = {
+  kept: 'kept',
+  planned: 'planned',
+  unplanned: 'unplanned',
+};
+
+/** F-033-T10: a step dropped on a day, or on a session or night (`slot`, its id). */
+export interface CalendarStepDrop {
+  readonly stepId: string;
+  readonly date: string;
+  readonly slot?: string;
 }
 
 /** F-034-T01: a day off (no work planned) or a public holiday (shown, not a day off unless also marked so). */
@@ -73,6 +91,8 @@ export interface CalendarNightSlot {
   /** F-029-T11: when it starts and ends; a night that ends at or before its start ends the next morning. */
   readonly time?: CalendarTime; /** F-029-T10: the hours left to fill, shown as an empty slot after its items. */
   readonly free?: number;
+  /** F-033-T10: kept, planned or unplanned, in words in the planner's cells. */
+  readonly state?: CalendarSlotState;
 }
 
 /** F-031-T02: maps a CalendarSession to the shared StepCardItem model rendered in `block` size. */
@@ -221,7 +241,8 @@ function mondayOf(day: number): number {
       <div class="bx-cal-scroll">
         <div
           class="bx-cal-grid"
-          [class.squares]="view() === 'month'"
+          [class.squares]="compact()"
+          [class.planner]="planner()"
           [class.timed]="timed().hours.length > 0"
           role="region"
           [attr.aria-label]="label()"
@@ -244,7 +265,11 @@ function mondayOf(day: number): number {
               [class.off]="day.kinds.includes('off')"
               [attr.data-cal-day]="day.iso"
               [attr.data-cal-marks]="day.kinds.length ? day.kinds.join(' ') : null"
-              (dragover)="onDragOver($event)"
+              [class.layers]="planner()"
+              [attr.data-drop-over]="dropOver() === 'day:' + day.iso ? '' : null"
+              [attr.data-selected]="planner() && selectedDay() === day.iso ? '' : null"
+              (dragover)="onDragOver($event, 'day:' + day.iso)"
+              (dragleave)="dropOver.set(null)"
               (drop)="onDrop($event, day.iso)"
             >
               @if (markMode(); as kind) {
@@ -256,7 +281,16 @@ function mondayOf(day: number): number {
                   [attr.aria-label]="day.iso + ': ' + words()[kind].toLowerCase()"
                   (click)="dayToggle.emit({ date: day.iso, kind })"
                 >
-                  {{ view() === 'month' ? day.num : day.iso.slice(5) }}
+                  {{ compact() ? day.num : day.iso.slice(5) }}
+                </button>
+              } @else if (planner()) {
+                <button
+                  type="button"
+                  class="bx-cal-num bx-cal-daybtn"
+                  [attr.aria-pressed]="selectedDay() === day.iso"
+                  (click)="pickDay(day.iso)"
+                >
+                  {{ day.num }}<span class="bx-sr-only">&ngsp;{{ day.iso }}</span>
                 </button>
               } @else if (view() === 'month') {
                 <span class="bx-cal-num">{{ day.num }}</span>
@@ -266,24 +300,28 @@ function mondayOf(day: number): number {
               @for (m of day.marks; track m.kind) {
                 <span class="bx-cal-mark" [attr.data-cal-mark]="m.kind" [attr.title]="markText(m)">
                   <bx-icon [name]="markIcon[m.kind]" />
-                  <span [class.bx-sr-only]="view() === 'month'">{{ markText(m) }}</span>
+                  <span [class.bx-sr-only]="compact()">{{ markText(m) }}</span>
                 </span>
               }
               @if (day.sessions.length) {
               <div class="bx-cal-lane" data-cal-lane="sessions">
-              @if (view() !== 'month' && lanes(); as ln) {
+              @if (!compact() && lanes(); as ln) {
                 <span class="bx-cal-lane-head">{{ ln.sessions }}</span>
               }
               @for (s of day.sessions; track s.id) {
-                @if (view() === 'month') {
+                @if (compact()) {
                   <button
                     type="button"
                     class="bx-cal-chip"
                     draggable="true"
                     [attr.data-cal-session]="s.id"
-                    [attr.aria-label]="startOf(s) + s.label + ', ' + s.date"
+                    [attr.data-state]="s.state ?? null"
+                    [attr.data-drop-over]="dropOver() === 'slot:' + s.id ? '' : null"
+                    [attr.aria-label]="startOf(s) + s.label + ', ' + s.date + stateText(s)"
                     (dragstart)="onDragStart($event, s.id)"
                     (keydown)="onSessionKey($event, s)"
+                    (dragover)="onDragOver($event, 'slot:' + s.id)"
+                    (drop)="onDrop($event, day.iso, s.id)"
                   >
                     {{ startOf(s) }}{{ s.label }}
                   </button>
@@ -295,13 +333,21 @@ function mondayOf(day: number): number {
               }
               @if (day.nights.length) {
               <div class="bx-cal-lane" data-cal-lane="nights">
-              @if (view() !== 'month' && lanes(); as ln) {
+              @if (!compact() && lanes(); as ln) {
                 <span class="bx-cal-lane-head">{{ ln.nights }}</span>
               }
               @for (n of day.nights; track n.id) {
-                @if (view() === 'month') {
-                  <span class="bx-cal-chip night" [attr.data-cal-night]="n.id"
-                    >{{ startOf(n) }}{{ n.hours }} h · {{ n.model }}</span
+                @if (compact()) {
+                  <span
+                    class="bx-cal-chip night"
+                    [attr.data-cal-night]="n.id"
+                    [attr.data-state]="n.state ?? null"
+                    [attr.data-drop-over]="dropOver() === 'slot:' + n.id ? '' : null"
+                    (dragover)="onDragOver($event, 'slot:' + n.id)"
+                    (drop)="onDrop($event, day.iso, n.id)"
+                    >{{ startOf(n) }}{{ n.hours }} h · {{ n.model }}@if (n.state) {
+                      <span class="bx-sr-only">{{ slotWords()[n.state] }}</span>
+                    }</span
                   >
                 } @else {
                   <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
@@ -557,6 +603,49 @@ function mondayOf(day: number): number {
       line-height: 22px;
       cursor: default;
     }
+    /* F-033-T10: the planner's cells: session and night side by side, the state's border, drops and the picked day. */
+    .bx-cal-day.layers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+    }
+    .bx-cal-day.layers > :not(.bx-cal-lane) {
+      grid-column: 1 / -1;
+    }
+    .bx-cal-chip[data-state='planned'] {
+      border-style: dashed;
+    }
+    .bx-cal-chip[data-state='unplanned'] {
+      border-style: dotted;
+    }
+    .bx-cal-day[data-drop-over],
+    .bx-cal-chip[data-drop-over] {
+      outline: calc(var(--bx-line-width) * 2) dashed var(--bx-accent);
+      outline-offset: -2px;
+    }
+    .bx-cal-day[data-selected] {
+      box-shadow: inset 0 0 0 calc(var(--bx-line-width) * 2) var(--bx-accent);
+    }
+    .bx-cal-daybtn {
+      align-self: start;
+      justify-self: start;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      padding: 0 2px;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: none;
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-cal-daybtn[aria-pressed='true'] {
+      color: var(--bx-accent);
+      text-decoration: underline;
+    }
+    .bx-cal-daybtn:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
     .bx-cal-date {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
@@ -680,12 +769,35 @@ export class BxCalendar {
   readonly freeLabel = input('h free');
   /** F-029-T10: a click or Enter on a night's free hours gives the night, so the host can put a step there. */
   readonly slotSelect = output<CalendarNightSlot>();
+  /**
+   * F-033-T10: the river's planning calendar: the month's square cells in the week too (no hour axis), a session and
+   * a night side by side in a cell with their state in words, a day picked by a click (`selectedDay`, `daySelect`).
+   */
+  readonly planner = input(false);
+  /** F-033-T10: the two layers the host shows or hides. */
+  readonly showSessions = input(true);
+  readonly showNights = input(true);
+  readonly slotLabels = input<Partial<Record<CalendarSlotState, string>>>({});
+  readonly selectedDay = model<string | null>(null);
+  readonly daySelect = output<string>();
+  /** F-033-T10: a step dragged from outside (its id as text) dropped on a day or a slot. */
+  readonly stepDrop = output<CalendarStepDrop>();
+  protected readonly compact = computed(() => this.view() === 'month' || this.planner());
+  protected readonly slotWords = computed(() => ({ ...SLOT_LABELS, ...this.slotLabels() }));
+  protected readonly dropOver = signal<string | null>(null);
+  protected stateText(slot: CalendarSession): string {
+    return slot.state ? `, ${this.slotWords()[slot.state]}` : '';
+  }
+  protected pickDay(iso: string): void {
+    this.selectedDay.set(iso);
+    this.daySelect.emit(iso);
+  }
   private draggedId: string | null = null;
 
   /** F-029-T11: the week's timed sessions and nights, cut at midnight, and the hours the axis shows. */
   protected readonly timed = computed(() => {
     const none = { hours: [] as number[], segments: [] as TimedSegment[] };
-    if (this.view() !== 'week') return none;
+    if (this.view() !== 'week' || this.planner()) return none;
     const first = mondayOf(parseDay(this.anchorDate()));
     const segments: TimedSegment[] = [];
     const add = (
@@ -777,7 +889,7 @@ export class BxCalendar {
     }
 
     // F-029-T11: the week view draws timed items on its hour axis, not at the top of their day.
-    const timedAway = this.view() === 'week';
+    const timedAway = this.view() === 'week' && !this.planner();
     let startDay: number;
     let count: number;
     const anchorMonth = d.getUTCMonth();
@@ -813,8 +925,12 @@ export class BxCalendar {
         outside,
         marks,
         kinds: marks.map((m) => m.kind),
-        sessions: (sessionsByDay.get(iso) ?? []).filter((s) => !timedAway || !s.time),
-        nights: (nightsByDay.get(iso) ?? []).filter((n) => !timedAway || !n.time),
+        sessions: this.showSessions()
+          ? (sessionsByDay.get(iso) ?? []).filter((s) => !timedAway || !s.time)
+          : [],
+        nights: this.showNights()
+          ? (nightsByDay.get(iso) ?? []).filter((n) => !timedAway || !n.time)
+          : [],
       });
     }
     return out;
@@ -830,15 +946,32 @@ export class BxCalendar {
     ev.dataTransfer?.setData('text/plain', id);
   }
 
-  protected onDragOver(ev: DragEvent): void {
+  protected onDragOver(ev: DragEvent, target?: string): void {
     ev.preventDefault();
+    if (target === undefined) return;
+    // A slot inside a day keeps the outline to itself.
+    if (target.startsWith('slot:')) ev.stopPropagation();
+    this.dropOver.set(target);
   }
-
-  protected onDrop(ev: DragEvent, targetDate: string): void {
+  protected onDrop(ev: DragEvent, targetDate: string, slot?: string): void {
     ev.preventDefault();
-    const id = ev.dataTransfer?.getData('text/plain') || this.draggedId;
+    if (slot) ev.stopPropagation();
+    this.dropOver.set(null);
+    const session = this.draggedId;
     this.draggedId = null;
-    if (id) this.sessionMove.emit({ id, date: targetDate });
+    if (session) {
+      this.sessionMove.emit({
+        id: ev.dataTransfer?.getData('text/plain') || session,
+        date: targetDate,
+      });
+      return;
+    }
+    // F-033-T10: anything else dragged in is a step: its id comes as text.
+    const step = ev.dataTransfer?.getData('text/plain');
+    if (step)
+      this.stepDrop.emit(
+        slot ? { stepId: step, date: targetDate, slot } : { stepId: step, date: targetDate },
+      );
   }
 
   protected onSessionKey(ev: KeyboardEvent, session: CalendarSession): void {
