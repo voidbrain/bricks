@@ -1884,6 +1884,8 @@ export class App {
     { label: 'Archive', value: 'archive', disabled: true },
     { label: 'Rename', value: 'rename' },
     { label: 'Delete', value: 'delete' },
+    // B-027-T01: a label wider than the menu's 160 px minimum, as NERV's "Dai priorità a questo".
+    { label: 'Prioritise this one and what it needs', value: 'prioritise' },
   ];
   protected readonly openMenu = signal('');
   protected readonly menuAt = signal<MenuPoint | null>(null);

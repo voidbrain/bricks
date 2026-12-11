@@ -68,6 +68,8 @@ const EDGE = 8;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      /* B-027-T01: its natural width wherever it opens, measured before it moves, so no label wraps for want of room. */
+      inline-size: max-content;
       min-inline-size: 160px;
       max-inline-size: calc(100vw - 16px);
       padding: var(--bx-space-1);
