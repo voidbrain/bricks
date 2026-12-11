@@ -4,7 +4,7 @@
   "parent": "F-044",
   "title": "bx-data-table: a cell with a colour square in an area colour slot before its text",
   "goal": "A table row can start with the square of its area colour, as the Workshop cards show it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For 𖣂 NERV:F-166-T30 (owner 2026-12-10: \"add a square with color / area theme\" on the Summary areas table)",
     "A test committed failing first: a cell with text and an area colour slot (WorkGraphAreaStyle colorSlot) draws a square in AREA_COLOR_TOKEN's token before the text, aria-hidden, the text in words and in the cell's name; other cells unchanged; sorting reads the text",
