@@ -150,8 +150,38 @@ jobs:
           name: npm-package
           path: ${{ runner.temp }}/package
 
+      # A provenance entry the Sigstore transparency log (Rekor) refuses (TLOG_CREATE_ENTRY_ERROR, or a 5xx from Rekor)
+      # is retried here, WAIT_SECONDS apart, at most ATTEMPTS times, so one owner approval is enough while Rekor
+      # recovers (B-030: 0.22.0 and 0.23.0 needed a new approval per rerun). Any other error ends the step at once.
+      # A retry that finds the version already published (403 "cannot publish over", 409) ends as published: an
+      # earlier attempt's upload got through, with its provenance. Provenance stays required: no attempt drops it.
+      # tools/release-publish-retry.test.mjs runs this script with a fake npm.
       - name: Publish with provenance
+        shell: bash
+        env:
+          ATTEMPTS: '4'
+          WAIT_SECONDS: '180'
         run: |
           set -- "$RUNNER_TEMP"/package/*.tgz
           if [ "$#" -ne 1 ]; then echo "::error::Expected one tarball, found $#"; exit 1; fi
-          npm publish "$1" --provenance --access public --loglevel verbose
+          log="$RUNNER_TEMP/publish.log"
+          attempt=1
+          while :; do
+            status=0
+            npm publish "$1" --provenance --access public --loglevel verbose 2>&1 | tee "$log" || status=$?
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if [ "$attempt" -gt 1 ] && grep -Eq 'cannot publish over|E409|409 Conflict' "$log"; then
+              echo "Attempt $attempt: the version is already published (an earlier attempt's upload got through)."
+              exit 0
+            fi
+            if ! grep -Eiq 'TLOG_CREATE_ENTRY_ERROR|rekor.*[([:space:]]5[0-9]{2}([)[:space:]]|$)' "$log"; then
+              exit "$status"
+            fi
+            if [ "$attempt" -ge "$ATTEMPTS" ]; then
+              echo "::error::The Sigstore transparency log (Rekor) refused the provenance entry in all $ATTEMPTS attempts, ${WAIT_SECONDS} s apart: nothing was published. Once https://status.sigstore.dev is green, rerun the failed jobs of $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+              exit 1
+            fi
+            echo "::warning::Rekor refused the provenance entry (attempt $attempt of $ATTEMPTS); retrying in ${WAIT_SECONDS} s."
+            sleep "$WAIT_SECONDS"
+            attempt=$((attempt + 1))
+          done

@@ -4,11 +4,12 @@
   "parent": "B-030",
   "title": "The release's publish step retries a failed provenance signing inside the approved job",
   "goal": "A Sigstore transparency-log 5xx during npm publish --provenance no longer ends the release: the step retries with a wait, so one owner approval is enough",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 releasing 0.22.0 (run 48738306578): three publish attempts failed with TLOG_CREATE_ENTRY_ERROR (rekor.sigstore.dev 500), each rerun needing the owner's npm approval again",
     "A test committed failing first: the publish step (a script the workflow calls) retries npm publish --provenance on TLOG_CREATE_ENTRY_ERROR or a 5xx from Rekor, a bounded number of times a few minutes apart, never on other errors and never after a successful publish (409 or 'cannot publish over' ends it as published); gives up with an error naming Rekor and the run to rerun",
-    "Provenance stays required: no publish without it"
+    "Provenance stays required: no publish without it",
+    "2026-12-11 (NERV Queue B batch 11): implemented, tools/release-publish-retry.test.mjs committed failing first: the publish step (shell: bash, pipefail) retries npm publish --provenance on TLOG_CREATE_ENTRY_ERROR or a Rekor 5xx, ATTEMPTS 4, WAIT_SECONDS 180 apart, inside the one approved job; any other error (auth, a registry 5xx, a version already there on the first attempt) ends it at once; a retry that meets 403 \"cannot publish over\" or 409 ends as published; after the last attempt an ::error:: names Rekor, the attempts and the run to rerun. The script is tested with a fake npm only: a release workflow cannot run for real from a PR. Verified on the next release whose publish meets a Rekor failure, or closes with 0.24.0 publishing in one approval"
   ],
   "dependsOn": [],
   "resources": [

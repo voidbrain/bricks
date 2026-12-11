@@ -847,7 +847,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job (Planned).
+💻 **→** Next: B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -859,7 +859,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job | 1 h | 0 h | 1 h | Planned | maintenance | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded |
+| 🟢 Small | <a id="b-030-t01"></a>B-030-T01 — The release's publish step retries a failed provenance signing inside the approved job | 1 h | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded |
 | 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
