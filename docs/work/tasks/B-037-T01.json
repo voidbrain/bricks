@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-037-T01",
+  "parent": "B-037",
+  "title": "No guard catches a Bricks control drawn in light colours in a dark host: component tokens keep the :root values when a host remaps only the base tokens",
+  "goal": "No guard catches a Bricks control drawn in light colours in a dark host: component tokens keep the :root values when a host remaps only the base tokens",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river, ~18:40: the Zoom select is white in a dark theme): \"zoom missing nerv token i guess. this is not the first time. didn't we have a fail first test?\". bx-river draws its Zoom with `bx-select`, which paints `--bx-control-bg` and `--bx-control-fg`; tokens.css declares those on `:root` and `[data-bx-theme]` as `var(--bx-surface-sunken)` and `var(--bx-text)`, and a custom property resolves where it is declared. A host that maps only the base tokens on a wrapper, with no `data-bx-theme` (as 𖣂 NERV's river does), keeps Bricks' light base values for every control. The catalogue always sets `data-bx-theme`, so its axe, nested-theme and \"every component token resolves\" tests cannot see it. 𖣂 NERV's own fix and guard are NERV:B-299-T01.",
+    "an e2e test committed failing first: in every theme in dark mode, and in a host wrapper that remaps only the base tokens, no select, input, textarea or button in the catalogue (native or Bricks) has the user agent's colours or a background lighter than its surface; then the fix (Bricks' choice: component tokens follow a remapped base, or one documented host hook such as `data-bx-theme` on the wrapper, said in STYLE-GUIDE); CHANGELOG under Unreleased."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/styles/tokens.css",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-038-T01",
+  "parent": "B-038",
+  "title": "bx-icon-button's tooltip runs past its container at the right edge and reads as a second button",
+  "goal": "bx-icon-button's tooltip runs past its container at the right edge and reads as a second button",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column's group panel, ~18:40: \"back? anyway not clickable.\"): the panel's close `bx-icon-button`, named \"Back\" by the host, shows its tooltip under the X, anchored at the button's start (`inset-inline-start: 0`, `white-space: nowrap`); at the right edge of a 320 px column it runs past the container, which then scrolls sideways, and its bordered box looks like a button that does nothing. 𖣂 NERV's side is NERV:B-325.",
+    "a spec or e2e test committed failing first: a tooltip of a button at the inline end of its container stays inside the container and the screen (aligned to the button's end, or placed where it fits), adds no scroll, and does not look like a button (no button border); every theme, axe; CHANGELOG under Unreleased."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/icon-button.ts",
+    "projects/bricks/components/icon-button.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run build",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
