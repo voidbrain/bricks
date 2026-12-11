@@ -849,7 +849,11 @@ const SPRITE =
         [markers]="ganttMarkers"
         today="2026-12-07"
         (itemSelect)="ganttSelected.set($event)"
-      />
+      >
+        <button bx-gantt-actions type="button" (click)="ganttSelected.set('host filter')">
+          Filter
+        </button>
+      </bx-gantt>
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
 
       <h3>Calendar</h3>

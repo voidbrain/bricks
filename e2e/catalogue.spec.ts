@@ -4091,6 +4091,38 @@ test.describe('catalogue', () => {
     }
   });
 
+  test("bx-gantt (F-049-T01): the host's controls in its bar, wrapping with it at 320 px, axe in every theme", async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+        const filter = gantt.locator('.bx-gantt-controls > [bx-gantt-actions]');
+        await expect(filter).toBeVisible();
+        await filter.click();
+        await expect(
+          page.locator(`section[data-bx-theme="${theme}"] [data-testid="gantt-selected"]`),
+        ).toHaveText('itemSelect: host filter');
+        const head = await gantt.locator('.bx-gantt-head').evaluate((h) => ({
+          overflow: h.scrollWidth - h.clientWidth,
+          right: h.getBoundingClientRect().right,
+          filter: h.querySelector('[bx-gantt-actions]')!.getBoundingClientRect().right,
+        }));
+        expect(head.overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+        expect(head.filter, `${theme} at ${width}`).toBeLessThanOrEqual(head.right + 0.5);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
   test('bx-gantt: readable ticks, Previous/Today/Next, a sticky date header and label column, axe in every theme (F-029-T01)', async ({
     page,
   }) => {
