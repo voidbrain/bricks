@@ -1,7 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { BxBadge, type BadgeTone } from './badge';
+import { BxDisclosure } from './disclosure';
+import { BxIcon } from './icon';
 import { BxMeter, type MeterTone } from './meter';
-import { AREA_COLOR_TOKEN } from './step-card';
+import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
 
 export const BATCH_BAND_STATUSES = ['running', 'waiting', 'done', 'blocked'] as const;
@@ -14,7 +17,49 @@ export interface BatchBandStep {
   readonly category?: WorkGraphAreaStyle | null;
   /** A waiting step's cell is hatched. */
   readonly waiting?: boolean;
+  /** F-033-T09: the step's state, drawn as one icon per step with its name in words. */
+  readonly state?: BatchBandStepState;
+  /** The owner's step: its icon is the owner's and its name says so. */
+  readonly owner?: boolean;
+  /** An agent step that waits on an owner step: a small "you" mark. */
+  readonly waitsOnOwner?: boolean;
+  /** The step as a full card, for the stacked look. */
+  readonly card?: StepCardItem;
 }
+
+export const BATCH_BAND_STEP_STATES = ['done', 'running', 'todo'] as const;
+export type BatchBandStepState = (typeof BATCH_BAND_STEP_STATES)[number];
+
+/** The band's step words (F-033-T09), English by default. */
+export interface BatchBandLabels {
+  /** Names the list of step icons. */
+  readonly steps: string;
+  readonly done: string;
+  readonly running: string;
+  readonly todo: string;
+  /** Said after an owner step's state. */
+  readonly owner: string;
+  /** Said after the state of a step that waits on an owner step. */
+  readonly waitsOnOwner: string;
+  /** The small mark beside such a step's icon. */
+  readonly you: string;
+}
+
+const DEFAULT_LABELS: BatchBandLabels = {
+  steps: 'Steps',
+  done: 'done',
+  running: 'running',
+  todo: 'to do',
+  owner: 'yours',
+  waitsOnOwner: 'waits on you',
+  you: 'you',
+};
+
+const STEP_ICON: Record<BatchBandStepState, string> = {
+  done: 'check',
+  running: 'runner',
+  todo: 'chevron-right',
+};
 
 /** One batch: a queue's closed run of steps. */
 export interface BatchBandItem {
@@ -44,9 +89,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
  */
 @Component({
   selector: 'bx-batch-band',
-  imports: [BxBadge, BxMeter],
-  host: { '[attr.data-status]': 'batch().status', '[attr.data-genes]': 'genes() || null' },
+  imports: [NgTemplateOutlet, BxBadge, BxDisclosure, BxIcon, BxMeter, BxStepCard],
+  host: {
+    '[attr.data-status]': 'batch().status',
+    '[attr.data-genes]': 'genes() || null',
+    '[attr.data-queued]': "queued() ? '' : null",
+  },
   template: `
+    <div class="bx-bb-frame">
     <button type="button" class="bx-bb" [attr.aria-label]="name()" (click)="open.emit(batch())">
       <span class="bx-bb-head">
         <span class="bx-bb-label">{{ batch().label }}&ngsp;</span>
@@ -80,10 +130,56 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         </span>
       }
     </button>
+    @if (icons().length) {
+      <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
+        @for (i of icons(); track i.id) {
+          <li [attr.data-state]="i.state" [attr.data-owner]="i.owner ? '' : null">
+            <bx-icon [name]="i.icon" [label]="i.name" />
+            @if (i.waitsOnOwner) {
+              <span class="bx-bb-you" aria-hidden="true">{{ words().you }}</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (stacked() && !genes()) {
+      <div class="bx-bb-stack">
+        @for (s of openCards(); track s.id) {
+          <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+        }
+        @if (doneCards().length) {
+          <bx-disclosure [summary]="doneCards().length + ' ' + doneLabel()">
+            @for (s of doneCards(); track s.id) {
+              <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+            }
+          </bx-disclosure>
+        }
+      </div>
+    }
+    </div>
+    <ng-template #cardTpl let-s>
+      <bx-step-card
+        size="row"
+        [item]="s.card"
+        [attr.title]="s.card.id + ' ' + s.card.title"
+        [style.--bx-sc-tone]="s.edge"
+        (open)="stepOpen.emit($event)"
+      />
+    </ng-template>
   `,
   styles: `
     :host {
       display: block;
+    }
+    .bx-bb-frame {
+      display: grid;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+    }
+    :host([data-queued]) .bx-bb-frame {
+      border-style: dashed;
+      border-width: calc(var(--bx-line-width) * 2);
     }
     .bx-bb {
       display: grid;
@@ -91,22 +187,22 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       inline-size: 100%;
       box-sizing: border-box;
       padding: var(--bx-space-2) var(--bx-space-3);
-      border: var(--bx-line-width) solid var(--bx-border);
+      border: 0;
       border-radius: var(--bx-radius);
-      background: var(--bx-surface);
+      background: transparent;
       color: var(--bx-text);
       font: inherit;
       text-align: start;
       cursor: pointer;
     }
-    .bx-bb:hover {
+    .bx-bb-frame:has(.bx-bb:hover) {
       border-color: var(--bx-accent);
     }
     .bx-bb:focus-visible {
       outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
       outline-offset: 2px;
     }
-    :host([data-status='blocked']) .bx-bb {
+    :host([data-status='blocked']) .bx-bb-frame {
       border: calc(var(--bx-line-width) * 3) dashed var(--bx-danger);
     }
     .bx-bb-head {
@@ -128,6 +224,39 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       flex-wrap: wrap;
       justify-content: space-between;
       gap: var(--bx-space-2);
+    }
+    .bx-bb-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      list-style: none;
+    }
+    .bx-bb-steps li {
+      display: inline-flex;
+      align-items: flex-start;
+      color: var(--bx-text-muted);
+    }
+    .bx-bb-steps li[data-state='done'] {
+      color: var(--bx-ok);
+    }
+    .bx-bb-steps li[data-state='running'] {
+      color: var(--bx-accent);
+    }
+    .bx-bb-steps li[data-owner] {
+      color: var(--bx-warn);
+    }
+    .bx-bb-you {
+      font-size: var(--bx-font-size-xs, 0.7em);
+      line-height: 1;
+      color: var(--bx-text);
+    }
+    .bx-bb-stack {
+      display: grid;
+      gap: var(--bx-space-1);
+      padding: 0 var(--bx-space-2) var(--bx-space-2);
+      min-inline-size: 0;
     }
     .bx-bb-genes {
       display: flex;
@@ -174,8 +303,48 @@ export class BxBatchBand {
   readonly statusLabels = input<Partial<Record<BatchBandStatus, string>>>({});
   readonly doneLabel = input('done');
   readonly hoursLeftLabel = input('h left');
+  /** F-033-T09: a queued batch, drawn dashed. */
+  readonly queued = input(false);
+  /** F-033-T09: the steps as full step cards (`BatchBandStep.card`), the done ones folded into one line. */
+  readonly stacked = input(false);
+  /** The step words (F-033-T09). */
+  readonly labels = input<Partial<BatchBandLabels>>({});
 
   readonly open = output<BatchBandItem>();
+  /** A stacked step card's id. */
+  readonly stepOpen = output<string>();
+
+  protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  /** One icon per step once a step carries a state; none zoomed out to genes. */
+  protected readonly icons = computed(() => {
+    const steps = this.batch().steps;
+    if (this.genes() || !steps.some((s) => s.state)) return [];
+    const w = this.words();
+    return steps.map((s) => {
+      const state = s.state ?? 'todo';
+      const extra = s.owner ? w.owner : s.waitsOnOwner ? w.waitsOnOwner : null;
+      return {
+        id: s.id,
+        state,
+        owner: !!s.owner,
+        waitsOnOwner: !s.owner && !!s.waitsOnOwner,
+        icon: s.owner && state !== 'done' ? 'owner-check' : STEP_ICON[state],
+        name: `${s.id}: ${w[state]}${extra ? `, ${extra}` : ''}`,
+      };
+    });
+  });
+  private readonly cards = computed(() =>
+    this.batch()
+      .steps.filter((s) => s.card)
+      .map((s) => ({
+        id: s.id,
+        done: s.state === 'done',
+        card: s.card!,
+        edge: s.category ? AREA_COLOR_TOKEN[s.category.colorSlot] : null,
+      })),
+  );
+  protected readonly openCards = computed(() => this.cards().filter((c) => !c.done));
+  protected readonly doneCards = computed(() => this.cards().filter((c) => c.done));
 
   protected readonly tone = computed(() => STATUS_TONE[this.batch().status]);
   protected readonly statusWord = computed(() => {
