@@ -733,16 +733,49 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
       pool: [{ id: 'g', label: 'later', steps }],
     });
     fixture.detectChanges();
-    const lines = () => [...el.querySelectorAll('.bx-rv-line')];
+    // B-040 (deliberate change): the lines are the shared dependency-line part's (lit, not data-strong)
+    const lines = () => [...el.querySelectorAll('.bx-wg-line')];
     expect(lines().length).toBe(5);
-    expect(lines().filter((l) => l.hasAttribute('data-strong'))).toEqual([]);
-    expect(el.querySelectorAll('.bx-rv-line[data-kind="queue"]').length).toBe(1);
+    expect(lines().filter((l) => l.classList.contains('lit'))).toEqual([]);
+    expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(1);
     (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
     fixture.detectChanges();
     expect(lines().length).toBe(5);
-    const strong = lines().filter((l) => l.hasAttribute('data-strong'));
-    expect(strong.map((l) => l.getAttribute('data-kind'))).toEqual(['needs', 'waits']);
+    const strong = lines().filter((l) => l.classList.contains('lit'));
+    expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['needs', 'waits']);
+  });
+});
+
+// B-040 (𖣂 NERV owner 2026-12-11: "no arrows", "should be already a defined style for arrows"): the river draws
+// its lines with bx-work-graph's line part: the arrowhead marker, the edge and hit paths, a label and the keyboard.
+describe('BxRiver dependency lines (B-040)', () => {
+  it("draws each line with the shared arrowhead and edge, lights the selection's lines and names each line", () => {
+    const { fixture, el } = make({ labels: { lineFrom: 'Linea da', lineTo: 'a' } });
+    const picked: { from: string; to: string }[] = [];
+    fixture.componentInstance.lineSelect.subscribe((l) => picked.push(l));
+    const lines = [...el.querySelectorAll<SVGGElement>('.bx-rv-lines .bx-wg-line')];
+    expect(lines.length).toBe(3);
+    for (const line of lines) {
+      const edge = line.querySelector('.bx-wg-edge')!;
+      expect(line.querySelector('.bx-wg-hit')?.getAttribute('stroke-width')).toBe('12');
+      const id = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
+      const marker = el.querySelector(`marker[id="${id}"]`);
+      expect(marker?.querySelector('path')?.getAttribute('d')).toBe('M 0 1 L 10 5 L 0 9 z');
+      expect(line.getAttribute('role')).toBe('button');
+      expect(line.getAttribute('tabindex')).toBe('0');
+    }
+    expect(el.querySelector('.bx-rv-lines')?.hasAttribute('aria-hidden')).toBe(false);
+    const ab = el.querySelector('.bx-wg-line[data-line="a2->b1"]')!;
+    expect(ab.getAttribute('aria-label')).toBe('Linea da a2 a b1');
+    ab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(picked).toEqual([{ from: 'a2', to: 'b1' }]);
+    (el.querySelector('[data-batch-id="a2"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const lit = [...el.querySelectorAll('.bx-wg-line.lit')];
+    expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->b1', 'a2->a3']);
+    expect(lit.map((l) => l.getAttribute('data-role'))).toEqual(['waits', 'waits']);
   });
 });
 

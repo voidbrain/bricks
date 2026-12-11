@@ -1434,14 +1434,15 @@ test.describe('catalogue', () => {
       await expect(river.locator('[data-zone]')).toHaveCount(5);
       await expect(river.getByRole('separator', { name: 'now 16:40' })).toBeVisible();
       // F-033-T05 (deliberate change): every line shows thin before a selection; the selection's lines are stronger.
-      await expect(river.locator('.bx-rv-line[data-kind="queue"]').first()).toBeAttached();
-      await expect(river.locator('.bx-rv-line[data-strong]')).toHaveCount(0);
+      // B-040 (deliberate change): the lines are the shared dependency-line part's, the selection's lit
+      await expect(river.locator('.bx-wg-line[data-edge-kind="queue"]').first()).toBeAttached();
+      await expect(river.locator('.bx-wg-line.lit')).toHaveCount(0);
       await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
       await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
-      await expect(river.locator('.bx-rv-line[data-strong]')).toHaveCount(2);
-      await expect(river.locator('.bx-rv-line[data-strong][data-kind="waits"]')).toHaveCount(1);
+      await expect(river.locator('.bx-wg-line.lit')).toHaveCount(2);
+      await expect(river.locator('.bx-wg-line.lit[data-role="waits"]')).toHaveCount(1);
       // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
       const blocked = river.locator('bx-disclosure.bx-rv-blocked');
       await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);
@@ -1455,6 +1456,89 @@ test.describe('catalogue', () => {
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
+  });
+
+  test('river lines (B-040): arrowheads from bottom edge to top edge, in the gutters, no shared paths, every theme and 320 px', async ({
+    page,
+  }) => {
+    const geometry = (river: Locator) =>
+      river.evaluate((root) => {
+        const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+        const cards = new Map(
+          [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
+            const r = c.getBoundingClientRect();
+            const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
+            return [
+              id,
+              {
+                left: r.left - origin.left,
+                top: r.top - origin.top,
+                right: r.right - origin.left,
+                bottom: r.bottom - origin.top,
+              },
+            ] as const;
+          }),
+        );
+        const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+          const [from, to] = g.getAttribute('data-line')!.split('->');
+          const edge = g.querySelector('.bx-wg-edge')!;
+          const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
+          const points = [...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(
+            (m) => [Number(m[1]), Number(m[2])] as const,
+          );
+          return {
+            from: from!,
+            to: to!,
+            points,
+            arrow: !!root.querySelector(`marker[id="${marker}"]`),
+          };
+        });
+        return { cards: [...cards.entries()], lines };
+      });
+    const check = async (river: Locator) => {
+      const { cards, lines } = await geometry(river);
+      const box = new Map(cards);
+      expect(lines.length).toBeGreaterThan(0);
+      const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
+      lines.forEach((l, i) => {
+        expect(l.arrow).toBe(true);
+        const from = box.get(l.from)!;
+        const to = box.get(l.to)!;
+        const [x1, y1] = l.points[0]!;
+        const [x2, y2] = l.points.at(-1)!;
+        expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
+        expect(x1 > from.left && x1 < from.right).toBe(true);
+        expect(Math.abs(y2 - to.top)).toBeLessThan(1);
+        expect(x2 > to.left && x2 < to.right).toBe(true);
+        for (const [[ax, ay], [bx, by]] of segs[i]!)
+          for (const [id, c] of cards) {
+            const crosses =
+              Math.max(ax, bx) > c.left + 1 &&
+              Math.min(ax, bx) < c.right - 1 &&
+              Math.max(ay, by) > c.top + 1 &&
+              Math.min(ay, by) < c.bottom - 1;
+            expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
+          }
+      });
+      const keys = segs.flatMap((s) => s.map(([[ax, ay], [bx, by]]) => `${ax},${ay},${bx},${by}`));
+      expect(new Set(keys).size).toBe(keys.length);
+    };
+    for (const theme of THEMES) {
+      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+      await river.scrollIntoViewIfNeeded();
+      await check(river);
+      await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+      await check(river);
+      await expect(river.locator('.bx-wg-line.lit .bx-wg-edge').first()).toHaveCSS(
+        'stroke-width',
+        '2.5px',
+      );
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    const narrow = page.locator(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`);
+    await narrow.scrollIntoViewIfNeeded();
+    await expect(narrow.locator('.bx-wg-line').first()).toBeAttached();
+    await check(narrow);
   });
 
   test('river (F-033-T03, F-033-T11): the Zoom select and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
