@@ -4,11 +4,12 @@
   "parent": "F-046",
   "title": "bx-swipe-confirm: swipe to confirm, with a tap fallback",
   "goal": "The owner confirms a consequential action on the phone by a swipe, and anyone can confirm it by a tap",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:F-191-T02 (NERV docs/design/F-191-T02.md, build part 6; owner 2026-12-09 \"manually (buttons?) commit and merge when green? swipe\", kept on 2026-12-11 with a tap on Approve as the other way): bx-swipe-confirm, a track dragged to its end confirms (pointer and touch) and emits confirm once; a partial drag springs back and confirms nothing",
     "A tap fallback: a button with the same accessible name, for keyboard, switch and screen-reader users and anyone who cannot swipe; the label in the host's words; a disabled state; motion removed under prefers-reduced-motion",
-    "A spec committed failing first; every theme and mode, axe clean, 320 px; a catalogue sample; a style guide line; CHANGELOG; released only with the owner's OK"
+    "A spec committed failing first; every theme and mode, axe clean, 320 px; a catalogue sample; a style guide line; CHANGELOG; released only with the owner's OK",
+    "2026-12-11 (NERV Queue B batch 11): implemented, spec committed failing first: bx-swipe-confirm (label, hint, disabled, confirm); a drag of the thumb to the end of the track (pointer capture, touch-action pan-y) emits confirm once and stays done, a partial or cancelled drag springs back; the track is aria-hidden and the button beside it, named with label, is the tap, key, switch and screen-reader path; the global reduced-motion rule stills the spring-back. Catalogue sample in every theme and in the 44 theme, mode and accent combinations; Playwright: mouse drag (partial and full), Enter on the button, disabled, a CDP touch drag at 320 px under reduced motion, axe in every theme. Assumption: after a confirm the control stays done and the host draws a new one to ask again. Closes with the release that carries it (the owner's OK)"
   ],
   "dependsOn": [],
   "resources": [

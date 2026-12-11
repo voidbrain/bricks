@@ -496,7 +496,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback (Planned).
+💻 **→** Next: F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -508,7 +508,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-046-t01"></a>F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7) |
+| 🟡 Medium | <a id="f-046-t01"></a>F-046-T01 — bx-swipe-confirm: swipe to confirm, with a tap fallback | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #249](https://github.com/voidbrain/bricks/pull/249) recorded (NERV Queue B batch 7) |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>

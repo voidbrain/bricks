@@ -29,6 +29,7 @@ import {
   BxSortableList,
   BxSpinner,
   BxStat,
+  BxSwipeConfirm,
   BxTabPanel,
   BxTabs,
   BxTag,
@@ -170,6 +171,7 @@ const SPRITE =
     BxSortableList,
     BxSpinner,
     BxStat,
+    BxSwipeConfirm,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -401,6 +403,17 @@ const SPRITE =
         <bx-toggle>Telemetry relay</bx-toggle>
         <bx-toggle [checked]="true">Auto reconnect</bx-toggle>
         <bx-toggle [disabled]="true">Maintenance lock</bx-toggle>
+      </div>
+
+      <h3>Swipe to confirm</h3>
+      <div class="swipe-demo">
+        <bx-swipe-confirm
+          label="Land #12"
+          hint="Swipe to land"
+          (confirm)="swipeConfirmed.set(swipeConfirmed() + 1)"
+        />
+        <p class="hint" aria-live="polite">Confirmations: {{ swipeConfirmed() }}</p>
+        <bx-swipe-confirm label="Land #13" hint="Swipe to land" [disabled]="true" />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -1277,6 +1290,11 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .swipe-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 28rem;
+    }
     .hint {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
@@ -1336,6 +1354,7 @@ const SPRITE =
 })
 export class App {
   protected readonly themes = THEMES;
+  protected readonly swipeConfirmed = signal(0);
   /** An invented 8 × 8 pixel-art sprite, inline: the catalogue loads nothing from another origin. */
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;

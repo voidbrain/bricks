@@ -4237,4 +4237,111 @@ test.describe('catalogue', () => {
       await c.loc.locator(c.datum).first().blur();
     }
   });
+
+  test('bx-swipe-confirm: a drag to the end confirms once, a partial drag springs back, the button confirms by key; axe in every theme (F-046-T01)', async ({
+    page,
+  }) => {
+    const confirmed = (theme: string) =>
+      page.locator(`section[data-bx-theme="${theme}"] .swipe-demo p`);
+    /** Drags the thumb of `swipe` by `by` px with the mouse, from its centre. */
+    const drag = async (swipe: Locator, by: number) => {
+      await swipe.scrollIntoViewIfNeeded();
+      const box = (await swipe.locator('.bx-swipe-thumb').boundingBox())!;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + by / 2, y, { steps: 4 });
+      await page.mouse.move(x + by, y, { steps: 4 });
+      await page.mouse.up();
+    };
+    const base = page.locator('section[data-bx-theme="base"] bx-swipe-confirm').first();
+    const thumb = base.locator('.bx-swipe-thumb');
+    await expect(base.locator('.bx-swipe-track')).toHaveAttribute('aria-hidden', 'true');
+    await base.scrollIntoViewIfNeeded();
+    const start = (await thumb.boundingBox())!;
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(start.x + start.width / 2 + 60, start.y + start.height / 2, { steps: 4 });
+    await expect(thumb).toHaveAttribute('style', /translateX\(60px\)/);
+    await page.mouse.up();
+    await expect(thumb).toHaveAttribute('style', /translateX\(0px\)/);
+    await expect(confirmed('base')).toHaveText('Confirmations: 0');
+    const track = (await base.locator('.bx-swipe-track').boundingBox())!;
+    await drag(base, track.width + 40);
+    await expect(confirmed('base')).toHaveText('Confirmations: 1');
+    await expect(base.getByRole('button', { name: 'Land #12' })).toBeDisabled();
+    await drag(base, track.width + 40);
+    await expect(confirmed('base')).toHaveText('Confirmations: 1');
+
+    const plain = page.locator('section[data-bx-theme="plain"] bx-swipe-confirm').first();
+    await plain.getByRole('button', { name: 'Land #12' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(confirmed('plain')).toHaveText('Confirmations: 2');
+
+    const off = page.locator('section[data-bx-theme="eva"] bx-swipe-confirm').nth(1);
+    await expect(off.getByRole('button', { name: 'Land #13' })).toBeDisabled();
+    await drag(off, track.width + 40);
+    await expect(off.locator('.bx-swipe-thumb')).toHaveAttribute('style', /translateX\(0px\)/);
+    await expect(confirmed('eva')).toHaveText('Confirmations: 2');
+
+    for (const theme of THEMES) {
+      // Axe on the samples only: section-wide runs are slow under load (B-036).
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] .swipe-demo`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('bx-swipe-confirm: a touch drag to the end confirms; still under reduced motion; fits 320 px (F-046-T01)', async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      reducedMotion: 'reduce',
+      viewport: { width: 320, height: 800 },
+    });
+    const page = await context.newPage();
+    await page.goto(baseURL ?? 'http://127.0.0.1:4300');
+    const swipe = page.locator('section[data-bx-theme="simple"] bx-swipe-confirm').first();
+    await swipe.scrollIntoViewIfNeeded();
+    const thumb = swipe.locator('.bx-swipe-thumb');
+    expect(
+      await thumb.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+    ).toBeLessThan(0.001);
+    const fits = await swipe.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const parts = [...el.querySelectorAll('.bx-swipe-track, .bx-swipe-tap')].map((p) =>
+        p.getBoundingClientRect(),
+      );
+      return parts.every(
+        (p) => p.left >= box.left - 1 && p.right <= box.right + 1 && p.height >= 44,
+      );
+    });
+    expect(fits, 'track and button inside the control and 44 px tall at 320 px').toBe(true);
+    const box = (await thumb.boundingBox())!;
+    const track = (await swipe.locator('.bx-swipe-track').boundingBox())!;
+    const y = box.y + box.height / 2;
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+      });
+    await touch('touchStart', box.x + box.width / 2);
+    for (let x = box.x + box.width / 2; x < track.x + track.width + 20; x += 20)
+      await touch('touchMove', x);
+    await touch('touchEnd', 0);
+    await expect(page.locator('section[data-bx-theme="simple"] .swipe-demo p')).toHaveText(
+      'Confirmations: 1',
+    );
+    await context.close();
+  });
 });
