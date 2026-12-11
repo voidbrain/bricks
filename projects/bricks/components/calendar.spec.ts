@@ -649,3 +649,83 @@ describe('BxCalendar planner (F-033-T10)', () => {
     expect(el.querySelector('button.bx-cal-daybtn')).toBeNull();
   });
 });
+
+// F-033-T13 (NERV F-181-T10): a session or a night itself is clickable, so the host opens its group panel.
+describe('BxCalendar session and night select (F-033-T13)', () => {
+  const sessions: CalendarSession[] = [
+    { id: 'S-A', date: '2026-12-08', label: 'Review', items: [] },
+    {
+      id: 'S-T',
+      date: '2026-12-09',
+      label: 'Timed',
+      items: [],
+      time: { start: '19:00', end: '20:00' },
+    },
+  ];
+  const nights: CalendarNightSlot[] = [
+    { id: 'N-A', date: '2026-12-08', items: [], hours: 6, model: 'night' },
+    {
+      id: 'N-T',
+      date: '2026-12-10',
+      items: [],
+      hours: 4,
+      model: 'night',
+      time: { start: '23:00', end: '03:00' },
+    },
+  ];
+  function calendar(inputs: Record<string, unknown> = {}) {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-08');
+    f.componentRef.setInput('sessions', sessions);
+    f.componentRef.setInput('nightSlots', nights);
+    for (const [k, v] of Object.entries(inputs)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    const picked: string[] = [];
+    f.componentInstance.sessionSelect.subscribe((s) => picked.push(`session:${s.id}`));
+    f.componentInstance.nightSelect.subscribe((n) => picked.push(`night:${n.id}`));
+    const moves: unknown[] = [];
+    f.componentInstance.sessionMove.subscribe((m) => moves.push(m));
+    return { f, el: f.nativeElement as HTMLElement, picked, moves };
+  }
+  const press = (sel: string, el: HTMLElement) => {
+    const host = el.querySelector(sel)!;
+    (host.tagName === 'BUTTON'
+      ? (host as HTMLButtonElement)
+      : host.querySelector('button')!
+    ).click();
+  };
+
+  it('a click on a session or a night card in the week emits it, timed or not', () => {
+    const { el, picked } = calendar();
+    press('[data-cal-day="2026-12-08"] [data-cal-session="S-A"]', el);
+    press('[data-cal-day="2026-12-08"] [data-cal-night="N-A"]', el);
+    press('[data-cal-at="2026-12-09"] [data-cal-session="S-T"]', el);
+    press('[data-cal-at="2026-12-10"] [data-cal-night="N-T"]', el);
+    expect(picked).toEqual(['session:S-A', 'night:N-A', 'session:S-T', 'night:N-T']);
+  });
+
+  it('a click on a session or a night chip in the month and the planner emits it; a night chip is a button', () => {
+    for (const inputs of [{ view: 'month' }, { planner: true }]) {
+      const { el, picked } = calendar(inputs);
+      expect(el.querySelector('[data-cal-night="N-A"]')!.tagName).toBe('BUTTON');
+      press('[data-cal-session="S-A"]', el);
+      press('[data-cal-night="N-A"]', el);
+      expect(picked).toEqual(['session:S-A', 'night:N-A']);
+    }
+  });
+
+  it('moving a session by arrow keys or by drag emits only sessionMove', () => {
+    for (const inputs of [{}, { view: 'month' }]) {
+      const { el, picked, moves } = calendar(inputs);
+      const host = el.querySelector('[data-cal-session="S-A"]')!;
+      const target = host.tagName === 'BUTTON' ? host : host.querySelector('button')!;
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      target.dispatchEvent(new Event('dragstart', { bubbles: true }));
+      el.querySelector('[data-cal-day="2026-12-11"]')!.dispatchEvent(
+        new Event('drop', { bubbles: true, cancelable: true }),
+      );
+      expect(moves).toHaveLength(2);
+      expect(picked).toEqual([]);
+    }
+  });
+});
