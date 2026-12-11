@@ -24,14 +24,22 @@ import {
   type BatchBandLabels,
   type BatchBandStatus,
 } from './batch-band';
+import { GANTT_ZOOMS, type GanttZoom } from './gantt';
+import { BxSelect } from './select';
 import { BxTabPanel, BxTabs } from './tabs';
 
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
 export type RiverZone = (typeof RIVER_ZONES)[number];
 
-/** The time zoom, from the closest (hours) to the farthest (genes, one cell per step). */
-export const RIVER_ZOOMS = ['hours', 'day', 'week', 'genes'] as const;
-export type RiverZoom = (typeof RIVER_ZOOMS)[number];
+/** The time zoom (F-033-T11, owner 2026-12-11): bx-gantt's levels, from Day to All. */
+export type RiverZoom = GanttZoom;
+export const RIVER_ZOOMS: readonly RiverZoom[] = GANTT_ZOOMS.map((z) => z.id);
+
+/** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
+export interface RiverQueue {
+  readonly name: string;
+  readonly start?: string;
+}
 
 /** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
 export interface RiverBatch extends BatchBandItem {
@@ -174,14 +182,14 @@ export interface RiverLabels {
   readonly unplanned: string;
   /** Names the river's own scroll area (F-041-T01). */
   readonly river: string;
-  /** Names the zoom controls. */
+  /** Names the zoom select. */
   readonly zoom: string;
-  readonly zoomIn: string;
-  readonly zoomOut: string;
-  readonly hours: string;
-  readonly day: string;
-  readonly week: string;
-  readonly genes: string;
+  /** Each zoom level's word (bx-gantt's labels by default). */
+  readonly zoomLevels: Partial<Record<RiverZoom, string>>;
+  /** A queue head's Stack toggle (F-033-T11). */
+  readonly stack: string;
+  /** The button that scrolls back to the now line. */
+  readonly now: string;
   /** The bands' words (F-033-T04): each status word, the done count's word and the hours left's word. */
   readonly status: Partial<Record<BatchBandStatus, string>>;
   readonly done: string;
@@ -224,12 +232,9 @@ const DEFAULT_LABELS: RiverLabels = {
   planned: 'planned',
   unplanned: 'unplanned',
   zoom: 'Zoom',
-  zoomIn: 'Zoom in',
-  zoomOut: 'Zoom out',
-  hours: 'Hours',
-  day: 'Day',
-  week: 'Week',
-  genes: 'Genes',
+  zoomLevels: {},
+  stack: 'Stack',
+  now: 'Now',
   status: {},
   done: 'done',
   hoursLeft: 'h left',
@@ -255,8 +260,11 @@ const RIVER_PHONE_WIDTH = 480;
 export interface RiverLink {
   readonly from: string;
   readonly to: string;
-  /** `needs`: the selected batch needs `from`; `waits`: `to` waits on the selected batch. */
-  readonly kind: 'needs' | 'waits';
+  /**
+   * `needs`: `to` needs `from` (for the selection: the selected batch needs `from`); `waits`: `to` waits on the
+   * selected batch; `queue` (F-033-T05): `to` follows `from` in its queue.
+   */
+  readonly kind: 'needs' | 'waits' | 'queue';
 }
 
 /** The dependency lines of the selected batch: from each batch it needs, and to each batch that waits on it. */
@@ -278,10 +286,41 @@ export function riverLinks(
   return [...needs, ...waits];
 }
 
+/**
+ * F-033-T05: every line, with no selection: each batch or pool step from what it needs, and each batch (not past)
+ * from the one before it in its queue, unless a dependency already joins them.
+ */
+export function riverAllLinks(
+  batches: readonly RiverBatch[],
+  pool: readonly Pick<RiverPoolStep, 'id' | 'dependsOn'>[] = [],
+): RiverLink[] {
+  const known = new Set([...batches, ...pool].map((b) => b.id));
+  const out = [...batches, ...pool].flatMap((b) =>
+    (b.dependsOn ?? [])
+      .filter((id) => known.has(id))
+      .map((id): RiverLink => ({ from: id, to: b.id, kind: 'needs' })),
+  );
+  const joined = new Set(out.map((l) => `${l.from}>${l.to}`));
+  const order: readonly RiverZone[] = RIVER_ZONES;
+  const flowing = batches
+    .filter((b) => b.zone !== 'past')
+    .sort((a, b) => order.indexOf(a.zone) - order.indexOf(b.zone));
+  const last = new Map<string, string>();
+  for (const b of flowing) {
+    const before = last.get(b.queue);
+    if (before !== undefined && !joined.has(`${before}>${b.id}`))
+      out.push({ from: before, to: b.id, kind: 'queue' });
+    last.set(b.queue, b.id);
+  }
+  return out;
+}
+
 interface RiverPath {
   readonly key: string;
   readonly d: string;
   readonly kind: RiverLink['kind'];
+  /** A line of the selected batch, drawn stronger (F-033-T05). */
+  readonly strong: boolean;
 }
 
 /**
@@ -290,15 +329,17 @@ interface RiverPath {
  * `bx-batch-band`s; narrower than a phone, one queue shows at a time, chosen with `bx-tabs`. The future zone also
  * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blocked work as one folded
  * Blocked (N) group of step rows that say what each waits on (F-033-T06; red only for a problem). A band's click selects it (`[(selected)]`)
- * and emits `open`; the selection's dependency lines are drawn, solid to what it needs and dashed to what waits on
- * it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
+ * and emits `open`; every dependency line is drawn thin (F-033-T05: needs, and consecutive batches in a queue), the
+ * selection's stronger, solid to what it needs and dashed to what waits on it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
  *
  * F-033-T08 (owner decision 2026-12-11: a flow): under the queues the future flows on as the `pool` of work in no
  * batch yet, its estimate labels as positions on a line that continues the now line, crossed by day lines; each
  * step a chip that opens it, drags its id and asks for its menu; `milestones` under their label; folded Blocked and
  * Parked groups close it. The time zoom
- * (`[(zoom)]`: hours, day, week, genes) changes with two buttons or Ctrl and the wheel (a trackpad pinch); from week
- * out the bands show as genes. Zooming keeps the selected batch in view, else the now line.
+ * (`[(zoom)]`, bx-gantt's levels from Day to All, F-033-T11) is a select named Zoom, or Ctrl and the wheel (a
+ * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
+ * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
+ * (`--bx-river-column`), a later queue's dashed head, a Stack toggle per head (`stackToggle`, `stacked`).
  */
 @Component({
   selector: 'bx-river',
@@ -309,6 +350,7 @@ interface RiverPath {
     BxDisclosure,
     BxIcon,
     BxMeter,
+    BxSelect,
     BxStepCard,
     BxTabs,
     BxTabPanel,
@@ -364,28 +406,21 @@ interface RiverPath {
       <ng-container *ngTemplateOutlet="body" />
     }
     <ng-template #body>
-    <div class="bx-rv-zoom" role="group" [attr.aria-label]="words().zoom">
-      <button
-        type="button"
-        class="bx-rv-zoom-btn"
-        data-zoom-step="out"
-        [attr.aria-label]="words().zoomOut"
-        [disabled]="zoomAt() === zooms.length - 1"
-        (click)="step(1)"
-      >
-        −
-      </button>
-      <span class="bx-rv-zoom-level" aria-live="polite">{{ words()[zoom()] }}</span>
-      <button
-        type="button"
-        class="bx-rv-zoom-btn"
-        data-zoom-step="in"
-        [attr.aria-label]="words().zoomIn"
-        [disabled]="zoomAt() === 0"
-        (click)="step(-1)"
-      >
-        +
-      </button>
+    <div class="bx-rv-tools">
+      @if (nowAway()) {
+        <button type="button" class="bx-rv-nowbtn" (click)="toNow()">
+          <span aria-hidden="true">↕</span>&ngsp;{{ words().now }}
+        </button>
+      }
+      <span class="bx-rv-zoom">
+        <span aria-hidden="true">{{ words().zoom }}:</span>
+        <bx-select
+          [options]="zoomOptions()"
+          [ariaLabel]="words().zoom"
+          [value]="zoom()"
+          (valueChange)="setZoom($event)"
+        />
+      </span>
     </div>
     @if (narrow()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
@@ -405,6 +440,7 @@ interface RiverPath {
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
+        (scroll)="checkNow()"
         (pointerdown)="panStart($event)"
         (pointermove)="panMove($event)"
         (pointerup)="panEnd($event)"
@@ -419,7 +455,27 @@ interface RiverPath {
         @if (!narrow()) {
           <div class="bx-rv-cols">
             @for (q of columns(); track q) {
-              <span class="bx-rv-head" [attr.data-whatif]="isAdded(q) ? '' : null">{{ q }}</span>
+              <div
+                class="bx-rv-head"
+                [attr.data-later]="startOf(q) ? '' : null"
+                [attr.data-whatif]="isAdded(q) ? '' : null"
+                [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
+              >
+              >
+                <span class="bx-rv-head-name">{{ q }}</span>
+                @if (startOf(q); as start) {
+                  <span class="bx-rv-head-start">{{ start }}</span>
+                }
+                <button
+                  type="button"
+                  class="bx-rv-stack"
+                  [attr.aria-pressed]="isStacked(q)"
+                  [attr.aria-label]="words().stack + ' ' + q"
+                  (click)="stackToggle.emit(q)"
+                >
+                  {{ words().stack }}
+                </button>
+              </div>
             }
           </div>
         }
@@ -464,6 +520,11 @@ interface RiverPath {
             <div class="bx-rv-cols">
               @for (q of columns(); track q) {
                 <div class="bx-rv-col">
+                  @if (startZone().get(q) === zone) {
+                    <p class="bx-rv-start" [attr.data-queue-start]="q" [attr.title]="startOf(q)">
+                      {{ startOf(q) }}
+                    </p>
+                  }
                   @for (b of byZone()[zone]; track b.id) {
                     @if (b.queue === q) {
                       <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
@@ -482,7 +543,12 @@ interface RiverPath {
                       </p>
                     }
                     <div class="bx-rv-pool-group" [attr.data-pool-group]="g.group.id">
-                      @if (g.group.count !== undefined) {
+                      @if (far()) {
+                        <p class="bx-rv-pool-label">
+                          {{ g.group.label }} · {{ g.group.count ?? g.group.steps?.length ?? 0 }}
+                          {{ words().steps }}
+                        </p>
+                      } @else if (g.group.count !== undefined) {
                         <button
                           type="button"
                           class="bx-rv-pool-label"
@@ -494,7 +560,7 @@ interface RiverPath {
                       } @else {
                         <p class="bx-rv-pool-label">{{ g.group.label }}</p>
                       }
-                      @if (g.open && g.group.steps?.length) {
+                      @if (!far() && g.open && g.group.steps?.length) {
                         <ul class="bx-rv-chips">
                           @for (s of g.group.steps; track s.id) {
                             <li>
@@ -571,7 +637,12 @@ interface RiverPath {
         }
         <svg class="bx-rv-lines" aria-hidden="true">
           @for (p of paths(); track p.key) {
-            <path class="bx-rv-line" [attr.d]="p.d" [attr.data-kind]="p.kind" />
+            <path
+              class="bx-rv-line"
+              [attr.d]="p.d"
+              [attr.data-kind]="p.kind"
+              [attr.data-strong]="p.strong ? '' : null"
+            />
           }
         </svg>
       </div>
@@ -622,12 +693,12 @@ interface RiverPath {
         [attr.data-batch-id]="b.id"
         [attr.data-link]="linkOf(b.id)"
         [batch]="b"
-        [genes]="genes()"
         [statusLabels]="words().status"
         [doneLabel]="words().done"
         [hoursLeftLabel]="words().hoursLeft"
         [labels]="words().band"
         [queued]="b.zone === 'queued'"
+        [stacked]="isStacked(b.queue)"
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
@@ -645,35 +716,50 @@ interface RiverPath {
       display: block;
       min-inline-size: 0;
     }
-    .bx-rv-zoom {
+    .bx-rv-tools {
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: var(--bx-space-2);
       margin-block-end: var(--bx-space-2);
       font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
     }
-    .bx-rv-zoom-level {
-      min-inline-size: 4em;
-      text-align: center;
+    .bx-rv-zoom {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
     }
-    .bx-rv-zoom-btn {
-      min-inline-size: 36px;
-      min-block-size: 36px;
+    .bx-rv-nowbtn,
+    .bx-rv-stack {
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
       background: var(--bx-surface);
       color: var(--bx-text);
       font: inherit;
+      white-space: nowrap;
       cursor: pointer;
     }
-    .bx-rv-zoom-btn:focus-visible {
+    .bx-rv-nowbtn {
+      min-block-size: 36px;
+      color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-stack {
+      flex: none;
+      margin-inline-start: auto;
+      font-weight: normal;
+    }
+    .bx-rv-stack[aria-pressed='true'] {
+      border-color: var(--bx-accent);
+      color: var(--bx-accent);
+    }
+    .bx-rv-nowbtn:focus-visible,
+    .bx-rv-stack:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
-    }
-    .bx-rv-zoom-btn:disabled {
-      color: var(--bx-text-muted);
-      cursor: default;
     }
     .bx-rv-dayline {
       display: flex;
@@ -927,7 +1013,7 @@ interface RiverPath {
     }
     .bx-rv-cols {
       display: grid;
-      grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, 1fr));
+      grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, var(--bx-river-column)));
       gap: var(--bx-space-3);
     }
     .bx-rv-head,
@@ -935,6 +1021,40 @@ interface RiverPath {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-head {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+      padding-block-end: var(--bx-space-1);
+      border-block-end: var(--bx-line-width) solid transparent;
+      white-space: nowrap;
+    }
+    .bx-rv-head[data-later] {
+      border-block-end: var(--bx-line-width) dashed var(--bx-text-muted);
+    }
+    .bx-rv-head-name,
+    .bx-rv-head-start,
+    .bx-rv-start {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-rv-head-name {
+      flex: none;
+      max-inline-size: 60%;
+    }
+    .bx-rv-head-start {
+      font-weight: normal;
+    }
+    .bx-rv-start {
+      margin: 0;
+      padding-block-start: var(--bx-space-1);
+      border-block-start: var(--bx-line-width) dashed var(--bx-text-muted);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
     }
     .bx-rv-zone {
       display: grid;
@@ -996,6 +1116,10 @@ interface RiverPath {
     }
     .bx-rv-line {
       fill: none;
+      stroke: var(--bx-text-muted);
+      stroke-width: 1;
+    }
+    .bx-rv-line[data-strong] {
       stroke: var(--bx-accent);
       stroke-width: 2;
     }
@@ -1005,8 +1129,10 @@ interface RiverPath {
   `,
 })
 export class BxRiver {
-  /** The queue names, one column each, left to right; a batch's `queue` picks its column. */
-  readonly queues = input.required<readonly string[]>();
+  /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
+  readonly queues = input.required<readonly (string | RiverQueue)[]>();
+  /** F-033-T11: the queues drawn stacked (`bx-batch-band`'s stacked look): every queue, or the names listed. */
+  readonly stacked = input<boolean | readonly string[]>(false);
   readonly batches = input.required<readonly RiverBatch[]>();
   /** The present, for example "now 16:40". */
   readonly nowLabel = input.required<string>();
@@ -1052,12 +1178,43 @@ export class BxRiver {
   readonly stepMenu = output<RiverStepMenu>();
   /** A folded group opened with no steps: the host may give them. */
   readonly groupExpand = output<string>();
+  /** F-033-T11: a queue head's Stack toggle, with the queue's name; the host changes `stacked`. */
+  readonly stackToggle = output<string>();
 
   protected readonly zones = RIVER_ZONES;
-  protected readonly zooms = RIVER_ZOOMS;
-  protected readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
-  protected readonly genes = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('week'));
+  private readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
+  /** From Month out the pool folds each group to its label and count. */
+  protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  protected readonly zoomOptions = computed(() =>
+    GANTT_ZOOMS.map((z) => ({ value: z.id, label: this.words().zoomLevels[z.id] ?? z.label })),
+  );
+  protected setZoom(value: string): void {
+    const zoom = RIVER_ZOOMS.find((z) => z === value);
+    if (zoom) this.zoom.set(zoom);
+  }
+  private readonly queueItems = computed(() =>
+    this.queues().map((q): RiverQueue => (typeof q === 'string' ? { name: q } : q)),
+  );
+  protected startOf(queue: string): string | undefined {
+    return this.queueItems().find((q) => q.name === queue)?.start;
+  }
+  /** The zone where a later queue's first band (not past) sits, where its start line goes. */
+  protected readonly startZone = computed(() => {
+    const out = new Map<string, RiverZone>();
+    for (const q of this.queueItems()) {
+      if (!q.start) continue;
+      const zone = (['running', 'queued', 'future'] as const).find((z) =>
+        this.byZone()[z].some((b) => b.queue === q.name),
+      );
+      if (zone) out.set(q.name, zone);
+    }
+    return out;
+  });
+  protected isStacked(queue: string): boolean {
+    const stacked = this.stacked();
+    return stacked === true || (Array.isArray(stacked) && stacked.includes(queue));
+  }
   protected checkTone(state: RiverCheckState): BadgeTone {
     return CHECK_TONE[state];
   }
@@ -1137,9 +1294,10 @@ export class BxRiver {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly width = signal(0);
   protected readonly narrow = computed(() => this.width() > 0 && this.width() < RIVER_PHONE_WIDTH);
-  protected readonly tab = linkedSignal(() => this.queues()[0] ?? '');
-  protected readonly tabs = computed(() => this.queues().map((q) => ({ id: q, label: q })));
-  protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.queues()));
+  private readonly names = computed(() => this.queueItems().map((q) => q.name));
+  protected readonly tab = linkedSignal(() => this.names()[0] ?? '');
+  protected readonly tabs = computed(() => this.names().map((q) => ({ id: q, label: q })));
+  protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.names()));
 
   protected readonly byZone = computed(() => {
     const out: Record<RiverZone, RiverBatch[]> = { past: [], running: [], queued: [], future: [] };
@@ -1158,6 +1316,18 @@ export class BxRiver {
   private readonly links = computed(() =>
     riverLinks(this.batches(), this.selected(), this.poolSteps()),
   );
+  /** F-033-T05: the selection's lines, strong, then every other line, thin. */
+  private readonly drawn = computed(() => {
+    const strong = this.links();
+    const keys = new Set(strong.map((l) => `${l.from}>${l.to}`));
+    const thin = riverAllLinks(this.batches(), this.poolSteps()).filter(
+      (l) => !keys.has(`${l.from}>${l.to}`),
+    );
+    return [
+      ...strong.map((l) => ({ ...l, strong: true })),
+      ...thin.map((l) => ({ ...l, strong: false })),
+    ];
+  });
   protected readonly paths = signal<readonly RiverPath[]>([]);
 
   constructor() {
@@ -1173,9 +1343,16 @@ export class BxRiver {
       earlyRead: () => {
         this.width();
         this.columns();
-        return this.measure(this.links());
+        this.zoom();
+        return this.measure(this.drawn());
       },
       write: (paths) => this.paths.set(paths()),
+    });
+    // F-033-T11: new content or width may move the now line out of view (or back).
+    afterRenderEffect(() => {
+      this.batches();
+      this.width();
+      this.checkNow();
     });
     let shown: RiverZoom | null = null;
     afterRenderEffect(() => {
@@ -1185,7 +1362,21 @@ export class BxRiver {
     });
   }
 
-  protected step(by: 1 | -1): void {
+  /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
+  protected readonly nowAway = signal(false);
+  protected checkNow(): void {
+    const area = this.host.querySelector('.bx-rv-scroll');
+    const now = this.host.querySelector('.bx-rv-now');
+    if (!area || !now) return;
+    const a = area.getBoundingClientRect();
+    const n = now.getBoundingClientRect();
+    this.nowAway.set(n.bottom < a.top || n.top > a.bottom);
+  }
+  protected toNow(): void {
+    this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
+  }
+
+  private step(by: 1 | -1): void {
     const at = Math.min(RIVER_ZOOMS.length - 1, Math.max(0, this.zoomAt() + by));
     this.zoom.set(RIVER_ZOOMS[at]!);
   }
@@ -1256,7 +1447,7 @@ export class BxRiver {
   }
 
   /** Each line from the bottom of the earlier band to the top of the later one, in the river's own box. */
-  private measure(links: readonly RiverLink[]): RiverPath[] {
+  private measure(links: readonly (RiverLink & { strong: boolean })[]): RiverPath[] {
     const river = this.host.querySelector('.bx-rv');
     if (!river) return [];
     const origin = river.getBoundingClientRect();
@@ -1279,6 +1470,7 @@ export class BxRiver {
         key: `${l.from}>${l.to}`,
         d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`,
         kind: l.kind,
+        strong: l.strong,
       });
     }
     return out;

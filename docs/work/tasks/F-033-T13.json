@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-calendar: a click on a session or a night emits it, so the host opens its group panel",
   "goal": "NERV's calendar and river open the same group panel for a batch, a session or a night",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:F-181-T10 (found 2026-12-11 by Queue A batch 24): the river and the calendar must open one group panel (bx-group-panel); bx-calendar emits itemSelect for item cards and slotSelect for a free slot, but nothing for a click or Enter on a session or a night itself, so the calendar cannot open it",
     "A spec committed failing first: a click or Enter on a session (chip or block card) emits sessionSelect with the session, and on a night emits nightSelect with the night slot, in the week (timed or not), the month and the planner; dragging or moving a session by arrow keys still emits only sessionMove",
@@ -51,6 +51,10 @@
     {
       "pr": 245,
       "note": "Queue A batch 24"
+    },
+    {
+      "pr": 250,
+      "note": "Queue A batch 25"
     }
   ]
 }

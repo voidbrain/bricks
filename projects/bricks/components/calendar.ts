@@ -320,6 +320,7 @@ function mondayOf(day: number): number {
                     [attr.aria-label]="startOf(s) + s.label + ', ' + s.date + stateText(s)"
                     (dragstart)="onDragStart($event, s.id)"
                     (keydown)="onSessionKey($event, s)"
+                    (click)="sessionSelect.emit(s)"
                     (dragover)="onDragOver($event, 'slot:' + s.id)"
                     (drop)="onDrop($event, day.iso, s.id)"
                   >
@@ -338,16 +339,18 @@ function mondayOf(day: number): number {
               }
               @for (n of day.nights; track n.id) {
                 @if (compact()) {
-                  <span
+                  <button
+                    type="button"
                     class="bx-cal-chip night"
                     [attr.data-cal-night]="n.id"
                     [attr.data-state]="n.state ?? null"
                     [attr.data-drop-over]="dropOver() === 'slot:' + n.id ? '' : null"
                     (dragover)="onDragOver($event, 'slot:' + n.id)"
                     (drop)="onDrop($event, day.iso, n.id)"
-                    >{{ startOf(n) }}{{ n.hours }} h · {{ n.model }}@if (n.state) {
+                    (click)="nightSelect.emit(n)"
+                  >{{ startOf(n) }}{{ n.hours }} h · {{ n.model }}@if (n.state) {
                       <span class="bx-sr-only">{{ slotWords()[n.state] }}</span>
-                    }</span
+                    }</button
                   >
                 } @else {
                   <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
@@ -424,11 +427,18 @@ function mondayOf(day: number): number {
         (keydown)="onSessionKey($event, s)"
         (cardDragStart)="onDragStart($event, s.id)"
         (cardKey)="onSessionKey($event, s)"
+        (open)="sessionSelect.emit(s)"
       />
       <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: s.items }" />
     </ng-template>
     <ng-template #nightBlock let-n>
-      <bx-step-card class="bx-cal-card" size="block" [item]="nightCard(n)" [attr.data-cal-night]="n.id" />
+      <bx-step-card
+        class="bx-cal-card"
+        size="block"
+        [item]="nightCard(n)"
+        [attr.data-cal-night]="n.id"
+        (open)="nightSelect.emit(n)"
+      />
       <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: n.items }" />
       @if (n.free) {
         <button type="button" class="bx-cal-free" [attr.data-cal-free]="n.id" (click)="slotSelect.emit(n)">
@@ -601,7 +611,7 @@ function mondayOf(day: number): number {
     }
     .bx-cal-chip.night {
       line-height: 22px;
-      cursor: default;
+      cursor: pointer;
     }
     /* F-033-T10: the planner's cells: session and night side by side, the state's border, drops and the picked day. */
     .bx-cal-day.layers {
@@ -742,6 +752,10 @@ export class BxCalendar {
   readonly nightSlots = input<readonly CalendarNightSlot[]>([]);
   /** Emitted when a session is moved to another day by drag-and-drop or keyboard. */
   readonly sessionMove = output<{ id: string; date: string }>();
+  /** F-033-T13: a click or Enter on a session (chip or card) gives it, so the host opens its panel. */
+  readonly sessionSelect = output<CalendarSession>();
+  /** F-033-T13: a click or Enter on a night (chip or card) gives it. */
+  readonly nightSelect = output<CalendarNightSlot>();
   /** F-034-T01: days off and holidays, each marked with an icon and words. */
   readonly marks = input<readonly CalendarDayMark[]>([]);
   readonly markLabels = input<Partial<CalendarMarkLabels>>({});
