@@ -629,7 +629,7 @@ const SPRITE =
       <h3>Group panel</h3>
       <div class="group-panel-demo" data-testid="group-panel">
         <bx-group-panel
-          heading="Night run, Thursday"
+          [heading]="'Night run, Thursday (' + key + ')'"
           kind="Night run"
           [meta]="['Queue A', 'starts 22:00', '5 h']"
           [steps]="groupSteps"

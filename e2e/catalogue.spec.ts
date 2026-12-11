@@ -802,7 +802,7 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const panel = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-events"]`);
-      const region = panel.getByRole('region', { name: 'Night run, Thursday' });
+      const region = panel.getByRole('region', { name: `Night run, Thursday (${theme})` });
       await expect(region).toBeVisible();
       await region.getByRole('button', { name: /S-12/ }).click();
       await expect(events).toHaveText('step: S-12');
