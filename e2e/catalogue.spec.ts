@@ -4266,7 +4266,7 @@ test.describe('catalogue', () => {
     // Every visible text in a chip is whole: no ellipsis, nothing clipped sideways or below.
     const cut = (chip: Locator) =>
       chip.evaluate((el) =>
-        [el, ...Array.from(el.querySelectorAll('span'))]
+        [el, ...Array.from(el.querySelectorAll('span:not(.bx-sr-only)'))]
           .filter((e) => (e as HTMLElement).offsetParent !== null)
           .filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
           .map((e) => e.textContent!.trim()),
