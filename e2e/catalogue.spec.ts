@@ -81,6 +81,65 @@ function contrastFailures(root: Element): string[] {
 }
 
 /**
+ * Controls drawn in light colours on a dark root (B-037-T01): every select, input, textarea and button under it,
+ * Bricks or native, whose opaque background is lighter than the root's surfaces and is none of its fills (accent,
+ * status, brand, focus), or whose text is the user agent's black on a dark ground. Runs in the page, so it closes over nothing.
+ */
+function lightControls(root: Element): string[] {
+  const probe = document.createElement('span');
+  root.append(probe);
+  const colour = (token: string) => {
+    probe.style.color = `var(${token})`;
+    return getComputedStyle(probe).color;
+  };
+  const parts = (value: string) => {
+    const n = value.match(/[\d.]+/g)!.map(Number);
+    const c = value.startsWith('color(srgb') ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3);
+    return [...c, n[3] ?? 1];
+  };
+  const lum = (value: string) => {
+    const [r, g, b] = parts(value).map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const fills = new Set(
+    [
+      '--bx-accent',
+      '--bx-ok',
+      '--bx-warn',
+      '--bx-danger',
+      '--bx-info',
+      '--bx-brand-bg',
+      '--bx-focus',
+    ].map(colour),
+  );
+  const limit = Math.max(
+    ...['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken'].map((t) => lum(colour(t))),
+  );
+  probe.remove();
+  const out: string[] = [];
+  for (const el of Array.from(root.querySelectorAll('select, input, textarea, button'))) {
+    if (el.matches('input[type=checkbox], input[type=radio], input[type=range], input[type=color]'))
+      continue;
+    const s = getComputedStyle(el);
+    const name = `${el.tagName.toLowerCase()}.${el.className || '-'} "${(el.textContent ?? '').trim().slice(0, 20)}"`;
+    const bg = s.backgroundColor;
+    // The ground the text sits on: the nearest opaque background, the control's own or an ancestor's.
+    let ground: Element | null = el;
+    while (ground && parts(getComputedStyle(ground).backgroundColor)[3]! < 0.5)
+      ground = ground.parentElement;
+    const under = ground ? getComputedStyle(ground).backgroundColor : 'rgb(255, 255, 255)';
+    if (s.color === 'rgb(0, 0, 0)' && lum(under) <= limit + 0.01)
+      out.push(`${name}: black text on ${under}`);
+    if (parts(bg)[3]! >= 0.5 && !fills.has(bg) && lum(bg) > limit + 0.01)
+      out.push(`${name}: background ${bg}`);
+  }
+  return out;
+}
+
+/**
  * The tokens no style rule matching this element itself declares. A computed-value check would miss a token a theme
  * forgot, because it inherits from the theme around it (base on :root); this reads the theme's own rules.
  */
@@ -411,6 +470,43 @@ test.describe('catalogue', () => {
       await page.keyboard.press('Escape');
       await expect(menu).toBeHidden();
     }
+  });
+
+  test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const text =
+      'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`);
+      await expect(demo.locator('pre')).toHaveText(text);
+      await expect(demo.locator('pre')).toHaveCSS('white-space', 'pre');
+      const status = demo.getByRole('status');
+      await expect(status).toHaveText('');
+      await demo.getByRole('button', { name: `Copy the commands (${theme})` }).click();
+      await expect(status).toHaveText('Copied');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    const pre = page.locator('[data-testid="copy-block"] pre').first();
+    expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await pre.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
@@ -832,6 +928,35 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('no control is drawn in light colours in a dark theme or a dark host wrapper (B-037-T01)', async ({
+    page,
+  }) => {
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-mode', 'dark');
+    for (const theme of THEMES) {
+      await page.selectOption('#variant-theme', theme);
+      await expect(preview).toHaveAttribute('data-bx-theme', theme);
+      await expect(preview).toHaveAttribute('data-bx-mode', 'dark');
+      expect(await preview.evaluate(lightControls), theme).toEqual([]);
+    }
+    // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light
+    // section in plain's dark values, marked with the documented host hook and no data-bx-theme.
+    const host = page.locator('section[data-bx-theme="base"] > [data-bx-host]');
+    await page.locator('section[data-bx-theme="base"]').evaluate(
+      (section, tokens) => {
+        const dark = getComputedStyle(document.querySelector('section[data-bx-theme="plain"]')!);
+        const wrapper = document.createElement('div');
+        wrapper.setAttribute('data-bx-host', '');
+        wrapper.style.colorScheme = 'dark';
+        for (const t of tokens) wrapper.style.setProperty(t, dark.getPropertyValue(t));
+        wrapper.append(...Array.from(section.childNodes));
+        section.append(wrapper);
+      },
+      [...SEMANTIC_TOKENS],
+    );
+    expect(await host.evaluate(lightControls)).toEqual([]);
+  });
+
   test('card header: a named region with a heading and meta; eva fills the bar and glows', async ({
     page,
   }) => {
@@ -1190,6 +1315,47 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('icon button tooltip (B-038-T01): at the inline end of a 320 px panel it stays inside, adds no scroll and has no button border', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
+      const close = demo.getByRole('button', { name: 'Close' });
+      await close.focus();
+      const tip = demo.locator('bx-icon-button [role="tooltip"]');
+      await expect(tip).toBeVisible();
+      const [panel, box] = await Promise.all([
+        demo.locator('.bx-gp').evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, scroll: el.scrollWidth - el.clientWidth };
+        }),
+        tip.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, border: getComputedStyle(el).borderTopWidth };
+        }),
+      ]);
+      expect(box.right, theme).toBeLessThanOrEqual(panel.right);
+      expect(box.right, theme).toBeLessThanOrEqual(320);
+      expect(box.left, theme).toBeGreaterThanOrEqual(panel.left);
+      expect(panel.scroll, theme).toBeLessThanOrEqual(0);
+      expect(box.border, theme).toBe('0px');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, theme).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('Escape');
+    }
   });
 
   test('search popover (F-035-T01): typing opens results by kind, arrows and Enter open one, toggles filter, axe with it open in every theme', async ({
@@ -4129,6 +4295,74 @@ test.describe('catalogue', () => {
       await mode.click();
       await expect(cal.locator('[data-cal-toggle]')).toHaveCount(0);
     }
+  });
+
+  test('bx-calendar chips (B-039-T01): a narrow chip shows its icon and time, never a cut word; wide month chips wrap; the month fills its box', async ({
+    page,
+  }) => {
+    // Every visible text in a chip is whole: no ellipsis, nothing clipped sideways or below.
+    const cut = (chip: Locator) =>
+      chip.evaluate((el) =>
+        [el, ...Array.from(el.querySelectorAll('span:not(.bx-sr-only)'))]
+          .filter((e) => (e as HTMLElement).offsetParent !== null)
+          .filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
+          .map((e) => e.textContent!.trim()),
+      );
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const planner = section.locator('[data-testid="calendar-planner"]');
+      const session = planner.locator('[data-cal-session="P-S1"]');
+      const night = planner.locator('[data-cal-night="P-N1"]');
+      for (const chip of [session, night]) {
+        await expect(chip.locator('bx-icon')).toBeVisible();
+        await expect(chip.locator('.bx-cal-chip-words')).toBeHidden();
+        expect(await cut(chip), theme).toEqual([]);
+      }
+      await expect(session.locator('.bx-cal-chip-time')).toHaveText('19:00');
+      await expect(session).toHaveAttribute('title', '19:00 Review');
+      await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);
+      await expect(night).toHaveAttribute('title', '6 h · night');
+      await expect(night).toHaveAccessibleName(/6 h · night/);
+      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      await cal.locator('[data-cal-view="month"]').click();
+      const owner = cal.locator('.bx-cal-chip', { hasText: 'Owner check' });
+      await expect(owner.locator('.bx-cal-chip-time')).toBeVisible();
+      await expect(owner.locator('.bx-cal-chip-words')).toBeHidden();
+      await expect(owner).toHaveAttribute('title', '19:00 Owner check');
+      expect(await cut(owner), theme).toEqual([]);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await cal.locator('[data-cal-view="week"]').click();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // A wide month: the grid fills its box, and every chip shows its whole words, wrapped.
+    await page.setViewportSize({ width: 1200, height: 900 });
+    const cal = page.locator(
+      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
+    );
+    await cal.locator('[data-cal-view="month"]').click();
+    const [grid, box] = await Promise.all([
+      cal.locator('.bx-cal-grid').evaluate((el) => el.getBoundingClientRect().width),
+      cal.locator('.bx-cal-scroll').evaluate((el) => el.clientWidth),
+    ]);
+    expect(grid).toBeGreaterThanOrEqual(box - 1);
+    const chips = cal.locator('.bx-cal-chip');
+    for (let i = 0; i < (await chips.count()); i++) {
+      await expect(chips.nth(i).locator('.bx-cal-chip-words')).toBeVisible();
+      expect(await cut(chips.nth(i))).toEqual([]);
+    }
+    await cal.locator('[data-cal-view="week"]').click();
   });
 
   test('bx-calendar month view: small day squares fit a 320 px phone and pass axe (F-034-T01)', async ({

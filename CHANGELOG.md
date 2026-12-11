@@ -6,6 +6,14 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-copy-block` (F-047-T01, for 𖣂 NERV F-207-T01, the commands and chat text an owner step asks to paste): monospace text on the sunken surface with a copy button named in the host's words (`copyLabel`); the button puts exactly `text` on the clipboard and a polite status says `copiedLabel` ("Copied"); long lines scroll inside the block at 320 px. A new `copy` icon.
+
+### Fixed
+- `bx-calendar` chips no longer cut their words (B-039-T01, 𖣂 NERV B-326: "O." in the 320 px planner, "19:00 Propo…" in the Timeline's Month): a month or planner chip shows its layer icon (session or night), its start time and its words, wrapped; a chip too narrow for words (under 4.5em) shows only the icon and the time, and a narrow planner cell stacks the session over the night. The words stay the chip's accessible name and title (a night chip now has an `aria-label`). The month grid fills the calendar's width instead of stopping at 42rem.
+- `bx-icon-button`'s tooltip stays inside its container (B-038-T01, 𖣂 NERV B-325: the river group panel's close tooltip ran past a 320 px column, scrolled it sideways and looked like a second button): it aligns to the button's end when the button sits in the inline-end half of its clipping container, stays inside that container and the screen, and is drawn as text on `--bx-text` with no border.
+- A host that remaps the semantic tokens on its own wrapper (B-037-T01, 𖣂 NERV B-299: the river's Zoom select drawn white in a dark theme) marks it with the new `data-bx-host` attribute: component tokens are declared there too, so `bx-select`, `bx-input` and every other control resolve from the host's colours instead of keeping the theme root's light ones. Set the wrapper's `color-scheme` to its mode as well (STYLE-GUIDE, "Themes"). A browser test fails for any select, input, textarea or button drawn light, or in the user agent's black text, in every theme's dark mode and in a dark host wrapper.
+
 ## [0.24.0] - 2026-12-11
 
 Summary table, batch band and release parts for 𖣂 NERV: bx-data-table folding group rows, the area cell's colour token and the meter cell (F-003-T09, F-044-T02, F-044-T03), skipped and carried steps on batch bands (F-033-T14), bx-swipe-confirm (F-046-T01), the publish step retrying Sigstore (B-030) and the combobox test fix (B-036).

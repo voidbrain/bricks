@@ -9,6 +9,7 @@ export * from './tag';
 export * from './toggle';
 export * from './icon';
 export * from './icon-button';
+export * from './copy-block';
 export * from './stat';
 export * from './meter';
 export * from './ring-meter';

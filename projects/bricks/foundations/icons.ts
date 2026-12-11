@@ -90,6 +90,8 @@ export const ICONS = {
   chat: ['M4 5h16v11H10l-6 4z'],
   // F-033-T07: before each day line's date on the river (𖣂 NERV F-181-T20): a calendar page.
   calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5', 'M16 3v5'],
+  // F-047-T01: bx-copy-block's copy button (𖣂 NERV F-207-T01): two sheets, one over the other.
+  copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;

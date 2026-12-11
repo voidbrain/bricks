@@ -318,13 +318,18 @@ function mondayOf(day: number): number {
                     [attr.data-state]="s.state ?? null"
                     [attr.data-drop-over]="dropOver() === 'slot:' + s.id ? '' : null"
                     [attr.aria-label]="startOf(s) + s.label + ', ' + s.date + stateText(s)"
+                    [attr.title]="startOf(s) + s.label"
                     (dragstart)="onDragStart($event, s.id)"
                     (keydown)="onSessionKey($event, s)"
                     (click)="sessionSelect.emit(s)"
                     (dragover)="onDragOver($event, 'slot:' + s.id)"
                     (drop)="onDrop($event, day.iso, s.id)"
                   >
-                    {{ startOf(s) }}{{ s.label }}
+                    <bx-icon name="owner-check" />
+                    @if (s.time) {
+                      <span class="bx-cal-chip-time">{{ s.time.start }}</span>&ngsp;
+                    }
+                    <span class="bx-cal-chip-words">{{ s.label }}</span>
                   </button>
                 } @else {
                   <ng-container *ngTemplateOutlet="sessionBlock; context: { $implicit: s }" />
@@ -348,10 +353,20 @@ function mondayOf(day: number): number {
                     (dragover)="onDragOver($event, 'slot:' + n.id)"
                     (drop)="onDrop($event, day.iso, n.id)"
                     (click)="nightSelect.emit(n)"
-                  >{{ startOf(n) }}{{ n.hours }} h · {{ n.model }}@if (n.state) {
-                      <span class="bx-sr-only">{{ slotWords()[n.state] }}</span>
-                    }</button
+                    [attr.title]="startOf(n) + n.hours + ' h · ' + n.model"
+                    [attr.aria-label]="
+                      startOf(n) + n.hours + ' h · ' + n.model + (n.state ? ', ' + slotWords()[n.state] : '')
+                    "
                   >
+                    <bx-icon name="night-run" />
+                    @if (n.time) {
+                      <span class="bx-cal-chip-time">{{ n.time.start }}</span>&ngsp;
+                    }
+                    <span class="bx-cal-chip-words">{{ n.hours }} h · {{ n.model }}</span>
+                    @if (n.state) {
+                      <span class="bx-sr-only">{{ slotWords()[n.state] }}</span>
+                    }
+                  </button>
                 } @else {
                   <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
                 }
@@ -545,7 +560,6 @@ function mondayOf(day: number): number {
     /* F-034-T01: the month view as small day squares; the week view keeps its wide columns. */
     .bx-cal-grid.squares {
       min-width: 0;
-      max-inline-size: 42rem;
       grid-template-columns: repeat(7, minmax(0, 1fr));
     }
     .squares .bx-cal-wd {
@@ -591,16 +605,19 @@ function mondayOf(day: number): number {
       border-color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
     }
+    /* B-039: a chip wraps its words rather than cutting them, and too narrow for them shows its icon and time. */
     .bx-cal-chip {
       box-sizing: border-box;
-      display: block;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--bx-space-1);
+      container-type: inline-size;
       inline-size: 100%;
       min-inline-size: 0;
       min-block-size: 24px;
       padding: 0 var(--bx-space-1);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: break-word;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
       background: var(--bx-surface-raised);
@@ -608,6 +625,21 @@ function mondayOf(day: number): number {
       font-size: var(--bx-font-size-xs);
       text-align: start;
       cursor: grab;
+    }
+    .bx-cal-chip bx-icon {
+      --bx-icon-size: 1em;
+      flex: none;
+    }
+    .bx-cal-chip-time {
+      white-space: nowrap;
+    }
+    .bx-cal-chip-words {
+      min-inline-size: 0;
+    }
+    @container (max-width: 4.5em) {
+      .bx-cal-chip-words {
+        display: none;
+      }
     }
     .bx-cal-chip.night {
       line-height: 22px;
@@ -618,6 +650,13 @@ function mondayOf(day: number): number {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-content: start;
+      container-type: inline-size;
+    }
+    /* B-039: a cell too narrow for two chips side by side stacks the session and the night. */
+    @container (max-width: 6em) {
+      .bx-cal-day.layers > .bx-cal-lane {
+        grid-column: 1 / -1;
+      }
     }
     .bx-cal-day.layers > :not(.bx-cal-lane) {
       grid-column: 1 / -1;
