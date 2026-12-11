@@ -957,6 +957,68 @@ test.describe('catalogue', () => {
     expect(await host.evaluate(lightControls)).toEqual([]);
   });
 
+  test('scrollbars (F-048-T01): thin in the theme colours, shown only while hovered or focused; mono, forced colours and reduced motion', async ({
+    page,
+  }) => {
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-mode', 'dark');
+    const area = preview.locator('[data-testid="scroll-probe"]');
+    const bar = () =>
+      area.evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--bx-text-muted)';
+        el.append(probe);
+        const muted = getComputedStyle(probe).color;
+        probe.remove();
+        const s = getComputedStyle(el);
+        return { width: s.scrollbarWidth, color: s.scrollbarColor, muted };
+      });
+    const away = () => page.mouse.move(0, 0);
+    for (const theme of THEMES) {
+      await page.selectOption('#variant-theme', theme);
+      await expect(preview).toHaveAttribute('data-bx-theme', theme);
+      await preview.evaluate((root) => {
+        root.querySelector('[data-testid="scroll-probe"]')?.remove();
+        const el = document.createElement('div');
+        el.setAttribute('data-testid', 'scroll-probe');
+        el.tabIndex = 0;
+        el.style.cssText = 'block-size: 60px; overflow: auto';
+        el.textContent = 'Scrolled text. '.repeat(200);
+        root.prepend(el);
+      });
+      await away();
+      let b = await bar();
+      expect(b.width, theme).toBe('thin');
+      expect(b.color, theme).toBe('rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)');
+      await area.hover();
+      b = await bar();
+      expect(b.color.startsWith(b.muted), theme).toBe(true);
+      await away();
+      await area.focus();
+      b = await bar();
+      expect(b.color.startsWith(b.muted), theme).toBe(true);
+      await area.blur();
+      expect((await bar()).color, theme).toBe('rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)');
+    }
+    // Mono keeps its scrollbars visible (accessibility), hovered or not.
+    await page.selectOption('#variant-theme', 'eva');
+    await page.selectOption('#variant-accent', 'mono');
+    await expect(preview).toHaveAttribute('data-bx-accent', 'mono');
+    await away();
+    let b = await bar();
+    expect(b.color.startsWith(b.muted)).toBe(true);
+    await page.selectOption('#variant-theme', 'base');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await away();
+    expect((await bar()).color).toBe('rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)');
+    await area.hover();
+    b = await bar();
+    expect(b.color.startsWith(b.muted)).toBe(true);
+    await page.emulateMedia({ reducedMotion: null, forcedColors: 'active' });
+    await away();
+    expect((await bar()).color).toBe('auto');
+  });
+
   test('card header: a named region with a heading and meta; eva fills the bar and glows', async ({
     page,
   }) => {
