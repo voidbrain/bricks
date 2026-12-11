@@ -4,7 +4,7 @@
   "parent": "B-029",
   "title": "Catalogue menu tests open bx-menu with a real MouseEvent, so the point placement is tested",
   "goal": "The e2e tests that open a bx-menu at a point (F-030-T01, B-027-T01, B-029-T01) pass a contextmenu MouseEvent with its coordinates, and check the menu stands at the point, clamped inside the screen",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by B-029-T01 (Queue A batch 17): Playwright area.dispatchEvent('contextmenu', { clientX, clientY }) makes a plain Event without coordinates, so these tests never placed the menu at a point: the F-030-T01 corner check passed with the menu at its static place (before B-029-T01) or its anchor (after)",
     "The tests dispatch new MouseEvent('contextmenu', { clientX, clientY, bubbles: true }) (or use a real right click) and check the menu box starts at the point, or ends inside the screen near a corner; every theme; axe"
