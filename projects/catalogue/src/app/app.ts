@@ -612,6 +612,12 @@ const SPRITE =
           </div>
         }
       </div>
+      <h4>Rows with a word or letter mark</h4>
+      <div class="bx-stack bx-gap-2" data-testid="step-card-rows">
+        @for (it of stepCardRows; track it.id) {
+          <bx-step-card size="row" [item]="it" (open)="stepCardEvent.set('open: ' + $event)" />
+        }
+      </div>
       <p class="hint" data-testid="step-card-events">{{ stepCardEvent() || 'no event yet' }}</p>
 
       <h3>Draft bar</h3>
@@ -1795,6 +1801,23 @@ export class App {
   ];
   protected readonly riverParked: readonly RiverBlocker[] = [
     { id: 'S-61', title: 'Old idea', text: 'parked until January' },
+  ];
+  /** B-033: a project with no icon shows its name, or a letter, as the mark. */
+  protected readonly stepCardRows: readonly StepCardItem[] = [
+    {
+      id: 'Alpha:F-001-T21',
+      title: 'Wire the relay',
+      projectMark: 'Alpha',
+      projectLabel: 'Alpha',
+      meta: '1 h',
+    },
+    {
+      id: 'Beta:B-002-T01',
+      title: 'Fix the sensor',
+      projectMark: 'β',
+      projectLabel: 'Beta',
+      meta: '2 h',
+    },
   ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',

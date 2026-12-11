@@ -1489,6 +1489,23 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('step card rows with a word or letter mark (B-033-T01): the mark read apart from the ID, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const rows = page.locator(`section[data-bx-theme="${theme}"] [data-testid="step-card-rows"]`);
+      await expect(rows.locator('button').first()).toHaveText(/^\s*Alpha\s+Alpha:F-001-T21\s/);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="step-card-rows"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme', async ({
     page,
   }) => {

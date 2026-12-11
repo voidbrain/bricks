@@ -173,3 +173,29 @@ describe('BxStepCard row name (B-025-T01)', () => {
     f.destroy();
   });
 });
+
+// B-033-T01 (found by 𖣂 NERV:F-181-T10): a word or letter mark is read apart from the ID ("Alpha Alpha:F-001-T21",
+// not "AlphaAlpha:F-001-T21"), so the row's text stays a run of its name (axe label-content-name-mismatch).
+describe('BxStepCard row mark (B-033-T01)', () => {
+  for (const [mark, label] of [
+    ['Alpha', 'Alpha'],
+    ['𖣂', 'NERV'],
+  ] as const) {
+    it(`keeps a space between the mark ${mark} and the ID`, () => {
+      const f = TestBed.createComponent(BxStepCard);
+      f.componentRef.setInput('item', {
+        id: `${label}:F-001-T21`,
+        title: 'Wire the relay',
+        projectMark: mark,
+        projectLabel: label,
+      } satisfies StepCardItem);
+      f.componentRef.setInput('size', 'row');
+      f.detectChanges();
+      const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-row-btn');
+      expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        `${mark} ${label}:F-001-T21 Wire the relay`,
+      );
+      f.destroy();
+    });
+  }
+});
