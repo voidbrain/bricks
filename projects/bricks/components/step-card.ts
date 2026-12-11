@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, output, type TemplateRef } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterEveryRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  type TemplateRef,
+} from '@angular/core';
 import { BxIcon } from './icon';
 import type { WorkGraphAreaStyle, WorkGraphNodeState } from './work-graph-layout';
 import type { WorkGraphHighlight, WorkGraphRole } from './work-graph';
@@ -128,13 +139,19 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           [attr.data-testid]="buttonTestId()"
           [attr.title]="ariaLabel() || barAriaLabel()"
           [attr.aria-label]="ariaLabel() || barAriaLabel()"
+          [attr.aria-describedby]="describedBy()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
           @if (item().projectMark) {
             <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
           }
-          <span class="bx-sc-bar-label">{{ item().title }}</span>
+          <span class="bx-sc-bar-label" [class.bx-sc-bar-cut]="cut()">{{ item().title }}</span>
+          @if (cut()) {
+            <span class="bx-sc-bar-placeholder" aria-hidden="true" data-testid="bx-sc-bar-placeholder">{{
+              barPlaceholder()
+            }}</span>
+          }
         </button>
       } @else if (size() === 'block') {
         <button
@@ -470,6 +487,20 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* F-029-T02: a cut title keeps its place, so it is measured again as the bar grows; the placeholder sits on it. */
+    .bx-sc-bar-btn:has(.bx-sc-bar-cut) {
+      position: relative;
+    }
+    .bx-sc-bar-cut {
+      visibility: hidden;
+    }
+    .bx-sc-bar-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     /* B-023-T01: a block card takes its cell's width; each line is cut with an ellipsis, the whole text in its title. */
     .bx-sc[data-size='block'],
     .bx-sc-block-btn {
@@ -598,6 +629,15 @@ export class BxStepCard {
   readonly menuLabel = input('More actions for');
   readonly buttonTestId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
+  /** F-029-T02: the id of what describes the bar (bx-gantt's details), on the bar's button. */
+  readonly describedBy = input<string | null>(null);
+  /**
+   * F-029-T02: in the bar size, what the bar shows instead of a title that does not fit (bx-gantt passes a neutral
+   * mark); null keeps the title cut with an ellipsis.
+   */
+  readonly barPlaceholder = input<string | null>(null);
+  /** F-029-T02: the bar's title does not fit and a placeholder stands for it. */
+  protected readonly cut = signal(false);
   readonly draggable = input(false);
   readonly handleTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);
   readonly handleContext = input<unknown>(null);
@@ -612,6 +652,30 @@ export class BxStepCard {
   readonly menuRequest = output<string>();
   readonly cardKey = output<KeyboardEvent>();
   readonly cardDragStart = output<DragEvent>();
+
+  constructor() {
+    // F-029-T02: whether the title fits is a measure (CSS cannot tell a cut text from a whole one): after each render,
+    // and when the bar's size changes.
+    const host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+    let observer: ResizeObserver | null = null;
+    const measure = () => {
+      const label = host.querySelector<HTMLElement>('.bx-sc-bar-label');
+      const cut =
+        !!label && this.barPlaceholder() !== null && label.scrollWidth > label.clientWidth + 1;
+      if (cut !== this.cut()) this.cut.set(cut);
+      if (
+        label &&
+        !observer &&
+        this.barPlaceholder() !== null &&
+        typeof ResizeObserver !== 'undefined'
+      ) {
+        observer = new ResizeObserver(measure);
+        observer.observe(label);
+      }
+    };
+    afterEveryRender(measure);
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+  }
 
   protected readonly areaBg = computed(() => {
     const style = this.item().areaStyle;

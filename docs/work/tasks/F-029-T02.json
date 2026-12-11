@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-gantt: compact rows, a placeholder in each bar, details on hover and click",
   "goal": "Rows take little room: a short label with an icon on the left, the bar carries a placeholder, the full text shows on hover, focus or click",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-07 on NERV's Timeline (screenshot): \"full titles on left takes space, items on right has id\"; \"in other views will have space for text, just put the placeholder, infos on hover / click\"",
     "GanttItem gains optional `icon` (a Bricks icon name or a short emoji), `short` (the left label, for example an id) and `detail` (the full text); the left column shows icon + short when given, one line, no wrap",
@@ -14,7 +14,8 @@
     "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering",
     "2026-12-10, not started (NERV Queue B batch 6): left for a fresh context; the batch spent its context on the NERV batch river (NERV F-181-T07, F-181-T09).",
     "2026-12-11, not started (NERV Queue A batch 13, agent context): left whole for a fresh context. Notes for whoever builds it: since F-029-T03 a bar's place is `from`/`to` in days (gantt.ts groups()); whether a label fits needs a measure (the bar's width against the label's text width), since CSS alone cannot tell a cut label from a whole one, and the bar is bx-step-card's `bar` size, so the placeholder and the popover belong in bx-step-card or around its host",
-    "2026-12-11, not started (Queue A batch 19, agent context): the batch spent its context on bx-dialog side, the menu tests and the contract entry, and kept enough for its Coordinator and Clay steps; left whole for a fresh context (the notes above still hold)"
+    "2026-12-11, not started (Queue A batch 19, agent context): the batch spent its context on bx-dialog side, the menu tests and the contract entry, and kept enough for its Coordinator and Clay steps; left whole for a fresh context (the notes above still hold)",
+    "2026-12-11 (Queue A batch 21), implemented: unit specs committed failing first (gantt.spec.ts: compact left labels, the collapsed model, details on focus and hover, Escape). GanttItem gains icon, short and detail; the left column shows icon + short on one line (the label in its title); bx-step-card gains barPlaceholder (bx-gantt passes '…': a title that does not fit, measured after each render and on resize, stays in place hidden and the placeholder sits on it) and describedBy (aria-describedby on the bar's button); hover, focus or click (a click focuses the bar) opens a tooltip with detail (else label) and the dates as written, Escape or leaving closes it, focus stays on the bar; click still emits itemSelect. collapsed is a model (ReadonlySet of group keys). Catalogue: G-01 and G-02 compact, G-02's long title shows the placeholder. Playwright: pointer and keyboard, placeholder, axe in every theme with the details open. Not built on a separate popover component: the tooltip is non-interactive, so no focus moves into it. No release."
   ],
   "dependsOn": [
     "F-029-T01",
@@ -26,7 +27,10 @@
     "e2e/catalogue.spec.ts",
     "docs/work/records/F-029.md",
     "CHANGELOG.md",
-    "generated:backlog-views"
+    "generated:backlog-views",
+    "projects/bricks/components/step-card.ts",
+    "projects/catalogue/src/app/app.ts",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "typescript",
@@ -68,6 +72,10 @@
     {
       "pr": 239,
       "note": "Queue A batch 19"
+    },
+    {
+      "pr": 240,
+      "note": "Queue A batch 21"
     }
   ]
 }
