@@ -2666,7 +2666,7 @@ test.describe('catalogue', () => {
       );
       await expect(bars.first().locator('rect.bar')).toHaveCount(4);
       await expect(bars.nth(1).locator('svg.svg > desc')).toContainText('relay: 14');
-      const stacked = section.locator('bx-stacked-bar-chart');
+      const stacked = section.locator('bx-stacked-bar-chart:not([data-testid="stacked-eleven"])');
       await expect(stacked.locator('rect.segment')).toHaveCount(27);
       await expect(stacked.locator('rect.overlay')).toHaveCount(18);
       const donut = section.locator('bx-donut-chart');
