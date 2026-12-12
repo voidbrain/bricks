@@ -800,19 +800,27 @@ export function riverAllLinks(
       color: var(--bx-accent);
     }
     .bx-rv-nowbtn:focus-visible,
-    .bx-rv-stack:focus-visible {
+    .bx-rv-stack:focus-visible,
+    button.bx-rv-pool-label:focus-visible,
+    .bx-rv-milestone-fold:focus-visible,
+    .bx-rv-chip:focus-visible,
+    .bx-rv-whatif-btn:focus-visible,
+    .bx-rv-scroll:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-dayline,
+    .bx-rv-milestone {
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-dayline {
       display: flex;
       align-items: center;
       gap: var(--bx-space-1);
-      margin: 0;
       padding-block-start: var(--bx-space-1);
       border-block-start: var(--bx-line-width) dashed var(--bx-border);
-      font-size: var(--bx-font-size-sm);
-      font-weight: var(--bx-font-weight-bold);
       white-space: nowrap;
     }
     .bx-rv-pool {
@@ -864,13 +872,8 @@ export function riverAllLinks(
       font: inherit;
       text-align: start;
     }
-    button.bx-rv-pool-label:focus-visible,
-    .bx-rv-milestone-fold:focus-visible,
-    .bx-rv-chip:focus-visible {
-      outline: var(--bx-focus-width) solid var(--bx-focus);
-      outline-offset: var(--bx-focus-offset);
-    }
-    .bx-rv-chips {
+    .bx-rv-chips,
+    .bx-rv-prs {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-1);
@@ -903,12 +906,9 @@ export function riverAllLinks(
     .bx-rv-chip:hover {
       border-color: var(--bx-accent);
     }
-    .bx-rv-chip-title {
-      min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .bx-rv-chip-meta {
+    .bx-rv-chip-meta,
+    .bx-rv-pr-word,
+    .bx-rv-lane-word {
       color: var(--bx-text-muted);
     }
     .bx-rv-chip-area {
@@ -917,11 +917,6 @@ export function riverAllLinks(
       block-size: 10px;
       border-radius: 2px;
       background: var(--bx-rv-area);
-    }
-    .bx-rv-milestone {
-      margin: 0;
-      font-size: var(--bx-font-size-sm);
-      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-whatif {
       display: flex;
@@ -953,10 +948,6 @@ export function riverAllLinks(
     .bx-rv-whatif-btn[aria-pressed='true'] {
       border-color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
-    }
-    .bx-rv-whatif-btn:focus-visible {
-      outline: var(--bx-focus-width) solid var(--bx-focus);
-      outline-offset: var(--bx-focus-offset);
     }
     .bx-rv-split {
       display: grid;
@@ -1012,12 +1003,6 @@ export function riverAllLinks(
       white-space: nowrap;
     }
     .bx-rv-prs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--bx-space-1);
-      margin: 0;
-      padding: 0;
-      list-style: none;
       font-size: var(--bx-font-size-sm);
     }
     .bx-rv-pr {
@@ -1042,9 +1027,6 @@ export function riverAllLinks(
     .bx-rv-pr a {
       color: var(--bx-link, var(--bx-accent));
     }
-    .bx-rv-pr-word {
-      color: var(--bx-text-muted);
-    }
     .bx-rv-scroll {
       max-block-size: var(--bx-river-max-height);
       overflow: auto;
@@ -1054,10 +1036,6 @@ export function riverAllLinks(
     .bx-rv-scroll[data-panning] {
       cursor: grabbing;
       user-select: none;
-    }
-    .bx-rv-scroll:focus-visible {
-      outline: var(--bx-focus-width) solid var(--bx-focus);
-      outline-offset: var(--bx-focus-offset);
     }
     .bx-rv {
       position: relative;
@@ -1089,7 +1067,8 @@ export function riverAllLinks(
     }
     .bx-rv-head-name,
     .bx-rv-head-start,
-    .bx-rv-start {
+    .bx-rv-start,
+    .bx-rv-chip-title {
       min-inline-size: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1141,9 +1120,6 @@ export function riverAllLinks(
     }
     .bx-rv-lane[data-planned='false'] {
       border-inline-start-style: dotted;
-    }
-    .bx-rv-lane-word {
-      color: var(--bx-text-muted);
     }
     bx-batch-band[data-link='selected'] {
       outline: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
