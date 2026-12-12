@@ -757,7 +757,10 @@ const SPRITE =
         ]"
         [blockers]="riverBlockers"
         [pool]="riverPool"
-        [milestones]="[{ id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2' }]"
+        [milestones]="[
+          { id: 'm-1', label: '~12 Dec · Docs complete', group: 'g-2', steps: ['S-51', 'S-53'] },
+        ]"
+        (openGroupsChange)="riverEvent.set('open: ' + ($event ?? []).join(' '))"
         [parked]="riverParked"
         (stepOpen)="riverEvent.set('step: ' + $event)"
         (stepMenu)="riverEvent.set('menu: ' + $event.id)"

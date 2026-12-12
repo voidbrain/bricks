@@ -472,10 +472,11 @@ describe('BxRiver', () => {
     const sequence = [...flow.querySelectorAll('.bx-rv-dayline, .bx-rv-pool-label')].map((n) =>
       n.textContent?.replace(/\s+/g, ' ').trim(),
     );
+    // F-033-T15 (deliberate change): every group with steps is a fold whose name keeps its count and hours.
     expect(sequence).toEqual([
-      '~22:00 today',
+      '~22:00 today · 2 steps · 3 h',
       'Fri 12 Dec',
-      'tomorrow ~01:00',
+      'tomorrow ~01:00 · 1 step · 3 h',
       'Mon 15 Dec',
       'next week · 6 steps',
     ]);
@@ -947,5 +948,164 @@ describe('BxRiver queue heads (B-035-T01)', () => {
       h.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(heads).toEqual(['Queue A Stack', 'Queue B starts 01:00 Stack']);
+  });
+});
+
+// B-052 (found by 𖣂 NERV:B-343-T01): a live switch of the host's inputs (NERV's All steps: the stacked look on and
+// off) moves the cards; the lines are routed again on the new boxes, never left where the cards were.
+describe('BxRiver lines after a live switch (B-052)', () => {
+  type Box = readonly [left: number, top: number, width: number, height: number];
+  const rect = ([left, top, width, height]: Box) =>
+    ({
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+    }) as DOMRect;
+  const ends = (el: HTMLElement, line: string) => {
+    const d = el.querySelector(`.bx-wg-line[data-line="${line}"] .bx-wg-edge`)?.getAttribute('d');
+    const p = [...(d ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+    return { first: p[0], last: p.at(-1) };
+  };
+  const within = (p: number[] | undefined, [left, top, width, height]: Box) =>
+    !!p && p[0]! >= left && p[0]! <= left + width && p[1]! >= top && p[1]! <= top + height;
+
+  it('routes the lines again on the new card boxes when the stacked look switches', () => {
+    let layout: Record<string, Box> = {
+      a2: [0, 0, 100, 40],
+      b1: [112, 0, 100, 40],
+    };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.classList.contains('bx-rv')) return rect([0, 0, 1000, 1000]);
+      const id = this.getAttribute('data-batch-id') ?? this.getAttribute('data-pool-step');
+      return rect((id && layout[id]) || [0, 0, 0, 0]);
+    });
+    try {
+      const { fixture, el } = make();
+      fixture.detectChanges();
+      expect(within(ends(el, 'a2->b1').last, layout['b1']!)).toBe(true);
+      // The stacked look: taller cards, b1 lower down.
+      layout = { a2: [0, 0, 100, 160], b1: [112, 300, 100, 160] };
+      fixture.componentRef.setInput('stacked', true);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      const { first, last } = ends(el, 'a2->b1');
+      expect(within(first, layout['a2']!)).toBe(true);
+      expect(within(last, layout['b1']!)).toBe(true);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+// F-033-T15 (for 𖣂 NERV:F-181-T28, owner 2026-12-12; Queue B batch 24, the main session's answer to batch 23's
+// question): every pool group and every milestone with steps folds to its count and hours (the sum of its chips'
+// hours), the open ones an input/output pair the host keeps, and a folded group's lines end at its head.
+describe('BxRiver folds (F-033-T15)', () => {
+  const pool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g1',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-1', title: 'Write the guide', meta: '2 h' },
+        { id: 'S-2', title: 'Check the colours', meta: '1.5 h', dependsOn: ['a2'] },
+      ],
+    },
+    { id: 'g2', label: 'tomorrow', steps: [{ id: 'S-3', title: 'Ship it', meta: '3 h' }] },
+    { id: 'g3', label: 'next week', count: 6 },
+  ];
+  const milestones = [
+    { id: 'm1', label: 'area core complete', group: 'g2', steps: ['S-1', 'S-3'] },
+    { id: 'm2', label: 'Docs complete', group: 'g2' },
+  ];
+  const text = (n: Element | null) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const head = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLButtonElement>(`[data-pool-group="${id}"] button.bx-rv-pool-label`)!;
+
+  it('folds every group with steps to its count and hours and keeps the open groups as [(openGroups)]', () => {
+    const { fixture, el } = make({ pool, milestones });
+    const told: (readonly string[] | null)[] = [];
+    fixture.componentInstance.openGroups.subscribe((open) => told.push(open));
+    expect(head(el, 'g1').getAttribute('aria-expanded')).toBe('true');
+    expect(text(head(el, 'g1'))).toBe('~22:00 today · 2 steps · 3.5 h');
+    head(el, 'g1').click();
+    fixture.detectChanges();
+    expect(head(el, 'g1').getAttribute('aria-expanded')).toBe('false');
+    expect(text(head(el, 'g1'))).toBe('~22:00 today · 2 steps · 3.5 h');
+    expect(el.querySelector('[data-pool-step="S-1"]')).toBeNull();
+    expect(told).toEqual([['g2']]);
+    // The host keeps the choice: the open groups it gives are the ones open, counted groups too.
+    fixture.componentRef.setInput('openGroups', ['g1', 'g3']);
+    fixture.detectChanges();
+    expect(head(el, 'g1').getAttribute('aria-expanded')).toBe('true');
+    expect(head(el, 'g2').getAttribute('aria-expanded')).toBe('false');
+    expect(text(head(el, 'g2'))).toBe('tomorrow · 1 step · 3 h');
+    expect(head(el, 'g3').getAttribute('aria-expanded')).toBe('true');
+    head(el, 'g3').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(head(el, 'g3').tagName).toBe('BUTTON');
+  });
+
+  it('folds a milestone with steps to its count and hours; unfolded it lists those steps as chips', () => {
+    const { fixture, el } = make({ pool, milestones });
+    const told: (readonly string[] | null)[] = [];
+    fixture.componentInstance.openGroups.subscribe((open) => told.push(open));
+    const rows = [...el.querySelectorAll('[data-pool-group="g2"] .bx-rv-milestone')];
+    const toggle = rows[0]!.querySelector('button')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(text(rows[0]!)).toBe('Milestone: area core complete · 2 steps · 5 h');
+    expect(rows[1]!.querySelector('button')).toBeNull();
+    expect(text(rows[1]!)).toBe('Milestone: Docs complete');
+    toggle.click();
+    fixture.detectChanges();
+    expect(told).toEqual([['g1', 'g2', 'm1']]);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const chips = [...el.querySelectorAll('[data-milestone="m1"] .bx-rv-chip')];
+    expect(chips.map((c) => c.querySelector('.bx-rv-chip-id')?.textContent)).toEqual([
+      'S-1',
+      'S-3',
+    ]);
+    // A milestone's chips open their step, but lines keep ending at the group's chips.
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    (chips[1] as HTMLButtonElement).click();
+    expect(opened).toEqual(['S-3']);
+    expect(chips[1]!.hasAttribute('data-pool-step')).toBe(false);
+  });
+
+  it("ends a folded group's lines at its head instead of at hidden chips", () => {
+    const boxes: Record<string, readonly number[]> = {
+      a2: [0, 0, 100, 40],
+      g1: [20, 300, 120, 20],
+    };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const id =
+        this.getAttribute('data-batch-id') ??
+        (this.matches('button.bx-rv-pool-label')
+          ? this.closest('[data-pool-group]')!.getAttribute('data-pool-group')
+          : null);
+      const [left, top, width, height] = this.classList.contains('bx-rv')
+        ? [0, 0, 1000, 1000]
+        : ((id ? boxes[id] : undefined) ?? [0, 0, 0, 0]);
+      return { left, top, width, height, right: left! + width!, bottom: top! + height! } as DOMRect;
+    });
+    try {
+      const { fixture, el } = make({ pool, openGroups: [] });
+      fixture.detectChanges();
+      fixture.detectChanges();
+      const d = el.querySelector('.bx-wg-line[data-line="a2->S-2"] .bx-wg-edge')?.getAttribute('d');
+      const end = [...(d ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].at(-1)!.map(Number);
+      expect(end[2]).toBeGreaterThanOrEqual(300);
+      expect(end[2]).toBeLessThanOrEqual(320);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

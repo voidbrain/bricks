@@ -105,7 +105,8 @@ export interface RiverPoolStep {
 /**
  * A group of the pool under one estimate label ("~22:00 today", "next week"), less precise further down. A `day`
  * (the host's words) draws a day line before the group when it differs from the one before. A group given with a
- * `count` is folded to its label and the count, and expands on click into its `steps`.
+ * `count` folds to its label and the count, and expands on click into its `steps`; every group with steps folds
+ * (F-033-T15).
  */
 export interface RiverPoolGroup {
   readonly id: string;
@@ -115,11 +116,15 @@ export interface RiverPoolGroup {
   readonly count?: number;
 }
 
-/** A milestone, in words, drawn under the pool group (`group`, an id) where the forecast places it. */
+/**
+ * A milestone, in words, drawn under the pool group (`group`, an id) where the forecast places it. With `steps` (the
+ * pool step ids it waits on, F-033-T15) it folds to their count and hours and unfolds into their chips.
+ */
 export interface RiverMilestone {
   readonly id: string;
   readonly label: string;
   readonly group: string;
+  readonly steps?: readonly string[];
 }
 
 /** A chip's request for its menu (the host's Assign to…): the step id and the point to open it at. */
@@ -205,8 +210,11 @@ export interface RiverLabels {
   readonly pool: string;
   /** The folded Parked group's word. */
   readonly parked: string;
-  /** Follows a folded group's count ("6 steps"). */
+  /** Follows a folded group's count ("6 steps"); `step` follows a count of one (F-033-T15). */
   readonly steps: string;
+  readonly step: string;
+  /** Follows a folded group's or milestone's hours, the sum of its chips' ("7 h", F-033-T15). */
+  readonly hours: string;
   /** Said for an owner step's 🧑. */
   readonly owner: string;
   readonly milestone: string;
@@ -249,6 +257,8 @@ const DEFAULT_LABELS: RiverLabels = {
   pool: 'Not in a batch yet',
   parked: 'Parked',
   steps: 'steps',
+  step: 'step',
+  hours: 'h',
   owner: 'yours',
   milestone: 'Milestone',
   checks: {},
@@ -335,7 +345,8 @@ export function riverAllLinks(
  * F-033-T08 (owner decision 2026-12-11: a flow): under the queues the future flows on as the `pool` of work in no
  * batch yet, its estimate labels as positions on a line that continues the now line, crossed by day lines; each
  * step a chip that opens it, drags its id and asks for its menu; `milestones` under their label; folded Blocked and
- * Parked groups close it. The time zoom
+ * Parked groups close it. F-033-T15: every group with steps and every milestone with `steps` folds to its count and
+ * hours, the open ones kept by the host (`[(openGroups)]`); a folded group's lines end at its head. The time zoom
  * (`[(zoom)]`, bx-gantt's levels from Day to All, F-033-T11) is a select named Zoom, or Ctrl and the wheel (a
  * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
  * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
@@ -544,18 +555,18 @@ export function riverAllLinks(
                     }
                     <div class="bx-rv-pool-group" [attr.data-pool-group]="g.group.id">
                       @if (far()) {
-                        <p class="bx-rv-pool-label">
-                          {{ g.group.label }} · {{ g.group.count ?? g.group.steps?.length ?? 0 }}
-                          {{ words().steps }}
+                        <p class="bx-rv-pool-label" [attr.data-pool-fold]="g.group.id">
+                          {{ g.name }}
                         </p>
-                      } @else if (g.group.count !== undefined) {
+                      } @else if (g.group.count !== undefined || g.group.steps?.length) {
                         <button
                           type="button"
                           class="bx-rv-pool-label"
                           [attr.aria-expanded]="g.open"
-                          (click)="toggleGroup(g.group)"
+                          [attr.data-pool-fold]="g.open ? null : g.group.id"
+                          (click)="toggle(g.group.id, g.group)"
                         >
-                          {{ g.group.label }} · {{ g.group.count }} {{ words().steps }}
+                          {{ g.name }}
                         </button>
                       } @else {
                         <p class="bx-rv-pool-label">{{ g.group.label }}</p>
@@ -564,49 +575,44 @@ export function riverAllLinks(
                         <ul class="bx-rv-chips">
                           @for (s of g.group.steps; track s.id) {
                             <li>
-                              <button
-                                type="button"
-                                class="bx-rv-chip"
-                                draggable="true"
-                                [attr.data-pool-step]="s.id"
-                                [attr.title]="chipTitle(s)"
-                                (click)="stepOpen.emit(s.id)"
-                                (dragstart)="dragStart($event, s.id)"
-                                (contextmenu)="menuAt($event, s.id)"
-                                (keydown)="menuKey($event, s.id)"
-                              >
-                                @if (s.projectMark) {
-                                  <span aria-hidden="true">{{ s.projectMark }}</span>&ngsp;
-                                }
-                                @if (s.areaStyle) {
-                                  <span
-                                    class="bx-rv-chip-area"
-                                    aria-hidden="true"
-                                    [style.--bx-rv-area]="areaToken(s.areaStyle)"
-                                  ></span>
-                                }
-                                <span class="bx-rv-chip-id">{{ s.id }}</span>&ngsp;
-                                <span class="bx-rv-chip-title">{{ s.title }}</span>
-                                @if (s.meta) {
-                                  &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
-                                }
-                                @if (s.owner) {
-                                  &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">🧑</span>
-                                  <span class="bx-sr-only">{{ words().owner }}</span>
-                                }
-                              </button>
-                              <ng-container *ngTemplateOutlet="change; context: { $implicit: s.id }" />
+                              <ng-container
+                                *ngTemplateOutlet="chip; context: { $implicit: s, pooled: true }"
+                              />
                             </li>
                           }
                         </ul>
                       }
-                      @for (m of milestonesOf(g.group.id); track m.id) {
+                      @for (m of milestonesOf(g.group.id); track m.milestone.id) {
                         <p class="bx-rv-milestone">
-                          <span class="bx-rv-milestone-word">{{ words().milestone }}:</span>&ngsp;{{
-                            m.label
-                          }}
-                          <ng-container *ngTemplateOutlet="change; context: { $implicit: m.id }" />
+                          @if (m.chips) {
+                            <button
+                              type="button"
+                              class="bx-rv-milestone-fold"
+                              [attr.aria-expanded]="m.open"
+                              (click)="toggle(m.milestone.id)"
+                            >
+                              <span class="bx-rv-milestone-word">{{ words().milestone }}:</span
+                              >&ngsp;{{ m.name }}
+                            </button>
+                          } @else {
+                            <span class="bx-rv-milestone-word">{{ words().milestone }}:</span
+                            >&ngsp;{{ m.milestone.label }}
+                          }
+                          <ng-container
+                            *ngTemplateOutlet="change; context: { $implicit: m.milestone.id }"
+                          />
                         </p>
+                        @if (m.open && m.chips) {
+                          <ul class="bx-rv-chips" [attr.data-milestone]="m.milestone.id">
+                            @for (s of m.chips; track s.id) {
+                              <li>
+                                <ng-container
+                                  *ngTemplateOutlet="chip; context: { $implicit: s, pooled: false }"
+                                />
+                              </li>
+                            }
+                          </ul>
+                        }
                       }
                     </div>
                   }
@@ -706,6 +712,42 @@ export function riverAllLinks(
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
     </ng-template>
+    <ng-template #chip let-s let-pooled="pooled">
+      <button
+        type="button"
+        class="bx-rv-chip"
+        draggable="true"
+        [attr.data-pool-step]="pooled ? s.id : null"
+        [attr.title]="chipTitle(s)"
+        (click)="stepOpen.emit(s.id)"
+        (dragstart)="dragStart($event, s.id)"
+        (contextmenu)="menuAt($event, s.id)"
+        (keydown)="menuKey($event, s.id)"
+      >
+        @if (s.projectMark) {
+          <span aria-hidden="true">{{ s.projectMark }}</span>&ngsp;
+        }
+        @if (s.areaStyle) {
+          <span
+            class="bx-rv-chip-area"
+            aria-hidden="true"
+            [style.--bx-rv-area]="areaToken(s.areaStyle)"
+          ></span>
+        }
+        <span class="bx-rv-chip-id">{{ s.id }}</span>&ngsp;
+        <span class="bx-rv-chip-title">{{ s.title }}</span>
+        @if (s.meta) {
+          &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
+        }
+        @if (s.owner) {
+          &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">🧑</span>
+          <span class="bx-sr-only">{{ words().owner }}</span>
+        }
+      </button>
+      @if (pooled) {
+        <ng-container *ngTemplateOutlet="change; context: { $implicit: s.id }" />
+      }
+    </ng-template>
     <ng-template #change let-id>
       @if (changeOf(id); as moved) {
         <bx-badge class="bx-rv-change" tone="warn" [attr.data-change-for]="id">{{ moved }}</bx-badge>
@@ -758,19 +800,27 @@ export function riverAllLinks(
       color: var(--bx-accent);
     }
     .bx-rv-nowbtn:focus-visible,
-    .bx-rv-stack:focus-visible {
+    .bx-rv-stack:focus-visible,
+    button.bx-rv-pool-label:focus-visible,
+    .bx-rv-milestone-fold:focus-visible,
+    .bx-rv-chip:focus-visible,
+    .bx-rv-whatif-btn:focus-visible,
+    .bx-rv-scroll:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
+    }
+    .bx-rv-dayline,
+    .bx-rv-milestone {
+      margin: 0;
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-dayline {
       display: flex;
       align-items: center;
       gap: var(--bx-space-1);
-      margin: 0;
       padding-block-start: var(--bx-space-1);
       border-block-start: var(--bx-line-width) dashed var(--bx-border);
-      font-size: var(--bx-font-size-sm);
-      font-weight: var(--bx-font-weight-bold);
       white-space: nowrap;
     }
     .bx-rv-pool {
@@ -809,16 +859,21 @@ export function riverAllLinks(
       border-radius: 50%;
       background: var(--bx-accent);
     }
-    button.bx-rv-pool-label {
+    button.bx-rv-pool-label,
+    .bx-rv-milestone-fold {
       min-block-size: 24px;
       cursor: pointer;
     }
-    button.bx-rv-pool-label:focus-visible,
-    .bx-rv-chip:focus-visible {
-      outline: var(--bx-focus-width) solid var(--bx-focus);
-      outline-offset: var(--bx-focus-offset);
+    .bx-rv-milestone-fold {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
     }
-    .bx-rv-chips {
+    .bx-rv-chips,
+    .bx-rv-prs {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-1);
@@ -851,12 +906,9 @@ export function riverAllLinks(
     .bx-rv-chip:hover {
       border-color: var(--bx-accent);
     }
-    .bx-rv-chip-title {
-      min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .bx-rv-chip-meta {
+    .bx-rv-chip-meta,
+    .bx-rv-pr-word,
+    .bx-rv-lane-word {
       color: var(--bx-text-muted);
     }
     .bx-rv-chip-area {
@@ -865,11 +917,6 @@ export function riverAllLinks(
       block-size: 10px;
       border-radius: 2px;
       background: var(--bx-rv-area);
-    }
-    .bx-rv-milestone {
-      margin: 0;
-      font-size: var(--bx-font-size-sm);
-      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-whatif {
       display: flex;
@@ -901,10 +948,6 @@ export function riverAllLinks(
     .bx-rv-whatif-btn[aria-pressed='true'] {
       border-color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
-    }
-    .bx-rv-whatif-btn:focus-visible {
-      outline: var(--bx-focus-width) solid var(--bx-focus);
-      outline-offset: var(--bx-focus-offset);
     }
     .bx-rv-split {
       display: grid;
@@ -960,12 +1003,6 @@ export function riverAllLinks(
       white-space: nowrap;
     }
     .bx-rv-prs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--bx-space-1);
-      margin: 0;
-      padding: 0;
-      list-style: none;
       font-size: var(--bx-font-size-sm);
     }
     .bx-rv-pr {
@@ -990,9 +1027,6 @@ export function riverAllLinks(
     .bx-rv-pr a {
       color: var(--bx-link, var(--bx-accent));
     }
-    .bx-rv-pr-word {
-      color: var(--bx-text-muted);
-    }
     .bx-rv-scroll {
       max-block-size: var(--bx-river-max-height);
       overflow: auto;
@@ -1002,10 +1036,6 @@ export function riverAllLinks(
     .bx-rv-scroll[data-panning] {
       cursor: grabbing;
       user-select: none;
-    }
-    .bx-rv-scroll:focus-visible {
-      outline: var(--bx-focus-width) solid var(--bx-focus);
-      outline-offset: var(--bx-focus-offset);
     }
     .bx-rv {
       position: relative;
@@ -1037,7 +1067,8 @@ export function riverAllLinks(
     }
     .bx-rv-head-name,
     .bx-rv-head-start,
-    .bx-rv-start {
+    .bx-rv-start,
+    .bx-rv-chip-title {
       min-inline-size: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1089,9 +1120,6 @@ export function riverAllLinks(
     }
     .bx-rv-lane[data-planned='false'] {
       border-inline-start-style: dotted;
-    }
-    .bx-rv-lane-word {
-      color: var(--bx-text-muted);
     }
     bx-batch-band[data-link='selected'] {
       outline: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
@@ -1245,20 +1273,48 @@ export class BxRiver {
   });
   protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
   protected readonly parkedItems = computed(() => this.parked().map(blockerItem));
-  private readonly expanded = signal<ReadonlySet<string>>(new Set());
+  /**
+   * F-033-T15: the open pool groups and milestones, by id, kept by the host (`[(openGroups)]`); null until the host
+   * or a toggle gives them, when the groups without a `count` are open and the rest folded.
+   */
+  readonly openGroups = model<readonly string[] | null>(null);
+  private readonly openIds = computed(
+    () =>
+      new Set(
+        this.openGroups() ?? this.pool().flatMap((g) => (g.count === undefined ? [g.id] : [])),
+      ),
+  );
+  /** A fold's words, open or folded: its label, count and hours (the sum of its chips' hours). */
+  private foldName(label: string, count: number, steps: readonly RiverPoolStep[]): string {
+    const hours = steps.reduce((sum, s) => sum + hoursOf(s.meta), 0);
+    const words = this.words();
+    const end = hours ? ` · ${Math.round(hours * 10) / 10} ${words.hours}` : '';
+    return `${label} · ${count} ${count === 1 ? words.step : words.steps}${end}`;
+  }
   /** Each pool group with its day line (when its day differs from the one before) and whether its steps show. */
   protected readonly poolGroups = computed(() => {
     let day: string | undefined;
-    const open = this.expanded();
+    const open = this.openIds();
     return this.pool().map((group) => {
       const dayLine = group.day !== undefined && group.day !== day;
       day = group.day ?? day;
-      return { group, dayLine, open: group.count === undefined || open.has(group.id) };
+      const steps = group.steps ?? [];
+      const name = this.foldName(group.label, group.count ?? steps.length, steps);
+      return { group, dayLine, open: open.has(group.id), name };
     });
   });
   private readonly poolSteps = computed(() => this.pool().flatMap((g) => g.steps ?? []));
-  protected milestonesOf(group: string): RiverMilestone[] {
-    return this.milestones().filter((m) => m.group === group);
+  protected milestonesOf(group: string) {
+    const open = this.openIds();
+    const steps = new Map(this.poolSteps().map((s) => [s.id, s]));
+    return this.milestones()
+      .filter((m) => m.group === group)
+      .map((milestone) => {
+        if (!milestone.steps?.length) return { milestone, open: false, name: '', chips: null };
+        const chips = milestone.steps.flatMap((id) => steps.get(id) ?? []);
+        const name = this.foldName(milestone.label, milestone.steps.length, chips);
+        return { milestone, open: open.has(milestone.id), name, chips };
+      });
   }
   protected chipTitle(s: RiverPoolStep): string {
     return [s.projectLabel, s.area, `${s.id} ${s.title}`, s.meta].filter(Boolean).join(' · ');
@@ -1266,15 +1322,13 @@ export class BxRiver {
   protected areaToken(style: WorkGraphAreaStyle): string {
     return AREA_COLOR_TOKEN[style.colorSlot];
   }
-  protected toggleGroup(group: RiverPoolGroup): void {
-    const next = new Set(this.expanded());
-    if (next.delete(group.id)) {
-      this.expanded.set(next);
-      return;
-    }
-    next.add(group.id);
-    this.expanded.set(next);
-    if (!group.steps?.length) this.groupExpand.emit(group.id);
+  /** F-033-T15: folds or unfolds a pool group or a milestone (by id); the host keeps the open ones. */
+  protected toggle(id: string, group?: RiverPoolGroup): void {
+    const next = new Set(this.openIds());
+    const opening = !next.delete(id);
+    if (opening) next.add(id);
+    this.openGroups.set([...next]);
+    if (opening && group && !group.steps?.length) this.groupExpand.emit(group.id);
   }
   protected dragStart(event: DragEvent, id: string): void {
     if (!event.dataTransfer) return;
@@ -1345,6 +1399,15 @@ export class BxRiver {
         this.width();
         this.columns();
         this.zoom();
+        // B-052: every input that moves a card routes the lines again on the new boxes.
+        this.stacked();
+        this.poolGroups();
+        this.milestones();
+        this.trains();
+        this.blockers();
+        this.parked();
+        this.lanes();
+        this.split();
         return this.measure(this.drawn());
       },
       write: (paths) => this.paths.set(paths()),
@@ -1469,9 +1532,24 @@ export class BxRiver {
       const id = card.getAttribute('data-batch-id') ?? card.getAttribute('data-pool-step')!;
       boxes.set(id, local(card.getBoundingClientRect()));
     }
-    const texts = [...this.host.querySelectorAll(RIVER_TEXTS)].map((t) =>
-      local(t.getBoundingClientRect()),
+    // F-033-T15: a folded group's lines end at its head: its hidden chips take the head's box.
+    const foldOf = new Map<string, string>();
+    for (const head of this.host.querySelectorAll('[data-pool-fold]')) {
+      const id = head.getAttribute('data-pool-fold')!;
+      const box = local(head.getBoundingClientRect());
+      for (const step of this.pool().find((g) => g.id === id)?.steps ?? []) {
+        if (boxes.has(step.id)) continue;
+        boxes.set(step.id, box);
+        foldOf.set(step.id, id);
+      }
+    }
+    // A line inside one folded group would start and end at its head: it is not drawn.
+    const shown = links.filter(
+      (l) => !foldOf.has(l.from) || foldOf.get(l.from) !== foldOf.get(l.to),
     );
+    const texts = [...this.host.querySelectorAll(RIVER_TEXTS)]
+      .filter((t) => !t.hasAttribute('data-pool-fold'))
+      .map((t) => local(t.getBoundingClientRect()));
     // The pool's time axis down its left edge, with the dots of its labels on it.
     const axes = [...this.host.querySelectorAll('.bx-rv-pool')].map((p) => {
       const r = local(p.getBoundingClientRect());
@@ -1489,8 +1567,8 @@ export class BxRiver {
       ),
     );
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
-    const paths = routeLines(links, boxes, gutters, bounds, [...texts, ...axes]);
-    return links.flatMap((l, i) => {
+    const paths = routeLines(shown, boxes, gutters, bounds, [...texts, ...axes]);
+    return shown.flatMap((l, i) => {
       const d = paths[i];
       if (!d) return [];
       return [
@@ -1511,6 +1589,12 @@ export class BxRiver {
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
   '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head';
+
+/** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
+function hoursOf(meta: string | undefined): number {
+  const m = /(\d+(?:[.,]\d+)?)\s*h\b/.exec(meta ?? '');
+  return m ? Number(m[1]!.replace(',', '.')) : 0;
+}
 
 // F-033-T06: a wait is neutral with the waiting (locked) glyph; only a problem is red.
 function blockerItem(k: RiverBlocker): StepCardItem {
