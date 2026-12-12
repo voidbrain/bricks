@@ -4,7 +4,7 @@
   "parent": "B-051",
   "title": "Split the 44-combination contrast test so CI stays under its timeout",
   "goal": "Split the 44-combination contrast test so CI stays under its timeout",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Measured first (the test's time per combination on CI, committed as evidence); then the combination test split or sharded so each part stays well under its timeout, with a test that fails when one part passes 50% of its budget; 20 CI runs green"
   ],
