@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-051-T02",
+  "parent": "B-051",
+  "title": "Split the other catalogue browser tests that pass half their CI budget",
+  "goal": "Split the other catalogue browser tests that pass half their CI budget",
+  "status": "planned",
+  "acceptance": [
+    "Each catalogue test that took over half its budget on CI run 48978012248 (listed in B-051) split per theme or width as B-051-T01 did, each part under failPastHalfBudget; the whole-page axe test measured and kept under half its 90 s or split by section; 3 CI runs green"
+  ],
+  "dependsOn": [
+    "B-051-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-044-T02",
+  "parent": "B-044",
+  "title": "A planner night chip's time fits its chip in NERV's 320 px plan column",
+  "goal": "A planner night chip's time fits its chip in NERV's 320 px plan column",
+  "status": "planned",
+  "acceptance": [
+    "Found by 𖣂 NERV:B-326-T01 (Queue A batch 44, 2026-12-12) on Bricks 0.27.0: with NERV passing each session's and night's time, in the River's 320 px plan column (week, planner look, dark workspace tokens) axe leaves the night chips' .bx-cal-chip-time undecided ('partially obscured by another element'), as B-326 saw on 0.25.0; B-044-T01's time-alone rule (under 4em) does not reach this chip. Check: a spec and a browser test at a 320 px host column with a session and a night on one day: every chip's time sits inside its chip and axe decides its contrast; nothing breaks for wider cells"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 288,
+      "note": "Queue A batch 44, recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
