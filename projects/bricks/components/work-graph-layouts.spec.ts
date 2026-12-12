@@ -829,3 +829,73 @@ describe('BxWorkGraph matrix cells draw the full step card (F-017-T21)', () => {
     ]);
   });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [matrixFolded]="folded()"
+      [matrixHeadTemplate]="head"
+      [matrixFoldTemplate]="recap"
+      (foldChange)="changes.push($event)"
+    />
+    <ng-template #head let-nodes let-kind="kind" let-key="key">
+      <span class="host-head">{{ kind }} {{ key }}: {{ nodes.length }} hidden</span>
+    </ng-template>
+    <ng-template #recap let-nodes let-row="row" let-column="column">
+      <span class="host-recap">{{ row }}/{{ column }}: {{ nodes.length }} steps</span>
+    </ng-template>
+  `,
+})
+class MatrixHostContent {
+  readonly folded = signal<WorkGraphMatrixFold>({ rows: [], columns: ['done'] });
+  readonly changes: WorkGraphMatrixFold[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, area: 'ui', kanban: 'planned' }),
+    node('B', { rank: 2, area: 'ui', kanban: 'done', state: 'done' }),
+    node('C', { rank: 3, area: 'core', kanban: 'done', state: 'done' }),
+    node('D', { rank: 4, area: 'core', kanban: 'done', state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph host content in a matrix head and a folded cell (F-017-T23)', () => {
+  it('puts host content after each head, outside its fold button', () => {
+    const f = TestBed.createComponent(MatrixHostContent);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const th = el.querySelector(
+      '.bx-wg-fold[data-fold-kind="column"][data-fold-key="done"]',
+    )!.parentElement!;
+    expect(th.querySelector('.bx-wg-fold .host-head')).toBeNull();
+    expect(th.querySelector('.host-head')?.textContent?.trim()).toBe('column done: 3 hidden');
+    const row = el.querySelector(
+      '.bx-wg-fold[data-fold-kind="row"][data-fold-key="core"]',
+    )!.parentElement!;
+    expect(row.querySelector('.host-head')?.textContent?.trim()).toBe('row core: 2 hidden');
+  });
+
+  it('shows a host recap in a folded cell that unfolds it on click', () => {
+    const f = TestBed.createComponent(MatrixHostContent);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const cell = (row: string, column: string) =>
+      el.querySelector<HTMLElement>(`td[data-row="${row}"][data-column="${column}"]`)!;
+    expect(cell('ui', 'planned').querySelector('.bx-wg-recap')).toBeNull();
+    const recap = cell('core', 'done').querySelector<HTMLButtonElement>('button.bx-wg-recap')!;
+    expect(recap.getAttribute('aria-expanded')).toBe('false');
+    expect(recap.textContent?.trim()).toBe('core/done: 2 steps');
+    expect(cell('ui', 'done').querySelector('.bx-wg-recap')?.textContent?.trim()).toBe(
+      'ui/done: 1 steps',
+    );
+    recap.click();
+    f.detectChanges();
+    expect(f.componentInstance.changes).toEqual([{ rows: [], columns: [] }]);
+    expect(cell('core', 'done').querySelector('.bx-wg-recap')).toBeNull();
+    expect(cell('core', 'done').querySelectorAll('.bx-wg-cell-item').length).toBe(2);
+  });
+});
