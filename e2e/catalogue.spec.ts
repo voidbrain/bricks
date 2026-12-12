@@ -3126,6 +3126,132 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph (F-017-T17): a matrix row or column head folds by keyboard to its count, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-board"]');
+    const col = graph.locator('.bx-wg-fold[data-fold-kind="column"][data-fold-key="planned"]');
+    await expect(col).toHaveAttribute('aria-expanded', 'true');
+    await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+    await col.focus();
+    await col.press('Enter');
+    await expect(col).toHaveAttribute('aria-expanded', 'false');
+    await expect(col.locator('.bx-wg-fold-count')).toHaveText('2');
+    await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(0);
+    const row = graph.locator('.bx-wg-fold[data-fold-kind="row"][data-fold-key="ui"]');
+    await row.focus();
+    await row.press('Space');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await expect(graph.locator('td[data-row="ui"] .bx-wg-cell-item')).toHaveCount(0);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+    await col.press('Enter');
+    await row.press('Enter');
+    await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+  });
+
+  test('bx-work-graph (F-017-T18): the Kanban has a To verify column after In PR, which the host can hide', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('[data-testid="work-graph-board"]');
+    await expect(graph.locator('thead .bx-wg-fold')).toHaveText([
+      'in-progress',
+      'in-pr',
+      'to verify',
+      'planned',
+      'done',
+    ]);
+    await expect(graph.locator('td[data-column="to-verify"] .bx-wg-cell-item')).toHaveCount(1);
+    await section.locator('[data-testid="work-graph-to-verify"]').click();
+    await expect(graph.locator('td[data-column="to-verify"]')).toHaveCount(0);
+    await expect(graph.locator('td[data-column="done"] .bx-wg-cell-item')).toHaveCount(2);
+  });
+
+  test('bx-work-graph (F-017-T19): a treemap coloured by category with its icon on each box, sized by hours or steps, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('[data-testid="work-graph-board"]');
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+    await expect(graph.locator('[data-testid="bx-wg-legend"] li')).toHaveText([
+      'Code',
+      'Design',
+      'Docs',
+    ]);
+    const tile = (id: string) => graph.locator(`.bx-wg-tm-tile[data-node-id="${id}"]`);
+    await expect(tile('K-03').locator('.bx-sc-cat')).toHaveAttribute('title', 'Design');
+    const size = async (id: string) =>
+      (await tile(id).boundingBox())!.width * (await tile(id).boundingBox())!.height;
+    expect(await size('K-01')).toBeGreaterThan(await size('K-02'));
+    await section.locator('[data-testid="work-graph-size-by"]').click();
+    await expect
+      .poll(async () => Math.abs((await size('K-01')) / (await size('K-02')) - 1))
+      .toBeLessThan(0.01);
+    for (const w of [1280, 320]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="work-graph-board"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, `base at ${w}`).toEqual([]);
+    }
+    for (const theme of THEMES) {
+      const board = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`,
+      );
+      await board.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, theme).toEqual([]);
+    }
+  });
+
+  test('bx-work-graph (F-017-T20): Move earlier and Move later on each open card, named and pressed by keyboard, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await page
+        .locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"] [data-testid="bx-wg-layout-select"]`,
+        )
+        .selectOption('queue');
+    }
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('[data-testid="work-graph-board"]');
+    const earlier = graph.getByRole('button', { name: 'Move earlier K-02' });
+    await earlier.focus();
+    await earlier.press('Enter');
+    await expect(section.locator('[data-testid="work-graph-board-events"]')).toHaveText(
+      'move: K-02 earlier',
+    );
+    await expect(graph.getByRole('button', { name: 'Move earlier K-01' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await expect(graph.locator('.bx-wg-node[data-node-id="K-05"] .bx-wg-move')).toHaveCount(0);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

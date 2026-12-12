@@ -17,10 +17,13 @@ import {
   WORK_GRAPH_AREA_COLORS,
   WORK_GRAPH_AREA_PATTERNS,
   type WorkGraphEdge,
+  type WorkGraphLabels,
   type WorkGraphLayoutMode,
   type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixFold,
   type WorkGraphMatrixRowBy,
   type WorkGraphNode,
+  type WorkGraphTreemapSizeBy,
 } from './work-graph';
 
 function node(id: string, over: Partial<WorkGraphNode> = {}): WorkGraphNode {
@@ -103,7 +106,8 @@ describe('Work graph pure layouts (F-017-T11)', () => {
 
   it('layoutMatrix groups rows by area, project or queue and columns by state, kanban or week', () => {
     const kanban = layoutMatrix(sampleNodes, { rowsBy: 'area', columnsBy: 'kanban' });
-    expect(kanban.columns).toEqual(['in-progress', 'in-pr', 'planned', 'done']);
+    // F-017-T18: a To verify column (merged, only its closing left) right after In PR.
+    expect(kanban.columns).toEqual(['in-progress', 'in-pr', 'to-verify', 'planned', 'done']);
     expect(kanban.rows.map((r) => r.key)).toEqual(['core', 'ui']);
     const uiRow = kanban.rows.find((r) => r.key === 'ui')!;
     expect(uiRow.cells.find((c) => c.column === 'done')!.nodes.map((n) => n.id)).toEqual(['A']);
@@ -400,5 +404,263 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
     f.componentInstance.mode.set('free');
     f.detectChanges();
     expect(el.querySelector('[data-node-id="A"]')?.getAttribute('data-kind')).toBe('sephirah');
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [matrixFolded]="folded()"
+      (foldChange)="changes.push($event)"
+    />
+  `,
+})
+class FoldHost {
+  readonly folded = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  readonly changes: WorkGraphMatrixFold[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, area: 'core', kanban: 'in-progress' }),
+    node('B', { rank: 2, area: 'ui', kanban: 'in-progress' }),
+    node('C', { rank: 3, area: 'ui', kanban: 'planned' }),
+  ];
+}
+
+describe('BxWorkGraph matrix fold (F-017-T17)', () => {
+  const head = (el: HTMLElement, kind: 'row' | 'column', key: string) =>
+    el.querySelector<HTMLButtonElement>(
+      `.bx-wg-fold[data-fold-kind="${kind}"][data-fold-key="${key}"]`,
+    )!;
+  const items = (el: HTMLElement, row: string, column: string) =>
+    el.querySelectorAll(`td[data-row="${row}"][data-column="${column}"] .bx-wg-cell-item`).length;
+
+  it('folds a column head by its button, shows its count and emits foldChange', () => {
+    const f = TestBed.createComponent(FoldHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const col = head(el, 'column', 'in-progress');
+    expect(col.tagName).toBe('BUTTON');
+    expect(col.getAttribute('aria-expanded')).toBe('true');
+    expect(items(el, 'ui', 'in-progress')).toBe(1);
+
+    col.click();
+    f.detectChanges();
+    expect(col.getAttribute('aria-expanded')).toBe('false');
+    expect(col.querySelector('.bx-wg-fold-count')?.textContent?.trim()).toBe('2');
+    expect(items(el, 'ui', 'in-progress')).toBe(0);
+    expect(items(el, 'ui', 'planned')).toBe(1);
+    expect(f.componentInstance.changes).toEqual([{ rows: [], columns: ['in-progress'] }]);
+
+    col.click();
+    f.detectChanges();
+    expect(col.getAttribute('aria-expanded')).toBe('true');
+    expect(col.querySelector('.bx-wg-fold-count')).toBeNull();
+    expect(items(el, 'ui', 'in-progress')).toBe(1);
+    expect(f.componentInstance.changes.at(-1)).toEqual({ rows: [], columns: [] });
+  });
+
+  it('keeps the fold the host passes in, rows included', () => {
+    const f = TestBed.createComponent(FoldHost);
+    f.componentInstance.folded.set({ rows: ['ui'], columns: [] });
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const row = head(el, 'row', 'ui');
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(row.querySelector('.bx-wg-fold-count')?.textContent?.trim()).toBe('2');
+    expect(items(el, 'ui', 'in-progress')).toBe(0);
+    expect(items(el, 'core', 'in-progress')).toBe(1);
+
+    row.click();
+    f.detectChanges();
+    expect(f.componentInstance.changes).toEqual([{ rows: [], columns: [] }]);
+    f.componentInstance.folded.set({ rows: [], columns: ['planned'] });
+    f.detectChanges();
+    expect(head(el, 'column', 'planned').getAttribute('aria-expanded')).toBe('false');
+    expect(head(el, 'row', 'ui').getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [labels]="labels()"
+      [showToVerify]="showToVerify()"
+    />
+  `,
+})
+class VerifyHost {
+  readonly showToVerify = signal(true);
+  readonly labels = signal<Partial<WorkGraphLabels>>({});
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, area: 'core', kanban: 'to-verify', state: 'done' }),
+    node('B', { rank: 2, area: 'core', kanban: 'done', state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph kanban To verify column (F-017-T18)', () => {
+  it('layoutMatrix puts to-verify cards in their own column, or in Done when the host hides it', () => {
+    const nodes = [node('A', { kanban: 'to-verify' }), node('B', { kanban: 'done' })];
+    const shown = layoutMatrix(nodes, { rowsBy: 'area', columnsBy: 'kanban' });
+    const cell = (m: typeof shown, col: string) =>
+      m.rows[0]!.cells.find((c) => c.column === col)?.nodes.map((n) => n.id);
+    expect(cell(shown, 'to-verify')).toEqual(['A']);
+    expect(cell(shown, 'done')).toEqual(['B']);
+    const hidden = layoutMatrix(nodes, { rowsBy: 'area', columnsBy: 'kanban', toVerify: false });
+    expect(hidden.columns).toEqual(['in-progress', 'in-pr', 'planned', 'done']);
+    expect(cell(hidden, 'done')).toEqual(['A', 'B']);
+  });
+
+  it('labels the column through words and hides it when the host says so', () => {
+    const f = TestBed.createComponent(VerifyHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const head = () =>
+      el.querySelector('.bx-wg-fold[data-fold-kind="column"][data-fold-key="to-verify"]');
+    expect(head()?.textContent?.trim()).toBe('to verify');
+    expect(el.querySelectorAll('td[data-column="to-verify"] .bx-wg-cell-item').length).toBe(1);
+
+    f.componentInstance.labels.set({ toVerify: 'da verificare', inPr: 'in PR' });
+    f.detectChanges();
+    expect(head()?.textContent?.trim()).toBe('da verificare');
+    expect(el.querySelector('.bx-wg-fold[data-fold-key="in-pr"]')?.textContent?.trim()).toBe(
+      'in PR',
+    );
+
+    f.componentInstance.showToVerify.set(false);
+    f.detectChanges();
+    expect(head()).toBeNull();
+    expect(el.querySelectorAll('td[data-column="done"] .bx-wg-cell-item').length).toBe(2);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="treemap"
+      treemapColorBy="category"
+      [treemapSizeBy]="sizeBy()"
+      [nodes]="nodes"
+      [edges]="[]"
+    />
+  `,
+})
+class CategoryTreemapHost {
+  readonly sizeBy = signal<WorkGraphTreemapSizeBy>('steps');
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, remainingHours: 6, categoryIcon: 'code', categoryLabel: 'Code' }),
+    node('B', { rank: 2, remainingHours: 1, categoryIcon: 'docs', categoryLabel: 'Docs' }),
+  ];
+}
+
+describe('BxWorkGraph treemap by category, sized by hours or steps (F-017-T19)', () => {
+  const nodes = [
+    node('A', { rank: 1, remainingHours: 6, categoryIcon: 'code', categoryLabel: 'Code' }),
+    node('B', { rank: 2, remainingHours: 1, categoryIcon: 'docs', categoryLabel: 'Docs' }),
+    node('C', { rank: 3, remainingHours: 1, categoryIcon: 'code', categoryLabel: 'Code' }),
+  ];
+  const area = (r: { width: number; height: number }) => r.width * r.height;
+
+  it('colours boxes by category, one tone per category, with a legend naming each and its icon', () => {
+    const rects = layoutTreemap(nodes, 300, 100, { colorBy: 'category' });
+    const by = new Map(rects.map((r) => [r.node.id, r]));
+    expect(by.get('A')!.colorKey).toBe('Code');
+    expect(by.get('A')!.tone).toBe(by.get('C')!.tone);
+    expect(by.get('A')!.tone).not.toBe(by.get('B')!.tone);
+    expect(
+      workGraphColorLegend(nodes, 'category').map((i) => [i.key, i.label, i.iconName]),
+    ).toEqual([
+      ['Code', 'Code', 'code'],
+      ['Docs', 'Docs', 'docs'],
+    ]);
+  });
+
+  it('sizes boxes by hours left, or gives every step the same box', () => {
+    const hours = new Map(layoutTreemap(nodes, 300, 100).map((r) => [r.node.id, area(r)]));
+    expect(hours.get('A')!).toBeGreaterThan(hours.get('B')! * 5);
+    const steps = layoutTreemap(nodes, 300, 100, { sizeBy: 'steps' });
+    for (const r of steps) expect(area(r)).toBeCloseTo(10000, 5);
+  });
+
+  it('draws the category legend and the icon on each box, so the boxes read without colour', () => {
+    const f = TestBed.createComponent(CategoryTreemapHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const legend = [...el.querySelectorAll('[data-testid="bx-wg-legend"] li')];
+    expect(legend.map((li) => li.textContent?.trim())).toEqual(['Code', 'Docs']);
+    expect(legend[0]!.querySelector('bx-icon path')?.getAttribute('d')).toBe(iconPaths('code')[0]);
+    const tile = (id: string) =>
+      el.querySelector<HTMLElement>(`[data-testid="bx-wg-treemap"] [data-node-id="${id}"]`)!;
+    expect(tile('A').querySelector('.bx-sc-cat')?.getAttribute('title')).toBe('Code');
+    expect(tile('A').style.width).toBe(tile('B').style.width);
+    f.componentInstance.sizeBy.set('hours');
+    f.detectChanges();
+    expect(parseFloat(tile('A').style.width)).toBeGreaterThan(parseFloat(tile('B').style.width));
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [nodes]="nodes"
+      [edges]="[]"
+      [movable]="movable()"
+      [labels]="{ moveEarlier: 'Sposta prima', moveLater: 'Sposta dopo' }"
+      (move)="moves.push($event)"
+    />
+  `,
+})
+class MoveHost {
+  readonly movable = signal(true);
+  readonly moves: { id: string; direction: 'earlier' | 'later' }[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1 }),
+    node('B', { rank: 2 }),
+    node('C', { rank: 3 }),
+    node('D', { rank: 4, state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph move earlier and later on a card (F-017-T20)', () => {
+  it('shows named move buttons only when the host enables them and emits the id and direction', () => {
+    const f = TestBed.createComponent(MoveHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const btn = (id: string, dir: 'earlier' | 'later') =>
+      el.querySelector<HTMLButtonElement>(
+        `.bx-wg-node[data-node-id="${id}"] [data-testid="bx-wg-move-${dir}"] button`,
+      );
+    expect(btn('B', 'earlier')?.getAttribute('aria-label')).toBe('Sposta prima B');
+    expect(btn('B', 'later')?.getAttribute('aria-label')).toBe('Sposta dopo B');
+    // The first card cannot go earlier, the last open card cannot go later, and done cards have none.
+    // Disabled bricks icon buttons stay focusable (aria-disabled) and emit nothing.
+    expect(btn('A', 'earlier')?.getAttribute('aria-disabled')).toBe('true');
+    expect(btn('C', 'later')?.getAttribute('aria-disabled')).toBe('true');
+    expect(btn('B', 'later')?.getAttribute('aria-disabled')).toBeNull();
+    btn('A', 'earlier')!.click();
+    expect(btn('D', 'earlier')).toBeNull();
+
+    btn('B', 'earlier')!.click();
+    btn('A', 'later')!.click();
+    expect(f.componentInstance.moves).toEqual([
+      { id: 'B', direction: 'earlier' },
+      { id: 'A', direction: 'later' },
+    ]);
+
+    f.componentInstance.movable.set(false);
+    f.detectChanges();
+    expect(el.querySelector('[data-testid^="bx-wg-move"]')).toBeNull();
   });
 });
