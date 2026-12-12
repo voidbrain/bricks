@@ -3542,6 +3542,49 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph (F-017-T25): a step that waits is striped with a muted id and title, its words on the card, restored on hover and focus, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const card = section
+          .locator('bx-work-graph')
+          .first()
+          .locator('.bx-wg-node[data-node-id="S-01"] .bx-sc');
+        await card.scrollIntoViewIfNeeded();
+        await expect(card).toHaveAttribute('data-waiting', '');
+        await expect(card).toContainText('to verify');
+        await expect(card).toHaveCSS('background-image', /repeating-linear-gradient/);
+        const colours = await card.evaluate((el) => {
+          const probe = (v: string) => {
+            const s = document.createElement('span');
+            s.style.color = `var(${v})`;
+            el.append(s);
+            const c = getComputedStyle(s).color;
+            s.remove();
+            return c;
+          };
+          return { muted: probe('--bx-text-muted'), text: probe('--bx-text') };
+        });
+        const title = card.locator('.bx-sc-title');
+        await page.mouse.move(0, 0);
+        await expect(title).toHaveCSS('color', colours.muted);
+        await card.hover();
+        await expect(title).toHaveCSS('color', colours.text);
+        await page.mouse.move(0, 0);
+        await card.locator('.bx-wg-title').focus();
+        await expect(title).toHaveCSS('color', colours.text);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-01"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

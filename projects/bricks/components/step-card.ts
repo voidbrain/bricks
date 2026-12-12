@@ -46,6 +46,11 @@ export interface StepCardItem {
   /** F-006-T18: the step's category icon (a bricks icon name, such as `code`) and its label, its accessible name. */
   readonly categoryIcon?: string;
   readonly categoryLabel?: string;
+  /**
+   * F-017-T25: the host's words for a step done but not finished (in an open PR, or merged and waiting to be
+   * verified); the full card draws diagonal stripes and a muted id and title, and shows these words.
+   */
+  readonly waiting?: string;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -81,6 +86,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       [attr.data-highlight]="highlight()"
       [attr.data-role]="role()"
       [attr.data-step-id]="item().id"
+      [attr.data-waiting]="size() === 'full' && item().waiting ? '' : null"
       [class.selected]="selected()"
       [class.critical]="item().critical === true"
       [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
@@ -269,7 +275,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             <span class="bx-sc-title">{{ item().title }}</span>
           }
         </button>
-        @if (item().state || item().meta || item().roleWord || item().stateWord) {
+        @if (item().state || item().meta || item().roleWord || item().stateWord || item().waiting) {
           <span class="bx-sc-meta bx-wg-node-meta">
             @if (item().state) {
               <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{ $implicit: item().state }" />
@@ -279,6 +285,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             }
             @if (item().stateWord) {
               <span>{{ item().stateWord }}</span>
+            }
+            @if (item().waiting) {
+              <span class="bx-sc-waiting">{{ item().waiting }}</span>
             }
             @if (item().meta) {
               <span>{{ item().meta }}</span>
@@ -335,6 +344,25 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       padding: var(--bx-space-2);
       min-block-size: 88px;
       align-content: space-between;
+    }
+    /* F-017-T25: done but not finished: diagonal stripes and a muted id and title, restored on hover and focus;
+       the host's words stay on the card, so the pattern is never the only cue. */
+    .bx-sc[data-waiting] {
+      background: repeating-linear-gradient(
+        135deg,
+        var(--bx-surface-raised) 0 8px,
+        var(--bx-surface-sunken) 8px 16px
+      );
+    }
+    .bx-sc[data-waiting] .bx-sc-id,
+    .bx-sc[data-waiting] .bx-sc-title {
+      color: var(--bx-text-muted);
+    }
+    .bx-sc[data-waiting]:hover .bx-sc-id,
+    .bx-sc[data-waiting]:hover .bx-sc-title,
+    .bx-sc[data-waiting]:focus-within .bx-sc-id,
+    .bx-sc[data-waiting]:focus-within .bx-sc-title {
+      color: var(--bx-text);
     }
     .bx-sc[data-size='full'].has-zone {
       padding-inline-start: calc(var(--bx-space-2) + 20px);

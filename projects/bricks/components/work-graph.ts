@@ -1329,6 +1329,7 @@ export class BxWorkGraph {
       critical: node.critical,
       categoryIcon: node.categoryIcon,
       categoryLabel: node.categoryLabel,
+      waiting: node.waiting,
     };
   }
 
