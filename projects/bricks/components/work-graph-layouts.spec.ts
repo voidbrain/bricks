@@ -761,3 +761,71 @@ describe('BxWorkGraph queue layout for a host Graph (F-017-T27)', () => {
     expect(line('F-001-T02', 'F-001-T03').hasAttribute('data-dashed')).toBe(false);
   });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [selectedIds]="['B']"
+      [movable]="true"
+      [nodeTemplate]="body"
+      (nodeOpen)="events.push('open ' + $event)"
+      (selectionToggle)="events.push('select ' + $event.id)"
+      (menuRequest)="events.push('menu ' + $event)"
+      (move)="events.push('move ' + $event.id + ' ' + $event.direction)"
+    />
+    <ng-template #body let-n><span class="host-body">{{ n.label }} body</span></ng-template>
+  `,
+})
+class MatrixCardHost {
+  readonly events: string[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', {
+      rank: 1,
+      area: 'ui',
+      kanban: 'planned',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
+    }),
+    node('B', { rank: 2, area: 'ui', kanban: 'planned' }),
+    node('C', { rank: 3, area: 'core', kanban: 'done', state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph matrix cells draw the full step card (F-017-T21)', () => {
+  it('draws each cell step as a step card with the host body, selection, menu and move', () => {
+    const f = TestBed.createComponent(MatrixCardHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const item = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-cell-item[data-node-id="${id}"]`)!;
+    for (const id of ['A', 'B', 'C'])
+      expect(item(id).querySelector('bx-step-card .bx-sc[data-size="full"]')).not.toBeNull();
+    expect(item('A').querySelector('.host-body')?.textContent?.trim()).toBe('Step A body');
+    expect(item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(false);
+    expect(item('B').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(true);
+    expect(item('B').querySelector('.bx-sc')!.classList.contains('selected')).toBe(true);
+    expect(item('A').querySelector('.bx-wg-node-meta')?.textContent).toContain('ready');
+
+    item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.click();
+    item('A').querySelector<HTMLButtonElement>('.bx-wg-more')!.click();
+    item('A').querySelector<HTMLButtonElement>('.bx-wg-title')!.click();
+    item('A')
+      .querySelector('.bx-wg-title')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true }));
+    item('A').querySelector<HTMLButtonElement>('[data-testid="bx-wg-move-later"] button')!.click();
+    expect(item('C').querySelector('[data-testid^="bx-wg-move"]')).toBeNull();
+    expect(f.componentInstance.events).toEqual([
+      'select A',
+      'menu A',
+      'open A',
+      'menu A',
+      'move A later',
+    ]);
+  });
+});
