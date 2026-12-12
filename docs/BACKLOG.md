@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 107 h agent + 0.25 h owner across 67 open steps of 17 features and 19 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 111 h agent + 0.25 h owner across 69 open steps of 17 features and 21 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -366,6 +366,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
+
+</details>
+
+---
+### <a id="b-049"></a>[🐞 B-049](#top)
+
+**bx-river lines cross cards, chips and the column beside the river, and share paths**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-049-T01 — Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-12, two River screenshots after NERV#1535 and NERV#1539 (🧱 Bricks 0.25.0/0.26.0, B-040 closed): lines cross the batch cards and the pool's step chips, run over the column beside the river (NERV's plan column and batch panel) and over their titles, and stack in bundles at the batch rows. The owner's rule (2026-12-11): lines run in the gaps between cards, never over text, no two lines sharing a path. The routing is bx-river's (routeLines), so NERV cannot fix it (𖣂 NERV:B-343-T01). |
+| **Reproduce** | bx-river with two queues of four batches (bands showing their steps as cards, the stacked look), the pool below with chips that depend on band steps, at 1440 px, the host's column beside it |
+| **Check** | A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-049-t01"></a>B-049-T01 — Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line | — | 0 h | 3 h | Planned | library | [PR #282](https://github.com/voidbrain/bricks/pull/282) recorded by 𖣂 NERV Queue A batch 40 |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-049.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-049-T01: [PR #282](https://github.com/voidbrain/bricks/pull/282) recorded by 𖣂 NERV Queue A batch 40. [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records) |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
 
 </details>
 
@@ -1022,6 +1060,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-045-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #279](https://github.com/voidbrain/bricks/pull/279) changelog line moved to 0.26.0. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+### <a id="b-050"></a>[🐞 B-050](#top)
+
+**F-048's thin scrollbars do not reach a host that maps Bricks tokens with data-bx-host**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-050-T01 — F-048's scrollbars under data-bx-host too (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-11 on the River (the river and the page each drew a vertical scrollbar): "thinking about hide them when not scrolling dragging." F-048 (thin, themed, shown only while hovered or focused) applies under [data-bx-theme] only; NERV's workspace maps the Bricks tokens on wrappers marked data-bx-host and never sets data-bx-theme, whose other foundations (type, focus, tokens) would restyle its pages, so NERV cannot adopt the scrollbars (𖣂 NERV:F-181-T27). |
+| **Reproduce** | A page with no data-bx-theme, a wrapper marked data-bx-host holding a scroll area: its scrollbar is the browser's default |
+| **Check** | A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-050-t01"></a>B-050-T01 — F-048's scrollbars under data-bx-host too | — | 0 h | 1 h | Planned | adoption | [PR #282](https://github.com/voidbrain/bricks/pull/282) recorded by 𖣂 NERV Queue A batch 40 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-050.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-050-T01: [PR #282](https://github.com/voidbrain/bricks/pull/282) recorded by 𖣂 NERV Queue A batch 40. [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records) |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
