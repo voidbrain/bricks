@@ -1782,7 +1782,7 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('river lines (B-040): arrowheads from bottom edge to top edge, in the gutters, no shared paths, every theme and 320 px', async ({
+  test('river lines (B-040, B-049): arrowheads from bottom edge to top edge, in the gutters inside the river, no shared paths, every theme and 320 px', async ({
     page,
   }) => {
     const geometry = (river: Locator) =>
@@ -1817,10 +1817,10 @@ test.describe('catalogue', () => {
             arrow: !!root.querySelector(`marker[id="${marker}"]`),
           };
         });
-        return { cards: [...cards.entries()], lines };
+        return { cards: [...cards.entries()], lines, width: origin.width, height: origin.height };
       });
     const check = async (river: Locator) => {
-      const { cards, lines } = await geometry(river);
+      const { cards, lines, width, height } = await geometry(river);
       const box = new Map(cards);
       expect(lines.length).toBeGreaterThan(0);
       const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
@@ -1844,8 +1844,36 @@ test.describe('catalogue', () => {
             expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
           }
       });
-      const keys = segs.flatMap((s) => s.map(([[ax, ay], [bx, by]]) => `${ax},${ay},${bx},${by}`));
-      expect(new Set(keys).size).toBe(keys.length);
+      // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
+      for (const l of lines)
+        for (const [x, y] of l.points) {
+          expect(
+            x >= 0 && x <= width && y >= 0 && y <= height,
+            `${l.from}->${l.to} leaves the river`,
+          ).toBe(true);
+        }
+      const run = (p1: number, p2: number, q1: number, q2: number) =>
+        Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
+      segs.forEach((a, i) =>
+        segs.slice(i + 1).forEach((b, j) => {
+          for (const [[ax1, ay1], [ax2, ay2]] of a)
+            for (const [[bx1, by1], [bx2, by2]] of b) {
+              const near =
+                (ax1 === ax2 &&
+                  bx1 === bx2 &&
+                  Math.abs(ax1 - bx1) < 2 &&
+                  run(ay1, ay2, by1, by2) > 0.5) ||
+                (ay1 === ay2 &&
+                  by1 === by2 &&
+                  Math.abs(ay1 - by1) < 2 &&
+                  run(ax1, ax2, bx1, bx2) > 0.5);
+              expect(
+                near,
+                `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
+              ).toBe(false);
+            }
+        }),
+      );
     };
     for (const theme of THEMES) {
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);

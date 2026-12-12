@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- `bx-river` dependency lines no longer cross a band, a step card or a pool chip, leave the river or run in bundles (B-049-T01, for 𖣂 NERV:B-343-T01, owner 2026-12-12 with two River screenshots): `routeLines` finds each route on a grid of tracks in the gutters between columns, beside every card and chip and in the gaps between rows, inside the river's own box (its new `bounds`), and gives each line its own track, never closer than 2 px to another on a common run.
+
 ## [0.27.0] - 2026-12-12
 
 Toolbar, table and chart fixes for 𖣂 NERV (owner 2026-12-12): bx-toolbar on one row (F-051), table order column (B-047), short cells on one line (B-046), 36 distinct chart series (B-048), the planner chip's time (B-044) and stacked river card clicks (B-041). **Behaviour change:** bx-data-table cells no longer wrap unless their column sets `wrap`; mark long-text columns.

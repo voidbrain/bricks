@@ -1440,8 +1440,9 @@ export class BxRiver {
   }
 
   /**
-   * B-040: each line from the bottom edge of the card it needs to the top edge of the card that waits, through the
-   * gutters between the queue columns (`routeLines`), in the river's own box; the selection's lines lit (F-033-T05).
+   * B-040, B-049: each line from the bottom edge of the card it needs to the top edge of the card that waits, through
+   * the gutters between the queue columns (`routeLines`), inside the river's own box; the selection's lines lit
+   * (F-033-T05).
    */
   private measure(links: readonly (RiverLink & { strong: boolean })[]): DependencyLine[] {
     const river = this.host.querySelector('.bx-rv');
@@ -1465,7 +1466,8 @@ export class BxRiver {
     const gutters = cols.length
       ? [cols[0]!.left - gap / 2, ...cols.map((c) => c.right + gap / 2)]
       : [];
-    const paths = routeLines(links, boxes, gutters);
+    const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
+    const paths = routeLines(links, boxes, gutters, bounds);
     return links.flatMap((l, i) => {
       const d = paths[i];
       if (!d) return [];

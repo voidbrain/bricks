@@ -56,7 +56,7 @@ const overlap = (a: readonly [Point, Point], b: readonly [Point, Point]) => {
 };
 
 describe('routeLines (B-040)', () => {
-  const paths = routeLines(links, cards, gutters);
+  const paths = routeLines(links, cards, gutters, { left: -12, top: -12, right: 230, bottom: 200 });
 
   it('starts each line on the bottom edge of the card it needs and ends it on the top edge of the dependent card', () => {
     expect(paths.length).toBe(links.length);
