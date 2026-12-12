@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 137 h agent + 0.25 h owner across 83 open steps of 18 features and 25 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 138 h agent + 0.25 h owner across 84 open steps of 18 features and 26 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -439,6 +439,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-048-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+### <a id="b-052"></a>[🐞 B-052](#top)
+
+**bx-river keeps its old lines when its bands fold or unfold**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-052-T01 — Route the river's lines again when its bands fold or unfold (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-343-T01 (Queue A batch 46, Bricks 0.28.0): after the host switches a river between the stacked look and the batch cards (NERV's All steps toggle, bx-river's stacked queues), the dependency lines keep the paths routed for the previous layout: they end where the cards were, cross the pool's chips and leave the river. A fresh open in either look routes them right. |
+| **Reproduce** | In NERV at 1440 px, two queues of four batches with dependencies and the pool, open the River in the stacked look and switch All steps off: the lines still end at the stacked cards' places |
+| **Check** | A spec committed failing first: after the stacked queues change, routeLines runs again on the new card boxes, so every line starts at its card's bottom and ends at its card's top in the new layout, inside the river's bounds |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-052-t01"></a>B-052-T01 — Route the river's lines again when its bands fold or unfold | — | 0 h | 1 h | Planned | library | [PR #291](https://github.com/voidbrain/bricks/pull/291) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-052.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-052-T01: [PR #291](https://github.com/voidbrain/bricks/pull/291) recorded. — |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
