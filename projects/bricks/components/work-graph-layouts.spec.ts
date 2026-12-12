@@ -23,6 +23,7 @@ import {
   type WorkGraphMatrixFold,
   type WorkGraphMatrixRowBy,
   type WorkGraphNode,
+  type WorkGraphTreemapSizeBy,
 } from './work-graph';
 
 function node(id: string, over: Partial<WorkGraphNode> = {}): WorkGraphNode {
@@ -540,5 +541,71 @@ describe('BxWorkGraph kanban To verify column (F-017-T18)', () => {
     f.detectChanges();
     expect(head()).toBeNull();
     expect(el.querySelectorAll('td[data-column="done"] .bx-wg-cell-item').length).toBe(2);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="treemap"
+      treemapColorBy="category"
+      [treemapSizeBy]="sizeBy()"
+      [nodes]="nodes"
+      [edges]="[]"
+    />
+  `,
+})
+class CategoryTreemapHost {
+  readonly sizeBy = signal<WorkGraphTreemapSizeBy>('steps');
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, remainingHours: 6, categoryIcon: 'code', categoryLabel: 'Code' }),
+    node('B', { rank: 2, remainingHours: 1, categoryIcon: 'docs', categoryLabel: 'Docs' }),
+  ];
+}
+
+describe('BxWorkGraph treemap by category, sized by hours or steps (F-017-T19)', () => {
+  const nodes = [
+    node('A', { rank: 1, remainingHours: 6, categoryIcon: 'code', categoryLabel: 'Code' }),
+    node('B', { rank: 2, remainingHours: 1, categoryIcon: 'docs', categoryLabel: 'Docs' }),
+    node('C', { rank: 3, remainingHours: 1, categoryIcon: 'code', categoryLabel: 'Code' }),
+  ];
+  const area = (r: { width: number; height: number }) => r.width * r.height;
+
+  it('colours boxes by category, one tone per category, with a legend naming each and its icon', () => {
+    const rects = layoutTreemap(nodes, 300, 100, { colorBy: 'category' });
+    const by = new Map(rects.map((r) => [r.node.id, r]));
+    expect(by.get('A')!.colorKey).toBe('Code');
+    expect(by.get('A')!.tone).toBe(by.get('C')!.tone);
+    expect(by.get('A')!.tone).not.toBe(by.get('B')!.tone);
+    expect(
+      workGraphColorLegend(nodes, 'category').map((i) => [i.key, i.label, i.iconName]),
+    ).toEqual([
+      ['Code', 'Code', 'code'],
+      ['Docs', 'Docs', 'docs'],
+    ]);
+  });
+
+  it('sizes boxes by hours left, or gives every step the same box', () => {
+    const hours = new Map(layoutTreemap(nodes, 300, 100).map((r) => [r.node.id, area(r)]));
+    expect(hours.get('A')!).toBeGreaterThan(hours.get('B')! * 5);
+    const steps = layoutTreemap(nodes, 300, 100, { sizeBy: 'steps' });
+    for (const r of steps) expect(area(r)).toBeCloseTo(10000, 5);
+  });
+
+  it('draws the category legend and the icon on each box, so the boxes read without colour', () => {
+    const f = TestBed.createComponent(CategoryTreemapHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const legend = [...el.querySelectorAll('[data-testid="bx-wg-legend"] li')];
+    expect(legend.map((li) => li.textContent?.trim())).toEqual(['Code', 'Docs']);
+    expect(legend[0]!.querySelector('bx-icon path')?.getAttribute('d')).toBe(iconPaths('code')[0]);
+    const tile = (id: string) =>
+      el.querySelector<HTMLElement>(`[data-testid="bx-wg-treemap"] [data-node-id="${id}"]`)!;
+    expect(tile('A').querySelector('.bx-sc-cat')?.getAttribute('title')).toBe('Code');
+    expect(tile('A').style.width).toBe(tile('B').style.width);
+    f.componentInstance.sizeBy.set('hours');
+    f.detectChanges();
+    expect(parseFloat(tile('A').style.width)).toBeGreaterThan(parseFloat(tile('B').style.width));
   });
 });
