@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-12
+
+River lines in the gutters (B-049), the Graph's waiting mark and card menu (F-017-T25, F-017-T26), thin scrollbars under data-bx-host (B-050), for 𖣂 NERV (owner 2026-12-12). `routeLines` takes a required `bounds` argument.
+
 ### Added
 - `bx-work-graph` card menu on a right click and a touch long press (F-017-T26, for 𖣂 NERV:F-164-T48, which opens its card menu these ways today): besides the ⋯ button, the ContextMenu key and Shift+F10, a right click on a card and a touch held 500 ms (drifting less than 8 px) emit `menuRequest`; the browser's own menu is suppressed only while `menu` is on.
 - `bx-work-graph` and `bx-step-card` waiting mark (F-017-T25, for 𖣂 NERV:F-164-T48, the Graph tab on Bricks): a node's or item's optional `waiting`, the host's words for a step done but not finished (in an open PR, to verify), draws the full card with diagonal stripes and a muted id and title, restored on hover and focus, and shows the words on the card so the pattern is never the only cue.
