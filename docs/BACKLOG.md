@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 119.25 h agent + 0.25 h owner across 76 open steps of 20 features and 25 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 107 h agent + 0.25 h owner across 67 open steps of 17 features and 19 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -32,7 +32,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-029-t02"></a>F-029-T02 — bx-gantt: compact rows, a placeholder in each bar, details on hover and click | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05), [F-029-T07](#f-029-t07) | library | 🤖 | [PR #229](https://github.com/voidbrain/bricks/pull/229) NERV Queue B batch 6; [PR #232](https://github.com/voidbrain/bricks/pull/232) batch 13, not started; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #240](https://github.com/voidbrain/bricks/pull/240) Queue A batch 21; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
 | 🟡 Medium | <a id="f-029-t03"></a>F-029-T03 — bx-gantt: a Day view with hours | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-029-T07](#f-029-t07) | library | 🤖 | [PR #229](https://github.com/voidbrain/bricks/pull/229) NERV Queue B batch 6; [PR #232](https://github.com/voidbrain/bricks/pull/232) batch 13; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
-| 🟡 Medium | <a id="f-029-t04"></a>F-029-T04 — bx-gantt: area colours and patterns like the work graph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | 🤖 | [PR #275](https://github.com/voidbrain/bricks/pull/275) Queue B batch 16 |
+| 🟡 Medium | <a id="f-029-t04"></a>F-029-T04 — bx-gantt: area colours and patterns like the work graph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | 🤖 | [PR #275](https://github.com/voidbrain/bricks/pull/275) Queue B batch 16; [PR #278](https://github.com/voidbrain/bricks/pull/278) closing sweep: kept |
 | 🟡 Medium | <a id="f-029-t05"></a>F-029-T05 — bx-gantt: drag a bar or a group row, with a draft the consumer confirms | 4 h | 0 h | 4 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | [PR #161](https://github.com/voidbrain/bricks/pull/161) |
 | 🟢 Small | <a id="f-029-t07"></a>F-029-T07 — Owner: approve the 0.20.0 release and its npm publish | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05) | [F-029-T06](#f-029-t06) | library | ⏳ 🤔 | [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release |
 | 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.20.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release |
@@ -57,7 +57,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157); [PR #224](https://github.com/voidbrain/bricks/pull/224) batch 4; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T02: [PR #229](https://github.com/voidbrain/bricks/pull/229) NERV Queue B batch 6; [PR #232](https://github.com/voidbrain/bricks/pull/232) batch 13, not started; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #240](https://github.com/voidbrain/bricks/pull/240) Queue A batch 21; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T03: [PR #229](https://github.com/voidbrain/bricks/pull/229) NERV Queue B batch 6; [PR #232](https://github.com/voidbrain/bricks/pull/232) batch 13; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T04: [PR #275](https://github.com/voidbrain/bricks/pull/275) Queue B batch 16 · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T07: [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158); [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T09: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T10: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #224](https://github.com/voidbrain/bricks/pull/224) batch 4; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T11: [PR #206](https://github.com/voidbrain/bricks/pull/206) recorded; [PR #224](https://github.com/voidbrain/bricks/pull/224) batch 4; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. Owner feedback 2026-12-07 (NERV Timeline screenshot); [#177](https://github.com/voidbrain/bricks/pull/177) |
+| PR / evidence | Steps: F-029-T01: [PR #157](https://github.com/voidbrain/bricks/pull/157); [PR #224](https://github.com/voidbrain/bricks/pull/224) batch 4; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T02: [PR #229](https://github.com/voidbrain/bricks/pull/229) NERV Queue B batch 6; [PR #232](https://github.com/voidbrain/bricks/pull/232) batch 13, not started; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #240](https://github.com/voidbrain/bricks/pull/240) Queue A batch 21; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T03: [PR #229](https://github.com/voidbrain/bricks/pull/229) NERV Queue B batch 6; [PR #232](https://github.com/voidbrain/bricks/pull/232) batch 13; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T04: [PR #275](https://github.com/voidbrain/bricks/pull/275) Queue B batch 16; [PR #278](https://github.com/voidbrain/bricks/pull/278) closing sweep: kept · F-029-T05: [PR #161](https://github.com/voidbrain/bricks/pull/161) · F-029-T06: [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T07: [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release · F-029-T08: [PR #158](https://github.com/voidbrain/bricks/pull/158); [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T09: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #218](https://github.com/voidbrain/bricks/pull/218) batch 10; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T10: [PR #177](https://github.com/voidbrain/bricks/pull/177) recorded; [PR #224](https://github.com/voidbrain/bricks/pull/224) batch 4; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-029-T11: [PR #206](https://github.com/voidbrain/bricks/pull/206) recorded; [PR #224](https://github.com/voidbrain/bricks/pull/224) batch 4; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. Owner feedback 2026-12-07 (NERV Timeline screenshot); [#177](https://github.com/voidbrain/bricks/pull/177) |
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
@@ -179,158 +179,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="b-033"></a>[🐞 B-033](#top)
-
-**A bx-step-card row whose project mark is a word runs it into the ID, so the row fails axe Label in Name**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-033-T01 — A row step card's read text keeps the mark apart from the ID, so a word or letter mark passes Label in Name (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11 by 𖣂 NERV:F-181-T10 (the group panel on 0.23.0): a row card with `projectMark` "Alpha" (a project with no icon, its name as the mark) renders the aria-hidden mark span straight before the ID span with no space, so the row's read text is "AlphaAlpha:F-001-T21 …" and axe reports `label-content-name-mismatch` ("Text inside the element is not included in the accessible name"). An emoji mark passes (axe drops symbols); a letter mark such as 𖣂 fails the same way (as B-024). 𖣂 NERV now passes only a real icon as the mark. |
-| **Reproduce** | `bx-step-card` size `row` with `projectMark: 'Alpha'`, `projectLabel: 'Alpha'`, `id: 'Alpha:F-001-T21'`: axe (wcag21a) reports label-content-name-mismatch on `.bx-sc-row-btn`. |
-| **Check** | `B-033-T01`: a spec committed failing first (a row with a word mark and with 𖣂 keeps a space between the mark and the ID in its read text, and passes axe label-content-name-mismatch in every theme); CHANGELOG under Unreleased. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-033-t01"></a>B-033-T01 — A row step card's read text keeps the mark apart from the ID, so a word or letter mark passes Label in Name | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #256](https://github.com/voidbrain/bricks/pull/256) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-033.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-033-T01: [PR #256](https://github.com/voidbrain/bricks/pull/256) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#256](https://github.com/voidbrain/bricks/pull/256) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-034"></a>[🐞 B-034](#top)
-
-**A bx-step-card row with a long meta squeezes its title to nothing and runs past the row on a phone**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-034-T01 — A row step card keeps its title visible and its meta inside the row at phone width (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11 by 𖣂 NERV:F-181-T13 (the group panel at 390 px): a row card whose meta is long ("1 h · ▶ running now · claimed · 15:18") keeps the meta at its full width (no `min-inline-size: 0`), so the title shrinks to 0 px and the meta overflows the button (right edge 358 px in a 335 px button). axe then reports `label-content-name-mismatch`: the visible text (ID, then meta) is no longer a run of the name. 𖣂 NERV works around it with a meta that shrinks with an ellipsis (`::ng-deep .bx-sc-meta-text`). |
-| **Reproduce** | `bx-step-card` size `row` in a 300 px container with a 30-character title and a 40-character meta: the title's client width is 0 and the meta's right edge is past the button's. |
-| **Check** | `B-034-T01`: a spec or e2e test committed failing first (at 320 px the title keeps some width, the meta ends in an ellipsis inside the row, axe passes in every theme); CHANGELOG under Unreleased; 𖣂 NERV drops its workaround after the release. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-034-t01"></a>B-034-T01 — A row step card keeps its title visible and its meta inside the row at phone width | 1 h | 0 h | 1 h | Implemented; verification pending | library | [PR #256](https://github.com/voidbrain/bricks/pull/256) recorded; [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-034.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-034-T01: [PR #256](https://github.com/voidbrain/bricks/pull/256) recorded; [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#256](https://github.com/voidbrain/bricks/pull/256) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-035"></a>[🐞 B-035](#top)
-
-**bx-river draws a stray ">" before every queue name in its heads (0.23.0)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-035-T01 — bx-river's queue heads show no stray character (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11 by 𖣂 NERV (Queue A batch 31, the 0.23.0 bump): `river.ts` has a second `>` line after the `.bx-rv-head` opening tag, so each head's text reads "> Queue 2 Stack". NERV's browser test now reads the head's `.bx-rv-head-name`, so it does not see it; the owner does. |
-| **Reproduce** | Any `bx-river` with two queues on a wide window: `.bx-rv-head` textContent starts with ">". |
-| **Check** | `B-035-T01`: a spec committed failing first (a head's text is its name, its start and the Stack word, with no ">"); CHANGELOG under Unreleased. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-035-t01"></a>B-035-T01 — bx-river's queue heads show no stray character | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | library | [PR #256](https://github.com/voidbrain/bricks/pull/256) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟢 Small | **Total** | 0.25 h | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-035.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-035-T01: [PR #256](https://github.com/voidbrain/bricks/pull/256) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#256](https://github.com/voidbrain/bricks/pull/256) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-038"></a>[🐞 B-038](#top)
-
-**bx-icon-button's tooltip runs past its container at the right edge and reads as a second button**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-038-T01 — bx-icon-button's tooltip runs past its container at the right edge and reads as a second button (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column's group panel, ~18:40: "back? anyway not clickable."): the panel's close `bx-icon-button`, named "Back" by the host, shows its tooltip under the X, anchored at the button's start (`inset-inline-start: 0`, `white-space: nowrap`); at the right edge of a 320 px column it runs past the container, which then scrolls sideways, and its bordered box looks like a button that does nothing. 𖣂 NERV's side is NERV:B-325. |
-| **Reproduce** | A `bx-group-panel` (or any `bx-icon-button` at the inline end of a 320 px container with `overflow: auto`) with a close label of 4+ characters: hover or focus the X: the container gains a horizontal scrollbar. |
-| **Check** | `B-038-T01`: a spec or e2e test committed failing first: a tooltip of a button at the inline end of its container stays inside the container and the screen (aligned to the button's end, or placed where it fits), adds no scroll, and does not look like a button (no button border); every theme, axe; CHANGELOG under Unreleased. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-038-t01"></a>B-038-T01 — bx-icon-button's tooltip runs past its container at the right edge and reads as a second button | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-038.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-038-T01: [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
 ### <a id="b-041"></a>[🐞 B-041](#top)
 
 **bx-river drops a stacked band's step card click**
@@ -369,44 +217,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="b-042"></a>[🐞 B-042](#top)
-
-**bx-calendar: a selected day cannot be deselected**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-042-T01 — bx-calendar: a click on the selected day, or Escape, deselects it (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-11 on the NERV River's plan column (bx-calendar in planner mode): "once i click a day i cannot deselect". bx-calendar's day click always sets selectedDay to that day (calendar.ts, `this.selectedDay.set(iso)`): there is no way back to no day selected, so the host's day section stays open. |
-| **Reproduce** | catalogue calendar, planner mode: click a day, click it again: it stays selected. |
-| **Check** | B-042-T01: a test committed failing first. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-042-t01"></a>B-042-T01 — bx-calendar: a click on the selected day, or Escape, deselects it | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | library | [PR #271](https://github.com/voidbrain/bricks/pull/271) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-042.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-042-T01: [PR #271](https://github.com/voidbrain/bricks/pull/271) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#271](https://github.com/voidbrain/bricks/pull/271) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
 ### <a id="b-043"></a>[🐞 B-043](#top)
 
 **bx-step-card box: the button's name contains its visible text**
@@ -438,6 +248,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-043-T01: [PR #277](https://github.com/voidbrain/bricks/pull/277) Queue B batch 17. — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+### <a id="b-044"></a>[🐞 B-044](#top)
+
+**bx-calendar: a planner chip's start time overflows its 37 px chip**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-12 by NERV Queue A batch 37 (NERV#1535, nerv:B-326-T01 notes on branch queue-a/batch-37): with slot start times passed (B-039's time display), a night chip's time overflows its 37 px chip by about 1 px in the 320 px planner column, so axe cannot judge its contrast (partially obscured). Blocks nerv:B-326-T01. |
+| **Reproduce** | catalogue calendar, planner look in a 320 px column, a night slot with start and end: the chip's time runs about 1 px past the chip |
+| **Check** | B-044-T01: a spec or e2e test committed failing first |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) | — | 0 h | 1 h | Planned | library | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-044.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-044-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
@@ -515,120 +363,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-029-T01: [PR #236](https://github.com/voidbrain/bricks/pull/236) recorded, Queue A batch 16; [PR #237](https://github.com/voidbrain/bricks/pull/237) Queue A batch 17; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · B-029-T02: [PR #237](https://github.com/voidbrain/bricks/pull/237) recorded, Queue A batch 17; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. Recorded in [#236](https://github.com/voidbrain/bricks/pull/236) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-037"></a>[🐞 B-037](#top)
-
-**No guard catches a Bricks control drawn in light colours in a dark host: component tokens keep the :root values when a host remaps only the base tokens**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-037-T01 — No guard catches a Bricks control drawn in light colours in a dark host: component tokens keep the :root values when a host remaps only the base tokens (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river, ~18:40: the Zoom select is white in a dark theme): "zoom missing nerv token i guess. this is not the first time. didn't we have a fail first test?". bx-river draws its Zoom with `bx-select`, which paints `--bx-control-bg` and `--bx-control-fg`; tokens.css declares those on `:root` and `[data-bx-theme]` as `var(--bx-surface-sunken)` and `var(--bx-text)`, and a custom property resolves where it is declared. A host that maps only the base tokens on a wrapper, with no `data-bx-theme` (as 𖣂 NERV's river does), keeps Bricks' light base values for every control. The catalogue always sets `data-bx-theme`, so its axe, nested-theme and "every component token resolves" tests cannot see it. 𖣂 NERV's own fix and guard are NERV:B-299-T01. |
-| **Reproduce** | A wrapper without `data-bx-theme` that sets `--bx-surface-sunken: #101c25` and `--bx-text: #edf0e8` around a `bx-river` (or any `bx-select`, `bx-input`, `bx-button`): the select's computed background is #f7f8fa. |
-| **Check** | `B-037-T01`: an e2e test committed failing first: in every theme in dark mode, and in a host wrapper that remaps only the base tokens, no select, input, textarea or button in the catalogue (native or Bricks) has the user agent's colours or a background lighter than its surface; then the fix (Bricks' choice: component tokens follow a remapped base, or one documented host hook such as `data-bx-theme` on the wrapper, said in STYLE-GUIDE); CHANGELOG under Unreleased. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-037-t01"></a>B-037-T01 — No guard catches a Bricks control drawn in light colours in a dark host: component tokens keep the :root values when a host remaps only the base tokens | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-037.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-037-T01: [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-039"></a>[🐞 B-039](#top)
-
-**bx-calendar's planner cuts a session or night chip to one letter ("O.") in narrow day cells**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-039-T01 — bx-calendar's planner cuts a session or night chip to one letter ("O.") in narrow day cells (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column, ~18:40: "calendar too, i know will be fixed but 3 scrollbars? a lot of space wasted"): in the planner look (F-033-T10) a compact chip prints its start and label ("Owner session"); in a 320 px host the square week cells are about 40 px wide and the chip shows "O.", which says nothing. The same evening the owner showed the Timeline calendar in Month view: chips cut to "19:00 Propo…", the grid at about half the width and the view buttons off the right edge (NERV:B-326-T02). 𖣂 NERV's side is NERV:B-326. |
-| **Reproduce** | `bx-calendar` with `planner` in Week view, 320 px wide, a session labelled "Owner session" at 19:00: the chip reads "O." |
-| **Check** | `B-039-T01`: a spec or e2e test committed failing first: in a cell too narrow for its label, a chip shows its layer icon (session or night) and its start time instead of a cut word, the full words stay its accessible name and title; at 320 px and in Month too; every theme, axe; CHANGELOG under Unreleased. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-039-t01"></a>B-039-T01 — bx-calendar's planner cuts a session or night chip to one letter ("O.") in narrow day cells | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-039.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-039-T01: [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="b-040"></a>[🐞 B-040](#top)
-
-**bx-river: dependency lines overlap, start and end at odd points and show no direction (a second line style beside bx-work-graph's)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-040-T01 — bx-river draws its lines with bx-work-graph's line style, through one shared line part (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-11 on the NERV River (screenshot, Week zoom, 3 queues): "lines will be fixed too in final layout? overlapping, weid start end point, no arrows". bx-river draws every link as a curve from the middle of one batch card to the middle of another: lines run through other cards and their text, several share one path, some end in empty space, and nothing says which side waits on which. |
-| **Reproduce** | catalogue river sample (or NERV River, Week zoom) with links across three queues and to the pool. |
-| **Check** | B-040-T01: a test committed failing first. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-040-t01"></a>B-040-T01 — bx-river draws its lines with bx-work-graph's line style, through one shared line part | 3.5 h | 0 h | 3.5 h | Implemented; verification pending | library | [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 1 steps recorded) | 3.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-040.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-040-T01: [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#266](https://github.com/voidbrain/bricks/pull/266) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -785,120 +519,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-045-T01: [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. Recorded in [#234](https://github.com/voidbrain/bricks/pull/234); implemented in [#235](https://github.com/voidbrain/bricks/pull/235) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="f-047"></a>[✨ F-047](#top)
-
-**bx-copy-block: a code block with a copy button, for commands and chat text the owner pastes**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-047-T01 — bx-copy-block: a code block with a copy button, for commands and chat text the owner pastes (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Asked 2026-12-11 by 𖣂 NERV's owner (screenshot of the "To paste in each session" list, ~18:40): "they have id, no icon, no formatting. a "code" section for each copy past, button to copy". Bricks has no such part (F-006-T11 bx-code-view is a Monaco editor, too heavy for this); 𖣂 NERV:F-207-T01 puts one in each owner step. |
-| **Reproduce** | No Bricks component shows a short command or chat text as code with a copy button. |
-| **Check** | `F-047-T01`: `bx-copy-block`: monospace text in a block on `--bx-surface-sunken`, a `bx-icon-button` copy named in the host's words that puts exactly the text on the clipboard and says "Copied" politely; long lines scroll inside the block at 320 px; spec first; every theme, axe; catalogue sample; STYLE-GUIDE; CHANGELOG; released only with the owner's OK. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-047-t01"></a>F-047-T01 — bx-copy-block: a code block with a copy button, for commands and chat text the owner pastes | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-047.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-047-T01: [PR #265](https://github.com/voidbrain/bricks/pull/265) recorded; [PR #269](https://github.com/voidbrain/bricks/pull/269) Queue B batch 14; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="f-048"></a>[✨ F-048](#top)
-
-**Scrollbars that show only while scrolling or hovering, as a theme setting**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-048-T01 — Thin themed scrollbars, hidden until the area is scrolled, hovered or focused (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-11 on the NERV River (screenshot with two vertical scrollbars side by side): "so i dont need to worry about scrollbars, right? thinking about hide them when not scrolling dragging." Bricks has no scrollbar style: every scroll area draws the browser's scrollbar, always visible. |
-| **Reproduce** | catalogue, any scroll area, every theme. |
-| **Check** | F-048-T01: a test committed failing first. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-048-t01"></a>F-048-T01 — Thin themed scrollbars, hidden until the area is scrolled, hovered or focused | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-048.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-048-T01: [PR #266](https://github.com/voidbrain/bricks/pull/266) recorded; [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. Recorded in [#266](https://github.com/voidbrain/bricks/pull/266) |
-| Opened | 2026-12-11 |
-| Verification | Pending |
-| Reviewed | 2026-12-11 |
-
-</details>
-
----
-### <a id="f-049"></a>[✨ F-049](#top)
-
-**bx-gantt takes the host's own controls in its bar, and a host can leave its title out**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-049-T01 — bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:B-327 (owner 2026-12-11, the Timeline): "Propose the fastest order is a button in timeline. i just wanted to keep the buttons at the top of the table since some are atop some below." Every control of NERV's forecast table should sit in one bar at the top of it: the host's Propose the fastest order with its Confirm and Discard beside bx-gantt's zoom, Previous, Today, Next and Timeline or Table. bx-gantt's head (.bx-gantt-head) has no content slot, so a host can only put its controls above or below the whole Gantt; and its title (label) repeats a host section heading that says the same words ("Forecast: when each step lands" twice). |
-| **Reproduce** | Catalogue: a bx-gantt inside a titled section with a host button: the button can only sit outside the Gantt's bar, and the label shows as a second title |
-| **Check** | A catalogue example and a component test: content projected into bx-gantt (for example [bx-gantt-actions]) is drawn in its bar beside the zoom, navigation and view groups, in the bar's order and wrapping with it on a phone; a host can hide the visible title while label still names the groups and the region; axe; then a release NERV can pin |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-049-t01"></a>F-049-T01 — bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #267](https://github.com/voidbrain/bricks/pull/267) recorded (NERV Queue A batch 33); [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-049.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-049-T01: [PR #267](https://github.com/voidbrain/bricks/pull/267) recorded (NERV Queue A batch 33); [PR #272](https://github.com/voidbrain/bricks/pull/272) Queue B batch 15; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. — |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -1367,6 +987,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
+
+</details>
+
+---
+### <a id="b-045"></a>[🐞 B-045](#top)
+
+**CHANGELOG lists F-029-T04 under 0.25.0, though it merged after the v0.25.0 tag**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-045-T01 — check:changelog fails when a released section differs from its tag; the F-029-T04 line moves to Unreleased (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-12 in the closing sweep: #275 (F-029-T04, bx-gantt area colours) merged after #273 tagged v0.25.0, but its CHANGELOG line sits under [0.25.0] instead of [Unreleased]; the v0.25.0 tag's CHANGELOG has no F-029-T04 line and npm 0.25.0 lacks the change. check:changelog did not catch it. |
+| **Reproduce** | git show v0.25.0:CHANGELOG.md \| grep F-029-T04 (nothing) vs. CHANGELOG.md on main (listed under 0.25.0) |
+| **Check** | B-045-T01: a check test committed failing first |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-045-t01"></a>B-045-T01 — check:changelog fails when a released section differs from its tag; the F-029-T04 line moves to Unreleased | — | 0 h | 0.5 h | Planned | library | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-045.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-045-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
 
 </details>
 

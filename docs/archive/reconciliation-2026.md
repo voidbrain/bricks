@@ -80,3 +80,7 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 - Left for later, outside a reconcile: the harness is on v10.27.0 and v12.9.2 is out (a harness reconcile with its own review); `check:freshness` asks to re-estimate the open steps (median actual/baseline 0.63).
 
 [#260](https://github.com/voidbrain/bricks/pull/260) (NERV Queue B batch 13): Harness 10.27.0 → 13.0.0 reconcile with built backlog views (B-032-T01 implemented): docs/BACKLOG.md leaves git and is published on `backlog-views` from the first push to main after this PR; `tools/axe-routes.mjs` declined (the catalogue is the one route and already runs axe in every theme).
+
+## 2026-12-12 — closing sweep #278
+
+[#278](https://github.com/voidbrain/bricks/pull/278), records only, on main `dcf4f89`: closed on release v0.25.0 (#273, tag v0.25.0, npm 0.25.0; each step's PRs #265, #269, #272 merged with main CI green on the first attempt; acceptance automated): B-033, B-034, B-035, B-037, B-038, B-039, B-040, B-042, F-047, F-048, F-049. Kept: F-029-T04 (#275 merged after the v0.25.0 tag, so no release carries it; its CHANGELOG line under [0.25.0] is B-045), B-041-T01 (planned), B-043 (bricks#277 open). Recorded: B-044 (planner chip time overflows its 37 px chip, blocks nerv:B-326-T01; found by NERV#1535) and B-045. Not swept here: the steps merged after v0.21.0 that 0.22.0 to 0.24.0 may carry (the list of 2026-12-11 above, F-033-T05 to T14, F-003-T09, F-044-T02, F-044-T03, B-030-T01); the header stays on `9ccf17a` until a full reconcile.

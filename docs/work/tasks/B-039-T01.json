@@ -4,7 +4,7 @@
   "parent": "B-039",
   "title": "bx-calendar's planner cuts a session or night chip to one letter (\"O.\") in narrow day cells",
   "goal": "bx-calendar's planner cuts a session or night chip to one letter (\"O.\") in narrow day cells",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column, ~18:40: \"calendar too, i know will be fixed but 3 scrollbars? a lot of space wasted\"): in the planner look (F-033-T10) a compact chip prints its start and label (\"Owner session\"); in a 320 px host the square week cells are about 40 px wide and the chip shows \"O.\", which says nothing. 𖣂 NERV's side is NERV:B-326.",
     "a spec or e2e test committed failing first: in a cell too narrow for its label, a chip shows its layer icon (session or night) and its start time instead of a cut word, the full words stay its accessible name and title; at 320 px and in Month too; every theme, axe; CHANGELOG under Unreleased.",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed (1 → 1.5 h with the month view case the same day). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed (1 → 1.5 h with the month view case the same day). Not a measurement. Closed 2026-12-12.",
     "reviewed": "2026-12-11",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
