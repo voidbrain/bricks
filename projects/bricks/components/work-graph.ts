@@ -325,6 +325,10 @@ const LASSO_MIN_DRAG = 4;
                         [ngTemplateOutlet]="foldHead"
                         [ngTemplateOutletContext]="{ kind: 'column', key: col, text: columnWord(col) }"
                       />
+                      <ng-container
+                        [ngTemplateOutlet]="matrixHeadTemplate()"
+                        [ngTemplateOutletContext]="{ $implicit: headNodes('column', col), kind: 'column', key: col }"
+                      />
                     </th>
                   }
                 </tr>
@@ -336,6 +340,10 @@ const LASSO_MIN_DRAG = 4;
                       <ng-container
                         [ngTemplateOutlet]="foldHead"
                         [ngTemplateOutletContext]="{ kind: 'row', key: row.key, text: row.key }"
+                      />
+                      <ng-container
+                        [ngTemplateOutlet]="matrixHeadTemplate()"
+                        [ngTemplateOutletContext]="{ $implicit: headNodes('row', row.key), kind: 'row', key: row.key }"
                       />
                     </th>
                     @for (cell of row.cells; track cell.column) {
@@ -377,6 +385,22 @@ const LASSO_MIN_DRAG = 4;
                               </bx-step-card>
                             </div>
                           }
+                        } @else if (matrixFoldTemplate(); as recap) {
+                          <button
+                            type="button"
+                            class="bx-wg-recap"
+                            aria-expanded="false"
+                            (click)="
+                              isFolded('column', cell.column)
+                                ? toggleFold('column', cell.column)
+                                : toggleFold('row', row.key)
+                            "
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="recap"
+                              [ngTemplateOutletContext]="{ $implicit: cell.nodes, row: row.key, column: cell.column }"
+                            />
+                          </button>
                         }
                       </td>
                     }
@@ -595,6 +619,7 @@ const LASSO_MIN_DRAG = 4;
       text-align: start;
     }
     .bx-wg-fold {
+      margin-inline-end: var(--bx-space-1);
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-1);
@@ -615,6 +640,23 @@ const LASSO_MIN_DRAG = 4;
     th.bx-wg-folded {
       inline-size: 1%;
       white-space: nowrap;
+    }
+    .bx-wg-recap {
+      display: block;
+      inline-size: 100%;
+      padding: var(--bx-space-1);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-wg-recap:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 1px;
     }
     .bx-wg-cell-item {
       margin-bottom: var(--bx-space-1);
@@ -902,6 +944,18 @@ export class BxWorkGraph {
   readonly showToVerify = input(true);
   /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
   readonly matrixFolded = input<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** F-017-T23: host content after a matrix row or column head's words, given the head's steps, kind and key. */
+  readonly matrixHeadTemplate = input<TemplateRef<{
+    $implicit: readonly WorkGraphNode[];
+    kind: 'row' | 'column';
+    key: string;
+  }> | null>(null);
+  /** F-017-T23: a folded cell's recap, given its steps, row and column; a click on it unfolds the cell. */
+  readonly matrixFoldTemplate = input<TemplateRef<{
+    $implicit: readonly WorkGraphNode[];
+    row: string;
+    column: string;
+  }> | null>(null);
   /** A matrix row or column head was folded or unfolded: the whole fold after the change. */
   readonly foldChange = output<WorkGraphMatrixFold>();
   /** Optional target step id for tree rows (shows prerequisites leading to this goal). */
@@ -990,16 +1044,18 @@ export class BxWorkGraph {
     return byColumn[column as WorkGraphKanbanColumn] ?? column;
   }
 
+  /** The steps of a matrix row or column. */
+  protected headNodes(kind: 'row' | 'column', key: string): readonly WorkGraphNode[] {
+    return this.matrix().rows.flatMap((row) =>
+      row.cells
+        .filter((c) => (kind === 'row' ? row.key === key : c.column === key))
+        .flatMap((c) => c.nodes),
+    );
+  }
+
   /** How many cards a folded row or column holds. */
   protected foldCount(kind: 'row' | 'column', key: string): number {
-    return this.matrix().rows.reduce(
-      (sum, row) =>
-        sum +
-        row.cells
-          .filter((c) => (kind === 'row' ? row.key === key : c.column === key))
-          .reduce((n, c) => n + c.nodes.length, 0),
-      0,
-    );
+    return this.headNodes(kind, key).length;
   }
 
   protected readonly treemap = computed(() =>

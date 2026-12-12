@@ -3747,6 +3747,41 @@ test.describe('catalogue', () => {
   });
 
   // B-051: one test per width, so the axe passes stay under half the budget.
+  test.describe('bx-work-graph (F-017-T23)', () => {
+    failPastHalfBudget();
+    for (const width of [1280, 320])
+      test(`a matrix head shows host content after its words, a folded cell a host recap that unfolds it; axe clean in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        // The catalogue keeps one fold for every theme's board: one click folds them all.
+        const graph = page.locator(
+          'section[data-bx-theme="base"] [data-testid="work-graph-board"]',
+        );
+        await graph.locator('.bx-wg-fold[data-fold-key="planned"]').click();
+        const head = graph.locator('.bx-wg-fold[data-fold-key="planned"]').locator('..');
+        await expect(head.locator('.hint')).toHaveText('3 h');
+        await expect(graph.locator('.bx-wg-fold[data-fold-key="ui"]').locator('..')).toContainText(
+          '5 h',
+        );
+        const recap = graph.locator('td[data-row="ui"][data-column="planned"] .bx-wg-recap');
+        await expect(recap).toHaveText('1 steps · 2 h');
+        await expect(recap).toHaveAttribute('aria-expanded', 'false');
+        for (const theme of THEMES) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+        await recap.focus();
+        await recap.press('Enter');
+        await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+        await expect(graph.locator('.bx-wg-recap')).toHaveCount(0);
+      });
+  });
+
+  // B-051: one test per width, so the axe passes stay under half the budget.
   test.describe('bx-work-graph (F-017-T27)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])

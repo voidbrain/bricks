@@ -877,7 +877,7 @@ const SPRITE =
         [edges]="[]"
       />
       <p class="hint">
-        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; each card is the full step card, with its checkbox, menu and move buttons.
+        A board: each head shows the host's hours after its words; fold a row or column head to its count (the fold is kept by the host), each folded cell a recap that unfolds it; merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; each card is the full step card, with its checkbox, menu and move buttons.
       </p>
       <p>
         <button
@@ -917,7 +917,15 @@ const SPRITE =
         (move)="workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
         (menuRequest)="workGraphBoardEvent.set('menuRequest: ' + $event)"
         (selectionToggle)="workGraphBoardEvent.set('selectionToggle: ' + $event.id)"
+        [matrixHeadTemplate]="workGraphBoardHead"
+        [matrixFoldTemplate]="workGraphBoardRecap"
       />
+      <ng-template #workGraphBoardHead let-nodes>
+        <span class="hint">{{ workGraphHours(nodes) }} h</span>
+      </ng-template>
+      <ng-template #workGraphBoardRecap let-nodes>
+        {{ nodes.length }} steps · {{ workGraphHours(nodes) }} h
+      </ng-template>
       <p class="hint" data-testid="work-graph-board-events">{{ workGraphBoardEvent() }}</p>
       <p class="hint">
         A host's Graph: its own card body with titles on up to three lines in a taller card, short names on the move
@@ -2187,6 +2195,10 @@ export class App {
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
   protected readonly workGraphToVerify = signal(true);
   protected readonly workGraphBoardEvent = signal('');
+  /** F-017-T23: the hours left of a board head's or folded cell's steps. */
+  protected workGraphHours(nodes: readonly WorkGraphNode[]): number {
+    return nodes.reduce((sum, n) => sum + (n.remainingHours ?? 0), 0);
+  }
   /** F-017-T27: a host's Graph: ids with their project, short names, long titles, an order line. */
   protected readonly workGraphSittingNodes: readonly WorkGraphNode[] = [
     [
