@@ -1160,7 +1160,8 @@ test.describe('catalogue', () => {
         const s = getComputedStyle(el);
         return { width: s.scrollbarWidth, color: s.scrollbarColor };
       });
-    const away = () => page.mouse.move(0, 0);
+    // The host sits at the top of the page: away is well below it.
+    const away = () => page.mouse.move(0, 400);
     const hidden = 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)';
     await away();
     expect(await bar()).toEqual({ width: 'thin', color: hidden });

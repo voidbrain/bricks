@@ -4,7 +4,7 @@
   "parent": "B-050",
   "title": "F-048's scrollbars under data-bx-host too",
   "goal": "F-048's scrollbars under data-bx-host too",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so"
   ],

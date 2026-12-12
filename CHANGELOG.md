@@ -11,6 +11,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-work-graph` and `bx-step-card` waiting mark (F-017-T25, for 𖣂 NERV:F-164-T48, the Graph tab on Bricks): a node's or item's optional `waiting`, the host's words for a step done but not finished (in an open PR, to verify), draws the full card with diagonal stripes and a muted id and title, restored on hover and focus, and shows the words on the card so the pattern is never the only cue.
 
 ### Fixed
+- Scrollbars under a host wrapper (`data-bx-host`, no theme) are thin and hidden until hovered or focused, then drawn in `--bx-scrollbar-thumb` from the host's colours, as under a theme root (B-050-T01, for 𖣂 NERV's views, which map the tokens on their own wrapper); nothing else of the foundations applies there.
 - `bx-river` dependency lines no longer cross a band, a step card or a pool chip, leave the river or run in bundles (B-049-T01, for 𖣂 NERV:B-343-T01, owner 2026-12-12 with two River screenshots): `routeLines` finds each route on a grid of tracks in the gutters between columns, beside every card and chip and in the gaps between rows, inside the river's own box (its new `bounds`), and gives each line its own track, never closer than 2 px to another on a common run.
 
 ## [0.27.0] - 2026-12-12
