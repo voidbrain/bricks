@@ -19,6 +19,7 @@ import {
   type WorkGraphEdge,
   type WorkGraphLayoutMode,
   type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixFold,
   type WorkGraphMatrixRowBy,
   type WorkGraphNode,
 } from './work-graph';
@@ -400,5 +401,83 @@ describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
     f.componentInstance.mode.set('free');
     f.detectChanges();
     expect(el.querySelector('[data-node-id="A"]')?.getAttribute('data-kind')).toBe('sephirah');
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [matrixFolded]="folded()"
+      (foldChange)="changes.push($event)"
+    />
+  `,
+})
+class FoldHost {
+  readonly folded = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  readonly changes: WorkGraphMatrixFold[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, area: 'core', kanban: 'in-progress' }),
+    node('B', { rank: 2, area: 'ui', kanban: 'in-progress' }),
+    node('C', { rank: 3, area: 'ui', kanban: 'planned' }),
+  ];
+}
+
+describe('BxWorkGraph matrix fold (F-017-T17)', () => {
+  const head = (el: HTMLElement, kind: 'row' | 'column', key: string) =>
+    el.querySelector<HTMLButtonElement>(
+      `.bx-wg-fold[data-fold-kind="${kind}"][data-fold-key="${key}"]`,
+    )!;
+  const items = (el: HTMLElement, row: string, column: string) =>
+    el.querySelectorAll(`td[data-row="${row}"][data-column="${column}"] .bx-wg-cell-item`).length;
+
+  it('folds a column head by its button, shows its count and emits foldChange', () => {
+    const f = TestBed.createComponent(FoldHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const col = head(el, 'column', 'in-progress');
+    expect(col.tagName).toBe('BUTTON');
+    expect(col.getAttribute('aria-expanded')).toBe('true');
+    expect(items(el, 'ui', 'in-progress')).toBe(1);
+
+    col.click();
+    f.detectChanges();
+    expect(col.getAttribute('aria-expanded')).toBe('false');
+    expect(col.querySelector('.bx-wg-fold-count')?.textContent?.trim()).toBe('2');
+    expect(items(el, 'ui', 'in-progress')).toBe(0);
+    expect(items(el, 'ui', 'planned')).toBe(1);
+    expect(f.componentInstance.changes).toEqual([{ rows: [], columns: ['in-progress'] }]);
+
+    col.click();
+    f.detectChanges();
+    expect(col.getAttribute('aria-expanded')).toBe('true');
+    expect(col.querySelector('.bx-wg-fold-count')).toBeNull();
+    expect(items(el, 'ui', 'in-progress')).toBe(1);
+    expect(f.componentInstance.changes.at(-1)).toEqual({ rows: [], columns: [] });
+  });
+
+  it('keeps the fold the host passes in, rows included', () => {
+    const f = TestBed.createComponent(FoldHost);
+    f.componentInstance.folded.set({ rows: ['ui'], columns: [] });
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const row = head(el, 'row', 'ui');
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(row.querySelector('.bx-wg-fold-count')?.textContent?.trim()).toBe('2');
+    expect(items(el, 'ui', 'in-progress')).toBe(0);
+    expect(items(el, 'core', 'in-progress')).toBe(1);
+
+    row.click();
+    f.detectChanges();
+    expect(f.componentInstance.changes).toEqual([{ rows: [], columns: [] }]);
+    f.componentInstance.folded.set({ rows: [], columns: ['planned'] });
+    f.detectChanges();
+    expect(head(el, 'column', 'planned').getAttribute('aria-expanded')).toBe('false');
+    expect(head(el, 'row', 'ui').getAttribute('aria-expanded')).toBe('true');
   });
 });
