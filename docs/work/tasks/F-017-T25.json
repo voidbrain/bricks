@@ -40,6 +40,10 @@
     {
       "pr": 286,
       "note": "NERV Queue B batch 20"
+    },
+    {
+      "pr": 287,
+      "note": "release 0.28.0"
     }
   ],
   "areas": [
