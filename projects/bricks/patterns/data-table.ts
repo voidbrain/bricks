@@ -87,6 +87,10 @@ export interface TableColumn {
   readonly sortable?: boolean;
   readonly align?: TableAlignment;
   readonly hint?: string;
+  /** B-046-T01: the one column whose text wraps (a title or description) and takes the remaining width; every other cell stays on one line. */
+  readonly wrap?: boolean;
+  /** B-047-T01: the column holding the host's own order (a rank number): shown, sortable, and the default sort, ascending before any click and after a header's third click. */
+  readonly order?: boolean;
 }
 
 /** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with. */
