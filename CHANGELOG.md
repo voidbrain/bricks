@@ -6,6 +6,14 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-work-graph` queue layout for a host's Graph (F-017-T27, for 𖣂 NERV:F-164-T48 sitting 2, the Graph tab on Bricks): a node's optional `shortName` (for example the step ID without its project) names its move buttons and lines ("Move later F-001-T01"); `cardHeight` gives the cards the host's height, so a `nodeTemplate` body shows a title on up to three lines (the default title wraps on up to three lines too); `dashedKinds` draws the edge kinds the host names dotted (`2 4`), so order lines do not read as dependencies; `bx-step-card` takes host actions (`[bxStepCardActions]`) in a foot beside its meta.
+- `bx-work-graph` matrix cells draw each step as the full `bx-step-card` (F-017-T21, for 𖣂 NERV:F-164-T48, whose Kanban keeps its marks on Bricks): the host's `nodeTemplate` body, the checkbox (`selectedIds`, `selectionToggle`), the ⋯ menu, the Menu key, Shift+F10 and a right click (`menuRequest`) and the move buttons (`movable`, `move`), as on the queue layout, in place of a plain id and title button; `focusNode` focuses a matrix card's title.
+- `bx-work-graph` host content in the matrix (F-017-T23, for 𖣂 NERV:F-164-T48, which shows "n hidden · Show" in its Done and To verify heads and a recap in folded cells): `matrixHeadTemplate` draws the host's content after a row or column head's words (given the head's steps, `kind` and `key`), outside its fold button; `matrixFoldTemplate` draws a folded cell's recap (given its steps, `row` and `column`) as a button that unfolds the cell, in place of an empty cell.
+
+### Changed
+- `bx-work-graph` move buttons sit in the card's foot beside the meta words, moving above or below them when the card is narrow, never over them (F-017-T27). The card meta no longer repeats the state word when the slack is unknown ("ready · 1h", was "ready · 1h · ready"), and a done card with no actual hours says "done" once (was "done · done"). Nothing breaks.
+
 ## [0.28.0] - 2026-12-12
 
 River lines in the gutters (B-049), the Graph's waiting mark and card menu (F-017-T25, F-017-T26), thin scrollbars under data-bx-host (B-050), for 𖣂 NERV (owner 2026-12-12). `routeLines` takes a required `bounds` argument.

@@ -13,6 +13,11 @@ export interface DependencyLine {
   readonly critical?: boolean;
   /** The host's kind of line, as `data-edge-kind`. */
   readonly kind?: string | null;
+  /** F-017-T27: the host's names for the two ends in the line's name (a short name); `from` and `to` by default. */
+  readonly fromName?: string;
+  readonly toName?: string;
+  /** F-017-T27: a kind the host draws apart (order lines): dotted, so it does not read as a dependency. */
+  readonly dashed?: boolean;
 }
 
 let nextId = 0;
@@ -61,7 +66,8 @@ let nextId = 0;
         [attr.data-role]="l.role ?? null"
         [attr.data-line]="l.from + '->' + l.to"
         [attr.data-edge-kind]="l.kind ?? null"
-        [attr.aria-label]="lineFrom() + ' ' + l.from + ' ' + lineTo() + ' ' + l.to"
+        [attr.data-dashed]="l.dashed ? '' : null"
+        [attr.aria-label]="lineFrom() + ' ' + (l.fromName ?? l.from) + ' ' + lineTo() + ' ' + (l.toName ?? l.to)"
         (click)="pick(l)"
         (keydown.enter)="pick(l)"
         (keydown.space)="$event.preventDefault(); pick(l)"
@@ -106,6 +112,9 @@ let nextId = 0;
     }
     .bx-wg-line[data-role='waits'] .bx-wg-edge {
       stroke-dasharray: 6 3;
+    }
+    .bx-wg-line[data-dashed] .bx-wg-edge {
+      stroke-dasharray: 2 4;
     }
   `,
 })

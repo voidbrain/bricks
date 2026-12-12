@@ -631,7 +631,7 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(el.querySelector('[data-line="A->B"]')?.getAttribute('aria-label')).toBe(
       'Linea da A a B',
     );
-    expect(text('.bx-wg-node[data-node-id="A"] .bx-wg-node-meta')).toBe('fatto · 1ore · fatto');
+    expect(text('.bx-wg-node[data-node-id="A"] .bx-wg-node-meta')).toBe('fatto · 1ore');
     expect(text('.bx-wg-node[data-node-id="B"] .bx-wg-node-meta')).toBe('pronto · 3ore · critico');
     expect(text('.bx-wg-node[data-node-id="D"] .bx-wg-node-meta')).toContain('fermo');
     expect(text('[data-testid="bx-wg-problems"]')).toContain('Ciclo di dipendenze');

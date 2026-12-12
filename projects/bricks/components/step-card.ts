@@ -275,6 +275,8 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             <span class="bx-sc-title">{{ item().title }}</span>
           }
         </button>
+        <!-- F-017-T27: the host's actions (bx-work-graph's move buttons) sit in the foot beside the meta, never over it. -->
+        <span class="bx-sc-foot">
         @if (item().state || item().meta || item().roleWord || item().stateWord || item().waiting) {
           <span class="bx-sc-meta bx-wg-node-meta">
             @if (item().state) {
@@ -294,6 +296,8 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             }
           </span>
         }
+        <ng-content select="[bxStepCardActions]" />
+        </span>
       }
 
       <ng-template #glyph let-st>
@@ -648,6 +652,24 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text);
       overflow-wrap: anywhere;
+    }
+    /* F-017-T27: a full card's title wraps on up to three lines, then ends in an ellipsis. */
+    .bx-sc-full-btn .bx-sc-title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+    }
+    .bx-sc-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px var(--bx-space-1);
+    }
+    .bx-sc-foot:empty {
+      display: none;
     }
     .bx-sc-meta {
       display: inline-flex;
