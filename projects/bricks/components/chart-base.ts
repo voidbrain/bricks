@@ -55,9 +55,14 @@ export const CHART_PATTERNS = [
   'M0,3H12M0,9H12',
 ] as const;
 
-/** The fill overlay (a `CHART_PATTERNS` path, `''` for none) for series `index`. */
+/**
+ * The fill overlay (a `CHART_PATTERNS` path, `''` for none) for series `index`. B-048-T01: the pattern steps once per
+ * full turn of the default tones, so the first 36 default series each have their own tone and pattern pair (series 7
+ * is the first tone with the next pattern, not series 1 again); the first six keep one pattern each.
+ */
 export function seriesPattern(index: number): string {
-  return CHART_PATTERNS[index % CHART_PATTERNS.length]!;
+  const turn = Math.floor(index / DEFAULT_SERIES_TONES.length);
+  return CHART_PATTERNS[(index + turn) % CHART_PATTERNS.length]!;
 }
 
 /** Maps a `ChartTone` to its semantic CSS custom property (`var(--bx-…)`). */

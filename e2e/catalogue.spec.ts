@@ -789,6 +789,212 @@ test.describe('catalogue', () => {
     expect(widths.page).toBeLessThanOrEqual(widths.window);
   });
 
+  test('B-048-T01: eleven chart series have eleven different tone and pattern pairs in the legend and the chart, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const chart = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`,
+      );
+      // Each legend swatch: its fill colour and the pattern path drawn over it.
+      const pairs = await chart.locator('.legend svg.swatch').evaluateAll((swatches) =>
+        swatches.map((sw) => {
+          const fill = getComputedStyle(sw.querySelector('rect')!).fill;
+          const ref = sw.querySelector('[fill^="url("]')?.getAttribute('fill')?.slice(5, -1);
+          const mark = ref
+            ? document.getElementById(ref)?.querySelector('path')?.getAttribute('d')
+            : '';
+          return `${fill}|${mark ?? ''}`;
+        }),
+      );
+      expect(pairs.length).toBe(11);
+      expect(new Set(pairs).size).toBe(11);
+      // The chart draws the seventh series with a pattern; the first has none.
+      expect(await chart.locator('svg defs pattern').count()).toBeGreaterThanOrEqual(10);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe in every theme', async ({
+    page,
+  }) => {
+    // Per group: the distinct rows of its direct children (1 = the group is on one line), its middle, its separator width.
+    const layout = (toolbar: Locator) =>
+      toolbar.locator('bx-toolbar-group').evaluateAll((groups) =>
+        groups.map((g) => {
+          const tops: number[] = [];
+          for (const c of g.children) {
+            const r = c.getBoundingClientRect();
+            const mid = r.top + r.height / 2;
+            if (!tops.some((t) => Math.abs(t - mid) < 6)) tops.push(mid);
+          }
+          const style = getComputedStyle(g);
+          const kids = [...g.children].map((c) => c.getBoundingClientRect().width);
+          // The width the group needs on one line: wider than the toolbar, it may split.
+          const need =
+            kids.reduce((a, b) => a + b, 0) +
+            parseFloat(style.columnGap) * (kids.length - 1) +
+            parseFloat(style.paddingInlineStart) +
+            parseFloat(style.borderInlineStartWidth);
+          return {
+            lines: tops.length,
+            tooWide: need > g.parentElement!.getBoundingClientRect().width,
+            mid: g.getBoundingClientRect().top + g.getBoundingClientRect().height / 2,
+            separator: parseFloat(getComputedStyle(g).borderInlineStartWidth),
+          };
+        }),
+      );
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const toolbar = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`,
+        );
+        await expect(toolbar).toHaveAttribute('role', 'toolbar');
+        const groups = await layout(toolbar);
+        expect(groups.length).toBe(4);
+        // A group never splits unless it alone is wider than the toolbar (the filters at 320 and 390 px).
+        for (const g of groups) if (!g.tooWide) expect(g.lines, `${theme} ${width}`).toBe(1);
+        if (width === 1440) expect(groups.every((g) => !g.tooWide)).toBe(true);
+        expect(groups.slice(1).every((g) => g.separator >= 1)).toBe(true);
+        const rows = groups.reduce<number[]>(
+          (acc, g) => (acc.some((m) => Math.abs(m - g.mid) < 6) ? acc : [...acc, g.mid]),
+          [],
+        ).length;
+        if (width === 1440) expect(rows).toBe(1);
+        else expect(rows).toBeGreaterThan(1);
+        // A label sits beside its control, not above it.
+        const beside = await toolbar.locator('bx-toolbar-group > label').evaluateAll((labels) =>
+          labels.map((l) => {
+            const control = l.querySelector('select, input')!.getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(l.firstChild!);
+            const t = text.getBoundingClientRect();
+            return t.right <= control.left && t.bottom > control.top && t.top < control.bottom;
+          }),
+        );
+        expect(beside).toEqual([true, true]);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+        if (width !== 1440) continue;
+        const first = toolbar.getByRole('button', { name: 'Graph' });
+        await first.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(first).toHaveAttribute('tabindex', '-1');
+        await page.keyboard.press('End');
+        await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
+        await page.keyboard.press('Home');
+        await expect(first).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+    }
+  });
+
+  test('B-046-T01: short table cells stay on one line and only the wrap column wraps, at 1440 and 390 px, axe in every theme', async ({
+    page,
+  }) => {
+    // Distinct text line bottoms per cell: 1 means the cell's text sits on one line.
+    const lines = (demo: Locator) =>
+      demo.locator('tbody tr').evaluateAll((trs) =>
+        trs.map((tr) =>
+          [...tr.querySelectorAll('td')].map((td) => {
+            const bottoms: number[] = [];
+            const walk = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) {
+              if (!walk.currentNode.textContent!.trim()) continue;
+              if ((walk.currentNode.parentElement as HTMLElement).closest('.sr-only')) continue;
+              const range = document.createRange();
+              range.selectNodeContents(walk.currentNode);
+              for (const r of range.getClientRects())
+                if (!bottoms.some((b) => Math.abs(b - r.bottom) < 3)) bottoms.push(r.bottom);
+            }
+            return bottoms.length;
+          }),
+        ),
+      );
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const demo = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`,
+        );
+        const counts = await lines(demo);
+        expect(counts.length).toBe(3);
+        // Columns: #, ID, Title (wrap), Steps, Updated, State, Actions.
+        for (const row of counts)
+          for (const [i, n] of row.entries())
+            if (i !== 2) expect(n, `${theme} ${width} col ${i}`).toBe(1);
+        if (width === 1440) {
+          // The title column takes the remaining width: wider than every other column together.
+          const widths = await demo
+            .locator('thead th')
+            .evaluateAll((ths) => ths.map((th) => th.getBoundingClientRect().width));
+          expect(widths[2]!).toBeGreaterThan(widths.reduce((a, b) => a + b, 0) - widths[2]!);
+        } else {
+          // At 390 px the table scrolls sideways inside its box instead of breaking short cells.
+          const scroll = demo.locator('.scroll');
+          expect(await scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          ).toBe(true);
+        }
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+    }
+  });
+
+  test('B-047-T01: the order column is the default sort and a third click on another header returns to it, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`,
+      );
+      const ids = () =>
+        demo
+          .locator('tbody tr td:nth-child(2)')
+          .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+      const rank = demo.locator('thead th').first();
+      const updated = demo.locator('thead th', { hasText: 'Updated' });
+      await expect(rank).toHaveAttribute('aria-sort', 'ascending');
+      await expect.poll(ids).toEqual(['🛰 F-141', '🛰 B-012', '🛰 F-090']);
+      await updated.getByRole('button').click();
+      await expect(updated).toHaveAttribute('aria-sort', 'ascending');
+      await expect(rank).toHaveAttribute('aria-sort', 'none');
+      await expect.poll(ids).toEqual(['🛰 B-012', '🛰 F-141', '🛰 F-090']);
+      await updated.getByRole('button').click();
+      await expect.poll(ids).toEqual(['🛰 F-090', '🛰 F-141', '🛰 B-012']);
+      await updated.getByRole('button').click();
+      await expect(updated).toHaveAttribute('aria-sort', 'none');
+      await expect(rank).toHaveAttribute('aria-sort', 'ascending');
+      await expect.poll(ids).toEqual(['🛰 F-141', '🛰 B-012', '🛰 F-090']);
+      await rank.getByRole('button').click();
+      await expect(rank).toHaveAttribute('aria-sort', 'descending');
+      await expect.poll(ids).toEqual(['🛰 F-090', '🛰 B-012', '🛰 F-141']);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await rank.getByRole('button').click();
+    }
+  });
+
   test('B-009: a data table wider than a 320 px phone scrolls from the keyboard and passes axe', async ({
     page,
   }) => {
@@ -2460,7 +2666,7 @@ test.describe('catalogue', () => {
       );
       await expect(bars.first().locator('rect.bar')).toHaveCount(4);
       await expect(bars.nth(1).locator('svg.svg > desc')).toContainText('relay: 14');
-      const stacked = section.locator('bx-stacked-bar-chart');
+      const stacked = section.locator('bx-stacked-bar-chart:not([data-testid="stacked-eleven"])');
       await expect(stacked.locator('rect.segment')).toHaveCount(27);
       await expect(stacked.locator('rect.overlay')).toHaveCount(18);
       const donut = section.locator('bx-donut-chart');
