@@ -609,3 +609,55 @@ describe('BxWorkGraph treemap by category, sized by hours or steps (F-017-T19)',
     expect(parseFloat(tile('A').style.width)).toBeGreaterThan(parseFloat(tile('B').style.width));
   });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [nodes]="nodes"
+      [edges]="[]"
+      [movable]="movable()"
+      [labels]="{ moveEarlier: 'Sposta prima', moveLater: 'Sposta dopo' }"
+      (move)="moves.push($event)"
+    />
+  `,
+})
+class MoveHost {
+  readonly movable = signal(true);
+  readonly moves: { id: string; direction: 'earlier' | 'later' }[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1 }),
+    node('B', { rank: 2 }),
+    node('C', { rank: 3 }),
+    node('D', { rank: 4, state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph move earlier and later on a card (F-017-T20)', () => {
+  it('shows named move buttons only when the host enables them and emits the id and direction', () => {
+    const f = TestBed.createComponent(MoveHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const btn = (id: string, dir: 'earlier' | 'later') =>
+      el.querySelector<HTMLButtonElement>(
+        `.bx-wg-node[data-node-id="${id}"] [data-testid="bx-wg-move-${dir}"] button`,
+      );
+    expect(btn('B', 'earlier')?.getAttribute('aria-label')).toBe('Sposta prima B');
+    expect(btn('B', 'later')?.getAttribute('aria-label')).toBe('Sposta dopo B');
+    // The first card cannot go earlier, the last open card cannot go later, and done cards have none.
+    expect(btn('A', 'earlier')?.disabled).toBe(true);
+    expect(btn('C', 'later')?.disabled).toBe(true);
+    expect(btn('D', 'earlier')).toBeNull();
+
+    btn('B', 'earlier')!.click();
+    btn('A', 'later')!.click();
+    expect(f.componentInstance.moves).toEqual([
+      { id: 'B', direction: 'earlier' },
+      { id: 'A', direction: 'later' },
+    ]);
+
+    f.componentInstance.movable.set(false);
+    f.detectChanges();
+    expect(el.querySelector('[data-testid^="bx-wg-move"]')).toBeNull();
+  });
+});
