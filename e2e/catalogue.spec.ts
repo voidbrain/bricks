@@ -157,6 +157,20 @@ function undeclaredTokens(el: Element, tokens: string[]): string[] {
 }
 
 /**
+ * B-051: fails a passing test of the enclosing describe once it used half its time budget (beforeEach included), so a
+ * part that grows is split before CI's slower runner times it out.
+ */
+function failPastHalfBudget(): void {
+  test.afterEach(() => {
+    const info = test.info();
+    if (info.status === 'passed')
+      expect(info.duration, `${info.title}: over half its ${info.timeout} ms budget`).toBeLessThan(
+        info.timeout / 2,
+      );
+  });
+}
+
+/**
  * Opens a bx-menu at a point with a real contextmenu MouseEvent (B-029-T02): Playwright's `dispatchEvent` makes a
  * plain Event without coordinates, so the menu never stood at the point.
  */
@@ -2935,40 +2949,43 @@ test.describe('catalogue', () => {
       ).toEqual([]);
   });
 
-  test('all 44 Theme · Mode · Accent combinations pass axe and keep every text pair at AA', async ({
-    page,
-  }) => {
-    // 110–182 s on a CI runner (B-012).
-    test.setTimeout(300_000);
-    const preview = page.locator('[data-testid="variant-preview"]');
+  // B-051: one test per combination. Together they took 110–182 s on a CI runner (B-012) and later passed 300 s; each
+  // axe pass takes about 3 s (the whole document is walked even with include), so each part has its own budget.
+  test.describe('every Theme · Mode · Accent combination', () => {
+    failPastHalfBudget();
     for (const { theme, mode, accent } of THEME_COMBINATIONS) {
       const at = `${theme}·${mode}·${accent}`;
-      const t0 = Date.now();
-      await page.selectOption('#variant-theme', theme);
-      await page.selectOption('#variant-mode', mode);
-      await page.selectOption('#variant-accent', accent);
-      await expect(preview).toHaveAttribute('data-bx-theme', theme);
-      await expect(preview).toHaveAttribute('data-bx-mode', mode);
-      await expect(preview).toHaveAttribute('data-bx-accent', accent);
-      const results = await new AxeBuilder({ page })
-        .include('[data-testid="variant-preview"]')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-        .analyze();
-      const t2 = Date.now();
-      expect(
-        results.violations.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-        ),
-        at,
-      ).toEqual([]);
-      expect(await preview.evaluate(contrastFailures), at).toEqual([]);
-      const t3 = Date.now();
-      expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
-      const t4 = Date.now();
-      // B-051 measurement: per-combination time on CI (select+axe, contrast, tokens), removed by the split
-      console.log(
-        `B051 ${at} total=${t4 - t0} axe=${t2 - t0} contrast=${t3 - t2} tokens=${t4 - t3}`,
-      );
+      test(`${at} passes axe and keeps every text pair at AA`, async ({ page }) => {
+        const preview = page.locator('[data-testid="variant-preview"]');
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await page.selectOption('#variant-accent', accent);
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        await expect(preview).toHaveAttribute('data-bx-accent', accent);
+        // A fresh page switches from the default variant: colour transitions still running fail axe's contrast check
+        // (eva·light·blue under load); a cancelled transition counts as done, infinite animations are left alone.
+        await preview.evaluate((el) =>
+          Promise.all(
+            el
+              .getAnimations({ subtree: true })
+              .filter((a) => a instanceof CSSTransition)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="variant-preview"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+          at,
+        ).toEqual([]);
+        expect(await preview.evaluate(contrastFailures), at).toEqual([]);
+        expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
+      });
     }
   });
 
@@ -3643,52 +3660,54 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bx-work-graph (F-017-T26): a right click and a touch long press ask for the card menu, the browser menu kept with the menu off, axe clean in every theme and at 320 px', async ({
-    page,
-  }) => {
-    for (const width of [1440, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const theme of THEMES) {
-        const section = page.locator(`section[data-bx-theme="${theme}"]`);
-        const events = section.locator('[data-testid="work-graph-events"]');
-        const card = section
-          .locator('bx-work-graph')
-          .first()
-          .locator('.bx-wg-node[data-node-id="S-02"]');
-        await card.scrollIntoViewIfNeeded();
-        await card.locator('.bx-wg-title').click({ button: 'right' });
-        await expect(events).toHaveText('menuRequest: S-02');
-        const other = section
-          .locator('bx-work-graph')
-          .first()
-          .locator('.bx-wg-node[data-node-id="S-03"] .bx-wg-title');
-        await other.dispatchEvent('pointerdown', {
-          pointerType: 'touch',
-          pointerId: 3,
-          bubbles: true,
-        });
-        await page.waitForTimeout(700);
-        await other.dispatchEvent('pointerup', {
-          pointerType: 'touch',
-          pointerId: 3,
-          bubbles: true,
-        });
-        await expect(events).toHaveText('menuRequest: S-03');
-        const kept = await section
-          .locator('[data-testid="work-graph-it"] .bx-wg-node[data-node-id="S-02"]')
-          .evaluate((el) => {
-            const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
-            el.dispatchEvent(ev);
-            return !ev.defaultPrevented;
+  // B-051: one test per width and theme; the eight passes together timed out at the default 30 s on CI (#287).
+  test.describe('bx-work-graph (F-017-T26)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`a right click and a touch long press ask for the card menu, the browser menu kept with the menu off, axe clean in theme ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const section = page.locator(`section[data-bx-theme="${theme}"]`);
+          const events = section.locator('[data-testid="work-graph-events"]');
+          const card = section
+            .locator('bx-work-graph')
+            .first()
+            .locator('.bx-wg-node[data-node-id="S-02"]');
+          await card.scrollIntoViewIfNeeded();
+          await card.locator('.bx-wg-title').click({ button: 'right' });
+          await expect(events).toHaveText('menuRequest: S-02');
+          const other = section
+            .locator('bx-work-graph')
+            .first()
+            .locator('.bx-wg-node[data-node-id="S-03"] .bx-wg-title');
+          await other.dispatchEvent('pointerdown', {
+            pointerType: 'touch',
+            pointerId: 3,
+            bubbles: true,
           });
-        expect(kept, theme).toBe(true);
-        const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-02"]`)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        expect(results.violations, `${theme} at ${width}`).toEqual([]);
-      }
-    }
+          await page.waitForTimeout(700);
+          await other.dispatchEvent('pointerup', {
+            pointerType: 'touch',
+            pointerId: 3,
+            bubbles: true,
+          });
+          await expect(events).toHaveText('menuRequest: S-03');
+          const kept = await section
+            .locator('[data-testid="work-graph-it"] .bx-wg-node[data-node-id="S-02"]')
+            .evaluate((el) => {
+              const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+              el.dispatchEvent(ev);
+              return !ev.defaultPrevented;
+            });
+          expect(kept, theme).toBe(true);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-02"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        });
   });
 
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
@@ -4567,26 +4586,27 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  test('bx-image-choice-card passes axe in every theme with a candidate selected (F-013)', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const card = section.locator('bx-image-choice-card');
-      await expect(card).toBeVisible();
-      await expect(card.locator('[role=radio]')).toHaveCount(4);
-      await expect(card.locator('img').first()).toHaveAttribute('alt', 'A bowl of tomato soup');
-      await card.locator(`[data-key="basil-${theme}"]`).click();
-      await expect(card.locator(`[data-key="basil-${theme}"]`)).toHaveAttribute(
-        'aria-checked',
-        'true',
-      );
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-    }
+  // B-051: one test per theme; axe on a whole theme section passed the default 30 s for four themes on CI (#287).
+  test.describe('bx-image-choice-card', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`passes axe in theme ${theme} with a candidate selected (F-013)`, async ({ page }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const card = section.locator('bx-image-choice-card');
+        await expect(card).toBeVisible();
+        await expect(card.locator('[role=radio]')).toHaveCount(4);
+        await expect(card.locator('img').first()).toHaveAttribute('alt', 'A bowl of tomato soup');
+        await card.locator(`[data-key="basil-${theme}"]`).click();
+        await expect(card.locator(`[data-key="basil-${theme}"]`)).toHaveAttribute(
+          'aria-checked',
+          'true',
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
   });
 
   test('bx-image-choice-card stops motion under reduced motion and still selects (F-013)', async ({
@@ -4694,29 +4714,31 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bx-gantt: a collapsed group shows its end as a marker named in words, axe in every theme and at 320 px (F-029-T09)', async ({
-    page,
-  }) => {
-    for (const width of [1440, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const theme of THEMES) {
-        const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
-        await gantt.locator('[data-gantt-group="Library"]').click();
-        const end = gantt.getByRole('img', { name: 'Library ends 14 Dec 2026' });
-        await expect(end).toBeVisible();
-        await expect(end).toHaveAttribute('title', 'Library ends 14 Dec 2026');
-        const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] bx-gantt`)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        expect(
-          results.violations.map((v) => v.id),
-          `${theme} at ${width}`,
-        ).toEqual([]);
-        await gantt.locator('[data-gantt-group="Library"]').click();
-        await expect(end).toHaveCount(0);
-      }
-    }
+  // B-051: one test per width and theme; the eight passes together timed out at the default 30 s on CI (#289).
+  test.describe('bx-gantt (F-029-T09)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`a collapsed group shows its end as a marker named in words, axe in theme ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+          await gantt.locator('[data-gantt-group="Library"]').click();
+          const end = gantt.getByRole('img', { name: 'Library ends 14 Dec 2026' });
+          await expect(end).toBeVisible();
+          await expect(end).toHaveAttribute('title', 'Library ends 14 Dec 2026');
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+          await gantt.locator('[data-gantt-group="Library"]').click();
+          await expect(end).toHaveCount(0);
+        });
   });
 
   test('bx-gantt: bars and groups take their area colour and pattern as the work graph does, axe in every theme (F-029-T04)', async ({
