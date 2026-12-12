@@ -346,11 +346,35 @@ const LASSO_MIN_DRAG = 4;
                       >
                         @if (!isFolded('row', row.key) && !isFolded('column', cell.column)) {
                           @for (n of cell.nodes; track n.id) {
-                            <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
-                              <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
-                                <span class="bx-wg-node-id">{{ n.id }}</span>
-                                <span class="bx-wg-node-label">{{ n.label }}</span>
-                              </button>
+                            <div
+                              class="bx-wg-cell-item"
+                              [attr.data-node-id]="n.id"
+                              (contextmenu)="contextMenu($event, n.id)"
+                            >
+                              <bx-step-card
+                                class="bx-wg-card"
+                                size="full"
+                                [item]="stepCard(n, n.rank - 1)"
+                                [selected]="isSelected(n.id)"
+                                [selectable]="selectable()"
+                                [menu]="menu()"
+                                [selectLabel]="words().select"
+                                [menuLabel]="words().moreActionsFor"
+                                [handleTemplate]="handleTemplate()"
+                                [handleContext]="n"
+                                [bodyTemplate]="nodeTemplate()"
+                                [bodyContext]="n"
+                                (open)="nodeOpen.emit($event)"
+                                (selectionToggle)="selectionToggle.emit($event)"
+                                (menuRequest)="menuRequest.emit($event)"
+                                (cardKey)="menuKey($event, n.id)"
+                              >
+                                <ng-container
+                                  bxStepCardActions
+                                  [ngTemplateOutlet]="moveControls"
+                                  [ngTemplateOutletContext]="{ $implicit: n }"
+                                />
+                              </bx-step-card>
                             </div>
                           }
                         }
@@ -734,29 +758,6 @@ const LASSO_MIN_DRAG = 4;
       display: inline-flex;
       gap: var(--bx-space-1);
       margin-inline-start: auto;
-    }
-    .bx-wg-title {
-      display: grid;
-      padding: 0;
-      text-align: left;
-      background: transparent;
-      color: var(--bx-text);
-      border: 0;
-      cursor: pointer;
-    }
-    .bx-wg-node-id,
-    .bx-wg-node-label {
-      font-size: var(--bx-font-size-xs);
-      color: var(--bx-text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .bx-wg-node-id {
-      font-weight: var(--bx-font-weight-bold);
-    }
-    .bx-wg-node-label {
-      font-size: var(--bx-font-size-sm);
     }
     .bx-wg-list {
       display: none;
@@ -1341,10 +1342,10 @@ export class BxWorkGraph {
   /** Moves focus to a card's title (or its row/tile button) in the active layout. */
   focusNode(id: string): void {
     const escaped = CSS.escape(id);
+    const mode = this.layoutMode();
     const target = this.host.querySelector<HTMLElement>(
-      this.display() === 'draw' &&
-        (this.layoutMode() === 'queue' || this.layoutMode() === 'situation')
-        ? `.bx-wg-node[data-node-id="${escaped}"] .bx-wg-title`
+      this.display() === 'draw' && (mode === 'queue' || mode === 'situation' || mode === 'matrix')
+        ? `:is(.bx-wg-node, .bx-wg-cell-item)[data-node-id="${escaped}"] .bx-wg-title`
         : `[data-node-id="${escaped}"] button`,
     );
     target?.focus();
@@ -1437,12 +1438,16 @@ export class BxWorkGraph {
     this.selectionToggle.emit({ id, range: ev.shiftKey });
   }
 
+  /** The Menu key or Shift+F10 on a card asks for its menu; true when it did. */
+  protected menuKey(ev: KeyboardEvent, id: string): boolean {
+    if (ev.key !== 'ContextMenu' && !(ev.key === 'F10' && ev.shiftKey)) return false;
+    ev.preventDefault();
+    this.menuRequest.emit(id);
+    return true;
+  }
+
   protected onKey(ev: KeyboardEvent, idx: number, id: string): void {
-    if (ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey)) {
-      ev.preventDefault();
-      this.menuRequest.emit(id);
-      return;
-    }
+    if (this.menuKey(ev, id)) return;
     const nodes = this.layout().nodes;
     const cols = this.layout().columns;
     const delta =
@@ -1481,12 +1486,12 @@ export class BxWorkGraph {
           ? `${n.remainingHours}${w.hours}`
           : w.unknownHours;
     const state = this.stateWord(n.state);
-    // F-017-T27: an unknown slack adds nothing, so the state word is not said twice.
     const slack = n.critical
       ? w.critical
       : n.slack !== null
         ? `+${n.slack}${w.hours} ${w.slack}`
         : null;
-    return slack ? `${state} · ${hrs} · ${slack}` : `${state} · ${hrs}`;
+    // F-017-T27: an unknown slack adds nothing, and no word is said twice ("done · done" is "done").
+    return [state, hrs, slack].filter((p, i, all) => p && all.indexOf(p) === i).join(' · ');
   }
 }

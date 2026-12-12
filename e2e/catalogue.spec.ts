@@ -3711,6 +3711,42 @@ test.describe('catalogue', () => {
   });
 
   // B-051: one test per width, so the axe passes stay under half the budget.
+  test.describe('bx-work-graph (F-017-T21)', () => {
+    failPastHalfBudget();
+    for (const width of [1280, 320])
+      test(`matrix cells draw the full step card with its checkbox, menu and move buttons; axe clean in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const section = page.locator('section[data-bx-theme="base"]');
+        const graph = section.locator('[data-testid="work-graph-board"]');
+        const events = section.locator('[data-testid="work-graph-board-events"]');
+        const cell = graph.locator('.bx-wg-cell-item[data-node-id="K-03"]');
+        await cell.scrollIntoViewIfNeeded();
+        await expect(cell.locator('.bx-sc[data-size="full"] .bx-sc-cat')).toHaveAttribute(
+          'title',
+          'Design',
+        );
+        await expect(cell.locator('.bx-wg-node-meta')).toHaveText('ready · 2h');
+        await cell.getByRole('checkbox', { name: 'Select K-03 Name the colours' }).click();
+        await expect(events).toHaveText('selectionToggle: K-03');
+        await cell.getByRole('button', { name: 'More actions for K-03 Name the colours' }).click();
+        await expect(events).toHaveText('menuRequest: K-03');
+        const later = cell.getByRole('button', { name: 'Move later K-03' });
+        await later.focus();
+        await later.press('Enter');
+        await expect(events).toHaveText('move: K-03 later');
+        for (const theme of THEMES) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+      });
+  });
+
+  // B-051: one test per width, so the axe passes stay under half the budget.
   test.describe('bx-work-graph (F-017-T27)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])

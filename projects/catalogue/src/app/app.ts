@@ -877,7 +877,7 @@ const SPRITE =
         [edges]="[]"
       />
       <p class="hint">
-        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; as a queue, each open card moves earlier or later.
+        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; each card is the full step card, with its checkbox, menu and move buttons.
       </p>
       <p>
         <button
@@ -915,6 +915,8 @@ const SPRITE =
         (foldChange)="workGraphFold.set($event)"
         [movable]="true"
         (move)="workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
+        (menuRequest)="workGraphBoardEvent.set('menuRequest: ' + $event)"
+        (selectionToggle)="workGraphBoardEvent.set('selectionToggle: ' + $event.id)"
       />
       <p class="hint" data-testid="work-graph-board-events">{{ workGraphBoardEvent() }}</p>
       <p class="hint">
