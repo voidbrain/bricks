@@ -659,6 +659,18 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     expect(stackedOf().length).toBe(batches.length);
   });
 
+  it("passes a stacked band's step card click on as stepOpen with the card's id (B-041)", () => {
+    const card = { id: 'S-4', title: 'Write the guide', stateWord: 'to do' };
+    const withCard = batches.map((b) =>
+      b.id === 'b1' ? { ...b, steps: [{ id: 'S-4', state: 'todo' as const, card }] } : b,
+    );
+    const { fixture, el } = make({ batches: withCard, stacked: true });
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    el.querySelector<HTMLElement>('[data-batch-id="b1"] .bx-bb-stack bx-step-card button')!.click();
+    expect(opened).toEqual(['S-4']);
+  });
+
   it('a Now button shows while the now line is out of view and scrolls it back', () => {
     const spy = vi.fn();
     const real = Element.prototype.scrollIntoView;

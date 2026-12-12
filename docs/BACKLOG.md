@@ -187,7 +187,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-041-T01 — bx-river passes a stacked band's step card click on as stepOpen (Planned).
+💻 **→** Next: B-041-T01 — bx-river passes a stacked band's step card click on as stepOpen (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -199,7 +199,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-041-t01"></a>B-041-T01 — bx-river passes a stacked band's step card click on as stepOpen | — | 0 h | 0.5 h | Planned | library | [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0 |
+| 🟢 Small | <a id="b-041-t01"></a>B-041-T01 — bx-river passes a stacked band's step card click on as stepOpen | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -209,7 +209,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-041-T01: [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0. [bricks#270](https://github.com/voidbrain/bricks/pull/270) (records) |
+| PR / evidence | Steps: B-041-T01: [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18. [bricks#270](https://github.com/voidbrain/bricks/pull/270) (records) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -263,7 +263,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) (Planned).
+💻 **→** Next: B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -275,7 +275,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) | — | 0 h | 1 h | Planned | library | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded |
+| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) | — | 0 h | 1 h | Implemented; verification pending | library | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -285,7 +285,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-044-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
+| PR / evidence | Steps: B-044-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
