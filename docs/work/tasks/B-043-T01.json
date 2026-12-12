@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-043-T01",
+  "parent": "B-043",
+  "title": "bx-step-card box: the button's name contains its visible text",
+  "goal": "bx-step-card box: the button's name contains its visible text",
+  "status": "implemented",
+  "acceptance": [
+    "A browser test runs axe on the treemap in every theme and at 320 px with no violation."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 277,
+      "note": "Queue B batch 17"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
