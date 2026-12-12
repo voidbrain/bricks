@@ -789,6 +789,100 @@ test.describe('catalogue', () => {
     expect(widths.page).toBeLessThanOrEqual(widths.window);
   });
 
+  test('B-046-T01: short table cells stay on one line and only the wrap column wraps, at 1440 and 390 px, axe in every theme', async ({
+    page,
+  }) => {
+    // Distinct text line bottoms per cell: 1 means the cell's text sits on one line.
+    const lines = (demo: Locator) =>
+      demo.locator('tbody tr').evaluateAll((trs) =>
+        trs.map((tr) =>
+          [...tr.querySelectorAll('td')].map((td) => {
+            const bottoms: number[] = [];
+            const walk = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) {
+              if (!walk.currentNode.textContent!.trim()) continue;
+              if ((walk.currentNode.parentElement as HTMLElement).closest('.sr-only')) continue;
+              const range = document.createRange();
+              range.selectNodeContents(walk.currentNode);
+              for (const r of range.getClientRects())
+                if (!bottoms.some((b) => Math.abs(b - r.bottom) < 3)) bottoms.push(r.bottom);
+            }
+            return bottoms.length;
+          }),
+        ),
+      );
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const demo = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`,
+        );
+        const counts = await lines(demo);
+        expect(counts.length).toBe(3);
+        // Columns: #, ID, Title (wrap), Steps, Updated, State, Actions.
+        for (const row of counts)
+          for (const [i, n] of row.entries())
+            if (i !== 2) expect(n, `${theme} ${width} col ${i}`).toBe(1);
+        if (width === 1440) {
+          // The title column takes the remaining width: wider than every other column together.
+          const widths = await demo
+            .locator('thead th')
+            .evaluateAll((ths) => ths.map((th) => th.getBoundingClientRect().width));
+          expect(widths[2]!).toBeGreaterThan(widths.reduce((a, b) => a + b, 0) - widths[2]!);
+        } else {
+          // At 390 px the table scrolls sideways inside its box instead of breaking short cells.
+          const scroll = demo.locator('.scroll');
+          expect(await scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          ).toBe(true);
+        }
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+    }
+  });
+
+  test('B-047-T01: the order column is the default sort and a third click on another header returns to it, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`,
+      );
+      const ids = () =>
+        demo
+          .locator('tbody tr td:nth-child(2)')
+          .evaluateAll((tds) => tds.map((td) => td.textContent!.trim()));
+      const rank = demo.locator('thead th').first();
+      const updated = demo.locator('thead th', { hasText: 'Updated' });
+      await expect(rank).toHaveAttribute('aria-sort', 'ascending');
+      await expect.poll(ids).toEqual(['🛰 F-141', '🛰 B-012', '🛰 F-090']);
+      await updated.getByRole('button').click();
+      await expect(updated).toHaveAttribute('aria-sort', 'ascending');
+      await expect(rank).toHaveAttribute('aria-sort', 'none');
+      await expect.poll(ids).toEqual(['🛰 B-012', '🛰 F-141', '🛰 F-090']);
+      await updated.getByRole('button').click();
+      await expect.poll(ids).toEqual(['🛰 F-090', '🛰 F-141', '🛰 B-012']);
+      await updated.getByRole('button').click();
+      await expect(updated).toHaveAttribute('aria-sort', 'none');
+      await expect(rank).toHaveAttribute('aria-sort', 'ascending');
+      await expect.poll(ids).toEqual(['🛰 F-141', '🛰 B-012', '🛰 F-090']);
+      await rank.getByRole('button').click();
+      await expect(rank).toHaveAttribute('aria-sort', 'descending');
+      await expect.poll(ids).toEqual(['🛰 F-090', '🛰 B-012', '🛰 F-141']);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await rank.getByRole('button').click();
+    }
+  });
+
   test('B-009: a data table wider than a 320 px phone scrolls from the keyboard and passes axe', async ({
     page,
   }) => {

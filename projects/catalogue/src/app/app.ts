@@ -1078,6 +1078,13 @@ const SPRITE =
           (foldedChange)="setGroupFolds(key, $event)"
         />
       </div>
+      <div data-testid="table-records-demo">
+        <bx-data-table
+          [label]="'Records (' + key + ')'"
+          [columns]="recordColumns"
+          [rows]="recordRows"
+        />
+      </div>
 
       <h3>Dialog</h3>
       <div class="row" data-testid="dialog-demo">
@@ -2296,6 +2303,63 @@ export class App {
       sort: { checked: '2026-12-11' },
     },
   ];
+  /**
+   * B-046-T01: short cells (ID with its icon, count, day, state, actions) stay on one line; only Title wraps.
+   * B-047-T01: the rows come in the host's order, shown and sortable in the # column, the default sort.
+   */
+  protected readonly recordColumns: readonly TableColumn[] = [
+    { id: 'rank', label: '#', order: true, align: 'end' },
+    { id: 'id', label: 'ID', sortable: true },
+    { id: 'title', label: 'Title', wrap: true, sortable: true },
+    { id: 'steps', label: 'Steps', align: 'end' },
+    { id: 'updated', label: 'Updated', sortable: true },
+    { id: 'state', label: 'State' },
+    { id: 'act', label: 'Actions' },
+  ];
+  protected readonly recordRows: readonly TableRow[] = [
+    [
+      'F-141',
+      'Relay health panel with the last reply of every relay and its queue',
+      '4 of 5 steps',
+      '13 Dec',
+      '2026-12-13',
+      'Open',
+    ],
+    [
+      'B-012',
+      'Antenna list breaks under a long name',
+      '1 of 1 steps',
+      '2 Dec',
+      '2026-12-02',
+      'Done',
+    ],
+    [
+      'F-090',
+      'Night schedule for the mast lights, with a quiet hour per weekday and a manual override',
+      '0 of 3 steps',
+      '1 Jan',
+      '2027-01-01',
+      'Waiting',
+    ],
+  ].map(([id, title, steps, updated, day, state], i) => ({
+    id: id!,
+    cells: {
+      rank: String(i + 1),
+      id: '🛰 ' + id,
+      title: title!,
+      steps: steps!,
+      updated: updated!,
+      state: state!,
+      act: {
+        kind: 'actions',
+        actions: [
+          { id: 'open', label: 'Open' },
+          { id: 'check', label: 'Check' },
+        ],
+      },
+    },
+    sort: { updated: day! },
+  }));
   /**
    * F-003-T09: group rows that fold the rows under them; folds kept per theme, with Expand all and Collapse all.
    * F-044-T03: a meter cell shows the steps done as a bar beside its number, on group rows too.

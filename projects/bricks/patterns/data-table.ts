@@ -158,9 +158,10 @@ function tokenColor(token: string | undefined): string | null {
               <th
                 scope="col"
                 [attr.aria-sort]="ariaSort(column)"
+                [attr.data-wrap]="column.wrap ? '' : null"
                 [style.text-align]="column.align ?? 'start'"
               >
-                @if (column.sortable) {
+                @if (column.sortable || column.order) {
                   <button
                     type="button"
                     class="sort"
@@ -169,9 +170,11 @@ function tokenColor(token: string | undefined): string | null {
                     (click)="cycleSort(column)"
                   >
                     {{ column.label }}
-                    @if (sort()?.column === column.id) {
+                    @if (shownSort()?.column === column.id) {
                       <bx-icon
-                        [name]="sort()!.direction === 'ascending' ? 'chevron-up' : 'chevron-down'"
+                        [name]="
+                          shownSort()!.direction === 'ascending' ? 'chevron-up' : 'chevron-down'
+                        "
                       />
                     }
                   </button>
@@ -198,7 +201,10 @@ function tokenColor(token: string | undefined): string | null {
           @for (row of sortedRows(); track row.id) {
             <tr>
               @for (column of columns(); track column.id) {
-                <td [style.text-align]="column.align ?? 'start'">
+                <td
+                  [attr.data-wrap]="column.wrap ? '' : null"
+                  [style.text-align]="column.align ?? 'start'"
+                >
                   @let cell = row.cells[column.id];
                   @if ($first && groupIds().has(row.id)) {
                     <!-- F-003-T09: a group row folds the rows under it. -->
@@ -379,6 +385,15 @@ function tokenColor(token: string | undefined): string | null {
       padding: var(--bx-data-table-padding);
       border-bottom: var(--bx-line-width) solid var(--bx-data-table-border);
       text-align: start;
+      /* B-046-T01: short cells (IDs, numbers, counts, days, states, actions) never break; a narrow table scrolls. */
+      white-space: nowrap;
+    }
+    /* B-046-T01: the wrap column (a title or description) takes the remaining width and alone wraps. */
+    td[data-wrap] {
+      inline-size: 100%;
+      min-inline-size: 12rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     thead th {
       color: var(--bx-data-table-header-fg);
@@ -511,7 +526,7 @@ function tokenColor(token: string | undefined): string | null {
     }
     .actions {
       display: inline-flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: var(--bx-space-1);
     }
     .action {
@@ -579,6 +594,12 @@ export class BxDataTable {
   protected readonly sort = signal<TableSort | null>(null);
   private readonly tableUid = `bx-dt-${++nextTableId}`;
   private panelTrigger: HTMLElement | null = null;
+
+  /** B-047-T01: the sort a header shows: the active one, or ascending on the order column (the host's order). */
+  protected readonly shownSort = computed<TableSort | null>(() => {
+    const order = this.columns().find((column) => column.order);
+    return this.sort() ?? (order ? { column: order.id, direction: 'ascending' } : null);
+  });
 
   /** Ids of the rows that another row names as its group. */
   protected readonly groupIds = computed(() => {
@@ -671,22 +692,27 @@ export class BxDataTable {
     this.panelTrigger = null;
   }
 
-  /** `aria-sort` for a sortable column: its direction when active, `none` otherwise; null when not sortable. */
+  /** `aria-sort` for a sortable or order column: its direction when shown, `none` otherwise; null when not sortable. */
   protected ariaSort(column: TableColumn): SortDirection | 'none' | null {
-    if (!column.sortable) return null;
-    const active = this.sort();
+    if (!column.sortable && !column.order) return null;
+    const active = this.shownSort();
     return active?.column === column.id ? active.direction : 'none';
   }
 
-  /** Cycle none → ascending → descending → none on this column and emit the new state. */
+  /**
+   * Cycle none → ascending → descending → none on this column and emit the new state; none is the host's order.
+   * B-047-T01: the order column already shows ascending in the host's order, so its first click is descending.
+   */
   protected cycleSort(column: TableColumn): void {
     const current = this.sort();
     const next: TableSort | null =
-      current?.column !== column.id
-        ? { column: column.id, direction: 'ascending' }
-        : current.direction === 'ascending'
-          ? { column: column.id, direction: 'descending' }
-          : null;
+      column.order && current === null
+        ? { column: column.id, direction: 'descending' }
+        : current?.column !== column.id
+          ? { column: column.id, direction: 'ascending' }
+          : current.direction === 'ascending'
+            ? { column: column.id, direction: 'descending' }
+            : null;
     this.sort.set(next);
     this.sortChange.emit(next);
   }

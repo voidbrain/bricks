@@ -6,7 +6,11 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-data-table` order column (B-047-T01, for 𖣂 NERV's Summary areas and records tables, owner 2026-12-12: "when you order by another how do you reorder by priority?"): a `TableColumn` with `order` holds the host's own order (a rank number); it is shown, sortable and the default sort, so before any click and after a header's third click its header says ascending (`aria-sort`, chevron) and the rows come in the host's order; its own first click reverses it. Without an `order` column nothing changes.
+
 ### Fixed
+- `bx-data-table` no longer breaks short cells over several lines (B-046-T01, for 𖣂 NERV's Summary records table, owner 2026-12-12): every cell stays on one line (IDs with their icon, numbers, counts, days, states, actions), and only the column marked with the new `TableColumn` `wrap` (a title or description) wraps and takes the remaining width (at least 12rem); a table wider than its box scrolls sideways. Breaking for hosts that relied on long text wrapping in any column: mark that column `wrap`.
 - `bx-calendar` planner chips with a start time fit a narrow cell (B-044-T01, for 𖣂 NERV:B-326-T01, the 320 px plan column): a chip narrower than 4em, too narrow for its icon and time on one line, shows the time alone, so it no longer wraps to a second line that overflows the square cell (axe could not judge the time's contrast). The chip's name is unchanged. Nothing breaks.
 - `bx-river` passes a stacked band's step card click on (B-041-T01, found by 𖣂 NERV:F-181-T16, river v2 Stack): a click on a step card in a band's stacked look now emits the river's `stepOpen` with the card's id, as pool chips and Parked rows do. Nothing breaks.
 
