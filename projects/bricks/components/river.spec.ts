@@ -472,10 +472,11 @@ describe('BxRiver', () => {
     const sequence = [...flow.querySelectorAll('.bx-rv-dayline, .bx-rv-pool-label')].map((n) =>
       n.textContent?.replace(/\s+/g, ' ').trim(),
     );
+    // F-033-T15 (deliberate change): every group with steps is a fold whose name keeps its count and hours.
     expect(sequence).toEqual([
-      '~22:00 today',
+      '~22:00 today · 2 steps · 3 h',
       'Fri 12 Dec',
-      'tomorrow ~01:00',
+      'tomorrow ~01:00 · 1 step · 3 h',
       'Mon 15 Dec',
       'next week · 6 steps',
     ]);
@@ -1032,7 +1033,7 @@ describe('BxRiver folds (F-033-T15)', () => {
     const told: (readonly string[] | null)[] = [];
     fixture.componentInstance.openGroups.subscribe((open) => told.push(open));
     expect(head(el, 'g1').getAttribute('aria-expanded')).toBe('true');
-    expect(text(head(el, 'g1'))).toBe('~22:00 today');
+    expect(text(head(el, 'g1'))).toBe('~22:00 today · 2 steps · 3.5 h');
     head(el, 'g1').click();
     fixture.detectChanges();
     expect(head(el, 'g1').getAttribute('aria-expanded')).toBe('false');
@@ -1044,7 +1045,7 @@ describe('BxRiver folds (F-033-T15)', () => {
     fixture.detectChanges();
     expect(head(el, 'g1').getAttribute('aria-expanded')).toBe('true');
     expect(head(el, 'g2').getAttribute('aria-expanded')).toBe('false');
-    expect(text(head(el, 'g2'))).toBe('tomorrow · 1 steps · 3 h');
+    expect(text(head(el, 'g2'))).toBe('tomorrow · 1 step · 3 h');
     expect(head(el, 'g3').getAttribute('aria-expanded')).toBe('true');
     head(el, 'g3').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(head(el, 'g3').tagName).toBe('BUTTON');
