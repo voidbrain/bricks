@@ -1846,115 +1846,199 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('river lines (B-040, B-049): arrowheads from bottom edge to top edge, in the gutters inside the river, no shared paths, every theme and 320 px', async ({
-    page,
-  }) => {
-    const geometry = (river: Locator) =>
-      river.evaluate((root) => {
-        const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
-        const cards = new Map(
-          [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
-            const r = c.getBoundingClientRect();
-            const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
-            return [
-              id,
-              {
-                left: r.left - origin.left,
-                top: r.top - origin.top,
-                right: r.right - origin.left,
-                bottom: r.bottom - origin.top,
-              },
-            ] as const;
-          }),
-        );
-        const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
-          const [from, to] = g.getAttribute('data-line')!.split('->');
-          const edge = g.querySelector('.bx-wg-edge')!;
-          const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
-          const points = [...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(
-            (m) => [Number(m[1]), Number(m[2])] as const,
+  // F-033-T16: the side-rail routing runs in every theme; kept under half its time budget.
+  test.describe('river lines', () => {
+    failPastHalfBudget();
+    test('river lines (B-040, B-049, F-033-T16): side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths, every theme, 1440 and 320 px', async ({
+      page,
+    }) => {
+      const geometry = (river: Locator) =>
+        river.evaluate((root) => {
+          const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+          const cards = new Map(
+            [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
+              const r = c.getBoundingClientRect();
+              const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
+              return [
+                id,
+                {
+                  left: r.left - origin.left,
+                  top: r.top - origin.top,
+                  right: r.right - origin.left,
+                  bottom: r.bottom - origin.top,
+                },
+              ] as const;
+            }),
           );
+          // F-033-T16: the words and the pool's time axis no line crosses.
+          const range = document.createRange();
+          const texts = [
+            ...root.querySelectorAll(
+              '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span',
+            ),
+          ].flatMap((t) => {
+            range.selectNodeContents(t);
+            const r = range.getBoundingClientRect();
+            return r.width
+              ? [
+                  {
+                    left: r.left - origin.left,
+                    top: r.top - origin.top,
+                    right: r.right - origin.left,
+                    bottom: r.bottom - origin.top,
+                  },
+                ]
+              : [];
+          });
+          const axes = [...root.querySelectorAll('.bx-rv-pool')].map((p) => {
+            const r = p.getBoundingClientRect();
+            return {
+              left: r.left - origin.left,
+              top: r.top - origin.top,
+              right: r.left - origin.left + 2,
+              bottom: r.bottom - origin.top,
+            };
+          });
+          const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+            const [from, to] = g.getAttribute('data-line')!.split('->');
+            const kind = g.getAttribute('data-edge-kind');
+            const edge = g.querySelector('.bx-wg-edge')!;
+            const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
+            const points = [
+              ...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
+            ].map((m) => [Number(m[1]), Number(m[2])] as const);
+            return {
+              from: from!,
+              to: to!,
+              kind,
+              points,
+              arrow: !!root.querySelector(`marker[id="${marker}"]`),
+            };
+          });
           return {
-            from: from!,
-            to: to!,
-            points,
-            arrow: !!root.querySelector(`marker[id="${marker}"]`),
+            cards: [...cards.entries()],
+            lines,
+            texts: [...texts, ...axes],
+            width: origin.width,
+            height: origin.height,
           };
         });
-        return { cards: [...cards.entries()], lines, width: origin.width, height: origin.height };
-      });
-    const check = async (river: Locator) => {
-      const { cards, lines, width, height } = await geometry(river);
-      const box = new Map(cards);
-      expect(lines.length).toBeGreaterThan(0);
-      const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
-      lines.forEach((l, i) => {
-        expect(l.arrow).toBe(true);
-        const from = box.get(l.from)!;
-        const to = box.get(l.to)!;
-        const [x1, y1] = l.points[0]!;
-        const [x2, y2] = l.points.at(-1)!;
-        expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
-        expect(x1 > from.left && x1 < from.right).toBe(true);
-        expect(Math.abs(y2 - to.top)).toBeLessThan(1);
-        expect(x2 > to.left && x2 < to.right).toBe(true);
-        for (const [[ax, ay], [bx, by]] of segs[i]!)
-          for (const [id, c] of cards) {
-            const crosses =
-              Math.max(ax, bx) > c.left + 1 &&
-              Math.min(ax, bx) < c.right - 1 &&
-              Math.max(ay, by) > c.top + 1 &&
-              Math.min(ay, by) < c.bottom - 1;
-            expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
-          }
-      });
-      // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
-      for (const l of lines)
-        for (const [x, y] of l.points) {
-          expect(
-            x >= 0 && x <= width && y >= 0 && y <= height,
-            `${l.from}->${l.to} leaves the river`,
-          ).toBe(true);
-        }
-      const run = (p1: number, p2: number, q1: number, q2: number) =>
-        Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
-      segs.forEach((a, i) =>
-        segs.slice(i + 1).forEach((b, j) => {
-          for (const [[ax1, ay1], [ax2, ay2]] of a)
-            for (const [[bx1, by1], [bx2, by2]] of b) {
-              const near =
-                (ax1 === ax2 &&
-                  bx1 === bx2 &&
-                  Math.abs(ax1 - bx1) < 2 &&
-                  run(ay1, ay2, by1, by2) > 0.5) ||
-                (ay1 === ay2 &&
-                  by1 === by2 &&
-                  Math.abs(ay1 - by1) < 2 &&
-                  run(ax1, ax2, bx1, bx2) > 0.5);
-              expect(
-                near,
-                `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
-              ).toBe(false);
+      const check = async (river: Locator) => {
+        const { cards, lines, texts, width, height } = await geometry(river);
+        const box = new Map(cards);
+        expect(lines.length).toBeGreaterThan(0);
+        // F-033-T16: a card's row, with the cards on one line at most 8 px apart (pool chips).
+        const row = (id: string) => {
+          let r = box.get(id)!;
+          for (let grown = true; grown;) {
+            grown = false;
+            for (const [, c] of cards) {
+              const level = c.top < r.bottom && r.top < c.bottom;
+              const near = Math.max(c.left, r.left) - Math.min(c.right, r.right) <= 8;
+              if (level && near && (c.left < r.left || c.right > r.right)) {
+                r = { ...r, left: Math.min(r.left, c.left), right: Math.max(r.right, c.right) };
+                grown = true;
+              }
             }
-        }),
-      );
-    };
-    for (const theme of THEMES) {
-      const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
-      await river.scrollIntoViewIfNeeded();
-      await check(river);
-      await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
-      await check(river);
-      await expect(river.locator('.bx-wg-line.lit .bx-wg-edge').first()).toHaveCSS(
-        'stroke-width',
-        '2.5px',
-      );
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const narrow = page.locator(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`);
-    await narrow.scrollIntoViewIfNeeded();
-    await expect(narrow.locator('.bx-wg-line').first()).toBeAttached();
-    await check(narrow);
+          }
+          return r;
+        };
+        const side = (
+          p: readonly (readonly [number, number])[],
+          r: (typeof cards)[number][1],
+          name: string,
+        ) => {
+          const [x, y] = p[0]!;
+          const [nx, ny] = p[1]!;
+          const left = Math.abs(x - r.left) < 1;
+          const right = Math.abs(x - r.right) < 1;
+          expect(left || right, `${name} at a row edge`).toBe(true);
+          expect(y > r.top && y < r.bottom, `${name} inside the row's height`).toBe(true);
+          expect(Math.abs(ny - y) < 0.5 && (left ? nx < x : nx > x), `${name} from the side`).toBe(
+            true,
+          );
+        };
+        const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
+        lines.forEach((l, i) => {
+          expect(l.arrow).toBe(true);
+          const from = box.get(l.from)!;
+          const to = box.get(l.to)!;
+          const [x1, y1] = l.points[0]!;
+          const [x2, y2] = l.points.at(-1)!;
+          if (l.kind === 'queue') {
+            expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
+            expect(x1 > from.left && x1 < from.right).toBe(true);
+            expect(Math.abs(y2 - to.top)).toBeLessThan(1);
+            expect(x2 > to.left && x2 < to.right).toBe(true);
+          } else {
+            // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
+            side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
+            side([...l.points].reverse(), row(l.to), `${l.from}->${l.to} enters`);
+          }
+          for (const [[ax, ay], [bx, by]] of segs[i]!)
+            for (const [id, c] of [...cards, ...texts.map((t, k) => [`text ${k}`, t] as const)]) {
+              const crosses =
+                Math.max(ax, bx) > c.left + 1 &&
+                Math.min(ax, bx) < c.right - 1 &&
+                Math.max(ay, by) > c.top + 1 &&
+                Math.min(ay, by) < c.bottom - 1;
+              expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
+            }
+        });
+        // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
+        for (const l of lines)
+          for (const [x, y] of l.points) {
+            expect(
+              x >= 0 && x <= width && y >= 0 && y <= height,
+              `${l.from}->${l.to} leaves the river`,
+            ).toBe(true);
+          }
+        const run = (p1: number, p2: number, q1: number, q2: number) =>
+          Math.min(Math.max(p1, p2), Math.max(q1, q2)) -
+          Math.max(Math.min(p1, p2), Math.min(q1, q2));
+        segs.forEach((a, i) =>
+          segs.slice(i + 1).forEach((b, j) => {
+            for (const [[ax1, ay1], [ax2, ay2]] of a)
+              for (const [[bx1, by1], [bx2, by2]] of b) {
+                const near =
+                  (ax1 === ax2 &&
+                    bx1 === bx2 &&
+                    Math.abs(ax1 - bx1) < 2 &&
+                    run(ay1, ay2, by1, by2) > 0.5) ||
+                  (ay1 === ay2 &&
+                    by1 === by2 &&
+                    Math.abs(ay1 - by1) < 2 &&
+                    run(ax1, ax2, bx1, bx2) > 0.5);
+                expect(
+                  near,
+                  `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
+                ).toBe(false);
+              }
+          }),
+        );
+      };
+      for (const theme of THEMES) {
+        const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+        await river.scrollIntoViewIfNeeded();
+        await check(river);
+        await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+        await check(river);
+        await expect(river.locator('.bx-wg-line.lit .bx-wg-edge').first()).toHaveCSS(
+          'stroke-width',
+          '2.5px',
+        );
+      }
+      await page.setViewportSize({ width: 320, height: 800 });
+      const narrow = page.locator(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`);
+      await narrow.scrollIntoViewIfNeeded();
+      await expect(narrow.locator('.bx-wg-line').first()).toBeAttached();
+      await check(narrow);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
   });
 
   test('river (F-033-T03, F-033-T11): the Zoom select and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
