@@ -702,6 +702,7 @@ export function riverAllLinks(
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
         (itemSelect)="itemSelect.emit($event)"
+        (stepOpen)="stepOpen.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
     </ng-template>
@@ -1160,7 +1161,7 @@ export class BxRiver {
   readonly open = output<RiverBatch>();
   /** A Blocked row's id (F-033-T06). */
   readonly blockerOpen = output<string>();
-  /** A pool chip's or a Parked row's step id (F-033-T08). */
+  /** A pool chip's, a Parked row's (F-033-T08) or a stacked band's step card's step id (B-041). */
   readonly stepOpen = output<string>();
   /** A pool chip's menu: right-click, the context-menu key or Shift+F10 (the host's Assign to…). */
   readonly stepMenu = output<RiverStepMenu>();

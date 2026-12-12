@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- `bx-river` passes a stacked band's step card click on (B-041-T01, found by 𖣂 NERV:F-181-T16, river v2 Stack): a click on a step card in a band's stacked look now emits the river's `stepOpen` with the card's id, as pool chips and Parked rows do. Nothing breaks.
+
 ## [0.26.0] - 2026-12-12
 
 Work graph parts for 𖣂 NERV's Graph tab (F-017-T17..T20: matrix fold, To verify column, treemap by category and size, move buttons), bx-gantt area colours (F-029-T04, listed under 0.25.0 by mistake and shipped here, B-045) and the treemap label fix (B-043).
