@@ -97,6 +97,8 @@ export const COMPONENT_TOKENS = [
   '--bx-sortable-border',
   '--bx-sortable-active',
   '--bx-sortable-gap',
+  '--bx-toolbar-gap',
+  '--bx-toolbar-separator',
   '--bx-composer-gap',
   '--bx-form-field-gap',
   '--bx-form-field-label',
