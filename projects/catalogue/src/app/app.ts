@@ -32,6 +32,8 @@ import {
   BxSwipeConfirm,
   BxTabPanel,
   BxTabs,
+  BxToolbar,
+  BxToolbarGroup,
   BxTag,
   BxTimeline,
   BxTimelineItem,
@@ -180,6 +182,8 @@ const SPRITE =
     BxSurface,
     BxTabPanel,
     BxTabs,
+    BxToolbar,
+    BxToolbarGroup,
     BxTag,
     BxTimeline,
     BxTimelineItem,
@@ -349,6 +353,28 @@ const SPRITE =
           <bx-icon-button [icon]="view.icon" [label]="view.label" kind="toggle" [on]="view.icon === 'graph'" />
         }
       </div>
+
+      <h3>Toolbar</h3>
+      <!-- F-051-T01: groups on one row apart by a separator; a group moves whole to the next line when out of room. -->
+      <bx-toolbar [label]="'Workshop toolbar (' + key + ')'" data-testid="toolbar-demo">
+        <bx-toolbar-group label="Views">
+          @for (view of workshopViews; track view.icon) {
+            <bx-icon-button [icon]="view.icon" [label]="view.label" size="sm" kind="toggle" [on]="view.icon === 'graph'" />
+          }
+        </bx-toolbar-group>
+        <bx-toolbar-group label="Show">
+          <bx-icon-button icon="collapse-all" label="Collapse all" size="sm" />
+          <bx-icon-button icon="expand-all" label="Expand all" size="sm" />
+          <bx-toggle>Show done</bx-toggle>
+        </bx-toolbar-group>
+        <bx-toolbar-group label="Filters">
+          <label>Zoom <bx-select [options]="toolbarZoom" /></label>
+          <label>Find <bx-input placeholder="Relay name" /></label>
+        </bx-toolbar-group>
+        <bx-toolbar-group label="Actions">
+          <bx-button size="sm">Commit</bx-button>
+        </bx-toolbar-group>
+      </bx-toolbar>
 
       <h3>Input and select</h3>
       <div class="controls">
@@ -1444,6 +1470,10 @@ export class App {
   protected readonly tones = BADGE_TONES;
   protected readonly icons = ICON_NAMES;
   protected readonly fillSteps = Array.from({ length: 20 }, (_, i) => i + 1);
+  protected readonly toolbarZoom = [
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' },
+  ];
   protected readonly workshopViews = [
     { icon: 'graph', label: 'Graph' },
     { icon: 'tree', label: 'Tree' },

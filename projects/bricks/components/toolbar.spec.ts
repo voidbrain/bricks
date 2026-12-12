@@ -14,6 +14,7 @@ import { BxToolbar, BxToolbarGroup } from './toolbar';
       <bx-toolbar-group label="Views">
         <bx-icon-button icon="menu" label="List" />
         <bx-icon-button icon="search" label="Find" [disabled]="true" />
+        <button type="button" disabled>Clear</button>
         <bx-toggle [(checked)]="done">Show done</bx-toggle>
       </bx-toolbar-group>
       <bx-toolbar-group label="Filters">
@@ -67,11 +68,14 @@ describe('BxToolbar and BxToolbarGroup (F-051-T01)', () => {
     expect(controls().map((c) => c.tabIndex)).toEqual([0, -1, -1, -1, -1]);
   });
 
-  it('ArrowRight and ArrowLeft move focus across groups, skipping disabled controls and wrapping; Home and End go to the ends', async () => {
+  it('ArrowRight and ArrowLeft move focus across groups, skipping natively disabled controls (an aria-disabled icon button stays reachable) and wrapping; Home and End go to the ends', async () => {
     const { controls, key } = await setup();
-    const [list, toggle, select, input] = controls();
+    const [list, find, toggle, select, input] = controls();
+    expect(find!.getAttribute('aria-disabled')).toBe('true');
     list!.focus();
     key(list!, 'ArrowRight');
+    expect(document.activeElement).toBe(find);
+    key(find!, 'ArrowRight');
     expect(document.activeElement).toBe(toggle);
     expect(toggle!.tabIndex).toBe(0);
     expect(list!.tabIndex).toBe(-1);
@@ -79,7 +83,7 @@ describe('BxToolbar and BxToolbarGroup (F-051-T01)', () => {
     expect(document.activeElement).toBe(select);
     toggle!.focus();
     key(toggle!, 'ArrowLeft');
-    expect(document.activeElement).toBe(list);
+    expect(document.activeElement).toBe(find);
     toggle!.focus();
     key(toggle!, 'End');
     expect(document.activeElement).toBe(input);
@@ -92,7 +96,7 @@ describe('BxToolbar and BxToolbarGroup (F-051-T01)', () => {
 
   it('inside a text field or a select the arrow, Home and End keys keep their own meaning', async () => {
     const { controls, key } = await setup();
-    const [, , select, input] = controls();
+    const [, , , select, input] = controls();
     input!.focus();
     for (const k of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
       expect(key(input!, k).defaultPrevented).toBe(false);
@@ -105,7 +109,7 @@ describe('BxToolbar and BxToolbarGroup (F-051-T01)', () => {
 
   it('a control focused by pointer or Tab becomes the tab stop', async () => {
     const { controls } = await setup();
-    const [list, , select] = controls();
+    const [list, , , select] = controls();
     select!.focus();
     expect(select!.tabIndex).toBe(0);
     expect(list!.tabIndex).toBe(-1);
