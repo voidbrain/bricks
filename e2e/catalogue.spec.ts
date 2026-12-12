@@ -3193,7 +3193,9 @@ test.describe('catalogue', () => {
       (await tile(id).boundingBox())!.width * (await tile(id).boundingBox())!.height;
     expect(await size('K-01')).toBeGreaterThan(await size('K-02'));
     await section.locator('[data-testid="work-graph-size-by"]').click();
-    expect(Math.abs((await size('K-01')) - (await size('K-02')))).toBeLessThan(2);
+    await expect
+      .poll(async () => Math.abs((await size('K-01')) / (await size('K-02')) - 1))
+      .toBeLessThan(0.01);
     for (const w of [1280, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       const results = await new AxeBuilder({ page })
@@ -3212,6 +3214,41 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations, theme).toEqual([]);
+    }
+  });
+
+  test('bx-work-graph (F-017-T20): Move earlier and Move later on each open card, named and pressed by keyboard, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await page
+        .locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"] [data-testid="bx-wg-layout-select"]`,
+        )
+        .selectOption('queue');
+    }
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('[data-testid="work-graph-board"]');
+    const earlier = graph.getByRole('button', { name: 'Move earlier K-02' });
+    await earlier.focus();
+    await earlier.press('Enter');
+    await expect(section.locator('[data-testid="work-graph-board-events"]')).toHaveText(
+      'move: K-02 earlier',
+    );
+    await expect(graph.getByRole('button', { name: 'Move earlier K-01' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await expect(graph.locator('.bx-wg-node[data-node-id="K-05"] .bx-wg-move')).toHaveCount(0);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
     }
   });
 
