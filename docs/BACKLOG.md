@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 110.25 h agent + 0.25 h owner across 70 open steps of 19 features and 24 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 113.25 h agent + 0.25 h owner across 71 open steps of 20 features and 24 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -864,6 +864,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
+
+</details>
+
+---
+### <a id="f-050"></a>[✨ F-050](#top)
+
+**bx-trace: a run's steps as a tree and a waterfall**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | `clay:F-006-T01` | — | ⏳ | — | — |
+
+💻 **→** Next: F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat, after reading Agno AgentOS: "Their trace view ... a draft before? ... using Clay?". NERV will show each coding job and Misato turn as a trace (nerv:F-211): nested steps on a time axis with model, tokens and duration. Bricks has no part for it; the view is drafted in 🗿 Clay first (clay:F-006). |
+| **Reproduce** | catalogue: no trace part. |
+| **Check** | F-050-T01: a spec committed failing first. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-050-t01"></a>F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft | 3 h | 0 h | 3 h | Planned | `clay:F-006-T01` | — | library | [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded |
+| 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-050.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-050-T01: [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded. Recorded in [#274](https://github.com/voidbrain/bricks/pull/274) |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
 
 </details>
 
