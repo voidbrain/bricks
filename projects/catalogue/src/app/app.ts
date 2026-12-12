@@ -917,6 +917,25 @@ const SPRITE =
         (move)="workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
       />
       <p class="hint" data-testid="work-graph-board-events">{{ workGraphBoardEvent() }}</p>
+      <p class="hint">
+        A host's Graph: its own card body with titles on up to three lines in a taller card, short names on the move
+        buttons and lines, and order lines dotted apart from dependencies.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-sitting"
+        [label]="'Host graph (' + key + ')'"
+        [nodes]="workGraphSittingNodes"
+        [edges]="workGraphSittingEdges"
+        [nodeTemplate]="workGraphSittingBody"
+        [cardHeight]="148"
+        [dashedKinds]="['flow']"
+        [movable]="true"
+        (move)="workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
+      />
+      <ng-template #workGraphSittingBody let-n>
+        <span class="wg-host-id">{{ n.shortName }}</span>
+        <span class="wg-host-title">{{ n.label }}</span>
+      </ng-template>
 
       <h3>Gantt timeline</h3>
       <bx-gantt
@@ -1416,6 +1435,19 @@ const SPRITE =
     .hint {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
+    }
+    .wg-host-id {
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .wg-host-title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+      font-size: var(--bx-font-size-sm);
+      overflow-wrap: anywhere;
     }
     .card-room {
       display: flex;
@@ -2153,6 +2185,29 @@ export class App {
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
   protected readonly workGraphToVerify = signal(true);
   protected readonly workGraphBoardEvent = signal('');
+  /** F-017-T27: a host's Graph: ids with their project, short names, long titles, an order line. */
+  protected readonly workGraphSittingNodes: readonly WorkGraphNode[] = [
+    [
+      'F-001-T01',
+      'Invented step number one with a title long enough to wrap on three lines of the card',
+    ],
+    ['F-001-T02', 'Invented step number two with a title long enough to wrap'],
+    ['F-001-T03', 'Invented step three'],
+  ].map(([id, label], i) => ({
+    id: `alpha:${id}`,
+    shortName: id,
+    label,
+    rank: i + 1,
+    remainingHours: i + 1,
+    actualHours: null,
+    slack: null,
+    state: i === 2 ? 'locked' : 'available',
+    critical: false,
+  }));
+  protected readonly workGraphSittingEdges: readonly WorkGraphEdge[] = [
+    { from: 'alpha:F-001-T01', to: 'alpha:F-001-T02', kind: 'flow' },
+    { from: 'alpha:F-001-T02', to: 'alpha:F-001-T03' },
+  ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [

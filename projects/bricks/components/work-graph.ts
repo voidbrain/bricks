@@ -286,27 +286,13 @@ const LASSO_MIN_DRAG = 4;
                     (selectionToggle)="selectionToggle.emit($event)"
                     (menuRequest)="menuRequest.emit($event)"
                     (cardKey)="onKey($event, idx, p.node.id)"
-                  />
-                  @if (movable() && p.node.state !== 'done') {
-                    <span class="bx-wg-move">
-                      <bx-icon-button
-                        size="sm"
-                        icon="chevron-up"
-                        data-testid="bx-wg-move-earlier"
-                        [label]="words().moveEarlier + ' ' + p.node.id"
-                        [disabled]="!canMove(p.node.id, 'earlier')"
-                        (pressed)="move.emit({ id: p.node.id, direction: 'earlier' })"
-                      />
-                      <bx-icon-button
-                        size="sm"
-                        icon="chevron-down"
-                        data-testid="bx-wg-move-later"
-                        [label]="words().moveLater + ' ' + p.node.id"
-                        [disabled]="!canMove(p.node.id, 'later')"
-                        (pressed)="move.emit({ id: p.node.id, direction: 'later' })"
-                      />
-                    </span>
-                  }
+                  >
+                    <ng-container
+                      bxStepCardActions
+                      [ngTemplateOutlet]="moveControls"
+                      [ngTemplateOutletContext]="{ $implicit: p.node }"
+                    />
+                  </bx-step-card>
                 </div>
               }
               @if (lassoBox(); as b) {
@@ -483,6 +469,28 @@ const LASSO_MIN_DRAG = 4;
       }
     </div>
 
+    <ng-template #moveControls let-node>
+      @if (movable() && node.state !== 'done') {
+        <span class="bx-wg-move">
+          <bx-icon-button
+            size="sm"
+            icon="chevron-up"
+            data-testid="bx-wg-move-earlier"
+            [label]="words().moveEarlier + ' ' + nameOf(node)"
+            [disabled]="!canMove(node.id, 'earlier')"
+            (pressed)="move.emit({ id: node.id, direction: 'earlier' })"
+          />
+          <bx-icon-button
+            size="sm"
+            icon="chevron-down"
+            data-testid="bx-wg-move-later"
+            [label]="words().moveLater + ' ' + nameOf(node)"
+            [disabled]="!canMove(node.id, 'later')"
+            (pressed)="move.emit({ id: node.id, direction: 'later' })"
+          />
+        </span>
+      }
+    </ng-template>
     <ng-template #foldHead let-kind="kind" let-key="key" let-text="text">
       <button
         type="button"
@@ -723,13 +731,9 @@ const LASSO_MIN_DRAG = 4;
       box-sizing: border-box;
     }
     .bx-wg-move {
-      position: absolute;
-      inset-block-end: var(--bx-space-1);
-      inset-inline-end: var(--bx-space-1);
       display: inline-flex;
       gap: var(--bx-space-1);
-      background: var(--bx-surface);
-      border-radius: var(--bx-radius-sm);
+      margin-inline-start: auto;
     }
     .bx-wg-title {
       display: grid;
@@ -887,6 +891,10 @@ export class BxWorkGraph {
   readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
   /** F-017-T20: show Move earlier and Move later on each open card. */
   readonly movable = input(false);
+  /** F-017-T27: the host's card height in pixels (room for a title on up to three lines); null keeps 104. */
+  readonly cardHeight = input<number | null>(null);
+  /** F-017-T27: edge kinds drawn dotted (for example order lines), so they do not read as dependencies. */
+  readonly dashedKinds = input<readonly string[]>([]);
   /** A card's move button was pressed; the host decides the new order. */
   readonly move = output<{ id: string; direction: 'earlier' | 'later' }>();
   /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */
@@ -923,10 +931,12 @@ export class BxWorkGraph {
       ? layoutSituationTree(this.nodes(), this.edges(), {
           lines: this.lines(),
           shape: this.lineShape(),
+          cardHeight: this.cardHeight() ?? undefined,
         })
       : layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
           lines: this.lines(),
           shape: this.lineShape(),
+          cardHeight: this.cardHeight() ?? undefined,
         });
   });
   protected readonly matrix = computed(() =>
@@ -1350,11 +1360,22 @@ export class BxWorkGraph {
     this.focusNode(id);
   }
 
+  private readonly nodesById = computed(() => new Map(this.nodes().map((n) => [n.id, n])));
+
+  /** F-017-T27: a node's name in move and line names: the host's short name, else its id. */
+  protected nameOf(node: WorkGraphNode): string {
+    return node.shortName ?? node.id;
+  }
+
   /** B-040: a laid-out edge as the shared dependency-line part draws it. */
   private drawnLine(e: { edge: WorkGraphEdge; path: string; critical: boolean }): DependencyLine {
+    const byId = this.nodesById();
     return {
       from: e.edge.from,
       to: e.edge.to,
+      fromName: byId.get(e.edge.from)?.shortName,
+      toName: byId.get(e.edge.to)?.shortName,
+      dashed: !!e.edge.kind && this.dashedKinds().includes(e.edge.kind),
       d: e.path,
       role: this.lineRole(e.edge),
       lit: this.isLit(e.edge),
@@ -1460,11 +1481,12 @@ export class BxWorkGraph {
           ? `${n.remainingHours}${w.hours}`
           : w.unknownHours;
     const state = this.stateWord(n.state);
+    // F-017-T27: an unknown slack adds nothing, so the state word is not said twice.
     const slack = n.critical
       ? w.critical
       : n.slack !== null
         ? `+${n.slack}${w.hours} ${w.slack}`
-        : state;
-    return `${state} · ${hrs} · ${slack}`;
+        : null;
+    return slack ? `${state} · ${hrs} · ${slack}` : `${state} · ${hrs}`;
   }
 }

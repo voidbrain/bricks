@@ -3710,6 +3710,60 @@ test.describe('catalogue', () => {
         });
   });
 
+  // B-051: one test per width, so the axe passes stay under half the budget.
+  test.describe('bx-work-graph (F-017-T27)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      test(`a host card body wraps its title in a taller card, the move buttons clear of the meta, short names, order lines dotted; axe clean in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const graph = page.locator(
+          'section[data-bx-theme="base"] [data-testid="work-graph-sitting"]',
+        );
+        const card = graph.locator('.bx-wg-node[data-node-id="alpha:F-001-T01"]');
+        await card.scrollIntoViewIfNeeded();
+        const fit = await card.evaluate((el) => {
+          const title = el.querySelector<HTMLElement>('.wg-host-title')!;
+          const meta = el.querySelector('.bx-wg-node-meta')!.getBoundingClientRect();
+          const move = el.querySelector('.bx-wg-move')!.getBoundingClientRect();
+          const box = el.querySelector('.bx-sc')!.getBoundingClientRect();
+          const node = el.getBoundingClientRect();
+          const line = parseFloat(getComputedStyle(title).lineHeight);
+          return {
+            lines: Math.round(title.getBoundingClientRect().height / line),
+            cutSideways: title.scrollWidth > title.clientWidth + 1,
+            overlap:
+              meta.left < move.right &&
+              move.left < meta.right &&
+              meta.top < move.bottom &&
+              move.top < meta.bottom,
+            inside: box.bottom <= node.bottom + 1 && move.bottom <= node.bottom + 1,
+          };
+        });
+        expect(fit.lines).toBe(3);
+        expect(fit.cutSideways).toBe(false);
+        expect(fit.overlap).toBe(false);
+        expect(fit.inside).toBe(true);
+        await expect(card.locator('.bx-wg-node-meta')).toHaveText('ready · 1h');
+        await expect(graph.getByRole('button', { name: 'Move later F-001-T01' })).toBeVisible();
+        const order = graph.locator('.bx-wg-line[data-edge-kind="flow"]');
+        await expect(order).toHaveAttribute('aria-label', 'Line from F-001-T01 to F-001-T02');
+        await expect(order.locator('.bx-wg-edge')).toHaveCSS('stroke-dasharray', '2px, 4px');
+        await expect(graph.locator('.bx-wg-line:not([data-edge-kind]) .bx-wg-edge')).toHaveCSS(
+          'stroke-dasharray',
+          'none',
+        );
+        for (const theme of THEMES) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-sitting"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+      });
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

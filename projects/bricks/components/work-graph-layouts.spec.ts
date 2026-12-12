@@ -718,10 +718,14 @@ describe('BxWorkGraph queue layout for a host Graph (F-017-T27)', () => {
     expect(later('alpha:F-001-T01').getAttribute('aria-label')).toBe('Move later F-001-T01');
     expect(later('alpha:F-001-T03').getAttribute('aria-label')).toBe('Move later alpha:F-001-T03');
     expect(
-      el.querySelector('[data-line="alpha:F-001-T01->alpha:F-001-T02"]')?.getAttribute('aria-label'),
+      el
+        .querySelector('[data-line="alpha:F-001-T01->alpha:F-001-T02"]')
+        ?.getAttribute('aria-label'),
     ).toBe('Line from F-001-T01 to F-001-T02');
     expect(
-      el.querySelector('[data-line="alpha:F-001-T02->alpha:F-001-T03"]')?.getAttribute('aria-label'),
+      el
+        .querySelector('[data-line="alpha:F-001-T02->alpha:F-001-T03"]')
+        ?.getAttribute('aria-label'),
     ).toBe('Line from F-001-T02 to alpha:F-001-T03');
   });
 
