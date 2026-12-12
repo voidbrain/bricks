@@ -17,6 +17,7 @@ import {
   WORK_GRAPH_AREA_COLORS,
   WORK_GRAPH_AREA_PATTERNS,
   type WorkGraphEdge,
+  type WorkGraphLabels,
   type WorkGraphLayoutMode,
   type WorkGraphMatrixColumnBy,
   type WorkGraphMatrixFold,
@@ -104,7 +105,8 @@ describe('Work graph pure layouts (F-017-T11)', () => {
 
   it('layoutMatrix groups rows by area, project or queue and columns by state, kanban or week', () => {
     const kanban = layoutMatrix(sampleNodes, { rowsBy: 'area', columnsBy: 'kanban' });
-    expect(kanban.columns).toEqual(['in-progress', 'in-pr', 'planned', 'done']);
+    // F-017-T18: a To verify column (merged, only its closing left) right after In PR.
+    expect(kanban.columns).toEqual(['in-progress', 'in-pr', 'to-verify', 'planned', 'done']);
     expect(kanban.rows.map((r) => r.key)).toEqual(['core', 'ui']);
     const uiRow = kanban.rows.find((r) => r.key === 'ui')!;
     expect(uiRow.cells.find((c) => c.column === 'done')!.nodes.map((n) => n.id)).toEqual(['A']);
@@ -479,5 +481,64 @@ describe('BxWorkGraph matrix fold (F-017-T17)', () => {
     f.detectChanges();
     expect(head(el, 'column', 'planned').getAttribute('aria-expanded')).toBe('false');
     expect(head(el, 'row', 'ui').getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [labels]="labels()"
+      [showToVerify]="showToVerify()"
+    />
+  `,
+})
+class VerifyHost {
+  readonly showToVerify = signal(true);
+  readonly labels = signal<Partial<WorkGraphLabels>>({});
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, area: 'core', kanban: 'to-verify', state: 'done' }),
+    node('B', { rank: 2, area: 'core', kanban: 'done', state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph kanban To verify column (F-017-T18)', () => {
+  it('layoutMatrix puts to-verify cards in their own column, or in Done when the host hides it', () => {
+    const nodes = [node('A', { kanban: 'to-verify' }), node('B', { kanban: 'done' })];
+    const shown = layoutMatrix(nodes, { rowsBy: 'area', columnsBy: 'kanban' });
+    const cell = (m: typeof shown, col: string) =>
+      m.rows[0]!.cells.find((c) => c.column === col)?.nodes.map((n) => n.id);
+    expect(cell(shown, 'to-verify')).toEqual(['A']);
+    expect(cell(shown, 'done')).toEqual(['B']);
+    const hidden = layoutMatrix(nodes, { rowsBy: 'area', columnsBy: 'kanban', toVerify: false });
+    expect(hidden.columns).toEqual(['in-progress', 'in-pr', 'planned', 'done']);
+    expect(cell(hidden, 'done')).toEqual(['A', 'B']);
+  });
+
+  it('labels the column through words and hides it when the host says so', () => {
+    const f = TestBed.createComponent(VerifyHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const head = () =>
+      el.querySelector('.bx-wg-fold[data-fold-kind="column"][data-fold-key="to-verify"]');
+    expect(head()?.textContent?.trim()).toBe('to verify');
+    expect(el.querySelectorAll('td[data-column="to-verify"] .bx-wg-cell-item').length).toBe(1);
+
+    f.componentInstance.labels.set({ toVerify: 'da verificare', inPr: 'in PR' });
+    f.detectChanges();
+    expect(head()?.textContent?.trim()).toBe('da verificare');
+    expect(el.querySelector('.bx-wg-fold[data-fold-key="in-pr"]')?.textContent?.trim()).toBe(
+      'in PR',
+    );
+
+    f.componentInstance.showToVerify.set(false);
+    f.detectChanges();
+    expect(head()).toBeNull();
+    expect(el.querySelectorAll('td[data-column="done"] .bx-wg-cell-item').length).toBe(2);
   });
 });
