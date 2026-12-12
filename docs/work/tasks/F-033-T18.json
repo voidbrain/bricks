@@ -32,7 +32,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 297,
+      "note": "Queue A batch 52"
+    }
+  ],
   "areas": [
     "library"
   ]
