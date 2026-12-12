@@ -46,6 +46,7 @@ import {
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 
 import { BxIcon } from './icon';
+import { BxIconButton } from './icon-button';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export * from './work-graph-layout';
@@ -80,6 +81,9 @@ export interface WorkGraphLabels {
   inPr: string;
   toVerify: string;
   planned: string;
+  /** A card's move buttons (F-017-T20), followed by the card's id. */
+  moveEarlier: string;
+  moveLater: string;
 }
 
 const ENGLISH: WorkGraphLabels = {
@@ -107,6 +111,8 @@ const ENGLISH: WorkGraphLabels = {
   inPr: 'in-pr',
   toVerify: 'to verify',
   planned: 'planned',
+  moveEarlier: 'Move earlier',
+  moveLater: 'Move later',
 };
 
 /** A card's or line's place in the focused card's chain. */
@@ -127,7 +133,7 @@ const LASSO_MIN_DRAG = 4;
  */
 @Component({
   selector: 'bx-work-graph',
-  imports: [NgTemplateOutlet, BxIcon, BxStepCard, BxDependencyLines],
+  imports: [NgTemplateOutlet, BxIcon, BxIconButton, BxStepCard, BxDependencyLines],
   template: `
     <div class="bx-wg">
       <div class="bx-wg-head" data-testid="bx-wg-controls">
@@ -274,6 +280,26 @@ const LASSO_MIN_DRAG = 4;
                     (menuRequest)="menuRequest.emit($event)"
                     (cardKey)="onKey($event, idx, p.node.id)"
                   />
+                  @if (movable() && p.node.state !== 'done') {
+                    <span class="bx-wg-move">
+                      <bx-icon-button
+                        size="sm"
+                        icon="chevron-up"
+                        data-testid="bx-wg-move-earlier"
+                        [label]="words().moveEarlier + ' ' + p.node.id"
+                        [disabled]="!canMove(p.node.id, 'earlier')"
+                        (pressed)="move.emit({ id: p.node.id, direction: 'earlier' })"
+                      />
+                      <bx-icon-button
+                        size="sm"
+                        icon="chevron-down"
+                        data-testid="bx-wg-move-later"
+                        [label]="words().moveLater + ' ' + p.node.id"
+                        [disabled]="!canMove(p.node.id, 'later')"
+                        (pressed)="move.emit({ id: p.node.id, direction: 'later' })"
+                      />
+                    </span>
+                  }
                 </div>
               }
               @if (lassoBox(); as b) {
@@ -689,6 +715,15 @@ const LASSO_MIN_DRAG = 4;
       position: absolute;
       box-sizing: border-box;
     }
+    .bx-wg-move {
+      position: absolute;
+      inset-block-end: var(--bx-space-1);
+      inset-inline-end: var(--bx-space-1);
+      display: inline-flex;
+      gap: var(--bx-space-1);
+      background: var(--bx-surface);
+      border-radius: var(--bx-radius-sm);
+    }
     .bx-wg-title {
       display: grid;
       padding: 0;
@@ -843,6 +878,10 @@ export class BxWorkGraph {
   readonly matrixRowsBy = input<WorkGraphMatrixRowBy>('area');
   /** Column axis in matrix layout: state, kanban or week. */
   readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
+  /** F-017-T20: show Move earlier and Move later on each open card. */
+  readonly movable = input(false);
+  /** A card's move button was pressed; the host decides the new order. */
+  readonly move = output<{ id: string; direction: 'earlier' | 'later' }>();
   /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */
   readonly showToVerify = input(true);
   /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
@@ -904,6 +943,19 @@ export class BxWorkGraph {
       kind === 'row' ? { rows: next, columns: f.columns } : { rows: f.rows, columns: next };
     this.fold.set(out);
     this.foldChange.emit(out);
+  }
+
+  /** Open cards in queue order: the first cannot move earlier, the last cannot move later. */
+  private readonly openOrder = computed(() =>
+    [...this.layout().nodes]
+      .filter((p) => p.node.state !== 'done')
+      .sort((a, b) => a.index - b.index)
+      .map((p) => p.node.id),
+  );
+
+  protected canMove(id: string, direction: 'earlier' | 'later'): boolean {
+    const order = this.openOrder();
+    return direction === 'earlier' ? order[0] !== id : order.at(-1) !== id;
   }
 
   /** A Kanban column's head in the host's words; other columns show their key. */

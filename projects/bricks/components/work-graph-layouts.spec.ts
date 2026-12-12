@@ -645,8 +645,11 @@ describe('BxWorkGraph move earlier and later on a card (F-017-T20)', () => {
     expect(btn('B', 'earlier')?.getAttribute('aria-label')).toBe('Sposta prima B');
     expect(btn('B', 'later')?.getAttribute('aria-label')).toBe('Sposta dopo B');
     // The first card cannot go earlier, the last open card cannot go later, and done cards have none.
-    expect(btn('A', 'earlier')?.disabled).toBe(true);
-    expect(btn('C', 'later')?.disabled).toBe(true);
+    // Disabled bricks icon buttons stay focusable (aria-disabled) and emit nothing.
+    expect(btn('A', 'earlier')?.getAttribute('aria-disabled')).toBe('true');
+    expect(btn('C', 'later')?.getAttribute('aria-disabled')).toBe('true');
+    expect(btn('B', 'later')?.getAttribute('aria-disabled')).toBeNull();
+    btn('A', 'earlier')!.click();
     expect(btn('D', 'earlier')).toBeNull();
 
     btn('B', 'earlier')!.click();

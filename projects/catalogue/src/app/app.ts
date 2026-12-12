@@ -851,7 +851,7 @@ const SPRITE =
         [edges]="[]"
       />
       <p class="hint">
-        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify; as a treemap, boxes take their category's colour and icon.
+        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; as a queue, each open card moves earlier or later.
       </p>
       <p>
         <button
@@ -887,7 +887,10 @@ const SPRITE =
         treemapColorBy="category"
         [treemapSizeBy]="workGraphSizeBy()"
         (foldChange)="workGraphFold.set($event)"
+        [movable]="true"
+        (move)="workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
       />
+      <p class="hint" data-testid="work-graph-board-events">{{ workGraphBoardEvent() }}</p>
 
       <h3>Gantt timeline</h3>
       <bx-gantt
@@ -2099,6 +2102,7 @@ export class App {
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
   protected readonly workGraphToVerify = signal(true);
+  protected readonly workGraphBoardEvent = signal('');
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
