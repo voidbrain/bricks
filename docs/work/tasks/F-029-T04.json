@@ -10,7 +10,8 @@
     "GanttItem gains optional `colorKey`; with an `areaOrder` input the bar and its group take `workGraphAreaStyle` (WORK_GRAPH_AREA_COLORS × WORK_GRAPH_AREA_PATTERNS), so an area looks the same in the Workshop and the Timeline; groups accept a display `groupLabel` apart from the key",
     "Text on every colour and pattern keeps AA contrast in every theme; unit tests; Playwright with axe",
     "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering",
-    "Implemented 2026-12-12 (Queue B batch 16, no release): GanttItem colorKey and groupLabel, the areaOrder input, bars through bx-step-card's areaStyle (bar size now draws the stripe and diagonal patterns), a group swatch and an area-coloured folded summary; unit spec committed failing first; Playwright with axe in every theme at 1440 and 320 px on the catalogue sample (Library solid, Docs striped). Only the solid, stripe and diag patterns are drawn, as in the work graph: dots, grid and band look solid there too."
+    "Implemented 2026-12-12 (Queue B batch 16, no release): GanttItem colorKey and groupLabel, the areaOrder input, bars through bx-step-card's areaStyle (bar size now draws the stripe and diagonal patterns), a group swatch and an area-coloured folded summary; unit spec committed failing first; Playwright with axe in every theme at 1440 and 320 px on the catalogue sample (Library solid, Docs striped). Only the solid, stripe and diag patterns are drawn, as in the work graph: dots, grid and band look solid there too.",
+    "2026-12-12 (closing sweep #278): kept implemented: #275 merged after the v0.25.0 tag, so no release carries it yet (its CHANGELOG line under [0.25.0] is B-045); closes with the next release"
   ],
   "dependsOn": [
     "F-029-T02",
@@ -56,6 +57,10 @@
     {
       "pr": 275,
       "note": "Queue B batch 16"
+    },
+    {
+      "pr": 278,
+      "note": "closing sweep: kept"
     }
   ]
 }
