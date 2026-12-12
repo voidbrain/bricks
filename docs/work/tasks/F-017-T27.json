@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-017-T27",
+  "parent": "F-017",
+  "title": "bx-work-graph queue layout: the full card fits NERV's Graph (move buttons clear of the meta, host names in labels, wrapped titles, a style per line kind)",
+  "goal": "NERV's Graph tab draws with bx-work-graph (nerv:F-164-T48), one version",
+  "status": "planned",
+  "acceptance": [
+    "Found by NERV Queue A batch 47 (nerv:F-164-T48 sitting 2, NERV branch graph/bricks-switch, the Graph's situation tree on bx-work-graph 0.28.0's queue layout, screenshot at 1440 px dark), for owner \"a1\" 2026-12-12: one long branch, landed once when every Graph suite passes",
+    "The move buttons (movable) no longer cover the card's meta line: the meta words (hours, state, waiting words) stay whole beside or above them",
+    "The move buttons and the line names can use the host's short name for a node (an optional node field, for example the step ID without its project), not only its id: NERV says \"Move later F-001-T01\", Bricks says \"Move later alpha:F-001-T01\"",
+    "A host nodeTemplate body can show a title on up to three lines: the card grows to fit it, or takes a host card height, instead of cutting the title on one line",
+    "The meta line does not repeat the state word when the slack is unknown (today a ready card reads \"ready · 1h · ready\")",
+    "Lines can be told apart by kind: an edge kind the host names (NERV's order lines, kind flow, and dependencies through hidden steps) can be drawn dashed, so order lines do not read as dependencies",
+    "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
