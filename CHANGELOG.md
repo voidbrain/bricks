@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- `bx-river` routes its dependency lines again when the host switches an input that moves the cards (B-052-T01, found by 𖣂 NERV:B-343-T01 with its All steps toggle): the stacked look, the pool and its folded groups, milestones, trains, Blocked, Parked, lanes and the A/B split; the lines no longer end where the cards were. Nothing breaks.
+
 ## [0.29.0] - 2026-12-13
 
 ### Added

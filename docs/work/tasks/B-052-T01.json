@@ -4,9 +4,10 @@
   "parent": "B-052",
   "title": "Route the river's lines again when its bands fold or unfold",
   "goal": "Route the river's lines again when its bands fold or unfold",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A spec committed failing first: after the stacked queues change, routeLines runs again on the new card boxes, so every line starts at its card's bottom and ends at its card's top in the new layout, inside the river's bounds"
+    "A spec committed failing first: after the stacked queues change, routeLines runs again on the new card boxes, so every line starts at its card's bottom and ends at its card's top in the new layout, inside the river's bounds",
+    "2026-12-13 (Queue B batch 24): implemented, spec committed failing first (river.spec.ts, B-052: the stacked look switched on, the a2->b1 line ended at b1's old box): the line routing effect now also reads the inputs that move cards (stacked, the pool and its open groups, milestones, trains, Blocked, Parked, lanes, the A/B split). No release."
   ],
   "dependsOn": [],
   "resources": [

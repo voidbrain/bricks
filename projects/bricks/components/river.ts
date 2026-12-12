@@ -1345,6 +1345,15 @@ export class BxRiver {
         this.width();
         this.columns();
         this.zoom();
+        // B-052: every input that moves a card routes the lines again on the new boxes.
+        this.stacked();
+        this.poolGroups();
+        this.milestones();
+        this.trains();
+        this.blockers();
+        this.parked();
+        this.lanes();
+        this.split();
         return this.measure(this.drawn());
       },
       write: (paths) => this.paths.set(paths()),
