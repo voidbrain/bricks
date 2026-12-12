@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -30,18 +31,22 @@ import {
   type WorkGraphAreaStyle,
   type WorkGraphColorSlot,
   type WorkGraphEdge,
+  type WorkGraphKanbanColumn,
   type WorkGraphLayoutMode,
   type WorkGraphLineMode,
   type WorkGraphLineShape,
   type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixFold,
   type WorkGraphMatrixRowBy,
   type WorkGraphNode,
   type WorkGraphProblem,
   type WorkGraphTreemapColorBy,
+  type WorkGraphTreemapSizeBy,
 } from './work-graph-layout';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 
 import { BxIcon } from './icon';
+import { BxIconButton } from './icon-button';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export * from './work-graph-layout';
@@ -71,6 +76,14 @@ export interface WorkGraphLabels {
   needs: string;
   /** On a card that waits on the focused card. */
   waits: string;
+  /** Kanban column heads (F-017-T18); Done uses `done`. */
+  inProgress: string;
+  inPr: string;
+  toVerify: string;
+  planned: string;
+  /** A card's move buttons (F-017-T20), followed by the card's id. */
+  moveEarlier: string;
+  moveLater: string;
 }
 
 const ENGLISH: WorkGraphLabels = {
@@ -94,6 +107,12 @@ const ENGLISH: WorkGraphLabels = {
   blocked: 'blocked',
   needs: 'needed',
   waits: 'waits',
+  inProgress: 'in-progress',
+  inPr: 'in-pr',
+  toVerify: 'to verify',
+  planned: 'planned',
+  moveEarlier: 'Move earlier',
+  moveLater: 'Move later',
 };
 
 /** A card's or line's place in the focused card's chain. */
@@ -114,7 +133,7 @@ const LASSO_MIN_DRAG = 4;
  */
 @Component({
   selector: 'bx-work-graph',
-  imports: [NgTemplateOutlet, BxIcon, BxStepCard, BxDependencyLines],
+  imports: [NgTemplateOutlet, BxIcon, BxIconButton, BxStepCard, BxDependencyLines],
   template: `
     <div class="bx-wg">
       <div class="bx-wg-head" data-testid="bx-wg-controls">
@@ -261,6 +280,26 @@ const LASSO_MIN_DRAG = 4;
                     (menuRequest)="menuRequest.emit($event)"
                     (cardKey)="onKey($event, idx, p.node.id)"
                   />
+                  @if (movable() && p.node.state !== 'done') {
+                    <span class="bx-wg-move">
+                      <bx-icon-button
+                        size="sm"
+                        icon="chevron-up"
+                        data-testid="bx-wg-move-earlier"
+                        [label]="words().moveEarlier + ' ' + p.node.id"
+                        [disabled]="!canMove(p.node.id, 'earlier')"
+                        (pressed)="move.emit({ id: p.node.id, direction: 'earlier' })"
+                      />
+                      <bx-icon-button
+                        size="sm"
+                        icon="chevron-down"
+                        data-testid="bx-wg-move-later"
+                        [label]="words().moveLater + ' ' + p.node.id"
+                        [disabled]="!canMove(p.node.id, 'later')"
+                        (pressed)="move.emit({ id: p.node.id, direction: 'later' })"
+                      />
+                    </span>
+                  }
                 </div>
               }
               @if (lassoBox(); as b) {
@@ -288,23 +327,39 @@ const LASSO_MIN_DRAG = 4;
                 <tr>
                   <th scope="col">{{ matrixRowsBy() }}</th>
                   @for (col of matrix().columns; track col) {
-                    <th scope="col">{{ col }}</th>
+                    <th scope="col" [class.bx-wg-folded]="isFolded('column', col)">
+                      <ng-container
+                        [ngTemplateOutlet]="foldHead"
+                        [ngTemplateOutletContext]="{ kind: 'column', key: col, text: columnWord(col) }"
+                      />
+                    </th>
                   }
                 </tr>
               </thead>
               <tbody>
                 @for (row of matrix().rows; track row.key) {
                   <tr>
-                    <th scope="row">{{ row.key }}</th>
+                    <th scope="row">
+                      <ng-container
+                        [ngTemplateOutlet]="foldHead"
+                        [ngTemplateOutletContext]="{ kind: 'row', key: row.key, text: row.key }"
+                      />
+                    </th>
                     @for (cell of row.cells; track cell.column) {
-                      <td>
-                        @for (n of cell.nodes; track n.id) {
-                          <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
-                            <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
-                              <span class="bx-wg-node-id">{{ n.id }}</span>
-                              <span class="bx-wg-node-label">{{ n.label }}</span>
-                            </button>
-                          </div>
+                      <td
+                        [attr.data-row]="row.key"
+                        [attr.data-column]="cell.column"
+                        [class.bx-wg-folded]="isFolded('column', cell.column)"
+                      >
+                        @if (!isFolded('row', row.key) && !isFolded('column', cell.column)) {
+                          @for (n of cell.nodes; track n.id) {
+                            <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
+                              <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
+                                <span class="bx-wg-node-id">{{ n.id }}</span>
+                                <span class="bx-wg-node-label">{{ n.label }}</span>
+                              </button>
+                            </div>
+                          }
                         }
                       </td>
                     }
@@ -410,6 +465,9 @@ const LASSO_MIN_DRAG = 4;
                 @if (item.icon) {
                   <span aria-hidden="true">{{ item.icon }}</span>
                 }
+                @if (item.iconName) {
+                  <bx-icon [name]="item.iconName" />
+                }
                 <span>{{ item.label }}</span>
               </li>
             }
@@ -418,6 +476,22 @@ const LASSO_MIN_DRAG = 4;
       }
     </div>
 
+    <ng-template #foldHead let-kind="kind" let-key="key" let-text="text">
+      <button
+        type="button"
+        class="bx-wg-fold"
+        [attr.data-fold-kind]="kind"
+        [attr.data-fold-key]="key"
+        [attr.aria-expanded]="!isFolded(kind, key)"
+        (click)="toggleFold(kind, key)"
+      >
+        <bx-icon [name]="isFolded(kind, key) ? 'chevron-right' : 'chevron-down'" />
+        <span>{{ text }}</span>
+        @if (isFolded(kind, key)) {
+          <span class="bx-wg-fold-count">{{ foldCount(kind, key) }}</span>
+        }
+      </button>
+    </ng-template>
     <ng-template #lineLayer let-lines>
       <svg
         class="bx-wg-svg"
@@ -480,6 +554,28 @@ const LASSO_MIN_DRAG = 4;
       padding: var(--bx-space-2);
       vertical-align: top;
       text-align: start;
+    }
+    .bx-wg-fold {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: var(--bx-font-weight-medium);
+      cursor: pointer;
+      text-align: start;
+    }
+    .bx-wg-fold-count {
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+    }
+    td.bx-wg-folded,
+    th.bx-wg-folded {
+      inline-size: 1%;
+      white-space: nowrap;
     }
     .bx-wg-cell-item {
       margin-bottom: var(--bx-space-1);
@@ -618,6 +714,15 @@ const LASSO_MIN_DRAG = 4;
     .bx-wg-node {
       position: absolute;
       box-sizing: border-box;
+    }
+    .bx-wg-move {
+      position: absolute;
+      inset-block-end: var(--bx-space-1);
+      inset-inline-end: var(--bx-space-1);
+      display: inline-flex;
+      gap: var(--bx-space-1);
+      background: var(--bx-surface);
+      border-radius: var(--bx-radius-sm);
     }
     .bx-wg-title {
       display: grid;
@@ -773,14 +878,26 @@ export class BxWorkGraph {
   readonly matrixRowsBy = input<WorkGraphMatrixRowBy>('area');
   /** Column axis in matrix layout: state, kanban or week. */
   readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
+  /** F-017-T20: show Move earlier and Move later on each open card. */
+  readonly movable = input(false);
+  /** A card's move button was pressed; the host decides the new order. */
+  readonly move = output<{ id: string; direction: 'earlier' | 'later' }>();
+  /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */
+  readonly showToVerify = input(true);
+  /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
+  readonly matrixFolded = input<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** A matrix row or column head was folded or unfolded: the whole fold after the change. */
+  readonly foldChange = output<WorkGraphMatrixFold>();
   /** Optional target step id for tree rows (shows prerequisites leading to this goal). */
   readonly goalId = input<string | null>(null);
   /** Show the layout and zoom controls alongside the view toggle in the sticky header. */
   readonly showControls = input(false);
   /** Stage zoom multiplier (0.5 to 2). */
   readonly zoom = model(1);
-  /** How treemap boxes are coloured: project, area, or project-area (outer project, inner area). */
+  /** How treemap boxes are coloured: project, area, project-area (outer project, inner area) or category. */
   readonly treemapColorBy = input<WorkGraphTreemapColorBy>('project-area');
+  /** F-017-T19: what sizes a treemap box: hours left, or one step each. */
+  readonly treemapSizeBy = input<WorkGraphTreemapSizeBy>('hours');
   /** Show the area/project colour legend in non-treemap layouts too. */
   readonly showLegend = input(false);
   /** Caller's stable area order for 6×6 area colour/pattern assignment (F-017-T12). */
@@ -809,13 +926,79 @@ export class BxWorkGraph {
     layoutMatrix(this.nodes(), {
       rowsBy: this.matrixRowsBy(),
       columnsBy: this.matrixColumnsBy(),
+      toVerify: this.showToVerify(),
     }),
   );
+  protected readonly fold = linkedSignal(() => this.matrixFolded());
+
+  protected isFolded(kind: 'row' | 'column', key: string): boolean {
+    return (kind === 'row' ? this.fold().rows : this.fold().columns).includes(key);
+  }
+
+  protected toggleFold(kind: 'row' | 'column', key: string): void {
+    const f = this.fold();
+    const list = kind === 'row' ? f.rows : f.columns;
+    const next = list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+    const out: WorkGraphMatrixFold =
+      kind === 'row' ? { rows: next, columns: f.columns } : { rows: f.rows, columns: next };
+    this.fold.set(out);
+    this.foldChange.emit(out);
+  }
+
+  /** Open cards in queue order: the first cannot move earlier, the last cannot move later. */
+  private readonly openOrder = computed(() =>
+    [...this.layout().nodes]
+      .filter((p) => p.node.state !== 'done')
+      .sort((a, b) => a.index - b.index)
+      .map((p) => p.node.id),
+  );
+
+  protected canMove(id: string, direction: 'earlier' | 'later'): boolean {
+    const order = this.openOrder();
+    return direction === 'earlier' ? order[0] !== id : order.at(-1) !== id;
+  }
+
+  /** A Kanban column's head in the host's words; other columns show their key. */
+  protected columnWord(column: string): string {
+    if (this.matrixColumnsBy() !== 'kanban') return column;
+    const w = this.words();
+    const byColumn: Record<WorkGraphKanbanColumn, string> = {
+      'in-progress': w.inProgress,
+      'in-pr': w.inPr,
+      'to-verify': w.toVerify,
+      planned: w.planned,
+      done: w.done,
+    };
+    return byColumn[column as WorkGraphKanbanColumn] ?? column;
+  }
+
+  /** How many cards a folded row or column holds. */
+  protected foldCount(kind: 'row' | 'column', key: string): number {
+    return this.matrix().rows.reduce(
+      (sum, row) =>
+        sum +
+        row.cells
+          .filter((c) => (kind === 'row' ? row.key === key : c.column === key))
+          .reduce((n, c) => n + c.nodes.length, 0),
+      0,
+    );
+  }
+
   protected readonly treemap = computed(() =>
-    layoutTreemap(this.nodes(), 600, 320, { colorBy: this.treemapColorBy() }),
+    layoutTreemap(this.nodes(), 600, 320, {
+      colorBy: this.treemapColorBy(),
+      sizeBy: this.treemapSizeBy(),
+    }),
   );
   protected readonly legend = computed(() =>
-    workGraphColorLegend(this.nodes(), this.treemapColorBy() === 'project' ? 'project' : 'area'),
+    workGraphColorLegend(
+      this.nodes(),
+      this.treemapColorBy() === 'project'
+        ? 'project'
+        : this.treemapColorBy() === 'category'
+          ? 'category'
+          : 'area',
+    ),
   );
   protected readonly treeRows = computed(() =>
     layoutTreeRows(this.nodes(), this.edges(), this.goalId()),
@@ -1165,6 +1348,9 @@ export class BxWorkGraph {
       projectMark: node.projectIcon,
       projectLabel: node.project,
       area: node.area,
+      ...(this.treemapColorBy() === 'category'
+        ? { categoryIcon: node.categoryIcon, categoryLabel: node.categoryLabel }
+        : {}),
       tone: stepTone,
       areaStyle: areaSlot
         ? { area: node.area ?? node.project ?? '', colorSlot: areaSlot, pattern: 'solid' }

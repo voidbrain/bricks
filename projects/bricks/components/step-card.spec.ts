@@ -203,3 +203,21 @@ describe('BxStepCard row mark (B-033-T01)', () => {
     });
   }
 });
+
+// B-043-T01 (found by 🧱 Bricks Queue B batch 17 on bx-work-graph's treemap): a box's visible text ran its ID and title
+// together ("K-01Draft the form"), so its name did not contain it (axe label-content-name-mismatch).
+describe('BxStepCard box name (B-043-T01)', () => {
+  for (const item of [SAMPLE, { ...SAMPLE, categoryIcon: 'code', categoryLabel: 'Code' }]) {
+    it(`holds the text the box shows${item.categoryIcon ? ', its category included' : ''}`, () => {
+      const f = TestBed.createComponent(BxStepCard);
+      f.componentRef.setInput('item', item);
+      f.componentRef.setInput('size', 'box');
+      f.detectChanges();
+      const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-box-btn');
+      const shown = curated(shownText(button));
+      expect(shown).toContain('f 001 t01 wire sensor relay');
+      expect(curated(button.getAttribute('aria-label') ?? '')).toContain(shown);
+      f.destroy();
+    });
+  }
+});

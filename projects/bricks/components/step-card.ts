@@ -192,12 +192,21 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
+          <!-- B-043-T01: a space between the parts, so the text read in the name is "category id title". -->
           <span class="bx-sc-pill">
             @if (item().projectMark) {
-              <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
+              <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
+            }
+            @if (item().categoryIcon) {
+              <bx-icon
+                class="bx-sc-cat"
+                [name]="item().categoryIcon!"
+                [label]="item().categoryLabel ?? ''"
+                [attr.title]="item().categoryLabel || null"
+              />&ngsp;
             }
             <span class="bx-sc-id">{{ item().id }}</span>
-            <span class="bx-sc-title">{{ item().title }}</span>
+            &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
           </span>
         </button>
       } @else if (size() === 'row') {
@@ -731,7 +740,9 @@ export class BxStepCard {
 
   protected readonly boxAriaLabel = computed(() => {
     const it = this.item();
-    return [it.projectLabel, it.id, it.title, it.meta].filter(Boolean).join(' · ');
+    return [it.projectLabel, it.categoryIcon ? it.categoryLabel : null, it.id, it.title, it.meta]
+      .filter(Boolean)
+      .join(' · ');
   });
 
   protected readonly fullAriaLabel = computed(() => {
