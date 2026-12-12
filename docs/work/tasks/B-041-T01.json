@@ -4,7 +4,7 @@
   "parent": "B-041",
   "title": "bx-river passes a stacked band's step card click on as stepOpen",
   "goal": "bx-river passes a stacked band's step card click on as stepOpen",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "B-041-T01: bx-river passes a stacked band's stepOpen on through its own stepOpen output (the card's id); spec committed failing first; no release"
   ],
@@ -38,6 +38,10 @@
     {
       "pr": 273,
       "note": "release 0.25.0"
+    },
+    {
+      "pr": 280,
+      "note": "Queue B batch 18"
     }
   ],
   "areas": [
