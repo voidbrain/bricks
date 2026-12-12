@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-048-T01",
+  "parent": "B-048",
+  "title": "Unique tone and pattern pairs for up to 36 series",
+  "goal": "Unique tone and pattern pairs for up to 36 series",
+  "status": "planned",
+  "acceptance": [
+    "Spec failing first: every series up to tones × patterns (36) gets a distinct tone and pattern pair (the pattern steps once per full turn of the tones), in the legend, the chart and the data table; a host's own tone per series keeps a unique pattern; catalogue, axe, every theme"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 281,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
