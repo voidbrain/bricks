@@ -1931,7 +1931,10 @@ export class App {
       id: 'g-2',
       label: 'tomorrow ~01:00',
       day: 'Fri 12 Dec',
-      steps: [{ id: 'S-53', title: 'Ship the river', projectMark: '🛰', meta: '3 h' }],
+      // F-033-T16: a cross-queue line from Queue B into the pool
+      steps: [
+        { id: 'S-53', title: 'Ship the river', projectMark: '🛰', meta: '3 h', dependsOn: ['r-6'] },
+      ],
     },
     { id: 'g-3', label: 'next week', day: 'Mon 15 Dec', count: 6 },
   ];

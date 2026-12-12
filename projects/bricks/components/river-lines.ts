@@ -9,14 +9,14 @@ export interface LineBox {
 type Point = readonly [number, number];
 type Seg = readonly [Point, Point];
 
-/** Offsets of the tracks inside a gutter between columns. */
-const LANES = [0, -3, 3];
 /** Distances of the tracks from a card's edge, in the gaps beside and between cards. */
 const TRACKS = [1, 3, 5, 7];
 /** Room kept around a card: a run closer than this to it counts as over it. */
 const MARGIN = 1;
 /** Two parallel runs closer than this share a path. */
 const APART = 2;
+/** Cards on one line with at most this much between them (pool chips) form one row. */
+const ROW = 8;
 /** Cost of one bend, so a shorter route with fewer turns wins. */
 const BEND = 8;
 const OVER = 1e6;
@@ -28,37 +28,61 @@ const MOVES = [
   [0, 1],
   [0, -1],
 ] as const;
+const RIGHT = 0;
+const LEFT = 1;
 const DOWN = 2;
 
+/** One end of a line: its point and the move it leaves (a start) or arrives (an end) with. */
+interface End {
+  readonly at: Point;
+  readonly dir: number;
+}
+
 /**
- * B-040, B-049: routes each line from the bottom edge of the card it starts on (`from`, what is needed) to the top
- * edge of the card it ends on (`to`), in straight runs on a grid of tracks: the `gutters` between columns (their
- * x), beside every card and in the gaps between rows, never over a card (`boxes`: every card drawn, by id) and never
- * outside `bounds` (the river's own box). Lines leaving or reaching one card get their own points along its edge; a
- * run over a card or along a line already drawn (closer than 2 px) loses to any route that has none. Returns the SVG
- * path of each line in order, or null when one of its cards is not drawn.
+ * B-040, B-049, F-033-T16: routes each line from the card it starts on (`from`, what is needed) to the card it ends
+ * on (`to`), in straight runs on a grid of tracks: the `gutters` (the x of each rail lane beside the columns), beside
+ * every card and text and in the gaps between rows, never over a card (`boxes`: every card drawn, by id), a text or
+ * the time axis (`obstacles`), and never outside `bounds` (the river's own box). Cards on one line less than 8 px
+ * apart (pool chips) form one row. An order line (`kind: 'queue'`, one batch to the next in its queue) runs from the
+ * bottom edge of its card to the top edge of the next; every other line leaves its row at the left or right edge and
+ * enters the target's row from the side, ending at the row's edge. Lines on one row's sides, or one card's edge, get
+ * their own points along it; a run over a card or along a line already drawn (closer than 2 px) loses to any route
+ * that has none. Returns the SVG path of each line in order, or null when one of its cards is not drawn.
  */
 export function routeLines(
-  lines: readonly { readonly from: string; readonly to: string }[],
+  lines: readonly { readonly from: string; readonly to: string; readonly kind?: string }[],
   boxes: ReadonlyMap<string, LineBox>,
   gutters: readonly number[],
   bounds: LineBox,
+  obstacles: readonly LineBox[] = [],
 ): (string | null)[] {
+  const rows = rowsOf(boxes);
   const drawn = lines.filter((l) => boxes.has(l.from) && boxes.has(l.to));
+  const order = (l: (typeof lines)[number]) => l.kind === 'queue';
   const centre = (id: string) => (boxes.get(id)!.left + boxes.get(id)!.right) / 2;
-  /** The place of a line among those on one card's edge, ordered by the far card's centre. */
+  const middle = (id: string) => (rows.get(id)!.top + rows.get(id)!.bottom) / 2;
+  /** An order line's place among those on one card's edge, ordered by the far card's centre. */
   const slot = (l: (typeof lines)[number], end: 'from' | 'to') => {
     const far = end === 'from' ? 'to' : 'from';
     const same = drawn
-      .filter((o) => o[end] === l[end])
+      .filter((o) => order(o) && o[end] === l[end])
       .sort((a, b) => centre(a[far]) - centre(b[far]));
-    return { i: same.indexOf(l), n: same.length };
+    return (same.indexOf(l) + 1) / (same.length + 1);
   };
-  const cards = [...boxes.values()];
+  /** A side line's place among those on one row's sides, ordered by the far row's middle. */
+  const side = (l: (typeof lines)[number], end: 'from' | 'to') => {
+    const row = rows.get(l[end])!;
+    const far = (o: (typeof lines)[number]) => middle(rows.get(o.from) === row ? o.to : o.from);
+    const same = drawn
+      .filter((o) => !order(o) && (rows.get(o.from) === row || rows.get(o.to) === row))
+      .sort((a, b) => far(a) - far(b));
+    return (same.indexOf(l) + 1) / (same.length + 1);
+  };
+  const cards = [...new Set(rows.values()), ...obstacles];
   const inX = (x: number) => x > bounds.left && x < bounds.right;
   const inY = (y: number) => y > bounds.top && y < bounds.bottom;
   const xs = [
-    ...gutters.flatMap((g) => LANES.map((d) => g + d)),
+    ...gutters,
     ...cards.flatMap((c) => TRACKS.flatMap((d) => [c.left - d, c.right + d])),
   ].filter(inX);
   const ys = cards.flatMap((c) => TRACKS.flatMap((d) => [c.top - d, c.bottom + d])).filter(inY);
@@ -68,20 +92,69 @@ export function routeLines(
     const a = boxes.get(l.from);
     const b = boxes.get(l.to);
     if (!a || !b) return null;
-    const out = slot(l, 'from');
-    const into = slot(l, 'to');
-    const start: Point = [a.left + ((a.right - a.left) * (out.i + 1)) / (out.n + 1), a.bottom];
-    const end: Point = [b.left + ((b.right - b.left) * (into.i + 1)) / (into.n + 1), b.top];
-    const points = shortest(start, end, a, b, xs, ys, cards, done);
+    const ra = rows.get(l.from)!;
+    const rb = rows.get(l.to)!;
+    let starts: End[];
+    let ends: End[];
+    if (order(l)) {
+      starts = [{ at: [a.left + (a.right - a.left) * slot(l, 'from'), a.bottom], dir: DOWN }];
+      ends = [{ at: [b.left + (b.right - b.left) * slot(l, 'to'), b.top], dir: DOWN }];
+    } else {
+      const ya = ra.top + (ra.bottom - ra.top) * side(l, 'from');
+      const yb = rb.top + (rb.bottom - rb.top) * side(l, 'to');
+      starts = [
+        { at: [ra.left, ya], dir: LEFT },
+        { at: [ra.right, ya], dir: RIGHT },
+      ];
+      ends = [
+        { at: [rb.left, yb], dir: RIGHT },
+        { at: [rb.right, yb], dir: LEFT },
+      ];
+    }
+    const points = shortest(starts, ends, ra, rb, xs, ys, cards, done);
+    if (!points.length) return null;
     for (const s of segments(points)) done.add(s);
     return 'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
   });
 }
 
-/** Dijkstra on the grid of tracks, leaving `start` downwards and coming down onto `end`. */
+/** F-033-T16: each card's row, one shared box for the cards on one line with at most `ROW` px between them. */
+function rowsOf(boxes: ReadonlyMap<string, LineBox>): Map<string, LineBox> {
+  const ids = [...boxes.keys()];
+  const group = ids.map((_, i) => i);
+  const root = (i: number): number => (group[i] === i ? i : (group[i] = root(group[i]!)));
+  ids.forEach((p, i) =>
+    ids.slice(i + 1).forEach((q, j) => {
+      const a = boxes.get(p)!;
+      const b = boxes.get(q)!;
+      const level = a.top < b.bottom && b.top < a.bottom;
+      const near = Math.max(a.left, b.left) - Math.min(a.right, b.right) <= ROW;
+      if (level && near) group[root(i + 1 + j)] = root(i);
+    }),
+  );
+  const union = new Map<number, LineBox>();
+  ids.forEach((id, i) => {
+    const b = boxes.get(id)!;
+    const u = union.get(root(i));
+    union.set(
+      root(i),
+      u
+        ? {
+            left: Math.min(u.left, b.left),
+            top: Math.min(u.top, b.top),
+            right: Math.max(u.right, b.right),
+            bottom: Math.max(u.bottom, b.bottom),
+          }
+        : b,
+    );
+  });
+  return new Map(ids.map((id, i) => [id, union.get(root(i))!]));
+}
+
+/** Dijkstra on the grid of tracks, leaving by one of `starts` and arriving at one of `ends` with its move. */
 function shortest(
-  start: Point,
-  end: Point,
+  starts: readonly End[],
+  ends: readonly End[],
   a: LineBox,
   b: LineBox,
   xs: readonly number[],
@@ -89,25 +162,29 @@ function shortest(
   cards: readonly LineBox[],
   done: Drawn,
 ): Point[] {
-  const gx = unique([...xs, start[0], end[0]]);
-  const gy = unique([...ys, start[1], end[1]]);
+  const gx = unique([...xs, ...starts.map((s) => s.at[0]), ...ends.map((e) => e.at[0])]);
+  const gy = unique([...ys, ...starts.map((s) => s.at[1]), ...ends.map((e) => e.at[1])]);
   const W = gx.length;
   const H = gy.length;
   const key = (i: number, j: number, d: number) => (j * W + i) * 4 + d;
   const cost = new Float64Array(W * H * 4).fill(Infinity);
   const from = new Int32Array(W * H * 4).fill(-1);
-  const si = gx.indexOf(start[0]);
-  const sj = gy.indexOf(start[1]);
-  const ei = gx.indexOf(end[0]);
-  const ej = gy.indexOf(end[1]);
+  const goals = new Set(ends.map((e) => key(gx.indexOf(e.at[0]), gy.indexOf(e.at[1]), e.dir)));
   /** Each run's cost but its bend, once per run: index (j * W + i) * 4 + move. */
   const runs = new Float64Array(W * H * 4).fill(-1);
-  /** A* estimate: no route is shorter than the straight distance. */
-  const left = (i: number, j: number) => Math.abs(gx[i]! - end[0]) + Math.abs(gy[j]! - end[1]);
+  /** A* estimate: no route is shorter than the straight distance to the nearest end. */
+  const left = (i: number, j: number) =>
+    Math.min(...ends.map((e) => Math.abs(gx[i]! - e.at[0]) + Math.abs(gy[j]! - e.at[1])));
   const heap = new Heap();
-  const first = key(si, sj, DOWN);
-  cost[first] = 0;
-  heap.push(left(si, sj), first);
+  const first = new Set<number>();
+  for (const s of starts) {
+    const i = gx.indexOf(s.at[0]);
+    const j = gy.indexOf(s.at[1]);
+    const k = key(i, j, s.dir);
+    first.add(k);
+    cost[k] = 0;
+    heap.push(left(i, j), k);
+  }
   let goal = -1;
   while (heap.size) {
     const k = heap.pop()[1];
@@ -117,13 +194,12 @@ function shortest(
     const i = n % W;
     const j = (n - i) / W;
     if (heap.seen(k)) continue;
-    if (i === ei && j === ej && d === DOWN) {
+    if (goals.has(k)) {
       goal = k;
       break;
     }
     MOVES.forEach(([dx, dy], m) => {
-      if (k === first && m !== DOWN) return;
-      if ((m ^ 1) === d && k !== first) return;
+      if (first.has(k) ? m !== d : (m ^ 1) === d) return;
       const ni = i + dx;
       const nj = j + dy;
       if (ni < 0 || nj < 0 || ni >= W || nj >= H) return;
@@ -134,7 +210,7 @@ function shortest(
         runs[r] =
           Math.abs(q[0] - p[0]) +
           Math.abs(q[1] - p[1]) +
-          OVER * over(p, q, start, end, a, b, cards) +
+          OVER * over(p, q, starts, ends, a, b, cards) +
           SHARED * done.shared([p, q]);
       }
       const step = runs[r]! + (m !== d ? BEND : 0);
@@ -160,23 +236,34 @@ function shortest(
   });
 }
 
-/** How many cards a run enters, its own cards' edges excepted where it leaves `start` down or reaches `end` from above. */
+/** True when the run from `p` to `q` goes from `p` straight along move `dir`. */
+function along(p: Point, q: Point, dir: number): boolean {
+  const [dx, dy] = MOVES[dir]!;
+  return dx ? q[1] === p[1] && (q[0] - p[0]) * dx > 0 : q[0] === p[0] && (q[1] - p[1]) * dy > 0;
+}
+
+/** How many cards a run enters, its own rows excepted where it leaves a start or reaches an end with its move. */
 function over(
   p: Point,
   q: Point,
-  start: Point,
-  end: Point,
+  starts: readonly End[],
+  ends: readonly End[],
   a: LineBox,
   b: LineBox,
   cards: readonly LineBox[],
 ): number {
-  const vertical = p[0] === q[0];
+  const same = (s: Point, t: Point) => s[0] === t[0] && s[1] === t[1];
+  const leaves = starts.some(
+    (s) => (same(p, s.at) && along(p, q, s.dir)) || (same(q, s.at) && along(q, p, s.dir)),
+  );
+  const reaches = ends.some(
+    (e) => (same(q, e.at) && along(p, q, e.dir)) || (same(p, e.at) && along(q, p, e.dir)),
+  );
   const top = Math.min(p[1], q[1]);
   const bottom = Math.max(p[1], q[1]);
   let hits = 0;
   for (const c of cards) {
-    if (c === a && vertical && p[0] === start[0] && top === start[1]) continue;
-    if (c === b && vertical && p[0] === end[0] && bottom === end[1]) continue;
+    if ((c === a && leaves) || (c === b && reaches)) continue;
     if (
       Math.max(p[0], q[0]) > c.left - MARGIN &&
       Math.min(p[0], q[0]) < c.right + MARGIN &&
