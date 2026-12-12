@@ -44,6 +44,10 @@
     {
       "pr": 280,
       "note": "Queue B batch 18"
+    },
+    {
+      "pr": 284,
+      "note": "release 0.27.0"
     }
   ],
   "areas": [
