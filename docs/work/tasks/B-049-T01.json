@@ -4,7 +4,7 @@
   "parent": "B-049",
   "title": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
   "goal": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 282,
       "note": "recorded by 𖣂 NERV Queue A batch 40"
+    },
+    {
+      "pr": 286,
+      "note": "NERV Queue B batch 20"
     }
   ],
   "areas": [

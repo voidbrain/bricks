@@ -22,6 +22,19 @@ const SAMPLE: StepCardItem = {
 };
 
 describe('BxStepCard', () => {
+  it('marks a waiting step only on its full card (F-017-T25)', () => {
+    for (const size of STEP_CARD_SIZES) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', { ...SAMPLE, waiting: 'to verify' });
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const root = fixture.nativeElement.querySelector('.bx-sc') as HTMLElement;
+      expect(root.hasAttribute('data-waiting'), size).toBe(size === 'full');
+      if (size === 'full') expect(root.textContent).toContain('to verify');
+      fixture.destroy();
+    }
+  });
+
   it('renders all five sizes from one item model with accessible names', () => {
     for (const size of STEP_CARD_SIZES) {
       const fixture = TestBed.createComponent(BxStepCard);
