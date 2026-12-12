@@ -1875,6 +1875,62 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('calendar planner chips (B-044-T01): at 320 px a chip with a start time keeps its icon and time inside, or the time alone; axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of THEMES) {
+      const cal = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`,
+      );
+      await expect(cal).toBeVisible();
+      const chips = cal.locator('.bx-cal-chip:has(.bx-cal-chip-time)');
+      expect(await chips.count(), theme).toBeGreaterThanOrEqual(2);
+      // B-044: the icon and the time share one line (a second line overflows the square cell, and axe cannot judge the
+      // time's contrast), or the time stands alone; nothing leaves the chip and the time is never cut
+      const out = await chips.evaluateAll((els) =>
+        els.flatMap((chip) => {
+          const box = chip.getBoundingClientRect();
+          const name = chip.getAttribute('title');
+          const time = chip.querySelector('.bx-cal-chip-time')!;
+          const parts = [...chip.querySelectorAll('bx-icon, .bx-cal-chip-time')]
+            .filter((e) => getComputedStyle(e).display !== 'none')
+            .map((e) => e.getBoundingClientRect());
+          return [
+            ...parts
+              .filter(
+                (r) =>
+                  r.left < box.left ||
+                  r.right > box.right ||
+                  r.top < box.top ||
+                  r.bottom > box.bottom,
+              )
+              .map(() => `${name}: a part leaves the chip`),
+            ...(parts.some((r) => r.top >= parts[0]!.bottom || r.bottom <= parts[0]!.top)
+              ? [`${name}: its icon and time take two lines`]
+              : []),
+            ...(time.scrollWidth > time.clientWidth ? [`${name}: its time is cut`] : []),
+          ];
+        }),
+      );
+      expect(out, theme).toEqual([]);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      expect(
+        results.incomplete
+          .filter((v) => v.id === 'color-contrast')
+          .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('bx-calendar (F-033-T13): Enter or a click on a session or a night emits it, in the week and the planner; axe in every theme', async ({
     page,
   }) => {
