@@ -12,6 +12,8 @@ export type WorkGraphMatrixColumnBy = 'state' | 'kanban' | 'week';
 
 export interface WorkGraphNode {
   id: string;
+  /** F-017-T27: the host's short name for the node (for example the step ID without its project), in move and line names. */
+  shortName?: string;
   label: string;
   /** Queue order, 1 first. Ties break by id. */
   rank: number;
@@ -99,6 +101,8 @@ export type WorkGraphLineShape = 'rounded' | 'square';
 export interface WorkGraphLayoutOptions {
   lines?: WorkGraphLineMode;
   shape?: WorkGraphLineShape;
+  /** F-017-T27: the host's card height in pixels (room for a title on up to three lines); 104 by default. */
+  cardHeight?: number;
 }
 
 export interface WorkGraphLayout {
@@ -302,7 +306,7 @@ export function layoutWorkGraph(
       x: colX(column),
       y: 0,
       width: WORK_GRAPH_CARD_WIDTH,
-      height: CARD_H,
+      height: options.cardHeight ?? CARD_H,
     };
   });
   return routePlacedNodes(placedNodes, edges, cols, rows, cycle, mode, shape);
@@ -438,15 +442,16 @@ function routePlacedNodes(
     }
   }
 
+  const cardH = placedNodes[0]?.height ?? CARD_H;
   const rowTop: number[] = [];
   let y = PAD;
   for (let r = 0; r < rows; r++) {
     y += gapHeights[r]!;
     rowTop.push(y);
-    y += CARD_H;
+    y += cardH;
   }
   for (const p of placedNodes) p.y = rowTop[p.row]!;
-  const gapTop = (g: number) => (g === 0 ? PAD : rowTop[g - 1]! + CARD_H);
+  const gapTop = (g: number) => (g === 0 ? PAD : rowTop[g - 1]! + cardH);
   const trackY = (g: number, track: number) =>
     gapTop(g) + ((track + 1) * gapHeights[g]!) / (gapTracks[g]! + 1);
 
@@ -561,7 +566,7 @@ export function layoutSituationTree(
         x: colX(column),
         y: 0,
         width: WORK_GRAPH_CARD_WIDTH,
-        height: CARD_H,
+        height: options.cardHeight ?? CARD_H,
       });
     });
   }

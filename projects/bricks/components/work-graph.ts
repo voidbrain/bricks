@@ -286,27 +286,13 @@ const LASSO_MIN_DRAG = 4;
                     (selectionToggle)="selectionToggle.emit($event)"
                     (menuRequest)="menuRequest.emit($event)"
                     (cardKey)="onKey($event, idx, p.node.id)"
-                  />
-                  @if (movable() && p.node.state !== 'done') {
-                    <span class="bx-wg-move">
-                      <bx-icon-button
-                        size="sm"
-                        icon="chevron-up"
-                        data-testid="bx-wg-move-earlier"
-                        [label]="words().moveEarlier + ' ' + p.node.id"
-                        [disabled]="!canMove(p.node.id, 'earlier')"
-                        (pressed)="move.emit({ id: p.node.id, direction: 'earlier' })"
-                      />
-                      <bx-icon-button
-                        size="sm"
-                        icon="chevron-down"
-                        data-testid="bx-wg-move-later"
-                        [label]="words().moveLater + ' ' + p.node.id"
-                        [disabled]="!canMove(p.node.id, 'later')"
-                        (pressed)="move.emit({ id: p.node.id, direction: 'later' })"
-                      />
-                    </span>
-                  }
+                  >
+                    <ng-container
+                      bxStepCardActions
+                      [ngTemplateOutlet]="moveControls"
+                      [ngTemplateOutletContext]="{ $implicit: p.node }"
+                    />
+                  </bx-step-card>
                 </div>
               }
               @if (lassoBox(); as b) {
@@ -339,6 +325,10 @@ const LASSO_MIN_DRAG = 4;
                         [ngTemplateOutlet]="foldHead"
                         [ngTemplateOutletContext]="{ kind: 'column', key: col, text: columnWord(col) }"
                       />
+                      <ng-container
+                        [ngTemplateOutlet]="matrixHeadTemplate()"
+                        [ngTemplateOutletContext]="{ $implicit: headNodes('column', col), kind: 'column', key: col }"
+                      />
                     </th>
                   }
                 </tr>
@@ -351,6 +341,10 @@ const LASSO_MIN_DRAG = 4;
                         [ngTemplateOutlet]="foldHead"
                         [ngTemplateOutletContext]="{ kind: 'row', key: row.key, text: row.key }"
                       />
+                      <ng-container
+                        [ngTemplateOutlet]="matrixHeadTemplate()"
+                        [ngTemplateOutletContext]="{ $implicit: headNodes('row', row.key), kind: 'row', key: row.key }"
+                      />
                     </th>
                     @for (cell of row.cells; track cell.column) {
                       <td
@@ -360,13 +354,53 @@ const LASSO_MIN_DRAG = 4;
                       >
                         @if (!isFolded('row', row.key) && !isFolded('column', cell.column)) {
                           @for (n of cell.nodes; track n.id) {
-                            <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
-                              <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
-                                <span class="bx-wg-node-id">{{ n.id }}</span>
-                                <span class="bx-wg-node-label">{{ n.label }}</span>
-                              </button>
+                            <div
+                              class="bx-wg-cell-item"
+                              [attr.data-node-id]="n.id"
+                              (contextmenu)="contextMenu($event, n.id)"
+                            >
+                              <bx-step-card
+                                class="bx-wg-card"
+                                size="full"
+                                [item]="stepCard(n, n.rank - 1)"
+                                [selected]="isSelected(n.id)"
+                                [selectable]="selectable()"
+                                [menu]="menu()"
+                                [selectLabel]="words().select"
+                                [menuLabel]="words().moreActionsFor"
+                                [handleTemplate]="handleTemplate()"
+                                [handleContext]="n"
+                                [bodyTemplate]="nodeTemplate()"
+                                [bodyContext]="n"
+                                (open)="nodeOpen.emit($event)"
+                                (selectionToggle)="selectionToggle.emit($event)"
+                                (menuRequest)="menuRequest.emit($event)"
+                                (cardKey)="menuKey($event, n.id)"
+                              >
+                                <ng-container
+                                  bxStepCardActions
+                                  [ngTemplateOutlet]="moveControls"
+                                  [ngTemplateOutletContext]="{ $implicit: n }"
+                                />
+                              </bx-step-card>
                             </div>
                           }
+                        } @else if (matrixFoldTemplate(); as recap) {
+                          <button
+                            type="button"
+                            class="bx-wg-recap"
+                            aria-expanded="false"
+                            (click)="
+                              isFolded('column', cell.column)
+                                ? toggleFold('column', cell.column)
+                                : toggleFold('row', row.key)
+                            "
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="recap"
+                              [ngTemplateOutletContext]="{ $implicit: cell.nodes, row: row.key, column: cell.column }"
+                            />
+                          </button>
                         }
                       </td>
                     }
@@ -483,6 +517,28 @@ const LASSO_MIN_DRAG = 4;
       }
     </div>
 
+    <ng-template #moveControls let-node>
+      @if (movable() && node.state !== 'done') {
+        <span class="bx-wg-move">
+          <bx-icon-button
+            size="sm"
+            icon="chevron-up"
+            data-testid="bx-wg-move-earlier"
+            [label]="words().moveEarlier + ' ' + nameOf(node)"
+            [disabled]="!canMove(node.id, 'earlier')"
+            (pressed)="move.emit({ id: node.id, direction: 'earlier' })"
+          />
+          <bx-icon-button
+            size="sm"
+            icon="chevron-down"
+            data-testid="bx-wg-move-later"
+            [label]="words().moveLater + ' ' + nameOf(node)"
+            [disabled]="!canMove(node.id, 'later')"
+            (pressed)="move.emit({ id: node.id, direction: 'later' })"
+          />
+        </span>
+      }
+    </ng-template>
     <ng-template #foldHead let-kind="kind" let-key="key" let-text="text">
       <button
         type="button"
@@ -563,6 +619,7 @@ const LASSO_MIN_DRAG = 4;
       text-align: start;
     }
     .bx-wg-fold {
+      margin-inline-end: var(--bx-space-1);
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-1);
@@ -583,6 +640,23 @@ const LASSO_MIN_DRAG = 4;
     th.bx-wg-folded {
       inline-size: 1%;
       white-space: nowrap;
+    }
+    .bx-wg-recap {
+      display: block;
+      inline-size: 100%;
+      padding: var(--bx-space-1);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-wg-recap:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 1px;
     }
     .bx-wg-cell-item {
       margin-bottom: var(--bx-space-1);
@@ -723,36 +797,9 @@ const LASSO_MIN_DRAG = 4;
       box-sizing: border-box;
     }
     .bx-wg-move {
-      position: absolute;
-      inset-block-end: var(--bx-space-1);
-      inset-inline-end: var(--bx-space-1);
       display: inline-flex;
       gap: var(--bx-space-1);
-      background: var(--bx-surface);
-      border-radius: var(--bx-radius-sm);
-    }
-    .bx-wg-title {
-      display: grid;
-      padding: 0;
-      text-align: left;
-      background: transparent;
-      color: var(--bx-text);
-      border: 0;
-      cursor: pointer;
-    }
-    .bx-wg-node-id,
-    .bx-wg-node-label {
-      font-size: var(--bx-font-size-xs);
-      color: var(--bx-text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .bx-wg-node-id {
-      font-weight: var(--bx-font-weight-bold);
-    }
-    .bx-wg-node-label {
-      font-size: var(--bx-font-size-sm);
+      margin-inline-start: auto;
     }
     .bx-wg-list {
       display: none;
@@ -887,12 +934,28 @@ export class BxWorkGraph {
   readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
   /** F-017-T20: show Move earlier and Move later on each open card. */
   readonly movable = input(false);
+  /** F-017-T27: the host's card height in pixels (room for a title on up to three lines); null keeps 104. */
+  readonly cardHeight = input<number | null>(null);
+  /** F-017-T27: edge kinds drawn dotted (for example order lines), so they do not read as dependencies. */
+  readonly dashedKinds = input<readonly string[]>([]);
   /** A card's move button was pressed; the host decides the new order. */
   readonly move = output<{ id: string; direction: 'earlier' | 'later' }>();
   /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */
   readonly showToVerify = input(true);
   /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
   readonly matrixFolded = input<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** F-017-T23: host content after a matrix row or column head's words, given the head's steps, kind and key. */
+  readonly matrixHeadTemplate = input<TemplateRef<{
+    $implicit: readonly WorkGraphNode[];
+    kind: 'row' | 'column';
+    key: string;
+  }> | null>(null);
+  /** F-017-T23: a folded cell's recap, given its steps, row and column; a click on it unfolds the cell. */
+  readonly matrixFoldTemplate = input<TemplateRef<{
+    $implicit: readonly WorkGraphNode[];
+    row: string;
+    column: string;
+  }> | null>(null);
   /** A matrix row or column head was folded or unfolded: the whole fold after the change. */
   readonly foldChange = output<WorkGraphMatrixFold>();
   /** Optional target step id for tree rows (shows prerequisites leading to this goal). */
@@ -923,10 +986,12 @@ export class BxWorkGraph {
       ? layoutSituationTree(this.nodes(), this.edges(), {
           lines: this.lines(),
           shape: this.lineShape(),
+          cardHeight: this.cardHeight() ?? undefined,
         })
       : layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
           lines: this.lines(),
           shape: this.lineShape(),
+          cardHeight: this.cardHeight() ?? undefined,
         });
   });
   protected readonly matrix = computed(() =>
@@ -979,16 +1044,18 @@ export class BxWorkGraph {
     return byColumn[column as WorkGraphKanbanColumn] ?? column;
   }
 
+  /** The steps of a matrix row or column. */
+  protected headNodes(kind: 'row' | 'column', key: string): readonly WorkGraphNode[] {
+    return this.matrix().rows.flatMap((row) =>
+      row.cells
+        .filter((c) => (kind === 'row' ? row.key === key : c.column === key))
+        .flatMap((c) => c.nodes),
+    );
+  }
+
   /** How many cards a folded row or column holds. */
   protected foldCount(kind: 'row' | 'column', key: string): number {
-    return this.matrix().rows.reduce(
-      (sum, row) =>
-        sum +
-        row.cells
-          .filter((c) => (kind === 'row' ? row.key === key : c.column === key))
-          .reduce((n, c) => n + c.nodes.length, 0),
-      0,
-    );
+    return this.headNodes(kind, key).length;
   }
 
   protected readonly treemap = computed(() =>
@@ -1331,10 +1398,10 @@ export class BxWorkGraph {
   /** Moves focus to a card's title (or its row/tile button) in the active layout. */
   focusNode(id: string): void {
     const escaped = CSS.escape(id);
+    const mode = this.layoutMode();
     const target = this.host.querySelector<HTMLElement>(
-      this.display() === 'draw' &&
-        (this.layoutMode() === 'queue' || this.layoutMode() === 'situation')
-        ? `.bx-wg-node[data-node-id="${escaped}"] .bx-wg-title`
+      this.display() === 'draw' && (mode === 'queue' || mode === 'situation' || mode === 'matrix')
+        ? `:is(.bx-wg-node, .bx-wg-cell-item)[data-node-id="${escaped}"] .bx-wg-title`
         : `[data-node-id="${escaped}"] button`,
     );
     target?.focus();
@@ -1350,11 +1417,22 @@ export class BxWorkGraph {
     this.focusNode(id);
   }
 
+  private readonly nodesById = computed(() => new Map(this.nodes().map((n) => [n.id, n])));
+
+  /** F-017-T27: a node's name in move and line names: the host's short name, else its id. */
+  protected nameOf(node: WorkGraphNode): string {
+    return node.shortName ?? node.id;
+  }
+
   /** B-040: a laid-out edge as the shared dependency-line part draws it. */
   private drawnLine(e: { edge: WorkGraphEdge; path: string; critical: boolean }): DependencyLine {
+    const byId = this.nodesById();
     return {
       from: e.edge.from,
       to: e.edge.to,
+      fromName: byId.get(e.edge.from)?.shortName,
+      toName: byId.get(e.edge.to)?.shortName,
+      dashed: !!e.edge.kind && this.dashedKinds().includes(e.edge.kind),
       d: e.path,
       role: this.lineRole(e.edge),
       lit: this.isLit(e.edge),
@@ -1416,12 +1494,16 @@ export class BxWorkGraph {
     this.selectionToggle.emit({ id, range: ev.shiftKey });
   }
 
+  /** The Menu key or Shift+F10 on a card asks for its menu; true when it did. */
+  protected menuKey(ev: KeyboardEvent, id: string): boolean {
+    if (ev.key !== 'ContextMenu' && !(ev.key === 'F10' && ev.shiftKey)) return false;
+    ev.preventDefault();
+    this.menuRequest.emit(id);
+    return true;
+  }
+
   protected onKey(ev: KeyboardEvent, idx: number, id: string): void {
-    if (ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey)) {
-      ev.preventDefault();
-      this.menuRequest.emit(id);
-      return;
-    }
+    if (this.menuKey(ev, id)) return;
     const nodes = this.layout().nodes;
     const cols = this.layout().columns;
     const delta =
@@ -1464,7 +1546,8 @@ export class BxWorkGraph {
       ? w.critical
       : n.slack !== null
         ? `+${n.slack}${w.hours} ${w.slack}`
-        : state;
-    return `${state} · ${hrs} · ${slack}`;
+        : null;
+    // F-017-T27: an unknown slack adds nothing, and no word is said twice ("done · done" is "done").
+    return [state, hrs, slack].filter((p, i, all) => p && all.indexOf(p) === i).join(' · ');
   }
 }

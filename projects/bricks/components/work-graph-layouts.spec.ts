@@ -11,6 +11,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
   workGraphColorLegend,
@@ -662,5 +663,239 @@ describe('BxWorkGraph move earlier and later on a card (F-017-T20)', () => {
     f.componentInstance.movable.set(false);
     f.detectChanges();
     expect(el.querySelector('[data-testid^="bx-wg-move"]')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [nodes]="nodes"
+      [edges]="edges"
+      [movable]="true"
+      [cardHeight]="cardHeight()"
+      [dashedKinds]="['flow']"
+      [nodeTemplate]="body"
+    />
+    <ng-template #body let-n><span class="host-title">{{ n.label }}</span></ng-template>
+  `,
+})
+class SittingHost {
+  readonly cardHeight = signal<number | null>(null);
+  readonly nodes: WorkGraphNode[] = [
+    node('alpha:F-001-T01', { rank: 1, shortName: 'F-001-T01', slack: null, remainingHours: 1 }),
+    node('alpha:F-001-T02', { rank: 2, shortName: 'F-001-T02' }),
+    node('alpha:F-001-T03', { rank: 3 }),
+  ];
+  readonly edges: WorkGraphEdge[] = [
+    { from: 'alpha:F-001-T01', to: 'alpha:F-001-T02', kind: 'flow' },
+    { from: 'alpha:F-001-T02', to: 'alpha:F-001-T03' },
+  ];
+}
+
+describe('BxWorkGraph queue layout for a host Graph (F-017-T27)', () => {
+  const card = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+
+  it('puts the move buttons in the card foot beside the meta, never over it', () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const c = card(el, 'alpha:F-001-T01');
+    expect(c.querySelector(':scope > .bx-wg-move')).toBeNull();
+    const foot = c.querySelector('.bx-sc-foot')!;
+    expect(foot.querySelector(':scope > .bx-wg-node-meta')).not.toBeNull();
+    expect(foot.querySelector(':scope > .bx-wg-move')).not.toBeNull();
+    expect(foot.querySelector('.bx-wg-node-meta .bx-wg-move')).toBeNull();
+  });
+
+  it("names the move buttons and lines by a node's short name when it has one, else by its id", () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const later = (id: string) =>
+      card(el, id).querySelector('[data-testid="bx-wg-move-later"] button')!;
+    expect(later('alpha:F-001-T01').getAttribute('aria-label')).toBe('Move later F-001-T01');
+    expect(later('alpha:F-001-T03').getAttribute('aria-label')).toBe('Move later alpha:F-001-T03');
+    expect(
+      el
+        .querySelector('[data-line="alpha:F-001-T01->alpha:F-001-T02"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Line from F-001-T01 to F-001-T02');
+    expect(
+      el
+        .querySelector('[data-line="alpha:F-001-T02->alpha:F-001-T03"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Line from F-001-T02 to alpha:F-001-T03');
+  });
+
+  it('takes a host card height, for a title on up to three lines', () => {
+    const tall = layoutWorkGraph([node('A'), node('B', { rank: 2 })], [], 1, { cardHeight: 140 });
+    expect(tall.nodes.map((p) => p.height)).toEqual([140, 140]);
+    expect(tall.nodes[1]!.y - tall.nodes[0]!.y).toBeGreaterThanOrEqual(140);
+    expect(layoutSituationTree([node('A')], [], { cardHeight: 140 }).nodes[0]!.height).toBe(140);
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(card(el, 'alpha:F-001-T01').style.height).toBe('104px');
+    f.componentInstance.cardHeight.set(140);
+    f.detectChanges();
+    expect(card(el, 'alpha:F-001-T01').style.height).toBe('140px');
+  });
+
+  it('says the state once when the slack is unknown', () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const meta = card(el, 'alpha:F-001-T01').querySelector('.bx-wg-node-meta')!;
+    expect(meta.textContent?.replace(/\s+/g, ' ').trim()).toBe('ready · 1h');
+  });
+
+  it('draws the edge kinds the host names dashed, apart from dependencies', () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const line = (from: string, to: string) =>
+      el.querySelector(`[data-line="alpha:${from}->alpha:${to}"]`)!;
+    expect(line('F-001-T01', 'F-001-T02').hasAttribute('data-dashed')).toBe(true);
+    expect(line('F-001-T02', 'F-001-T03').hasAttribute('data-dashed')).toBe(false);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [selectedIds]="['B']"
+      [movable]="true"
+      [nodeTemplate]="body"
+      (nodeOpen)="events.push('open ' + $event)"
+      (selectionToggle)="events.push('select ' + $event.id)"
+      (menuRequest)="events.push('menu ' + $event)"
+      (move)="events.push('move ' + $event.id + ' ' + $event.direction)"
+    />
+    <ng-template #body let-n><span class="host-body">{{ n.label }} body</span></ng-template>
+  `,
+})
+class MatrixCardHost {
+  readonly events: string[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', {
+      rank: 1,
+      area: 'ui',
+      kanban: 'planned',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
+    }),
+    node('B', { rank: 2, area: 'ui', kanban: 'planned' }),
+    node('C', { rank: 3, area: 'core', kanban: 'done', state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph matrix cells draw the full step card (F-017-T21)', () => {
+  it('draws each cell step as a step card with the host body, selection, menu and move', () => {
+    const f = TestBed.createComponent(MatrixCardHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const item = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-cell-item[data-node-id="${id}"]`)!;
+    for (const id of ['A', 'B', 'C'])
+      expect(item(id).querySelector('bx-step-card .bx-sc[data-size="full"]')).not.toBeNull();
+    expect(item('A').querySelector('.host-body')?.textContent?.trim()).toBe('Step A body');
+    expect(item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(false);
+    expect(item('B').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(true);
+    expect(item('B').querySelector('.bx-sc')!.classList.contains('selected')).toBe(true);
+    expect(item('A').querySelector('.bx-wg-node-meta')?.textContent).toContain('ready');
+
+    item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.click();
+    item('A').querySelector<HTMLButtonElement>('.bx-wg-more')!.click();
+    item('A').querySelector<HTMLButtonElement>('.bx-wg-title')!.click();
+    item('A')
+      .querySelector('.bx-wg-title')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true }));
+    item('A').querySelector<HTMLButtonElement>('[data-testid="bx-wg-move-later"] button')!.click();
+    expect(item('C').querySelector('[data-testid^="bx-wg-move"]')).toBeNull();
+    expect(f.componentInstance.events).toEqual([
+      'select A',
+      'menu A',
+      'open A',
+      'menu A',
+      'move A later',
+    ]);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="matrix"
+      matrixRowsBy="area"
+      matrixColumnsBy="kanban"
+      [nodes]="nodes"
+      [edges]="[]"
+      [matrixFolded]="folded()"
+      [matrixHeadTemplate]="head"
+      [matrixFoldTemplate]="recap"
+      (foldChange)="changes.push($event)"
+    />
+    <ng-template #head let-nodes let-kind="kind" let-key="key">
+      <span class="host-head">{{ kind }} {{ key }}: {{ nodes.length }} hidden</span>
+    </ng-template>
+    <ng-template #recap let-nodes let-row="row" let-column="column">
+      <span class="host-recap">{{ row }}/{{ column }}: {{ nodes.length }} steps</span>
+    </ng-template>
+  `,
+})
+class MatrixHostContent {
+  readonly folded = signal<WorkGraphMatrixFold>({ rows: [], columns: ['done'] });
+  readonly changes: WorkGraphMatrixFold[] = [];
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, area: 'ui', kanban: 'planned' }),
+    node('B', { rank: 2, area: 'ui', kanban: 'done', state: 'done' }),
+    node('C', { rank: 3, area: 'core', kanban: 'done', state: 'done' }),
+    node('D', { rank: 4, area: 'core', kanban: 'done', state: 'done' }),
+  ];
+}
+
+describe('BxWorkGraph host content in a matrix head and a folded cell (F-017-T23)', () => {
+  it('puts host content after each head, outside its fold button', () => {
+    const f = TestBed.createComponent(MatrixHostContent);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const th = el.querySelector(
+      '.bx-wg-fold[data-fold-kind="column"][data-fold-key="done"]',
+    )!.parentElement!;
+    expect(th.querySelector('.bx-wg-fold .host-head')).toBeNull();
+    expect(th.querySelector('.host-head')?.textContent?.trim()).toBe('column done: 3 hidden');
+    const row = el.querySelector(
+      '.bx-wg-fold[data-fold-kind="row"][data-fold-key="core"]',
+    )!.parentElement!;
+    expect(row.querySelector('.host-head')?.textContent?.trim()).toBe('row core: 2 hidden');
+  });
+
+  it('shows a host recap in a folded cell that unfolds it on click', () => {
+    const f = TestBed.createComponent(MatrixHostContent);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const cell = (row: string, column: string) =>
+      el.querySelector<HTMLElement>(`td[data-row="${row}"][data-column="${column}"]`)!;
+    expect(cell('ui', 'planned').querySelector('.bx-wg-recap')).toBeNull();
+    const recap = cell('core', 'done').querySelector<HTMLButtonElement>('button.bx-wg-recap')!;
+    expect(recap.getAttribute('aria-expanded')).toBe('false');
+    expect(recap.textContent?.trim()).toBe('core/done: 2 steps');
+    expect(cell('ui', 'done').querySelector('.bx-wg-recap')?.textContent?.trim()).toBe(
+      'ui/done: 1 steps',
+    );
+    recap.click();
+    f.detectChanges();
+    expect(f.componentInstance.changes).toEqual([{ rows: [], columns: [] }]);
+    expect(cell('core', 'done').querySelector('.bx-wg-recap')).toBeNull();
+    expect(cell('core', 'done').querySelectorAll('.bx-wg-cell-item').length).toBe(2);
   });
 });

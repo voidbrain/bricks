@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "bx-work-graph: matrix cells draw the full step card",
   "goal": "NERV's Graph tab draws with bx-work-graph (nerv:F-164-T48), one version",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found by NERV Queue A batch 43 (nerv:F-164-T48 sitting 1, docs/design/F-164-T48-map.md on NERV branch graph/bricks-switch) against 0.27.0, for owner \"a a\" 2026-12-12: add what bx-work-graph lacks first, then NERV switches the whole Graph tab at once",
     "In the matrix layout each cell draws its steps as bx-step-card (the full card or a compact size the cell fits), with the host's nodeTemplate body, selection (selectedIds, selectionToggle), the card menu (menuRequest) and the move control (movable, move) as on the queue layout; today a cell draws only the id and title in a plain button, so NERV's Kanban loses its marks",
@@ -36,6 +36,10 @@
     {
       "pr": 285,
       "note": "recorded, Queue A batch 43"
+    },
+    {
+      "pr": 293,
+      "note": "Queue B batch 22"
     }
   ],
   "areas": [

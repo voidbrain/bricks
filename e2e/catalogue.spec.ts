@@ -3710,6 +3710,131 @@ test.describe('catalogue', () => {
         });
   });
 
+  // B-051: one test per width, so the axe passes stay under half the budget.
+  test.describe('bx-work-graph (F-017-T21)', () => {
+    failPastHalfBudget();
+    for (const width of [1280, 320])
+      test(`matrix cells draw the full step card with its checkbox, menu and move buttons; axe clean in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const section = page.locator('section[data-bx-theme="base"]');
+        const graph = section.locator('[data-testid="work-graph-board"]');
+        const events = section.locator('[data-testid="work-graph-board-events"]');
+        const cell = graph.locator('.bx-wg-cell-item[data-node-id="K-03"]');
+        await cell.scrollIntoViewIfNeeded();
+        await expect(cell.locator('.bx-sc[data-size="full"] .bx-sc-cat')).toHaveAttribute(
+          'title',
+          'Design',
+        );
+        await expect(cell.locator('.bx-wg-node-meta')).toHaveText('ready · 2h');
+        await cell.getByRole('checkbox', { name: 'Select K-03 Name the colours' }).click();
+        await expect(events).toHaveText('selectionToggle: K-03');
+        await cell.getByRole('button', { name: 'More actions for K-03 Name the colours' }).click();
+        await expect(events).toHaveText('menuRequest: K-03');
+        const later = cell.getByRole('button', { name: 'Move later K-03' });
+        await later.focus();
+        await later.press('Enter');
+        await expect(events).toHaveText('move: K-03 later');
+        for (const theme of THEMES) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+      });
+  });
+
+  // B-051: one test per width, so the axe passes stay under half the budget.
+  test.describe('bx-work-graph (F-017-T23)', () => {
+    failPastHalfBudget();
+    for (const width of [1280, 320])
+      test(`a matrix head shows host content after its words, a folded cell a host recap that unfolds it; axe clean in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        // The catalogue keeps one fold for every theme's board: one click folds them all.
+        const graph = page.locator(
+          'section[data-bx-theme="base"] [data-testid="work-graph-board"]',
+        );
+        await graph.locator('.bx-wg-fold[data-fold-key="planned"]').click();
+        const head = graph.locator('.bx-wg-fold[data-fold-key="planned"]').locator('..');
+        await expect(head.locator('.hint')).toHaveText('3 h');
+        await expect(graph.locator('.bx-wg-fold[data-fold-key="ui"]').locator('..')).toContainText(
+          '5 h',
+        );
+        const recap = graph.locator('td[data-row="ui"][data-column="planned"] .bx-wg-recap');
+        await expect(recap).toHaveText('1 steps · 2 h');
+        await expect(recap).toHaveAttribute('aria-expanded', 'false');
+        for (const theme of THEMES) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+        await recap.focus();
+        await recap.press('Enter');
+        await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+        await expect(graph.locator('.bx-wg-recap')).toHaveCount(0);
+      });
+  });
+
+  // B-051: one test per width, so the axe passes stay under half the budget.
+  test.describe('bx-work-graph (F-017-T27)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      test(`a host card body wraps its title in a taller card, the move buttons clear of the meta, short names, order lines dotted; axe clean in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const graph = page.locator(
+          'section[data-bx-theme="base"] [data-testid="work-graph-sitting"]',
+        );
+        const card = graph.locator('.bx-wg-node[data-node-id="alpha:F-001-T01"]');
+        await card.scrollIntoViewIfNeeded();
+        const fit = await card.evaluate((el) => {
+          const title = el.querySelector<HTMLElement>('.wg-host-title')!;
+          const meta = el.querySelector('.bx-wg-node-meta')!.getBoundingClientRect();
+          const move = el.querySelector('.bx-wg-move')!.getBoundingClientRect();
+          const box = el.querySelector('.bx-sc')!.getBoundingClientRect();
+          const node = el.getBoundingClientRect();
+          const line = parseFloat(getComputedStyle(title).lineHeight);
+          return {
+            lines: Math.round(title.getBoundingClientRect().height / line),
+            cutSideways: title.scrollWidth > title.clientWidth + 1,
+            overlap:
+              meta.left < move.right &&
+              move.left < meta.right &&
+              meta.top < move.bottom &&
+              move.top < meta.bottom,
+            inside: box.bottom <= node.bottom + 1 && move.bottom <= node.bottom + 1,
+          };
+        });
+        expect(fit.lines).toBe(3);
+        expect(fit.cutSideways).toBe(false);
+        expect(fit.overlap).toBe(false);
+        expect(fit.inside).toBe(true);
+        await expect(card.locator('.bx-wg-node-meta')).toHaveText('ready · 1h');
+        await expect(graph.getByRole('button', { name: 'Move later F-001-T01' })).toBeVisible();
+        const order = graph.locator('.bx-wg-line[data-edge-kind="flow"]');
+        await expect(order).toHaveAttribute('aria-label', 'Line from F-001-T01 to F-001-T02');
+        await expect(order.locator('.bx-wg-edge')).toHaveCSS('stroke-dasharray', '2px, 4px');
+        await expect(graph.locator('.bx-wg-line:not([data-edge-kind]) .bx-wg-edge')).toHaveCSS(
+          'stroke-dasharray',
+          'none',
+        );
+        for (const theme of THEMES) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-sitting"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+      });
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {
