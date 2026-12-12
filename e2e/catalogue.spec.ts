@@ -3585,6 +3585,54 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph (F-017-T26): a right click and a touch long press ask for the card menu, the browser menu kept with the menu off, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const events = section.locator('[data-testid="work-graph-events"]');
+        const card = section
+          .locator('bx-work-graph')
+          .first()
+          .locator('.bx-wg-node[data-node-id="S-02"]');
+        await card.scrollIntoViewIfNeeded();
+        await card.locator('.bx-wg-title').click({ button: 'right' });
+        await expect(events).toHaveText('menuRequest: S-02');
+        const other = section
+          .locator('bx-work-graph')
+          .first()
+          .locator('.bx-wg-node[data-node-id="S-03"] .bx-wg-title');
+        await other.dispatchEvent('pointerdown', {
+          pointerType: 'touch',
+          pointerId: 3,
+          bubbles: true,
+        });
+        await page.waitForTimeout(700);
+        await other.dispatchEvent('pointerup', {
+          pointerType: 'touch',
+          pointerId: 3,
+          bubbles: true,
+        });
+        await expect(events).toHaveText('menuRequest: S-03');
+        const kept = await section
+          .locator('[data-testid="work-graph-it"] .bx-wg-node[data-node-id="S-02"]')
+          .evaluate((el) => {
+            const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+            el.dispatchEvent(ev);
+            return !ev.defaultPrevented;
+          });
+        expect(kept, theme).toBe(true);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-02"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {
