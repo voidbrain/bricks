@@ -2943,6 +2943,7 @@ test.describe('catalogue', () => {
     const preview = page.locator('[data-testid="variant-preview"]');
     for (const { theme, mode, accent } of THEME_COMBINATIONS) {
       const at = `${theme}·${mode}·${accent}`;
+      const t0 = Date.now();
       await page.selectOption('#variant-theme', theme);
       await page.selectOption('#variant-mode', mode);
       await page.selectOption('#variant-accent', accent);
@@ -2953,6 +2954,7 @@ test.describe('catalogue', () => {
         .include('[data-testid="variant-preview"]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
         .analyze();
+      const t2 = Date.now();
       expect(
         results.violations.map(
           (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -2960,7 +2962,13 @@ test.describe('catalogue', () => {
         at,
       ).toEqual([]);
       expect(await preview.evaluate(contrastFailures), at).toEqual([]);
+      const t3 = Date.now();
       expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
+      const t4 = Date.now();
+      // B-051 measurement: per-combination time on CI (select+axe, contrast, tokens), removed by the split
+      console.log(
+        `B051 ${at} total=${t4 - t0} axe=${t2 - t0} contrast=${t3 - t2} tokens=${t4 - t3}`,
+      );
     }
   });
 
