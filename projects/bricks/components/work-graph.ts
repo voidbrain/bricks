@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -34,6 +35,7 @@ import {
   type WorkGraphLineMode,
   type WorkGraphLineShape,
   type WorkGraphMatrixColumnBy,
+  type WorkGraphMatrixFold,
   type WorkGraphMatrixRowBy,
   type WorkGraphNode,
   type WorkGraphProblem,
@@ -288,23 +290,39 @@ const LASSO_MIN_DRAG = 4;
                 <tr>
                   <th scope="col">{{ matrixRowsBy() }}</th>
                   @for (col of matrix().columns; track col) {
-                    <th scope="col">{{ col }}</th>
+                    <th scope="col" [class.bx-wg-folded]="isFolded('column', col)">
+                      <ng-container
+                        [ngTemplateOutlet]="foldHead"
+                        [ngTemplateOutletContext]="{ kind: 'column', key: col, text: col }"
+                      />
+                    </th>
                   }
                 </tr>
               </thead>
               <tbody>
                 @for (row of matrix().rows; track row.key) {
                   <tr>
-                    <th scope="row">{{ row.key }}</th>
+                    <th scope="row">
+                      <ng-container
+                        [ngTemplateOutlet]="foldHead"
+                        [ngTemplateOutletContext]="{ kind: 'row', key: row.key, text: row.key }"
+                      />
+                    </th>
                     @for (cell of row.cells; track cell.column) {
-                      <td>
-                        @for (n of cell.nodes; track n.id) {
-                          <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
-                            <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
-                              <span class="bx-wg-node-id">{{ n.id }}</span>
-                              <span class="bx-wg-node-label">{{ n.label }}</span>
-                            </button>
-                          </div>
+                      <td
+                        [attr.data-row]="row.key"
+                        [attr.data-column]="cell.column"
+                        [class.bx-wg-folded]="isFolded('column', cell.column)"
+                      >
+                        @if (!isFolded('row', row.key) && !isFolded('column', cell.column)) {
+                          @for (n of cell.nodes; track n.id) {
+                            <div class="bx-wg-cell-item" [attr.data-node-id]="n.id">
+                              <button type="button" class="bx-wg-title" (click)="nodeOpen.emit(n.id)">
+                                <span class="bx-wg-node-id">{{ n.id }}</span>
+                                <span class="bx-wg-node-label">{{ n.label }}</span>
+                              </button>
+                            </div>
+                          }
                         }
                       </td>
                     }
@@ -418,6 +436,22 @@ const LASSO_MIN_DRAG = 4;
       }
     </div>
 
+    <ng-template #foldHead let-kind="kind" let-key="key" let-text="text">
+      <button
+        type="button"
+        class="bx-wg-fold"
+        [attr.data-fold-kind]="kind"
+        [attr.data-fold-key]="key"
+        [attr.aria-expanded]="!isFolded(kind, key)"
+        (click)="toggleFold(kind, key)"
+      >
+        <bx-icon [name]="isFolded(kind, key) ? 'chevron-right' : 'chevron-down'" />
+        <span>{{ text }}</span>
+        @if (isFolded(kind, key)) {
+          <span class="bx-wg-fold-count">{{ foldCount(kind, key) }}</span>
+        }
+      </button>
+    </ng-template>
     <ng-template #lineLayer let-lines>
       <svg
         class="bx-wg-svg"
@@ -480,6 +514,28 @@ const LASSO_MIN_DRAG = 4;
       padding: var(--bx-space-2);
       vertical-align: top;
       text-align: start;
+    }
+    .bx-wg-fold {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: var(--bx-font-weight-medium);
+      cursor: pointer;
+      text-align: start;
+    }
+    .bx-wg-fold-count {
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+    }
+    td.bx-wg-folded,
+    th.bx-wg-folded {
+      inline-size: 1%;
+      white-space: nowrap;
     }
     .bx-wg-cell-item {
       margin-bottom: var(--bx-space-1);
@@ -773,6 +829,10 @@ export class BxWorkGraph {
   readonly matrixRowsBy = input<WorkGraphMatrixRowBy>('area');
   /** Column axis in matrix layout: state, kanban or week. */
   readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
+  /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
+  readonly matrixFolded = input<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** A matrix row or column head was folded or unfolded: the whole fold after the change. */
+  readonly foldChange = output<WorkGraphMatrixFold>();
   /** Optional target step id for tree rows (shows prerequisites leading to this goal). */
   readonly goalId = input<string | null>(null);
   /** Show the layout and zoom controls alongside the view toggle in the sticky header. */
@@ -811,6 +871,34 @@ export class BxWorkGraph {
       columnsBy: this.matrixColumnsBy(),
     }),
   );
+  protected readonly fold = linkedSignal(() => this.matrixFolded());
+
+  protected isFolded(kind: 'row' | 'column', key: string): boolean {
+    return (kind === 'row' ? this.fold().rows : this.fold().columns).includes(key);
+  }
+
+  protected toggleFold(kind: 'row' | 'column', key: string): void {
+    const f = this.fold();
+    const list = kind === 'row' ? f.rows : f.columns;
+    const next = list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+    const out: WorkGraphMatrixFold =
+      kind === 'row' ? { rows: next, columns: f.columns } : { rows: f.rows, columns: next };
+    this.fold.set(out);
+    this.foldChange.emit(out);
+  }
+
+  /** How many cards a folded row or column holds. */
+  protected foldCount(kind: 'row' | 'column', key: string): number {
+    return this.matrix().rows.reduce(
+      (sum, row) =>
+        sum +
+        row.cells
+          .filter((c) => (kind === 'row' ? row.key === key : c.column === key))
+          .reduce((n, c) => n + c.nodes.length, 0),
+      0,
+    );
+  }
+
   protected readonly treemap = computed(() =>
     layoutTreemap(this.nodes(), 600, 320, { colorBy: this.treemapColorBy() }),
   );

@@ -580,6 +580,12 @@ export interface WorkGraphMatrix {
   rows: WorkGraphMatrixRow[];
 }
 
+/** F-017-T17: the matrix row and column heads folded, by key; the host keeps it. */
+export interface WorkGraphMatrixFold {
+  rows: readonly string[];
+  columns: readonly string[];
+}
+
 const STATE_COLUMNS: readonly WorkGraphNodeState[] = ['available', 'locked', 'blocked', 'done'];
 const KANBAN_COLUMNS: readonly WorkGraphKanbanColumn[] = [
   'in-progress',

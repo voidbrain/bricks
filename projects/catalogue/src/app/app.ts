@@ -83,7 +83,9 @@ import {
   type TabItem,
   type WorkGraphEdge,
   type WorkGraphHighlight,
+  type WorkGraphKanbanColumn,
   type WorkGraphLabels,
+  type WorkGraphMatrixFold,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
 import {
@@ -846,6 +848,21 @@ const SPRITE =
         [label]="'Work by lane (' + key + ')'"
         [nodes]="workGraphLaneNodes"
         [edges]="[]"
+      />
+      <p class="hint">
+        A board: fold a row or column head to its count (the fold is kept by the host).
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-board"
+        layoutMode="matrix"
+        matrixRowsBy="area"
+        matrixColumnsBy="kanban"
+        [showControls]="true"
+        [label]="'Board (' + key + ')'"
+        [nodes]="workGraphBoardNodes"
+        [edges]="[]"
+        [matrixFolded]="workGraphFold()"
+        (foldChange)="workGraphFold.set($event)"
       />
 
       <h3>Gantt timeline</h3>
@@ -2057,6 +2074,26 @@ export class App {
   protected readonly workGraphVisible = signal<readonly string[]>([]);
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
+  protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
+    ['K-01', 'Draft the form', 'ui', 'in-progress', 3, 'Code'],
+    ['K-02', 'Check the import', 'core', 'in-pr', 1, 'Code'],
+    ['K-03', 'Name the colours', 'ui', 'planned', 2, 'Design'],
+    ['K-04', 'Write the help page', 'docs', 'planned', 1, 'Docs'],
+    ['K-05', 'Sort the list', 'core', 'done', 1, 'Code'],
+  ].map(([id, label, area, kanban, hours, category], i) => ({
+    id: id as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: hours as number,
+    actualHours: null,
+    slack: null,
+    state: kanban === 'done' ? 'done' : 'available',
+    critical: false,
+    area: area as string,
+    kanban: kanban as WorkGraphKanbanColumn,
+    categoryLabel: category as string,
+  }));
   protected readonly workGraphItalian: Partial<WorkGraphLabels> = {
     graph: 'Grafo',
     textList: 'Elenco',

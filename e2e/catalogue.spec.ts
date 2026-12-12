@@ -3126,6 +3126,38 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-work-graph (F-017-T17): a matrix row or column head folds by keyboard to its count, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-board"]');
+    const col = graph.locator('.bx-wg-fold[data-fold-kind="column"][data-fold-key="planned"]');
+    await expect(col).toHaveAttribute('aria-expanded', 'true');
+    await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+    await col.focus();
+    await col.press('Enter');
+    await expect(col).toHaveAttribute('aria-expanded', 'false');
+    await expect(col.locator('.bx-wg-fold-count')).toHaveText('2');
+    await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(0);
+    const row = graph.locator('.bx-wg-fold[data-fold-kind="row"][data-fold-key="ui"]');
+    await row.focus();
+    await row.press('Space');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await expect(graph.locator('td[data-row="ui"] .bx-wg-cell-item')).toHaveCount(0);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+    await col.press('Enter');
+    await row.press('Enter');
+    await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

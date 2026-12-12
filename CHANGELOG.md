@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-work-graph` matrix heads fold (F-017-T17, for 𖣂 NERV:F-164-T48, the Graph tab on bx-work-graph): each row and column head is a button with `aria-expanded` that folds its cells; a folded head shows how many cards it holds, and a folded column narrows. The fold comes in through `matrixFolded` (`WorkGraphMatrixFold`: `rows` and `columns` keys) and goes out through `foldChange` with the whole fold, so the host keeps it. Nothing breaks.
+
 ## [0.25.0] - 2026-12-12
 
 River, calendar and colour fixes for 𖣂 NERV: dependency lines in bx-work-graph's style through one shared part (B-040), thin themed scrollbars (F-048), a host slot in the gantt bar (F-049), a code block with Copy (F-047), dark-host control colours (B-037), tooltips inside their panel (B-038), calendar chips with their text and day deselect (B-039, B-042), Stack card clicks (B-041) and row card fixes (B-033, B-034, B-035).
