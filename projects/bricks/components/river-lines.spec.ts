@@ -22,7 +22,11 @@ const cards = new Map<string, LineBox>([
   ['S-1', box(40, 160, 60, 20)],
 ]);
 const gutters = [-6, 106, 218];
-const links = [
+// F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): only order lines (`queue`, one batch to the
+// next in its column) still run bottom edge to top edge; every other line leaves and enters its row from the side.
+const links: { from: string; to: string; kind?: string }[] = [
+  { from: 'a1', to: 'a2', kind: 'queue' },
+  { from: 'b1', to: 'b2', kind: 'queue' },
   { from: 'a1', to: 'b2' },
   { from: 'a1', to: 'b3' },
   { from: 'a1', to: 'a3' },
@@ -55,13 +59,27 @@ const overlap = (a: readonly [Point, Point], b: readonly [Point, Point]) => {
   return false;
 };
 
+/** F-033-T16: the path's first point is on the row's left or right edge and its first run goes straight out. */
+const expectSide = (p: readonly Point[], row: LineBox, how: string) => {
+  const [x, y] = p[0]!;
+  const [nx, ny] = p[1]!;
+  const left = Math.abs(x - row.left) < 0.5;
+  const right = Math.abs(x - row.right) < 0.5;
+  expect(left || right, `${how} at ${x},${y}, not a side of ${JSON.stringify(row)}`).toBe(true);
+  expect(y).toBeGreaterThan(row.top);
+  expect(y).toBeLessThan(row.bottom);
+  expect(ny, `${how} sideways`).toBe(y);
+  expect(left ? nx < x : nx > x, `${how} outwards`).toBe(true);
+};
+
 describe('routeLines (B-040)', () => {
   const paths = routeLines(links, cards, gutters, { left: -12, top: -12, right: 230, bottom: 200 });
 
-  it('starts each line on the bottom edge of the card it needs and ends it on the top edge of the dependent card', () => {
+  it('starts each order line on the bottom edge of the card before and ends it on the top edge of the next', () => {
     expect(paths.length).toBe(links.length);
     links.forEach((l, i) => {
       if (l.to === 'gone') return expect(paths[i]).toBeNull();
+      if (l.kind !== 'queue') return;
       const p = points(paths[i]!);
       const from = cards.get(l.from)!;
       const to = cards.get(l.to)!;
@@ -76,6 +94,15 @@ describe('routeLines (B-040)', () => {
       // the last leg comes down onto the card, so the arrowhead points at it
       expect(p.at(-2)![0]).toBe(x2);
       expect(p.at(-2)![1]).toBeLessThan(y2);
+    });
+  });
+
+  it('leaves and enters every other line from the side of its card (F-033-T16)', () => {
+    links.forEach((l, i) => {
+      if (l.to === 'gone' || l.kind === 'queue') return;
+      const p = points(paths[i]!);
+      expectSide(p, cards.get(l.from)!, 'leaves');
+      expectSide([...p].reverse(), cards.get(l.to)!, 'enters');
     });
   });
 
@@ -115,16 +142,21 @@ describe('routeLines in a full river (B-049)', () => {
     ['S-3', chip(2)],
     ['S-4', chip(3)],
     ['S-5', chip(4, 320)],
+    // F-033-T16: a second chip on the first chip line, 4 px after S-1: one row with it
+    ['S-6', chip(0, 304)],
   ]);
+  /** F-033-T16: a pool label above the chips, and the pool's time axis down its left side. */
+  const texts: LineBox[] = [box(8, 536, 120, 16), box(0, 530, 3, 180)];
   const bounds: LineBox = { left: 0, top: 0, right: 900, bottom: 720 };
-  const riverGutters = [-6, 246, 498];
-  const riverLinks = [
-    { from: 'a1', to: 'a2' },
-    { from: 'a2', to: 'a3' },
-    { from: 'a3', to: 'a4' },
-    { from: 'b1', to: 'b2' },
-    { from: 'b2', to: 'b3' },
-    { from: 'b3', to: 'b4' },
+  // F-033-T16: rail lanes every 4 px in the 12 px gaps beside the columns.
+  const riverGutters = [-8, -4, 244, 248, 496, 500];
+  const riverLinks: { from: string; to: string; kind?: string }[] = [
+    { from: 'a1', to: 'a2', kind: 'queue' },
+    { from: 'a2', to: 'a3', kind: 'queue' },
+    { from: 'a3', to: 'a4', kind: 'queue' },
+    { from: 'b1', to: 'b2', kind: 'queue' },
+    { from: 'b2', to: 'b3', kind: 'queue' },
+    { from: 'b3', to: 'b4', kind: 'queue' },
     { from: 'a1', to: 'b3' },
     { from: 'b1', to: 'a3' },
     { from: 'b2', to: 'a4' },
@@ -136,8 +168,10 @@ describe('routeLines in a full river (B-049)', () => {
     { from: 'a1', to: 'S-4' },
     { from: 'b1', to: 'S-5' },
     { from: 'a3', to: 'S-5' },
+    { from: 'b2', to: 'S-6' },
+    { from: 'S-6', to: 'S-3' },
   ];
-  const routed = routeLines(riverLinks, river, riverGutters, bounds);
+  const routed = routeLines(riverLinks, river, riverGutters, bounds, texts);
   const near = (a: readonly [Point, Point], b: readonly [Point, Point]) => {
     const [[ax1, ay1], [ax2, ay2]] = a;
     const [[bx1, by1], [bx2, by2]] = b;
@@ -155,6 +189,24 @@ describe('routeLines in a full river (B-049)', () => {
         expect(s[0][0] === s[1][0] || s[0][1] === s[1][1]).toBe(true);
         for (const [id, b] of river) expect(inside(s, b), `${d} crosses ${id}`).toBe(false);
       }
+    });
+  });
+
+  it('never crosses a text or the time axis (F-033-T16)', () => {
+    for (const d of routed)
+      for (const s of segments(points(d!)))
+        for (const t of texts)
+          expect(inside(s, t), `${d} crosses ${JSON.stringify(t)}`).toBe(false);
+  });
+
+  it('ends every line but the order lines at a row edge from the side, a chip line as one row (F-033-T16)', () => {
+    const row = (id: string) =>
+      id === 'S-1' || id === 'S-6' ? { ...river.get('S-1')!, right: 604 } : river.get(id)!;
+    riverLinks.forEach((l, i) => {
+      if (l.kind === 'queue') return;
+      const p = points(routed[i]!);
+      expectSide(p, row(l.from), `${l.from}->${l.to} leaves`);
+      expectSide([...p].reverse(), row(l.to), `${l.from}->${l.to} enters`);
     });
   });
 

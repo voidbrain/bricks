@@ -1015,7 +1015,7 @@ export function riverAllLinks(
     .bx-rv-cols {
       display: grid;
       grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, var(--bx-river-column)));
-      gap: var(--bx-space-3);
+      gap: var(--bx-river-gap);
     }
     .bx-rv-head,
     .bx-rv-zone-label {
@@ -1106,6 +1106,14 @@ export function riverAllLinks(
     }
     bx-batch-band[data-link='waits'] {
       outline-style: dashed;
+    }
+    /* F-033-T16: as wide as their words, the box a line never crosses */
+    .bx-rv-zone-label,
+    .bx-rv-dayline,
+    .bx-rv-milestone,
+    .bx-rv-train-head,
+    .bx-rv-lane {
+      inline-size: fit-content;
     }
     .bx-rv-lines {
       position: absolute;
@@ -1440,8 +1448,10 @@ export class BxRiver {
   }
 
   /**
-   * B-040, B-049: each line from the bottom edge of the card it needs to the top edge of the card that waits, through
-   * the gutters between the queue columns (`routeLines`), inside the river's own box; the selection's lines lit
+   * B-040, B-049, F-033-T16: side rails: each dependency line leaves its row (a band, or a line of pool chips) at the
+   * left or right edge and enters the target's row from the side, through the rail lanes beside the queue columns
+   * and the gaps between rows, never over a card, a text or the pool's time axis; order lines from the bottom edge of
+   * a band to the top edge of the next (`routeLines`); inside the river's own box; the selection's lines lit
    * (F-033-T05).
    */
   private measure(links: readonly (RiverLink & { strong: boolean })[]): DependencyLine[] {
@@ -1459,15 +1469,27 @@ export class BxRiver {
       const id = card.getAttribute('data-batch-id') ?? card.getAttribute('data-pool-step')!;
       boxes.set(id, local(card.getBoundingClientRect()));
     }
+    const texts = [...this.host.querySelectorAll(RIVER_TEXTS)].map((t) =>
+      local(t.getBoundingClientRect()),
+    );
+    // The pool's time axis down its left edge, with the dots of its labels on it.
+    const axes = [...this.host.querySelectorAll('.bx-rv-pool')].map((p) => {
+      const r = local(p.getBoundingClientRect());
+      return { ...r, left: r.left - 4, right: r.left + 6 };
+    });
+    const row = this.host.querySelector('.bx-rv-zone > .bx-rv-cols');
+    const gap = row ? parseFloat(getComputedStyle(row).columnGap) || 12 : 12;
     const cols = [...this.host.querySelectorAll('.bx-rv-zone > .bx-rv-cols > .bx-rv-col')]
       .slice(0, this.columns().length)
       .map((c) => local(c.getBoundingClientRect()));
-    const gap = cols.length > 1 ? cols[1]!.left - cols[0]!.right : 12;
-    const gutters = cols.length
-      ? [cols[0]!.left - gap / 2, ...cols.map((c) => c.right + gap / 2)]
-      : [];
+    // A rail lane every 4 px in the gap before, between and after the columns.
+    const gutters = cols.flatMap((c, i) =>
+      [...(i ? [] : [c.left - gap]), c.right].flatMap((from) =>
+        Array.from({ length: Math.max(0, Math.floor(gap / 4) - 1) }, (_, k) => from + 4 * (k + 1)),
+      ),
+    );
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
-    const paths = routeLines(links, boxes, gutters, bounds);
+    const paths = routeLines(links, boxes, gutters, bounds, [...texts, ...axes]);
     return links.flatMap((l, i) => {
       const d = paths[i];
       if (!d) return [];
@@ -1484,6 +1506,11 @@ export class BxRiver {
     });
   }
 }
+
+/** F-033-T16: the river's words a line never crosses. */
+const RIVER_TEXTS =
+  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
+  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head';
 
 // F-033-T06: a wait is neutral with the waiting (locked) glyph; only a problem is red.
 function blockerItem(k: RiverBlocker): StepCardItem {

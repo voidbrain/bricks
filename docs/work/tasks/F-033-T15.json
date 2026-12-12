@@ -6,7 +6,8 @@
   "goal": "A host can fold and unfold every pool group and milestone and keep the choice",
   "status": "planned",
   "acceptance": [
-    "Every pool group (today, tomorrow, each day, next week, later) and every milestone folds to its count and hours and unfolds on click or Enter/Space (aria-expanded); the open groups are an input/output pair ([(expanded)]) so the host keeps the choice on the device; a folded group's dependency lines end at its head instead of at hidden chips; spec and browser test with axe at 1440 and 320 px; demand: NERV:F-181-T28 (owner 2026-12-12)"
+    "Every pool group (today, tomorrow, each day, next week, later) and every milestone folds to its count and hours and unfolds on click or Enter/Space (aria-expanded); the open groups are an input/output pair ([(expanded)]) so the host keeps the choice on the device; a folded group's dependency lines end at its head instead of at hidden chips; spec and browser test with axe at 1440 and 320 px; demand: NERV:F-181-T28 (owner 2026-12-12)",
+    "2026-12-12 (NERV Queue B batch 23, skipped): open question before work: a milestone today is one label row under a pool group (`RiverMilestone` has no steps), and a pool group has a count but no hours. What does a folded milestone hide, and where do a group's and a milestone's hours come from: new fields from the host (`hours`, the milestone's steps), or the sum of the chips' hours? A host reading (cheap to undo) would be: groups and milestones take an optional `hours` word from the host, a milestone folds the chips of its group up to it"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 290,
       "note": "recorded"
+    },
+    {
+      "pr": 295,
+      "note": "Queue B batch 23 (skipped, question)"
     }
   ],
   "areas": [
