@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-045-T01",
+  "parent": "B-045",
+  "title": "check:changelog fails when a released section differs from its tag; the F-029-T04 line moves to Unreleased",
+  "goal": "check:changelog fails when a released section differs from its tag; the F-029-T04 line moves to Unreleased",
+  "status": "planned",
+  "acceptance": [
+    "A test committed failing first: tools/check-changelog.mjs fails when a released [X.Y.Z] section on main differs from that section in tag vX.Y.Z (a line added after the release); then the F-029-T04 line moves from [0.25.0] to [Unreleased]",
+    "F-029-T04 stays implemented until a release carries it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "tools/check-changelog.mjs",
+    "CHANGELOG.md",
+    "docs/work/records/B-045.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 278,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

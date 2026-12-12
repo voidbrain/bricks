@@ -4,7 +4,7 @@
   "parent": "F-048",
   "title": "Thin themed scrollbars, hidden until the area is scrolled, hovered or focused",
   "goal": "Scroll areas take no space and draw nothing while the owner is not scrolling",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-11 on the NERV River (screenshot with two vertical scrollbars side by side): \"so i dont need to worry about scrollbars, right? thinking about hide them when not scrolling dragging.\"",
     "A shared style in the base stylesheet (tokens --bx-scrollbar-*): thin scrollbars in the theme's colours, shown while the area is scrolled, hovered or holds keyboard focus, hidden otherwise (no layout shift); keyboard scrolling and the scrollbar drag still work; a high-contrast and a reduced-motion check; every theme; a test committed failing first (computed scrollbar style in a dark theme); style guide line; CHANGELOG under Unreleased",
@@ -32,10 +32,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-12.",
     "reviewed": "2026-12-11",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0

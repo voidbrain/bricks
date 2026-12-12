@@ -4,7 +4,7 @@
   "parent": "B-042",
   "title": "bx-calendar: a click on the selected day, or Escape, deselects it",
   "goal": "The owner closes a day as easily as opening it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-11 on the NERV River's plan column (bx-calendar in planner mode): \"once i click a day i cannot deselect\"",
     "A test committed failing first: a click (or Enter/Space) on the selected day sets selectedDay to null and emits daySelect with null; Escape in the grid does the same; aria-pressed follows; month and week views; catalogue entry; CHANGELOG under Unreleased"
@@ -31,10 +31,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-12.",
     "reviewed": "2026-12-11",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5,
     "ownerHours": 0

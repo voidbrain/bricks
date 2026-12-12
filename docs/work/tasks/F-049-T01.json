@@ -4,7 +4,7 @@
   "parent": "F-049",
   "title": "bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out",
   "goal": "bx-gantt: a slot for the host's controls in its bar, and an option to leave the visible title out",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A catalogue example and a component test: content projected into bx-gantt (for example [bx-gantt-actions]) is drawn in its bar beside the zoom, navigation and view groups, in the bar's order and wrapping with it on a phone; a host can hide the visible title while label still names the groups and the region; axe; then a release NERV can pin"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-12.",
     "reviewed": "2026-12-11",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

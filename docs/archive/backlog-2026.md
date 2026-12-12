@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 12 | 11 |
+| [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
 <!-- archive-recap:end -->
@@ -1681,6 +1681,382 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Field | Value |
 |---|---|
 | PR / evidence | Recorded in [#252](https://github.com/voidbrain/bricks/pull/252) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+## Closed 2026-12-12
+
+### B-033
+
+**A bx-step-card row whose project mark is a word runs it into the ID, so the row fails axe Label in Name**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 𖣂 NERV:F-181-T10 (the group panel on 0.23.0): a row card with `projectMark` "Alpha" (a project with no icon, its name as the mark) renders the aria-hidden mark span straight before the ID span with no space, so the row's read text is "AlphaAlpha:F-001-T21 …" and axe reports `label-content-name-mismatch` ("Text inside the element is not included in the accessible name"). An emoji mark passes (axe drops symbols); a letter mark such as 𖣂 fails the same way (as B-024). 𖣂 NERV now passes only a real icon as the mark. |
+| **Reproduce** | `bx-step-card` size `row` with `projectMark: 'Alpha'`, `projectLabel: 'Alpha'`, `id: 'Alpha:F-001-T21'`: axe (wcag21a) reports label-content-name-mismatch on `.bx-sc-row-btn`. |
+| **Check** | `B-033-T01`: a spec committed failing first (a row with a word mark and with 𖣂 keeps a space between the mark and the ID in its read text, and passes axe label-content-name-mismatch in every theme); CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-033-T01 merged in #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-033-T01 implemented in #272 (Queue B batch 15) (spec and e2e failing first: a space after the mark; a word or letter mark is named after the label, as axe reads the hidden mark); closes when the PR has merged and ships in 0.25.0. 2026-12-11: recorded by 𖣂 NERV Queue A batch 31; the fix starts with a failing test. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#256](https://github.com/voidbrain/bricks/pull/256) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-034
+
+**A bx-step-card row with a long meta squeezes its title to nothing and runs past the row on a phone**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 𖣂 NERV:F-181-T13 (the group panel at 390 px): a row card whose meta is long ("1 h · ▶ running now · claimed · 15:18") keeps the meta at its full width (no `min-inline-size: 0`), so the title shrinks to 0 px and the meta overflows the button (right edge 358 px in a 335 px button). axe then reports `label-content-name-mismatch`: the visible text (ID, then meta) is no longer a run of the name. 𖣂 NERV works around it with a meta that shrinks with an ellipsis (`::ng-deep .bx-sc-meta-text`). |
+| **Reproduce** | `bx-step-card` size `row` in a 300 px container with a 30-character title and a 40-character meta: the title's client width is 0 and the meta's right edge is past the button's. |
+| **Check** | `B-034-T01`: a spec or e2e test committed failing first (at 320 px the title keeps some width, the meta ends in an ellipsis inside the row, axe passes in every theme); CHANGELOG under Unreleased; 𖣂 NERV drops its workaround after the release. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-034-T01 merged in #265, #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-034-T01 implemented in #272 (Queue B batch 15) (e2e failing first at 320 px, following the owner's later words: the whole title wraps, the meta goes to a second line inside the row); 𖣂 NERV drops its workaround after 0.25.0. 2026-12-11: recorded by 𖣂 NERV Queue A batch 31; the fix starts with a failing test. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#256](https://github.com/voidbrain/bricks/pull/256) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-035
+
+**bx-river draws a stray ">" before every queue name in its heads (0.23.0)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 𖣂 NERV (Queue A batch 31, the 0.23.0 bump): `river.ts` has a second `>` line after the `.bx-rv-head` opening tag, so each head's text reads "> Queue 2 Stack". NERV's browser test now reads the head's `.bx-rv-head-name`, so it does not see it; the owner does. |
+| **Reproduce** | Any `bx-river` with two queues on a wide window: `.bx-rv-head` textContent starts with ">". |
+| **Check** | `B-035-T01`: a spec committed failing first (a head's text is its name, its start and the Stack word, with no ">"); CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-035-T01 merged in #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-035-T01 implemented in #272 (Queue B batch 15) (spec failing first; the stray ">" removed, a later queue's name and start read as two words); closes when the PR has merged and ships in 0.25.0. 2026-12-11: recorded by 𖣂 NERV Queue A batch 31; the fix starts with a failing test. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#256](https://github.com/voidbrain/bricks/pull/256) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-037
+
+**No guard catches a Bricks control drawn in light colours in a dark host: component tokens keep the :root values when a host remaps only the base tokens**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river, ~18:40: the Zoom select is white in a dark theme): "zoom missing nerv token i guess. this is not the first time. didn't we have a fail first test?". bx-river draws its Zoom with `bx-select`, which paints `--bx-control-bg` and `--bx-control-fg`; tokens.css declares those on `:root` and `[data-bx-theme]` as `var(--bx-surface-sunken)` and `var(--bx-text)`, and a custom property resolves where it is declared. A host that maps only the base tokens on a wrapper, with no `data-bx-theme` (as 𖣂 NERV's river does), keeps Bricks' light base values for every control. The catalogue always sets `data-bx-theme`, so its axe, nested-theme and "every component token resolves" tests cannot see it. 𖣂 NERV's own fix and guard are NERV:B-299-T01. |
+| **Reproduce** | A wrapper without `data-bx-theme` that sets `--bx-surface-sunken: #101c25` and `--bx-text: #edf0e8` around a `bx-river` (or any `bx-select`, `bx-input`, `bx-button`): the select's computed background is #f7f8fa. |
+| **Check** | `B-037-T01`: an e2e test committed failing first: in every theme in dark mode, and in a host wrapper that remaps only the base tokens, no select, input, textarea or button in the catalogue (native or Bricks) has the user agent's colours or a background lighter than its surface; then the fix (Bricks' choice: component tokens follow a remapped base, or one documented host hook such as `data-bx-theme` on the wrapper, said in STYLE-GUIDE); CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-037-T01 merged in #269, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-037-T01 implemented in #269 (Queue B batch 14: data-bx-host hook; light-controls browser test failing first); closes when #269 has merged and ships in the next release (the owner's). 2026-12-11: recorded from 𖣂 NERV's owner UI feedback of 2026-12-11; the fix starts with a failing test. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-038
+
+**bx-icon-button's tooltip runs past its container at the right edge and reads as a second button**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column's group panel, ~18:40: "back? anyway not clickable."): the panel's close `bx-icon-button`, named "Back" by the host, shows its tooltip under the X, anchored at the button's start (`inset-inline-start: 0`, `white-space: nowrap`); at the right edge of a 320 px column it runs past the container, which then scrolls sideways, and its bordered box looks like a button that does nothing. 𖣂 NERV's side is NERV:B-325. |
+| **Reproduce** | A `bx-group-panel` (or any `bx-icon-button` at the inline end of a 320 px container with `overflow: auto`) with a close label of 4+ characters: hover or focus the X: the container gains a horizontal scrollbar. |
+| **Check** | `B-038-T01`: a spec or e2e test committed failing first: a tooltip of a button at the inline end of its container stays inside the container and the screen (aligned to the button's end, or placed where it fits), adds no scroll, and does not look like a button (no button border); every theme, axe; CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-038-T01 merged in #269, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-038-T01 implemented in #269 (Queue B batch 14: tooltip stays inside its container, no border; browser test failing first); closes when #269 has merged and ships in the next release (the owner's). 2026-12-11: recorded from 𖣂 NERV's owner UI feedback of 2026-12-11; the fix starts with a failing test. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-039
+
+**bx-calendar's planner cuts a session or night chip to one letter ("O.") in narrow day cells**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 𖣂 NERV (owner screenshot of the river plan column, ~18:40: "calendar too, i know will be fixed but 3 scrollbars? a lot of space wasted"): in the planner look (F-033-T10) a compact chip prints its start and label ("Owner session"); in a 320 px host the square week cells are about 40 px wide and the chip shows "O.", which says nothing. The same evening the owner showed the Timeline calendar in Month view: chips cut to "19:00 Propo…", the grid at about half the width and the view buttons off the right edge (NERV:B-326-T02). 𖣂 NERV's side is NERV:B-326. |
+| **Reproduce** | `bx-calendar` with `planner` in Week view, 320 px wide, a session labelled "Owner session" at 19:00: the chip reads "O." |
+| **Check** | `B-039-T01`: a spec or e2e test committed failing first: in a cell too narrow for its label, a chip shows its layer icon (session or night) and its start time instead of a cut word, the full words stay its accessible name and title; at 320 px and in Month too; every theme, axe; CHANGELOG under Unreleased. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-039-T01 merged in #269, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-039-T01 implemented in #269 (Queue B batch 14: chips show icon and time when narrow, wrap words; month fills its box; browser test failing first); closes when #269 has merged and ships in the next release (the owner's). 2026-12-11: recorded from 𖣂 NERV's owner UI feedback of 2026-12-11; the fix starts with a failing test. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-040
+
+**bx-river: dependency lines overlap, start and end at odd points and show no direction (a second line style beside bx-work-graph's)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 on the NERV River (screenshot, Week zoom, 3 queues): "lines will be fixed too in final layout? overlapping, weid start end point, no arrows". bx-river draws every link as a curve from the middle of one batch card to the middle of another: lines run through other cards and their text, several share one path, some end in empty space, and nothing says which side waits on which. |
+| **Reproduce** | catalogue river sample (or NERV River, Week zoom) with links across three queues and to the pool. |
+| **Check** | B-040-T01: a test committed failing first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-040-T01 merged in #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-040-T01 implemented in #272 (Queue B batch 15) (shared BxDependencyLines part for bx-work-graph and bx-river, river lines routed bottom edge to top edge through the gutters; router spec, river spec and catalogue e2e committed failing first; bx-work-graph's tests unchanged); closes when the PR has merged and ships in 0.25.0 (the owner's release). 2026-12-11: recorded from the owner's River screenshot; B-040-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#266](https://github.com/voidbrain/bricks/pull/266) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-042
+
+**bx-calendar: a selected day cannot be deselected**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 on the NERV River's plan column (bx-calendar in planner mode): "once i click a day i cannot deselect". bx-calendar's day click always sets selectedDay to that day (calendar.ts, `this.selectedDay.set(iso)`): there is no way back to no day selected, so the host's day section stays open. |
+| **Reproduce** | catalogue calendar, planner mode: click a day, click it again: it stays selected. |
+| **Check** | B-042-T01: a test committed failing first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: B-042-T01 merged in #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: B-042-T01 implemented in #272 (Queue B batch 15; spec failing first; `daySelect` now emits `string | null`); closes when #272 has merged and ships in 0.25.0 (the owner's release). 2026-12-11: recorded from the owner's River screenshot; B-042-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#271](https://github.com/voidbrain/bricks/pull/271) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-047
+
+**bx-copy-block: a code block with a copy button, for commands and chat text the owner pastes**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Asked 2026-12-11 by 𖣂 NERV's owner (screenshot of the "To paste in each session" list, ~18:40): "they have id, no icon, no formatting. a "code" section for each copy past, button to copy". Bricks has no such part (F-006-T11 bx-code-view is a Monaco editor, too heavy for this); 𖣂 NERV:F-207-T01 puts one in each owner step. |
+| **Reproduce** | No Bricks component shows a short command or chat text as code with a copy button. |
+| **Check** | `F-047-T01`: `bx-copy-block`: monospace text in a block on `--bx-surface-sunken`, a `bx-icon-button` copy named in the host's words that puts exactly the text on the clipboard and says "Copied" politely; long lines scroll inside the block at 320 px; spec first; every theme, axe; catalogue sample; STYLE-GUIDE; CHANGELOG; released only with the owner's OK. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: F-047-T01 merged in #269, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: F-047-T01 implemented in #269 (Queue B batch 14: bx-copy-block with copy icon; spec failing first; not released); closes when #269 has merged and ships in the next release (the owner's). 2026-12-11: recorded from 𖣂 NERV's owner UI feedback of 2026-12-11; spec first. A release is the owner's.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#265](https://github.com/voidbrain/bricks/pull/265) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-048
+
+**Scrollbars that show only while scrolling or hovering, as a theme setting**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-11 on the NERV River (screenshot with two vertical scrollbars side by side): "so i dont need to worry about scrollbars, right? thinking about hide them when not scrolling dragging." Bricks has no scrollbar style: every scroll area draws the browser's scrollbar, always visible. |
+| **Reproduce** | catalogue, any scroll area, every theme. |
+| **Check** | F-048-T01: a test committed failing first. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: F-048-T01 merged in #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: F-048-T01 implemented in #272 (Queue B batch 15) (e2e failing first). Assumption, cheap to undo: "shown while scrolled" is met by hover (a wheel or a drag scrolls under the pointer) and focus (keys); a programmatic scroll with neither shows no bar. Closes when the PR has merged and ships in 0.25.0 (the owner's release). 2026-12-11: recorded from the owner's River screenshot; F-048-T01 next.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | Recorded in [#266](https://github.com/voidbrain/bricks/pull/266) |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-049
+
+**bx-gantt takes the host's own controls in its bar, and a host can leave its title out**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-12: released in v0.25.0.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:B-327 (owner 2026-12-11, the Timeline): "Propose the fastest order is a button in timeline. i just wanted to keep the buttons at the top of the table since some are atop some below." Every control of NERV's forecast table should sit in one bar at the top of it: the host's Propose the fastest order with its Confirm and Discard beside bx-gantt's zoom, Previous, Today, Next and Timeline or Table. bx-gantt's head (.bx-gantt-head) has no content slot, so a host can only put its controls above or below the whole Gantt; and its title (label) repeats a host section heading that says the same words ("Forecast: when each step lands" twice). |
+| **Reproduce** | Catalogue: a bx-gantt inside a titled section with a host button: the button can only sit outside the Gantt's bar, and the label shows as a second title |
+| **Check** | A catalogue example and a component test: content projected into bx-gantt (for example [bx-gantt-actions]) is drawn in its bar beside the zoom, navigation and view groups, in the bar's order and wrapping with it on a phone; a host can hide the visible title while label still names the groups and the region; axe; then a release NERV can pin |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-12: F-049-T01 merged in #272, main CI green on the first attempt; released in v0.25.0 (#273, tag v0.25.0, npm 0.25.0, Release run green); acceptance automated (spec or e2e with axe); sweep #278; released in v0.25.0. 2026-12-11: F-049-T01 implemented in #272 (Queue B batch 15) (`bx-gantt-actions` slot, `showTitle`; spec and e2e failing first); 𖣂 NERV:B-327 can adopt it after 0.25.0 (the owner's release). 2026-12-11: opened; first step F-049-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
