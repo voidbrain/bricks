@@ -61,6 +61,10 @@
     {
       "pr": 278,
       "note": "closing sweep: kept"
+    },
+    {
+      "pr": 279,
+      "note": "release 0.26.0"
     }
   ]
 }
