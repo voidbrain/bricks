@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-047-T01",
+  "parent": "B-047",
+  "title": "bx-data-table: an order column and a third click back to the default order",
+  "goal": "bx-data-table: an order column and a third click back to the default order",
+  "status": "planned",
+  "acceptance": [
+    "Spec failing first: a host can declare an order column (a rank number, shown, sortable, the default sort) and a header's third click returns to the default order; the sorted header says which order is in use (aria-sort); catalogue, axe, every theme; style-guide line"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 281,
+      "note": "recorded"
+    },
+    {
+      "pr": 283,
+      "note": "Queue B batch 19"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

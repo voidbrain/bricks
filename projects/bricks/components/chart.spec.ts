@@ -9,6 +9,7 @@ import {
   chartLabelWidth,
   fitChartLabel,
   formatChartShare,
+  CHART_PATTERNS,
   seriesPattern,
   chartToneColor,
   formatChartNumber,
@@ -562,7 +563,46 @@ describe('chart-base band, share and pattern helpers', () => {
     expect(seriesPattern(0)).toBe('');
     // one pattern per default tone, so no two default series share both
     expect(new Set([0, 1, 2, 3, 4, 5].map(seriesPattern)).size).toBe(6);
-    expect(seriesPattern(6)).toBe('');
+  });
+
+  it('B-048-T01: the first 36 default series each get a distinct tone and pattern pair; the pattern steps once per turn of the tones', () => {
+    const pairs = Array.from({ length: 36 }, (_, i) => `${seriesTone(i)}|${seriesPattern(i)}`);
+    expect(new Set(pairs).size).toBe(36);
+    // The first six keep today's look; the seventh is the first tone with the next pattern, not the first series again.
+    expect([0, 1, 2, 3, 4, 5].map(seriesPattern)).toEqual([...CHART_PATTERNS]);
+    expect(seriesTone(6)).toBe(seriesTone(0));
+    expect(seriesPattern(6)).toBe(CHART_PATTERNS[1]);
+    expect(seriesPattern(11)).toBe(CHART_PATTERNS[0]);
+    // Six series with a host's own tone, all the same, still differ by pattern.
+    expect(new Set([0, 1, 2, 3, 4, 5].map(seriesPattern)).size).toBe(6);
+  });
+});
+
+describe('bx-stacked-bar-chart series past six (B-048-T01)', () => {
+  @Component({
+    imports: [BxStackedBarChart],
+    template: `<bx-stacked-bar-chart label="Projects" [categories]="['Steps']" [series]="series" />`,
+  })
+  class ElevenHost {
+    readonly series = Array.from({ length: 11 }, (_, i) => ({
+      name: `Project ${i + 1}`,
+      values: [i + 1],
+    }));
+  }
+
+  it('the seventh series differs from the first in the chart and the legend', () => {
+    const fixture = TestBed.createComponent(ElevenHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const chartMarks = [...el.querySelectorAll('svg defs pattern path')].map((p) =>
+      p.getAttribute('d'),
+    );
+    // Series 1 has no overlay; series 7 (index 6) has one, so it is not the first series again.
+    expect(chartMarks).toContain(CHART_PATTERNS[1]);
+    const swatches = [...el.querySelectorAll('.legend svg.swatch')].map((s) => s.innerHTML);
+    expect(swatches.length).toBe(11);
+    expect(swatches[6]).not.toBe(swatches[0]);
+    expect(new Set(swatches).size).toBe(11);
   });
 });
 

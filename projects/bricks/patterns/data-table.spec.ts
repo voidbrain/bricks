@@ -671,3 +671,126 @@ describe('BxDataTable meter cell (F-044-T03)', () => {
     );
   });
 });
+
+describe('BxDataTable short cells stay on one line (B-046-T01)', () => {
+  const RECORD_COLUMNS: readonly TableColumn[] = [
+    { id: 'id', label: 'ID' },
+    { id: 'title', label: 'Title', wrap: true },
+    { id: 'steps', label: 'Steps', align: 'end' },
+    { id: 'updated', label: 'Updated' },
+    { id: 'act', label: 'Actions' },
+  ];
+  const RECORD_ROWS: readonly TableRow[] = [
+    {
+      id: 'f-141',
+      cells: {
+        id: '🧱 F-141',
+        title: 'A long title that may take several lines when the table is narrow',
+        steps: '4 of 5 steps',
+        updated: '13 Dec',
+        act: {
+          kind: 'actions',
+          actions: [
+            { id: 'open', label: 'Open' },
+            { id: 'check', label: 'Check' },
+          ],
+        },
+      },
+    },
+  ];
+
+  function setupRecords() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.columns.set(RECORD_COLUMNS);
+    fixture.componentInstance.rows.set(RECORD_ROWS);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    return { el, cells: [...el.querySelectorAll<HTMLElement>('tbody td')] };
+  }
+
+  it('only the column marked wrap wraps and takes the remaining width; ID, count, date and action cells stay on one line', () => {
+    const { el, cells } = setupRecords();
+    expect(cells.map((td) => td.hasAttribute('data-wrap'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(el.querySelector('thead th:nth-child(2)')!.hasAttribute('data-wrap')).toBe(true);
+    const space = cells.map((td) => getComputedStyle(td).whiteSpace);
+    expect(space).toEqual(['nowrap', 'normal', 'nowrap', 'nowrap', 'nowrap']);
+    expect(getComputedStyle(cells[1]!).inlineSize).toBe('100%');
+    expect(getComputedStyle(el.querySelector('.actions')!).flexWrap).toBe('nowrap');
+  });
+});
+
+describe('BxDataTable order column and the default order (B-047-T01)', () => {
+  const ORDER_COLUMNS: readonly TableColumn[] = [
+    { id: 'rank', label: '#', order: true, align: 'end' },
+    { id: 'name', label: 'Relay', sortable: true },
+    { id: 'queue', label: 'Queue', sortable: true, align: 'end' },
+  ];
+  const ORDER_ROWS: readonly TableRow[] = [
+    { id: 'north', cells: { rank: '1', name: 'Relay north', queue: '12' } },
+    { id: 'south', cells: { rank: '2', name: 'Relay south', queue: '4' } },
+    { id: 'east', cells: { rank: '10', name: 'Relay east', queue: '9' } },
+  ];
+
+  function setupOrder() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.columns.set(ORDER_COLUMNS);
+    fixture.componentInstance.rows.set(ORDER_ROWS);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const th = (i: number) => el.querySelectorAll<HTMLElement>('thead th')[i]!;
+    const button = (i: number) => th(i).querySelector('button')!;
+    const names = () =>
+      [...el.querySelectorAll('tbody tr')].map((tr) =>
+        tr.querySelectorAll('td')[1]!.textContent!.trim(),
+      );
+    const click = (i: number) => {
+      button(i).click();
+      fixture.detectChanges();
+    };
+    return { fixture, th, button, names, click };
+  }
+
+  it('the order column is shown, sortable and the default sort: ascending on it before any click', () => {
+    const { th, button, names } = setupOrder();
+    expect(button(0)).not.toBeNull();
+    expect(th(0).getAttribute('aria-sort')).toBe('ascending');
+    expect(button(0).querySelector('bx-icon')).not.toBeNull();
+    expect(th(1).getAttribute('aria-sort')).toBe('none');
+    expect(names()).toEqual(['Relay north', 'Relay south', 'Relay east']);
+  });
+
+  it("another column's third click returns to the default order, and aria-sort says the order column again", () => {
+    const { fixture, th, names, click } = setupOrder();
+    click(2);
+    expect(th(0).getAttribute('aria-sort')).toBe('none');
+    expect(th(2).getAttribute('aria-sort')).toBe('ascending');
+    expect(names()).toEqual(['Relay south', 'Relay east', 'Relay north']);
+    click(2);
+    expect(th(2).getAttribute('aria-sort')).toBe('descending');
+    click(2);
+    expect(th(2).getAttribute('aria-sort')).toBe('none');
+    expect(th(0).getAttribute('aria-sort')).toBe('ascending');
+    expect(names()).toEqual(['Relay north', 'Relay south', 'Relay east']);
+    expect(fixture.componentInstance.sorts().at(-1)).toBeNull();
+  });
+
+  it('a click on the order column reverses it (ranks compare as numbers); the next click returns to the default order', () => {
+    const { fixture, th, names, click } = setupOrder();
+    click(0);
+    expect(th(0).getAttribute('aria-sort')).toBe('descending');
+    expect(names()).toEqual(['Relay east', 'Relay south', 'Relay north']);
+    click(0);
+    expect(th(0).getAttribute('aria-sort')).toBe('ascending');
+    expect(names()).toEqual(['Relay north', 'Relay south', 'Relay east']);
+    expect(fixture.componentInstance.sorts()).toEqual([
+      { column: 'rank', direction: 'descending' },
+      null,
+    ]);
+  });
+});
