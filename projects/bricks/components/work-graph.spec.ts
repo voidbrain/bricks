@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   BxWorkGraph,
   layoutWorkGraph,
@@ -469,6 +469,55 @@ describe('BxWorkGraph (F-017-T03)', () => {
       new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true }),
     );
     expect(f.componentInstance.menu()).toBe('A');
+  });
+
+  it('asks for the menu on a right click and a touch long press, the browser menu kept when the menu is off (F-017-T26)', () => {
+    vi.useFakeTimers();
+    try {
+      const f = TestBed.createComponent(Host);
+      f.detectChanges();
+      const el = f.nativeElement as HTMLElement;
+      const card = el.querySelector('.bx-wg-node[data-node-id="B"]') as HTMLElement;
+      const right = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      card.dispatchEvent(right);
+      expect(f.componentInstance.menu()).toBe('B');
+      expect(right.defaultPrevented).toBe(true);
+
+      f.componentInstance.menu.set('');
+      const press = (id: string, hold: number, move = 0) => {
+        const target = el.querySelector(`.bx-wg-node[data-node-id="${id}"] .bx-wg-title`)!;
+        const at = { bubbles: true, pointerType: 'touch', pointerId: 7, clientX: 10, clientY: 10 };
+        target.dispatchEvent(new PointerEvent('pointerdown', at));
+        if (move)
+          target.dispatchEvent(
+            new PointerEvent('pointermove', { ...at, clientX: 10 + move, clientY: 10 }),
+          );
+        vi.advanceTimersByTime(hold);
+        target.dispatchEvent(new PointerEvent('pointerup', at));
+      };
+      press('C', 200);
+      expect(f.componentInstance.menu()).toBe('');
+      press('C', 300, 20);
+      expect(f.componentInstance.menu()).toBe('');
+      press('C', 600);
+      expect(f.componentInstance.menu()).toBe('C');
+      // The browser's own contextmenu after a long press does not ask twice.
+      f.componentInstance.menu.set('');
+      const after = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      el.querySelector('.bx-wg-node[data-node-id="C"]')!.dispatchEvent(after);
+      expect(after.defaultPrevented).toBe(true);
+      expect(f.componentInstance.menu()).toBe('');
+
+      f.componentInstance.withMenu.set(false);
+      f.detectChanges();
+      const plain = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      card.dispatchEvent(plain);
+      expect(plain.defaultPrevented).toBe(false);
+      press('B', 600);
+      expect(f.componentInstance.menu()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('marks a step that waits (done but not finished) on its full card, the words kept (F-017-T25)', () => {
