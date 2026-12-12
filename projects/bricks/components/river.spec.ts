@@ -949,3 +949,56 @@ describe('BxRiver queue heads (B-035-T01)', () => {
     expect(heads).toEqual(['Queue A Stack', 'Queue B starts 01:00 Stack']);
   });
 });
+
+// B-052 (found by 𖣂 NERV:B-343-T01): a live switch of the host's inputs (NERV's All steps: the stacked look on and
+// off) moves the cards; the lines are routed again on the new boxes, never left where the cards were.
+describe('BxRiver lines after a live switch (B-052)', () => {
+  type Box = readonly [left: number, top: number, width: number, height: number];
+  const rect = ([left, top, width, height]: Box) =>
+    ({
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+    }) as DOMRect;
+  const ends = (el: HTMLElement, line: string) => {
+    const d = el.querySelector(`.bx-wg-line[data-line="${line}"] .bx-wg-edge`)?.getAttribute('d');
+    const p = [...(d ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+    return { first: p[0], last: p.at(-1) };
+  };
+  const within = (p: number[] | undefined, [left, top, width, height]: Box) =>
+    !!p && p[0]! >= left && p[0]! <= left + width && p[1]! >= top && p[1]! <= top + height;
+
+  it('routes the lines again on the new card boxes when the stacked look switches', () => {
+    let layout: Record<string, Box> = {
+      a2: [0, 0, 100, 40],
+      b1: [112, 0, 100, 40],
+    };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.classList.contains('bx-rv')) return rect([0, 0, 1000, 1000]);
+      const id = this.getAttribute('data-batch-id') ?? this.getAttribute('data-pool-step');
+      return rect((id && layout[id]) || [0, 0, 0, 0]);
+    });
+    try {
+      const { fixture, el } = make();
+      fixture.detectChanges();
+      expect(within(ends(el, 'a2->b1').last, layout['b1']!)).toBe(true);
+      // The stacked look: taller cards, b1 lower down.
+      layout = { a2: [0, 0, 100, 160], b1: [112, 300, 100, 160] };
+      fixture.componentRef.setInput('stacked', true);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      const { first, last } = ends(el, 'a2->b1');
+      expect(within(first, layout['a2']!)).toBe(true);
+      expect(within(last, layout['b1']!)).toBe(true);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
