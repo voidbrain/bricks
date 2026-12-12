@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-033-T17",
+  "parent": "F-033",
+  "title": "bx-river trains: each CI job by name with its state in words, the reruns so far and an expected merge time; PR cells with project, ID and title",
+  "goal": "bx-river trains: each CI job by name with its state in words, the reruns so far and an expected merge time; PR cells with project, ID and title",
+  "status": "planned",
+  "acceptance": [
+    "Asked by 𖣂 NERV:F-191-T03 (Queue A batch 50): NERV's Landing zone needs, per train, each CI job by name with its state in words (queued, running, passed, failed, rerun, cancelled with no runner), the reruns so far and the expected merge time (host words), and PR cells that name their project icon and name, ID and title; RiverTrain and RiverPrCell (0.28.0) carry only a label, one state of passed, running, failed or waiting, a link and merged",
+    "Additive inputs, every word an input (English by default); a failed job a link that opens its run; spec and browser test with axe at 1440 and 320 px committed failing first; no release (the owner publishes)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 296,
+      "note": "Queue A batch 50, recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
