@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-033-T18",
+  "parent": "F-033",
+  "title": "bx-river: a running batch's arrow up to the Landing zone, saying it lands with the next train",
+  "goal": "A running batch can show an arrow up to the Landing zone with the host's words (\"lands with the next train\"), for 𖣂 NERV:F-181-T18",
+  "status": "planned",
+  "acceptance": [
+    "Demand: 𖣂 NERV:F-181-T18 (owner 2026-12-11, river v2 second pass, NERV docs/design/river-v2.md point 3 and its mock mock2.html): each running batch shows an arrow up to the Landing zone saying it lands with the next train. bx-river 0.28.0 has no field for it: RiverBatch and BatchBandItem carry no landing, so NERV cannot draw it without a selector into bx-river",
+    "An optional RiverBatch field (for example lands: string, the host's words) draws, on a running batch, a line or arrow from its band up to the Landing zone with those words beside it, one line with an ellipsis and the full text as the title; the words are text, never colour alone; no arrow when the field is absent or no Landing zone is drawn",
+    "A spec committed failing first; every theme and mode axe clean, reduced motion, 320 px (the phone's one queue at a time keeps the words); a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
