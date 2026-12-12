@@ -41,6 +41,7 @@ import {
   type WorkGraphNode,
   type WorkGraphProblem,
   type WorkGraphTreemapColorBy,
+  type WorkGraphTreemapSizeBy,
 } from './work-graph-layout';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 
@@ -437,6 +438,9 @@ const LASSO_MIN_DRAG = 4;
                 ></span>
                 @if (item.icon) {
                   <span aria-hidden="true">{{ item.icon }}</span>
+                }
+                @if (item.iconName) {
+                  <bx-icon [name]="item.iconName" />
                 }
                 <span>{{ item.label }}</span>
               </li>
@@ -851,8 +855,10 @@ export class BxWorkGraph {
   readonly showControls = input(false);
   /** Stage zoom multiplier (0.5 to 2). */
   readonly zoom = model(1);
-  /** How treemap boxes are coloured: project, area, or project-area (outer project, inner area). */
+  /** How treemap boxes are coloured: project, area, project-area (outer project, inner area) or category. */
   readonly treemapColorBy = input<WorkGraphTreemapColorBy>('project-area');
+  /** F-017-T19: what sizes a treemap box: hours left, or one step each. */
+  readonly treemapSizeBy = input<WorkGraphTreemapSizeBy>('hours');
   /** Show the area/project colour legend in non-treemap layouts too. */
   readonly showLegend = input(false);
   /** Caller's stable area order for 6×6 area colour/pattern assignment (F-017-T12). */
@@ -927,10 +933,20 @@ export class BxWorkGraph {
   }
 
   protected readonly treemap = computed(() =>
-    layoutTreemap(this.nodes(), 600, 320, { colorBy: this.treemapColorBy() }),
+    layoutTreemap(this.nodes(), 600, 320, {
+      colorBy: this.treemapColorBy(),
+      sizeBy: this.treemapSizeBy(),
+    }),
   );
   protected readonly legend = computed(() =>
-    workGraphColorLegend(this.nodes(), this.treemapColorBy() === 'project' ? 'project' : 'area'),
+    workGraphColorLegend(
+      this.nodes(),
+      this.treemapColorBy() === 'project'
+        ? 'project'
+        : this.treemapColorBy() === 'category'
+          ? 'category'
+          : 'area',
+    ),
   );
   protected readonly treeRows = computed(() =>
     layoutTreeRows(this.nodes(), this.edges(), this.goalId()),
@@ -1280,6 +1296,9 @@ export class BxWorkGraph {
       projectMark: node.projectIcon,
       projectLabel: node.project,
       area: node.area,
+      ...(this.treemapColorBy() === 'category'
+        ? { categoryIcon: node.categoryIcon, categoryLabel: node.categoryLabel }
+        : {}),
       tone: stepTone,
       areaStyle: areaSlot
         ? { area: node.area ?? node.project ?? '', colorSlot: areaSlot, pattern: 'solid' }

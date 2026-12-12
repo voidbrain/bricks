@@ -704,7 +704,9 @@ export function workGraphAreaLegend(
     });
 }
 
-export type WorkGraphTreemapColorBy = 'project' | 'area' | 'project-area';
+export type WorkGraphTreemapColorBy = 'project' | 'area' | 'project-area' | 'category';
+/** F-017-T19: what sizes a treemap box: its hours left (at least 1) or one step each. */
+export type WorkGraphTreemapSizeBy = 'hours' | 'steps';
 export const WORK_GRAPH_COLOR_SLOTS = [
   'accent',
   'ok',
@@ -721,6 +723,8 @@ export interface WorkGraphLegendItem {
   key: string;
   label: string;
   icon?: string;
+  /** A category's bricks icon name (F-017-T19), drawn beside its label. */
+  iconName?: string;
   tone: WorkGraphColorSlot;
 }
 
@@ -738,39 +742,57 @@ export interface WorkGraphTreemapRect {
   projectTone: WorkGraphColorSlot | null;
 }
 
-/** Deterministic colour legend mapping each distinct project or area on screen to a theme token slot. */
+/** A node's category key: its label, else its icon name. */
+function categoryKey(n: WorkGraphNode): string | undefined {
+  return n.categoryLabel ?? n.categoryIcon;
+}
+
+/** Deterministic colour legend mapping each distinct project, area or category on screen to a theme token slot. */
 export function workGraphColorLegend(
   nodes: readonly WorkGraphNode[],
-  by: 'project' | 'area',
+  by: 'project' | 'area' | 'category',
 ): WorkGraphLegendItem[] {
-  const keys = [
-    ...new Set(
-      nodes.map((n) => (by === 'project' ? n.project : n.area)).filter((v): v is string => !!v),
-    ),
-  ].sort();
+  const keyOf = (n: WorkGraphNode) =>
+    by === 'project' ? n.project : by === 'area' ? n.area : categoryKey(n);
+  const keys = [...new Set(nodes.map(keyOf).filter((v): v is string => !!v))].sort();
   return keys.map((key, idx) => {
-    const sample = nodes.find((n) => (by === 'project' ? n.project : n.area) === key);
+    const sample = nodes.find((n) => keyOf(n) === key);
     return {
       key,
       label: key,
       ...(by === 'project' && sample?.projectIcon ? { icon: sample.projectIcon } : {}),
+      ...(by === 'category' && sample?.categoryIcon ? { iconName: sample.categoryIcon } : {}),
       tone: WORK_GRAPH_COLOR_SLOTS[idx % WORK_GRAPH_COLOR_SLOTS.length]!,
     };
   });
 }
 
-/** Deterministic slice-and-dice treemap over nodes weighted by hours (minimum 1), coloured by project, area, or project-then-area. */
+/**
+ * Deterministic slice-and-dice treemap over nodes weighted by hours (minimum 1) or one step each, coloured by project,
+ * area, project-then-area or category.
+ */
 export function layoutTreemap(
   nodes: readonly WorkGraphNode[],
   width: number,
   height: number,
-  options: { colorBy?: WorkGraphTreemapColorBy } = {},
+  options: { colorBy?: WorkGraphTreemapColorBy; sizeBy?: WorkGraphTreemapSizeBy } = {},
 ): WorkGraphTreemapRect[] {
   if (!nodes.length || width <= 0 || height <= 0) return [];
   const colorBy = options.colorBy ?? 'project';
   const projectLegend = new Map(workGraphColorLegend(nodes, 'project').map((i) => [i.key, i.tone]));
   const areaLegend = new Map(workGraphColorLegend(nodes, 'area').map((i) => [i.key, i.tone]));
+  const categoryLegend = new Map(
+    workGraphColorLegend(nodes, 'category').map((i) => [i.key, i.tone]),
+  );
   const colorFor = (n: WorkGraphNode) => {
+    if (colorBy === 'category') {
+      const key = categoryKey(n) ?? null;
+      return {
+        colorKey: key,
+        tone: key ? (categoryLegend.get(key) ?? null) : null,
+        projectTone: null,
+      };
+    }
     const projectTone = n.project ? (projectLegend.get(n.project) ?? null) : null;
     if (colorBy === 'project')
       return { colorKey: n.project ?? null, tone: projectTone, projectTone };
@@ -779,7 +801,11 @@ export function layoutTreemap(
     return { colorKey: n.area ?? n.project ?? null, tone: areaTone ?? projectTone, projectTone };
   };
   const items = [...nodes]
-    .map((node) => ({ node, weight: Math.max(1, node.remainingHours ?? node.actualHours ?? 1) }))
+    .map((node) => ({
+      node,
+      weight:
+        options.sizeBy === 'steps' ? 1 : Math.max(1, node.remainingHours ?? node.actualHours ?? 1),
+    }))
     .sort(
       (a, b) =>
         b.weight - a.weight || a.node.rank - b.node.rank || a.node.id.localeCompare(b.node.id),

@@ -3176,6 +3176,45 @@ test.describe('catalogue', () => {
     await expect(graph.locator('td[data-column="done"] .bx-wg-cell-item')).toHaveCount(2);
   });
 
+  test('bx-work-graph (F-017-T19): a treemap coloured by category with its icon on each box, sized by hours or steps, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('[data-testid="work-graph-board"]');
+    await graph.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+    await expect(graph.locator('[data-testid="bx-wg-legend"] li')).toHaveText([
+      'Code',
+      'Design',
+      'Docs',
+    ]);
+    const tile = (id: string) => graph.locator(`.bx-wg-tm-tile[data-node-id="${id}"]`);
+    await expect(tile('K-03').locator('.bx-sc-cat')).toHaveAttribute('title', 'Design');
+    const size = async (id: string) =>
+      (await tile(id).boundingBox())!.width * (await tile(id).boundingBox())!.height;
+    expect(await size('K-01')).toBeGreaterThan(await size('K-02'));
+    await section.locator('[data-testid="work-graph-size-by"]').click();
+    expect(Math.abs((await size('K-01')) - (await size('K-02')))).toBeLessThan(2);
+    for (const w of [1280, 320]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="work-graph-board"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, `base at ${w}`).toEqual([]);
+    }
+    for (const theme of THEMES) {
+      const board = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`,
+      );
+      await board.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations, theme).toEqual([]);
+    }
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

@@ -196,6 +196,14 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
             }
+            @if (item().categoryIcon) {
+              <bx-icon
+                class="bx-sc-cat"
+                [name]="item().categoryIcon!"
+                [label]="item().categoryLabel ?? ''"
+                [attr.title]="item().categoryLabel || null"
+              />
+            }
             <span class="bx-sc-id">{{ item().id }}</span>
             <span class="bx-sc-title">{{ item().title }}</span>
           </span>

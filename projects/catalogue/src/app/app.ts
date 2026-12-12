@@ -86,6 +86,7 @@ import {
   type WorkGraphKanbanColumn,
   type WorkGraphLabels,
   type WorkGraphMatrixFold,
+  type WorkGraphTreemapSizeBy,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
 import {
@@ -850,7 +851,7 @@ const SPRITE =
         [edges]="[]"
       />
       <p class="hint">
-        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify.
+        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify; as a treemap, boxes take their category's colour and icon.
       </p>
       <p>
         <button
@@ -861,6 +862,15 @@ const SPRITE =
           (click)="workGraphToVerify.set(!workGraphToVerify())"
         >
           Hide To verify
+        </button>
+        <button
+          type="button"
+          class="demo-button"
+          data-testid="work-graph-size-by"
+          [attr.aria-pressed]="workGraphSizeBy() === 'steps'"
+          (click)="workGraphSizeBy.set(workGraphSizeBy() === 'hours' ? 'steps' : 'hours')"
+        >
+          Treemap: one box per step
         </button>
       </p>
       <bx-work-graph
@@ -874,6 +884,8 @@ const SPRITE =
         [edges]="[]"
         [matrixFolded]="workGraphFold()"
         [showToVerify]="workGraphToVerify()"
+        treemapColorBy="category"
+        [treemapSizeBy]="workGraphSizeBy()"
         (foldChange)="workGraphFold.set($event)"
       />
 
@@ -2087,6 +2099,7 @@ export class App {
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
   protected readonly workGraphToVerify = signal(true);
+  protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
     ['K-01', 'Draft the form', 'ui', 'in-progress', 3, 'Code'],
@@ -2107,6 +2120,7 @@ export class App {
     area: area as string,
     kanban: kanban as WorkGraphKanbanColumn,
     categoryLabel: category as string,
+    categoryIcon: { Code: 'code', Design: 'area', Docs: 'docs' }[category as string],
   }));
   protected readonly workGraphItalian: Partial<WorkGraphLabels> = {
     graph: 'Grafo',
