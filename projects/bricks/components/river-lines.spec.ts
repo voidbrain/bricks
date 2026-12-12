@@ -98,3 +98,84 @@ describe('routeLines (B-040)', () => {
     );
   });
 });
+
+// B-049 (𖣂 NERV owner 2026-12-12, two River screenshots: lines over the batch cards and the pool's chips, over the
+// column beside the river, in bundles at the batch rows): two queues of four stacked bands, the pool's chips below,
+// the river's own box. Every segment stays in the gutters inside the river, and two lines are never closer than 2 px
+// on a common run, so each reads as its own track.
+describe('routeLines in a full river (B-049)', () => {
+  const col = (q: number) => q * 252;
+  const band = (q: number, row: number) => box(col(q), 24 + row * 128, 240, 120);
+  const chip = (row: number, left = 0) => box(left, 560 + row * 28, 300, 24);
+  const river = new Map<string, LineBox>([
+    ...[0, 1, 2, 3].map((r) => [`a${r + 1}`, band(0, r)] as const),
+    ...[0, 1, 2, 3].map((r) => [`b${r + 1}`, band(1, r)] as const),
+    ['S-1', chip(0)],
+    ['S-2', chip(1)],
+    ['S-3', chip(2)],
+    ['S-4', chip(3)],
+    ['S-5', chip(4, 320)],
+  ]);
+  const bounds: LineBox = { left: 0, top: 0, right: 900, bottom: 720 };
+  const riverGutters = [-6, 246, 498];
+  const riverLinks = [
+    { from: 'a1', to: 'a2' },
+    { from: 'a2', to: 'a3' },
+    { from: 'a3', to: 'a4' },
+    { from: 'b1', to: 'b2' },
+    { from: 'b2', to: 'b3' },
+    { from: 'b3', to: 'b4' },
+    { from: 'a1', to: 'b3' },
+    { from: 'b1', to: 'a3' },
+    { from: 'b2', to: 'a4' },
+    { from: 'a1', to: 'a4' },
+    { from: 'a2', to: 'S-1' },
+    { from: 'b4', to: 'S-2' },
+    { from: 'a4', to: 'S-3' },
+    { from: 'b3', to: 'S-4' },
+    { from: 'a1', to: 'S-4' },
+    { from: 'b1', to: 'S-5' },
+    { from: 'a3', to: 'S-5' },
+  ];
+  const routed = routeLines(riverLinks, river, riverGutters, bounds);
+  const near = (a: readonly [Point, Point], b: readonly [Point, Point]) => {
+    const [[ax1, ay1], [ax2, ay2]] = a;
+    const [[bx1, by1], [bx2, by2]] = b;
+    const run = (p1: number, p2: number, q1: number, q2: number) =>
+      Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
+    if (ax1 === ax2 && bx1 === bx2 && Math.abs(ax1 - bx1) < 2) return run(ay1, ay2, by1, by2) > 0.5;
+    if (ay1 === ay2 && by1 === by2 && Math.abs(ay1 - by1) < 2) return run(ax1, ax2, bx1, bx2) > 0.5;
+    return false;
+  };
+
+  it('draws every line, never over a band or a chip, in straight runs', () => {
+    routed.forEach((d, i) => {
+      expect(d, `${riverLinks[i]!.from}->${riverLinks[i]!.to}`).not.toBeNull();
+      for (const s of segments(points(d!))) {
+        expect(s[0][0] === s[1][0] || s[0][1] === s[1][1]).toBe(true);
+        for (const [id, b] of river) expect(inside(s, b), `${d} crosses ${id}`).toBe(false);
+      }
+    });
+  });
+
+  it('keeps every segment inside the river', () => {
+    for (const d of routed)
+      for (const [x, y] of points(d!)) {
+        expect(x, d!).toBeGreaterThanOrEqual(bounds.left);
+        expect(x, d!).toBeLessThanOrEqual(bounds.right);
+        expect(y, d!).toBeGreaterThanOrEqual(bounds.top);
+        expect(y, d!).toBeLessThanOrEqual(bounds.bottom);
+      }
+  });
+
+  it('gives each line its own track: no two closer than 2 px on a common run', () => {
+    const drawn = routed.map((d) => segments(points(d!)));
+    drawn.forEach((a, i) =>
+      drawn.slice(i + 1).forEach((b, j) => {
+        for (const s of a)
+          for (const t of b)
+            expect(near(s, t), `${routed[i]} and ${routed[i + 1 + j]}`).toBe(false);
+      }),
+    );
+  });
+});
