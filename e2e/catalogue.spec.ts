@@ -3158,6 +3158,24 @@ test.describe('catalogue', () => {
     await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
   });
 
+  test('bx-work-graph (F-017-T18): the Kanban has a To verify column after In PR, which the host can hide', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="base"]');
+    const graph = section.locator('[data-testid="work-graph-board"]');
+    await expect(graph.locator('thead .bx-wg-fold')).toHaveText([
+      'in-progress',
+      'in-pr',
+      'to verify',
+      'planned',
+      'done',
+    ]);
+    await expect(graph.locator('td[data-column="to-verify"] .bx-wg-cell-item')).toHaveCount(1);
+    await section.locator('[data-testid="work-graph-to-verify"]').click();
+    await expect(graph.locator('td[data-column="to-verify"]')).toHaveCount(0);
+    await expect(graph.locator('td[data-column="done"] .bx-wg-cell-item')).toHaveCount(2);
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {

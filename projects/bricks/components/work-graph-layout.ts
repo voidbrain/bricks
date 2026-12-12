@@ -3,7 +3,8 @@
 // No framework imports, no graph library, no calendar dates, no three-point (PERT) estimates.
 
 export type WorkGraphNodeState = 'done' | 'available' | 'locked' | 'blocked';
-export type WorkGraphKanbanColumn = 'in-progress' | 'in-pr' | 'planned' | 'done';
+/** `to-verify` (F-017-T18): merged, only its closing left. */
+export type WorkGraphKanbanColumn = 'in-progress' | 'in-pr' | 'to-verify' | 'planned' | 'done';
 export type WorkGraphLayoutMode =
   'queue' | 'situation' | 'matrix' | 'treemap' | 'tree' | 'list' | 'fixed' | 'free';
 export type WorkGraphMatrixRowBy = 'area' | 'project' | 'queue' | 'lane';
@@ -590,28 +591,35 @@ const STATE_COLUMNS: readonly WorkGraphNodeState[] = ['available', 'locked', 'bl
 const KANBAN_COLUMNS: readonly WorkGraphKanbanColumn[] = [
   'in-progress',
   'in-pr',
+  'to-verify',
   'planned',
   'done',
 ];
 
-/** Matrix: rows by area, project, queue or lane; columns by state, Kanban or forecast week. */
+/**
+ * Matrix: rows by area, project, queue or lane; columns by state, Kanban or forecast week. With `toVerify: false` the
+ * Kanban has no To verify column and its cards sit in Done.
+ */
 export function layoutMatrix(
   nodes: readonly WorkGraphNode[],
-  options: { rowsBy: WorkGraphMatrixRowBy; columnsBy: WorkGraphMatrixColumnBy },
+  options: { rowsBy: WorkGraphMatrixRowBy; columnsBy: WorkGraphMatrixColumnBy; toVerify?: boolean },
 ): WorkGraphMatrix {
+  const toVerify = options.toVerify ?? true;
   const ordered = [...nodes].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id));
   const rowKey = (n: WorkGraphNode): string => n[options.rowsBy] ?? 'unassigned';
   const colKey = (n: WorkGraphNode): string => {
     if (options.columnsBy === 'state') return n.state;
-    if (options.columnsBy === 'kanban')
-      return n.kanban ?? (n.state === 'done' ? 'done' : 'planned');
+    if (options.columnsBy === 'kanban') {
+      const column = n.kanban ?? (n.state === 'done' ? 'done' : 'planned');
+      return column === 'to-verify' && !toVerify ? 'done' : column;
+    }
     return n.week ?? 'unscheduled';
   };
   const columns: string[] =
     options.columnsBy === 'state'
       ? [...STATE_COLUMNS]
       : options.columnsBy === 'kanban'
-        ? [...KANBAN_COLUMNS]
+        ? KANBAN_COLUMNS.filter((c) => toVerify || c !== 'to-verify')
         : [...new Set(ordered.map(colKey))].sort();
   const rowKeys = [...new Set(ordered.map(rowKey))].sort();
   const rows: WorkGraphMatrixRow[] = rowKeys.map((key) => {

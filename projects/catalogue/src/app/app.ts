@@ -850,7 +850,18 @@ const SPRITE =
         [edges]="[]"
       />
       <p class="hint">
-        A board: fold a row or column head to its count (the fold is kept by the host).
+        A board: fold a row or column head to its count (the fold is kept by the host); merged cards wait in To verify.
+      </p>
+      <p>
+        <button
+          type="button"
+          class="demo-button"
+          data-testid="work-graph-to-verify"
+          [attr.aria-pressed]="!workGraphToVerify()"
+          (click)="workGraphToVerify.set(!workGraphToVerify())"
+        >
+          Hide To verify
+        </button>
       </p>
       <bx-work-graph
         data-testid="work-graph-board"
@@ -862,6 +873,7 @@ const SPRITE =
         [nodes]="workGraphBoardNodes"
         [edges]="[]"
         [matrixFolded]="workGraphFold()"
+        [showToVerify]="workGraphToVerify()"
         (foldChange)="workGraphFold.set($event)"
       />
 
@@ -2074,12 +2086,14 @@ export class App {
   protected readonly workGraphVisible = signal<readonly string[]>([]);
   protected readonly workGraphLines = signal<'gaps' | 'under'>('gaps');
   protected readonly workGraphShape = signal<'rounded' | 'square'>('rounded');
+  protected readonly workGraphToVerify = signal(true);
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
     ['K-01', 'Draft the form', 'ui', 'in-progress', 3, 'Code'],
     ['K-02', 'Check the import', 'core', 'in-pr', 1, 'Code'],
     ['K-03', 'Name the colours', 'ui', 'planned', 2, 'Design'],
     ['K-04', 'Write the help page', 'docs', 'planned', 1, 'Docs'],
+    ['K-06', 'Merge the parser', 'core', 'to-verify', 0.5, 'Code'],
     ['K-05', 'Sort the list', 'core', 'done', 1, 'Code'],
   ].map(([id, label, area, kanban, hours, category], i) => ({
     id: id as string,

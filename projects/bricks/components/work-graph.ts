@@ -31,6 +31,7 @@ import {
   type WorkGraphAreaStyle,
   type WorkGraphColorSlot,
   type WorkGraphEdge,
+  type WorkGraphKanbanColumn,
   type WorkGraphLayoutMode,
   type WorkGraphLineMode,
   type WorkGraphLineShape,
@@ -73,6 +74,11 @@ export interface WorkGraphLabels {
   needs: string;
   /** On a card that waits on the focused card. */
   waits: string;
+  /** Kanban column heads (F-017-T18); Done uses `done`. */
+  inProgress: string;
+  inPr: string;
+  toVerify: string;
+  planned: string;
 }
 
 const ENGLISH: WorkGraphLabels = {
@@ -96,6 +102,10 @@ const ENGLISH: WorkGraphLabels = {
   blocked: 'blocked',
   needs: 'needed',
   waits: 'waits',
+  inProgress: 'in-progress',
+  inPr: 'in-pr',
+  toVerify: 'to verify',
+  planned: 'planned',
 };
 
 /** A card's or line's place in the focused card's chain. */
@@ -293,7 +303,7 @@ const LASSO_MIN_DRAG = 4;
                     <th scope="col" [class.bx-wg-folded]="isFolded('column', col)">
                       <ng-container
                         [ngTemplateOutlet]="foldHead"
-                        [ngTemplateOutletContext]="{ kind: 'column', key: col, text: col }"
+                        [ngTemplateOutletContext]="{ kind: 'column', key: col, text: columnWord(col) }"
                       />
                     </th>
                   }
@@ -829,6 +839,8 @@ export class BxWorkGraph {
   readonly matrixRowsBy = input<WorkGraphMatrixRowBy>('area');
   /** Column axis in matrix layout: state, kanban or week. */
   readonly matrixColumnsBy = input<WorkGraphMatrixColumnBy>('kanban');
+  /** F-017-T18: show the Kanban's To verify column; false puts its cards in Done. */
+  readonly showToVerify = input(true);
   /** F-017-T17: the matrix row and column heads folded; pass it back from `foldChange` to keep it. */
   readonly matrixFolded = input<WorkGraphMatrixFold>({ rows: [], columns: [] });
   /** A matrix row or column head was folded or unfolded: the whole fold after the change. */
@@ -869,6 +881,7 @@ export class BxWorkGraph {
     layoutMatrix(this.nodes(), {
       rowsBy: this.matrixRowsBy(),
       columnsBy: this.matrixColumnsBy(),
+      toVerify: this.showToVerify(),
     }),
   );
   protected readonly fold = linkedSignal(() => this.matrixFolded());
@@ -885,6 +898,20 @@ export class BxWorkGraph {
       kind === 'row' ? { rows: next, columns: f.columns } : { rows: f.rows, columns: next };
     this.fold.set(out);
     this.foldChange.emit(out);
+  }
+
+  /** A Kanban column's head in the host's words; other columns show their key. */
+  protected columnWord(column: string): string {
+    if (this.matrixColumnsBy() !== 'kanban') return column;
+    const w = this.words();
+    const byColumn: Record<WorkGraphKanbanColumn, string> = {
+      'in-progress': w.inProgress,
+      'in-pr': w.inPr,
+      'to-verify': w.toVerify,
+      planned: w.planned,
+      done: w.done,
+    };
+    return byColumn[column as WorkGraphKanbanColumn] ?? column;
   }
 
   /** How many cards a folded row or column holds. */
