@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-033-T15",
+  "parent": "F-033",
+  "title": "bx-river: every future group and milestone folds, the fold state given by the host, and a folded group's lines end at its head",
+  "goal": "A host can fold and unfold every pool group and milestone and keep the choice",
+  "status": "planned",
+  "acceptance": [
+    "Every pool group (today, tomorrow, each day, next week, later) and every milestone folds to its count and hours and unfolds on click or Enter/Space (aria-expanded); the open groups are an input/output pair ([(expanded)]) so the host keeps the choice on the device; a folded group's dependency lines end at its head instead of at hidden chips; spec and browser test with axe at 1440 and 320 px; demand: NERV:F-181-T28 (owner 2026-12-12)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
