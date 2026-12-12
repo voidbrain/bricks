@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-047-t01"></a>B-047-T01 — bx-data-table: an order column and a third click back to the default order | — | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19 |
+| 🟢 Small | <a id="b-047-t01"></a>B-047-T01 — bx-data-table: an order column and a third click back to the default order | — | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -40,7 +40,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-047-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19. — |
+| PR / evidence | Steps: B-047-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
@@ -68,7 +68,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-046-t01"></a>B-046-T01 — bx-data-table: short cells stay on one line; only the wrap column wraps | — | 0 h | 1.5 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19 |
+| 🟡 Medium | <a id="b-046-t01"></a>B-046-T01 — bx-data-table: short cells stay on one line; only the wrap column wraps | — | 0 h | 1.5 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -78,7 +78,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-046-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19. — |
+| PR / evidence | Steps: B-046-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
@@ -275,7 +275,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-041-t01"></a>B-041-T01 — bx-river passes a stacked band's step card click on as stepOpen | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18 |
+| 🟢 Small | <a id="b-041-t01"></a>B-041-T01 — bx-river passes a stacked band's step card click on as stepOpen | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -285,7 +285,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-041-T01: [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18. [bricks#270](https://github.com/voidbrain/bricks/pull/270) (records) |
+| PR / evidence | Steps: B-041-T01: [PR #270](https://github.com/voidbrain/bricks/pull/270) recorded by 𖣂 NERV Queue A batch 34; [PR #273](https://github.com/voidbrain/bricks/pull/273) release 0.25.0; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. [bricks#270](https://github.com/voidbrain/bricks/pull/270) (records) |
 | Opened | 2026-12-11 |
 | Verification | Pending |
 | Reviewed | 2026-12-11 |
@@ -351,7 +351,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) | — | 0 h | 1 h | Implemented; verification pending | library | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18 |
+| 🟢 Small | <a id="b-044-t01"></a>B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) | — | 0 h | 1 h | Implemented; verification pending | library | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -361,7 +361,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-044-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
+| PR / evidence | Steps: B-044-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. Recorded in [#278](https://github.com/voidbrain/bricks/pull/278) |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
@@ -389,7 +389,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-048-t01"></a>B-048-T01 — Unique tone and pattern pairs for up to 36 series | — | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19 |
+| 🟢 Small | <a id="b-048-t01"></a>B-048-T01 — Unique tone and pattern pairs for up to 36 series | — | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -399,7 +399,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-048-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19. — |
+| PR / evidence | Steps: B-048-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
@@ -736,7 +736,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-051-t01"></a>F-051-T01 — bx-toolbar and bx-toolbar-group | — | 0 h | 2 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19 |
+| 🟡 Medium | <a id="f-051-t01"></a>F-051-T01 — bx-toolbar and bx-toolbar-group | — | 0 h | 2 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -746,7 +746,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-051-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19. — |
+| PR / evidence | Steps: F-051-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |

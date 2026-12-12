@@ -6,6 +6,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-12
+
+Toolbar, table and chart fixes for 𖣂 NERV (owner 2026-12-12): bx-toolbar on one row (F-051), table order column (B-047), short cells on one line (B-046), 36 distinct chart series (B-048), the planner chip's time (B-044) and stacked river card clicks (B-041). **Behaviour change:** bx-data-table cells no longer wrap unless their column sets `wrap`; mark long-text columns.
+
 ### Added
 - `bx-toolbar` and `bx-toolbar-group` (F-051-T01, for 𖣂 NERV's Workshop toolbar, owner 2026-12-12: "i asked you to separate buttons but to use toolbars, not to go new line"): a named `role="toolbar"` whose groups sit on one row apart by a themed separator (new tokens `--bx-toolbar-gap`, `--bx-toolbar-separator`), a whole group moving to the next line only when the row is out of room; one tab stop with ArrowLeft, ArrowRight, Home and End across the groups, the keys left to text fields and selects; labels beside their controls. Nothing breaks.
 - `bx-data-table` order column (B-047-T01, for 𖣂 NERV's Summary areas and records tables, owner 2026-12-12: "when you order by another how do you reorder by priority?"): a `TableColumn` with `order` holds the host's own order (a rank number); it is shown, sortable and the default sort, so before any click and after a header's third click its header says ascending (`aria-sort`, chevron) and the rows come in the host's order; its own first click reverses it. Without an `order` column nothing changes.
