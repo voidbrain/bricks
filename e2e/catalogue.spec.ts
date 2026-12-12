@@ -789,6 +789,36 @@ test.describe('catalogue', () => {
     expect(widths.page).toBeLessThanOrEqual(widths.window);
   });
 
+  test('B-048-T01: eleven chart series have eleven different tone and pattern pairs in the legend and the chart, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const chart = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`,
+      );
+      // Each legend swatch: its fill colour and the pattern path drawn over it.
+      const pairs = await chart.locator('.legend svg.swatch').evaluateAll((swatches) =>
+        swatches.map((sw) => {
+          const fill = getComputedStyle(sw.querySelector('rect')!).fill;
+          const ref = sw.querySelector('[fill^="url("]')?.getAttribute('fill')?.slice(5, -1);
+          const mark = ref
+            ? document.getElementById(ref)?.querySelector('path')?.getAttribute('d')
+            : '';
+          return `${fill}|${mark ?? ''}`;
+        }),
+      );
+      expect(pairs.length).toBe(11);
+      expect(new Set(pairs).size).toBe(11);
+      // The chart draws the seventh series with a pattern; the first has none.
+      expect(await chart.locator('svg defs pattern').count()).toBeGreaterThanOrEqual(10);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe in every theme', async ({
     page,
   }) => {

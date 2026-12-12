@@ -1242,6 +1242,14 @@ const SPRITE =
             categoryHeader="Repository"
           />
         </div>
+        <!-- B-048-T01: eleven series; the seventh on is the first tones with the next patterns, never a repeat. -->
+        <bx-stacked-bar-chart
+          data-testid="stacked-eleven"
+          [label]="'Steps by project, eleven projects (' + key + ')'"
+          [categories]="['Open', 'Done']"
+          [series]="elevenSeries"
+          categoryHeader="State"
+        />
         <bx-donut-chart
           [label]="'Battery states (' + key + ')'"
           unit="packs"
@@ -1474,6 +1482,10 @@ export class App {
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month' },
   ];
+  protected readonly elevenSeries = Array.from({ length: 11 }, (_, i) => ({
+    name: `Project ${i + 1}`,
+    values: [i + 2, 11 - i],
+  }));
   protected readonly workshopViews = [
     { icon: 'graph', label: 'Graph' },
     { icon: 'tree', label: 'Tree' },
