@@ -1134,6 +1134,55 @@ test.describe('catalogue', () => {
     }
   });
 
+  test("scrollbars under a host wrapper with no theme (B-050-T01): thin and hidden until hovered or focused, then the host's muted colour; nothing else of the foundations", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      document.body.removeAttribute('data-bx-theme');
+      const host = document.createElement('div');
+      host.setAttribute('data-bx-host', '');
+      host.setAttribute('data-testid', 'host-probe');
+      host.style.cssText =
+        '--bx-text-muted: rgb(1, 2, 3); --bx-text: rgb(4, 5, 6); color-scheme: dark';
+      const area = document.createElement('div');
+      area.setAttribute('data-testid', 'host-scroll');
+      area.tabIndex = 0;
+      area.style.cssText = 'block-size: 60px; overflow: auto';
+      area.textContent = 'Scrolled text. '.repeat(200);
+      host.append(area);
+      const plain = document.createElement('div');
+      plain.setAttribute('data-testid', 'plain-probe');
+      document.body.prepend(host, plain);
+    });
+    const area = page.locator('[data-testid="host-scroll"]');
+    const bar = () =>
+      area.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { width: s.scrollbarWidth, color: s.scrollbarColor };
+      });
+    const away = () => page.mouse.move(0, 0);
+    const hidden = 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)';
+    await away();
+    expect(await bar()).toEqual({ width: 'thin', color: hidden });
+    await area.hover();
+    await expect.poll(async () => (await bar()).color).toMatch(/^rgb\(1, 2, 3\)/);
+    await away();
+    await area.focus();
+    await expect.poll(async () => (await bar()).color).toMatch(/^rgb\(1, 2, 3\)/);
+    await area.blur();
+    expect((await bar()).color).toBe(hidden);
+    // The hook brings no font, colour or background of its own.
+    const look = (id: string) =>
+      page.locator(`[data-testid="${id}"]`).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { font: s.fontFamily, background: s.backgroundColor, color: s.color };
+      });
+    const plain = await look('plain-probe');
+    expect({ ...(await look('host-probe')), color: plain.color }).toEqual(plain);
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect((await bar()).color).toBe('auto');
+  });
+
   test('no control is drawn in light colours in a dark theme or a dark host wrapper (B-037-T01)', async ({
     page,
   }) => {
