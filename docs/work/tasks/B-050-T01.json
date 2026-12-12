@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-050-T01",
+  "parent": "B-050",
+  "title": "F-048's scrollbars under data-bx-host too",
+  "goal": "F-048's scrollbars under data-bx-host too",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 282,
+      "note": "recorded by 𖣂 NERV Queue A batch 40"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-049-T01",
+  "parent": "B-049",
+  "title": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
+  "goal": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 282,
+      "note": "recorded by 𖣂 NERV Queue A batch 40"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
