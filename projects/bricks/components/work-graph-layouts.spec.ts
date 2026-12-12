@@ -11,6 +11,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
   workGraphColorLegend,
@@ -662,5 +663,97 @@ describe('BxWorkGraph move earlier and later on a card (F-017-T20)', () => {
     f.componentInstance.movable.set(false);
     f.detectChanges();
     expect(el.querySelector('[data-testid^="bx-wg-move"]')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [nodes]="nodes"
+      [edges]="edges"
+      [movable]="true"
+      [cardHeight]="cardHeight()"
+      [dashedKinds]="['flow']"
+      [nodeTemplate]="body"
+    />
+    <ng-template #body let-n><span class="host-title">{{ n.label }}</span></ng-template>
+  `,
+})
+class SittingHost {
+  readonly cardHeight = signal<number | null>(null);
+  readonly nodes: WorkGraphNode[] = [
+    node('alpha:F-001-T01', { rank: 1, shortName: 'F-001-T01', slack: null, remainingHours: 1 }),
+    node('alpha:F-001-T02', { rank: 2, shortName: 'F-001-T02' }),
+    node('alpha:F-001-T03', { rank: 3 }),
+  ];
+  readonly edges: WorkGraphEdge[] = [
+    { from: 'alpha:F-001-T01', to: 'alpha:F-001-T02', kind: 'flow' },
+    { from: 'alpha:F-001-T02', to: 'alpha:F-001-T03' },
+  ];
+}
+
+describe('BxWorkGraph queue layout for a host Graph (F-017-T27)', () => {
+  const card = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+
+  it('puts the move buttons in the card foot beside the meta, never over it', () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const c = card(el, 'alpha:F-001-T01');
+    expect(c.querySelector(':scope > .bx-wg-move')).toBeNull();
+    const foot = c.querySelector('.bx-sc-foot')!;
+    expect(foot.querySelector(':scope > .bx-wg-node-meta')).not.toBeNull();
+    expect(foot.querySelector(':scope > .bx-wg-move')).not.toBeNull();
+    expect(foot.querySelector('.bx-wg-node-meta .bx-wg-move')).toBeNull();
+  });
+
+  it("names the move buttons and lines by a node's short name when it has one, else by its id", () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const later = (id: string) =>
+      card(el, id).querySelector('[data-testid="bx-wg-move-later"] button')!;
+    expect(later('alpha:F-001-T01').getAttribute('aria-label')).toBe('Move later F-001-T01');
+    expect(later('alpha:F-001-T03').getAttribute('aria-label')).toBe('Move later alpha:F-001-T03');
+    expect(
+      el.querySelector('[data-line="alpha:F-001-T01->alpha:F-001-T02"]')?.getAttribute('aria-label'),
+    ).toBe('Line from F-001-T01 to F-001-T02');
+    expect(
+      el.querySelector('[data-line="alpha:F-001-T02->alpha:F-001-T03"]')?.getAttribute('aria-label'),
+    ).toBe('Line from F-001-T02 to alpha:F-001-T03');
+  });
+
+  it('takes a host card height, for a title on up to three lines', () => {
+    const tall = layoutWorkGraph([node('A'), node('B', { rank: 2 })], [], 1, { cardHeight: 140 });
+    expect(tall.nodes.map((p) => p.height)).toEqual([140, 140]);
+    expect(tall.nodes[1]!.y - tall.nodes[0]!.y).toBeGreaterThanOrEqual(140);
+    expect(layoutSituationTree([node('A')], [], { cardHeight: 140 }).nodes[0]!.height).toBe(140);
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(card(el, 'alpha:F-001-T01').style.height).toBe('104px');
+    f.componentInstance.cardHeight.set(140);
+    f.detectChanges();
+    expect(card(el, 'alpha:F-001-T01').style.height).toBe('140px');
+  });
+
+  it('says the state once when the slack is unknown', () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const meta = card(el, 'alpha:F-001-T01').querySelector('.bx-wg-node-meta')!;
+    expect(meta.textContent?.replace(/\s+/g, ' ').trim()).toBe('ready · 1h');
+  });
+
+  it('draws the edge kinds the host names dashed, apart from dependencies', () => {
+    const f = TestBed.createComponent(SittingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const line = (from: string, to: string) =>
+      el.querySelector(`[data-line="alpha:${from}->alpha:${to}"]`)!;
+    expect(line('F-001-T01', 'F-001-T02').hasAttribute('data-dashed')).toBe(true);
+    expect(line('F-001-T02', 'F-001-T03').hasAttribute('data-dashed')).toBe(false);
   });
 });
