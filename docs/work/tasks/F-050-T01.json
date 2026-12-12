@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-050-T01",
+  "parent": "F-050",
+  "title": "bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft",
+  "goal": "The owner reads a run's steps, their order, cost and the slow one at a glance",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-12 in chat, after reading Agno AgentOS: \"Their trace view ... a draft before? ... using Clay?\"",
+    "Built from the owner-reviewed Clay draft (clay:F-006-T01); a spec committed failing first: a tree of spans (id, parent, label, kind, start, end, model, tokensIn, tokensOut) draws as rows indented by depth with a bar on a shared time axis; folding a parent hides its children; the slowest step marked; a row's detail on select (output); keyboard (arrows, Enter), named for screen readers; 320 px stacks the bar under the label; every theme; axe; catalogue entry with invented data; style-guide line; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [
+    "clay:F-006-T01"
+  ],
+  "resources": [
+    "projects/bricks/components",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-050.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:fast"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-11",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 274,
+      "note": "recorded"
+    }
+  ]
+}
