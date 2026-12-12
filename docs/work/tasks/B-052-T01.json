@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-052-T01",
+  "parent": "B-052",
+  "title": "Route the river's lines again when its bands fold or unfold",
+  "goal": "Route the river's lines again when its bands fold or unfold",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first: after the stacked queues change, routeLines runs again on the new card boxes, so every line starts at its card's bottom and ends at its card's top in the new layout, inside the river's bounds"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-12",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
