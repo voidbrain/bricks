@@ -124,6 +124,9 @@ export type WorkGraphHighlight = 'lineage' | 'dim';
 /** Lines are drawn for what is on screen plus this margin, never for the whole graph. */
 const VIEW_MARGIN = 400;
 /** A press that moves less than this many pixels is a click, not a lasso. */
+/** F-017-T26: how long a touch is held on a card before it asks for the menu, and how far it may drift. */
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_SLOP = 8;
 const LASSO_MIN_DRAG = 4;
 
 /**
@@ -249,7 +252,11 @@ const LASSO_MIN_DRAG = 4;
                   [attr.data-state]="p.node.state"
                   [attr.data-highlight]="cardHighlight(p.node.id)"
                   [attr.data-role]="roles().get(p.node.id) ?? null"
-                  (pointerdown)="modified = hasModifier($event)"
+                  (pointerdown)="modified = hasModifier($event); pressStart($event, p.node.id)"
+                  (pointermove)="pressMove($event)"
+                  (pointerup)="pressEnd()"
+                  (pointercancel)="pressEnd()"
+                  (contextmenu)="contextMenu($event, p.node.id)"
                   (click)="cardClick($event, p.node.id)"
                   [style.left.px]="p.x"
                   [style.top.px]="p.y"
@@ -850,7 +857,7 @@ export class BxWorkGraph {
   readonly selectionToggle = output<{ id: string; range: boolean }>();
   /** A rubber band dragged on the empty stage touched these cards; `add` is true with Shift (add to the selection). */
   readonly lassoSelect = output<{ ids: readonly string[]; add: boolean }>();
-  /** The ⋯ button, the Menu key or Shift+F10 asked for a card's menu. */
+  /** The ⋯ button, the Menu key, Shift+F10, a right click or a touch long press asked for a card's menu. */
   readonly menuRequest = output<string>();
   /** `gaps`: lines routed between the cards; `under`: straight lines under the cards, raised when lit. */
   readonly lines = input<WorkGraphLineMode>('gaps');
@@ -1076,6 +1083,7 @@ export class BxWorkGraph {
   constructor() {
     const host = this.host;
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.pressEnd());
     effect(() => {
       if (!this.onScreen()) return;
       const ids = this.visibleNodeIds();
@@ -1186,6 +1194,47 @@ export class BxWorkGraph {
       height: Math.abs(l.y1 - l.y0),
     };
   });
+
+  /** F-017-T26: a touch held on a card, until it asks for the card's menu. */
+  private press: { id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null =
+    null;
+  /** A long press asked for the menu: the browser's own contextmenu that may follow does not ask again. */
+  private pressed = false;
+
+  protected pressStart(ev: PointerEvent, id: string): void {
+    this.pressEnd();
+    this.pressed = false;
+    if (!this.menu() || ev.pointerType !== 'touch') return;
+    const timer = setTimeout(() => {
+      this.press = null;
+      this.pressed = true;
+      this.menuRequest.emit(id);
+    }, LONG_PRESS_MS);
+    this.press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, timer };
+  }
+
+  protected pressMove(ev: PointerEvent): void {
+    const p = this.press;
+    if (p?.id === ev.pointerId && Math.hypot(ev.clientX - p.x, ev.clientY - p.y) > LONG_PRESS_SLOP)
+      this.pressEnd();
+  }
+
+  protected pressEnd(): void {
+    if (this.press) clearTimeout(this.press.timer);
+    this.press = null;
+  }
+
+  /** F-017-T26: a right click (or the browser's long press) asks for the card's menu when the menu is on. */
+  protected contextMenu(ev: MouseEvent, id: string): void {
+    if (!this.menu()) return;
+    ev.preventDefault();
+    this.pressEnd();
+    if (this.pressed) {
+      this.pressed = false;
+      return;
+    }
+    this.menuRequest.emit(id);
+  }
 
   protected hasModifier(ev: MouseEvent): boolean {
     return ev.ctrlKey || ev.metaKey || ev.shiftKey;
@@ -1329,6 +1378,7 @@ export class BxWorkGraph {
       critical: node.critical,
       categoryIcon: node.categoryIcon,
       categoryLabel: node.categoryLabel,
+      waiting: node.waiting,
     };
   }
 

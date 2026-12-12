@@ -33,6 +33,8 @@ export interface WorkGraphNode {
   /** F-006-T18: the step's category icon (a bricks icon name) and its label, shown on its card. */
   categoryIcon?: string;
   categoryLabel?: string;
+  /** F-017-T25: the host's words for a step done but not finished (in an open PR, to verify); its card is striped. */
+  waiting?: string;
   /** F-017-T10: caller-defined node kind (for example 'sephirah', 'note', 'box') and optional coordinates. */
   kind?: string;
   x?: number;

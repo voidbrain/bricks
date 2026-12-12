@@ -1949,6 +1949,7 @@ export class App {
       slack: null,
       state: 'done',
       critical: false,
+      waiting: 'to verify',
     },
     {
       id: 'S-02',

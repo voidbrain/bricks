@@ -1134,6 +1134,56 @@ test.describe('catalogue', () => {
     }
   });
 
+  test("scrollbars under a host wrapper with no theme (B-050-T01): thin and hidden until hovered or focused, then the host's muted colour; nothing else of the foundations", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      document.body.removeAttribute('data-bx-theme');
+      const host = document.createElement('div');
+      host.setAttribute('data-bx-host', '');
+      host.setAttribute('data-testid', 'host-probe');
+      host.style.cssText =
+        '--bx-text-muted: rgb(1, 2, 3); --bx-text: rgb(4, 5, 6); color-scheme: dark';
+      const area = document.createElement('div');
+      area.setAttribute('data-testid', 'host-scroll');
+      area.tabIndex = 0;
+      area.style.cssText = 'block-size: 60px; overflow: auto';
+      area.textContent = 'Scrolled text. '.repeat(200);
+      host.append(area);
+      const plain = document.createElement('div');
+      plain.setAttribute('data-testid', 'plain-probe');
+      document.body.prepend(host, plain);
+    });
+    const area = page.locator('[data-testid="host-scroll"]');
+    const bar = () =>
+      area.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { width: s.scrollbarWidth, color: s.scrollbarColor };
+      });
+    // The host sits at the top of the page: away is well below it.
+    const away = () => page.mouse.move(0, 400);
+    const hidden = 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)';
+    await away();
+    expect(await bar()).toEqual({ width: 'thin', color: hidden });
+    await area.hover();
+    await expect.poll(async () => (await bar()).color).toMatch(/^rgb\(1, 2, 3\)/);
+    await away();
+    await area.focus();
+    await expect.poll(async () => (await bar()).color).toMatch(/^rgb\(1, 2, 3\)/);
+    await area.blur();
+    expect((await bar()).color).toBe(hidden);
+    // The hook brings no font, colour or background of its own.
+    const look = (id: string) =>
+      page.locator(`[data-testid="${id}"]`).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { font: s.fontFamily, background: s.backgroundColor, color: s.color };
+      });
+    const plain = await look('plain-probe');
+    expect({ ...(await look('host-probe')), color: plain.color }).toEqual(plain);
+    await page.emulateMedia({ forcedColors: 'active' });
+    expect((await bar()).color).toBe('auto');
+  });
+
   test('no control is drawn in light colours in a dark theme or a dark host wrapper (B-037-T01)', async ({
     page,
   }) => {
@@ -1782,7 +1832,7 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('river lines (B-040): arrowheads from bottom edge to top edge, in the gutters, no shared paths, every theme and 320 px', async ({
+  test('river lines (B-040, B-049): arrowheads from bottom edge to top edge, in the gutters inside the river, no shared paths, every theme and 320 px', async ({
     page,
   }) => {
     const geometry = (river: Locator) =>
@@ -1817,10 +1867,10 @@ test.describe('catalogue', () => {
             arrow: !!root.querySelector(`marker[id="${marker}"]`),
           };
         });
-        return { cards: [...cards.entries()], lines };
+        return { cards: [...cards.entries()], lines, width: origin.width, height: origin.height };
       });
     const check = async (river: Locator) => {
-      const { cards, lines } = await geometry(river);
+      const { cards, lines, width, height } = await geometry(river);
       const box = new Map(cards);
       expect(lines.length).toBeGreaterThan(0);
       const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
@@ -1844,8 +1894,36 @@ test.describe('catalogue', () => {
             expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
           }
       });
-      const keys = segs.flatMap((s) => s.map(([[ax, ay], [bx, by]]) => `${ax},${ay},${bx},${by}`));
-      expect(new Set(keys).size).toBe(keys.length);
+      // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
+      for (const l of lines)
+        for (const [x, y] of l.points) {
+          expect(
+            x >= 0 && x <= width && y >= 0 && y <= height,
+            `${l.from}->${l.to} leaves the river`,
+          ).toBe(true);
+        }
+      const run = (p1: number, p2: number, q1: number, q2: number) =>
+        Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
+      segs.forEach((a, i) =>
+        segs.slice(i + 1).forEach((b, j) => {
+          for (const [[ax1, ay1], [ax2, ay2]] of a)
+            for (const [[bx1, by1], [bx2, by2]] of b) {
+              const near =
+                (ax1 === ax2 &&
+                  bx1 === bx2 &&
+                  Math.abs(ax1 - bx1) < 2 &&
+                  run(ay1, ay2, by1, by2) > 0.5) ||
+                (ay1 === ay2 &&
+                  by1 === by2 &&
+                  Math.abs(ay1 - by1) < 2 &&
+                  run(ax1, ax2, bx1, bx2) > 0.5);
+              expect(
+                near,
+                `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
+              ).toBe(false);
+            }
+        }),
+      );
     };
     for (const theme of THEMES) {
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
@@ -3507,6 +3585,97 @@ test.describe('catalogue', () => {
       for (const theme of THEMES) {
         const results = await new AxeBuilder({ page })
           .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+  });
+
+  test('bx-work-graph (F-017-T25): a step that waits is striped with a muted id and title, its words on the card, restored on hover and focus, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const card = section
+          .locator('bx-work-graph')
+          .first()
+          .locator('.bx-wg-node[data-node-id="S-01"] .bx-sc');
+        await card.scrollIntoViewIfNeeded();
+        await expect(card).toHaveAttribute('data-waiting', '');
+        await expect(card).toContainText('to verify');
+        await expect(card).toHaveCSS('background-image', /repeating-linear-gradient/);
+        const colours = await card.evaluate((el) => {
+          const probe = (v: string) => {
+            const s = document.createElement('span');
+            s.style.color = `var(${v})`;
+            el.append(s);
+            const c = getComputedStyle(s).color;
+            s.remove();
+            return c;
+          };
+          return { muted: probe('--bx-text-muted'), text: probe('--bx-text') };
+        });
+        const title = card.locator('.bx-sc-title');
+        await page.mouse.move(0, 0);
+        await expect(title).toHaveCSS('color', colours.muted);
+        await card.hover();
+        await expect(title).toHaveCSS('color', colours.text);
+        await page.mouse.move(0, 0);
+        await card.locator('.bx-wg-title').focus();
+        await expect(title).toHaveCSS('color', colours.text);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-01"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations, `${theme} at ${width}`).toEqual([]);
+      }
+    }
+  });
+
+  test('bx-work-graph (F-017-T26): a right click and a touch long press ask for the card menu, the browser menu kept with the menu off, axe clean in every theme and at 320 px', async ({
+    page,
+  }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const events = section.locator('[data-testid="work-graph-events"]');
+        const card = section
+          .locator('bx-work-graph')
+          .first()
+          .locator('.bx-wg-node[data-node-id="S-02"]');
+        await card.scrollIntoViewIfNeeded();
+        await card.locator('.bx-wg-title').click({ button: 'right' });
+        await expect(events).toHaveText('menuRequest: S-02');
+        const other = section
+          .locator('bx-work-graph')
+          .first()
+          .locator('.bx-wg-node[data-node-id="S-03"] .bx-wg-title');
+        await other.dispatchEvent('pointerdown', {
+          pointerType: 'touch',
+          pointerId: 3,
+          bubbles: true,
+        });
+        await page.waitForTimeout(700);
+        await other.dispatchEvent('pointerup', {
+          pointerType: 'touch',
+          pointerId: 3,
+          bubbles: true,
+        });
+        await expect(events).toHaveText('menuRequest: S-03');
+        const kept = await section
+          .locator('[data-testid="work-graph-it"] .bx-wg-node[data-node-id="S-02"]')
+          .evaluate((el) => {
+            const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+            el.dispatchEvent(ev);
+            return !ev.defaultPrevented;
+          });
+        expect(kept, theme).toBe(true);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-02"]`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(results.violations, `${theme} at ${width}`).toEqual([]);

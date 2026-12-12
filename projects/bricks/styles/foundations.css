@@ -13,22 +13,28 @@
 /*
  * Scrollbars (F-048): thin, in the theme's colours, drawn only while the area is hovered (a wheel or a drag scrolls
  * under the pointer) or holds keyboard focus; hidden they keep their room, so nothing shifts. Mono and forced
- * colours keep them visible.
+ * colours keep them visible. B-050: the same under a host wrapper (`data-bx-host`, no theme), in the host's colours.
  */
 [data-bx-theme],
-[data-bx-theme] * {
+[data-bx-theme] *,
+[data-bx-host],
+[data-bx-host] * {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 [data-bx-theme]:is(:hover, :focus-within),
 [data-bx-theme] :is(:hover, :focus-within),
+[data-bx-host]:is(:hover, :focus-within),
+[data-bx-host] :is(:hover, :focus-within),
 [data-bx-theme][data-bx-accent='mono'],
 [data-bx-theme][data-bx-accent='mono'] * {
   scrollbar-color: var(--bx-scrollbar-thumb) var(--bx-scrollbar-track);
 }
 @media (forced-colors: active) {
   [data-bx-theme],
-  [data-bx-theme] * {
+  [data-bx-theme] *,
+  [data-bx-host],
+  [data-bx-host] * {
     scrollbar-color: auto !important;
   }
 }
