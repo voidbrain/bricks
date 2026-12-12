@@ -40,5 +40,12 @@
   ],
   "areas": [
     "library"
+  ],
+  "relates": [
+    {
+      "step": "F-017-T17",
+      "kind": "distinct",
+      "why": "F-017-T17 (implemented) folds a head; this step adds host content in a head and a recap in the folded cell it leaves"
+    }
   ]
 }
