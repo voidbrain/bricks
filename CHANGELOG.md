@@ -6,6 +6,12 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-river` folds (F-033-T15, for 𖣂 NERV:F-181-T28, owner 2026-12-12): every pool group with steps and every milestone given the new optional `steps` (the pool step ids it waits on) is a fold button (`aria-expanded`, click, Enter or Space) named by its label, its count and its hours, the sum of its chips' hours read from their `meta` ("next week · 6 steps · 7 h"); a milestone unfolded lists its steps as chips. The open groups and milestones are `[(openGroups)]` (ids; null, the default, keeps groups without a `count` open), so the host keeps them on the device. A folded group's dependency lines end at its head instead of at hidden chips. New words `step` (a count of one) and `hours`. A group with steps now always shows its count and hours in its label; nothing else breaks.
+
+### Fixed
+- `bx-river` routes its dependency lines again when the host switches an input that moves the cards (B-052-T01, found by 𖣂 NERV:B-343-T01 with its All steps toggle): the stacked look, the pool and its folded groups, milestones, trains, Blocked, Parked, lanes and the A/B split; the lines no longer end where the cards were. Nothing breaks.
+
 ## [0.29.0] - 2026-12-13
 
 ### Added
