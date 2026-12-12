@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Fixed
+- `bx-calendar` planner chips with a start time fit a narrow cell (B-044-T01, for 𖣂 NERV:B-326-T01, the 320 px plan column): a chip narrower than 4em, too narrow for its icon and time on one line, shows the time alone, so it no longer wraps to a second line that overflows the square cell (axe could not judge the time's contrast). The chip's name is unchanged. Nothing breaks.
 - `bx-river` passes a stacked band's step card click on (B-041-T01, found by 𖣂 NERV:F-181-T16, river v2 Stack): a click on a step card in a band's stacked look now emits the river's `stepOpen` with the card's id, as pool chips and Parked rows do. Nothing breaks.
 
 ## [0.26.0] - 2026-12-12

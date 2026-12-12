@@ -934,8 +934,8 @@ const SPRITE =
           { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
         ]"
         [nightSlots]="[
-          { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned', time: { start: '23:30', end: '05:30' } },
-          { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned' },
+          { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
+          { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned', time: { start: '23:30', end: '03:30' } },
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
         (daySelect)="calendarEvent.set('day: ' + ($event ?? 'none'))"

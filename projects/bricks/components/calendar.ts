@@ -642,6 +642,12 @@ function mondayOf(day: number): number {
         display: none;
       }
     }
+    /* B-044: narrower than its icon and time on one line, a chip with a start time shows the time alone. */
+    @container (max-width: 4em) {
+      .bx-cal-chip bx-icon:has(+ .bx-cal-chip-time) {
+        display: none;
+      }
+    }
     .bx-cal-chip.night {
       line-height: 22px;
       cursor: pointer;

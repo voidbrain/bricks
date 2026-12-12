@@ -4775,10 +4775,12 @@ test.describe('catalogue', () => {
       const session = planner.locator('[data-cal-session="P-S1"]');
       const night = planner.locator('[data-cal-night="P-N1"]');
       for (const chip of [session, night]) {
-        await expect(chip.locator('bx-icon')).toBeVisible();
         await expect(chip.locator('.bx-cal-chip-words')).toBeHidden();
         expect(await cut(chip), theme).toEqual([]);
       }
+      // B-044-T01 (deliberate change): a chip with a start time too narrow for icon and time on one line shows the time alone
+      await expect(session.locator('bx-icon')).toBeHidden();
+      await expect(night.locator('bx-icon')).toBeVisible();
       await expect(session.locator('.bx-cal-chip-time')).toHaveText('19:00');
       await expect(session).toHaveAttribute('title', '19:00 Review');
       await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);

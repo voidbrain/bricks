@@ -4,7 +4,7 @@
   "parent": "B-044",
   "title": "bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower)",
   "goal": "bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A spec or e2e test committed failing first: in the planner look at a 320 px column, every chip with a start time (session and night) keeps its icon and time inside its 37 px chip (or shows the time alone when narrower), no word cut, axe decides its contrast (no partially obscured text); every theme; then NERV passes {start, end} from plan-column.ts (nerv:B-326-T01)",
     "Relates: B-039 (closed 2026-12-12, released in v0.25.0: chips show the time only when the host passes a start)"
