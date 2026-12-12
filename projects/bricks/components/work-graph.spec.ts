@@ -471,6 +471,22 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(f.componentInstance.menu()).toBe('A');
   });
 
+  it('marks a step that waits (done but not finished) on its full card, the words kept (F-017-T25)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) =>
+      ns.map((n) => (n.id === 'A' ? { ...n, waiting: 'in PR #12' } : n)),
+    );
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const waiting = el.querySelector('.bx-wg-node[data-node-id="A"] .bx-sc') as HTMLElement;
+    expect(waiting.hasAttribute('data-waiting')).toBe(true);
+    expect(waiting.textContent).toContain('Spec');
+    expect(waiting.textContent).toContain('in PR #12');
+    expect(
+      el.querySelector('.bx-wg-node[data-node-id="B"] .bx-sc')!.hasAttribute('data-waiting'),
+    ).toBe(false);
+  });
+
   it('shows an Eva glyph per state beside the state word, and the consumer handle (F-017-T06)', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { rank: 4, state: 'blocked' })]);
