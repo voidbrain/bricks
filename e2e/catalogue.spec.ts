@@ -2815,12 +2815,13 @@ test.describe('catalogue', () => {
           .toBe(true);
         await page.mouse.wheel(0, 400);
         expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
-        // A drag on empty space (a queue head) pans; a press on a band does not, and its click still opens it.
+        // A drag on empty space (the past's head; F-033-T19 and F-033-T21, deliberate change: the queue heads moved
+        // under the now line) pans; a press on a band does not, and its click still opens it.
         await area.evaluate((el) => {
           el.scrollTop = 0;
           el.scrollIntoView({ block: 'center' });
         });
-        const head = (await river.locator('.bx-rv-head').first().boundingBox())!;
+        const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(
           (el, [x, y]) => {
@@ -2840,8 +2841,10 @@ test.describe('catalogue', () => {
         await expect.poll(top).toBeGreaterThanOrEqual(70);
         // Pressed and moved past the pan threshold, a band never starts a pan (opening it may shift the layout, and the
         // browser's scroll anchoring with it, so the scroll offset is not the measure); its click still opens it.
-        await area.evaluate((el) => (el.scrollTop = 0));
-        const band = (await river.locator('[data-batch-id="r-1"]').boundingBox())!;
+        await river
+          .locator('[data-batch-id="r-2"]')
+          .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        const band = (await river.locator('[data-batch-id="r-2"]').boundingBox())!;
         await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2);
         await page.mouse.down();
         await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
@@ -2849,8 +2852,9 @@ test.describe('catalogue', () => {
         await expect(area).not.toHaveAttribute('data-panning');
         await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
         await page.mouse.up();
-        await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-1');
+        await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-2');
         // Keys scroll the focused area.
+        await area.evaluate((el) => (el.scrollTop = 0));
         await area.focus();
         await page.keyboard.press('PageDown');
         await expect.poll(top).toBeGreaterThan(0);
