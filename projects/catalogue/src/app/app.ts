@@ -1037,6 +1037,35 @@ const SPRITE =
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
 
+      <h4>Planner as NERV's mock (F-033-T23)</h4>
+      <bx-calendar
+        data-testid="calendar-mock"
+        [label]="'Plan (' + key + ')'"
+        anchorDate="2026-12-11"
+        [planner]="true"
+        [showLabel]="false"
+        weekFrom="anchor"
+        [dayMarks]="false"
+        [showNights]="mockNights()"
+        [showSessions]="mockMe()"
+        legend="☾ a night, the face your session; each says kept or planned in words, the border only repeats it."
+        [sessions]="[
+          { id: 'M-S1', date: '2026-12-11', label: 'Session', items: [], state: 'kept' },
+          { id: 'M-S2', date: '2026-12-13', label: 'Session', items: [], state: 'planned' },
+          { id: 'M-S3', date: '2026-12-16', label: 'Session', items: [], state: 'planned' },
+        ]"
+        [nightSlots]="[
+          { id: 'M-N1', date: '2026-12-11', items: [], hours: 3, model: 'local', state: 'kept' },
+          { id: 'M-N2', date: '2026-12-12', items: [], hours: 3, model: 'local', state: 'planned' },
+          { id: 'M-N3', date: '2026-12-13', items: [], hours: 3, model: 'local', state: 'planned' },
+          { id: 'M-N4', date: '2026-12-15', items: [], hours: 3, model: 'local', state: 'planned' },
+        ]"
+        selectedDay="2026-12-11"
+      >
+        <bx-toggle bx-calendar-tools [(checked)]="mockNights">Nights</bx-toggle>
+        <bx-toggle bx-calendar-tools [(checked)]="mockMe">Me</bx-toggle>
+      </bx-calendar>
+
       <h3>Loading</h3>
       <div data-testid="loading" aria-busy="true">
         <bx-skeleton label="Loading the queue" />
@@ -2451,6 +2480,9 @@ export class App {
     },
   ]);
   protected readonly calendarEvent = signal('');
+  /** F-033-T23: the mock planner's two layers, shown or hidden by its toggles. */
+  protected readonly mockNights = signal(true);
+  protected readonly mockMe = signal(true);
   protected readonly calendarNightSlots: CalendarNightSlot[] = [
     {
       id: 'N-1',
