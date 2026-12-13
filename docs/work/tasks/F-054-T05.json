@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-054-T05",
+  "parent": "F-054",
+  "title": "Board: ellipse and line shapes, and lasso selection",
+  "goal": "The board draws the shapes a drawing tool palette offers",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'a Photoshop-style tool palette: select, line, arrow, rectangle, ellipse and other shapes, text, a freehand lasso to select, pan and zoom'",
+    "Item kinds ellipse and line (two end points, the arrow styles of F-054-T03 without a head) in the board schema and the add, move and resize operations; a freehand lasso selects the items it encloses (the bx-work-graph lasso of F-017-T15 as the model); keyboard paths for each",
+    "Unit and browser tests, axe clean in every theme, catalogue demo; in the release with F-054-T04 or the next one"
+  ],
+  "dependsOn": [
+    "F-054-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

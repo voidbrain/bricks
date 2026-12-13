@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-055-T03",
+  "parent": "F-055",
+  "title": "bx-theme-switch: theme, mode and accent from the themes API, live",
+  "goal": "Any app switches its Bricks theme with one part instead of its own selects",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'switch the board's and the mock's Bricks theme live (Simple, dark, and the new Blueprint theme), so one mock is seen in each theme'",
+    "bx-theme-switch lists THEMES, MODE_CHOICES and the accents THEME_ACCENTS allows for the chosen theme (the Blueprint theme of F-053 when it lands), emits a ThemeChoice and can set the three attributes on a target element; the catalogue's own switcher is replaced by it",
+    "Unit and browser tests, axe clean in every theme, catalogue demo; released"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-055-T02",
+  "parent": "F-055",
+  "title": "bx-tool-palette: a vertical tool strip, one tool active, shortcuts and tooltips",
+  "goal": "Pick a drawing tool as in an image editor",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'select, line, arrow, rectangle, ellipse and other shapes, text, a freehand lasso to select, pan and zoom. A vertical tool strip, one tool active at a time, keyboard shortcuts, tooltips'",
+    "bx-tool-palette takes a list of tools (id, icon, label, shortcut) and emits the active one; one active at a time (a radio group with arrow keys), each shortcut selects its tool unless focus is in a text field, a tooltip shows label and shortcut; vertical by default, horizontal as an option; fits in a bx-floating-panel",
+    "Unit and browser tests, axe clean in every theme, catalogue demo"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

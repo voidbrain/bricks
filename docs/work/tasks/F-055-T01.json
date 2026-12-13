@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-055-T01",
+  "parent": "F-055",
+  "title": "bx-floating-panel: drag by the title bar, minimise by clicking it, position kept",
+  "goal": "bx-floating-panel: drag by the title bar, minimise by clicking it, position kept",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~22:30 (via the coordinator): 'a floating panel you can drag and minimize by clicking its title bar, keeping its position'; 🗺️ OpenBando's app-panel (src/app/ui/panel/panel.ts) is the model and its first adopter (openbando:F-059-T01)",
+    "bx-floating-panel: projected content; dragged by its title bar (pointer, and arrow keys on the focused title bar); a click on the title bar (not a drag) minimises and restores it; its position and minimised state kept under a storage key the caller names and restored on load, kept inside the window when the window shrinks; a slot for header actions and an optional resize, so OpenBando's transparent and tips buttons fit",
+    "Unit and browser tests, axe clean in every theme, catalogue demo; released"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
