@@ -4,6 +4,7 @@ import {
   BxBoardCard,
   BxSurface,
   applyBoardOps,
+  boardSurfaceSchemaV2,
   validateSurfaceResult,
   type BoardLabels,
   type BoardOp,
@@ -320,6 +321,13 @@ const boardV2 = (patch: Record<string, unknown> = {}) => {
 const propsV2 = () => (validateSurfaceResult(boardV2()) as { surface: BoardSurface }).surface.props;
 
 describe('board surface version 2 (F-054-T01, T02)', () => {
+  it('has a version 2 schema with the new kinds and fields', () => {
+    expect(boardSurfaceSchemaV2.properties.version).toEqual({ const: 2 });
+    const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
+    expect(item.properties.kind.enum).toEqual(['box', 'note', 'group', 'text', 'project']);
+    expect(Object.keys(item.properties)).toEqual(expect.arrayContaining(['icon', 'description']));
+  });
+
   it('accepts text and project items on a version 2 board, and keeps version 1 frozen', () => {
     const r = validateSurfaceResult(boardV2());
     expect(r.ok && r.surface).toEqual(boardV2());
