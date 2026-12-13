@@ -39,6 +39,10 @@
     {
       "pr": 301,
       "note": "batch 25: route against nearby row bands only, no route at width 0"
+    },
+    {
+      "pr": 302,
+      "note": "released in 0.30.1"
     }
   ],
   "areas": [
