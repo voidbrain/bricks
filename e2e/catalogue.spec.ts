@@ -2731,6 +2731,43 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('calendar planner as the mock (F-033-T23): one head row with the host toggles, seven days from the anchor day, a legend; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const cal = page.locator(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`);
+      await cal.scrollIntoViewIfNeeded();
+      const week = (await cal.locator('[data-cal-view="week"]').boundingBox())!;
+      const nights = (await cal.getByRole('switch', { name: 'Nights' }).boundingBox())!;
+      // One row: the toggles beside Week | Month, at the far end.
+      expect(Math.abs(nights.y + nights.height / 2 - (week.y + week.height / 2))).toBeLessThan(6);
+      expect(nights.x).toBeGreaterThan(week.x + 100);
+      await expect(cal.locator('.bx-cal-title')).toHaveCount(0);
+      await expect(cal.locator('[data-cal-mark-mode]')).toHaveCount(0);
+      await expect(cal.locator('[data-cal-day]').first()).toHaveAttribute(
+        'data-cal-day',
+        '2026-12-11',
+      );
+      await expect(cal.locator('.bx-cal-wd').first()).toHaveText('Thu');
+      await expect(cal.locator('.bx-cal-legend')).toContainText('a night');
+      await cal.getByRole('switch', { name: 'Nights' }).click();
+      await expect(cal.locator('[data-cal-night]')).toHaveCount(0);
+      await cal.getByRole('switch', { name: 'Nights' }).click();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="calendar-mock"]').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('calendar planner chips (B-044-T01): at 320 px a chip with a start time keeps its icon and time inside, or the time alone; axe in every theme', async ({
     page,
   }) => {
