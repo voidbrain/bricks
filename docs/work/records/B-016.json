@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-016",
+  "kind": "bug",
+  "title": "Component parts use generic class names (panel, tab, tablist) that a host page's global CSS can reach",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

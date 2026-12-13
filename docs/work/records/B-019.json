@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-019",
+  "kind": "bug",
+  "title": "The root package.json version stays 0.5.0 while the library is at 0.19.0",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

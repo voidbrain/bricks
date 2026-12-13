@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-043",
+  "kind": "bug",
+  "title": "bx-step-card box: the button's name contains its visible text",
+  "priority": "P2",
+  "opened": "2026-12-12",
+  "reviewed": "2026-12-12"
+}

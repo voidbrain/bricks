@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-044",
+  "kind": "feature",
+  "title": "bx-data-table: a cell that starts with a colour square in an area's colour",
+  "priority": "P2",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

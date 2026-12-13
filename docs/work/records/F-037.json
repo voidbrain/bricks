@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-037",
+  "kind": "feature",
+  "title": "A browser terminal and windows with magnetic borders, for NERV's Coding page",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}
