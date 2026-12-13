@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-053-T01",
+  "parent": "B-053",
+  "title": "Bound bx-river's line routing time on a river with many text boxes",
+  "goal": "Bound bx-river's line routing time on a river with many text boxes",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first: routeLines on 8 cards, one fold head, 1150 text obstacles over a 34 000 px river and 44 lines finishes within a bounded time (for example under 200 ms in the unit run), and the river routes once when it opens, not before its width is known",
+    "The lines keep their routes: the existing river and routeLines specs pass unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
