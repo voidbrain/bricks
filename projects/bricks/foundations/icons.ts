@@ -93,7 +93,7 @@ export const ICONS = {
   // F-047-T01: bx-copy-block's copy button (𖣂 NERV F-207-T01): two sheets, one over the other.
   copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
   // F-033-T24: a band's step ticks (𖣂 NERV F-181-T33's mock): the step now a filled dot, a step to do an empty circle.
-  dot: ['M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z', 'M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z'],
+  dot: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z', 'M12 12h.01'],
   circle: ['M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z'],
 } as const satisfies Record<string, readonly string[]>;
 
