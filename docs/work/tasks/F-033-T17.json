@@ -40,6 +40,10 @@
     {
       "pr": 303,
       "note": "Queue D batch 1"
+    },
+    {
+      "pr": 305,
+      "note": "released in 0.31.0"
     }
   ],
   "areas": [
