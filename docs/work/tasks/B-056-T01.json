@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-056-T01",
+  "parent": "B-056",
+  "title": "bx-river draws NERV's River as fast as 0.31.0 did",
+  "goal": "bx-river draws NERV's River as fast as 0.31.0 did",
+  "status": "planned",
+  "acceptance": [
+    "A spec committed failing first that times routeLines (or a river open) on a river of 0.32.0's shape (queue heads under the now line, past rows, flow rows, a time rail) within a bound near 0.31.0's; NERV's test/workshop-river-budget.browser.mjs passes on the release (River within twice the Timeline plus 50 ms)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 311,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
