@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "F-055-T03",
-  "parent": "F-055",
+  "id": "F-056-T03",
+  "parent": "F-056",
   "title": "bx-theme-switch: theme, mode and accent from the themes API, live",
   "goal": "Any app switches its Bricks theme with one part instead of its own selects",
   "status": "planned",

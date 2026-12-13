@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "F-055-T01",
-  "parent": "F-055",
+  "id": "F-056-T01",
+  "parent": "F-056",
   "title": "bx-floating-panel: drag by the title bar, minimise by clicking it, position kept",
   "goal": "bx-floating-panel: drag by the title bar, minimise by clicking it, position kept",
   "status": "planned",

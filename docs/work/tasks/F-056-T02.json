@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "F-055-T02",
-  "parent": "F-055",
+  "id": "F-056-T02",
+  "parent": "F-056",
   "title": "bx-tool-palette: a vertical tool strip, one tool active, shortcuts and tooltips",
   "goal": "Pick a drawing tool as in an image editor",
   "status": "planned",
