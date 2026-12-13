@@ -50,19 +50,51 @@ export interface RiverBatch extends BatchBandItem {
   readonly dependsOn?: readonly string[];
   /** A past batch's train (a `RiverTrain` id, F-033-T07): it is drawn under that train once the train landed. */
   readonly train?: string;
+  /**
+   * A running batch's words for its train (F-033-T18), such as "lands with the next train": an arrow up to the
+   * Landing zone with these words above its band, drawn only while a train lands.
+   */
+  readonly lands?: string;
 }
 
 /** A check's state, said in words (F-033-T07). */
 export const RIVER_CHECK_STATES = ['passed', 'running', 'failed', 'waiting'] as const;
 export type RiverCheckState = (typeof RIVER_CHECK_STATES)[number];
 
-/** One PR of a train: its label ("#1446"), its checks' state and an optional link. */
+/** A CI job's state on a train, always shown in words (F-033-T17). */
+export const RIVER_JOB_STATES = [
+  'queued',
+  'running',
+  'passed',
+  'failed',
+  'rerun',
+  'cancelled',
+] as const;
+export type RiverJobState = (typeof RIVER_JOB_STATES)[number];
+
+/** One CI job of a train (F-033-T17): its name, its state in words, optional detail and run link when failed. */
+export interface RiverTrainJob {
+  readonly name: string;
+  readonly state: RiverJobState;
+  /** Optional detail in words (such as the failed test name). */
+  readonly detail?: string;
+  /** Run URL; a failed job renders a link that opens its run. */
+  readonly href?: string;
+}
+
+/** One PR of a train: its label ("#1446"), optional project and title (F-033-T17), its checks' state and an optional link. */
 export interface RiverPrCell {
   readonly label: string;
   readonly state: RiverCheckState;
   readonly href?: string;
   /** Merged into main: counted by the train's meter. */
   readonly merged?: boolean;
+  /** Project icon (for example "📡"), decorative beside `projectLabel` (F-033-T17). */
+  readonly projectMark?: string;
+  /** Project name (for example "Relay", F-033-T17). */
+  readonly projectLabel?: string;
+  /** PR title (F-033-T17). */
+  readonly title?: string;
 }
 
 /**
@@ -76,7 +108,23 @@ export interface RiverTrain {
   readonly prs: readonly RiverPrCell[];
   readonly landed?: boolean;
   readonly day?: string;
+  /** CI jobs on the train, each shown by name with its state in words (F-033-T17). */
+  readonly jobs?: readonly RiverTrainJob[];
+  /** Reruns on the train so far, shown in words from `labels.rerun` / `labels.reruns` (F-033-T17). */
+  readonly reruns?: number;
+  /** Expected merge time in the host's words (F-033-T17). */
+  readonly expectedMerge?: string;
 }
+
+/** A job state's default word (F-033-T17): a cancelled job had no runner. */
+const JOB_WORD: Record<RiverJobState, string> = {
+  queued: 'queued',
+  running: 'running',
+  passed: 'passed',
+  failed: 'failed',
+  rerun: 'rerun',
+  cancelled: 'cancelled with no runner',
+};
 
 const CHECK_TONE: Record<RiverCheckState, BadgeTone> = {
   passed: 'ok',
@@ -220,6 +268,11 @@ export interface RiverLabels {
   readonly milestone: string;
   /** Each check state's word, for trains and their PR cells. */
   readonly checks: Partial<Record<RiverCheckState, string>>;
+  /** Each CI job state's word on a train (F-033-T17). */
+  readonly jobs: Partial<Record<RiverJobState, string>>;
+  /** Follows a train's rerun count ("2 reruns"); `rerun` follows a count of one (F-033-T17). */
+  readonly reruns: string;
+  readonly rerun: string;
   /** The bands' step words (F-033-T09), passed to each `bx-batch-band`. */
   readonly band: Partial<BatchBandLabels>;
   /** Names the what-if's summary line and the split's what-if side (F-033-T12). */
@@ -262,6 +315,9 @@ const DEFAULT_LABELS: RiverLabels = {
   owner: 'yours',
   milestone: 'Milestone',
   checks: {},
+  jobs: {},
+  reruns: 'reruns',
+  rerun: 'rerun',
   band: {},
   whatIf: 'What if',
   apply: 'Apply',
@@ -657,7 +713,13 @@ export function riverAllLinks(
       <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
         <p class="bx-rv-train-head">
           <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
-          <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>
+          <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>&ngsp;
+          @if (t.reruns !== undefined) {
+            <span class="bx-rv-train-reruns">{{ rerunText(t.reruns) }}</span>&ngsp;
+          }
+          @if (t.expectedMerge) {
+            <span class="bx-rv-train-eta">{{ t.expectedMerge }}</span>
+          }
         </p>
         @if (t.prs.length) {
           <!-- Owner 2026-12-11: a train's progress bar, its PRs merged out of its PRs, in words. -->
@@ -668,16 +730,43 @@ export function riverAllLinks(
         }
         <ul class="bx-rv-prs">
           @for (pr of t.prs; track $index) {
-            <li class="bx-rv-pr" [attr.data-state]="pr.state">
+            <li class="bx-rv-pr" [attr.data-state]="pr.state" [attr.title]="prTitle(pr)">
+              @if (pr.projectMark) {
+                <span class="bx-rv-pr-mark" aria-hidden="true">{{ pr.projectMark }}</span>&ngsp;
+              }
+              @if (pr.projectLabel) {
+                <span class="bx-rv-pr-project">{{ pr.projectLabel }}</span>&ngsp;
+              }
               @if (pr.href) {
                 <a [href]="pr.href">{{ pr.label }}</a>&ngsp;
               } @else {
                 <span>{{ pr.label }}</span>&ngsp;
               }
+              @if (pr.title) {
+                <span class="bx-rv-pr-title">{{ pr.title }}</span>&ngsp;
+              }
               <span class="bx-rv-pr-word">{{ checkWord(pr.state) }}</span>
             </li>
           }
         </ul>
+        @if (t.jobs?.length) {
+          <!-- F-033-T17: each CI job by name with its state in words; a failed job links to its run. -->
+          <ul class="bx-rv-jobs">
+            @for (job of t.jobs; track $index) {
+              <li class="bx-rv-job" [attr.data-state]="job.state">
+                @if (job.state === 'failed' && job.href) {
+                  <a [href]="job.href">{{ job.name }}</a>&ngsp;
+                } @else {
+                  <span>{{ job.name }}</span>&ngsp;
+                }
+                <span class="bx-rv-job-word">{{ jobWord(job.state) }}</span>
+                @if (job.detail) {
+                  &ngsp;<span class="bx-rv-job-detail">{{ job.detail }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
         @if (tb.length) {
           <div class="bx-rv-cols">
             @for (q of columns(); track q) {
@@ -694,6 +783,11 @@ export function riverAllLinks(
       </div>
     </ng-template>
     <ng-template #band let-b>
+      @if (b.lands && b.zone === 'running' && landing().length) {
+        <p class="bx-rv-lands" [attr.data-lands-for]="b.id" [attr.title]="b.lands">
+          <span class="bx-rv-lands-arrow" aria-hidden="true">↑</span>&ngsp;<span>{{ b.lands }}</span>
+        </p>
+      }
       <bx-batch-band
         [attr.data-batch-id]="b.id"
         [attr.data-link]="linkOf(b.id)"
@@ -984,6 +1078,7 @@ export function riverAllLinks(
     }
     .bx-rv-train-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
       margin: 0;
@@ -1027,6 +1122,51 @@ export function riverAllLinks(
     .bx-rv-pr a {
       color: var(--bx-link, var(--bx-accent));
     }
+    .bx-rv-pr,
+    .bx-rv-job {
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-rv-pr-project,
+    .bx-rv-train-reruns,
+    .bx-rv-train-eta,
+    .bx-rv-job-detail {
+      color: var(--bx-text-muted);
+    }
+    .bx-rv-jobs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-job {
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+      white-space: nowrap;
+    }
+    .bx-rv-job[data-state='passed'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-rv-job[data-state='running'],
+    .bx-rv-job[data-state='rerun'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-rv-job[data-state='failed'] {
+      border: calc(var(--bx-line-width) * 2) solid var(--bx-danger);
+    }
+    .bx-rv-job[data-state='queued'],
+    .bx-rv-job[data-state='cancelled'] {
+      border-style: dashed;
+    }
+    .bx-rv-job a {
+      color: var(--bx-link, var(--bx-accent));
+    }
     .bx-rv-scroll {
       max-block-size: var(--bx-river-max-height);
       overflow: auto;
@@ -1068,6 +1208,7 @@ export function riverAllLinks(
     .bx-rv-head-name,
     .bx-rv-head-start,
     .bx-rv-start,
+    .bx-rv-lands,
     .bx-rv-chip-title {
       min-inline-size: 0;
       overflow: hidden;
@@ -1087,6 +1228,17 @@ export function riverAllLinks(
       border-block-start: var(--bx-line-width) dashed var(--bx-text-muted);
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-lands {
+      margin: 0;
+      padding-inline-start: var(--bx-space-1);
+      border-inline-start: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-lands-arrow {
+      color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-zone {
       display: grid;
@@ -1249,6 +1401,18 @@ export class BxRiver {
   }
   protected checkWord(state: RiverCheckState): string {
     return this.words().checks[state] ?? state;
+  }
+  protected jobWord(state: RiverJobState): string {
+    return this.words().jobs[state] ?? JOB_WORD[state];
+  }
+  protected rerunText(reruns: number): string {
+    return `${reruns} ${reruns === 1 ? this.words().rerun : this.words().reruns}`;
+  }
+  protected prTitle(pr: RiverPrCell): string | null {
+    if (!pr.projectLabel && !pr.title) return null;
+    return [pr.projectLabel, pr.label, pr.title, this.checkWord(pr.state)]
+      .filter((part) => part)
+      .join(' · ');
   }
   protected mergedCount(t: RiverTrain): number {
     return t.prs.filter((p) => p.merged).length;
@@ -1590,7 +1754,7 @@ export class BxRiver {
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head';
+  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {
