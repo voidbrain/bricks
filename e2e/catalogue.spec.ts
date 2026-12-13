@@ -3875,11 +3875,11 @@ test.describe('catalogue', () => {
         });
   });
 
-  // B-051: one test per width, so the axe passes stay under half the budget.
+  // B-051: one test per width for the controls, one per width and theme for axe, so each stays under half the budget.
   test.describe('bx-work-graph (F-017-T21)', () => {
     failPastHalfBudget();
     for (const width of [1280, 320])
-      test(`matrix cells draw the full step card with its checkbox, menu and move buttons; axe clean in every theme at ${width} px`, async ({
+      test(`matrix cells draw the full step card with its checkbox, menu and move buttons at ${width} px`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -3901,14 +3901,25 @@ test.describe('catalogue', () => {
         await later.focus();
         await later.press('Enter');
         await expect(events).toHaveText('move: K-03 later');
-        for (const theme of THEMES) {
+      });
+    for (const width of [1280, 320])
+      for (const theme of THEMES)
+        test(`matrix cells with a selected step card are axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const graph = page.locator(
+            'section[data-bx-theme="base"] [data-testid="work-graph-board"]',
+          );
+          const cell = graph.locator('.bx-wg-cell-item[data-node-id="K-03"]');
+          await cell.scrollIntoViewIfNeeded();
+          await cell.getByRole('checkbox', { name: 'Select K-03 Name the colours' }).click();
           const results = await new AxeBuilder({ page })
             .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(results.violations, `${theme} at ${width}`).toEqual([]);
-        }
-      });
+        });
   });
 
   // B-051: one test per width, so the axe passes stay under half the budget.
