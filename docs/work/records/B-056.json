@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-056",
+  "kind": "bug",
+  "title": "bx-river 0.32.0 takes about twice as long as 0.31.0 to draw NERV's River (line routing)",
+  "priority": "P1",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

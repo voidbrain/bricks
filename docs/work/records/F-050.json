@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-050",
+  "kind": "feature",
+  "title": "bx-trace: a run's steps as a tree and a waterfall",
+  "priority": "P2",
+  "opened": "2026-12-12",
+  "reviewed": "2026-12-12"
+}
