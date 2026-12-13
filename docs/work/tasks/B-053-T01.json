@@ -35,6 +35,10 @@
     {
       "pr": 300,
       "note": "recorded"
+    },
+    {
+      "pr": 301,
+      "note": "batch 25: route against nearby row bands only, no route at width 0"
     }
   ],
   "areas": [
