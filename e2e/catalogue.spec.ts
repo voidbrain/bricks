@@ -2831,7 +2831,8 @@ test.describe('catalogue', () => {
     const river = page.locator('[data-testid="river"]').first();
     const tabs = river.getByRole('tablist', { name: 'Queues' });
     await expect(tabs).toBeVisible();
-    await expect(river.locator('bx-batch-band')).toHaveCount(4);
+    // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
+    await expect(river.locator('bx-batch-band')).toHaveCount(3);
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
     await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
     await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);
