@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-033-T25",
+  "parent": "F-033",
+  "title": "Planner day cells as the mock: night and session side by side in one row, equal cells, the face icon for a session",
+  "goal": "Planner day cells as the mock: night and session side by side in one row, equal cells, the face icon for a session",
+  "status": "planned",
+  "acceptance": [
+    "Seen 2026-12-13 comparing F-033-T23 (bricks#314) with NERV's approved mock mock2-1440.png: the mock's Week cells show the night and the owner's session side by side in one row inside each day, every cell the same height, the session as the face icon; bx-calendar stacks session over night in two rows (narrow cells), so rows run past the cells and heights differ, and the session uses a person glyph. Make the Week cells match at 1440 and keep a readable fallback at 390; a catalogue spec measures equal cell heights and one icon row; side-by-side picture beside the mock in the evidence"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
