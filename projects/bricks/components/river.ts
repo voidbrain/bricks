@@ -50,6 +50,11 @@ export interface RiverBatch extends BatchBandItem {
   readonly dependsOn?: readonly string[];
   /** A past batch's train (a `RiverTrain` id, F-033-T07): it is drawn under that train once the train landed. */
   readonly train?: string;
+  /**
+   * A running batch's words for its train (F-033-T18), such as "lands with the next train": an arrow up to the
+   * Landing zone with these words above its band, drawn only while a train lands.
+   */
+  readonly lands?: string;
 }
 
 /** A check's state, said in words (F-033-T07). */
@@ -778,6 +783,11 @@ export function riverAllLinks(
       </div>
     </ng-template>
     <ng-template #band let-b>
+      @if (b.lands && b.zone === 'running' && landing().length) {
+        <p class="bx-rv-lands" [attr.data-lands-for]="b.id" [attr.title]="b.lands">
+          <span class="bx-rv-lands-arrow" aria-hidden="true">↑</span>&ngsp;<span>{{ b.lands }}</span>
+        </p>
+      }
       <bx-batch-band
         [attr.data-batch-id]="b.id"
         [attr.data-link]="linkOf(b.id)"
@@ -1198,6 +1208,7 @@ export function riverAllLinks(
     .bx-rv-head-name,
     .bx-rv-head-start,
     .bx-rv-start,
+    .bx-rv-lands,
     .bx-rv-chip-title {
       min-inline-size: 0;
       overflow: hidden;
@@ -1217,6 +1228,17 @@ export function riverAllLinks(
       border-block-start: var(--bx-line-width) dashed var(--bx-text-muted);
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-lands {
+      margin: 0;
+      padding-inline-start: var(--bx-space-1);
+      border-inline-start: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-lands-arrow {
+      color: var(--bx-accent);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-zone {
       display: grid;
@@ -1732,7 +1754,7 @@ export class BxRiver {
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head';
+  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {

@@ -8,6 +8,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ### Added
 - `bx-river` trains say more for a host's Landing zone (F-033-T17, for 𖣂 NERV:F-191-T03): a train's optional `jobs` (`RiverTrainJob`: `name`, `state`, optional `detail` and `href`) show each CI job by name with its state in words (`RIVER_JOB_STATES`: queued, running, passed, failed, rerun, cancelled, the last "cancelled with no runner" by default), a failed job's name a link to its run; optional `reruns` ("2 reruns", "1 rerun") and `expectedMerge` (the host's words) in the train's head; a PR cell's optional `projectMark`, `projectLabel` and `title` beside its ID, the whole as its tooltip. New words `jobs`, `rerun` and `reruns`. Nothing breaks.
+- `bx-river`: a running batch's optional `lands` (F-033-T18, for 𖣂 NERV:F-181-T18), the host's words such as "lands with the next train", draws an arrow up to the Landing zone with those words above its band, on one line with an ellipsis and the full text as its title; nothing is drawn without the field, on a batch that is not running, or while no train lands. Dependency lines go round the words. Nothing breaks.
 
 ## [0.30.1] - 2026-12-13
 

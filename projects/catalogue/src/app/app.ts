@@ -1843,7 +1843,13 @@ export class App {
     })),
   };
   protected readonly riverQueueBatches: readonly RiverBatch[] = [
-    { ...this.batchBands[1]!, id: 'q-1', queue: 'Queue A', zone: 'running' },
+    {
+      ...this.batchBands[1]!,
+      id: 'q-1',
+      queue: 'Queue A',
+      zone: 'running',
+      lands: 'lands with the next train',
+    },
     { ...this.batchBands[3]!, id: 'q-2', queue: 'Queue C', zone: 'queued' },
   ];
   /** F-033-T17: a landing train with PR project/ID/title cells, CI jobs in every state, reruns and expected merge time. */
