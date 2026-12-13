@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- `bx-river` opens about as fast as 0.31.0 again (B-056, found by 𖣂 NERV:F-181-T33): 0.32.0's pool head runs across the river between the bands and the pool, so every line from a band to the pool crossed it and each route searched the whole grid; NERV's River opened in about 420 ms against 160 ms on 0.31.0. A route now counts the full-width texts it must cross from the start, the river keeps its routed lines when the host sets equal inputs again (0.32.0 routed twice per open), and the search uses plain loops and typed arrays. Routing NERV's River takes about 30 ms, not 2 × 140 ms; the River opens in about 210 ms. Every line is drawn where it was. Nothing breaks.
+
 ## [0.32.0] - 2026-12-13
 
 ### Added
