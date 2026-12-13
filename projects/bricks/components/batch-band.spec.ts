@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { iconPaths } from '@voidbrain/bricks/foundations';
 import { BATCH_BAND_STATUSES, BxBatchBand, type BatchBandItem } from './batch-band';
 
 // F-033-T01: one batch as a band, and zoomed out as a strip of genes (NERV docs/design/batch-river.md, layout A).
@@ -375,5 +376,47 @@ describe('BxBatchBand compact head and note (F-033-T21)', () => {
     expect(button(el).getAttribute('aria-label')).toBe(
       'Q1·7, running, 21:30, 6/10, 9.5 h left, Queue 1',
     );
+  });
+});
+
+// F-033-T24 (for 𖣂 NERV:F-181-T33, owner 2026-12-13 "panels, check ticks"): the step ticks as NERV's approved mock
+// (docs/design/river-v2/mock2-1440.png, band A·14): one row of equal boxes; done a bordered box with ✓, the step now
+// a ringed box with a filled dot, the owner's step its face icon, each step to do an empty circle.
+describe('BxBatchBand step ticks (F-033-T24)', () => {
+  const ticked: BatchBandItem = {
+    ...batch,
+    steps: [
+      { id: 'S-1', state: 'done' },
+      { id: 'S-2', state: 'running' },
+      { id: 'S-3', state: 'todo', owner: true },
+      { id: 'S-4', state: 'todo', waitsOnOwner: true },
+      { id: 'S-5', state: 'skipped', reason: 'needs a decision' },
+    ],
+  };
+  const paths = (n: Element | null | undefined) =>
+    [...(n?.querySelectorAll('path') ?? [])].map((p) => p.getAttribute('d'));
+
+  it('draws each step in a box: ✓ done, a filled dot now, the face for the owner, an empty circle to do', () => {
+    const { el } = make({ batch: ticked });
+    const ticks = [...el.querySelectorAll('ul.bx-bb-steps li > .bx-bb-tick')];
+    expect(ticks.length).toBe(5);
+    expect(paths(ticks[0])).toEqual(iconPaths('check'));
+    expect(paths(ticks[1])).toEqual(iconPaths('dot'));
+    expect(paths(ticks[2])).toEqual(iconPaths('owner-check'));
+    expect(paths(ticks[3])).toEqual(iconPaths('circle'));
+    expect(ticks[4]!.textContent).toContain('↷');
+    // The state stays in each step's name, never in the shape or colour alone.
+    expect(
+      ticks.map((t) => t.querySelector('svg')?.getAttribute('aria-label') ?? t.textContent?.trim()),
+    ).toEqual([
+      'S-1: done',
+      'S-2: running',
+      'S-3: to do, yours',
+      'S-4: to do, waits on you',
+      '↷ S-5: skipped, needs a decision',
+    ]);
+    // The "you" mark sits on the step that waits on the owner, outside its box.
+    expect(el.querySelectorAll('.bx-bb-you').length).toBe(1);
+    expect(el.querySelectorAll('li')[3]!.querySelector(':scope > .bx-bb-you')).not.toBeNull();
   });
 });

@@ -39,6 +39,11 @@ describe('icon foundations', () => {
     }
   });
 
+  it('has the band tick icons: a filled dot and an empty circle (F-033-T24)', () => {
+    expect(isIconName('dot')).toBe(true);
+    expect(isIconName('circle')).toBe(true);
+  });
+
   it('has an icon for each step category (F-006-T17, for 𖣂 NERV F-164-T22)', () => {
     for (const name of [
       'code',

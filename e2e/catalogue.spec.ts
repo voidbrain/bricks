@@ -2325,6 +2325,45 @@ test.describe('catalogue', () => {
         });
   });
 
+  test.describe('river band step ticks (F-033-T24)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`step ticks in one row of equal boxes, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const ticks = river.locator('bx-batch-band[data-batch-id="m-a14"] .bx-bb-tick');
+          await expect(ticks).toHaveCount(10);
+          const boxes = await ticks.evaluateAll((all) =>
+            all.map((t) => {
+              const r = t.getBoundingClientRect();
+              const s = getComputedStyle(t);
+              return { y: r.y, w: r.width, h: r.height, border: s.borderTopStyle };
+            }),
+          );
+          // One row of equal bordered boxes.
+          for (const b of boxes) {
+            expect(Math.abs(b.y - boxes[0]!.y), `${theme} at ${width}`).toBeLessThan(1);
+            expect(Math.abs(b.w - b.h)).toBeLessThan(1);
+            expect(b.h).toBeGreaterThanOrEqual(16);
+            expect(b.border).toBe('solid');
+          }
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test.describe('river band and queue heads (F-033-T21)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
