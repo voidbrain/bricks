@@ -19,8 +19,13 @@ import {
   type BoardOp,
   type BoardSurface,
   type BoardVersion,
+  type BoardSide,
+  type BoardLinkStyle,
   BOARD_LIMITS,
+  BOARD_LINK_STYLES,
+  BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
+import { linkEnds, nearestSide } from './board-lines';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface BoardLabels {
@@ -39,6 +44,17 @@ export interface BoardLabels {
   resetView: string;
   labelField: string;
   connections: string;
+  solid: string;
+  dashed: string;
+  dotted: string;
+  styleField: string;
+  fromSideField: string;
+  toSideField: string;
+  centre: string;
+  n: string;
+  s: string;
+  e: string;
+  w: string;
   instructions: string;
   /** The instructions of a version 2 board, which also resizes and describes (F-054). */
   instructionsV2: string;
@@ -62,10 +78,21 @@ const ENGLISH: BoardLabels = {
   resetView: 'Reset view',
   labelField: 'Label',
   connections: 'Connections',
+  solid: 'solid',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  styleField: 'Style',
+  fromSideField: 'Start side',
+  toSideField: 'End side',
+  centre: 'Centre',
+  n: 'North',
+  s: 'South',
+  e: 'East',
+  w: 'West',
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   instructionsV2:
-    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, Escape clears the selection. On the board itself, arrow keys pan.",
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, Escape clears the selection. On the board itself, arrow keys pan. The Connections list under the board sets each arrow's style and the sides it meets.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -83,20 +110,6 @@ const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> =
 };
 /** The resize handle's side, in board units. */
 const HANDLE = 12;
-
-/** Where a line from `from`'s centre to `to`'s centre leaves `to`'s rectangle: the arrow tip. */
-function edgePoint(from: BoardItem, to: BoardItem): { x: number; y: number } {
-  const cx = to.x + to.w / 2;
-  const cy = to.y + to.h / 2;
-  const dx = from.x + from.w / 2 - cx;
-  const dy = from.y + from.h / 2 - cy;
-  if (!dx && !dy) return { x: cx, y: cy };
-  const t = Math.min(
-    dx ? to.w / 2 / Math.abs(dx) : Infinity,
-    dy ? to.h / 2 / Math.abs(dy) : Infinity,
-  );
-  return { x: cx + dx * t, y: cy + dy * t };
-}
 
 /** The first `<prefix>-<n>` not yet used on the board. */
 function freeId(props: Props, prefix: string): string {
@@ -188,7 +201,17 @@ let nextBoardId = 0;
             </g>
           }
           @for (k of lines(); track k.id) {
-            <line class="link" [attr.x1]="k.x1" [attr.y1]="k.y1" [attr.x2]="k.x2" [attr.y2]="k.y2" [attr.marker-end]="'url(#' + arrowId + ')'" />
+            <line
+              class="link"
+              [attr.data-link-id]="k.id"
+              [attr.data-style]="k.style"
+              [attr.stroke-dasharray]="dashes[k.style]"
+              [attr.x1]="k.x1"
+              [attr.y1]="k.y1"
+              [attr.x2]="k.x2"
+              [attr.y2]="k.y2"
+              [attr.marker-end]="'url(#' + arrowId + ')'"
+            />
             @if (k.label) {
               <text class="link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
@@ -235,6 +258,26 @@ let nextBoardId = 0;
             </g>
           }
           @if (version() === 2 && !b.readOnly) {
+            @for (k of lines(); track k.id) {
+              <circle
+                class="end"
+                [attr.data-end-for]="k.id + ' from'"
+                [attr.cx]="k.x1"
+                [attr.cy]="k.y1"
+                r="5"
+                aria-hidden="true"
+                (pointerdown)="onEndDown($event, k.id, 'from')"
+              />
+              <circle
+                class="end"
+                [attr.data-end-for]="k.id + ' to'"
+                [attr.cx]="k.x2"
+                [attr.cy]="k.y2"
+                r="5"
+                aria-hidden="true"
+                (pointerdown)="onEndDown($event, k.id, 'to')"
+              />
+            }
             @for (i of b.items; track i.id) {
               @if (isSelected(i.id)) {
                 <rect
@@ -254,11 +297,52 @@ let nextBoardId = 0;
         <p class="bx-sr-only" [id]="helpId">{{
             b.readOnly ? l.readOnlyInstructions : version() === 2 ? l.instructionsV2 : l.instructions
           }}</p>
-        <ul class="connections bx-sr-only" [attr.aria-label]="l.connections">
-          @for (k of lines(); track k.id) {
-            <li>{{ k.text }}</li>
-          }
-        </ul>
+        @if (version() === 2 && !b.readOnly) {
+          <details class="connections-panel">
+            <summary>{{ l.connections }} ({{ lines().length }})</summary>
+            <ul class="connections" [attr.aria-label]="l.connections">
+              @for (k of lines(); track k.id) {
+                <li>
+                  <fieldset>
+                  <legend class="connection-text">{{ k.text }}</legend>
+                  <label>
+                    {{ l.styleField }}
+                    <select (change)="setArrow(k.id, 'style', $event)">
+                      @for (st of styles; track st) {
+                        <option [value]="st" [selected]="k.style === st">{{ l[st] }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label>
+                    {{ l.fromSideField }}
+                    <select (change)="setArrow(k.id, 'fromSide', $event)">
+                      <option value="" [selected]="!k.fromSide">{{ l.centre }}</option>
+                      @for (sd of sides; track sd) {
+                        <option [value]="sd" [selected]="k.fromSide === sd">{{ l[sd] }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label>
+                    {{ l.toSideField }}
+                    <select (change)="setArrow(k.id, 'toSide', $event)">
+                      <option value="" [selected]="!k.toSide">{{ l.centre }}</option>
+                      @for (sd of sides; track sd) {
+                        <option [value]="sd" [selected]="k.toSide === sd">{{ l[sd] }}</option>
+                      }
+                    </select>
+                  </label>
+                </fieldset>
+                </li>
+              }
+            </ul>
+          </details>
+        } @else {
+          <ul class="connections bx-sr-only" [attr.aria-label]="l.connections">
+            @for (k of lines(); track k.id) {
+              <li>{{ k.text }}</li>
+            }
+          </ul>
+        }
       } @else {
         <p class="muted">{{ l.invalid }}</p>
       }
@@ -335,6 +419,48 @@ let nextBoardId = 0;
       margin: var(--bx-space-1) 0 0;
       color: var(--bx-text-muted);
     }
+    .end {
+      fill: var(--bx-surface-raised);
+      stroke: var(--bx-accent);
+      stroke-width: 1.5;
+      cursor: crosshair;
+    }
+    .connections-panel {
+      font-size: var(--bx-font-size-sm);
+    }
+    .connections-panel summary {
+      cursor: pointer;
+    }
+    .connections-panel ul {
+      margin: var(--bx-space-2) 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--bx-space-2);
+    }
+    .connections-panel fieldset {
+      margin: 0;
+      padding: 0;
+      border: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-1) var(--bx-space-3);
+    }
+    .connection-text {
+      float: inline-start;
+      padding: 0;
+      flex: 1 1 12rem;
+      overflow-wrap: anywhere;
+    }
+    .connections-panel select {
+      min-block-size: 32px;
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-control-bg);
+      color: var(--bx-control-fg);
+      font: inherit;
+    }
     .handle {
       fill: var(--bx-accent);
       stroke: var(--bx-surface);
@@ -361,6 +487,7 @@ let nextBoardId = 0;
     .link {
       stroke: var(--bx-text-muted);
       stroke-width: 1.5;
+      stroke-linecap: round;
     }
     .arrow {
       fill: var(--bx-text-muted);
@@ -398,6 +525,14 @@ export class BxBoardCard {
   protected readonly arrowId = `bx-board-${this.uid}-arrow`;
   protected readonly zooms = ZOOMS;
   protected readonly handle = HANDLE;
+  protected readonly styles = BOARD_LINK_STYLES;
+  protected readonly sides = BOARD_SIDES;
+  /** F-054-T03: the line pattern of each arrow style; the connections list says the style in words too. */
+  protected readonly dashes: Record<BoardLinkStyle, string | null> = {
+    solid: null,
+    dashed: '8 5',
+    dotted: '0.5 4',
+  };
   protected readonly isIcon = isIconName;
   protected readonly words = computed<BoardLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
@@ -460,13 +595,19 @@ export class BxBoardCard {
     const b = this.board();
     if (!b) return [];
     const byId = new Map(b.items.map((i) => [i.id, i]));
+    const ends = linkEnds(b.items, b.links);
+    const l = this.words();
+    const v2 = this.version() === 2;
     return b.links.map((k) => {
       const from = byId.get(k.from)!;
       const to = byId.get(k.to)!;
-      const tip = edgePoint(from, to);
-      const start = edgePoint(to, from);
+      const { start, tip } = ends.get(k.id)!;
+      const style = k.style ?? 'solid';
       return {
         id: k.id,
+        style,
+        fromSide: k.fromSide,
+        toSide: k.toSide,
         label: k.label ?? '',
         x1: start.x,
         y1: start.y,
@@ -474,7 +615,7 @@ export class BxBoardCard {
         y2: tip.y,
         mx: (start.x + tip.x) / 2,
         my: (start.y + tip.y) / 2,
-        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}`,
+        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}`,
       };
     });
   });
@@ -484,6 +625,8 @@ export class BxBoardCard {
     id: string | null;
     /** Resizing from the handle rather than moving. */
     resize?: boolean;
+    /** Dragging an arrow end: the link and which end. */
+    end?: { link: string; which: 'from' | 'to' };
     x: number;
     y: number;
     ox: number;
@@ -681,6 +824,32 @@ export class BxBoardCard {
     };
   }
 
+  protected setArrow(id: string, key: 'style' | 'fromSide' | 'toSide', event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.edit(
+      key === 'style'
+        ? { op: 'arrow', by: this.author(), id, style: value as BoardLinkStyle }
+        : { op: 'arrow', by: this.author(), id, [key]: value ? (value as BoardSide) : null },
+    );
+  }
+
+  protected onEndDown(event: PointerEvent, link: string, which: 'from' | 'to'): void {
+    if (event.button !== 0) return;
+    const p = this.point(event);
+    if (!p) return;
+    event.stopPropagation();
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    this.drag = {
+      pointer: event.pointerId,
+      id: null,
+      end: { link, which },
+      x: p.x,
+      y: p.y,
+      ox: 0,
+      oy: 0,
+    };
+  }
+
   protected onBoardDown(event: PointerEvent): void {
     if (event.button !== 0 || this.drag) return;
     const p = this.point(event);
@@ -699,7 +868,7 @@ export class BxBoardCard {
 
   protected onPointerMove(event: PointerEvent): void {
     const d = this.drag;
-    if (!d || event.pointerId !== d.pointer) return;
+    if (!d || event.pointerId !== d.pointer || d.end) return;
     if (d.id === null) {
       // Pan: the board follows the pointer, in board units at the current zoom.
       const svg = this.host.querySelector<SVGSVGElement>('svg.board')!;
@@ -726,6 +895,17 @@ export class BxBoardCard {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     this.drag = null;
+    if (d.end) {
+      // The end snaps to the side of its item nearest where it was dropped.
+      const p = this.point(event);
+      const b = this.board();
+      const link = b?.links.find((k) => k.id === d.end!.link);
+      const item = link && b?.items.find((i) => i.id === link[d.end!.which]);
+      if (!p || !item) return;
+      const key = d.end.which === 'from' ? 'fromSide' : 'toSide';
+      this.edit({ op: 'arrow', by: this.author(), id: link.id, [key]: nearestSide(item, p) });
+      return;
+    }
     if (d.id === null) return;
     const item = this.board()?.items.find((i) => i.id === d.id);
     if (d.resize) {

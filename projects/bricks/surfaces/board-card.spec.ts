@@ -436,3 +436,72 @@ describe('bx-board-card version 2 (F-054-T01, T02)', () => {
     expect(host.ops.filter((o) => o.op === 'resize')).toEqual([]);
   });
 });
+
+describe('board arrows (F-054-T03)', () => {
+  const withArrow = (link: Record<string, unknown>) => ({
+    ...boardV2(),
+    props: { ...boardV2().props, links: [{ id: 'l1', from: 'a', to: 'b', ...link }] },
+  });
+
+  it('accepts a style and sides on a version 2 board only', () => {
+    const ok = withArrow({ style: 'dashed', fromSide: 'e', toSide: 'w' });
+    expect(validateSurfaceResult(ok).ok).toBe(true);
+    expect(validateSurfaceResult({ ...ok, version: 1 }).ok).toBe(false);
+    expect(validateSurfaceResult(withArrow({ style: 'wavy' })).ok).toBe(false);
+    expect(validateSurfaceResult(withArrow({ toSide: 'up' })).ok).toBe(false);
+  });
+
+  it('sets a style and a side by the arrow operation and clears a side with null', () => {
+    const r = applyBoardOps(
+      propsV2(),
+      [
+        { op: 'arrow', by: 'owner', id: 'l1', style: 'dotted', toSide: 'w' },
+        { op: 'arrow', by: 'owner', id: 'l1', fromSide: 'e' },
+        { op: 'arrow', by: 'owner', id: 'l1', toSide: null },
+      ],
+      2,
+    );
+    expect(r.ok && r.props.links[0]).toEqual({
+      id: 'l1',
+      from: 'a',
+      to: 'b',
+      label: 'then',
+      style: 'dotted',
+      fromSide: 'e',
+      by: 'agent',
+    });
+  });
+
+  it.each([
+    ['an arrow operation that changes nothing', { op: 'arrow', by: 'owner', id: 'l1' }],
+    ['an arrow operation on an item', { op: 'arrow', by: 'owner', id: 'a', style: 'dashed' }],
+    ['an unknown side', { op: 'arrow', by: 'owner', id: 'l1', toSide: 'up' }],
+  ])('refuses %s', (_, op) => {
+    expect(applyBoardOps(propsV2(), [op], 2).ok).toBe(false);
+    expect(
+      applyBoardOps(props(), [{ op: 'arrow', by: 'owner', id: 'l1', style: 'dashed' }]).ok,
+    ).toBe(false);
+  });
+
+  it('draws the line pattern, tells the style in the connections list and sets style and sides from its selects', async () => {
+    const { el, fixture, host } = await render();
+    host.surface.set(withArrow({ style: 'dashed' }));
+    await fixture.whenStable();
+    const line = el.querySelector('line.link')!;
+    expect(line.getAttribute('stroke-dasharray')).toBe('8 5');
+    const item = el.querySelector('.connections li')!;
+    expect(item.querySelector('legend')!.textContent!.trim()).toBe('Draft → Review, dashed');
+    const [style, from] = [...item.querySelectorAll('select')];
+    style!.value = 'dotted';
+    style!.dispatchEvent(new Event('change'));
+    from!.value = 'e';
+    from!.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(host.ops).toEqual([
+      { op: 'arrow', by: 'owner', id: 'l1', style: 'dotted' },
+      { op: 'arrow', by: 'owner', id: 'l1', fromSide: 'e' },
+    ]);
+    expect(line.getAttribute('x1')).toBe('140');
+    expect(line.getAttribute('y1')).toBe('70');
+  });
+});

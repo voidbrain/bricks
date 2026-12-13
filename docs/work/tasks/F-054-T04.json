@@ -4,7 +4,7 @@
   "parent": "F-054",
   "title": "Board: arrows meeting the same side point spread slightly apart; release",
   "goal": "Several arrows into one side stay readable",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
     "Arrow ends that share a card side are spread evenly along that side (a fixed small gap, centred on the midpoint, ordered to avoid crossings where the other ends allow), recomputed on move and resize; one arrow still meets the midpoint",
