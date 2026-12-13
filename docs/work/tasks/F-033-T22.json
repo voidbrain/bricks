@@ -40,6 +40,10 @@
     {
       "pr": 307,
       "note": "Queue A, implemented 2026-12-13, spec first"
+    },
+    {
+      "pr": 309,
+      "note": "release 0.32.0"
     }
   ],
   "areas": [
