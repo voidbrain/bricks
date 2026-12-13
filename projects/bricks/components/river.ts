@@ -1408,6 +1408,8 @@ export class BxRiver {
         this.parked();
         this.lanes();
         this.split();
+        // B-053: no route before the width is known: the width's first report would route again at once.
+        if (!this.width() && typeof ResizeObserver !== 'undefined') return [];
         return this.measure(this.drawn());
       },
       write: (paths) => this.paths.set(paths()),

@@ -20,6 +20,8 @@ const ROW = 8;
 /** Cost of one bend, so a shorter route with fewer turns wins. */
 const BEND = 8;
 const OVER = 1e6;
+/** B-053: the height of the bands `Near` sorts cards and texts into. */
+const BAND = 64;
 const SHARED = 1e3;
 /** Moves on the grid: right, left, down, up. */
 const MOVES = [
@@ -41,9 +43,9 @@ interface End {
 /**
  * B-040, B-049, F-033-T16: routes each line from the card it starts on (`from`, what is needed) to the card it ends
  * on (`to`), in straight runs on a grid of tracks: the `gutters` (the x of each rail lane beside the columns), beside
- * every card and text and in the gaps between rows, never over a card (`boxes`: every card drawn, by id), a text or
- * the time axis (`obstacles`), and never outside `bounds` (the river's own box). Cards on one line less than 8 px
- * apart (pool chips) form one row. An order line (`kind: 'queue'`, one batch to the next in its queue) runs from the
+ * every row of cards and in the gaps between rows (B-053: not beside texts), never over a card (`boxes`: every card
+ * drawn, by id), a text or the time axis (`obstacles`), and never outside `bounds` (the river's own box). Cards on one
+ * line less than 8 px apart (pool chips) form one row. An order line (`kind: 'queue'`, one batch to the next in its queue) runs from the
  * bottom edge of its card to the top edge of the next; every other line leaves its row at the left or right edge and
  * enters the target's row from the side, ending at the row's edge. Lines on one row's sides, or one card's edge, get
  * their own points along it; a run over a card or along a line already drawn (closer than 2 px) loses to any route
@@ -78,15 +80,19 @@ export function routeLines(
       .sort((a, b) => far(a) - far(b));
     return (same.indexOf(l) + 1) / (same.length + 1);
   };
-  const cards = [...new Set(rows.values()), ...obstacles];
+  const rowBoxes = [...new Set(rows.values())];
+  const cards = [...rowBoxes, ...obstacles];
   const inX = (x: number) => x > bounds.left && x < bounds.right;
   const inY = (y: number) => y > bounds.top && y < bounds.bottom;
+  // B-053: tracks beside the rows only: a track beside each of a thousand texts made a tall river's grid too big to
+  // search; the texts stay obstacles.
   const xs = [
     ...gutters,
-    ...cards.flatMap((c) => TRACKS.flatMap((d) => [c.left - d, c.right + d])),
+    ...rowBoxes.flatMap((c) => TRACKS.flatMap((d) => [c.left - d, c.right + d])),
   ].filter(inX);
-  const ys = cards.flatMap((c) => TRACKS.flatMap((d) => [c.top - d, c.bottom + d])).filter(inY);
+  const ys = rowBoxes.flatMap((c) => TRACKS.flatMap((d) => [c.top - d, c.bottom + d])).filter(inY);
   const done = new Drawn();
+  const near = new Near(cards);
 
   return lines.map((l) => {
     const a = boxes.get(l.from);
@@ -111,7 +117,7 @@ export function routeLines(
         { at: [rb.right, yb], dir: LEFT },
       ];
     }
-    const points = shortest(starts, ends, ra, rb, xs, ys, cards, done);
+    const points = shortest(starts, ends, ra, rb, xs, ys, near, done);
     if (!points.length) return null;
     for (const s of segments(points)) done.add(s);
     return 'M ' + points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ');
@@ -159,7 +165,7 @@ function shortest(
   b: LineBox,
   xs: readonly number[],
   ys: readonly number[],
-  cards: readonly LineBox[],
+  near: Near,
   done: Drawn,
 ): Point[] {
   const gx = unique([...xs, ...starts.map((s) => s.at[0]), ...ends.map((e) => e.at[0])]);
@@ -183,7 +189,7 @@ function shortest(
     const k = key(i, j, s.dir);
     first.add(k);
     cost[k] = 0;
-    heap.push(left(i, j), k);
+    heap.push(left(i, j), k, left(i, j));
   }
   let goal = -1;
   while (heap.size) {
@@ -210,7 +216,7 @@ function shortest(
         runs[r] =
           Math.abs(q[0] - p[0]) +
           Math.abs(q[1] - p[1]) +
-          OVER * over(p, q, starts, ends, a, b, cards) +
+          OVER * over(p, q, starts, ends, a, b, near) +
           SHARED * done.shared([p, q]);
       }
       const step = runs[r]! + (m !== d ? BEND : 0);
@@ -218,7 +224,7 @@ function shortest(
       if (c + step < cost[nk]!) {
         cost[nk] = c + step;
         from[nk] = k;
-        heap.push(c + step + left(ni, nj), nk);
+        heap.push(c + step + left(ni, nj), nk, left(ni, nj));
       }
     });
   }
@@ -250,7 +256,7 @@ function over(
   ends: readonly End[],
   a: LineBox,
   b: LineBox,
-  cards: readonly LineBox[],
+  near: Near,
 ): number {
   const same = (s: Point, t: Point) => s[0] === t[0] && s[1] === t[1];
   const leaves = starts.some(
@@ -262,7 +268,7 @@ function over(
   const top = Math.min(p[1], q[1]);
   const bottom = Math.max(p[1], q[1]);
   let hits = 0;
-  for (const c of cards) {
+  for (const c of near.within(top - MARGIN, bottom + MARGIN)) {
     if ((c === a && leaves) || (c === b && reaches)) continue;
     if (
       Math.max(p[0], q[0]) > c.left - MARGIN &&
@@ -273,6 +279,40 @@ function over(
       hits++;
   }
   return hits;
+}
+
+/** B-053: the cards and texts by the bands of rows they cover, to test a run only against those near it. */
+class Near {
+  private readonly bands = new Map<number, number[]>();
+  private readonly cards: readonly LineBox[];
+  private readonly marks: number[];
+  private mark = 0;
+  constructor(cards: readonly LineBox[]) {
+    this.cards = cards;
+    this.marks = cards.map(() => 0);
+    cards.forEach((c, i) => {
+      for (let n = band(c.top - MARGIN); n <= band(c.bottom + MARGIN); n++)
+        if (this.bands.has(n)) this.bands.get(n)!.push(i);
+        else this.bands.set(n, [i]);
+    });
+  }
+  /** Each card or text, once, whose bands meet the rows from `top` to `bottom`. */
+  within(top: number, bottom: number): LineBox[] {
+    const found: LineBox[] = [];
+    this.mark++;
+    for (let n = band(top); n <= band(bottom); n++)
+      for (const i of this.bands.get(n) ?? [])
+        if (this.marks[i] !== this.mark) {
+          this.marks[i] = this.mark;
+          found.push(this.cards[i]!);
+        }
+    return found;
+  }
+}
+
+/** B-053: the band of rows a y falls in. */
+function band(y: number): number {
+  return Math.floor(y / BAND);
 }
 
 /** The runs already drawn, by their rounded x (upright runs) or y (level runs), to find the near ones fast. */
@@ -323,7 +363,7 @@ function round(n: number): number {
 
 /** A binary min-heap of (cost, state) that also knows which states it already settled. */
 class Heap {
-  private readonly items: [number, number][] = [];
+  private readonly items: [number, number, number][] = [];
   private readonly settled = new Set<number>();
   /** True when `state` was settled before; settles it otherwise. */
   seen(state: number): boolean {
@@ -334,18 +374,19 @@ class Heap {
   get size(): number {
     return this.items.length;
   }
-  push(cost: number, state: number): void {
+  push(cost: number, state: number, rest: number): void {
     const items = this.items;
-    items.push([cost, state]);
+    const item: [number, number, number] = [cost, state, rest];
+    items.push(item);
     let i = items.length - 1;
     while (i > 0) {
       const up = (i - 1) >> 1;
-      if (items[up]![0] <= cost) break;
+      if (!before(item, items[up]!)) break;
       [items[up], items[i]] = [items[i]!, items[up]!];
       i = up;
     }
   }
-  pop(): [number, number] {
+  pop(): [number, number, number] {
     const items = this.items;
     const top = items[0]!;
     const last = items.pop()!;
@@ -356,8 +397,8 @@ class Heap {
         const l = 2 * i + 1;
         const r = l + 1;
         let m = i;
-        if (l < items.length && items[l]![0] < items[m]![0]) m = l;
-        if (r < items.length && items[r]![0] < items[m]![0]) m = r;
+        if (l < items.length && before(items[l]!, items[m]!)) m = l;
+        if (r < items.length && before(items[r]!, items[m]!)) m = r;
         if (m === i) break;
         [items[m], items[i]] = [items[i]!, items[m]!];
         i = m;
@@ -365,4 +406,12 @@ class Heap {
     }
     return top;
   }
+}
+
+/** B-053: the lower cost first; at equal cost the state nearer its end, so a route runs on rather than widening. */
+function before(
+  p: readonly [number, number, number],
+  q: readonly [number, number, number],
+): boolean {
+  return p[0] < q[0] || (p[0] === q[0] && p[2] < q[2]);
 }
