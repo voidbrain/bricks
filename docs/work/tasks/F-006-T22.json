@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-toolbar: a ⋯ overflow that holds the controls a narrow row cannot fit",
   "goal": "NERV's River toolbar keeps one row on a phone with a Bricks overflow (for 𖣂 NERV:F-181-T35)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-13 by 𖣂 NERV:F-181-T35 (Queue A batch 57): the approved mock's 390 px River keeps one toolbar row (Find, Zoom, ⋯), Stack all, the lines switch and + Queue behind ⋯. Bricks has no overflow part (bx-menu holds actions, not controls such as a switch or a form opener; bx-disclosure draws a chevron and its content inline), so NERV hand-builds it as a details element, a listed interim in NERV's F-178",
     "An overflow for bx-toolbar (a part or a slot): a ⋯ icon button named by a label, aria-expanded, a popover under it at the inline end that holds any projected controls; Escape and a click outside close it and focus returns to the button; tokens only",
-    "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row; no release in this step"
+    "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row; no release in this step",
+    "2026-12-13 (Queue A, river mock 2): implemented, unit and browser tests committed failing first (toolbar.spec.ts, e2e toolbar-overflow at 390 px in every theme): bx-toolbar-overflow, a ⋯ button named by label with aria-expanded and aria-controls, a popover under it at the inline end; Escape or a click outside closes it, focus inside returns to the button; bx-toolbar's arrows skip controls inside a hidden element. Catalogue entry, CHANGELOG, STYLE-GUIDE row. No release."
   ],
   "dependsOn": [],
   "resources": [
