@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-017",
+  "kind": "feature",
+  "title": "Work graph component: cards in queue order, dependency lines, critical path",
+  "priority": "P3",
+  "opened": "2026-11-27",
+  "reviewed": "2026-11-27"
+}

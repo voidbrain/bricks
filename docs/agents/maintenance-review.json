@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-11T16:17:19.058Z",
+  "reviewed": "2026-12-13T20:40:01.454Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "90c2596c92e69681b6b5ccb0ce0366f5e9d8a391cda23f6f9d0158716d77b004",
@@ -13,7 +13,7 @@
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
     "docs/agents/mcp.md": "7bafc3ad6eb4d137f7f1be21847680d337c41671c710d9c24605eccb46f1d86d",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
-    "docs/agents/parallel-work.md": "655a0acb19370253e22c0b22f25680b82204e10261b84730e45461b3bcc9b79d",
+    "docs/agents/parallel-work.md": "48e417b46c27ecea82f822c583aa3aded995bd67190bb42156b0165cbc09ab4c",
     "docs/agents/procedures.md": "97bd21552f434c4557de4ac23cda28d9c11d09699e7da93430c2e6dde8b70891",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -97,14 +97,8 @@
     {
       "kind": "tool",
       "disposition": "implemented",
-      "target": "tools/work-items.mjs",
-      "evidence": "2026-12-11 (B-032-T01, NERV Queue B batch 13): Harness reconcile v10.27.0 -> v13.0.0 on the owner's instruction (2026-12-10/11, F-140 for every project, \"Reorder this way\"). 29 copied tools and pages copied byte for byte from the tag (check-harness --strict exits 0); 8 new copied tools, dependabot.yml and backlog-views.yml added to copied with their scripts and CI steps; the template diffs three-way merged into the adapted AGENTS.md, BACKLOG-RULES, docs/backlog pages, pull-requests.md and angular.md (README by hand); docs/BACKLOG.md untracked and git-ignored; workItems.views \"built\" set explicitly so the live Coordinator on 12.9.2 tools reads Bricks correctly."
-    },
-    {
-      "kind": "none",
-      "disposition": "no-change",
-      "target": "docs/agents/angular.md",
-      "evidence": "tools/axe-routes.mjs (12.0.0, F-109) declined with a project line: the catalogue is Bricks' one route and e2e/catalogue.spec.ts already runs axe on the whole page and on each theme, so a second pass and the split browser step would duplicate it. The AGENTS, BACKLOG-RULES and docs/backlog lines are the template's wording, measured in its releases (10.28.0 C14, 11.2.0, 12.7.0); no project rule changes, so no project behaviour run here."
+      "target": "tools/merge-when-green.mjs",
+      "evidence": "2026-12-13 (F-055-T01): Harness reconcile v13.0.0 -> v13.1.1 on the owner instruction \"ok harness all\": copied files byte-identical to the v13.1.1 tag (check-harness --strict exits 0), template diffs carried into the adapted pages; records converted from Markdown to JSON and prose with work-items migrate (49 records, built ledger and steps view compared before and after). No project rule changed; no new friction evidence."
     }
   ]
 }
