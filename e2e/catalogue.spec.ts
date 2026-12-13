@@ -2118,6 +2118,57 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test.describe('river trains (F-033-T17)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`CI jobs in words with a failed-job run link, reruns, expected merge time and PR project/ID/title cells, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const landing = river.getByRole('group', { name: 'Landing' });
+          await expect(landing.locator('.bx-rv-train-head')).toContainText('1 rerun');
+          await expect(landing.locator('.bx-rv-train-head')).toContainText('expected ~16:55');
+          await expect(landing.locator('.bx-rv-pr')).toHaveText([
+            /📡\s*Relay\s*#51\s*Wire the packet parser\s*passed/,
+            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*running/,
+          ]);
+          await expect(landing.getByRole('link', { name: '#51' })).toHaveAttribute(
+            'href',
+            '#river-pr-51',
+          );
+          await expect(landing.locator('.bx-rv-job')).toHaveText([
+            /Linux\s*passed/,
+            /Browser\s*running/,
+            /Windows\s*rerun/,
+            /macOS\s*cancelled with no runner/,
+            /Audit\s*queued/,
+            /Smoke\s*failed\s*packet\.spec/,
+          ]);
+          await expect(landing.getByRole('link', { name: 'Smoke' })).toHaveAttribute(
+            'href',
+            '#river-job-smoke',
+          );
+          await expect(landing.getByRole('link', { name: 'Linux' })).toHaveCount(0);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-queues"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test('river (F-033-T12): a what-if labels what moved, Apply and Discard emit, Side by side shows the plan beside it; axe in every theme, 320 px', async ({
     page,
   }) => {

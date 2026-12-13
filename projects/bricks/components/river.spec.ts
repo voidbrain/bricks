@@ -5,6 +5,7 @@ import { BxBatchBand } from './batch-band';
 import { GANTT_ZOOMS } from './gantt';
 import {
   BxRiver,
+  RIVER_JOB_STATES,
   RIVER_ZONES,
   RIVER_ZOOMS,
   riverAllLinks,
@@ -1132,5 +1133,131 @@ describe('BxRiver folds (F-033-T15)', () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+});
+
+// F-033-T17 (for 𖣂 NERV:F-191-T03): a train's CI jobs by name with their state in words (a failed job a link to its
+// run), reruns so far, expected merge time, and PR cells with project icon and name, ID and title.
+describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T17)', () => {
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const detailedTrain: RiverTrain = {
+    id: 't-ci',
+    label: 'Train 11',
+    state: 'running',
+    reruns: 2,
+    expectedMerge: 'expected ~17:05',
+    prs: [
+      {
+        projectMark: '📡',
+        projectLabel: 'Relay',
+        label: '#144',
+        title: 'Wire the packet parser',
+        state: 'passed',
+        href: 'https://example.test/pr/144',
+        merged: false,
+      },
+      {
+        projectMark: '🛰',
+        projectLabel: 'Beacon',
+        label: '#88',
+        title: 'Calibrate the sweep',
+        state: 'running',
+      },
+    ],
+    jobs: [
+      { name: 'Linux', state: 'passed', href: 'https://example.test/runs/1' },
+      { name: 'Browser', state: 'running' },
+      { name: 'Audit', state: 'queued' },
+      { name: 'Windows', state: 'rerun' },
+      { name: 'macOS', state: 'cancelled' },
+      {
+        name: 'Smoke',
+        state: 'failed',
+        detail: 'packet.spec',
+        href: 'https://example.test/runs/6',
+      },
+    ],
+  };
+
+  it('lists all six CI job states, renders each job in words with only a failed job linking to its run, shows reruns and expected merge time, and draws PR project icon, name, ID and title', () => {
+    expect(RIVER_JOB_STATES).toEqual([
+      'queued',
+      'running',
+      'passed',
+      'failed',
+      'rerun',
+      'cancelled',
+    ]);
+    const { el } = make({ trains: [detailedTrain] });
+    const train = el.querySelector('[data-zone="landing"] [data-train-id="t-ci"]')!;
+    expect(flat(train.querySelector('.bx-rv-train-head'))).toBe(
+      'Train 11 running 2 reruns expected ~17:05',
+    );
+    const prs = [...train.querySelectorAll('.bx-rv-pr')];
+    expect(prs.map((p) => flat(p))).toEqual([
+      '📡 Relay #144 Wire the packet parser passed',
+      '🛰 Beacon #88 Calibrate the sweep running',
+    ]);
+    expect(prs[0]!.querySelector('.bx-rv-pr-mark')?.getAttribute('aria-hidden')).toBe('true');
+    expect(prs[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/144');
+    expect(prs[0]!.querySelector('a')?.textContent?.trim()).toBe('#144');
+    expect(prs[0]!.getAttribute('title')).toBe('Relay · #144 · Wire the packet parser · passed');
+
+    const jobs = [...train.querySelectorAll('.bx-rv-job')];
+    expect(jobs.map((j) => flat(j))).toEqual([
+      'Linux passed',
+      'Browser running',
+      'Audit queued',
+      'Windows rerun',
+      'macOS cancelled with no runner',
+      'Smoke failed packet.spec',
+    ]);
+    expect(jobs.map((j) => j.getAttribute('data-state'))).toEqual([
+      'passed',
+      'running',
+      'queued',
+      'rerun',
+      'cancelled',
+      'failed',
+    ]);
+    // Only a failed job renders a link to open its run.
+    expect(jobs[0]!.querySelector('a')).toBeNull();
+    expect(jobs[5]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/runs/6');
+    expect(jobs[5]!.querySelector('a')?.textContent?.trim()).toBe('Smoke');
+  });
+
+  it('uses singular rerun for 1, shows 0 reruns when given 0, and translates job states and rerun words from labels', () => {
+    expect(
+      flat(
+        make({ trains: [{ ...detailedTrain, reruns: 0 }] }).el.querySelector('.bx-rv-train-head'),
+      ),
+    ).toBe('Train 11 running 0 reruns expected ~17:05');
+    const { el } = make({
+      trains: [{ ...detailedTrain, reruns: 1 }],
+      labels: {
+        rerun: 'riesecuzione',
+        reruns: 'riesecuzioni',
+        jobs: {
+          queued: 'in coda',
+          running: 'in corso',
+          passed: 'passato',
+          failed: 'fallito',
+          rerun: 'rieseguito',
+          cancelled: 'annullato senza runner',
+        },
+      },
+    });
+    const train = el.querySelector('[data-zone="landing"] [data-train-id="t-ci"]')!;
+    expect(flat(train.querySelector('.bx-rv-train-head'))).toBe(
+      'Train 11 running 1 riesecuzione expected ~17:05',
+    );
+    expect([...train.querySelectorAll('.bx-rv-job')].map((j) => flat(j))).toEqual([
+      'Linux passato',
+      'Browser in corso',
+      'Audit in coda',
+      'Windows rieseguito',
+      'macOS annullato senza runner',
+      'Smoke fallito packet.spec',
+    ]);
   });
 });
