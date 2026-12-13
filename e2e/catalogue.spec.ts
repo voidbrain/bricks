@@ -2377,6 +2377,90 @@ test.describe('catalogue', () => {
         });
   });
 
+  test.describe('river pool flow (F-033-T22)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`flow rows with time labels on a line, + N more, folded groups, milestones, Blocked and Parked on one line, a Flow | List switch, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const section = page.locator(`section[data-bx-theme="${theme}"]`);
+          const river = section.locator('[data-testid="river-mock"]');
+          await river.scrollIntoViewIfNeeded();
+          await expect(river.locator('.bx-rv-pool-title')).toHaveText(
+            'Not in a batch yet · Workshop order · each queue picks from the top',
+          );
+          const flowBtn = river.getByRole('button', { name: 'Flow', exact: true });
+          const listBtn = river.getByRole('button', { name: 'List', exact: true });
+          await expect(flowBtn).toHaveAttribute('aria-pressed', 'true');
+          const flow = river.locator('.bx-rv-flow');
+          await expect(flow.locator('.bx-rv-flow-label')).toHaveText([
+            /~03:30/,
+            /~07:30/,
+            /~14:00/,
+            /~10:00/,
+            /next week/,
+            /later/,
+          ]);
+          await expect(flow.locator('.bx-rv-flow-day')).toHaveText('Sat 13 Dec');
+          const busy = flow.locator('[data-pool-group="p-1400"]');
+          await expect(busy.locator('.bx-rv-chip')).toHaveCount(6);
+          await expect(busy.locator('[data-pool-more]')).toHaveText(/\+ 6 more/);
+          await expect(flow.locator('button.bx-rv-flow-fold[data-pool-fold="p-week"]')).toHaveText(
+            '21 steps · about 40 h · click to open',
+          );
+          await expect(flow.locator('.bx-rv-mschip')).toHaveText([
+            /~18 Dec · area workshop-and-planning complete/,
+            /~8 Jan · River v2 complete/,
+          ]);
+          // Owner chips are outlined in their own colour.
+          const owner = flow.locator('.bx-rv-chip[data-owner]').first();
+          const plain = flow.locator('.bx-rv-chip:not([data-owner])').first();
+          expect(await owner.evaluate((e) => getComputedStyle(e).borderTopColor)).not.toBe(
+            await plain.evaluate((e) => getComputedStyle(e).borderTopColor),
+          );
+          if (width === 1440) {
+            // One row per group: the label, its ring and its chips level.
+            const label = (await flow.locator('.bx-rv-flow-label').first().boundingBox())!;
+            const chip = (await flow
+              .locator('[data-pool-group="p-0330"] .bx-rv-chip')
+              .first()
+              .boundingBox())!;
+            expect(Math.abs(label.y + label.height / 2 - (chip.y + chip.height / 2))).toBeLessThan(
+              6,
+            );
+            expect(label.x + label.width).toBeLessThan(chip.x);
+            // Blocked and Parked close the pool on one line.
+            const blocked = (await river.locator('bx-disclosure.bx-rv-blocked').boundingBox())!;
+            const parked = (await river.locator('bx-disclosure.bx-rv-parked').boundingBox())!;
+            expect(Math.abs(blocked.y - parked.y)).toBeLessThan(4);
+          }
+          await busy.locator('[data-pool-more]').click();
+          await expect(busy.locator('.bx-rv-chip')).toHaveCount(12);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+          await listBtn.click();
+          await expect(listBtn).toHaveAttribute('aria-pressed', 'true');
+          await expect(river.locator('.bx-rv-pool')).toBeVisible();
+          await expect(river.locator('.bx-rv-flow')).toHaveCount(0);
+          await expect(section.locator('[data-testid="river-mock-events"]')).toHaveText(
+            'view: list',
+          );
+          await flowBtn.click();
+        });
+  });
+
   test.describe('river (F-033-T12): a what-if labels what moved, Apply and Discard emit, Side by side shows the plan beside it; axe in every theme, 320 px', () => {
     failPastHalfBudget();
     for (const theme of THEMES)

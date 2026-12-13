@@ -12,6 +12,7 @@ import {
   riverLinks,
   type RiverBatch,
   type RiverPoolGroup,
+  type RiverPoolStep,
   type RiverTrain,
 } from './river';
 
@@ -1521,5 +1522,114 @@ describe('BxRiver queue heads as the mock (F-033-T21)', () => {
       'A2, running, 21:30, 2/10 done, 8 h left, Queue A',
     );
     expect(flat(a2.querySelector('.bx-bb-note'))).toBe('F-181-T13 now');
+  });
+});
+
+// F-033-T22 (found by 𖣂 NERV:F-181-T33 against the approved mock): the pool's flow rows and a Flow | List switch.
+describe('BxRiver pool flow (F-033-T22)', () => {
+  const step = (id: string, extra: Partial<RiverPoolStep> = {}): RiverPoolStep => ({
+    id,
+    title: `Title ${id}`,
+    projectMark: '𖣂',
+    meta: '1 h',
+    ...extra,
+  });
+  const pool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g1',
+      label: '~03:30',
+      steps: [step('S-1'), step('S-2', { owner: true, meta: 'your check' }), step('S-3')],
+    },
+    { id: 'g2', label: '~10:00', day: 'Sat 13 Dec', steps: [step('S-4')] },
+    { id: 'g3', label: 'next week', count: 21, hours: 40 },
+  ];
+  const milestones = [{ id: 'm1', label: '~18 Dec · area complete', group: 'g3' }];
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('heads the pool with its words and a Flow | List switch; the list by default, Flow emits the change', () => {
+    const { fixture, el } = make({ pool });
+    const head = el.querySelector('.bx-rv-pool-head')!;
+    expect(flat(head.querySelector('.bx-rv-pool-title'))).toBe('Not in a batch yet');
+    const views = [...head.querySelectorAll<HTMLButtonElement>('.bx-rv-views button')];
+    expect(views.map((b) => [flat(b), b.getAttribute('aria-pressed')])).toEqual([
+      ['Flow', 'false'],
+      ['List', 'true'],
+    ]);
+    expect(el.querySelector('.bx-rv-pool')).not.toBeNull();
+    expect(el.querySelector('.bx-rv-flow')).toBeNull();
+    const seen: string[] = [];
+    fixture.componentInstance.poolViewChange.subscribe((v) => seen.push(v));
+    views[0]!.click();
+    fixture.detectChanges();
+    expect(seen).toEqual(['flow']);
+    expect(el.querySelector('.bx-rv-flow')?.getAttribute('aria-label')).toBe('Not in a batch yet');
+    expect(el.querySelector('.bx-rv-pool')).toBeNull();
+  });
+
+  it('draws each group as one row: its label left with a ring, then its chips; owner chips outlined; day lines between', () => {
+    const { el } = make({ pool, milestones, poolView: 'flow' });
+    const rows = [...el.querySelectorAll('.bx-rv-flow-row[data-pool-group]')];
+    expect(rows.map((r) => flat(r.querySelector('.bx-rv-flow-label')))).toEqual([
+      '~03:30 ▾',
+      '~10:00 ▾',
+      'next week ▸',
+    ]);
+    expect(rows[0]!.querySelector('.bx-rv-flow-ring')).not.toBeNull();
+    const chips = [...rows[0]!.querySelectorAll('.bx-rv-chip')];
+    expect(chips.map((c) => c.getAttribute('data-pool-step'))).toEqual(['S-1', 'S-2', 'S-3']);
+    expect(chips[1]!.hasAttribute('data-owner')).toBe(true);
+    expect(chips[0]!.hasAttribute('data-owner')).toBe(false);
+    // The title stays in the chip's name, out of sight.
+    expect(chips[0]!.querySelector('.bx-rv-chip-title')?.classList.contains('bx-sr-only')).toBe(
+      true,
+    );
+    expect([...el.querySelectorAll('.bx-rv-flow-day')].map((d) => flat(d))).toEqual(['Sat 13 Dec']);
+  });
+
+  it('shows at most the host-set number of chips in a row and a "+ N more" chip that opens it', () => {
+    const { fixture, el } = make({ pool, poolView: 'flow', poolRowLimit: 2 });
+    const row = el.querySelector('[data-pool-group="g1"]')!;
+    expect(row.querySelectorAll('.bx-rv-chip').length).toBe(2);
+    const more = row.querySelector<HTMLButtonElement>('[data-pool-more="g1"]')!;
+    expect(flat(more)).toBe('+ 1 more ▸');
+    more.click();
+    fixture.detectChanges();
+    expect(row.querySelectorAll('.bx-rv-chip').length).toBe(3);
+    expect(row.querySelector('[data-pool-more]')).toBeNull();
+  });
+
+  it('folds a group to a bordered "N steps · about H h · click to open" that opens it, and draws milestones as ◆ chips', () => {
+    const { fixture, el } = make({ pool, milestones, poolView: 'flow' });
+    const expand: string[] = [];
+    fixture.componentInstance.groupExpand.subscribe((id) => expand.push(id));
+    const fold = el.querySelector<HTMLButtonElement>(
+      'button.bx-rv-flow-fold[data-pool-fold="g3"]',
+    )!;
+    expect(flat(fold)).toBe('21 steps · about 40 h · click to open');
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    const chip = el.querySelector('.bx-rv-mschip')!;
+    expect(flat(chip)).toBe('Milestone: ~18 Dec · area complete');
+    expect(chip.querySelector('.bx-sr-only')?.textContent).toBe('Milestone:');
+    fold.click();
+    fixture.detectChanges();
+    expect(expand).toEqual(['g3']);
+    expect(
+      el.querySelector('[data-pool-group="g3"] .bx-rv-flow-label')?.getAttribute('aria-expanded'),
+    ).toBe('true');
+  });
+
+  it('closes the pool with Blocked and Parked on one line', () => {
+    const { el } = make({
+      pool,
+      poolView: 'flow',
+      blockers: [{ id: 'S-9', text: 'waits for a date' }],
+      parked: [{ id: 'S-8', text: 'parked' }],
+    });
+    const closing = el.querySelector('.bx-rv-closing')!;
+    expect(
+      [...closing.children].map(
+        (c) => c.classList.contains('bx-rv-blocked') || c.classList.contains('bx-rv-parked'),
+      ),
+    ).toEqual([true, true]);
   });
 });
