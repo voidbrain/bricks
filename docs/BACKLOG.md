@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 166 h agent + 0.25 h owner across 95 open steps of 18 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 168 h agent + 0.25 h owner across 96 open steps of 19 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1810,6 +1810,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+### <a id="f-052"></a>[✨ F-052](#top)
+
+**bx-mock-compare: an approved mock beside the built screenshot, dated, with whether they match**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-052-T01 — bx-mock-compare with catalogue demo and e2e (axe, every theme) (Planned).
+
+| | |
+|---|---|
+| **Issue** | NERV F-181-T34 (owner 2026-12-13, 'ok mock rule', with Harness F-145): the task panel shows a feature's approved mock pictures beside the latest side-by-side screenshot of the build, each dated, and says in words whether they match; Bricks has no part for it, so NERV built a local interim (web/src/mock-compare.ts) |
+| **Reproduce** | Look for a Bricks part that shows one or more pictures beside another with captions, dates and a match line: none |
+| **Check** | bx-mock-compare: pictures (src, alt, caption, date) and one built screenshot or an empty slot, a match line in words (matches or not yet); grid that wraps at 320 px; catalogue demo, e2e with axe in every theme; NERV replaces its interim |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-052-t01"></a>F-052-T01 — bx-mock-compare with catalogue demo and e2e (axe, every theme) | — | 0 h | 2 h | Planned | library | [PR #308](https://github.com/voidbrain/bricks/pull/308) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-052.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-052-T01: [PR #308](https://github.com/voidbrain/bricks/pull/308) recorded. — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
