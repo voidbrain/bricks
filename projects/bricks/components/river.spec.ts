@@ -1037,6 +1037,29 @@ describe('BxRiver lines after a live switch (B-052)', () => {
   });
 });
 
+// B-056 (found by 𖣂 NERV:F-181-T33): NERV sets its inputs again with equal copies once the River is open; the
+// cards stay where they were, so the lines are not routed again (0.32.0 routed twice per open, about 140 ms each).
+describe('BxRiver lines after equal inputs (B-056)', () => {
+  it('keeps the routed lines when equal inputs leave every card where it was', () => {
+    const { fixture } = make({
+      pool: [{ id: 'g', label: 'later', steps: [{ id: 'S-1', title: 'One', dependsOn: ['a2'] }] }],
+    });
+    fixture.detectChanges();
+    const paths = (fixture.componentInstance as unknown as { paths: () => unknown }).paths;
+    const first = paths();
+    fixture.componentRef.setInput(
+      'batches',
+      batches.map((b) => ({ ...b })),
+    );
+    fixture.componentRef.setInput('pool', [
+      { id: 'g', label: 'later', steps: [{ id: 'S-1', title: 'One', dependsOn: ['a2'] }] },
+    ]);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(paths()).toBe(first);
+  });
+});
+
 // F-033-T15 (for 𖣂 NERV:F-181-T28, owner 2026-12-12; Queue B batch 24, the main session's answer to batch 23's
 // question): every pool group and every milestone with steps folds to its count and hours (the sum of its chips'
 // hours), the open ones an input/output pair the host keeps, and a folded group's lines end at its head.
