@@ -6,6 +6,14 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-13
+
+### Added
+- `bx-river` folds (F-033-T15, for 𖣂 NERV:F-181-T28, owner 2026-12-12): every pool group with steps and every milestone given the new optional `steps` (the pool step ids it waits on) is a fold button (`aria-expanded`, click, Enter or Space) named by its label, its count and its hours, the sum of its chips' hours read from their `meta` ("next week · 6 steps · 7 h"); a milestone unfolded lists its steps as chips. The open groups and milestones are `[(openGroups)]` (ids; null, the default, keeps groups without a `count` open), so the host keeps them on the device. A folded group's dependency lines end at its head instead of at hidden chips. New words `step` (a count of one) and `hours`. A group with steps now always shows its count and hours in its label; nothing else breaks.
+
+### Fixed
+- `bx-river` routes its dependency lines again when the host switches an input that moves the cards (B-052-T01, found by 𖣂 NERV:B-343-T01 with its All steps toggle): the stacked look, the pool and its folded groups, milestones, trains, Blocked, Parked, lanes and the A/B split; the lines no longer end where the cards were. Nothing breaks.
+
 ## [0.29.0] - 2026-12-13
 
 ### Added
@@ -14,6 +22,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-work-graph` host content in the matrix (F-017-T23, for 𖣂 NERV:F-164-T48, which shows "n hidden · Show" in its Done and To verify heads and a recap in folded cells): `matrixHeadTemplate` draws the host's content after a row or column head's words (given the head's steps, `kind` and `key`), outside its fold button; `matrixFoldTemplate` draws a folded cell's recap (given its steps, `row` and `column`) as a button that unfolds the cell, in place of an empty cell.
 
 ### Changed
+- `bx-river` side rails (F-033-T16, for 𖣂 NERV's river, owner 2026-12-13: "go side rails then. more space between queues cards"): a dependency line leaves its row (a band, or a line of pool chips less than 8 px apart) at the left or right edge, runs in a rail lane beside its column, crosses only through the gaps between rows and enters the target's row from the side, ending at the row's edge instead of the exact chip; it never crosses a text (zone labels, day lines, group labels, milestones, starts, the now label) or the pool's time axis. Order lines (one batch to the next in a queue) still run from bottom edge to top edge. `routeLines` takes an optional fifth argument, `obstacles` (boxes no line crosses), reads a line's `kind` (`queue` for an order line), and its `gutters` are now every rail lane's x (no longer a centre with three lanes around it). The queue columns are further apart: the new token `--bx-river-gap` (2.5rem, was `--bx-space-3`) sets the gap. Nothing else breaks.
 - `bx-work-graph` move buttons sit in the card's foot beside the meta words, moving above or below them when the card is narrow, never over them (F-017-T27). The card meta no longer repeats the state word when the slack is unknown ("ready · 1h", was "ready · 1h · ready"), and a done card with no actual hours says "done" once (was "done · done"). Nothing breaks.
 
 ## [0.28.0] - 2026-12-12
