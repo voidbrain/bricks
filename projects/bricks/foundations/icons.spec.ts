@@ -4,7 +4,7 @@ describe('icon foundations', () => {
   it('ships a small set, each drawn on the same 24 px box', () => {
     expect(ICON_VIEWBOX).toBe('0 0 24 24');
     expect(ICON_NAMES.length).toBeGreaterThanOrEqual(10);
-    // A small set, grown on real demand (41 with F-017-T16's runner).
+    // A small set, grown on real demand (41 with F-017-T16's runner, 47 with F-033-T24's dot and circle).
     expect(ICON_NAMES.length).toBeLessThanOrEqual(48);
     expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
   });
@@ -37,6 +37,11 @@ describe('icon foundations', () => {
     ]) {
       expect(isIconName(name)).toBe(true);
     }
+  });
+
+  it('has the band tick icons: a filled dot and an empty circle (F-033-T24)', () => {
+    expect(isIconName('dot')).toBe(true);
+    expect(isIconName('circle')).toBe(true);
   });
 
   it('has an icon for each step category (F-006-T17, for 𖣂 NERV F-164-T22)', () => {

@@ -86,10 +86,11 @@ const DEFAULT_LABELS: BatchBandLabels = {
   to: 'to',
 };
 
+// F-033-T24: as NERV's approved mock: ✓ done, a filled dot for the step now, an empty circle to do.
 const STEP_ICON: Record<Exclude<BatchBandStepState, 'skipped'>, string> = {
   done: 'check',
-  running: 'runner',
-  todo: 'chevron-right',
+  running: 'dot',
+  todo: 'circle',
 };
 
 /** One batch: a queue's closed run of steps. */
@@ -178,12 +179,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             [attr.data-owner]="i.owner ? '' : null"
             [attr.title]="i.icon ? null : i.name"
           >
-            @if (i.icon) {
-              <bx-icon [name]="i.icon" [label]="i.name" />
-            } @else {
-              <span class="bx-bb-skip" aria-hidden="true">↷</span>
-              <span class="bx-bb-sr">{{ i.name }}</span>
-            }
+            <span class="bx-bb-tick">
+              @if (i.icon) {
+                <bx-icon [name]="i.icon" [label]="i.name" />
+              } @else {
+                <span class="bx-bb-skip" aria-hidden="true">↷</span>
+                <span class="bx-bb-sr">{{ i.name }}</span>
+              }
+            </span>
             @if (i.waitsOnOwner) {
               <span class="bx-bb-you" aria-hidden="true">{{ words().you }}</span>
             }
@@ -299,7 +302,6 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-steps {
       display: flex;
-      flex-wrap: wrap;
       gap: var(--bx-space-1);
       margin: 0;
       padding: 0 var(--bx-space-3) var(--bx-space-2);
@@ -308,22 +310,36 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-steps li {
       position: relative;
       display: inline-flex;
-      align-items: flex-start;
-      color: var(--bx-text-muted);
-    }
-    .bx-bb-steps li[data-state='done'] {
-      color: var(--bx-ok);
-    }
-    .bx-bb-steps li[data-state='running'] {
-      color: var(--bx-accent);
-    }
-    .bx-bb-steps li[data-owner] {
-      color: var(--bx-warn);
-    }
-    .bx-bb-steps li[data-state='skipped'] {
-      position: relative;
       align-items: center;
       gap: var(--bx-space-1);
+      min-inline-size: 0;
+      color: var(--bx-text-muted);
+    }
+    /* F-033-T24: each step in one equal box, one row, as NERV's approved mock. */
+    .bx-bb-tick {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      font-size: var(--bx-font-size-xs);
+    }
+    li[data-state='done'] .bx-bb-tick {
+      border-color: var(--bx-ok);
+      background: color-mix(in srgb, var(--bx-ok) 20%, var(--bx-surface));
+      color: var(--bx-text);
+    }
+    li[data-state='running'] .bx-bb-tick {
+      border-color: var(--bx-accent);
+      box-shadow: 0 0 0 var(--bx-line-width) var(--bx-accent);
+      color: var(--bx-text);
+    }
+    li[data-owner] .bx-bb-tick {
+      border-color: var(--bx-series-violet);
+      color: var(--bx-warn);
     }
     .bx-bb-skip {
       font-weight: var(--bx-font-weight-bold);
@@ -353,11 +369,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-you {
       position: absolute;
-      inset-block-end: 100%;
-      inset-inline-start: 0;
+      inset-block-start: calc(-1 * var(--bx-space-2));
+      inset-inline-end: calc(-1 * var(--bx-space-1));
+      padding: 0 2px;
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-series-violet);
+      color: var(--bx-on-status);
       font-size: var(--bx-font-size-xs, 0.7em);
-      line-height: 1;
-      color: var(--bx-text);
+      line-height: 1.2;
     }
     .bx-bb-stack {
       display: grid;
