@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-river: a running batch's arrow up to the Landing zone, saying it lands with the next train",
   "goal": "A running batch can show an arrow up to the Landing zone with the host's words (\"lands with the next train\"), for 𖣂 NERV:F-181-T18",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Demand: 𖣂 NERV:F-181-T18 (owner 2026-12-11, river v2 second pass, NERV docs/design/river-v2.md point 3 and its mock mock2.html): each running batch shows an arrow up to the Landing zone saying it lands with the next train. bx-river 0.28.0 has no field for it: RiverBatch and BatchBandItem carry no landing, so NERV cannot draw it without a selector into bx-river",
     "An optional RiverBatch field (for example lands: string, the host's words) draws, on a running batch, a line or arrow from its band up to the Landing zone with those words beside it, one line with an ellipsis and the full text as the title; the words are text, never colour alone; no arrow when the field is absent or no Landing zone is drawn",
-    "A spec committed failing first; every theme and mode axe clean, reduced motion, 320 px (the phone's one queue at a time keeps the words); a catalogue sample; CHANGELOG; released only with the owner's OK"
+    "A spec committed failing first; every theme and mode axe clean, reduced motion, 320 px (the phone's one queue at a time keeps the words); a catalogue sample; CHANGELOG; released only with the owner's OK",
+    "2026-12-13 (Queue D batch 1): implemented, spec and browser test committed failing first: RiverBatch `lands` (host words) draws ↑ and the words on one line above a running batch's band (accent rule, ellipsis, full text as title), only while a train lands; dependency lines treat it as text. Catalogue sample; e2e with axe in every theme at 1440 and 320 px (no motion, so reduced motion needs nothing). Reading of 'line or arrow up to the Landing zone': an arrow above the band pointing to the zone, not a drawn line across the now line. No release (the owner's OK)."
   ],
   "dependsOn": [],
   "resources": [
@@ -36,6 +37,10 @@
     {
       "pr": 297,
       "note": "Queue A batch 52"
+    },
+    {
+      "pr": 303,
+      "note": "Queue D batch 1"
     }
   ],
   "areas": [

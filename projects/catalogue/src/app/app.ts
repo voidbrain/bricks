@@ -775,6 +775,7 @@ const SPRITE =
         data-testid="river-queues"
         [queues]="['Queue A', { name: 'Queue C', start: 'starts tomorrow 01:00' }]"
         [batches]="riverQueueBatches"
+        [trains]="riverQueueTrains"
         nowLabel="now 16:40"
         [stacked]="riverStacked()"
         (stackToggle)="toggleRiverStack($event)"
@@ -1842,8 +1843,50 @@ export class App {
     })),
   };
   protected readonly riverQueueBatches: readonly RiverBatch[] = [
-    { ...this.batchBands[1]!, id: 'q-1', queue: 'Queue A', zone: 'running' },
+    {
+      ...this.batchBands[1]!,
+      id: 'q-1',
+      queue: 'Queue A',
+      zone: 'running',
+      lands: 'lands with the next train',
+    },
     { ...this.batchBands[3]!, id: 'q-2', queue: 'Queue C', zone: 'queued' },
+  ];
+  /** F-033-T17: a landing train with PR project/ID/title cells, CI jobs in every state, reruns and expected merge time. */
+  protected readonly riverQueueTrains: readonly RiverTrain[] = [
+    {
+      id: 'qt-1',
+      label: 'Train 5',
+      state: 'running',
+      reruns: 1,
+      expectedMerge: 'expected ~16:55',
+      prs: [
+        {
+          projectMark: '📡',
+          projectLabel: 'Relay',
+          label: '#51',
+          title: 'Wire the packet parser',
+          state: 'passed',
+          href: '#river-pr-51',
+          merged: false,
+        },
+        {
+          projectMark: '🛰',
+          projectLabel: 'Beacon',
+          label: '#18',
+          title: 'Calibrate the sweep',
+          state: 'running',
+        },
+      ],
+      jobs: [
+        { name: 'Linux', state: 'passed' },
+        { name: 'Browser', state: 'running' },
+        { name: 'Windows', state: 'rerun' },
+        { name: 'macOS', state: 'cancelled' },
+        { name: 'Audit', state: 'queued' },
+        { name: 'Smoke', state: 'failed', detail: 'packet.spec', href: '#river-job-smoke' },
+      ],
+    },
   ];
   protected readonly riverStacked = signal<readonly string[]>([]);
   protected toggleRiverStack(queue: string): void {
