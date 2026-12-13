@@ -1875,8 +1875,12 @@ export class BxRiver {
       ),
     );
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
-    const paths = routeLines(shown, boxes, gutters, bounds, [...texts, ...axes]);
-    return shown.flatMap((l, i) => {
+    const obstacles = [...texts, ...axes];
+    // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
+    const key = JSON.stringify([shown, [...boxes], gutters, bounds, obstacles]);
+    if (key === this.routed?.key) return this.routed.lines;
+    const paths = routeLines(shown, boxes, gutters, bounds, obstacles);
+    const lines = shown.flatMap((l, i): DependencyLine[] => {
       const d = paths[i];
       if (!d) return [];
       return [
@@ -1890,7 +1894,11 @@ export class BxRiver {
         },
       ];
     });
+    this.routed = { key, lines };
+    return lines;
   }
+  /** B-056: the last lines routed and what they were routed on. */
+  private routed: { readonly key: string; readonly lines: DependencyLine[] } | null = null;
 }
 
 /** F-033-T16: the river's words a line never crosses. */
