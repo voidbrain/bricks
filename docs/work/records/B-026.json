@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-026",
+  "kind": "bug",
+  "title": "Browser suite: the proposal surface's axe run once found the eva primary button below contrast on a loaded machine",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

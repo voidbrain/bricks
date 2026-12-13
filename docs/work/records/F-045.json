@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-045",
+  "kind": "feature",
+  "title": "bx-group-panel: one panel for any group of steps (a batch, an owner session, a night run)",
+  "priority": "P2",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}
