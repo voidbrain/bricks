@@ -264,6 +264,7 @@ describe('routeLines on a large river (B-053)', () => {
     const routed = routeLines(largeLinks, river, largeGutters, bounds, texts);
     const took = performance.now() - start;
     expect(routed.every((d) => d !== null)).toBe(true);
-    expect(took).toBeLessThan(200);
+    // 3 s: CI took 539 ms (run 49060765525) against 58 ms locally; before B-053 it took 13-16 s.
+    expect(took).toBeLessThan(3000);
   });
 });
