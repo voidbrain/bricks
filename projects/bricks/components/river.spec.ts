@@ -1477,3 +1477,49 @@ describe('BxRiver time axis (F-033-T20)', () => {
     expect(el.querySelector('.bx-rv-axisday')).toBeNull();
   });
 });
+
+// F-033-T21 (found by 𖣂 NERV:F-181-T33 against the approved mock): the queue head as one line under the now line.
+describe('BxRiver queue heads as the mock (F-033-T21)', () => {
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('draws the runner muted beside the name, and a ⋯ menu that emits the queue and a point', () => {
+    const { fixture, el } = make({
+      queues: [{ name: 'Queue A', meta: 'claude' }, 'Queue B'],
+      queueMenus: true,
+    });
+    const heads = [...el.querySelectorAll('.bx-rv-head')];
+    expect(flat(heads[0]!.querySelector('.bx-rv-head-meta'))).toBe('claude');
+    expect(heads.map((h) => flat(h))).toEqual(['Queue A claude Stack ⋯', 'Queue B Stack ⋯']);
+    const menus: { id: string; x: number; y: number }[] = [];
+    fixture.componentInstance.queueMenu.subscribe((m) => menus.push(m));
+    const more = heads[0]!.querySelector<HTMLButtonElement>('button.bx-rv-more')!;
+    expect(more.getAttribute('aria-label')).toBe('More for Queue A');
+    more.click();
+    expect(menus.map((m) => m.id)).toEqual(['Queue A']);
+    expect(typeof menus[0]!.x).toBe('number');
+    // No ⋯ unless the host asks for it.
+    expect(make().el.querySelector('.bx-rv-more')).toBeNull();
+  });
+
+  it('puts the queue heads under the now line, above the running bands', () => {
+    const { el } = make();
+    const order = [...el.querySelectorAll('.bx-rv-now, .bx-rv-head, [data-zone="running"]')].map(
+      (n) => (n.classList.contains('bx-rv-head') ? 'head' : (n.getAttribute('data-zone') ?? 'now')),
+    );
+    expect(order).toEqual(['now', 'head', 'head', 'running']);
+  });
+
+  it("leaves each band's queue to its column head, and passes the time and the note", () => {
+    const { el } = make({
+      batches: batches.map((b) =>
+        b.id === 'a2' ? { ...b, time: '21:30', note: 'F-181-T13 now' } : b,
+      ),
+    });
+    expect(el.querySelector('bx-batch-band .bx-bb-queue')).toBeNull();
+    const a2 = el.querySelector('bx-batch-band[data-batch-id="a2"]')!;
+    expect(a2.querySelector('button')?.getAttribute('aria-label')).toBe(
+      'A2, running, 21:30, 2/10 done, 8 h left, Queue A',
+    );
+    expect(flat(a2.querySelector('.bx-bb-note'))).toBe('F-181-T13 now');
+  });
+});

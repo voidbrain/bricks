@@ -1843,7 +1843,7 @@ test.describe('catalogue', () => {
       // B-040 (deliberate change): the lines are the shared dependency-line part's, the selection's lit
       await expect(river.locator('.bx-wg-line[data-edge-kind="queue"]').first()).toBeAttached();
       await expect(river.locator('.bx-wg-line.lit')).toHaveCount(0);
-      await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+      await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
       await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
@@ -2039,7 +2039,7 @@ test.describe('catalogue', () => {
         const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await river.scrollIntoViewIfNeeded();
         await check(river);
-        await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+        await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
         await check(river);
         await expect(river.locator('.bx-wg-line.lit .bx-wg-edge').first()).toHaveCSS(
           'stroke-width',
@@ -2310,6 +2310,56 @@ test.describe('catalogue', () => {
             expect(day.y + day.height).toBeLessThanOrEqual(c1.y + 1);
             expect(day.width).toBeGreaterThan(firstCol.width);
           }
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
+  test.describe('river band and queue heads (F-033-T21)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`one-line band head with the note under its icons, the queue head with its runner and ⋯ under the now line, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const band = river.locator('bx-batch-band[data-batch-id="m-a14"]');
+          const head = band.locator('.bx-bb-head');
+          await expect(head).toHaveText(/^A·14\s*running\s*21:30 · 3\/10 · 9 h left$/);
+          await expect(band.locator('.bx-bb-steps li')).toHaveCount(10);
+          await expect(band.locator('.bx-bb-note')).toHaveText('F-181-T13 now · F-170-T16 ~00:40');
+          if (width === 1440) {
+            // One line each.
+            const lineHeight = await head.evaluate((el) =>
+              parseFloat(getComputedStyle(el).lineHeight),
+            );
+            expect((await head.boundingBox())!.height).toBeLessThan(lineHeight * 1.5 + 12);
+            const icons = (await band.locator('.bx-bb-steps').boundingBox())!;
+            expect(icons.height).toBeLessThan(40);
+            const qhead = river.locator('.bx-rv-head').first();
+            await expect(qhead).toHaveText(/^Queue A\s*claude\s*Stack\s*⋯$/);
+            expect((await qhead.boundingBox())!.y).toBeGreaterThan(
+              (await river.locator('.bx-rv-now').boundingBox())!.y,
+            );
+          }
+          await river.getByRole('button', { name: 'More for Queue A' }).click();
+          await expect(
+            page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock-events"]`),
+          ).toHaveText('queue menu: Queue A');
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
           );
