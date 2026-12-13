@@ -934,6 +934,52 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    for (const theme of THEMES) {
+      const toolbar = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`,
+      );
+      await toolbar.scrollIntoViewIfNeeded();
+      const more = toolbar.getByRole('button', { name: 'More tools' });
+      const tops = await toolbar
+        .locator(':scope > bx-toolbar-group, :scope > bx-toolbar-overflow')
+        .evaluateAll((all) => all.map((g) => Math.round(g.getBoundingClientRect().top)));
+      expect(new Set(tops).size, theme).toBe(1);
+      await expect(more).toHaveAttribute('aria-expanded', 'false');
+      await more.click();
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      const pop = toolbar.locator('.bx-tb-pop');
+      await expect(pop).toBeVisible();
+      const b = (await more.boundingBox())!;
+      const p = (await pop.boundingBox())!;
+      expect(p.y).toBeGreaterThanOrEqual(b.y + b.height - 1);
+      expect(Math.abs(p.x + p.width - (b.x + b.width))).toBeLessThanOrEqual(1);
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await pop.getByRole('button', { name: 'Stack all' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(pop).toBeHidden();
+      await expect(more).toBeFocused();
+      await more.click();
+      await page.mouse.click(2, 2);
+      await expect(pop).toBeHidden();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test.describe('B-046-T01: short table cells stay on one line and only the wrap column wraps, at 1440 and 390 px, axe in every theme', () => {
     failPastHalfBudget();
     // Distinct text line bottoms per cell: 1 means the cell's text sits on one line.
