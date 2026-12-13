@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- `bx-river` routes its dependency lines in well under a second on a tall river (B-053-T01, found by 𖣂 NERV:B-346 on NERV#1564): a river the live index's shape (8 bands, a folded group, about 1150 milestone labels, 44 lines, 34 000 px tall) took about 15 s to 28 s per route and routed three times as it opened; now about 60 ms. Each run is tested only against the cards and texts near it, the tracks run beside the rows of cards but no longer beside every text (texts stay obstacles: no line crosses one), and the river routes once its width is known, not before. A line may take the mirror image of its old route at the same length (one line in the catalogue river leaves its band on the other side). Nothing breaks.
+
 ## [0.30.0] - 2026-12-13
 
 ### Added
