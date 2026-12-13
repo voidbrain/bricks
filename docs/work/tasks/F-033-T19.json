@@ -34,6 +34,10 @@
   "category": "code",
   "prs": [
     {
+      "pr": 306,
+      "note": "recorded"
+    },
+    {
       "pr": 307,
       "note": "Queue A, implemented 2026-12-13, spec first"
     }
