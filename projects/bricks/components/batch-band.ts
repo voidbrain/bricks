@@ -103,6 +103,8 @@ export interface BatchBandItem {
   readonly hoursLeft: number;
   readonly status: BatchBandStatus;
   readonly steps: readonly BatchBandStep[];
+  /** F-033-T20: when it starts, in the host's words ("21:30"); bx-river's time rail shows it. */
+  readonly time?: string;
 }
 
 const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {

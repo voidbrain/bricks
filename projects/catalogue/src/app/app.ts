@@ -787,6 +787,7 @@ const SPRITE =
         [batches]="mockBatches"
         [trains]="mockTrains"
         nowLabel="now 22:30"
+        nowTime="22:30"
         [labels]="{ past: 'Past: scroll up for earlier trains', done: '' }"
       />
       <h3>River what-if</h3>
@@ -2028,6 +2029,8 @@ export class App {
     {
       id: 'm-a14',
       label: 'A·14',
+      time: '21:30',
+      day: 'Thu 11',
       queue: 'Queue A',
       zone: 'running',
       done: 3,
@@ -2047,6 +2050,8 @@ export class App {
     {
       id: 'm-b7',
       label: 'B·7',
+      time: '20:40',
+      day: 'Thu 11',
       queue: 'Queue B',
       zone: 'running',
       done: 6,
@@ -2059,6 +2064,9 @@ export class App {
     {
       id: 'm-c1',
       label: 'C·1',
+      start: Date.UTC(2026, 11, 12, 1),
+      time: '01:00',
+      day: 'Fri 12',
       queue: 'Queue C',
       zone: 'queued',
       done: 0,
@@ -2073,6 +2081,9 @@ export class App {
     {
       id: 'm-a15',
       label: 'A·15',
+      start: Date.UTC(2026, 11, 12, 7, 30),
+      time: '07:30',
+      day: 'Fri 12',
       queue: 'Queue A',
       zone: 'queued',
       done: 0,
@@ -2088,6 +2099,9 @@ export class App {
     {
       id: 'm-b8',
       label: 'B·8',
+      start: Date.UTC(2026, 11, 12, 7, 30),
+      time: '07:30',
+      day: 'Fri 12',
       queue: 'Queue B',
       zone: 'queued',
       done: 0,

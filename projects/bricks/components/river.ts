@@ -55,6 +55,13 @@ export interface RiverBatch extends BatchBandItem {
    * Landing zone with these words above its band, drawn only while a train lands.
    */
   readonly lands?: string;
+  /**
+   * F-033-T20: when the batch starts (epoch ms). With one on every queued and future band they sit at their times
+   * beside a time rail; any start draws the rail, with the band's `time` as its words.
+   */
+  readonly start?: number;
+  /** F-033-T20: the day it starts, in the host's words ("Fri 12"): a day line across the queues where it changes. */
+  readonly day?: string;
 }
 
 /** A check's state, said in words (F-033-T07). */
@@ -338,6 +345,14 @@ const DEFAULT_LABELS: RiverLabels = {
   lineTo: 'to',
 };
 
+/** F-033-T20: a row of bands beside the time rail: its time words, the day line before it, its bands. */
+interface RiverRow {
+  readonly key: string;
+  readonly time?: string;
+  readonly dayLine?: string;
+  readonly batches: readonly RiverBatch[];
+}
+
 /** Below this width the river shows one queue at a time, chosen with a tab. */
 const RIVER_PHONE_WIDTH = 480;
 
@@ -528,6 +543,7 @@ export function riverAllLinks(
         class="bx-rv"
         [attr.data-zoom]="zoom()"
         [style.--bx-rv-columns]="columns().length"
+        [attr.data-rail]="rail() ? '' : null"
         (wheel)="wheel($event)"
       >
         @if (!narrow()) {
@@ -570,6 +586,7 @@ export function riverAllLinks(
               <span>{{ nowLabel() }}</span>
             </div>
           }
+          @if (zone !== 'queued' || !timed()) {
           <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
             @if (zone === 'past' && pastGroups().length) {
               <!-- F-033-T19: older trains are above; each landed train is one row. -->
@@ -577,7 +594,7 @@ export function riverAllLinks(
                 <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>&ngsp;
                 <span class="bx-rv-zone-label">{{ words().pastBy }}</span>
               </p>
-            } @else {
+            } @else if (zone !== 'running' || !timed()) {
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
             @if (zone === 'past') {
@@ -631,22 +648,32 @@ export function riverAllLinks(
                 </p>
               }
             }
-            <div class="bx-rv-cols">
-              @for (q of columns(); track q) {
-                <div class="bx-rv-col">
-                  @if (startZone().get(q) === zone) {
-                    <p class="bx-rv-start" [attr.data-queue-start]="q" [attr.title]="startOf(q)">
-                      {{ startOf(q) }}
-                    </p>
-                  }
-                  @for (b of byZone()[zone]; track b.id) {
-                    @if (b.queue === q) {
-                      <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
-                    }
-                  }
-                </div>
+            @for (row of rows()[zone]; track row.key) {
+              @if (row.dayLine) {
+                <p class="bx-rv-axisday">
+                  <bx-icon name="calendar" /><span>{{ row.dayLine }}</span>
+                </p>
               }
-            </div>
+              <div class="bx-rv-cols">
+                @if (row.time) {
+                  <span class="bx-rv-rail">{{ row.time }}</span>
+                }
+                @for (q of columns(); track q) {
+                  <div class="bx-rv-col">
+                    @if (startRow().get(q) === row.key) {
+                      <p class="bx-rv-start" [attr.data-queue-start]="q" [attr.title]="startOf(q)">
+                        {{ startOf(q) }}
+                      </p>
+                    }
+                    @for (b of row.batches; track b.id) {
+                      @if (b.queue === q) {
+                        <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
             @if (zone === 'future') {
               @if (pool().length) {
                 <div class="bx-rv-pool" role="group" [attr.aria-label]="words().pool">
@@ -743,6 +770,7 @@ export function riverAllLinks(
               }
             }
           </div>
+          }
         }
         <svg class="bx-rv-lines">
           <svg:g
@@ -941,12 +969,14 @@ export function riverAllLinks(
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
+    .bx-rv-axisday,
     .bx-rv-dayline,
     .bx-rv-milestone {
       margin: 0;
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-bold);
     }
+    .bx-rv-axisday,
     .bx-rv-dayline {
       display: flex;
       align-items: center;
@@ -1240,7 +1270,20 @@ export function riverAllLinks(
       display: grid;
       gap: var(--bx-space-3);
     }
+    .bx-rv[data-rail] {
+      --bx-rv-rail: 3.5rem;
+    }
+    .bx-rv-rail {
+      position: absolute;
+      inset-inline-end: calc(100% + var(--bx-space-2));
+      inset-block-start: var(--bx-space-2);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      white-space: nowrap;
+    }
     .bx-rv-cols {
+      position: relative;
+      margin-inline-start: var(--bx-rv-rail, 0);
       display: grid;
       grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, var(--bx-river-column)));
       gap: var(--bx-river-gap);
@@ -1372,6 +1415,8 @@ export class BxRiver {
   readonly batches = input.required<readonly RiverBatch[]>();
   /** The present, for example "now 16:40". */
   readonly nowLabel = input.required<string>();
+  /** F-033-T20: the present on the time rail ("22:30"), beside the running bands. */
+  readonly nowTime = input('');
   readonly lanes = input<readonly RiverLane[]>([]);
   readonly blockers = input<readonly RiverBlocker[]>([]);
   /** The work in no batch yet (F-033-T08), in order, drawn under the queues as a flow. */
@@ -1439,16 +1484,66 @@ export class BxRiver {
   protected startOf(queue: string): string | undefined {
     return this.queueItems().find((q) => q.name === queue)?.start;
   }
-  /** The zone where a later queue's first band (not past) sits, where its start line goes. */
-  protected readonly startZone = computed(() => {
-    const out = new Map<string, RiverZone>();
+  /** The row where a later queue's first band (not past) sits, where its start line goes. */
+  protected readonly startRow = computed(() => {
+    const out = new Map<string, string>();
+    const rows = (['running', 'queued', 'future'] as const).flatMap((z) => this.rows()[z]);
     for (const q of this.queueItems()) {
       if (!q.start) continue;
-      const zone = (['running', 'queued', 'future'] as const).find((z) =>
-        this.byZone()[z].some((b) => b.queue === q.name),
-      );
-      if (zone) out.set(q.name, zone);
+      const row = rows.find((r) => r.batches.some((b) => b.queue === q.name));
+      if (row) out.set(q.name, row.key);
     }
+    return out;
+  });
+  /** F-033-T20: a time rail once any band (not past) has a start. */
+  protected readonly rail = computed(() =>
+    this.batches().some((b) => b.zone !== 'past' && b.start !== undefined),
+  );
+  /** F-033-T20: every queued and future band has a start: they sit at their times, after the running bands. */
+  protected readonly timed = computed(() => {
+    const later = [...this.byZone().queued, ...this.byZone().future];
+    return later.length > 0 && later.every((b) => b.start !== undefined);
+  });
+  /**
+   * F-033-T20: each zone's rows. Timed, the running zone holds the running bands at the now time, then one row per
+   * start (rows with no band in the shown queues left out); else one row per zone, its earliest start on the rail.
+   * With the rail, a day line goes before a row whose day differs from the one before.
+   */
+  protected readonly rows = computed((): Record<RiverZone, RiverRow[]> => {
+    const z = this.byZone();
+    const rail = this.rail();
+    const now = rail ? this.nowTime() || undefined : undefined;
+    const earliest = (bs: readonly RiverBatch[]) =>
+      bs.filter((b) => b.start !== undefined).sort((a, b) => a.start! - b.start!)[0]?.time;
+    const out: Record<RiverZone, RiverRow[]> = {
+      past: [{ key: 'past', batches: z.past }],
+      running: [{ key: 'running', time: now, batches: z.running }],
+      queued: [],
+      future: [],
+    };
+    if (this.timed()) {
+      const shown = new Set(this.columns());
+      const later = [...z.queued, ...z.future]
+        .filter((b) => shown.has(b.queue))
+        .sort((a, b) => a.start! - b.start!);
+      for (const b of later) {
+        const last = out.running.at(-1)!;
+        if (last.key === `t${b.start}`) (last.batches as RiverBatch[]).push(b);
+        else out.running.push({ key: `t${b.start}`, time: b.time, batches: [b] });
+      }
+    } else {
+      for (const zone of ['queued', 'future'] as const)
+        out[zone] = [{ key: zone, time: rail ? earliest(z[zone]) : undefined, batches: z[zone] }];
+    }
+    if (!rail) return out;
+    let day: string | undefined;
+    for (const zone of ['running', 'queued', 'future'] as const)
+      out[zone] = out[zone].map((row) => {
+        const d = row.batches.find((b) => b.day)?.day;
+        const dayLine = d !== undefined && day !== undefined && d !== day ? d : undefined;
+        day = d ?? day;
+        return { ...row, dayLine };
+      });
     return out;
   });
   protected isStacked(queue: string): boolean {
@@ -1652,6 +1747,7 @@ export class BxRiver {
         this.milestones();
         this.trains();
         this.pastGroups();
+        this.rows();
         this.blockers();
         this.parked();
         this.lanes();
@@ -1837,7 +1933,7 @@ export class BxRiver {
 
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
-  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
+  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
   '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
