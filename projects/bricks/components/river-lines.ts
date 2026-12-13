@@ -126,21 +126,20 @@ export function routeLines(
 
 /** F-033-T16: each card's row, one shared box for the cards on one line with at most `ROW` px between them. */
 function rowsOf(boxes: ReadonlyMap<string, LineBox>): Map<string, LineBox> {
-  const ids = [...boxes.keys()];
-  const group = ids.map((_, i) => i);
+  // B-056: each box once: a folded group's hidden chips share its head's box (NERV: 640 chips, one box).
+  const list = [...new Set(boxes.values())];
+  const group = list.map((_, i) => i);
   const root = (i: number): number => (group[i] === i ? i : (group[i] = root(group[i]!)));
-  ids.forEach((p, i) =>
-    ids.slice(i + 1).forEach((q, j) => {
-      const a = boxes.get(p)!;
-      const b = boxes.get(q)!;
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i]!;
+      const b = list[j]!;
       const level = a.top < b.bottom && b.top < a.bottom;
       const near = Math.max(a.left, b.left) - Math.min(a.right, b.right) <= ROW;
-      if (level && near) group[root(i + 1 + j)] = root(i);
-    }),
-  );
+      if (level && near) group[root(j)] = root(i);
+    }
   const union = new Map<number, LineBox>();
-  ids.forEach((id, i) => {
-    const b = boxes.get(id)!;
+  list.forEach((b, i) => {
     const u = union.get(root(i));
     union.set(
       root(i),
@@ -154,7 +153,8 @@ function rowsOf(boxes: ReadonlyMap<string, LineBox>): Map<string, LineBox> {
         : b,
     );
   });
-  return new Map(ids.map((id, i) => [id, union.get(root(i))!]));
+  const at = new Map(list.map((b, i) => [b, i]));
+  return new Map([...boxes].map(([id, b]) => [id, union.get(root(at.get(b)!))!]));
 }
 
 /** Dijkstra on the grid of tracks, leaving by one of `starts` and arriving at one of `ends` with its move. */
@@ -175,40 +175,66 @@ function shortest(
   const key = (i: number, j: number, d: number) => (j * W + i) * 4 + d;
   const cost = new Float64Array(W * H * 4).fill(Infinity);
   const from = new Int32Array(W * H * 4).fill(-1);
-  const goals = new Set(ends.map((e) => key(gx.indexOf(e.at[0]), gy.indexOf(e.at[1]), e.dir)));
+  const goals = ends.map((e) => key(gx.indexOf(e.at[0]), gy.indexOf(e.at[1]), e.dir));
   /** Each run's cost but its bend, once per run: index (j * W + i) * 4 + move. */
   const runs = new Float64Array(W * H * 4).fill(-1);
-  /** A* estimate: no route is shorter than the straight distance to the nearest end. */
-  const left = (i: number, j: number) =>
-    Math.min(...ends.map((e) => Math.abs(gx[i]! - e.at[0]) + Math.abs(gy[j]! - e.at[1])));
-  const heap = new Heap();
-  const first = new Set<number>();
+  // B-056: a card or text across the whole grid (the pool's head) between a point and an end is crossed by every
+  // route between them: the estimate counts it, so a route that must cross it searches only near its way.
+  const walls = near.across(gx[0]! - MARGIN, gx[W - 1]! + MARGIN).filter((c) => c !== a && c !== b);
+  const crossed = ends.map((e) =>
+    gy.map((y) =>
+      walls.reduce(
+        (n, c) =>
+          n +
+          Number(
+            Math.max(y, e.at[1]) >= c.bottom + MARGIN && Math.min(y, e.at[1]) <= c.top - MARGIN,
+          ),
+        0,
+      ),
+    ),
+  );
+  /** A* estimate, once per point: no route is shorter than the straight distance to the nearest end and the walls on its way. */
+  const estimates = new Float64Array(W * H).fill(-1);
+  const left = (i: number, j: number) => {
+    const n = j * W + i;
+    if (estimates[n]! < 0)
+      estimates[n] = Math.min(
+        ...ends.map(
+          (e, m) =>
+            Math.abs(gx[i]! - e.at[0]) + Math.abs(gy[j]! - e.at[1]) + OVER * crossed[m]![j]!,
+        ),
+      );
+    return estimates[n]!;
+  };
+  const heap = new Heap(W * H * 4);
+  const first: number[] = [];
   for (const s of starts) {
     const i = gx.indexOf(s.at[0]);
     const j = gy.indexOf(s.at[1]);
     const k = key(i, j, s.dir);
-    first.add(k);
+    first.push(k);
     cost[k] = 0;
     heap.push(left(i, j), k, left(i, j));
   }
   let goal = -1;
   while (heap.size) {
-    const k = heap.pop()[1];
+    const k = heap.pop();
     const c = cost[k]!;
     const d = k % 4;
     const n = (k - d) / 4;
     const i = n % W;
     const j = (n - i) / W;
     if (heap.seen(k)) continue;
-    if (goals.has(k)) {
+    if (goals.includes(k)) {
       goal = k;
       break;
     }
-    MOVES.forEach(([dx, dy], m) => {
-      if (first.has(k) ? m !== d : (m ^ 1) === d) return;
-      const ni = i + dx;
-      const nj = j + dy;
-      if (ni < 0 || nj < 0 || ni >= W || nj >= H) return;
+    const leaving = first.includes(k);
+    for (let m = 0; m < 4; m++) {
+      if (leaving ? m !== d : (m ^ 1) === d) continue;
+      const ni = i + MOVES[m]![0];
+      const nj = j + MOVES[m]![1];
+      if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
       const r = n * 4 + m;
       if (runs[r]! < 0) {
         const p: Point = [gx[i]!, gy[j]!];
@@ -226,7 +252,7 @@ function shortest(
         from[nk] = k;
         heap.push(c + step + left(ni, nj), nk, left(ni, nj));
       }
-    });
+    }
   }
   const path: Point[] = [];
   for (let k = goal; k >= 0; k = from[k]!) {
@@ -296,6 +322,10 @@ class Near {
         else this.bands.set(n, [i]);
     });
   }
+  /** B-056: each card or text that reaches from `left` to `right`. */
+  across(left: number, right: number): LineBox[] {
+    return this.cards.filter((c) => c.left < left && c.right > right);
+  }
   /** Each card or text, once, whose bands meet the rows from `top` to `bottom`. */
   within(top: number, bottom: number): LineBox[] {
     const found: LineBox[] = [];
@@ -363,55 +393,89 @@ function round(n: number): number {
 
 /** A binary min-heap of (cost, state) that also knows which states it already settled. */
 class Heap {
-  private readonly items: [number, number, number][] = [];
-  private readonly settled = new Set<number>();
+  // B-056: the costs, states and estimates in typed arrays, not an array of tuples.
+  private costs = new Float64Array(1024);
+  private states = new Int32Array(1024);
+  private rests = new Float64Array(1024);
+  private count = 0;
+  private readonly settled: Uint8Array;
+  /** `states` is how many states there are: a flag each. */
+  constructor(states: number) {
+    this.settled = new Uint8Array(states);
+  }
   /** True when `state` was settled before; settles it otherwise. */
   seen(state: number): boolean {
-    if (this.settled.has(state)) return true;
-    this.settled.add(state);
+    if (this.settled[state]) return true;
+    this.settled[state] = 1;
     return false;
   }
   get size(): number {
-    return this.items.length;
+    return this.count;
   }
   push(cost: number, state: number, rest: number): void {
-    const items = this.items;
-    const item: [number, number, number] = [cost, state, rest];
-    items.push(item);
-    let i = items.length - 1;
+    if (this.count === this.costs.length) this.grow();
+    let i = this.count++;
     while (i > 0) {
       const up = (i - 1) >> 1;
-      if (!before(item, items[up]!)) break;
-      [items[up], items[i]] = [items[i]!, items[up]!];
+      if (!this.before(cost, rest, up)) break;
+      this.move(up, i);
       i = up;
     }
+    this.costs[i] = cost;
+    this.states[i] = state;
+    this.rests[i] = rest;
   }
-  pop(): [number, number, number] {
-    const items = this.items;
-    const top = items[0]!;
-    const last = items.pop()!;
-    if (items.length) {
-      items[0] = last;
+  /** The state of the lowest cost, taken off the heap. */
+  pop(): number {
+    const top = this.states[0]!;
+    const last = --this.count;
+    if (last) {
+      const cost = this.costs[last]!;
+      const state = this.states[last]!;
+      const rest = this.rests[last]!;
       let i = 0;
       for (;;) {
         const l = 2 * i + 1;
         const r = l + 1;
-        let m = i;
-        if (l < items.length && before(items[l]!, items[m]!)) m = l;
-        if (r < items.length && before(items[r]!, items[m]!)) m = r;
-        if (m === i) break;
-        [items[m], items[i]] = [items[i]!, items[m]!];
+        let m = -1;
+        if (l < last && this.under(l, cost, rest)) m = l;
+        if (
+          r < last &&
+          (m < 0 ? this.under(r, cost, rest) : this.under(r, this.costs[m]!, this.rests[m]!))
+        )
+          m = r;
+        if (m < 0) break;
+        this.move(m, i);
         i = m;
       }
+      this.costs[i] = cost;
+      this.states[i] = state;
+      this.rests[i] = rest;
     }
     return top;
   }
-}
-
-/** B-053: the lower cost first; at equal cost the state nearer its end, so a route runs on rather than widening. */
-function before(
-  p: readonly [number, number, number],
-  q: readonly [number, number, number],
-): boolean {
-  return p[0] < q[0] || (p[0] === q[0] && p[2] < q[2]);
+  /** B-053: the lower cost first; at equal cost the state nearer its end, so a route runs on rather than widening. */
+  private before(cost: number, rest: number, at: number): boolean {
+    return cost < this.costs[at]! || (cost === this.costs[at]! && rest < this.rests[at]!);
+  }
+  /** True when the item at `at` comes before (`cost`, `rest`). */
+  private under(at: number, cost: number, rest: number): boolean {
+    return this.costs[at]! < cost || (this.costs[at]! === cost && this.rests[at]! < rest);
+  }
+  private move(from: number, to: number): void {
+    this.costs[to] = this.costs[from]!;
+    this.states[to] = this.states[from]!;
+    this.rests[to] = this.rests[from]!;
+  }
+  private grow(): void {
+    const costs = new Float64Array(this.costs.length * 2);
+    const states = new Int32Array(this.costs.length * 2);
+    const rests = new Float64Array(this.costs.length * 2);
+    costs.set(this.costs);
+    states.set(this.states);
+    rests.set(this.rests);
+    this.costs = costs;
+    this.states = states;
+    this.rests = rests;
+  }
 }
