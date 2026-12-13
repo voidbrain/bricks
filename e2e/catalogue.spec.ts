@@ -2169,6 +2169,48 @@ test.describe('catalogue', () => {
         });
   });
 
+  test.describe('river lands with the train (F-033-T18)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`a running batch's arrow up to the Landing zone says it lands with the next train, one line, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const mark = river.locator('[data-zone="running"] .bx-rv-lands');
+          await expect(mark).toHaveCount(1);
+          await expect(mark).toHaveText(/↑\s*lands with the next train/);
+          await expect(mark).toHaveAttribute('title', 'lands with the next train');
+          // Above its band, below the Landing zone.
+          const landing = (await river.locator('[data-zone="landing"]').boundingBox())!;
+          const box = (await mark.boundingBox())!;
+          const band = (await river.locator('bx-batch-band[data-batch-id="q-1"]').boundingBox())!;
+          expect(box.y).toBeGreaterThan(landing.y + landing.height - 1);
+          expect(box.y + box.height).toBeLessThanOrEqual(band.y + 1);
+          // One line.
+          const lineHeight = await mark.evaluate((el) =>
+            parseFloat(getComputedStyle(el).lineHeight),
+          );
+          expect(box.height).toBeLessThan(lineHeight * 1.5 + 8);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-queues"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test('river (F-033-T12): a what-if labels what moved, Apply and Discard emit, Side by side shows the plan beside it; axe in every theme, 320 px', async ({
     page,
   }) => {

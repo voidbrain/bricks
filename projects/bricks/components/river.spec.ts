@@ -1261,3 +1261,41 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     ]);
   });
 });
+
+// F-033-T18 (for 𖣂 NERV:F-181-T18): a running batch's arrow up to the Landing zone with the host's words.
+describe('BxRiver lands with the train (F-033-T18)', () => {
+  const landingTrain: RiverTrain = {
+    id: 't-land',
+    label: 'Train 12',
+    state: 'running',
+    prs: [{ label: '#7', state: 'running' }],
+  };
+  const lands = 'lands with the next train';
+  const withLands: readonly RiverBatch[] = [
+    { ...batch('a2', 'Queue A', 'running'), lands },
+    { ...batch('a3', 'Queue A', 'queued', ['a2']), lands },
+    batch('b1', 'Queue B', 'running'),
+  ];
+
+  it('draws an arrow up to the Landing zone with the words on a running batch only, one line with the full text as the title', () => {
+    const { el } = make({ batches: withLands, trains: [landingTrain] });
+    const marks = [...el.querySelectorAll('[data-zone="running"] .bx-rv-lands')];
+    expect(marks.map((m) => m.getAttribute('data-lands-for'))).toEqual(['a2']);
+    const mark = marks[0]!;
+    expect(mark.textContent?.replace(/\s+/g, ' ').trim()).toBe(`↑ ${lands}`);
+    expect(mark.getAttribute('title')).toBe(lands);
+    expect(mark.querySelector('.bx-rv-lands-arrow')?.getAttribute('aria-hidden')).toBe('true');
+    // The words sit just above their band, in the band's column.
+    expect(mark.nextElementSibling?.getAttribute('data-batch-id')).toBe('a2');
+    expect(el.querySelector('[data-zone="queued"] .bx-rv-lands')).toBeNull();
+  });
+
+  it('draws no arrow without the field or without a Landing zone', () => {
+    expect(make({ batches: withLands }).el.querySelector('.bx-rv-lands')).toBeNull();
+    expect(make({ trains: [landingTrain] }).el.querySelector('.bx-rv-lands')).toBeNull();
+    const landed = { ...landingTrain, landed: true };
+    expect(
+      make({ batches: withLands, trains: [landed] }).el.querySelector('.bx-rv-lands'),
+    ).toBeNull();
+  });
+});
