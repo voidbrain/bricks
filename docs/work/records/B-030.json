@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-030",
+  "kind": "bug",
+  "title": "Release: npm publish fails when the Sigstore transparency log answers 500, and each retry needs a new owner approval",
+  "priority": "P3",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}

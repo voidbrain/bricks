@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-055",
+  "kind": "bug",
+  "title": "A bx-river train's head does nothing on a click and its PR links leave the page",
+  "priority": "P2",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
