@@ -103,6 +103,10 @@ export interface BatchBandItem {
   readonly hoursLeft: number;
   readonly status: BatchBandStatus;
   readonly steps: readonly BatchBandStep[];
+  /** F-033-T20: when it starts, in the host's words ("21:30"); bx-river's time rail shows it, F-033-T21 its head. */
+  readonly time?: string;
+  /** F-033-T21: one muted line of the host's words under the step icons ("F-181-T13 now · F-170-T16 ~00:40"). */
+  readonly note?: string;
 }
 
 const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
@@ -128,13 +132,22 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
   },
   template: `
     <div class="bx-bb-frame">
-    <button type="button" class="bx-bb" [attr.aria-label]="name()" (click)="open.emit(batch())">
+    <button
+      type="button"
+      class="bx-bb"
+      [attr.aria-label]="name()"
+      [attr.title]="name()"
+      (click)="open.emit(batch())"
+    >
       <span class="bx-bb-head">
         <span class="bx-bb-label">{{ batch().label }}&ngsp;</span>
-        @if (!genes()) {
+        @if (!genes() && showQueue()) {
           <span class="bx-bb-queue">{{ batch().queue }}&ngsp;</span>
         }
         <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>&ngsp;
+        @if (!genes()) {
+          <span class="bx-bb-meta">{{ metaText() }}</span>
+        }
       </span>
       @if (genes()) {
         <span class="bx-bb-genes" aria-hidden="true">
@@ -155,10 +168,6 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           [max]="batch().total"
           [tone]="tone()"
         />
-        <span class="bx-bb-meta">
-          <span>{{ doneText() }}&ngsp;</span>
-          <span>{{ hoursText() }}</span>
-        </span>
       }
     </button>
     @if (icons().length) {
@@ -191,6 +200,9 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         }
       </ul>
     }
+    @if (batch().note && !genes()) {
+      <p class="bx-bb-note" [attr.title]="batch().note">{{ batch().note }}</p>
+    }
     @if (stacked() && !genes()) {
       <div class="bx-bb-stack">
         @for (s of openCards(); track s.id) {
@@ -219,6 +231,11 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
   styles: `
     :host {
       display: block;
+      min-inline-size: 0;
+    }
+    .bx-bb-frame,
+    .bx-bb {
+      grid-template-columns: minmax(0, 1fr);
     }
     .bx-bb-frame {
       display: grid;
@@ -256,23 +273,29 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-head {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
+      white-space: nowrap;
     }
     .bx-bb-label {
       font-weight: var(--bx-font-weight-bold);
     }
+    .bx-bb-head > :not(.bx-bb-meta) {
+      flex: none;
+    }
     .bx-bb-queue,
-    .bx-bb-meta {
+    .bx-bb-meta,
+    .bx-bb-note {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
-    .bx-bb-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: var(--bx-space-2);
+    .bx-bb-note {
+      margin: 0;
+      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      white-space: nowrap;
     }
     .bx-bb-steps {
       display: flex;
@@ -283,6 +306,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       list-style: none;
     }
     .bx-bb-steps li {
+      position: relative;
       display: inline-flex;
       align-items: flex-start;
       color: var(--bx-text-muted);
@@ -328,6 +352,9 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       outline-offset: 2px;
     }
     .bx-bb-you {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-start: 0;
       font-size: var(--bx-font-size-xs, 0.7em);
       line-height: 1;
       color: var(--bx-text);
@@ -389,6 +416,8 @@ export class BxBatchBand {
   readonly stacked = input(false);
   /** The step words (F-033-T09). */
   readonly labels = input<Partial<BatchBandLabels>>({});
+  /** F-033-T21: the queue's name in the head; off where a column head names it (bx-river). */
+  readonly showQueue = input(true);
 
   readonly open = output<BatchBandItem>();
   /** A stacked step card's id. */
@@ -453,23 +482,26 @@ export class BxBatchBand {
   protected readonly doneText = computed(() => {
     const { done, total, steps } = this.batch();
     const skipped = steps.filter((s) => s.state === 'skipped').length;
-    if (!skipped) return `${done}/${total} ${this.doneLabel()}`;
+    if (!skipped) return `${done}/${total} ${this.doneLabel()}`.trim();
     const w = this.words();
     return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
   });
   protected readonly hoursText = computed(
     () => `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
   );
-  // B-013: the name starts with the words the band shows, in their order (zoomed out the queue is not shown, so it
-  // follows the status), so it contains the visible text.
-  protected readonly name = computed(() =>
-    (this.genes()
-      ? [this.batch().label, this.statusWord(), this.batch().queue]
-      : [this.batch().label, this.batch().queue, this.statusWord()]
-    )
-      .concat(this.doneText(), this.hoursText())
-      .join(', '),
+  /** F-033-T21: the head's words after the badge: "21:30 · 3/10 · 9 h left". */
+  protected readonly metaText = computed(() =>
+    [this.batch().time, this.doneText(), this.hoursText()].filter(Boolean).join(' · '),
   );
+  // B-013: the name starts with the words the band shows, in their order (zoomed out, or with `showQueue` off, the
+  // queue is not shown, so it comes last or follows the status), so it contains the visible text.
+  protected readonly name = computed(() => {
+    const { label, queue, time } = this.batch();
+    const counts = [this.doneText(), this.hoursText()];
+    if (this.genes()) return [label, this.statusWord(), queue, ...counts].join(', ');
+    const words = [this.statusWord(), ...(time ? [time] : []), ...counts];
+    return (this.showQueue() ? [label, queue, ...words] : [label, ...words, queue]).join(', ');
+  });
   protected readonly cells = computed(() =>
     this.batch().steps.map((s) => {
       const style = this.colourBy() === 'category' ? s.category : s.area;

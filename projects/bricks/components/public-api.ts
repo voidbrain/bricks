@@ -42,6 +42,7 @@ export * from './batch-band';
 export * from './group-panel';
 export * from './search-popover';
 export * from './river';
+export type { RiverPoolView } from './river-pool';
 export * from './toast';
 export * from './file-tree';
 export * from './menu';
