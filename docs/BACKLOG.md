@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 176 h agent + 0.25 h owner across 101 open steps of 19 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 177 h agent + 0.25 h owner across 102 open steps of 19 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -831,46 +831,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="f-044"></a>[✨ F-044](#top)
-
-**bx-data-table: a cell that starts with a colour square in an area's colour**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:F-166-T30 (owner 2026-12-10 on NERV's Summary areas table: "add a square with color / area theme") needs each area row to start with a square in the area's colour, the one the Workshop's cards use (`WorkGraphAreaStyle.colorSlot`, `AREA_COLOR_TOKEN`). A `TableCell` has no colour: `icon` has an icon and a name only, and F-042-T02's planned tone is a chart tone, not an area colour slot. |
-| **Reproduce** | `TableCell` in `patterns`: string, icon, mark, link, actions; none takes a colour. |
-| **Check** | `F-044-T01`: a cell names its text and an area colour slot and draws a square in that slot's token before the text, `aria-hidden`, the text kept in words; the square has 3:1 against the table's surface in every theme or a border that has; failing tests first; catalogue; axe in every theme; CHANGELOG. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-044-t01"></a>F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-044-T02](#f-044-t02) | library | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
-| 🟢 Small | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | 1 h | Implemented; verification pending | [F-044-T01](#f-044-t01) | — | library | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
-| 🟡 Medium | <a id="f-044-t03"></a>F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | — | library | [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 3 steps recorded) | 3.5 h | 0 of 3 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-044.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T03: [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10. Recorded in [#230](https://github.com/voidbrain/bricks/pull/230) |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
 ### <a id="f-045"></a>[✨ F-045](#top)
 
 **bx-group-panel: one panel for any group of steps (a batch, an owner session, a night run)**
@@ -981,6 +941,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+### <a id="f-044"></a>[✨ F-044](#top)
+
+**bx-data-table: a cell that starts with a colour square in an area's colour**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-166-T30 (owner 2026-12-10 on NERV's Summary areas table: "add a square with color / area theme") needs each area row to start with a square in the area's colour, the one the Workshop's cards use (`WorkGraphAreaStyle.colorSlot`, `AREA_COLOR_TOKEN`). A `TableCell` has no colour: `icon` has an icon and a name only, and F-042-T02's planned tone is a chart tone, not an area colour slot. |
+| **Reproduce** | `TableCell` in `patterns`: string, icon, mark, link, actions; none takes a colour. |
+| **Check** | `F-044-T01`: a cell names its text and an area colour slot and draws a square in that slot's token before the text, `aria-hidden`, the text kept in words; the square has 3:1 against the table's surface in every theme or a border that has; failing tests first; catalogue; axe in every theme; CHANGELOG. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-044-t01"></a>F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-044-T02](#f-044-t02) | library | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
+| 🟢 Small | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | 1 h | Implemented; verification pending | [F-044-T01](#f-044-t01) | — | library | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
+| 🟡 Medium | <a id="f-044-t03"></a>F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | — | library | [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
+| 🟢 Small | <a id="f-044-t05"></a>F-044-T05 — bx-data-table: a text cell with a tooltip and screen-reader line, and marks of its own | — | 0 h | 1 h | Planned | — | — | library | [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded |
+| 🔴 Large | **Total** | 3.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 4.5 h | 0 of 4 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-044.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T03: [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T05: [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded. Recorded in [#230](https://github.com/voidbrain/bricks/pull/230); F-044-T05 in [#313](https://github.com/voidbrain/bricks/pull/313) |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 
