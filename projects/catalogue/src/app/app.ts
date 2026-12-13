@@ -61,6 +61,7 @@ import {
   type RiverBatch,
   type RiverBlocker,
   type RiverPoolGroup,
+  type RiverPoolStep,
   type RiverTrain,
   type SearchResult,
   workGraphAreaStyle,
@@ -795,7 +796,23 @@ const SPRITE =
         [trains]="mockTrains"
         nowLabel="now 22:30"
         nowTime="22:30"
-        [labels]="{ past: 'Past: scroll up for earlier trains' }"
+        [pool]="mockPool"
+        [poolRowLimit]="6"
+        [(poolView)]="mockPoolView"
+        (poolViewChange)="riverMockEvent.set('view: ' + $event)"
+        [milestones]="[
+          { id: 'ms-1', label: '~18 Dec · area workshop-and-planning complete', group: 'p-week' },
+          { id: 'ms-2', label: '~8 Jan · River v2 complete', group: 'p-later' },
+        ]"
+        [blockers]="[
+          { id: 'F-172-T02', text: 'waits for a date' },
+          { id: 'F-173-T01', text: 'waits for a decision' },
+        ]"
+        [parked]="riverParked"
+        [labels]="{
+          past: 'Past: scroll up for earlier trains',
+          pool: 'Not in a batch yet · Workshop order · each queue picks from the top',
+        }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
       <h3>River what-if</h3>
@@ -1775,6 +1792,7 @@ export class App {
   protected readonly riverEvent = signal('');
   protected readonly riverWhatIfEvent = signal('');
   protected readonly riverMockEvent = signal('');
+  protected readonly mockPoolView = signal<'flow' | 'list'>('flow');
   protected readonly riverBlockers: readonly RiverBlocker[] = [
     { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
     {
@@ -2160,6 +2178,59 @@ export class App {
       steps: [],
     },
   ];
+  /** F-033-T22: the mock's pool: groups under estimate labels, a busy row, folded groups, owner steps. */
+  protected readonly mockPool: readonly RiverPoolGroup[] = (() => {
+    const areas = ['core', 'web', 'docs'];
+    const chip = (id: string, meta: string, i: number, owner = false): RiverPoolStep => ({
+      id,
+      title: `Step ${id}`,
+      projectMark: ['𖣂', '🧱', '🚦'][i % 3],
+      projectLabel: ['NERV', 'Bricks', 'Coordinator'][i % 3],
+      areaStyle: workGraphAreaStyle(areas[i % 3]!, areas),
+      meta,
+      owner,
+    });
+    return [
+      {
+        id: 'p-0330',
+        label: '~03:30',
+        steps: [
+          chip('F-170-T10', '2 h', 0),
+          chip('F-033-T08', '2.5 h', 1),
+          chip('B-297-T01', '0.75 h', 2),
+        ],
+      },
+      {
+        id: 'p-0730',
+        label: '~07:30',
+        steps: [
+          chip('F-170-T15', '2.75 h', 0),
+          chip('F-185-T02', '1 h', 1),
+          chip('F-171-T03', 'your check', 2, true),
+        ],
+      },
+      {
+        id: 'p-1400',
+        label: '~14:00',
+        steps: Array.from({ length: 12 }, (_, i) => chip(`F-164-T${50 + i}`, '1 h', i)),
+      },
+      {
+        id: 'p-1000',
+        label: '~10:00',
+        day: 'Sat 13 Dec',
+        steps: [
+          chip('F-181-T14', '1 h', 0),
+          chip('F-181-T16', '1 h', 1),
+          chip('F-033-T11', '1 h', 2),
+          chip('F-032-T06', '1 h', 0),
+          chip('F-186-T05', 'your decision', 1, true),
+          chip('B-160-T01', '1 h', 2),
+        ],
+      },
+      { id: 'p-week', label: 'next week', count: 21, hours: 40 },
+      { id: 'p-later', label: 'later', count: 64 },
+    ];
+  })();
   protected readonly riverParked: readonly RiverBlocker[] = [
     { id: 'S-61', title: 'Old idea', text: 'parked until January' },
   ];

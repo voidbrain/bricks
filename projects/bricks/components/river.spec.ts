@@ -1558,7 +1558,7 @@ describe('BxRiver pool flow (F-033-T22)', () => {
     expect(el.querySelector('.bx-rv-pool')).not.toBeNull();
     expect(el.querySelector('.bx-rv-flow')).toBeNull();
     const seen: string[] = [];
-    fixture.componentInstance.poolViewChange.subscribe((v) => seen.push(v));
+    fixture.componentInstance.poolView.subscribe((v) => seen.push(v));
     views[0]!.click();
     fixture.detectChanges();
     expect(seen).toEqual(['flow']);
