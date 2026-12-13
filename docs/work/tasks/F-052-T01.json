@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-052-T01",
+  "parent": "F-052",
+  "title": "bx-mock-compare with catalogue demo and e2e (axe, every theme)",
+  "goal": "bx-mock-compare with catalogue demo and e2e (axe, every theme)",
+  "status": "planned",
+  "acceptance": [
+    "bx-mock-compare: pictures (src, alt, caption, date) and one built screenshot or an empty slot, a match line in words (matches or not yet); grid that wraps at 320 px; catalogue demo, e2e with axe in every theme; NERV replaces its interim"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 308,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
