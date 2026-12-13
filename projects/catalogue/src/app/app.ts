@@ -783,13 +783,21 @@ const SPRITE =
       <h3>River as the approved mock</h3>
       <bx-river
         data-testid="river-mock"
-        [queues]="['Queue A', 'Queue B', { name: 'Queue C', start: 'starts tomorrow 01:00' }]"
+        [queues]="[
+          { name: 'Queue A', meta: 'claude' },
+          { name: 'Queue B', meta: 'antigravity' },
+          { name: 'Queue C', start: 'starts tomorrow 01:00' },
+        ]"
+        [queueMenus]="true"
+        (queueMenu)="riverMockEvent.set('queue menu: ' + $event.id)"
+        [stacked]="['Queue B']"
         [batches]="mockBatches"
         [trains]="mockTrains"
         nowLabel="now 22:30"
         nowTime="22:30"
-        [labels]="{ past: 'Past: scroll up for earlier trains', done: '' }"
+        [labels]="{ past: 'Past: scroll up for earlier trains' }"
       />
+      <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
       <h3>River what-if</h3>
       <bx-river
         data-testid="river-whatif"
@@ -1766,6 +1774,7 @@ export class App {
   });
   protected readonly riverEvent = signal('');
   protected readonly riverWhatIfEvent = signal('');
+  protected readonly riverMockEvent = signal('');
   protected readonly riverBlockers: readonly RiverBlocker[] = [
     { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
     {
@@ -2038,6 +2047,7 @@ export class App {
       hoursLeft: 9,
       status: 'running',
       lands: 'lands with the next train',
+      note: 'F-181-T13 now · F-170-T16 ~00:40',
       steps: (
         ['done', 'done', 'done', 'running', 'todo', 'todo', 'todo', 'todo', 'todo', 'todo'] as const
       ).map((state, i) => ({
@@ -2059,7 +2069,45 @@ export class App {
       hoursLeft: 5,
       status: 'running',
       lands: 'lands with the next train',
-      steps: [],
+      steps: (
+        [
+          ['F-185-T01', 'done', 'Queue order'],
+          ['F-185-T02', 'done', 'Queue names'],
+          ['F-185-T03', 'done', 'Queue tabs'],
+          ['F-185-T04', 'done', 'Queue runner'],
+          ['F-185-T05', 'done', 'Queue limits'],
+          ['F-185-T07', 'done', 'Queue colours'],
+          [
+            'F-185-T06',
+            'running',
+            'Queue heads read their runner',
+            'code · runs now',
+            '1.5 h · ~00:00',
+          ],
+          ['F-033-T07', 'todo', 'Landing zone with trains', 'docs · to do', '1 h · ~01:00'],
+          ['F-171-T05', 'todo', 'Check the phone layout', 'owner check · to do', '0.5 h · ~01:30'],
+          [
+            'B-297-T02',
+            'todo',
+            'Index keeps the trains',
+            'code · to do · waits on you',
+            '1 h · ~03:00',
+          ],
+        ] as const
+      ).map(([id, state, title, stateWord, meta]) => ({
+        id,
+        state,
+        owner: id === 'F-171-T05',
+        card: {
+          id,
+          title,
+          projectMark: '𖣂',
+          projectLabel: 'NERV',
+          state: state === 'done' ? ('done' as const) : ('available' as const),
+          stateWord: stateWord ?? 'done',
+          meta: meta ?? '',
+        },
+      })),
     },
     {
       id: 'm-c1',

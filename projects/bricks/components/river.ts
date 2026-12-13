@@ -42,6 +42,8 @@ export const RIVER_ZOOMS: readonly RiverZoom[] = GANTT_ZOOMS.map((z) => z.id);
 export interface RiverQueue {
   readonly name: string;
   readonly start?: string;
+  /** F-033-T21: the queue's runner ("claude"), muted beside its name. */
+  readonly meta?: string;
 }
 
 /** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
@@ -251,6 +253,8 @@ export interface RiverLabels {
   readonly zoomLevels: Partial<Record<RiverZoom, string>>;
   /** A queue head's Stack toggle (F-033-T11). */
   readonly stack: string;
+  /** F-033-T21: names a queue head's ⋯ button, before the queue's name. */
+  readonly more: string;
   /** The button that scrolls back to the now line. */
   readonly now: string;
   /** The bands' words (F-033-T04): each status word, the done count's word and the hours left's word. */
@@ -314,6 +318,7 @@ const DEFAULT_LABELS: RiverLabels = {
   zoom: 'Zoom',
   zoomLevels: {},
   stack: 'Stack',
+  more: 'More for',
   now: 'Now',
   status: {},
   done: 'done',
@@ -546,32 +551,6 @@ export function riverAllLinks(
         [attr.data-rail]="rail() ? '' : null"
         (wheel)="wheel($event)"
       >
-        @if (!narrow()) {
-          <div class="bx-rv-cols">
-            @for (q of columns(); track q) {
-              <div
-                class="bx-rv-head"
-                [attr.data-later]="startOf(q) ? '' : null"
-                [attr.data-whatif]="isAdded(q) ? '' : null"
-                [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
-              >
-                <span class="bx-rv-head-name">{{ q }}</span>
-                @if (startOf(q); as start) {
-                  &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
-                }
-                <button
-                  type="button"
-                  class="bx-rv-stack"
-                  [attr.aria-pressed]="isStacked(q)"
-                  [attr.aria-label]="words().stack + ' ' + q"
-                  (click)="stackToggle.emit(q)"
-                >
-                  {{ words().stack }}
-                </button>
-              </div>
-            }
-          </div>
-        }
         @for (zone of zones; track zone) {
           @if (zone === 'running' && landing().length) {
             <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
@@ -585,6 +564,46 @@ export function riverAllLinks(
             <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
               <span>{{ nowLabel() }}</span>
             </div>
+            <!-- F-033-T21: the queue heads under the now line, as in the mock. -->
+          @if (!narrow()) {
+            <div class="bx-rv-cols">
+              @for (q of columns(); track q) {
+                <div
+                  class="bx-rv-head"
+                  [attr.data-later]="startOf(q) ? '' : null"
+                  [attr.data-whatif]="isAdded(q) ? '' : null"
+                  [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
+                >
+                  <span class="bx-rv-head-name">{{ q }}</span>
+                  @if (startOf(q); as start) {
+                    &ngsp;<span class="bx-rv-head-start">{{ start }}</span>
+                  }
+                  @if (metaOf(q); as meta) {
+                    &ngsp;<span class="bx-rv-head-meta">{{ meta }}</span>
+                  }
+                  <button
+                    type="button"
+                    class="bx-rv-stack"
+                    [attr.aria-pressed]="isStacked(q)"
+                    [attr.aria-label]="words().stack + ' ' + q"
+                    (click)="stackToggle.emit(q)"
+                  >
+                    {{ words().stack }}
+                  </button>
+                  @if (queueMenus()) {
+                    <button
+                      type="button"
+                      class="bx-rv-more"
+                      [attr.aria-label]="words().more + ' ' + q"
+                      (click)="moreAt($event, q)"
+                    >
+                      ⋯
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
           }
           @if (zone !== 'queued' || !timed()) {
           <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
@@ -861,6 +880,7 @@ export function riverAllLinks(
         [doneLabel]="words().done"
         [hoursLeftLabel]="words().hoursLeft"
         [labels]="words().band"
+        [showQueue]="false"
         [queued]="b.zone === 'queued'"
         [stacked]="isStacked(b.queue)"
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
@@ -933,6 +953,7 @@ export function riverAllLinks(
       gap: var(--bx-space-1);
     }
     .bx-rv-nowbtn,
+    .bx-rv-more,
     .bx-rv-stack {
       min-block-size: 24px;
       padding: 0 var(--bx-space-2);
@@ -961,6 +982,7 @@ export function riverAllLinks(
     .bx-rv-past-row:focus-visible,
     .bx-rv-nowbtn:focus-visible,
     .bx-rv-stack:focus-visible,
+    .bx-rv-more:focus-visible,
     button.bx-rv-pool-label:focus-visible,
     .bx-rv-milestone-fold:focus-visible,
     .bx-rv-chip:focus-visible,
@@ -1321,7 +1343,8 @@ export function riverAllLinks(
       flex: none;
       max-inline-size: 60%;
     }
-    .bx-rv-head-start {
+    .bx-rv-head-start,
+    .bx-rv-head-meta {
       font-weight: normal;
     }
     .bx-rv-start {
@@ -1461,6 +1484,10 @@ export class BxRiver {
   readonly groupExpand = output<string>();
   /** F-033-T11: a queue head's Stack toggle, with the queue's name; the host changes `stacked`. */
   readonly stackToggle = output<string>();
+  /** F-033-T21: a ⋯ button on every queue head, which emits `queueMenu`. */
+  readonly queueMenus = input(false);
+  /** F-033-T21: a queue head's ⋯: the queue's name and the point to open the host's menu at. */
+  readonly queueMenu = output<RiverStepMenu>();
   /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
   readonly itemSelect = output<BatchBandItemSelect>();
   /** B-040: a dependency line clicked, or Enter or Space on it: its two ends. */
@@ -1483,6 +1510,13 @@ export class BxRiver {
   );
   protected startOf(queue: string): string | undefined {
     return this.queueItems().find((q) => q.name === queue)?.start;
+  }
+  protected metaOf(queue: string): string | undefined {
+    return this.queueItems().find((q) => q.name === queue)?.meta;
+  }
+  protected moreAt(event: MouseEvent, queue: string): void {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.queueMenu.emit({ id: queue, x: box.left, y: box.bottom });
   }
   /** The row where a later queue's first band (not past) sits, where its start line goes. */
   protected readonly startRow = computed(() => {

@@ -2339,7 +2339,7 @@ test.describe('catalogue', () => {
           await river.scrollIntoViewIfNeeded();
           const band = river.locator('bx-batch-band[data-batch-id="m-a14"]');
           const head = band.locator('.bx-bb-head');
-          await expect(head).toHaveText(/^A·14\s*running\s*21:30 · 3\/10 · 9 h left$/);
+          await expect(head).toHaveText(/^\s*A·14\s*running\s*21:30 · 3\/10 done · 9 h left\s*$/);
           await expect(band.locator('.bx-bb-steps li')).toHaveCount(10);
           await expect(band.locator('.bx-bb-note')).toHaveText('F-181-T13 now · F-170-T16 ~00:40');
           if (width === 1440) {
@@ -2351,15 +2351,17 @@ test.describe('catalogue', () => {
             const icons = (await band.locator('.bx-bb-steps').boundingBox())!;
             expect(icons.height).toBeLessThan(40);
             const qhead = river.locator('.bx-rv-head').first();
-            await expect(qhead).toHaveText(/^Queue A\s*claude\s*Stack\s*⋯$/);
+            await expect(qhead).toHaveText(/^\s*Queue A\s*claude\s*Stack\s*⋯\s*$/);
             expect((await qhead.boundingBox())!.y).toBeGreaterThan(
               (await river.locator('.bx-rv-now').boundingBox())!.y,
             );
           }
-          await river.getByRole('button', { name: 'More for Queue A' }).click();
-          await expect(
-            page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock-events"]`),
-          ).toHaveText('queue menu: Queue A');
+          if (width === 1440) {
+            await river.getByRole('button', { name: 'More for Queue A' }).click();
+            await expect(
+              page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock-events"]`),
+            ).toHaveText('queue menu: Queue A');
+          }
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
           );
