@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 151 h agent + 0.25 h owner across 89 open steps of 18 features and 27 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 155 h agent + 0.25 h owner across 91 open steps of 18 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -634,6 +634,82 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+### <a id="b-054"></a>[🐞 B-054](#top)
+
+**bx-river has no way to leave its Zoom and Now to the host's toolbar**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-054-T01 — Let a host draw bx-river's Zoom and Now in its own toolbar (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-352 (owner 2026-12-13 on the live River: the Zoom 'is pushed down when ↕ Now button appears. it wasted space even in normal position'): bx-river draws its Zoom select and its Now button in a tools row of its own above its scroll area, and the 36 px Now button makes that row taller while it shows. A host with its own toolbar (NERV's River: Find a step, All steps) cannot put them there: NERV hides .bx-rv-tools with ::ng-deep and redraws both, reading .bx-rv-scroll and .bx-rv-now itself to know when Now shows. |
+| **Reproduce** | Catalogue river with the now line scrolled out of view: the tools row above the river grows by the Now button; no input leaves the row out |
+| **Check** | A spec committed failing first: an input (tools: false) leaves the tools row out while [(zoom)] still drives the river, and the river says whether the now line is out of view (an output or model) and scrolls to it on a call, so a host can draw both in its own toolbar; the default river keeps its row; axe |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-054-t01"></a>B-054-T01 — Let a host draw bx-river's Zoom and Now in its own toolbar | — | 0 h | 2 h | Planned | library | [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-054.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-054-T01: [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded. #304 (recorded) |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+### <a id="b-055"></a>[🐞 B-055](#top)
+
+**A bx-river train's head does nothing on a click and its PR links leave the page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-055-T01 — A train's head opens it; its PR links open a new tab (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-356 (owner 2026-12-13 on the live River, a landed train in the past: 'the past, but check passed, but click do nothing.. whats up here?'): a train's head (its label and checks badge) is plain text with no output, so a host cannot open the train's detail as a batch band's click opens its batch (open); each PR cell's link opens in the same tab, replacing the host's page. |
+| **Reproduce** | Catalogue river with a landed train: click its head or its badge: nothing; click a PR link: the page is replaced |
+| **Check** | A spec committed failing first: a train's head is a button (its label and checks in its name) that emits trainOpen with the train, Enter and Space too, as a band's click emits open; a PR link opens in a new tab (target _blank, rel noopener) and says so to screen readers; in the Landing zone and in the past; axe |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-055-t01"></a>B-055-T01 — A train's head opens it; its PR links open a new tab | — | 0 h | 2 h | Planned | library | [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-055.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-055-T01: [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded. #304 (recorded) |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
