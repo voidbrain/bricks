@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-056",
+  "kind": "feature",
+  "title": "Editor parts: a floating panel, a drawing tool palette and a theme switch",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
