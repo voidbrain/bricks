@@ -84,3 +84,15 @@ PR [#76](https://github.com/voidbrain/bricks/pull/76) adds `docs/areas.json` (th
 ## 2026-12-12 — closing sweep #278
 
 [#278](https://github.com/voidbrain/bricks/pull/278), records only, on main `dcf4f89`: closed on release v0.25.0 (#273, tag v0.25.0, npm 0.25.0; each step's PRs #265, #269, #272 merged with main CI green on the first attempt; acceptance automated): B-033, B-034, B-035, B-037, B-038, B-039, B-040, B-042, F-047, F-048, F-049. Kept: F-029-T04 (#275 merged after the v0.25.0 tag, so no release carries it; its CHANGELOG line under [0.25.0] is B-045), B-041-T01 (planned), B-043 (bricks#277 open). Recorded: B-044 (planner chip time overflows its 37 px chip, blocks nerv:B-326-T01; found by NERV#1535) and B-045. Not swept here: the steps merged after v0.21.0 that 0.22.0 to 0.24.0 may carry (the list of 2026-12-11 above, F-033-T05 to T14, F-003-T09, F-044-T02, F-044-T03, B-030-T01); the header stays on `9ccf17a` until a full reconcile.
+
+## 2026-12-13 — main `38e1af5`
+
+Health sweep #320: PRs #221–#314 (65) merged with no failing check; 10 implemented steps closed on green main CI. Harness reconcile not done here.
+
+[#320](https://github.com/voidbrain/bricks/pull/320), records only, solution health sweep of 2026-12-13 on main `38e1af5`: the CI of every PR merged since the previous entry was read (none failed); PRs named by no record until this entry, all records-only sweeps, reconciles, releases or dependency bumps: #221 (css-what bump), #242, #253, #261 (releases 0.22.0 to 0.24.0).
+
+Closed, each with its PRs and the green main run of its last PR's landing commit on the step: B-030-T01, B-043-T01, B-051-T01, F-017-T17, F-017-T19, F-017-T20, F-017-T21, F-017-T25, F-017-T26, F-044-T02. B-030 and B-043 have every step closed; they are archived after #318 (records as JSON) lands, to avoid a conflict with it.
+
+Kept implemented: 42 held by their own notes (most wait for a release or a NERV adoption), F-033-T09 and F-033-T21 to F-033-T24 (owner or live checks). Closures need the step's merge in v0.32.0.
+
+The records are still Markdown tables on Harness 13.0.0; #318 (F-055-T01) migrates them.
