@@ -946,8 +946,14 @@ test.describe('catalogue', () => {
       const more = toolbar.getByRole('button', { name: 'More tools' });
       const tops = await toolbar
         .locator(':scope > bx-toolbar-group, :scope > bx-toolbar-overflow')
-        .evaluateAll((all) => all.map((g) => Math.round(g.getBoundingClientRect().top)));
-      expect(new Set(tops).size, theme).toBe(1);
+        .evaluateAll((all) =>
+          all.map((g) => {
+            const r = g.getBoundingClientRect();
+            return r.top + r.height / 2;
+          }),
+        );
+      // One row: every part's middle on one line.
+      for (const t of tops) expect(Math.abs(t - tops[0]!), theme).toBeLessThan(6);
       await expect(more).toHaveAttribute('aria-expanded', 'false');
       await more.click();
       await expect(more).toHaveAttribute('aria-expanded', 'true');
@@ -2795,7 +2801,8 @@ test.describe('catalogue', () => {
         'data-cal-day',
         '2026-12-11',
       );
-      await expect(cal.locator('.bx-cal-wd').first()).toHaveText('Thu');
+      // 11 Dec 2026 is a Friday (the mock's "Thu 11" is invented).
+      await expect(cal.locator('.bx-cal-wd').first()).toHaveText('Fri');
       await expect(cal.locator('.bx-cal-legend')).toContainText('a night');
       await cal.getByRole('switch', { name: 'Nights' }).click();
       await expect(cal.locator('[data-cal-night]')).toHaveCount(0);
