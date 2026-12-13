@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-053-T01",
+  "parent": "F-053",
+  "title": "Blueprint theme tokens in light (paper) and dark (blueprint blue), typewriter type, paper and grid backgrounds, axe contrast, catalogue switcher",
+  "goal": "Blueprint theme tokens in light (paper) and dark (blueprint blue), typewriter type, paper and grid backgrounds, axe contrast, catalogue switcher",
+  "status": "planned",
+  "acceptance": [
+    "data-bx-theme='blueprint' in light (paper: off-white sheet, dark ink, faint grid) and dark (blueprint blue: deep blue sheet, white and cyan lines) with Auto; typewriter type (a self-hosted open-licence font in docs/licences.json, a monospace fallback); report layout (title block, numbered sections, ruled tables) and technical-drawing lines and dimension marks as theme styles on existing parts; WCAG AA (4.5:1 text, 3:1 UI parts), axe clean in both modes; catalogue pages in the theme; style guide Themes section and CHANGELOG; published in a release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 316,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
