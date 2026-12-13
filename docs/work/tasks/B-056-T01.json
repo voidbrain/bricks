@@ -35,6 +35,10 @@
     {
       "pr": 311,
       "note": "recorded"
+    },
+    {
+      "pr": 315,
+      "note": "release 0.33.0"
     }
   ],
   "areas": [
