@@ -196,7 +196,9 @@ function mondayOf(day: number): number {
   template: `
     <div class="bx-cal" data-testid="bx-calendar">
       <div class="bx-cal-head">
-        <span class="bx-cal-title">{{ label() }}</span>
+        @if (showLabel()) {
+          <span class="bx-cal-title">{{ label() }}</span>
+        }
         <div class="bx-cal-tools">
           <div class="bx-cal-group" role="group" [attr.aria-label]="label() + ' view'">
             <button
@@ -220,6 +222,7 @@ function mondayOf(day: number): number {
               Month
             </button>
           </div>
+          @if (dayMarks()) {
           <div class="bx-cal-group" role="group" [attr.aria-label]="words().mark">
             @for (kind of markKinds; track kind) {
               <button
@@ -235,7 +238,10 @@ function mondayOf(day: number): number {
               </button>
             }
           </div>
+          }
         </div>
+        <!-- F-033-T23: the host's own controls on the head row, at its far end. -->
+        <div class="bx-cal-host"><ng-content select="[bx-calendar-tools]" /></div>
       </div>
 
       <div class="bx-cal-scroll">
@@ -253,7 +259,7 @@ function mondayOf(day: number): number {
           @if (timed().hours.length) {
             <div class="bx-cal-wd" aria-hidden="true"></div>
           }
-          @for (wd of weekdayNames(); track $index) {
+          @for (wd of weekdays(); track $index) {
             <div class="bx-cal-wd">{{ wd }}</div>
           }
           @if (timed().hours.length) {
@@ -431,6 +437,9 @@ function mondayOf(day: number): number {
           }
         </div>
       </div>
+      @if (legend()) {
+        <p class="bx-cal-legend">{{ legend() }}</p>
+      }
     </div>
     <ng-template #sessionBlock let-s>
       <bx-step-card
@@ -499,6 +508,21 @@ function mondayOf(day: number): number {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2);
+    }
+    .bx-cal-host {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin-inline-start: auto;
+    }
+    .bx-cal-host:empty {
+      display: none;
+    }
+    .bx-cal-legend {
+      margin: 0;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-xs);
     }
     .bx-cal-group {
       display: inline-flex;
@@ -814,6 +838,25 @@ export class BxCalendar {
 
   /** B-010-T01: the weekday names, Monday first (English by default). */
   readonly weekdayNames = input<readonly string[]>(WEEKDAYS);
+  /** F-033-T23: the title before the view buttons; off where the host's panel names the calendar. */
+  readonly showLabel = input(true);
+  /** F-033-T23: the Day off and Holiday buttons; off where the host marks days elsewhere. */
+  readonly dayMarks = input(true);
+  /** F-033-T23: where a week starts: on Monday, or on the anchor day (seven days from it). */
+  readonly weekFrom = input<'monday' | 'anchor'>('monday');
+  /** F-033-T23: one muted line under the days in the host's words (what the icons and borders say). */
+  readonly legend = input('');
+  /** F-033-T23: the weekday names in the order the days are drawn. */
+  protected readonly weekdays = computed(() => {
+    const names = this.weekdayNames();
+    if (this.view() !== 'week' || this.weekFrom() !== 'anchor') return names;
+    const at = (parseDay(this.anchorDate()) - mondayOf(parseDay(this.anchorDate()))) % 7;
+    return [...names.slice(at), ...names.slice(0, at)];
+  });
+  /** F-033-T23: the first day of the week shown. */
+  private weekStart(anchor: number): number {
+    return this.weekFrom() === 'anchor' ? anchor : mondayOf(anchor);
+  }
   /** B-010-T01: how to move a session, read once as the grid's description (English by default). */
   readonly moveHint = input('Use arrow keys or drag to move a session to another day.');
   protected readonly hintId = `bx-cal-hint-${nextCalendarId++}`;
@@ -859,7 +902,7 @@ export class BxCalendar {
   protected readonly timed = computed(() => {
     const none = { hours: [] as number[], segments: [] as TimedSegment[] };
     if (this.view() !== 'week' || this.planner()) return none;
-    const first = mondayOf(parseDay(this.anchorDate()));
+    const first = this.weekStart(parseDay(this.anchorDate()));
     const segments: TimedSegment[] = [];
     const add = (
       id: string,
@@ -955,7 +998,7 @@ export class BxCalendar {
     let count: number;
     const anchorMonth = d.getUTCMonth();
     if (this.view() === 'week') {
-      startDay = mondayOf(anchor);
+      startDay = this.weekStart(anchor);
       count = 7;
     } else {
       const firstOfMonth = Math.floor(Date.UTC(d.getUTCFullYear(), anchorMonth, 1) / DAY_MS);

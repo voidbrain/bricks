@@ -5,8 +5,10 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { BxIcon } from './icon';
 
 const CONTROLS = 'button, select, input, textarea, a[href]';
 /** Controls that keep the arrow, Home and End keys for themselves. */
@@ -56,15 +58,16 @@ export class BxToolbar {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['disabled'],
+        attributeFilter: ['disabled', 'hidden'],
       });
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
   }
 
   private controls(): HTMLElement[] {
+    // F-006-T22: a closed overflow's controls are out of reach.
     return [...this.host.querySelectorAll<HTMLElement>(CONTROLS)].filter(
-      (c) => !(c as HTMLButtonElement).disabled,
+      (c) => !(c as HTMLButtonElement).disabled && !c.closest('[hidden]'),
     );
   }
 
@@ -144,4 +147,98 @@ export class BxToolbar {
 export class BxToolbarGroup {
   /** Names the group for screen readers. */
   readonly label = input('');
+}
+
+let nextOverflow = 0;
+
+/**
+ * F-006-T22 (for 𖣂 NERV F-181-T35): the controls a narrow toolbar row cannot fit, behind a ⋯ button named by `label`
+ * (`aria-expanded`). It opens a popover under the button at the inline end holding the projected controls; Escape
+ * or a click outside closes it, and focus inside it goes back to the button. In a `bx-toolbar` its button is one
+ * more control on the arrow keys; its controls join them while it is open.
+ */
+@Component({
+  selector: 'bx-toolbar-overflow',
+  imports: [BxIcon],
+  host: {
+    '(keydown.escape)': 'close()',
+    '(document:click)': 'outside($event)',
+  },
+  template: `
+    <button
+      type="button"
+      class="bx-tb-more"
+      [attr.aria-label]="label()"
+      [attr.title]="label()"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="id"
+      (click)="open.set(!open())"
+    >
+      <bx-icon name="more" />
+    </button>
+    <div class="bx-tb-pop" role="group" [id]="id" [attr.aria-label]="label()" [hidden]="!open()">
+      <ng-content />
+    </div>
+  `,
+  styles: `
+    :host {
+      position: relative;
+      display: inline-flex;
+    }
+    .bx-tb-more {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      padding: var(--bx-space-1);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-control-bg);
+      color: var(--bx-control-fg);
+      cursor: pointer;
+    }
+    .bx-tb-more[aria-expanded='true'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-tb-more:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 2px;
+    }
+    .bx-tb-pop {
+      position: absolute;
+      z-index: 10;
+      inset-block-start: calc(100% + var(--bx-space-1));
+      inset-inline-end: 0;
+      display: grid;
+      justify-items: start;
+      gap: var(--bx-space-2);
+      min-inline-size: max-content;
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+    }
+    .bx-tb-pop[hidden] {
+      display: none;
+    }
+  `,
+})
+export class BxToolbarOverflow {
+  /** Names the ⋯ button and its popover. */
+  readonly label = input.required<string>();
+  protected readonly open = signal(false);
+  protected readonly id = `bx-tb-pop-${nextOverflow++}`;
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+
+  protected close(): void {
+    if (!this.open()) return;
+    const inside = this.host.contains(document.activeElement);
+    this.open.set(false);
+    if (inside) this.host.querySelector<HTMLElement>('.bx-tb-more')?.focus();
+  }
+
+  protected outside(event: MouseEvent): void {
+    if (this.open() && !this.host.contains(event.target as Node)) this.open.set(false);
+  }
 }

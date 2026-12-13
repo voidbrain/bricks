@@ -6,6 +6,13 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-toolbar-overflow` (F-006-T22, for 𖣂 NERV:F-181-T35): the controls a narrow toolbar row cannot fit behind a ⋯ button named by `label` (`aria-expanded`); it opens a popover under the button at the inline end holding any projected controls (a switch, a button, a form opener); Escape or a click outside closes it and focus inside goes back to the button. `bx-toolbar`'s arrow keys skip controls inside a `hidden` element. Nothing breaks.
+- `bx-calendar` planner as NERV's approved mock (F-033-T23, for 𖣂 NERV:F-181-T33): `showLabel` (default on) can leave the title out, `dayMarks` (default on) the Day off and Holiday buttons, `weekFrom: 'anchor'` (default `'monday'`) starts the week on the anchor day with the weekday names in that order, host controls marked `bx-calendar-tools` sit at the far end of the head row beside Week | Month, and `legend` puts one muted line in the host's words under the days. Nothing changes by default.
+
+### Changed
+- `bx-batch-band` step ticks as NERV's approved mock (F-033-T24, for 𖣂 NERV:F-181-T33): each step sits in an equal box on one row: done a ✓ on a green tint in a green frame, the step now a filled dot in a doubled accent ring, the owner's step its face icon in a violet frame, each step to do an empty circle; the "you" mark is a small violet tag over the box's top corner. Two new icons, `dot` and `circle`. Each step's name keeps its state in words. Breaks: the step now is no longer the `runner` icon and a step to do no longer `chevron-right`; the step list no longer wraps.
+
 ### Fixed
 - `bx-river` opens about as fast as 0.31.0 again (B-056, found by 𖣂 NERV:F-181-T33): 0.32.0's pool head runs across the river between the bands and the pool, so every line from a band to the pool crossed it and each route searched the whole grid; NERV's River opened in about 420 ms against 160 ms on 0.31.0. A route now counts the full-width texts it must cross from the start, the river keeps its routed lines when the host sets equal inputs again (0.32.0 routed twice per open), and the search uses plain loops and typed arrays. Routing NERV's River takes about 30 ms, not 2 × 140 ms; the River opens in about 210 ms. Every line is drawn where it was. Nothing breaks.
 

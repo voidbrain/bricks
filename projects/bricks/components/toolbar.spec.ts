@@ -5,7 +5,7 @@ import { BxIconButton } from './icon-button';
 import { BxInput } from './input';
 import { BxSelect } from './select';
 import { BxToggle } from './toggle';
-import { BxToolbar, BxToolbarGroup } from './toolbar';
+import { BxToolbar, BxToolbarGroup, BxToolbarOverflow } from './toolbar';
 
 @Component({
   imports: [BxToolbar, BxToolbarGroup, BxIconButton, BxToggle, BxSelect, BxInput],
@@ -119,5 +119,90 @@ describe('BxToolbar and BxToolbarGroup (F-051-T01)', () => {
     const { el } = await setup();
     const select = el.querySelector('select')!;
     expect(select.labels?.[0]?.textContent?.trim().startsWith('Zoom')).toBe(true);
+  });
+});
+
+// F-006-T22 (for 𖣂 NERV:F-181-T35): the approved mock's 390 px River keeps one toolbar row (Find, Zoom, ⋯); Stack
+// all, the lines switch and + Queue go behind ⋯.
+@Component({
+  imports: [BxToolbar, BxToolbarGroup, BxToolbarOverflow, BxToggle],
+  template: `
+    <bx-toolbar label="River tools">
+      <bx-toolbar-group label="Find">
+        <button type="button">Find</button>
+      </bx-toolbar-group>
+      <bx-toolbar-overflow label="More tools">
+        <button type="button">Stack all</button>
+        <bx-toggle [(checked)]="lines">Lines</bx-toggle>
+      </bx-toolbar-overflow>
+    </bx-toolbar>
+    <p tabindex="-1">Outside</p>
+  `,
+})
+class OverflowHost {
+  readonly lines = signal(false);
+}
+
+describe('BxToolbarOverflow (F-006-T22)', () => {
+  async function overflow() {
+    const fixture = TestBed.createComponent(OverflowHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    document.body.appendChild(el);
+    const more = el.querySelector<HTMLButtonElement>('bx-toolbar-overflow > button')!;
+    const pop = el.querySelector<HTMLElement>('.bx-tb-pop')!;
+    const stack = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Stack all',
+    )!;
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    return { fixture, el, more, pop, stack, settle };
+  }
+
+  it('is a ⋯ button named by its label that opens a popover of the projected controls', async () => {
+    const { more, pop, settle } = await overflow();
+    expect(more.getAttribute('aria-label')).toBe('More tools');
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(more.getAttribute('aria-controls')).toBe(pop.id);
+    expect(more.querySelector('bx-icon svg')).not.toBeNull();
+    expect(pop.hidden).toBe(true);
+    more.click();
+    await settle();
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(pop.hidden).toBe(false);
+    expect(pop.textContent).toContain('Stack all');
+    expect(pop.textContent).toContain('Lines');
+  });
+
+  it('closes on Escape with focus back on its button, and on a click outside', async () => {
+    const { el, more, pop, stack, settle } = await overflow();
+    more.click();
+    await settle();
+    stack.focus();
+    stack.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+    expect(pop.hidden).toBe(true);
+    expect(document.activeElement).toBe(more);
+    more.click();
+    await settle();
+    el.querySelector<HTMLElement>('p')!.click();
+    await settle();
+    expect(pop.hidden).toBe(true);
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it("keeps the toolbar's arrow keys off the hidden controls", async () => {
+    const { el, more, settle } = await overflow();
+    const find = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Find')!;
+    find.focus();
+    find.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await settle();
+    expect(document.activeElement).toBe(more);
+    more.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await settle();
+    expect(document.activeElement).toBe(find);
   });
 });
