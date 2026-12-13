@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-045",
+  "kind": "bug",
+  "title": "CHANGELOG lists F-029-T04 under 0.25.0, though it merged after the v0.25.0 tag",
+  "priority": "P3",
+  "opened": "2026-12-12",
+  "reviewed": "2026-12-12"
+}

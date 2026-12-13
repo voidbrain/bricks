@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-051",
+  "kind": "feature",
+  "title": "bx-toolbar: groups of controls on one row, apart by a separator, wrapping only when out of room",
+  "priority": "P2",
+  "opened": "2026-12-12",
+  "reviewed": "2026-12-12"
+}
