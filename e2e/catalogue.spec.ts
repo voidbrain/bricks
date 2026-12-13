@@ -1843,7 +1843,7 @@ test.describe('catalogue', () => {
       // B-040 (deliberate change): the lines are the shared dependency-line part's, the selection's lit
       await expect(river.locator('.bx-wg-line[data-edge-kind="queue"]').first()).toBeAttached();
       await expect(river.locator('.bx-wg-line.lit')).toHaveCount(0);
-      await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+      await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
       await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
@@ -2039,7 +2039,7 @@ test.describe('catalogue', () => {
         const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await river.scrollIntoViewIfNeeded();
         await check(river);
-        await river.getByRole('button', { name: /^B·1, Queue B/ }).click();
+        await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
         await check(river);
         await expect(river.locator('.bx-wg-line.lit .bx-wg-edge').first()).toHaveCSS(
           'stroke-width',
@@ -2117,9 +2117,13 @@ test.describe('catalogue', () => {
       const past = river.locator('[data-zone="past"]');
       await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
       await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
+      // F-033-T19 (deliberate change): a landed train is one row; a click shows the batches it carried.
+      const row = past.getByRole('button', { name: /^Train 3 · 1 PR · checks passed/ });
+      await row.click();
       await expect(
         past.getByRole('group', { name: 'Train 3' }).locator('[data-batch-id="r-1"]'),
       ).toBeVisible();
+      await row.click();
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
@@ -2226,6 +2230,234 @@ test.describe('catalogue', () => {
             results.violations.map((v) => v.id),
             `${theme} at ${width}`,
           ).toEqual([]);
+        });
+  });
+
+  test.describe('river past by train (F-033-T19)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`one compact line per landed train under the scroll-up head, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const past = river.locator('[data-zone="past"]');
+          await expect(past.locator('.bx-rv-past-head')).toHaveText(
+            /▲\s*Past: scroll up for earlier trains\s*by train/,
+          );
+          await expect(past.locator('.bx-rv-dayline')).toHaveText('Thu 11 Dec');
+          const row = past.getByRole('button', { name: /^Train #1471/ });
+          await expect(row).toHaveText('Train #1471 · landed 19:40 · 2 PRs · checks passed');
+          await expect(past.locator('bx-meter')).toHaveCount(0);
+          await expect(past.locator('.bx-rv-pr')).toHaveCount(0);
+          if (width === 1440) {
+            const box = (await row.boundingBox())!;
+            const lineHeight = await row.evaluate((el) =>
+              parseFloat(getComputedStyle(el).lineHeight),
+            );
+            expect(box.height).toBeLessThan(lineHeight * 1.5 + 16);
+          }
+          await row.click();
+          await expect(row).toHaveAttribute('aria-expanded', 'true');
+          await expect(past.locator('.bx-rv-pr')).toHaveCount(2);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
+  test.describe('river time axis (F-033-T20)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`a rail of times left of the queues with a day line across, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const running = river.locator('[data-zone="running"]');
+          await expect(running.locator('.bx-rv-axisday')).toHaveText('Fri 12');
+          await expect(river.locator('[data-zone="queued"]')).toHaveCount(0);
+          if (width === 320) {
+            // One queue at a time: only the rows with a band in Queue A.
+            await expect(running.locator('.bx-rv-rail')).toHaveText(['22:30', '07:30']);
+          } else {
+            await expect(running.locator('.bx-rv-rail')).toHaveText(['22:30', '01:00', '07:30']);
+            // The rail is left of the first column, each time level with its row.
+            const rail = (await running.locator('.bx-rv-rail').nth(1).boundingBox())!;
+            const c1 = (await river.locator('bx-batch-band[data-batch-id="m-c1"]').boundingBox())!;
+            const firstCol = (await running.locator('.bx-rv-col').first().boundingBox())!;
+            expect(rail.x + rail.width).toBeLessThanOrEqual(firstCol.x + 1);
+            expect(Math.abs(rail.y - c1.y)).toBeLessThan(24);
+            // The day line runs across the queues, above the 01:00 row.
+            const day = (await running.locator('.bx-rv-axisday').boundingBox())!;
+            expect(day.y + day.height).toBeLessThanOrEqual(c1.y + 1);
+            expect(day.width).toBeGreaterThan(firstCol.width);
+          }
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
+  test.describe('river band and queue heads (F-033-T21)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`one-line band head with the note under its icons, the queue head with its runner and ⋯ under the now line, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const band = river.locator('bx-batch-band[data-batch-id="m-a14"]');
+          const head = band.locator('.bx-bb-head');
+          await expect(head).toHaveText(/^\s*A·14\s*running\s*21:30 · 3\/10 done · 9 h left\s*$/);
+          await expect(band.locator('.bx-bb-steps li')).toHaveCount(10);
+          await expect(band.locator('.bx-bb-note')).toHaveText('F-181-T13 now · F-170-T16 ~00:40');
+          if (width === 1440) {
+            // One line each.
+            const lineHeight = await head.evaluate((el) =>
+              parseFloat(getComputedStyle(el).lineHeight),
+            );
+            expect((await head.boundingBox())!.height).toBeLessThan(lineHeight * 1.5 + 12);
+            const icons = (await band.locator('.bx-bb-steps').boundingBox())!;
+            expect(icons.height).toBeLessThan(40);
+            const qhead = river.locator('.bx-rv-head').first();
+            await expect(qhead).toHaveText(/^\s*Queue A\s*claude\s*Stack\s*⋯\s*$/);
+            expect((await qhead.boundingBox())!.y).toBeGreaterThan(
+              (await river.locator('.bx-rv-now').boundingBox())!.y,
+            );
+          }
+          if (width === 1440) {
+            await river.getByRole('button', { name: 'More for Queue A' }).click();
+            await expect(
+              page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock-events"]`),
+            ).toHaveText('queue menu: Queue A');
+          }
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
+  test.describe('river pool flow (F-033-T22)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`flow rows with time labels on a line, + N more, folded groups, milestones, Blocked and Parked on one line, a Flow | List switch, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const section = page.locator(`section[data-bx-theme="${theme}"]`);
+          const river = section.locator('[data-testid="river-mock"]');
+          await river.scrollIntoViewIfNeeded();
+          await expect(river.locator('.bx-rv-pool-title')).toHaveText(
+            'Not in a batch yet · Workshop order · each queue picks from the top',
+          );
+          const flowBtn = river.getByRole('button', { name: 'Flow', exact: true });
+          const listBtn = river.getByRole('button', { name: 'List', exact: true });
+          await expect(flowBtn).toHaveAttribute('aria-pressed', 'true');
+          const flow = river.locator('.bx-rv-flow');
+          await expect(flow.locator('.bx-rv-flow-label')).toHaveText([
+            /~03:30/,
+            /~07:30/,
+            /~14:00/,
+            /~10:00/,
+            /next week/,
+            /later/,
+          ]);
+          await expect(flow.locator('.bx-rv-flow-day')).toHaveText('Sat 13 Dec');
+          const busy = flow.locator('[data-pool-group="p-1400"]');
+          await expect(busy.locator('.bx-rv-chip')).toHaveCount(6);
+          await expect(busy.locator('[data-pool-more]')).toHaveText(/\+ 6 more/);
+          await expect(flow.locator('button.bx-rv-flow-fold[data-pool-fold="p-week"]')).toHaveText(
+            '21 steps · about 40 h · click to open',
+          );
+          await expect(flow.locator('.bx-rv-mschip')).toHaveText([
+            /~18 Dec · area workshop-and-planning complete/,
+            /~8 Jan · River v2 complete/,
+          ]);
+          // Owner chips are outlined in their own colour.
+          const owner = flow.locator('.bx-rv-chip[data-owner]').first();
+          const plain = flow.locator('.bx-rv-chip:not([data-owner])').first();
+          expect(await owner.evaluate((e) => getComputedStyle(e).borderTopColor)).not.toBe(
+            await plain.evaluate((e) => getComputedStyle(e).borderTopColor),
+          );
+          if (width === 1440) {
+            // One row per group: the label, its ring and its chips level.
+            const label = (await flow.locator('.bx-rv-flow-label').first().boundingBox())!;
+            const chip = (await flow
+              .locator('[data-pool-group="p-0330"] .bx-rv-chip')
+              .first()
+              .boundingBox())!;
+            expect(Math.abs(label.y + label.height / 2 - (chip.y + chip.height / 2))).toBeLessThan(
+              6,
+            );
+            expect(label.x + label.width).toBeLessThan(chip.x);
+            // Blocked and Parked close the pool on one line.
+            const blocked = (await river.locator('bx-disclosure.bx-rv-blocked').boundingBox())!;
+            const parked = (await river.locator('bx-disclosure.bx-rv-parked').boundingBox())!;
+            expect(Math.abs(blocked.y - parked.y)).toBeLessThan(4);
+          }
+          await busy.locator('[data-pool-more]').click();
+          await expect(busy.locator('.bx-rv-chip')).toHaveCount(12);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+          await listBtn.click();
+          await expect(listBtn).toHaveAttribute('aria-pressed', 'true');
+          await expect(river.locator('.bx-rv-pool')).toBeVisible();
+          await expect(river.locator('.bx-rv-flow')).toHaveCount(0);
+          await expect(section.locator('[data-testid="river-mock-events"]')).toHaveText(
+            'view: list',
+          );
+          await flowBtn.click();
         });
   });
 
@@ -2583,12 +2815,13 @@ test.describe('catalogue', () => {
           .toBe(true);
         await page.mouse.wheel(0, 400);
         expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
-        // A drag on empty space (a queue head) pans; a press on a band does not, and its click still opens it.
+        // A drag on empty space (the past's head; F-033-T19 and F-033-T21, deliberate change: the queue heads moved
+        // under the now line) pans; a press on a band does not, and its click still opens it.
         await area.evaluate((el) => {
           el.scrollTop = 0;
           el.scrollIntoView({ block: 'center' });
         });
-        const head = (await river.locator('.bx-rv-head').first().boundingBox())!;
+        const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(
           (el, [x, y]) => {
@@ -2608,8 +2841,10 @@ test.describe('catalogue', () => {
         await expect.poll(top).toBeGreaterThanOrEqual(70);
         // Pressed and moved past the pan threshold, a band never starts a pan (opening it may shift the layout, and the
         // browser's scroll anchoring with it, so the scroll offset is not the measure); its click still opens it.
-        await area.evaluate((el) => (el.scrollTop = 0));
-        const band = (await river.locator('[data-batch-id="r-1"]').boundingBox())!;
+        await river
+          .locator('[data-batch-id="r-2"]')
+          .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        const band = (await river.locator('[data-batch-id="r-2"]').boundingBox())!;
         await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2);
         await page.mouse.down();
         await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
@@ -2617,8 +2852,9 @@ test.describe('catalogue', () => {
         await expect(area).not.toHaveAttribute('data-panning');
         await page.mouse.move(band.x + band.width / 2, band.y + band.height / 2 - 2);
         await page.mouse.up();
-        await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-1');
+        await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-2');
         // Keys scroll the focused area.
+        await area.evaluate((el) => (el.scrollTop = 0));
         await area.focus();
         await page.keyboard.press('PageDown');
         await expect.poll(top).toBeGreaterThan(0);
@@ -2685,7 +2921,8 @@ test.describe('catalogue', () => {
     const river = page.locator('[data-testid="river"]').first();
     const tabs = river.getByRole('tablist', { name: 'Queues' });
     await expect(tabs).toBeVisible();
-    await expect(river.locator('bx-batch-band')).toHaveCount(4);
+    // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
+    await expect(river.locator('bx-batch-band')).toHaveCount(3);
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
     await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
     await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);
