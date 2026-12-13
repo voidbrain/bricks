@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-057-T02",
+  "parent": "F-057",
+  "title": "bx-usage-meter: a bar or ring against its limit, a state word and a sparkline",
+  "goal": "One compact tile per host metric (CPU, GPU, memory, disk) for NERV's host usage panel",
+  "status": "planned",
+  "acceptance": [
+    "bx-usage-meter: label, value, limit and unit; appearance bar (bx-meter) or ring (bx-ring-meter); high and full thresholds (defaults 75 % and 90 % of the limit) give the state ok, high or full, said in words the host can translate and shown with the existing ok, warn and danger tone tokens, never colour alone; an optional detail line (e.g. 'swap 1.2 GB', 'pressure: warn'); an optional bx-sparkline of the recent samples; an unknown value (null) shows 'not available' with an empty meter",
+    "Unit and browser tests (state at each threshold, unknown value, ring and bar), axe clean in every theme, a catalogue demo with CPU, GPU, memory and disk examples; released together with F-057-T01"
+  ],
+  "dependsOn": [
+    "F-057-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed: composes bx-meter, bx-ring-meter and bx-sparkline; the state logic and tests are most of it. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
