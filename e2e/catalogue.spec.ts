@@ -2279,6 +2279,52 @@ test.describe('catalogue', () => {
         });
   });
 
+  test.describe('river time axis (F-033-T20)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`a rail of times left of the queues with a day line across, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const running = river.locator('[data-zone="running"]');
+          await expect(running.locator('.bx-rv-axisday')).toHaveText('Fri 12');
+          await expect(river.locator('[data-zone="queued"]')).toHaveCount(0);
+          if (width === 320) {
+            // One queue at a time: only the rows with a band in Queue A.
+            await expect(running.locator('.bx-rv-rail')).toHaveText(['22:30', '07:30']);
+          } else {
+            await expect(running.locator('.bx-rv-rail')).toHaveText(['22:30', '01:00', '07:30']);
+            // The rail is left of the first column, each time level with its row.
+            const rail = (await running.locator('.bx-rv-rail').nth(1).boundingBox())!;
+            const c1 = (await river.locator('bx-batch-band[data-batch-id="m-c1"]').boundingBox())!;
+            const firstCol = (await running.locator('.bx-rv-col').first().boundingBox())!;
+            expect(rail.x + rail.width).toBeLessThanOrEqual(firstCol.x + 1);
+            expect(Math.abs(rail.y - c1.y)).toBeLessThan(24);
+            // The day line runs across the queues, above the 01:00 row.
+            const day = (await running.locator('.bx-rv-axisday').boundingBox())!;
+            expect(day.y + day.height).toBeLessThanOrEqual(c1.y + 1);
+            expect(day.width).toBeGreaterThan(firstCol.width);
+          }
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test.describe('river (F-033-T12): a what-if labels what moved, Apply and Discard emit, Side by side shows the plan beside it; axe in every theme, 320 px', () => {
     failPastHalfBudget();
     for (const theme of THEMES)

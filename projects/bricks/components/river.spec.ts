@@ -1400,3 +1400,80 @@ describe('BxRiver past by train (F-033-T19)', () => {
     expect(make().el.querySelector('.bx-rv-past-head')).toBeNull();
   });
 });
+
+// F-033-T20 (found by 𖣂 NERV:F-181-T33 against the approved mock): a time axis on the left of the queues.
+describe('BxRiver time axis (F-033-T20)', () => {
+  const at = (b: RiverBatch, start: number, time: string, day: string): RiverBatch => ({
+    ...b,
+    start,
+    time,
+    day,
+  });
+  const timed: readonly RiverBatch[] = [
+    batch('a1', 'Queue A', 'past'),
+    { ...batch('a2', 'Queue A', 'running'), day: 'Thu 11 Dec' },
+    { ...batch('b1', 'Queue B', 'running'), day: 'Thu 11 Dec' },
+    at(batch('a3', 'Queue A', 'queued', ['a2']), 3000, '07:30', 'Fri 12 Dec'),
+    at(batch('b2', 'Queue B', 'future', ['b1']), 3000, '07:30', 'Fri 12 Dec'),
+    at(batch('b3', 'Queue B', 'queued'), 2000, '01:00', 'Fri 12 Dec'),
+  ];
+  const rowIds = (row: Element) => ids(row);
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('with a start on every queued and future band, sits them at their times beside a rail, the running bands first at the now time', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30' });
+    expect(el.querySelector('.bx-rv')?.hasAttribute('data-rail')).toBe(true);
+    const running = el.querySelector('[data-zone="running"]')!;
+    const rows = [...running.querySelectorAll(':scope > .bx-rv-cols')];
+    expect(rows.map(rowIds)).toEqual([['a2', 'b1'], ['b3'], ['a3', 'b2']]);
+    expect(rows.map((r) => flat(r.querySelector('.bx-rv-rail')))).toEqual([
+      '22:30',
+      '01:00',
+      '07:30',
+    ]);
+    // No queued zone: the bands sit at their times; the running label gives way to the rail.
+    const order = [...el.querySelectorAll('[data-zone], .bx-rv-now')].map(
+      (n) => n.getAttribute('data-zone') ?? 'now',
+    );
+    expect(order).toEqual(['past', 'now', 'running', 'future']);
+    expect(running.querySelector('.bx-rv-zone-label')).toBeNull();
+    // Each band stays in its queue's column.
+    expect(ids(rows[1]!.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['b3']);
+    expect(ids(rows[1]!.querySelectorAll('.bx-rv-col')[0]!)).toEqual([]);
+  });
+
+  it('draws a day line with its calendar icon across the queues where the day changes', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30' });
+    const running = el.querySelector('[data-zone="running"]')!;
+    const lines = [...running.querySelectorAll('.bx-rv-axisday')];
+    expect(lines.map((l) => flat(l))).toEqual(['Fri 12 Dec']);
+    expect(lines[0]!.querySelector('bx-icon svg')?.getAttribute('aria-hidden')).toBe('true');
+    const sequence = [
+      ...running.querySelectorAll(':scope > .bx-rv-axisday, :scope > .bx-rv-cols'),
+    ].map((n) =>
+      n.classList.contains('bx-rv-axisday') ? flat(n) : flat(n.querySelector('.bx-rv-rail')),
+    );
+    expect(sequence).toEqual(['22:30', 'Fri 12 Dec', '01:00', '07:30']);
+  });
+
+  it('keeps the zones in order when some band has no start, with the earliest start of each zone on the rail', () => {
+    const some = timed.map((b) =>
+      b.id === 'b2' ? { ...b, start: undefined, time: undefined } : b,
+    );
+    const { el } = make({ batches: some });
+    const order = [...el.querySelectorAll('[data-zone]')].map((n) => n.getAttribute('data-zone'));
+    expect(order).toEqual(['past', 'running', 'queued', 'future']);
+    expect(ids(el.querySelector('[data-zone="queued"]')!)).toEqual(['a3', 'b3']);
+    expect(flat(el.querySelector('[data-zone="queued"] .bx-rv-rail'))).toBe('01:00');
+    expect(el.querySelector('[data-zone="future"] .bx-rv-rail')).toBeNull();
+    // No now time given: the running row's rail cell is empty.
+    expect(flat(el.querySelector('[data-zone="running"] .bx-rv-rail'))).toBeFalsy();
+  });
+
+  it('draws no rail when no band has a start', () => {
+    const { el } = make({ nowTime: '22:30' });
+    expect(el.querySelector('.bx-rv')?.hasAttribute('data-rail')).toBe(false);
+    expect(el.querySelector('.bx-rv-rail')).toBeNull();
+    expect(el.querySelector('.bx-rv-axisday')).toBeNull();
+  });
+});
