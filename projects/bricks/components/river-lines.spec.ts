@@ -268,3 +268,46 @@ describe('routeLines on a large river (B-053)', () => {
     expect(took).toBeLessThan(3000);
   });
 });
+
+// B-056 (found by 𖣂 NERV:F-181-T33): 0.32.0's river puts a full-width text (the pool's head) between the bands and
+// the pool, so every line from a band to the pool must cross it: each route then cost more than any route without a
+// crossing, and the search went over the whole grid for every line (NERV's River opened in about 400 ms, not 175 ms).
+describe('routeLines past a full-width text (B-056)', () => {
+  const band = (i: number) => box(i % 2 ? 336 : 56, 129 + i * 536, 240, 494);
+  const chips = box(129, 4431, 243, 24);
+  const river = new Map<string, LineBox>([
+    ...Array.from({ length: 8 }, (_, i) => [`b${i}`, band(i)] as const),
+    ...Array.from({ length: 16 }, (_, i) => [`S-${i}`, chips] as const),
+  ]);
+  const texts: LineBox[] = [
+    box(0, 9, 186, 15),
+    ...Array.from({ length: 8 }, (_, i) => box(19, 101 + i * 536, 66, 20)),
+    // The pool's rows of words.
+    ...Array.from({ length: 1150 }, (_, i) => box(129, 4459 + i * 28, 240 + ((i * 37) % 90), 24)),
+  ];
+  // The pool's head, across the river above its rows.
+  const head = box(0, 4388, 1016, 26);
+  const bounds: LineBox = { left: 0, top: 0, right: 1016, bottom: 36_750 };
+  const wideGutters = [20, 24, 28, 32, 36, 40, 44, 48, 52, 300, 304, 308, 312, 316, 320, 324, 328];
+  const wideLinks = [
+    ...Array.from({ length: 7 }, (_, i) => ({ from: `b${i}`, to: `b${i + 1}`, kind: 'queue' })),
+    ...Array.from({ length: 16 }, (_, i) => ({ from: `b${(i * 3) % 8}`, to: `S-${i}` })),
+  ];
+  /** The fastest of five routings, in ms. */
+  const fastest = (obstacles: readonly LineBox[]) =>
+    Math.min(
+      ...Array.from({ length: 5 }, () => {
+        const start = performance.now();
+        const routed = routeLines(wideLinks, river, wideGutters, bounds, obstacles);
+        expect(routed.every((d) => d !== null)).toBe(true);
+        return performance.now() - start;
+      }),
+    );
+
+  it('routes across the text about as fast as without it', () => {
+    const without = fastest(texts);
+    const across = fastest([...texts, head]);
+    // 0.32.0: about 2.5 times as long (105 ms against 41); a route that must cross the text searches near its way.
+    expect(across).toBeLessThan(1.5 * without);
+  });
+});
