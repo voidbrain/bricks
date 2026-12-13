@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 148 h agent + 0.25 h owner across 88 open steps of 18 features and 26 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 151 h agent + 0.25 h owner across 89 open steps of 18 features and 27 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -121,6 +121,44 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+### <a id="b-053"></a>[🐞 B-053](#top)
+
+**bx-river's line routing takes about 28 s per route on a river with a thousand milestones**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-053-T01 — Bound bx-river's line routing time on a river with many text boxes (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-346 (NERV#1564, Queue A batch 54, Bricks 0.30.0): on an invented index the live one's shape (8 batch cards, one folded pool group, 1153 `.bx-rv-milestone` labels, a river 34 279 px tall, 44 lines), each `routeLines` run blocks the main thread for about 28 s, and opening the river runs it three times (about 84 s). The CPU profile puts about 80% of the time in `over()`: every grid edge `shortest()` relaxes scans every card and text box, and the grid has a track pair per box edge, so one line costs (boxes × 8)² edges × boxes. Lines whose ends fold into the same pool fold head are routed one by one along the same boxes. The first route also runs before the ResizeObserver has set `width` (0), so the river routes again at once. With only the order lines (14 paths) the same river still takes about 0.6 s per route (1.8 s per open, River 1.36 s against the Timeline's 0.09 s), where 0.29.0 routed it in well under 0.1 s: 0.30.0's text obstacles (`RIVER_TEXTS`, side rails F-033-T16) put every milestone label into the grid. |
+| **Reproduce** | NERV's `test/workshop-river-budget.browser.mjs` on NERV#1564 (dependency lines on by default): the River's first band shows after about 28 s and the page stays busy for about 84 s; 'Browser call timed out: Runtime.evaluate'. |
+| **Check** | A spec committed failing first: `routeLines` on 8 cards, one fold head, 1150 text obstacles over a 34 000 px river and 44 lines finishes within a bounded time (for example under 200 ms in the unit run), and the river routes once when it opens, not before its width is known |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-053-t01"></a>B-053-T01 — Bound bx-river's line routing time on a river with many text boxes | — | 0 h | 3 h | Planned | library | [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-053.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-053-T01: [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded. #300 (recorded); NERV#1564 (measured there) |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
