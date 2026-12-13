@@ -407,13 +407,17 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
     expect(ticks[4]!.textContent).toContain('↷');
     // The state stays in each step's name, never in the shape or colour alone.
     expect(
-      ticks.map((t) => t.querySelector('svg')?.getAttribute('aria-label') ?? t.textContent?.trim()),
+      ticks.map(
+        (t) =>
+          t.querySelector('svg')?.getAttribute('aria-label') ??
+          t.querySelector('.bx-bb-sr')?.textContent?.trim(),
+      ),
     ).toEqual([
       'S-1: done',
       'S-2: running',
       'S-3: to do, yours',
       'S-4: to do, waits on you',
-      '↷ S-5: skipped, needs a decision',
+      'S-5: skipped, needs a decision',
     ]);
     // The "you" mark sits on the step that waits on the owner, outside its box.
     expect(el.querySelectorAll('.bx-bb-you').length).toBe(1);
