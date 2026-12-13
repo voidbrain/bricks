@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river pool: the mock's flow rows and a Flow or List switch",
   "goal": "The future reads as the mock's flow",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Asked by 𖣂 NERV:F-181-T33 (Queue A batch 56): the River against the mock the owner approved (NERV docs/design/river-v2/mock2-1440.png, docs/design/river-v2.md \"Second pass\"). bx-river 0.31.0 draws each pool group as a label over wrapped chips; the mock draws each group as one row, its time label (\"~03:30\") in a left column with a ring on the line, chips on that row ending in \"+ 6 more\", a folded group as a bordered \"21 steps · about 40 h · click to open\", milestones as accent-bordered ◆ chips, the pool's head \"Not in a batch yet · Workshop order · each queue picks from the top\" with a Flow | List switch on its right, and Blocked and Parked folded on one closing line",
     "Pool groups drawn as rows with their label in a left column; a row shows at most a host-set number of chips and a \"+ N more\" chip that expands it; milestones and the closing Blocked and Parked line as in the mock; a view input (flow or list) with a toggle in the pool's head emitting the change, the list being the first pass's grouped list",
@@ -32,7 +32,12 @@
     "agentHours": 3.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 307,
+      "note": "Queue A, implemented 2026-12-13, spec first"
+    }
+  ],
   "areas": [
     "library"
   ]
