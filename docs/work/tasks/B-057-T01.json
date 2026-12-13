@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "B-057-T01",
+  "parent": "B-057",
+  "title": "Bump setup-node in release.yml and re-estimate open steps from the calibration",
+  "goal": "Bump setup-node in release.yml and re-estimate open steps from the calibration",
+  "status": "planned",
+  "acceptance": [
+    "release.yml on setup-node 7.2.0 and #262 closed; #263 and alert #1 close with the next harness reconcile that carries project-harness #466 and B-142; open steps like the missed samples re-estimated and workItems.estimation.since moved to 2026-12-13."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0.5
+  },
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
