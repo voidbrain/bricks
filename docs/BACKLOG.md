@@ -3,7 +3,7 @@
 Current work ledger, reviewed 11 December 2026 against main `9ccf17a` ([log](archive/reconciliation-2026.md); PRs #67–#240 green; 0.20.0 and 0.21.0 published; 8 records closed (7 on their release), 19 closed records archived; 12 steps merged after 0.21.0 stay Implemented until a release carries them). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 177 h agent + 0.25 h owner across 103 open steps of 20 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 177.75 h agent + 0.25 h owner across 104 open steps of 20 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1064,7 +1064,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text (Implemented; verification pending).
 
@@ -1081,8 +1081,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-044-t01"></a>F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-044-T02](#f-044-t02) | library | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
 | 🟢 Small | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | 1 h | Implemented; verification pending | [F-044-T01](#f-044-t01) | — | library | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
 | 🟡 Medium | <a id="f-044-t03"></a>F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | — | library | [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
+| 🟢 Small | <a id="f-044-t04"></a>F-044-T04 — bx-data-table: an action's accessible name apart from its visible label | — | 0 h | 0.75 h | Planned | — | — | library | [PR #310](https://github.com/voidbrain/bricks/pull/310) recorded |
 | 🟢 Small | <a id="f-044-t05"></a>F-044-T05 — bx-data-table: a text cell with a tooltip and screen-reader line, and marks of its own | — | 0 h | 1 h | Planned | — | — | library | [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded |
-| 🔴 Large | **Total** | 3.5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 4.5 h | 0 of 4 completed | | | | |
+| 🔴 Large | **Total** | 3.5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 5.25 h | 0 of 5 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1091,7 +1092,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T03: [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T05: [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded. — |
+| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T03: [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T04: [PR #310](https://github.com/voidbrain/bricks/pull/310) recorded · F-044-T05: [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
