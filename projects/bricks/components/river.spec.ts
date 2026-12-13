@@ -758,6 +758,31 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     const strong = lines().filter((l) => l.classList.contains('lit'));
     expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['needs', 'waits']);
   });
+
+  // B-053: a route before the river's width is known is thrown away at once; it waits for the width.
+  it('draws no line before its width is known, and every line once it is', () => {
+    const real = globalThis.ResizeObserver;
+    let report: (() => void) | null = null;
+    globalThis.ResizeObserver = class {
+      constructor(private readonly cb: ResizeObserverCallback) {}
+      observe() {
+        report = () =>
+          this.cb([{ contentRect: { width: 1200 } } as ResizeObserverEntry], this as never);
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const { fixture, el } = make({ batches: more, pool: [{ id: 'g', label: 'later', steps }] });
+      fixture.detectChanges();
+      expect(el.querySelectorAll('.bx-wg-line').length).toBe(0);
+      report!();
+      fixture.detectChanges();
+      expect(el.querySelectorAll('.bx-wg-line').length).toBe(5);
+    } finally {
+      globalThis.ResizeObserver = real;
+    }
+  });
 });
 
 // B-040 (𖣂 NERV owner 2026-12-11: "no arrows", "should be already a defined style for arrows"): the river draws

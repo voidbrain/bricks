@@ -107,7 +107,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-051-t01"></a>B-051-T01 — Split the 44-combination contrast test so CI stays under its timeout | — | 0 h | 1.5 h | Implemented; verification pending | — | [B-051-T02](#b-051-t02) | maintenance | [PR #287](https://github.com/voidbrain/bricks/pull/287) recorded, seen on #287; [PR #289](https://github.com/voidbrain/bricks/pull/289) batch 21 |
-| 🟡 Medium | <a id="b-051-t02"></a>B-051-T02 — Split the other catalogue browser tests that pass half their CI budget | — | 0 h | 2 h | Planned | [B-051-T01](#b-051-t01) | — | maintenance | — |
+| 🟡 Medium | <a id="b-051-t02"></a>B-051-T02 — Split the other catalogue browser tests that pass half their CI budget | — | 0 h | 2 h | Planned | [B-051-T01](#b-051-t01) | — | maintenance | [PR #301](https://github.com/voidbrain/bricks/pull/301) part: bx-work-graph F-017-T21 matrix test split per width (controls) and per width and theme (axe); it blocked #297 and #301 past half its 30 s budget |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -117,7 +117,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-051-T01: [PR #287](https://github.com/voidbrain/bricks/pull/287) recorded, seen on #287; [PR #289](https://github.com/voidbrain/bricks/pull/289) batch 21. [#289](https://github.com/voidbrain/bricks/pull/289) |
+| PR / evidence | Steps: B-051-T01: [PR #287](https://github.com/voidbrain/bricks/pull/287) recorded, seen on #287; [PR #289](https://github.com/voidbrain/bricks/pull/289) batch 21 · B-051-T02: [PR #301](https://github.com/voidbrain/bricks/pull/301) part: bx-work-graph F-017-T21 matrix test split per width (controls) and per width and theme (axe); it blocked #297 and #301 past half its 30 s budget. [#289](https://github.com/voidbrain/bricks/pull/289) |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
@@ -139,13 +139,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|
 | **Issue** | Found by 𖣂 NERV:B-346 (NERV#1564, Queue A batch 54, Bricks 0.30.0): on an invented index the live one's shape (8 batch cards, one folded pool group, 1153 `.bx-rv-milestone` labels, a river 34 279 px tall, 44 lines), each `routeLines` run blocks the main thread for about 28 s, and opening the river runs it three times (about 84 s). The CPU profile puts about 80% of the time in `over()`: every grid edge `shortest()` relaxes scans every card and text box, and the grid has a track pair per box edge, so one line costs (boxes × 8)² edges × boxes. Lines whose ends fold into the same pool fold head are routed one by one along the same boxes. The first route also runs before the ResizeObserver has set `width` (0), so the river routes again at once. With only the order lines (14 paths) the same river still takes about 0.6 s per route (1.8 s per open, River 1.36 s against the Timeline's 0.09 s), where 0.29.0 routed it in well under 0.1 s: 0.30.0's text obstacles (`RIVER_TEXTS`, side rails F-033-T16) put every milestone label into the grid. |
 | **Reproduce** | NERV's `test/workshop-river-budget.browser.mjs` on NERV#1564 (dependency lines on by default): the River's first band shows after about 28 s and the page stays busy for about 84 s; 'Browser call timed out: Runtime.evaluate'. |
-| **Check** | A spec committed failing first: `routeLines` on 8 cards, one fold head, 1150 text obstacles over a 34 000 px river and 44 lines finishes within a bounded time (for example under 200 ms in the unit run), and the river routes once when it opens, not before its width is known |
+| **Check** | A spec committed failing first: `routeLines` on 8 cards, one fold head, 1150 text obstacles over a 34 000 px river and 44 lines finishes within a bounded time (under 3 s in the unit run: CI measured 539 ms on run 49060765525, 58 ms locally, 13-16 s before the fix), and the river routes once when it opens, not before its width is known |
 
 **Steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-053-t01"></a>B-053-T01 — Bound bx-river's line routing time on a river with many text boxes | — | 0 h | 3 h | Planned | library | [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded |
+| 🟡 Medium | <a id="b-053-t01"></a>B-053-T01 — Bound bx-river's line routing time on a river with many text boxes | — | 0 h | 3 h | Planned | library | [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded; [PR #301](https://github.com/voidbrain/bricks/pull/301) batch 25: route against nearby row bands only, no route at width 0 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>
@@ -155,7 +155,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-053-T01: [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded. #300 (recorded); NERV#1564 (measured there) |
+| PR / evidence | Steps: B-053-T01: [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded; [PR #301](https://github.com/voidbrain/bricks/pull/301) batch 25: route against nearby row bands only, no route at width 0. #300 (recorded); NERV#1564 (measured there) |
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
