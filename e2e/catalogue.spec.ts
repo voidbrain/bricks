@@ -934,6 +934,58 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    for (const theme of THEMES) {
+      const toolbar = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`,
+      );
+      await toolbar.scrollIntoViewIfNeeded();
+      const more = toolbar.getByRole('button', { name: 'More tools' });
+      const tops = await toolbar
+        .locator(':scope > bx-toolbar-group, :scope > bx-toolbar-overflow')
+        .evaluateAll((all) =>
+          all.map((g) => {
+            const r = g.getBoundingClientRect();
+            return r.top + r.height / 2;
+          }),
+        );
+      // One row: every part's middle on one line.
+      for (const t of tops) expect(Math.abs(t - tops[0]!), theme).toBeLessThan(6);
+      await expect(more).toHaveAttribute('aria-expanded', 'false');
+      await more.click();
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      const pop = toolbar.locator('.bx-tb-pop');
+      await expect(pop).toBeVisible();
+      const b = (await more.boundingBox())!;
+      const p = (await pop.boundingBox())!;
+      expect(p.y).toBeGreaterThanOrEqual(b.y + b.height - 1);
+      expect(Math.abs(p.x + p.width - (b.x + b.width))).toBeLessThanOrEqual(1);
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await pop.getByRole('button', { name: 'Stack all' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(pop).toBeHidden();
+      await expect(more).toBeFocused();
+      await more.click();
+      await page.mouse.click(2, 2);
+      await expect(pop).toBeHidden();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test.describe('B-046-T01: short table cells stay on one line and only the wrap column wraps, at 1440 and 390 px, axe in every theme', () => {
     failPastHalfBudget();
     // Distinct text line bottoms per cell: 1 means the cell's text sits on one line.
@@ -2325,6 +2377,45 @@ test.describe('catalogue', () => {
         });
   });
 
+  test.describe('river band step ticks (F-033-T24)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`step ticks in one row of equal boxes, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const ticks = river.locator('bx-batch-band[data-batch-id="m-a14"] .bx-bb-tick');
+          await expect(ticks).toHaveCount(10);
+          const boxes = await ticks.evaluateAll((all) =>
+            all.map((t) => {
+              const r = t.getBoundingClientRect();
+              const s = getComputedStyle(t);
+              return { y: r.y, w: r.width, h: r.height, border: s.borderTopStyle };
+            }),
+          );
+          // One row of equal bordered boxes.
+          for (const b of boxes) {
+            expect(Math.abs(b.y - boxes[0]!.y), `${theme} at ${width}`).toBeLessThan(1);
+            expect(Math.abs(b.w - b.h)).toBeLessThan(1);
+            expect(b.h).toBeGreaterThanOrEqual(16);
+            expect(b.border).toBe('solid');
+          }
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test.describe('river band and queue heads (F-033-T21)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
@@ -2692,6 +2783,44 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('calendar planner as the mock (F-033-T23): one head row with the host toggles, seven days from the anchor day, a legend; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const cal = page.locator(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`);
+      await cal.scrollIntoViewIfNeeded();
+      const week = (await cal.locator('[data-cal-view="week"]').boundingBox())!;
+      const nights = (await cal.getByRole('switch', { name: 'Nights' }).boundingBox())!;
+      // One row: the toggles beside Week | Month, at the far end.
+      expect(Math.abs(nights.y + nights.height / 2 - (week.y + week.height / 2))).toBeLessThan(6);
+      expect(nights.x).toBeGreaterThan(week.x + 100);
+      await expect(cal.locator('.bx-cal-title')).toHaveCount(0);
+      await expect(cal.locator('[data-cal-mark-mode]')).toHaveCount(0);
+      await expect(cal.locator('[data-cal-day]').first()).toHaveAttribute(
+        'data-cal-day',
+        '2026-12-11',
+      );
+      // 11 Dec 2026 is a Friday (the mock's "Thu 11" is invented).
+      await expect(cal.locator('.bx-cal-wd').first()).toHaveText('Fri');
+      await expect(cal.locator('.bx-cal-legend')).toContainText('a night');
+      await cal.getByRole('switch', { name: 'Nights' }).click();
+      await expect(cal.locator('[data-cal-night]')).toHaveCount(0);
+      await cal.getByRole('switch', { name: 'Nights' }).click();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-testid="calendar-mock"]').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('calendar planner chips (B-044-T01): at 320 px a chip with a start time keeps its icon and time inside, or the time alone; axe in every theme', async ({
     page,
   }) => {
@@ -2754,7 +2883,7 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const events = section.locator('[data-testid="calendar-events"]');
-      const week = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      const week = section.locator('bx-calendar:not([data-testid])');
       await week.locator('[data-cal-session="SES-1"] button').focus();
       await page.keyboard.press('Enter');
       await expect(events).toHaveText('session: SES-1');
@@ -4292,93 +4421,91 @@ test.describe('catalogue', () => {
         });
   });
 
-  // B-051: one test per width, so the axe passes stay under half the budget.
+  // B-051, B-051-T03: one test per width and theme, so the axe passes stay under half the budget.
   test.describe('bx-work-graph (F-017-T23)', () => {
     failPastHalfBudget();
     for (const width of [1280, 320])
-      test(`a matrix head shows host content after its words, a folded cell a host recap that unfolds it; axe clean in every theme at ${width} px`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 });
-        // The catalogue keeps one fold for every theme's board: one click folds them all.
-        const graph = page.locator(
-          'section[data-bx-theme="base"] [data-testid="work-graph-board"]',
-        );
-        await graph.locator('.bx-wg-fold[data-fold-key="planned"]').click();
-        const head = graph.locator('.bx-wg-fold[data-fold-key="planned"]').locator('..');
-        await expect(head.locator('.hint')).toHaveText('3 h');
-        await expect(graph.locator('.bx-wg-fold[data-fold-key="ui"]').locator('..')).toContainText(
-          '5 h',
-        );
-        const recap = graph.locator('td[data-row="ui"][data-column="planned"] .bx-wg-recap');
-        await expect(recap).toHaveText('1 steps · 2 h');
-        await expect(recap).toHaveAttribute('aria-expanded', 'false');
-        for (const theme of THEMES) {
+      for (const theme of THEMES)
+        test(`a matrix head shows host content after its words, a folded cell a host recap that unfolds it; axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          // The catalogue keeps one fold for every theme's board: one click folds them all.
+          const graph = page.locator(
+            'section[data-bx-theme="base"] [data-testid="work-graph-board"]',
+          );
+          await graph.locator('.bx-wg-fold[data-fold-key="planned"]').click();
+          const head = graph.locator('.bx-wg-fold[data-fold-key="planned"]').locator('..');
+          await expect(head.locator('.hint')).toHaveText('3 h');
+          await expect(
+            graph.locator('.bx-wg-fold[data-fold-key="ui"]').locator('..'),
+          ).toContainText('5 h');
+          const recap = graph.locator('td[data-row="ui"][data-column="planned"] .bx-wg-recap');
+          await expect(recap).toHaveText('1 steps · 2 h');
+          await expect(recap).toHaveAttribute('aria-expanded', 'false');
           const results = await new AxeBuilder({ page })
             .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(results.violations, `${theme} at ${width}`).toEqual([]);
-        }
-        await recap.focus();
-        await recap.press('Enter');
-        await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
-        await expect(graph.locator('.bx-wg-recap')).toHaveCount(0);
-      });
+          await recap.focus();
+          await recap.press('Enter');
+          await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
+          await expect(graph.locator('.bx-wg-recap')).toHaveCount(0);
+        });
   });
 
-  // B-051: one test per width, so the axe passes stay under half the budget.
+  // B-051, B-051-T03: one test per width and theme, so the axe passes stay under half the budget.
   test.describe('bx-work-graph (F-017-T27)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      test(`a host card body wraps its title in a taller card, the move buttons clear of the meta, short names, order lines dotted; axe clean in every theme at ${width} px`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 });
-        const graph = page.locator(
-          'section[data-bx-theme="base"] [data-testid="work-graph-sitting"]',
-        );
-        const card = graph.locator('.bx-wg-node[data-node-id="alpha:F-001-T01"]');
-        await card.scrollIntoViewIfNeeded();
-        const fit = await card.evaluate((el) => {
-          const title = el.querySelector<HTMLElement>('.wg-host-title')!;
-          const meta = el.querySelector('.bx-wg-node-meta')!.getBoundingClientRect();
-          const move = el.querySelector('.bx-wg-move')!.getBoundingClientRect();
-          const box = el.querySelector('.bx-sc')!.getBoundingClientRect();
-          const node = el.getBoundingClientRect();
-          const line = parseFloat(getComputedStyle(title).lineHeight);
-          return {
-            lines: Math.round(title.getBoundingClientRect().height / line),
-            cutSideways: title.scrollWidth > title.clientWidth + 1,
-            overlap:
-              meta.left < move.right &&
-              move.left < meta.right &&
-              meta.top < move.bottom &&
-              move.top < meta.bottom,
-            inside: box.bottom <= node.bottom + 1 && move.bottom <= node.bottom + 1,
-          };
-        });
-        expect(fit.lines).toBe(3);
-        expect(fit.cutSideways).toBe(false);
-        expect(fit.overlap).toBe(false);
-        expect(fit.inside).toBe(true);
-        await expect(card.locator('.bx-wg-node-meta')).toHaveText('ready · 1h');
-        await expect(graph.getByRole('button', { name: 'Move later F-001-T01' })).toBeVisible();
-        const order = graph.locator('.bx-wg-line[data-edge-kind="flow"]');
-        await expect(order).toHaveAttribute('aria-label', 'Line from F-001-T01 to F-001-T02');
-        await expect(order.locator('.bx-wg-edge')).toHaveCSS('stroke-dasharray', '2px, 4px');
-        await expect(graph.locator('.bx-wg-line:not([data-edge-kind]) .bx-wg-edge')).toHaveCSS(
-          'stroke-dasharray',
-          'none',
-        );
-        for (const theme of THEMES) {
+      for (const theme of THEMES)
+        test(`a host card body wraps its title in a taller card, the move buttons clear of the meta, short names, order lines dotted; axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const graph = page.locator(
+            'section[data-bx-theme="base"] [data-testid="work-graph-sitting"]',
+          );
+          const card = graph.locator('.bx-wg-node[data-node-id="alpha:F-001-T01"]');
+          await card.scrollIntoViewIfNeeded();
+          const fit = await card.evaluate((el) => {
+            const title = el.querySelector<HTMLElement>('.wg-host-title')!;
+            const meta = el.querySelector('.bx-wg-node-meta')!.getBoundingClientRect();
+            const move = el.querySelector('.bx-wg-move')!.getBoundingClientRect();
+            const box = el.querySelector('.bx-sc')!.getBoundingClientRect();
+            const node = el.getBoundingClientRect();
+            const line = parseFloat(getComputedStyle(title).lineHeight);
+            return {
+              lines: Math.round(title.getBoundingClientRect().height / line),
+              cutSideways: title.scrollWidth > title.clientWidth + 1,
+              overlap:
+                meta.left < move.right &&
+                move.left < meta.right &&
+                meta.top < move.bottom &&
+                move.top < meta.bottom,
+              inside: box.bottom <= node.bottom + 1 && move.bottom <= node.bottom + 1,
+            };
+          });
+          expect(fit.lines).toBe(3);
+          expect(fit.cutSideways).toBe(false);
+          expect(fit.overlap).toBe(false);
+          expect(fit.inside).toBe(true);
+          await expect(card.locator('.bx-wg-node-meta')).toHaveText('ready · 1h');
+          await expect(graph.getByRole('button', { name: 'Move later F-001-T01' })).toBeVisible();
+          const order = graph.locator('.bx-wg-line[data-edge-kind="flow"]');
+          await expect(order).toHaveAttribute('aria-label', 'Line from F-001-T01 to F-001-T02');
+          await expect(order.locator('.bx-wg-edge')).toHaveCSS('stroke-dasharray', '2px, 4px');
+          await expect(graph.locator('.bx-wg-line:not([data-edge-kind]) .bx-wg-edge')).toHaveCSS(
+            'stroke-dasharray',
+            'none',
+          );
           const results = await new AxeBuilder({ page })
             .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-sitting"]`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(results.violations, `${theme} at ${width}`).toEqual([]);
-        }
-      });
+        });
   });
 
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
@@ -5615,22 +5742,16 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const cal = page.locator(
-        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-      );
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
       // B-010-T01: a session's name holds what it shows (the best-practice rule NERV runs is on here too).
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
       const names = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withRules(['label-content-name-mismatch'])
         .analyze();
       expect(names.violations.map((v) => v.id)).toEqual([]);
@@ -5643,7 +5764,7 @@ test.describe('catalogue', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      const cal = section.locator('bx-calendar:not([data-testid])');
       const sunday = cal.locator('[data-cal-day="2026-12-13"]');
       await expect(sunday.locator('.bx-cal-lane-head')).toHaveText(['You', 'Night']);
       const item = cal.locator('[data-cal-item="I-1"] button');
@@ -5691,9 +5812,7 @@ test.describe('catalogue', () => {
       });
       expect(spill).toEqual([]);
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5705,9 +5824,7 @@ test.describe('catalogue', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
-      const cal = page.locator(
-        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-      );
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       const hour = (h: string) => cal.locator(`[data-cal-hour="${h}"]`);
       // The session 19:00–20:30 starts on the 19:00 row of Monday's column.
       const session = cal.locator('[data-cal-at="2026-12-07"]:has([data-cal-session="SES-1"])');
@@ -5746,9 +5863,7 @@ test.describe('catalogue', () => {
         cal.locator('[data-cal-at="2026-12-07"] [data-cal-session="SES-1"]'),
       ).toHaveCount(1);
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5780,9 +5895,7 @@ test.describe('catalogue', () => {
           await page.keyboard.press('Enter');
           await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('free: N-2');
           const results = await new AxeBuilder({ page })
-            .include(
-              `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-            )
+            .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5797,9 +5910,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const cal = page.locator(
-        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-      );
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       await expect(
         cal.locator('[data-cal-day="2026-12-08"] [data-cal-mark="holiday"]'),
       ).toContainText('Holiday: Immaculate Conception');
@@ -5810,9 +5921,7 @@ test.describe('catalogue', () => {
       await mode.click();
       await expect(mode).toHaveAttribute('aria-pressed', 'true');
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5863,7 +5972,7 @@ test.describe('catalogue', () => {
       await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);
       await expect(night).toHaveAttribute('title', '6 h · night');
       await expect(night).toHaveAccessibleName(/6 h · night/);
-      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      const cal = section.locator('bx-calendar:not([data-testid])');
       await cal.locator('[data-cal-view="month"]').click();
       const owner = cal.locator('.bx-cal-chip', { hasText: 'Owner check' });
       await expect(owner.locator('.bx-cal-chip-time')).toBeVisible();
@@ -5887,9 +5996,7 @@ test.describe('catalogue', () => {
 
     // A wide month: the grid fills its box, and every chip shows its whole words, wrapped.
     await page.setViewportSize({ width: 1200, height: 900 });
-    const cal = page.locator(
-      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
-    );
+    const cal = page.locator('section[data-bx-theme="base"] bx-calendar:not([data-testid])');
     await cal.locator('[data-cal-view="month"]').click();
     const [grid, box] = await Promise.all([
       cal.locator('.bx-cal-grid').evaluate((el) => el.getBoundingClientRect().width),
@@ -5908,9 +6015,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    const cal = page.locator(
-      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
-    );
+    const cal = page.locator('section[data-bx-theme="base"] bx-calendar:not([data-testid])');
     await cal.locator('[data-cal-view="month"]').click();
     await expect(cal.locator('.bx-cal-grid.squares [data-cal-day]')).toHaveCount(35);
     await expect(cal.locator('[data-cal-day="2026-12-08"] .bx-cal-num')).toHaveText('8');
@@ -5919,7 +6024,7 @@ test.describe('catalogue', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])')
+      .include('section[data-bx-theme="base"] bx-calendar:not([data-testid])')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);

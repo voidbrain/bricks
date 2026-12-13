@@ -758,3 +758,86 @@ describe('BxCalendar session and night select (F-033-T13)', () => {
     }
   });
 });
+
+// F-033-T23 (for 𖣂 NERV:F-181-T33, owner 2026-12-13 "panels, check ticks"): the planner as NERV's approved mock
+// (docs/design/river-v2/mock2-1440.png): one head row, Week | Month on the left and the host's toggles on the right,
+// seven days from the anchor day, no Day off or Holiday buttons, and a legend line in the host's words.
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar
+      label="Plan"
+      anchorDate="2026-12-10"
+      [planner]="true"
+      [showLabel]="false"
+      weekFrom="anchor"
+      [dayMarks]="false"
+      legend="☾ a night, a face your session; each says kept or planned in words."
+    >
+      <button type="button" bx-calendar-tools>Nights</button>
+    </bx-calendar>
+  `,
+})
+class MockHost {}
+
+describe('BxCalendar planner as the mock (F-033-T23)', () => {
+  function mock() {
+    const f = TestBed.createComponent(MockHost);
+    f.detectChanges();
+    return f.nativeElement as HTMLElement;
+  }
+
+  it("puts the host's tools on the head row with Week | Month, and leaves the title and day-mark buttons out", () => {
+    const el = mock();
+    const head = el.querySelector('.bx-cal-head')!;
+    expect(head.querySelector('.bx-cal-title')).toBeNull();
+    expect(head.querySelector('[data-cal-view="week"]')).not.toBeNull();
+    expect(head.querySelector('[bx-calendar-tools]')?.textContent?.trim()).toBe('Nights');
+    expect(el.querySelector('[data-cal-mark-mode]')).toBeNull();
+    // The grid keeps its name.
+    expect(el.querySelector('.bx-cal-grid')!.getAttribute('aria-label')).toBe('Plan');
+  });
+
+  it('draws seven days from the anchor day, the weekday names in that order', () => {
+    const el = mock();
+    const days = [...el.querySelectorAll('[data-cal-day]')].map((d) =>
+      d.getAttribute('data-cal-day'),
+    );
+    expect(days).toEqual([
+      '2026-12-10',
+      '2026-12-11',
+      '2026-12-12',
+      '2026-12-13',
+      '2026-12-14',
+      '2026-12-15',
+      '2026-12-16',
+    ]);
+    expect([...el.querySelectorAll('.bx-cal-wd')].map((w) => w.textContent?.trim())).toEqual([
+      'Thu',
+      'Fri',
+      'Sat',
+      'Sun',
+      'Mon',
+      'Tue',
+      'Wed',
+    ]);
+  });
+
+  it("draws the host's legend under the days", () => {
+    expect(mock().querySelector('.bx-cal-legend')?.textContent?.trim()).toBe(
+      '☾ a night, a face your session; each says kept or planned in words.',
+    );
+  });
+
+  it('keeps the Monday week, the title, the day-mark buttons and no legend by default', () => {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-10');
+    f.componentRef.setInput('planner', true);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-cal-day]')!.getAttribute('data-cal-day')).toBe('2026-12-07');
+    expect(el.querySelector('.bx-cal-title')).not.toBeNull();
+    expect(el.querySelectorAll('[data-cal-mark-mode]').length).toBe(2);
+    expect(el.querySelector('.bx-cal-legend')).toBeNull();
+  });
+});
