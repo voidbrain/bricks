@@ -723,7 +723,7 @@ export function riverAllLinks(
                   [chip]="chip"
                   [change]="change"
                   [(view)]="poolView"
-                  (toggle)="toggle($event)"
+                  (fold)="toggle($event)"
                 />
               }
               <!-- F-033-T22: Blocked and Parked close the pool on one line. -->

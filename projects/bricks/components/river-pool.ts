@@ -59,7 +59,7 @@ export interface RiverPoolRow {
                 type="button"
                 class="bx-rv-flow-label"
                 [attr.aria-expanded]="g.open"
-                (click)="toggle.emit(g.group.id)"
+                (click)="fold.emit(g.group.id)"
               >
                 {{ g.group.label }}&ngsp;<span aria-hidden="true">{{ g.open ? '▾' : '▸' }}</span>
               </button>
@@ -77,7 +77,7 @@ export interface RiverPoolRow {
                     class="bx-rv-flow-fold"
                     aria-expanded="false"
                     [attr.data-pool-fold]="g.group.id"
-                    (click)="toggle.emit(g.group.id)"
+                    (click)="fold.emit(g.group.id)"
                   >
                     {{ g.summary }} · {{ words().clickOpen }}
                   </button>
@@ -118,7 +118,7 @@ export interface RiverPoolRow {
                     type="button"
                     class="bx-rv-mschip"
                     [attr.aria-expanded]="m.open"
-                    (click)="toggle.emit(m.milestone.id)"
+                    (click)="fold.emit(m.milestone.id)"
                   >
                     <span class="bx-sr-only">{{ words().milestone }}:</span>&ngsp;{{ m.name }}
                   </button>
@@ -165,7 +165,7 @@ export interface RiverPoolRow {
                 class="bx-rv-pool-label"
                 [attr.aria-expanded]="g.open"
                 [attr.data-pool-fold]="g.open ? null : g.group.id"
-                (click)="toggle.emit(g.group.id)"
+                (click)="fold.emit(g.group.id)"
               >
                 {{ g.name }}
               </button>
@@ -188,7 +188,7 @@ export interface RiverPoolRow {
                     type="button"
                     class="bx-rv-milestone-fold"
                     [attr.aria-expanded]="m.open"
-                    (click)="toggle.emit(m.milestone.id)"
+                    (click)="fold.emit(m.milestone.id)"
                   >
                     <span class="bx-rv-milestone-word">{{ words().milestone }}:</span
                     >&ngsp;{{ m.name }}
@@ -421,7 +421,7 @@ export class BxRiverPool {
   readonly chip = input.required<TemplateRef<unknown>>();
   readonly change = input.required<TemplateRef<unknown>>();
   /** A group's or a milestone's fold, by id. */
-  readonly toggle = output<string>();
+  readonly fold = output<string>();
 
   /** The flow rows whose "+ N more" chip was opened. */
   private readonly all = signal<ReadonlySet<string>>(new Set());
