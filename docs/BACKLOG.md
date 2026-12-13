@@ -145,7 +145,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-053-t01"></a>B-053-T01 — Bound bx-river's line routing time on a river with many text boxes | — | 0 h | 3 h | Planned | library | [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded; [PR #301](https://github.com/voidbrain/bricks/pull/301) batch 25: route against nearby row bands only, no route at width 0 |
+| 🟡 Medium | <a id="b-053-t01"></a>B-053-T01 — Bound bx-river's line routing time on a river with many text boxes | — | 0 h | 3 h | Planned | library | [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded; [PR #301](https://github.com/voidbrain/bricks/pull/301) batch 25: route against nearby row bands only, no route at width 0; [PR #302](https://github.com/voidbrain/bricks/pull/302) released in 0.30.1 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
 
 <details>
@@ -155,7 +155,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-053-T01: [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded; [PR #301](https://github.com/voidbrain/bricks/pull/301) batch 25: route against nearby row bands only, no route at width 0. #300 (recorded); NERV#1564 (measured there) |
+| PR / evidence | Steps: B-053-T01: [PR #300](https://github.com/voidbrain/bricks/pull/300) recorded; [PR #301](https://github.com/voidbrain/bricks/pull/301) batch 25: route against nearby row bands only, no route at width 0; [PR #302](https://github.com/voidbrain/bricks/pull/302) released in 0.30.1. #300 (recorded); NERV#1564 (measured there) |
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
