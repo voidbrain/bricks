@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-052-T02",
+  "parent": "F-052",
+  "title": "bx-mock-compare overlay: the built screenshot over the mock with a fade slider",
+  "goal": "See how far a built page is from its mock, not only beside it",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 (🗿 Clay:F-001-T04): a live page screenshot beside or over its mock, with a fade slider; Bricks first, so the overlay is a bx-mock-compare mode, not a Clay part",
+    "bx-mock-compare gains an overlay mode: the built screenshot over the chosen mock picture with a fade slider (keyboard and pointer, labelled, 0 to 100 %), beside mode unchanged",
+    "Catalogue demo in both modes; e2e with axe in every theme; CHANGELOG and style guide updated"
+  ],
+  "dependsOn": [
+    "F-052-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

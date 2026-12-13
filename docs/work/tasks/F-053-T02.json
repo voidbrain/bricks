@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-053-T02",
+  "parent": "F-053",
+  "title": "Blueprint theme: report layout and technical-drawing lines with dimension marks, catalogue pages",
+  "goal": "Pages in the Blueprint theme read like a drawing sheet and a typed report",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~21:45 in chat: 'blueprint style like paper, report, typewriter, technical drawings'",
+    "Under data-bx-theme='blueprint', theme styles only (no new component unless named as a Bricks step first): a title block (title, revision, date, sheet) for page headers, numbered report sections, ruled tables, hairline drawing borders, and dimension marks (extension lines, arrows and a measure label) on cards and figures, decorative and hidden from screen readers",
+    "Light and dark, axe clean, contrast of lines and marks 3:1; catalogue pages show a report page and a drawing sheet in the theme; style guide Themes section and CHANGELOG; published in a release that 🏗️ Blueprints adopts"
+  ],
+  "dependsOn": [
+    "F-053-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
