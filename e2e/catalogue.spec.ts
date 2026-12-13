@@ -2883,7 +2883,7 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const events = section.locator('[data-testid="calendar-events"]');
-      const week = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      const week = section.locator('bx-calendar:not([data-testid])');
       await week.locator('[data-cal-session="SES-1"] button').focus();
       await page.keyboard.press('Enter');
       await expect(events).toHaveText('session: SES-1');
@@ -5744,22 +5744,16 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const cal = page.locator(
-        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-      );
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
       // B-010-T01: a session's name holds what it shows (the best-practice rule NERV runs is on here too).
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
       const names = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withRules(['label-content-name-mismatch'])
         .analyze();
       expect(names.violations.map((v) => v.id)).toEqual([]);
@@ -5772,7 +5766,7 @@ test.describe('catalogue', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      const cal = section.locator('bx-calendar:not([data-testid])');
       const sunday = cal.locator('[data-cal-day="2026-12-13"]');
       await expect(sunday.locator('.bx-cal-lane-head')).toHaveText(['You', 'Night']);
       const item = cal.locator('[data-cal-item="I-1"] button');
@@ -5820,9 +5814,7 @@ test.describe('catalogue', () => {
       });
       expect(spill).toEqual([]);
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5834,9 +5826,7 @@ test.describe('catalogue', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
-      const cal = page.locator(
-        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-      );
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       const hour = (h: string) => cal.locator(`[data-cal-hour="${h}"]`);
       // The session 19:00–20:30 starts on the 19:00 row of Monday's column.
       const session = cal.locator('[data-cal-at="2026-12-07"]:has([data-cal-session="SES-1"])');
@@ -5875,9 +5865,7 @@ test.describe('catalogue', () => {
         cal.locator('[data-cal-at="2026-12-07"] [data-cal-session="SES-1"]'),
       ).toHaveCount(1);
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5909,9 +5897,7 @@ test.describe('catalogue', () => {
           await page.keyboard.press('Enter');
           await expect(section.locator('[data-testid="calendar-events"]')).toHaveText('free: N-2');
           const results = await new AxeBuilder({ page })
-            .include(
-              `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-            )
+            .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5926,9 +5912,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const cal = page.locator(
-        `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-      );
+      const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       await expect(
         cal.locator('[data-cal-day="2026-12-08"] [data-cal-mark="holiday"]'),
       ).toContainText('Holiday: Immaculate Conception');
@@ -5939,9 +5923,7 @@ test.describe('catalogue', () => {
       await mode.click();
       await expect(mode).toHaveAttribute('aria-pressed', 'true');
       const results = await new AxeBuilder({ page })
-        .include(
-          `section[data-bx-theme="${theme}"] bx-calendar:not([data-testid="calendar-planner"])`,
-        )
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -5992,7 +5974,7 @@ test.describe('catalogue', () => {
       await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);
       await expect(night).toHaveAttribute('title', '6 h · night');
       await expect(night).toHaveAccessibleName(/6 h · night/);
-      const cal = section.locator('bx-calendar:not([data-testid="calendar-planner"])');
+      const cal = section.locator('bx-calendar:not([data-testid])');
       await cal.locator('[data-cal-view="month"]').click();
       const owner = cal.locator('.bx-cal-chip', { hasText: 'Owner check' });
       await expect(owner.locator('.bx-cal-chip-time')).toBeVisible();
@@ -6016,9 +5998,7 @@ test.describe('catalogue', () => {
 
     // A wide month: the grid fills its box, and every chip shows its whole words, wrapped.
     await page.setViewportSize({ width: 1200, height: 900 });
-    const cal = page.locator(
-      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
-    );
+    const cal = page.locator('section[data-bx-theme="base"] bx-calendar:not([data-testid])');
     await cal.locator('[data-cal-view="month"]').click();
     const [grid, box] = await Promise.all([
       cal.locator('.bx-cal-grid').evaluate((el) => el.getBoundingClientRect().width),
@@ -6037,9 +6017,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    const cal = page.locator(
-      'section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])',
-    );
+    const cal = page.locator('section[data-bx-theme="base"] bx-calendar:not([data-testid])');
     await cal.locator('[data-cal-view="month"]').click();
     await expect(cal.locator('.bx-cal-grid.squares [data-cal-day]')).toHaveCount(35);
     await expect(cal.locator('[data-cal-day="2026-12-08"] .bx-cal-num')).toHaveText('8');
@@ -6048,7 +6026,7 @@ test.describe('catalogue', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
     const results = await new AxeBuilder({ page })
-      .include('section[data-bx-theme="base"] bx-calendar:not([data-testid="calendar-planner"])')
+      .include('section[data-bx-theme="base"] bx-calendar:not([data-testid])')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);

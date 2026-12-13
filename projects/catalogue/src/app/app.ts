@@ -1058,7 +1058,7 @@ const SPRITE =
       <h4>Planner as NERV's mock (F-033-T23)</h4>
       <bx-calendar
         data-testid="calendar-mock"
-        [label]="'Plan (' + key + ')'"
+        [label]="'Mock plan (' + key + ')'"
         anchorDate="2026-12-11"
         [planner]="true"
         [showLabel]="false"
