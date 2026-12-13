@@ -4,9 +4,10 @@
   "parent": "F-055",
   "title": "Reconcile to 13.1.1 and convert the records to JSON with work-items migrate",
   "goal": "Reconcile to 13.1.1 and convert the records to JSON with work-items migrate",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "node tools/check-harness.mjs --strict exits 0 on v13.1.1; every record is <ID>.json plus <ID>.md prose (work-items migrate); the built ledger and the steps view show every record, step status, prs, dependsOn and acceptance as before; CI green"
+    "node tools/check-harness.mjs --strict exits 0 on v13.1.1; every record is <ID>.json plus <ID>.md prose (work-items migrate); the built ledger and the steps view show every record, step status, prs, dependsOn and acceptance as before; CI green",
+    "2026-12-13: implemented in #318; check-harness --strict exits 0 on v13.1.1 locally; closes on the merged PR's green CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,13 +25,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 318,
+      "note": "Harness reconcile to 13.1.1"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
