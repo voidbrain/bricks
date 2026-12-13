@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-033-T23",
+  "parent": "F-033",
+  "title": "bx-calendar planner as NERV's approved mock: Week | Month beside the host's toggles, a week from the anchor day, Day off and Holiday optional",
+  "goal": "The River's calendar panel reads as the mock",
+  "status": "planned",
+  "acceptance": [
+    "Asked by 𖣂 NERV:F-181-T33 (Queue A batch 57, owner 2026-12-13 \"panels, check ticks\"): NERV's River calendar against the approved mock (NERV docs/design/river-v2/mock2-1440.png). bx-calendar 0.32.0's planner draws a Monday-first week, its Week and Month tabs on their own row with Day off and Holiday buttons; the mock draws one head row (Week | Month on the left, the host's Nights and Me toggles on the right), seven day cells from the anchor day (Thu 11 … Wed 17), no Day off or Holiday, and a legend line under the cells (\"☾ a night, 🙂 your session; each says kept or planned in words, the border only repeats it\")",
+    "A planner input or projected slot puts host content on the tabs' row; a week can start on the anchor day; the day-mark buttons can be left out; an optional legend line in the host's words; nothing else changes by default",
+    "A spec committed failing first; every theme and mode axe clean, 320 px, a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
