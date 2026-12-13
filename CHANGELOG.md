@@ -6,6 +6,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-13
+
 ### Added
 - `bx-river` time axis (F-033-T20, for 𖣂 NERV:F-181-T33): a `RiverBatch` takes an optional `start` (epoch ms) and `day` (the host's words, "Fri 12"), and a `BatchBandItem` an optional `time` (the host's words, "07:30"). Once any band has a start a narrow rail left of the queues shows each row's time, the new `nowTime` input ("22:30") beside the running bands, and a day line with its calendar icon runs across the queues where the day changes. With a start on every queued and future band they sit at their times after the running bands (one row per start, no Queued zone, the Running label gives way to the rail); else the zones keep their order and each shows its earliest start. No rail and nothing else changes without a start.
 - `bx-batch-band` and `bx-river` heads as NERV's approved mock (F-033-T21, for 𖣂 NERV:F-181-T33): a `BatchBandItem`'s optional `note` (the host's words, "F-181-T13 now · F-170-T16 ~00:40") is one muted line under the step icons; a `RiverQueue`'s optional `meta` (its runner, "claude") is muted beside its name; `queueMenus` puts a ⋯ button on every queue head ("More for Queue A", new word `more`) that emits `queueMenu` with the queue's name and a point. `bx-batch-band` takes `showQueue` (default on).
