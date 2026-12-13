@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-017",
+  "kind": "bug",
+  "title": "Sunburst: after a click zooms in, the hover readout sticks on the ring that was under the mouse; a long legend label wraps centred and breaks its value",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

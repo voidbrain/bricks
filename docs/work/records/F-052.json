@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-052",
+  "kind": "feature",
+  "title": "bx-mock-compare: an approved mock beside the built screenshot, dated, with whether they match",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

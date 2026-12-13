@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-028",
+  "kind": "bug",
+  "title": "The catalogue's whole-page axe test times out at 30 s when it runs first in the browser suite",
+  "priority": "P3",
+  "opened": "2026-12-11",
+  "reviewed": "2026-12-11"
+}

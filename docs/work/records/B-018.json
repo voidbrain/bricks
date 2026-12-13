@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-018",
+  "kind": "bug",
+  "title": "AGENTS.md lists three themes and no live entry point, and its contract rule forbids the additive component ids the changelog ships",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}
