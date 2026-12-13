@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-053",
+  "kind": "bug",
+  "title": "bx-river's line routing takes about 28 s per route on a river with a thousand milestones",
+  "priority": "P1",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

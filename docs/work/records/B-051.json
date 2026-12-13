@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-051",
+  "kind": "bug",
+  "title": "Catalogue axe tests time out on CI: the 44-combination contrast test and others hit 300 s",
+  "priority": "P1",
+  "opened": "2026-12-12",
+  "reviewed": "2026-12-12"
+}

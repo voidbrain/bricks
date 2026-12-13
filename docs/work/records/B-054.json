@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-054",
+  "kind": "bug",
+  "title": "bx-river has no way to leave its Zoom and Now to the host's toolbar",
+  "priority": "P2",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
