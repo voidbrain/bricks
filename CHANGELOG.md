@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-toolbar-overflow` (F-006-T22, for 𖣂 NERV:F-181-T35): the controls a narrow toolbar row cannot fit behind a ⋯ button named by `label` (`aria-expanded`); it opens a popover under the button at the inline end holding any projected controls (a switch, a button, a form opener); Escape or a click outside closes it and focus inside goes back to the button. `bx-toolbar`'s arrow keys skip controls inside a `hidden` element. Nothing breaks.
 - `bx-calendar` planner as NERV's approved mock (F-033-T23, for 𖣂 NERV:F-181-T33): `showLabel` (default on) can leave the title out, `dayMarks` (default on) the Day off and Holiday buttons, `weekFrom: 'anchor'` (default `'monday'`) starts the week on the anchor day with the weekday names in that order, host controls marked `bx-calendar-tools` sit at the far end of the head row beside Week | Month, and `legend` puts one muted line in the host's words under the days. Nothing changes by default.
 
 ### Changed

@@ -34,6 +34,7 @@ import {
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
+  BxToolbarOverflow,
   BxTag,
   BxTimeline,
   BxTimelineItem,
@@ -185,6 +186,7 @@ const SPRITE =
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
+    BxToolbarOverflow,
     BxTag,
     BxTimeline,
     BxTimelineItem,
@@ -375,6 +377,22 @@ const SPRITE =
         <bx-toolbar-group label="Actions">
           <bx-button size="sm">Commit</bx-button>
         </bx-toolbar-group>
+      </bx-toolbar>
+
+      <h4>Overflow (F-006-T22)</h4>
+      <!-- F-006-T22: a phone row keeps Find, Zoom and ⋯; the rest sits behind ⋯. -->
+      <bx-toolbar [label]="'River toolbar (' + key + ')'" data-testid="toolbar-overflow">
+        <bx-toolbar-group label="Find">
+          <bx-icon-button icon="search" label="Find a step" size="sm" />
+        </bx-toolbar-group>
+        <bx-toolbar-group label="Zoom">
+          <label>Zoom <bx-select [options]="toolbarZoom" /></label>
+        </bx-toolbar-group>
+        <bx-toolbar-overflow label="More tools">
+          <bx-button size="sm">Stack all</bx-button>
+          <bx-toggle>Lines</bx-toggle>
+          <bx-button size="sm">+ Queue</bx-button>
+        </bx-toolbar-overflow>
       </bx-toolbar>
 
       <h3>Input and select</h3>
