@@ -231,3 +231,39 @@ describe('routeLines in a full river (B-049)', () => {
     );
   });
 });
+
+// B-053 (found by 𖣂 NERV:B-346): a river the live index's shape (8 bands, one folded pool group, about 1150
+// milestone labels down a river 34 000 px tall, 44 lines) took about 28 s per route; it must stay interactive.
+describe('routeLines on a large river (B-053)', () => {
+  const band = (q: number, row: number) => box(q * 252, 24 + row * 128, 240, 120);
+  const fold = box(320, 300, 300, 24);
+  const river = new Map<string, LineBox>([
+    ...[0, 1, 2, 3].flatMap((q) => [0, 1].map((r) => [`q${q}-${r}`, band(q, r)] as const)),
+    // F-033-T15: a folded group's hidden chips take its head's box.
+    ...Array.from({ length: 10 }, (_, i) => [`F-${i}`, fold] as const),
+    ...Array.from(
+      { length: 30 },
+      (_, i) => [`S-${i}`, box(320 + (i % 3) * 112, 420 + i * 1100, 100, 24)] as const,
+    ),
+  ]);
+  // About 1150 milestone labels of varied width down the pool's left side, and its time axis.
+  const texts: LineBox[] = [
+    ...Array.from({ length: 1150 }, (_, i) => box(12, 400 + i * 29, 60 + ((i * 37) % 140), 16)),
+    box(0, 400, 6, 33_400),
+  ];
+  const bounds: LineBox = { left: 0, top: 0, right: 1100, bottom: 34_279 };
+  const largeGutters = [-8, -4, 244, 248, 496, 500, 748, 752, 1000, 1004];
+  const largeLinks: { from: string; to: string; kind?: string }[] = [
+    ...[0, 1, 2, 3].map((q) => ({ from: `q${q}-0`, to: `q${q}-1`, kind: 'queue' })),
+    ...Array.from({ length: 30 }, (_, i) => ({ from: `q${i % 4}-${i % 2}`, to: `S-${i}` })),
+    ...Array.from({ length: 10 }, (_, i) => ({ from: `q${(i + 1) % 4}-${i % 2}`, to: `F-${i}` })),
+  ];
+
+  it('routes 44 lines past 1150 texts within a bounded time, every line drawn', () => {
+    const start = performance.now();
+    const routed = routeLines(largeLinks, river, largeGutters, bounds, texts);
+    const took = performance.now() - start;
+    expect(routed.every((d) => d !== null)).toBe(true);
+    expect(took).toBeLessThan(200);
+  });
+});
