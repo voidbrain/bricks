@@ -2117,9 +2117,13 @@ test.describe('catalogue', () => {
       const past = river.locator('[data-zone="past"]');
       await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
       await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
+      // F-033-T19 (deliberate change): a landed train is one row; a click shows the batches it carried.
+      const row = past.getByRole('button', { name: /^Train 3 · 1 PR · checks passed/ });
+      await row.click();
       await expect(
         past.getByRole('group', { name: 'Train 3' }).locator('[data-batch-id="r-1"]'),
       ).toBeVisible();
+      await row.click();
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
@@ -2220,6 +2224,52 @@ test.describe('catalogue', () => {
           expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
           const results = await new AxeBuilder({ page })
             .include(`section[data-bx-theme="${theme}"] [data-testid="river-queues"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
+  test.describe('river past by train (F-033-T19)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`one compact line per landed train under the scroll-up head, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
+          );
+          await river.scrollIntoViewIfNeeded();
+          const past = river.locator('[data-zone="past"]');
+          await expect(past.locator('.bx-rv-past-head')).toHaveText(
+            /▲\s*Past: scroll up for earlier trains\s*by train/,
+          );
+          await expect(past.locator('.bx-rv-dayline')).toHaveText('Thu 11 Dec');
+          const row = past.getByRole('button', { name: /^Train #1471/ });
+          await expect(row).toHaveText('Train #1471 · landed 19:40 · 2 PRs · checks passed');
+          await expect(past.locator('bx-meter')).toHaveCount(0);
+          await expect(past.locator('.bx-rv-pr')).toHaveCount(0);
+          if (width === 1440) {
+            const box = (await row.boundingBox())!;
+            const lineHeight = await row.evaluate((el) =>
+              parseFloat(getComputedStyle(el).lineHeight),
+            );
+            expect(box.height).toBeLessThan(lineHeight * 1.5 + 16);
+          }
+          await row.click();
+          await expect(row).toHaveAttribute('aria-expanded', 'true');
+          await expect(past.locator('.bx-rv-pr')).toHaveCount(2);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
             .analyze();
           expect(
