@@ -780,6 +780,15 @@ const SPRITE =
         [stacked]="riverStacked()"
         (stackToggle)="toggleRiverStack($event)"
       />
+      <h3>River as the approved mock</h3>
+      <bx-river
+        data-testid="river-mock"
+        [queues]="['Queue A', 'Queue B', { name: 'Queue C', start: 'starts tomorrow 01:00' }]"
+        [batches]="mockBatches"
+        [trains]="mockTrains"
+        nowLabel="now 22:30"
+        [labels]="{ past: 'Past: scroll up for earlier trains', done: '' }"
+      />
       <h3>River what-if</h3>
       <bx-river
         data-testid="river-whatif"
@@ -1983,6 +1992,111 @@ export class App {
       ],
     },
     { id: 'g-3', label: 'next week', day: 'Mon 15 Dec', count: 6 },
+  ];
+  /** F-033-T19 to F-033-T22: the river as NERV's approved mock draws it (NERV docs/design/river-v2/mock2-1440.png). */
+  protected readonly mockTrains: readonly RiverTrain[] = [
+    {
+      id: 'mt-1471',
+      label: 'Train #1471 · landed 19:40',
+      state: 'passed',
+      landed: true,
+      day: 'Thu 11 Dec',
+      prs: [
+        { label: '#1469', state: 'passed', merged: true, title: 'Queue A batch 12' },
+        { label: '#1470', state: 'passed', merged: true, title: 'Records' },
+      ],
+    },
+    {
+      id: 'mt-1478',
+      label: 'Train #1478',
+      state: 'running',
+      expectedMerge: 'started 22:10 · about 22:40',
+      prs: [
+        {
+          projectMark: '𖣂',
+          label: '#1473',
+          title: 'Queue B batch 6',
+          state: 'passed',
+          merged: true,
+        },
+        { projectMark: '𖣂', label: '#1476', title: 'Records', state: 'running' },
+        { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
+      ],
+    },
+  ];
+  protected readonly mockBatches: readonly RiverBatch[] = [
+    {
+      id: 'm-a14',
+      label: 'A·14',
+      queue: 'Queue A',
+      zone: 'running',
+      done: 3,
+      total: 10,
+      hoursLeft: 9,
+      status: 'running',
+      lands: 'lands with the next train',
+      steps: (
+        ['done', 'done', 'done', 'running', 'todo', 'todo', 'todo', 'todo', 'todo', 'todo'] as const
+      ).map((state, i) => ({
+        id: `F-181-T${10 + i}`,
+        state,
+        owner: i === 5,
+        waitsOnOwner: i === 6,
+      })),
+    },
+    {
+      id: 'm-b7',
+      label: 'B·7',
+      queue: 'Queue B',
+      zone: 'running',
+      done: 6,
+      total: 10,
+      hoursLeft: 5,
+      status: 'running',
+      lands: 'lands with the next train',
+      steps: [],
+    },
+    {
+      id: 'm-c1',
+      label: 'C·1',
+      queue: 'Queue C',
+      zone: 'queued',
+      done: 0,
+      total: 8,
+      hoursLeft: 12,
+      status: 'waiting',
+      steps: Array.from({ length: 8 }, (_, i) => ({
+        id: `F-190-T0${i + 1}`,
+        state: 'todo' as const,
+      })),
+    },
+    {
+      id: 'm-a15',
+      label: 'A·15',
+      queue: 'Queue A',
+      zone: 'queued',
+      done: 0,
+      total: 10,
+      hoursLeft: 18,
+      status: 'waiting',
+      dependsOn: ['m-a14'],
+      steps: Array.from({ length: 10 }, (_, i) => ({
+        id: `F-191-T${10 + i}`,
+        state: 'todo' as const,
+      })),
+    },
+    {
+      id: 'm-b8',
+      label: 'B·8',
+      queue: 'Queue B',
+      zone: 'queued',
+      done: 0,
+      total: 8,
+      hoursLeft: 16,
+      status: 'waiting',
+      dependsOn: ['m-a14'],
+      steps: [],
+    },
   ];
   protected readonly riverParked: readonly RiverBlocker[] = [
     { id: 'S-61', title: 'Old idea', text: 'parked until January' },

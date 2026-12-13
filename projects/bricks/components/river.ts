@@ -252,6 +252,12 @@ export interface RiverLabels {
   readonly hoursLeft: string;
   /** Names the Landing zone (F-033-T07). */
   readonly landing: string;
+  /** F-033-T19: the right end of the past's head ("by train"); `past` is its left end. */
+  readonly pastBy: string;
+  /** F-033-T19: a landed train's row: its PR count's word (`pr` for one) and its checks, `{state}` filled in. */
+  readonly prs: string;
+  readonly pr: string;
+  readonly trainChecks: string;
   /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
   readonly merged: string;
   /** Names the pool under the queues (F-033-T08). */
@@ -306,6 +312,10 @@ const DEFAULT_LABELS: RiverLabels = {
   done: 'done',
   hoursLeft: 'h left',
   landing: 'Landing',
+  pastBy: 'by train',
+  prs: 'PRs',
+  pr: 'PR',
+  trainChecks: 'checks {state}',
   merged: '{merged} of {total} merged',
   pool: 'Not in a batch yet',
   parked: 'Parked',
@@ -551,7 +561,7 @@ export function riverAllLinks(
             <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words().landing }}</span>
               @for (t of landing(); track t.id) {
-                <ng-container *ngTemplateOutlet="train; context: { $implicit: t, batches: [] }" />
+                <ng-container *ngTemplateOutlet="train; context: { $implicit: t }" />
               }
             </div>
           }
@@ -561,7 +571,15 @@ export function riverAllLinks(
             </div>
           }
           <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
-            <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
+            @if (zone === 'past' && pastGroups().length) {
+              <!-- F-033-T19: older trains are above; each landed train is one row. -->
+              <p class="bx-rv-past-head" aria-hidden="true">
+                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>&ngsp;
+                <span class="bx-rv-zone-label">{{ words().pastBy }}</span>
+              </p>
+            } @else {
+              <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
+            }
             @if (zone === 'past') {
               @for (g of pastGroups(); track g.train.id) {
                 @if (g.dayLine) {
@@ -569,9 +587,38 @@ export function riverAllLinks(
                     <bx-icon name="calendar" /><span>{{ g.train.day }}</span>
                   </p>
                 }
-                <ng-container
-                  *ngTemplateOutlet="train; context: { $implicit: g.train, batches: g.batches }"
-                />
+                <div
+                  class="bx-rv-past"
+                  role="group"
+                  [attr.data-train-id]="g.train.id"
+                  [attr.aria-label]="g.train.label"
+                >
+                  <button
+                    type="button"
+                    class="bx-rv-past-row"
+                    [attr.aria-expanded]="g.open"
+                    [attr.title]="pastTitle(g.train)"
+                    (click)="togglePast(g.train.id)"
+                  >
+                    {{ pastText(g.train) }}
+                  </button>
+                  @if (g.open) {
+                    <ng-container *ngTemplateOutlet="prList; context: { $implicit: g.train }" />
+                    @if (g.batches.length) {
+                      <div class="bx-rv-cols">
+                        @for (q of columns(); track q) {
+                          <div class="bx-rv-col">
+                            @for (b of g.batches; track b.id) {
+                              @if (b.queue === q) {
+                                <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
+                              }
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
               }
             }
             @if (zone === 'future') {
@@ -709,7 +756,7 @@ export function riverAllLinks(
       </div>
       </div>
     </ng-template>
-    <ng-template #train let-t let-tb="batches">
+    <ng-template #train let-t>
       <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
         <p class="bx-rv-train-head">
           <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
@@ -728,27 +775,7 @@ export function riverAllLinks(
             <span class="bx-rv-train-merged" aria-hidden="true">{{ mergedText(t) }}</span>
           </p>
         }
-        <ul class="bx-rv-prs">
-          @for (pr of t.prs; track $index) {
-            <li class="bx-rv-pr" [attr.data-state]="pr.state" [attr.title]="prTitle(pr)">
-              @if (pr.projectMark) {
-                <span class="bx-rv-pr-mark" aria-hidden="true">{{ pr.projectMark }}</span>&ngsp;
-              }
-              @if (pr.projectLabel) {
-                <span class="bx-rv-pr-project">{{ pr.projectLabel }}</span>&ngsp;
-              }
-              @if (pr.href) {
-                <a [href]="pr.href">{{ pr.label }}</a>&ngsp;
-              } @else {
-                <span>{{ pr.label }}</span>&ngsp;
-              }
-              @if (pr.title) {
-                <span class="bx-rv-pr-title">{{ pr.title }}</span>&ngsp;
-              }
-              <span class="bx-rv-pr-word">{{ checkWord(pr.state) }}</span>
-            </li>
-          }
-        </ul>
+        <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
         @if (t.jobs?.length) {
           <!-- F-033-T17: each CI job by name with its state in words; a failed job links to its run. -->
           <ul class="bx-rv-jobs">
@@ -767,20 +794,30 @@ export function riverAllLinks(
             }
           </ul>
         }
-        @if (tb.length) {
-          <div class="bx-rv-cols">
-            @for (q of columns(); track q) {
-              <div class="bx-rv-col">
-                @for (b of tb; track b.id) {
-                  @if (b.queue === q) {
-                    <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
-                  }
-                }
-              </div>
-            }
-          </div>
-        }
       </div>
+    </ng-template>
+    <ng-template #prList let-t>
+      <ul class="bx-rv-prs">
+        @for (pr of t.prs; track $index) {
+          <li class="bx-rv-pr" [attr.data-state]="pr.state" [attr.title]="prTitle(pr)">
+            @if (pr.projectMark) {
+              <span class="bx-rv-pr-mark" aria-hidden="true">{{ pr.projectMark }}</span>&ngsp;
+            }
+            @if (pr.projectLabel) {
+              <span class="bx-rv-pr-project">{{ pr.projectLabel }}</span>&ngsp;
+            }
+            @if (pr.href) {
+              <a [href]="pr.href">{{ pr.label }}</a>&ngsp;
+            } @else {
+              <span>{{ pr.label }}</span>&ngsp;
+            }
+            @if (pr.title) {
+              <span class="bx-rv-pr-title">{{ pr.title }}</span>&ngsp;
+            }
+            <span class="bx-rv-pr-word">{{ checkWord(pr.state) }}</span>
+          </li>
+        }
+      </ul>
     </ng-template>
     <ng-template #band let-b>
       @if (b.lands && b.zone === 'running' && landing().length) {
@@ -893,6 +930,7 @@ export function riverAllLinks(
       border-color: var(--bx-accent);
       color: var(--bx-accent);
     }
+    .bx-rv-past-row:focus-visible,
     .bx-rv-nowbtn:focus-visible,
     .bx-rv-stack:focus-visible,
     button.bx-rv-pool-label:focus-visible,
@@ -1072,6 +1110,26 @@ export function riverAllLinks(
       content: '◆ ';
       color: var(--bx-accent);
     }
+    .bx-rv-past-head {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--bx-space-2);
+      margin: 0;
+    }
+    .bx-rv-past-row {
+      inline-size: 100%;
+      min-block-size: 32px;
+      padding-inline: var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-sm);
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-rv-past,
     .bx-rv-train {
       display: grid;
       gap: var(--bx-space-1);
@@ -1207,6 +1265,7 @@ export function riverAllLinks(
     }
     .bx-rv-head-name,
     .bx-rv-head-start,
+    .bx-rv-past-row,
     .bx-rv-start,
     .bx-rv-lands,
     .bx-rv-chip-title {
@@ -1423,16 +1482,40 @@ export class BxRiver {
       .replace('{total}', String(t.prs.length));
   }
   protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
-  /** The landed trains in order, each with its past batches and a day line when its day differs from the one before. */
+  /** F-033-T19: the landed trains opened by a click on their row. */
+  private readonly pastOpen = signal<ReadonlySet<string>>(new Set());
+  protected togglePast(id: string): void {
+    const next = new Set(this.pastOpen());
+    if (!next.delete(id)) next.add(id);
+    this.pastOpen.set(next);
+  }
+  /** F-033-T19: a landed train's row: "Train #1471 · landed 19:40 · 2 PRs · checks passed". */
+  protected pastText(t: RiverTrain): string {
+    const w = this.words();
+    const n = t.prs.length;
+    const checks = w.trainChecks.replace('{state}', this.checkWord(t.state));
+    return [t.label, n ? `${n} ${n === 1 ? w.pr : w.prs}` : '', checks].filter(Boolean).join(' · ');
+  }
+  protected pastTitle(t: RiverTrain): string | null {
+    const prs = t.prs.map((pr) =>
+      [pr.label, pr.title, this.checkWord(pr.state)].filter(Boolean).join(' '),
+    );
+    return prs.length ? prs.join(' · ') : null;
+  }
+  /**
+   * The landed trains in order, each with its past batches, a day line when its day differs from the one before, and
+   * whether its row is open (F-033-T19).
+   */
   protected readonly pastGroups = computed(() => {
     let day: string | undefined;
+    const open = this.pastOpen();
     return this.trains()
       .filter((t) => t.landed)
       .map((train) => {
         const dayLine = train.day !== undefined && train.day !== day;
         day = train.day ?? day;
         const batches = this.batches().filter((b) => b.zone === 'past' && b.train === train.id);
-        return { train, dayLine, batches };
+        return { train, dayLine, batches, open: open.has(train.id) };
       });
   });
   protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
@@ -1568,6 +1651,7 @@ export class BxRiver {
         this.poolGroups();
         this.milestones();
         this.trains();
+        this.pastGroups();
         this.blockers();
         this.parked();
         this.lanes();
