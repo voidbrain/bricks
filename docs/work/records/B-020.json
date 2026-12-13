@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-020",
+  "kind": "bug",
+  "title": "The catalogue's initial bundle is 588 kB, over its 500 kB warning budget",
+  "priority": "P3",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

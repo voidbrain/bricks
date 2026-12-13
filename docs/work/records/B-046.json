@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-046",
+  "kind": "bug",
+  "title": "bx-data-table breaks short cells over several lines",
+  "priority": "P1",
+  "opened": "2026-12-12",
+  "reviewed": "2026-12-12"
+}

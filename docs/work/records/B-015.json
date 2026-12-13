@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-015",
+  "kind": "bug",
+  "title": "bx-search-popover: an open popover with no result leaves the combobox expanded without aria-controls",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

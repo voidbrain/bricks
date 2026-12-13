@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-040",
+  "kind": "feature",
+  "title": "Reconcile Bricks with project-harness v12.4.0, and bring the backlog ledger up to main",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-029",
+  "kind": "feature",
+  "title": "bx-gantt v2 (readable dates, navigation, compact rows, a Day view, area colours, dragging) and bx-calendar cards",
+  "priority": "P1",
+  "opened": "2026-12-07",
+  "reviewed": "2026-12-07"
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-036",
+  "kind": "feature",
+  "title": "The surface contract as a framework-free entry point",
+  "priority": "P2",
+  "opened": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

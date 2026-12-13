@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-055",
+  "kind": "feature",
+  "title": "Harness reconcile to v13.1.1 and records as JSON",
+  "priority": "P2",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
