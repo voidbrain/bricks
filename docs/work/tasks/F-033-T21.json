@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-033-T21",
+  "parent": "F-033",
+  "title": "bx-batch-band and bx-river heads: the mock's compact band and queue head",
+  "goal": "A band and a queue head read as one line each, as in the mock",
+  "status": "planned",
+  "acceptance": [
+    "Asked by 𖣂 NERV:F-181-T33 (Queue A batch 56): the River against the mock the owner approved (NERV docs/design/river-v2/mock2-1440.png, docs/design/river-v2.md \"Second pass\"). bx-batch-band draws label, then queue and status badge, then meter, then counts on four lines; the mock draws \"A·14 [running] 21:30 · 3/10 · 9 h left\" on one line, the step icons, then a host line \"F-181-T13 now · F-170-T16 ~00:40\". Its queue heads show the name and Stack; the mock shows \"Queue A\", the runner muted (\"claude\"), Stack and a ⋯ menu",
+    "BatchBandItem takes an optional note (host words) drawn as one muted line under the icons; the band's head is one line with label, status badge, time words and counts; RiverQueue takes an optional meta (the runner) drawn muted beside the name, and a menu output for ⋯",
+    "A spec committed failing first; every theme and mode axe clean, 320 px, a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 306,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
