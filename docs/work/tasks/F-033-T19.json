@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-033-T19",
+  "parent": "F-033",
+  "title": "bx-river: the past as one compact line per landed train, with its scroll-up head",
+  "goal": "The past reads as the mock: one line per landed train and a head that says older trains are above",
+  "status": "planned",
+  "acceptance": [
+    "Asked by 𖣂 NERV:F-181-T33 (Queue A batch 56): the River against the mock the owner approved (NERV docs/design/river-v2/mock2-1440.png, docs/design/river-v2.md \"Second pass\"). bx-river 0.31.0 draws each landed train expanded (head, badge, merged meter, PR chips); the mock draws \"Train #1471 · landed 19:40 · 2 PRs · checks passed\" on one line in a bordered row, under a head \"▲ Past: scroll up for earlier trains\" with \"by train\" on its right",
+    "A landed train is one bordered row with its label and its checks in words (no meter, no PR chips; its PRs in the row's title or on click), day lines kept; the past zone's head takes host words for both ends (labels.past and a new labels.pastBy)",
+    "A spec committed failing first; every theme and mode axe clean, 320 px, a catalogue sample; CHANGELOG; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
