@@ -4,7 +4,7 @@
   "parent": "F-054",
   "title": "Board: resize operation with handles (pointer and keyboard) and a free text label item",
   "goal": "Board: resize operation with handles (pointer and keyboard) and a free text label item",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The board schema and its validated operations gain: a resize operation with handles (pointer and keyboard); a text label item; a project card item (icon, title, description field); arrow styles solid, dashed and dotted; arrow ends snapped to a card's N, S, E or W side; several arrows meeting the same side point spread slightly apart. Unit and browser tests, axe clean in every theme, catalogue demo, released"
   ],

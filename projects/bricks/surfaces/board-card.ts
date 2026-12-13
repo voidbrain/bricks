@@ -9,7 +9,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { BxButton, BxCard } from '@voidbrain/bricks/components';
+import { BxButton, BxCard, BxIcon } from '@voidbrain/bricks/components';
+import { isIconName } from '@voidbrain/bricks/foundations';
 import {
   applyBoardOps,
   validateSurfaceResult,
@@ -17,6 +18,8 @@ import {
   type BoardItemKind,
   type BoardOp,
   type BoardSurface,
+  type BoardVersion,
+  BOARD_LIMITS,
 } from '@voidbrain/bricks/contract';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
@@ -24,14 +27,21 @@ export interface BoardLabels {
   box: string;
   note: string;
   group: string;
+  text: string;
+  project: string;
   addBox: string;
   addNote: string;
+  addText: string;
+  addProject: string;
+  descriptionField: string;
   zoomIn: string;
   zoomOut: string;
   resetView: string;
   labelField: string;
   connections: string;
   instructions: string;
+  /** The instructions of a version 2 board, which also resizes and describes (F-054). */
+  instructionsV2: string;
   readOnlyInstructions: string;
   invalid: string;
 }
@@ -40,8 +50,13 @@ const ENGLISH: BoardLabels = {
   box: 'Box',
   note: 'Note',
   group: 'Group',
+  text: 'Text',
+  project: 'Project',
   addBox: 'Add box',
   addNote: 'Add note',
+  addText: 'Add text',
+  addProject: 'Add project',
+  descriptionField: 'Description',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   resetView: 'Reset view',
@@ -49,6 +64,8 @@ const ENGLISH: BoardLabels = {
   connections: 'Connections',
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
+  instructionsV2:
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, Escape clears the selection. On the board itself, arrow keys pan.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -61,7 +78,11 @@ const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
 const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> = {
   box: { w: 120, h: 60 },
   note: { w: 160, h: 80 },
+  text: { w: 160, h: 40 },
+  project: { w: 200, h: 100 },
 };
+/** The resize handle's side, in board units. */
+const HANDLE = 12;
 
 /** Where a line from `from`'s centre to `to`'s centre leaves `to`'s rectangle: the arrow tip. */
 function edgePoint(from: BoardItem, to: BoardItem): { x: number; y: number } {
@@ -96,7 +117,7 @@ let nextBoardId = 0;
  */
 @Component({
   selector: 'bx-board-card',
-  imports: [BxCard, BxButton],
+  imports: [BxCard, BxButton, BxIcon],
   template: `
     @let l = words();
     <bx-card [label]="title()">
@@ -106,6 +127,10 @@ let nextBoardId = 0;
           @if (!b.readOnly) {
             <bx-button size="sm" (pressed)="add('box')">{{ l.addBox }}</bx-button>
             <bx-button size="sm" (pressed)="add('note')">{{ l.addNote }}</bx-button>
+            @if (version() === 2) {
+              <bx-button size="sm" (pressed)="add('text')">{{ l.addText }}</bx-button>
+              <bx-button size="sm" (pressed)="add('project')">{{ l.addProject }}</bx-button>
+            }
             <bx-button size="sm" [disabled]="!selected().length" (pressed)="groupSelected()">
               {{ l.group }}
             </bx-button>
@@ -118,13 +143,13 @@ let nextBoardId = 0;
         </div>
         @if (editing(); as e) {
           <label class="label-edit">
-            <span>{{ l.labelField }}</span>
+            <span>{{ e.field === 'label' ? l.labelField : l.descriptionField }}</span>
             <input
               class="label-field"
               type="text"
-              maxlength="200"
+              [attr.maxlength]="e.field === 'label' ? 200 : 500"
               [value]="e.text"
-              (input)="editing.set({ id: e.id, text: $any($event.target).value })"
+              (input)="editing.set({ id: e.id, field: e.field, text: $any($event.target).value })"
               (keydown)="onLabelKey($event)"
             />
           </label>
@@ -174,22 +199,61 @@ let nextBoardId = 0;
             <g
               class="item"
               [class.note]="i.kind === 'note'"
+              [class.free]="i.kind === 'text'"
+              [class.project]="i.kind === 'project'"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
               [attr.aria-label]="name(i)"
+              [attr.aria-description]="i.kind === 'project' && i.description ? i.description : null"
               [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
               (keydown)="onItemKey($event, i)"
               (pointerdown)="onItemDown($event, i)"
             >
               <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
               <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
-                <div class="text">{{ i.label }}</div>
+                @if (i.kind === 'project') {
+                  <div class="text">
+                    <div class="project-head">
+                      @if (i.icon) {
+                        @if (isIcon(i.icon)) {
+                          <bx-icon [name]="i.icon" />
+                        } @else {
+                          <span class="project-icon">{{ i.icon }}</span>
+                        }
+                      }
+                      <strong>{{ i.label }}</strong>
+                    </div>
+                    @if (i.description) {
+                      <p class="project-description">{{ i.description }}</p>
+                    }
+                  </div>
+                } @else {
+                  <div class="text">{{ i.label }}</div>
+                }
               </foreignObject>
             </g>
           }
+          @if (version() === 2 && !b.readOnly) {
+            @for (i of b.items; track i.id) {
+              @if (isSelected(i.id)) {
+                <rect
+                  class="handle"
+                  [attr.data-handle-for]="i.id"
+                  [attr.x]="i.x + i.w - handle / 2"
+                  [attr.y]="i.y + i.h - handle / 2"
+                  [attr.width]="handle"
+                  [attr.height]="handle"
+                  aria-hidden="true"
+                  (pointerdown)="onHandleDown($event, i)"
+                />
+              }
+            }
+          }
         </svg>
-        <p class="bx-sr-only" [id]="helpId">{{ b.readOnly ? l.readOnlyInstructions : l.instructions }}</p>
+        <p class="bx-sr-only" [id]="helpId">{{
+            b.readOnly ? l.readOnlyInstructions : version() === 2 ? l.instructionsV2 : l.instructions
+          }}</p>
         <ul class="connections bx-sr-only" [attr.aria-label]="l.connections">
           @for (k of lines(); track k.id) {
             <li>{{ k.text }}</li>
@@ -251,12 +315,38 @@ let nextBoardId = 0;
     .item.note rect {
       fill: color-mix(in srgb, var(--bx-warn) 18%, var(--bx-surface-raised));
     }
+    .item.free rect {
+      fill: transparent;
+      stroke: none;
+    }
+    .item.project rect {
+      stroke: var(--bx-text-muted);
+      stroke-width: 1.5;
+    }
+    .project-head {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .project-icon {
+      font-size: var(--bx-font-size-md);
+    }
+    .project-description {
+      margin: var(--bx-space-1) 0 0;
+      color: var(--bx-text-muted);
+    }
+    .handle {
+      fill: var(--bx-accent);
+      stroke: var(--bx-surface);
+      cursor: nwse-resize;
+    }
     .item.group rect {
       fill: none;
       stroke: var(--bx-text-muted);
       stroke-dasharray: 6 4;
     }
-    .item[aria-pressed='true'] rect {
+    .item[aria-pressed='true'] rect,
+    .item.free[aria-pressed='true'] rect {
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
@@ -307,12 +397,17 @@ export class BxBoardCard {
   protected readonly helpId = `bx-board-${this.uid}-help`;
   protected readonly arrowId = `bx-board-${this.uid}-arrow`;
   protected readonly zooms = ZOOMS;
+  protected readonly handle = HANDLE;
+  protected readonly isIcon = isIconName;
   protected readonly words = computed<BoardLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
-  private readonly valid = computed(() => {
+  private readonly validSurface = computed(() => {
     const r = validateSurfaceResult(this.surface());
-    return r.ok && r.surface.component === 'nerv-board-card' ? r.surface.props : null;
+    return r.ok && r.surface.component === 'nerv-board-card' ? r.surface : null;
   });
+  private readonly valid = computed(() => this.validSurface()?.props ?? null);
+  /** The board's surface version: 2 adds resize, text labels and project cards (F-054). */
+  protected readonly version = computed<BoardVersion>(() => this.validSurface()?.version ?? 1);
   protected readonly title = computed(() => this.valid()?.title ?? 'Board');
   /** The board as edited here; a new payload replaces it. */
   protected readonly board = linkedSignal<Props | null, Props | null>({
@@ -323,7 +418,11 @@ export class BxBoardCard {
     source: this.valid,
     computation: () => [],
   });
-  protected readonly editing = signal<{ id: string; text: string } | null>(null);
+  protected readonly editing = signal<{
+    id: string;
+    field: 'label' | 'description';
+    text: string;
+  } | null>(null);
   protected readonly zoomAt = linkedSignal<unknown, number>({
     source: this.valid,
     computation: () => 3,
@@ -383,6 +482,8 @@ export class BxBoardCard {
   private drag: {
     pointer: number;
     id: string | null;
+    /** Resizing from the handle rather than moving. */
+    resize?: boolean;
     x: number;
     y: number;
     ox: number;
@@ -400,7 +501,9 @@ export class BxBoardCard {
 
   protected name(i: BoardItem): string {
     const l = this.words();
-    const kind = i.kind === 'box' ? l.box : i.kind === 'note' ? l.note : l.group;
+    const kind = { box: l.box, note: l.note, group: l.group, text: l.text, project: l.project }[
+      i.kind
+    ];
     const group = i.group ? this.board()?.items.find((g) => g.id === i.group) : undefined;
     return `${kind}: ${i.label}${group ? `, in ${group.label}` : ''}`;
   }
@@ -413,14 +516,14 @@ export class BxBoardCard {
   private edit(op: BoardOp): boolean {
     const b = this.board();
     if (!b || b.readOnly) return false;
-    const r = applyBoardOps(b, [op]);
+    const r = applyBoardOps(b, [op], this.version());
     if (!r.ok) return false;
     this.board.set(r.props);
     this.changed.emit(op);
     return true;
   }
 
-  protected add(kind: 'box' | 'note'): void {
+  protected add(kind: Exclude<BoardItemKind, 'group'>): void {
     const b = this.board();
     if (!b) return;
     const [vx, vy, vw, vh] = this.viewBox().split(' ').map(Number) as [
@@ -440,7 +543,7 @@ export class BxBoardCard {
       label: '',
     };
     if (this.edit({ op: 'add', by: this.author(), item }))
-      this.editing.set({ id: item.id, text: '' });
+      this.editing.set({ id: item.id, field: 'label', text: '' });
   }
 
   protected groupSelected(): void {
@@ -494,6 +597,10 @@ export class BxBoardCard {
     if (move) {
       event.preventDefault();
       event.stopPropagation();
+      if (event.altKey) {
+        if (this.version() === 2) this.resize(i, i.w + move[0]!, i.h + move[1]!);
+        return;
+      }
       this.edit({ op: 'move', by: this.author(), id: i.id, x: i.x + move[0]!, y: i.y + move[1]! });
       return;
     }
@@ -508,10 +615,21 @@ export class BxBoardCard {
       if (this.edit({ op: 'connect', by: this.author(), link })) this.selected.set([]);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      this.editing.set({ id: i.id, text: i.label });
+      this.editing.set({ id: i.id, field: 'label', text: i.label });
+    } else if ((event.key === 'd' || event.key === 'D') && i.kind === 'project') {
+      event.preventDefault();
+      this.editing.set({ id: i.id, field: 'description', text: i.description ?? '' });
     } else if (event.key === 'Escape') {
       this.selected.set([]);
     }
+  }
+
+  /** Resizes an item within the board's size limits, as one validated edit. */
+  private resize(i: BoardItem, w: number, h: number): void {
+    const clamp = (v: number) => Math.min(BOARD_LIMITS.maxSize, Math.max(BOARD_LIMITS.minSize, v));
+    const [cw, ch] = [clamp(w), clamp(h)];
+    if (cw !== i.w || ch !== i.h)
+      this.edit({ op: 'resize', by: this.author(), id: i.id, w: cw, h: ch });
   }
 
   protected onLabelKey(event: KeyboardEvent): void {
@@ -519,7 +637,11 @@ export class BxBoardCard {
     if (!e || (event.key !== 'Enter' && event.key !== 'Escape')) return;
     event.preventDefault();
     if (event.key === 'Enter')
-      this.edit({ op: 'label', by: this.author(), id: e.id, label: e.text.trim() });
+      this.edit(
+        e.field === 'label'
+          ? { op: 'label', by: this.author(), id: e.id, label: e.text.trim() }
+          : { op: 'describe', by: this.author(), id: e.id, description: e.text.trim() },
+      );
     this.editing.set(null);
     this.host.querySelector<SVGGElement>(`[data-board-id="${CSS.escape(e.id)}"]`)?.focus();
   }
@@ -540,6 +662,23 @@ export class BxBoardCard {
     event.stopPropagation();
     (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
     this.drag = { pointer: event.pointerId, id: i.id, x: p.x, y: p.y, ox: i.x, oy: i.y };
+  }
+
+  protected onHandleDown(event: PointerEvent, i: BoardItem): void {
+    if (event.button !== 0) return;
+    const p = this.point(event);
+    if (!p) return;
+    event.stopPropagation();
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    this.drag = {
+      pointer: event.pointerId,
+      id: i.id,
+      resize: true,
+      x: p.x,
+      y: p.y,
+      ox: i.w,
+      oy: i.h,
+    };
   }
 
   protected onBoardDown(event: PointerEvent): void {
@@ -576,7 +715,11 @@ export class BxBoardCard {
     if (!p || !b) return;
     const x = Math.round(d.ox + p.x - d.x);
     const y = Math.round(d.oy + p.y - d.y);
-    this.board.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, x, y } : i)) });
+    const { minSize, maxSize } = BOARD_LIMITS;
+    const patch = d.resize
+      ? { w: Math.min(maxSize, Math.max(minSize, x)), h: Math.min(maxSize, Math.max(minSize, y)) }
+      : { x, y };
+    this.board.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, ...patch } : i)) });
   }
 
   protected onPointerUp(event: PointerEvent): void {
@@ -585,6 +728,16 @@ export class BxBoardCard {
     this.drag = null;
     if (d.id === null) return;
     const item = this.board()?.items.find((i) => i.id === d.id);
+    if (d.resize) {
+      if (!item || (item.w === d.ox && item.h === d.oy)) return;
+      const b = this.board()!;
+      this.board.set({
+        ...b,
+        items: b.items.map((i) => (i.id === d.id ? { ...i, w: d.ox, h: d.oy } : i)),
+      });
+      this.edit({ op: 'resize', by: this.author(), id: item.id, w: item.w, h: item.h });
+      return;
+    }
     if (!item || (item.x === d.ox && item.y === d.oy)) return;
     // Back to where it started, then the move as one validated edit.
     const b = this.board()!;
