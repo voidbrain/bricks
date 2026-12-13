@@ -331,3 +331,49 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     );
   });
 });
+
+// F-033-T21 (found by 𖣂 NERV:F-181-T33 against the approved mock): the band's head as one line, the host's note.
+describe('BxBatchBand compact head and note (F-033-T21)', () => {
+  const timed: BatchBandItem = {
+    ...batch,
+    time: '21:30',
+    note: 'F-181-T13 now · F-170-T16 ~00:40',
+    steps: [
+      { id: 'S-1', state: 'done' },
+      { id: 'S-2', state: 'running' },
+      { id: 'S-3', state: 'todo' },
+    ],
+  };
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('draws label, queue, status badge, time words and counts on one head line', () => {
+    const { el } = make({ batch: timed });
+    const head = el.querySelector('.bx-bb-head')!;
+    expect(head.querySelector('bx-badge')?.textContent?.trim()).toBe('running');
+    expect(flat(head.querySelector('.bx-bb-meta'))).toBe('21:30 · 6/10 done · 9.5 h left');
+    expect(flat(head)).toBe('Q1·7 Queue 1 running 21:30 · 6/10 done · 9.5 h left');
+    expect(button(el).getAttribute('aria-label')).toBe(
+      'Q1·7, Queue 1, running, 21:30, 6/10 done, 9.5 h left',
+    );
+    // The meter stays (owner 2026-12-11), under the head.
+    expect(el.querySelector('bx-meter')).not.toBeNull();
+  });
+
+  it("draws the host's note as one muted line under the step icons", () => {
+    const { el } = make({ batch: timed });
+    const note = el.querySelector('.bx-bb-note')!;
+    expect(flat(note)).toBe('F-181-T13 now · F-170-T16 ~00:40');
+    expect(note.getAttribute('title')).toBe('F-181-T13 now · F-170-T16 ~00:40');
+    expect(note.previousElementSibling?.classList.contains('bx-bb-steps')).toBe(true);
+    expect(make({}).el.querySelector('.bx-bb-note')).toBeNull();
+  });
+
+  it('leaves the queue out when its column names it, and an empty done word out of the count', () => {
+    const { el } = make({ batch: timed, showQueue: false, doneLabel: '' });
+    expect(el.querySelector('.bx-bb-queue')).toBeNull();
+    expect(flat(el.querySelector('.bx-bb-head'))).toBe('Q1·7 running 21:30 · 6/10 · 9.5 h left');
+    expect(button(el).getAttribute('aria-label')).toBe(
+      'Q1·7, running, 21:30, 6/10, 9.5 h left, Queue 1',
+    );
+  });
+});
