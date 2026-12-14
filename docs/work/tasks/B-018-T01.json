@@ -4,7 +4,7 @@
   "parent": "B-018",
   "title": "AGENTS.md: four themes, the live entry point, and additive component ids in version 1",
   "goal": "The rules say what the library is and how the contract grows",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-E): AGENTS.md names three themes and omits live; the contract rule forbids what AGENTS.md:24 and the changelog do",
     "AGENTS.md Architecture lists base, plain, eva and simple and the live entry point; AGENTS.md:13 and docs/agents/areas.md:23 say a new component id with its own schema and tests stays version 1, and editing an existing schema or validation is a new version",
@@ -45,6 +45,11 @@
     {
       "pr": 210,
       "note": "recorded by the full audit"
+    },
+    {
+      "pr": 379,
+      "note": "docs fixed"
     }
-  ]
+  ],
+  "category": "docs"
 }
