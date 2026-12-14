@@ -883,6 +883,7 @@ describe('BxDataTable text cell with a hint and marks (F-044-T05)', () => {
     fixture.detectChanges();
     headerButton('Relay').click();
     fixture.detectChanges();
-    expect(names()).toEqual(['late Dec', 'early Jan', 'mid Dec']);
+    // The hidden hint follows the label in the cell's text.
+    expect(names()).toEqual(['late Dec', 'early Jan', 'mid Dec 14 Dec']);
   });
 });

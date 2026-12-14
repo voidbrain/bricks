@@ -74,8 +74,27 @@ export interface TableMeterCell {
   readonly colorToken?: string;
 }
 
+/** F-044-T05: a mark after a text cell's text: a short glyph or word, named by `name` for screen readers and on hover. */
+export interface TableTextMark {
+  readonly glyph: string;
+  readonly name: string;
+}
+
+/**
+ * F-044-T05: text that keeps a longer form: `label` is the visible text (it sorts the cell unless the row's `sort`
+ * says otherwise), `hint` the full form as its title and a visually hidden line, `marks` follow the text, each
+ * named. Without a hint or marks it draws as a string cell does.
+ */
+export interface TableTextCell {
+  readonly kind: 'text';
+  readonly label: string;
+  readonly hint?: string;
+  readonly marks?: readonly TableTextMark[];
+}
+
 export type TableCell =
   | string
+  | TableTextCell
   | TableIconCell
   | TableMarkCell
   | TableLinkCell
@@ -131,12 +150,19 @@ function cellSortText(cell: TableCell | undefined): string {
   if (typeof cell === 'string') return cell;
   if (cell.kind === 'icon') return cell.name;
   if (cell.kind === 'mark') return cell.label ?? cell.state;
-  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter') return cell.label;
+  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter' || cell.kind === 'text')
+    return cell.label;
   return cell.actions.map((a) => a.label).join(' ');
 }
 
 function cellSortKey(cell: TableCell | undefined): string | number {
   return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
+}
+
+/** The text of a cell that draws as a string: a string, or a text cell with no hint and no marks; else null. */
+function plainText(cell: TableCell | undefined): string | null {
+  if (cell === undefined || typeof cell === 'string') return cell ?? '';
+  return cell.kind === 'text' && cell.hint === undefined && !cell.marks?.length ? cell.label : null;
 }
 
 function tokenColor(token: string | undefined): string | null {
@@ -221,8 +247,23 @@ function tokenColor(token: string | undefined): string | null {
                       <bx-icon [name]="isFolded(row.id) ? 'chevron-right' : 'chevron-down'" />
                     </button>
                   }
-                  @if (cell && typeof cell !== 'string') {
+                  @let plain = plainText(cell);
+                  @if (cell && typeof cell !== 'string' && plain === null) {
                     @switch (cell.kind) {
+                      @case ('text') {
+                        <span class="text-cell" [attr.title]="cell.hint ?? null">
+                          {{ cell.label }}
+                          @if (cell.hint) {
+                            <span class="sr-only">{{ cell.hint }}</span>
+                          }
+                          @for (m of cell.marks ?? []; track $index) {
+                            <span class="text-mark" [attr.title]="m.name">
+                              <span aria-hidden="true">{{ m.glyph }}</span>
+                              <span class="sr-only">{{ m.name }}</span>
+                            </span>
+                          }
+                        </span>
+                      }
                       @case ('icon') {
                         @if (row.expandable && $first && rowPanel()) {
                           <!-- F-006-T16: a first-column icon opens the row panel, as a text first cell does. -->
@@ -323,7 +364,7 @@ function tokenColor(token: string | undefined): string | null {
                     }
                   } @else if (selectable() && $first) {
                     <button type="button" class="select" (click)="rowSelect.emit(row.id)">
-                      {{ cell ?? '' }}
+                      {{ plain }}
                     </button>
                   } @else if (row.expandable && $first && rowPanel()) {
                     <button
@@ -332,10 +373,10 @@ function tokenColor(token: string | undefined): string | null {
                       [attr.aria-expanded]="isPanelOpen(row.id, null)"
                       (click)="togglePanel(row.id, null, $event)"
                     >
-                      {{ cell ?? '' }}
+                      {{ plain }}
                     </button>
                   } @else {
-                    {{ cell ?? '' }}
+                    {{ plain }}
                   }
                 </td>
               }
@@ -458,6 +499,14 @@ function tokenColor(token: string | undefined): string | null {
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
+    }
+    .text-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .text-mark {
+      flex: none;
     }
     .area-cell {
       display: inline-flex;
@@ -645,6 +694,10 @@ export class BxDataTable {
 
   protected cellText(cell: TableCell | undefined): string {
     return cellSortText(cell);
+  }
+
+  protected plainText(cell: TableCell | undefined): string | null {
+    return plainText(cell);
   }
 
   protected isFolded(rowId: string): boolean {
