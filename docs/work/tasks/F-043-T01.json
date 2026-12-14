@@ -4,7 +4,7 @@
   "parent": "F-043",
   "title": "bx-file-drop: drop or pick files, keyboard and axe",
   "goal": "A page takes files by drop or by a file picker, with the same events either way",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Serves blueprints:F-004-T02 (drop zone and 3D preview on the blueprint page)",
