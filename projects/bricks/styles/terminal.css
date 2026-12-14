@@ -1,0 +1,2 @@
+/* F-037-T01: the xterm.js emulator's own layout rules (its helper textarea, rows, cursor and scroll area), for bx-terminal. */
+@import '@xterm/xterm/css/xterm.css';

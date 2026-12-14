@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal, viewChildren } from '@angular/core';
 import {
   BADGE_TONES,
   BUTTON_VARIANTS,
@@ -44,6 +44,7 @@ import {
   BxCopyBlock,
   BxMockCompare,
   BxSparkline,
+  BxTerminal,
   type MockPicture,
   BxFileTree,
   type FileTreeEntry,
@@ -211,6 +212,7 @@ const SPRITE =
     BxCopyBlock,
     BxMockCompare,
     BxSparkline,
+    BxTerminal,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -359,6 +361,19 @@ const SPRITE =
       </div>
       <div data-testid="mock-compare-empty">
         <bx-mock-compare [pictures]="[mockPictures[0]]" state="Not yet: no screenshot of the build" />
+      </div>
+
+      <h3>Terminal</h3>
+      <p class="hint">Typed keys and pastes come back as the host's echo; no shell behind it.</p>
+      <div data-testid="terminal">
+        <bx-terminal
+          #term
+          [label]="'Relay shell (' + key + ')'"
+          (key)="term.write($event === '\r' ? '\r\n' : $event)"
+          (pasted)="term.write($event)"
+          (resized)="terminalSize.set($event.cols + ' × ' + $event.rows)"
+        />
+        <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
       </div>
 
       <h3>Copy block</h3>
@@ -2421,6 +2436,16 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
+  private readonly terminals = viewChildren(BxTerminal);
+  protected readonly terminalSize = signal('');
+  private readonly terminalDemo = effect(() => {
+    for (const t of this.terminals())
+      void t.write(
+        'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 42 passed  \x1b[31m✗\x1b[0m 1 failed  \x1b[33m! 2 skipped\x1b[0m\r\n' +
+          '\x1b[34mblue\x1b[0m \x1b[35mmagenta\x1b[0m \x1b[36mcyan\x1b[0m \x1b[1mbold\x1b[0m\r\nrelay@base:~$ ',
+      );
+  });
   /** F-057-T01: invented usage samples, oldest first; a null is a missed sample. */
   protected readonly sparkCpu: readonly (number | null)[] = [
     12,

@@ -9,7 +9,7 @@ import { BxTerminal, type TerminalSize } from './terminal';
     <bx-terminal
       label="Relay shell"
       (key)="keys.push($event)"
-      (paste)="pastes.push($event)"
+      (pasted)="pastes.push($event)"
       (resized)="sizes.push($event)"
     />
   `,
@@ -21,11 +21,24 @@ class Host {
   readonly sizes: TerminalSize[] = [];
 }
 
+// jsdom has no matchMedia; the emulator asks it for the pixel ratio.
+window.matchMedia ??= ((query: string) =>
+  ({
+    matches: false,
+    media: query,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }) as unknown as MediaQueryList) as typeof window.matchMedia;
+
 async function setup() {
   const f = TestBed.createComponent(Host);
   document.body.appendChild(f.nativeElement);
   f.detectChanges();
   await f.whenStable();
+  // The emulator loads lazily; a first write resolves once it is open.
+  await f.componentInstance.terminal().write('');
   return { f, el: f.nativeElement as HTMLElement, host: f.componentInstance };
 }
 
@@ -61,7 +74,7 @@ describe('BxTerminal (F-037-T01)', () => {
 
   it('a resize emits the new size in columns and rows', async () => {
     const { f, host } = await setup();
-    host.terminal().resize(100, 30);
+    await host.terminal().resize(100, 30);
     expect(host.sizes.at(-1)).toEqual({ cols: 100, rows: 30 });
     f.nativeElement.remove();
   });

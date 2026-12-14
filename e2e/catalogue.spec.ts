@@ -505,6 +505,41 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('F-037-T01: bx-terminal shows the written output in its theme colours, echoes typed keys through the host, and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="terminal"]`);
+      const term = demo.locator('bx-terminal');
+      await expect(term).toHaveAttribute('aria-label', `Relay shell (${theme})`);
+      await expect(term.locator('.xterm-rows')).toContainText('42 passed');
+      await expect(demo.getByTestId('terminal-size')).toHaveText(/\d+ × \d+/);
+      const bg = await term.evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--bx-terminal-bg)';
+        el.append(probe);
+        const want = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          want,
+          got: getComputedStyle(el.querySelector('.xterm-scrollable-element')!).backgroundColor,
+        };
+      });
+      expect(bg.got, theme).toBe(bg.want);
+      await term.locator('textarea').focus();
+      await page.keyboard.type('ls');
+      await expect(term.locator('.xterm-rows')).toContainText('relay@base:~$ ls');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="terminal"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('F-057-T01: bx-sparkline is a named image as wide as its box, the line in its tone, a gap at a missed sample; axe in every theme', async ({
     page,
   }) => {
