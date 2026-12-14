@@ -49,3 +49,4 @@ export * from './menu';
 export * from './skeleton';
 export * from './spinner';
 export * from './swipe-confirm';
+export * from './theme-switch';
