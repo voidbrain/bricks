@@ -3153,6 +3153,51 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged', async ({
+    page,
+  }) => {
+    for (const width of [320, 1200]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const theme of THEMES) {
+        const sel = `section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`;
+        const cal = page.locator(sel);
+        await expect(cal).toBeVisible();
+        for (const id of ['[data-cal-session="P-S3"]', '[data-cal-night="P-N3"]']) {
+          const chip = cal.locator(id);
+          const time = chip.locator('.bx-cal-chip-time');
+          if (width > 320) await expect(time).toBeVisible();
+          const out = await chip.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const t = el.querySelector('.bx-cal-chip-time')!;
+            if (getComputedStyle(t).display === 'none') return [];
+            const r = t.getBoundingClientRect();
+            return [
+              ...(r.left < box.left || r.right > box.right || r.bottom > box.bottom
+                ? ['its time leaves the chip']
+                : []),
+              ...(t.scrollWidth > t.clientWidth ? ['its time is cut'] : []),
+            ];
+          });
+          expect(out, `${theme} ${id} at ${width}`).toEqual([]);
+        }
+        const results = await new AxeBuilder({ page })
+          .include(sel)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+        expect(
+          results.incomplete
+            .filter((v) => v.id === 'color-contrast')
+            .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
   test('bx-calendar (F-033-T13): Enter or a click on a session or a night emits it, in the week and the planner; axe in every theme', async ({
     page,
   }) => {
