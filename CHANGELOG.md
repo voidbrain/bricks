@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-file-drop` (F-043-T01, for 🏗️ Blueprints:F-004-T02): drop files on a zone or choose them with the native picker from a real button (keyboard and screen readers); `accept` and `maxBytes` refuse a file with its name and a visible, announced reason, and the rest come out as `filesChosen`; the picker is cleared after each choice; `multiple`, `disabled` (`aria-disabled`, focus kept) and `labels` (`FileDropLabels`, English by default). Nothing breaks.
 - `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
 - `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
 - The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
