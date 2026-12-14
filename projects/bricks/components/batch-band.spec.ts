@@ -534,3 +534,23 @@ describe('BxBatchBand Stack toggle (F-033-T31)', () => {
     expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
   });
 });
+
+// F-033-T30 (found by 𖣂 NERV:F-181-T45): a host that drops the head's count word ("6/10", as the mock) still gets
+// "✓ 6 done" on the done fold: the fold says the step word.
+describe('BxBatchBand done fold word (F-033-T30)', () => {
+  it('says the step word "done" even with an empty count word', () => {
+    const steps = [
+      { id: 'S-1', state: 'done' as const, card: { id: 'S-1', title: 'One' } },
+      { id: 'S-2', state: 'todo' as const, card: { id: 'S-2', title: 'Two' } },
+    ];
+    const { el } = make({
+      batch: { ...batch, steps },
+      stacked: true,
+      doneLabel: '',
+      labels: { done: 'fatto' },
+    });
+    expect(el.querySelector('.bx-bb-stack bx-disclosure summary')?.textContent?.trim()).toBe(
+      '✓ 1 fatto',
+    );
+  });
+});
