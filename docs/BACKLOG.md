@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 209.75 h agent + 0.25 h owner across 119 open steps of 29 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 210.75 h agent + 0.25 h owner across 121 open steps of 31 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -694,6 +694,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="f-059"></a>[✨ F-059](#top)
+
+**Reconcile to 🦺 Harness 13.2.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-059-T01 — Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-059-t01"></a>F-059-T01 — Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #329](https://github.com/voidbrain/bricks/pull/329) Harness v13.2.0 reconcile |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-059.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-059-T01: [PR #329](https://github.com/voidbrain/bricks/pull/329) Harness v13.2.0 reconcile. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="f-060"></a>[✨ F-060](#top)
+
+**Reconcile Harness v14.0.0 (archive check in CI)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-060-T01 — Copy the changed files from v14.0.0, carry the adapted diffs, add the archive check to CI, move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 once F-059 (PR #329) lands. |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-060-t01"></a>F-060-T01 — Copy the changed files from v14.0.0, carry the adapted diffs, add the archive check to CI, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #335](https://github.com/voidbrain/bricks/pull/335) Harness v14.0.0 reconcile |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-060.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-060-T01: [PR #335](https://github.com/voidbrain/bricks/pull/335) Harness v14.0.0 reconcile. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -2321,9 +2403,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-052-T01 — bx-mock-compare with catalogue demo and e2e (axe, every theme) (Planned).
+💻 **→** Next: F-052-T01 — bx-mock-compare with catalogue demo and e2e (axe, every theme) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2335,8 +2417,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-052-t01"></a>F-052-T01 — bx-mock-compare with catalogue demo and e2e (axe, every theme) | — | 0 h | 2 h | Planned | — | [F-052-T02](#f-052-t02) | library | [PR #308](https://github.com/voidbrain/bricks/pull/308) recorded |
-| 🟡 Medium | <a id="f-052-t02"></a>F-052-T02 — bx-mock-compare overlay: the built screenshot over the mock with a fade slider | — | 0 h | 1.5 h | Planned | [F-052-T01](#f-052-t01) | — | library | [PR #316](https://github.com/voidbrain/bricks/pull/316) recorded |
+| 🟡 Medium | <a id="f-052-t01"></a>F-052-T01 — bx-mock-compare with catalogue demo and e2e (axe, every theme) | — | 0 h | 2 h | Implemented; verification pending | — | [F-052-T02](#f-052-t02) | library | [PR #308](https://github.com/voidbrain/bricks/pull/308) recorded; [PR #325](https://github.com/voidbrain/bricks/pull/325) Bricks queue batch 1 |
+| 🟡 Medium | <a id="f-052-t02"></a>F-052-T02 — bx-mock-compare overlay: the built screenshot over the mock with a fade slider | — | 0 h | 1.5 h | Implemented; verification pending | [F-052-T01](#f-052-t01) | — | library | [PR #316](https://github.com/voidbrain/bricks/pull/316) recorded; [PR #325](https://github.com/voidbrain/bricks/pull/325) Bricks queue batch 1 |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -2346,7 +2428,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-052-T01: [PR #308](https://github.com/voidbrain/bricks/pull/308) recorded · F-052-T02: [PR #316](https://github.com/voidbrain/bricks/pull/316) recorded. — |
+| PR / evidence | Steps: F-052-T01: [PR #308](https://github.com/voidbrain/bricks/pull/308) recorded; [PR #325](https://github.com/voidbrain/bricks/pull/325) Bricks queue batch 1 · F-052-T02: [PR #316](https://github.com/voidbrain/bricks/pull/316) recorded; [PR #325](https://github.com/voidbrain/bricks/pull/325) Bricks queue batch 1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
