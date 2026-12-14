@@ -186,6 +186,24 @@ Each component is shown in every theme in the catalogue (`npm start`). Component
 
 One line style, one part (`BxDependencyLines`, B-040), drawn by `bx-work-graph` and `bx-river`; a component that draws what waits on what uses it, never its own curves. Each line is a `.bx-wg-edge` path of 1.5 px in `--bx-border` ending in an arrowhead (`M 0 1 L 10 5 L 0 9`, filled `--bx-border`); lit (in the hovered, focused or selected chain), hovered or focused it turns `--bx-accent` at 2.5 px with an accent arrowhead, on the critical path `--bx-accent` at 3 px; a line to what waits is dashed `6 3`; a kind the host draws apart (`dashed`, such as bx-work-graph's `dashedKinds` for order lines) is dotted `2 4` (F-017-T27). Under it a transparent 12 px hit path takes the pointer; each line is a focusable button named "{from word} {from} {to word} {to}" (the host's words) and emits `lineSelect` on a click, Enter or Space. The host routes the paths; the part draws them. No motion, so reduced motion needs nothing.
 
+## UI families
+
+<!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
+
+The solution's list: consuming projects point here and record their local exceptions in their own style guides.
+
+| Family | Shared part | Sizes or variants | Local exceptions (reason) |
+|---|---|---|---|
+| Step or item | `bx-step-card` | see Components | — |
+| Group of steps | `bx-group-panel` | `kind` | — |
+| Panel | `bx-card` | `heading`, `headingLevel` | — |
+| Dialog or popup | `bx-dialog`, `bx-menu` | — | — |
+| Row in a list | `bx-list-row`, `bx-status-row` (with a status) | — | — |
+| Table | `bx-data-table` | sortable columns | — |
+| Chart | `bx-chart-frame` with `bx-line-chart`, `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-sunburst-chart` | — | — |
+| Status mark | `bx-badge` | tones accent, ok, warn, danger, info, neutral; `appearance` | — |
+| Dependency lines | `BxDependencyLines` | — | — |
+
 ## Live views
 
 Render once, then update only what changed; lists are keyed rows (`@for … track id`): a new payload patches, adds, moves or removes rows, never rebuilds the list. The checklist card keeps a row's DOM node across payloads (unit-tested). Non-Angular pages use `@voidbrain/bricks/live` (`createLiveView`, `patchKeyedRows`, `setText`, `setAttr`), which builds nodes with DOM APIs only (never `innerHTML`) and writes only changed text and attributes. `setAttr` refuses `on*` attributes, and `patchKeyedRows` throws on a duplicate key before touching the DOM. The helper adds no listeners and keeps no global state beyond a `WeakMap` per container. Angular templates keep `@for … track`; when an Angular component hosts the helper (as the catalogue's `live-demo.ts` does), it mounts `createLiveView` in `ngAfterViewInit` on a `viewChild` element, calls `update` from its own state changes, and releases what it started (observers, subscriptions, timers) in `ngOnDestroy`.
