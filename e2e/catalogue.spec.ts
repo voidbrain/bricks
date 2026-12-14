@@ -2962,12 +2962,13 @@ test.describe('catalogue', () => {
 
   test.describe('calendar planner cells as the mock (F-033-T25)', () => {
     failPastHalfBudget();
+    // One test per theme and width (B-051): all themes in one test passed half its budget on CI.
     for (const width of [1440, 390])
-      test(`night and session side by side in one row, equal cells, the face for a session; axe in every theme at ${width} px`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 });
-        for (const theme of THEMES) {
+      for (const theme of THEMES)
+        test(`night and session side by side in one row, equal cells, the face for a session; axe in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
           const cal = page.locator(
             `section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`,
           );
@@ -3005,12 +3006,11 @@ test.describe('catalogue', () => {
             results.violations.map((v) => v.id),
             `${theme} at ${width}`,
           ).toEqual([]);
-        }
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow).toBeLessThanOrEqual(0);
-      });
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
   });
 
   test('calendar planner chips (B-044-T01): at 320 px a chip with a start time keeps its icon and time inside, or the time alone; axe in every theme', async ({
