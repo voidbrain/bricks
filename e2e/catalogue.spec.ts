@@ -3227,6 +3227,51 @@ test.describe('catalogue', () => {
     expect((await read()).radius).toBe('0px');
   });
 
+  test('blueprint theme (F-053-T01): typewriter type self-hosted, square corners, a grid, paper light by default and blueprint blue in dark; axe in both modes', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="blueprint"]');
+    const read = () =>
+      section.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          font: s.fontFamily,
+          scheme: s.colorScheme,
+          grid: s.backgroundImage,
+          surface: s.getPropertyValue('--bx-surface').trim(),
+          radius: getComputedStyle(el.querySelector('bx-card .card')!).borderTopLeftRadius,
+        };
+      });
+    const light = await read();
+    expect(light.font).toMatch(/^"?Special Elite"?, .*monospace/);
+    expect(light.scheme).toBe('light');
+    expect(light.grid).toContain('linear-gradient');
+    expect(light.radius).toBe('0px');
+    expect(
+      await page.evaluate(() => document.fonts.load('16px "Special Elite"').then((f) => f.length)),
+    ).toBe(1);
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-theme', 'blueprint');
+    await expect(page.locator('#variant-accent option')).toHaveText(['blue']);
+    for (const mode of ['light', 'dark']) {
+      await page.selectOption('#variant-mode', mode);
+      await expect(preview).toHaveAttribute('data-bx-mode', mode);
+      expect(await preview.evaluate((el) => getComputedStyle(el).colorScheme)).toBe(mode);
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="variant-preview"] bx-card')
+        .include('[data-testid="variant-preview"] bx-button')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        mode,
+      ).toEqual([]);
+    }
+    expect(
+      await preview.evaluate((el) => getComputedStyle(el).getPropertyValue('--bx-surface').trim()),
+    ).not.toBe(light.surface);
+  });
+
   test('chart text is readable: labels and values at 14 px, ticks and legends at 12 px or more, in every theme (B-005)', async ({
     page,
   }) => {
