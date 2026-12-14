@@ -58,6 +58,7 @@ import {
   type GroupPanelAction,
   BxRiver,
   BxSearchPopover,
+  BxFilterChip,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -216,6 +217,7 @@ const SPRITE =
     BxBatchBand,
     BxGroupPanel,
     BxSearchPopover,
+    BxFilterChip,
     BxRiver,
     BxWorkGraph,
     ChatDemo,
@@ -797,6 +799,22 @@ const SPRITE =
         (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
       />
       <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+
+      <h3>Filter chip</h3>
+      <div class="bx-cluster bx-gap-2">
+        <bx-filter-chip data-testid="filter-chip" [options]="filterOptions" [(on)]="filterOn" noun="projects" />
+        <bx-filter-chip
+          data-testid="filter-chip-it"
+          lang="it"
+          [options]="filterOptions"
+          [(on)]="filterOnIt"
+          noun="progetti"
+          ofWord="di"
+          allText="Tutti i progetti"
+          resetLabel="Tutti"
+        />
+      </div>
+      <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1852,6 +1870,13 @@ export class App {
   protected readonly searchQuery = signal('');
   protected readonly searchFields = signal<readonly string[]>(['id', 'title']);
   protected readonly searchProjects = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOptions = [
+    { id: 'a', label: 'Project A', icon: '🅰' },
+    { id: 'b', label: 'Project B', icon: '🅱' },
+    { id: 'c', label: 'Project C', icon: '𖣂' },
+  ];
+  protected readonly filterOn = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOnIt = signal<readonly string[]>(['a']);
   protected readonly searchKinds = [
     { id: 'record', label: 'Records' },
     { id: 'step', label: 'Steps' },
