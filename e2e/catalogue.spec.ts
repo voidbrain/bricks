@@ -1962,6 +1962,13 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+    // At the screen's end edge, as in a panel head, the panel opens from the chip's end and stays on screen.
+    await page.mouse.click(2, 2);
+    await demo.evaluate((el) => (el.style.marginInlineStart = '180px'));
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const end = (await panel.boundingBox())!;
+    expect(end.x).toBeGreaterThanOrEqual(0);
+    expect(end.x + end.width).toBeLessThanOrEqual(320);
   });
 
   test('step card row (B-025-T01): its name contains the text it shows, axe in every theme', async ({

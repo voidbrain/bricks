@@ -100,6 +100,7 @@ describe('BxFilterChip (F-061-T01)', () => {
     expect(t[0]!.querySelector('[aria-hidden="true"].bx-fc-icon')!.textContent).toBe('🅰');
     expect(t[0]!.querySelector('.bx-fc-name')!.textContent).toBe('Project A');
     expect(t[2]!.querySelector('.bx-fc-icon')).toBeNull();
+    expect(t[0]!.closest('bx-toggle')!.getAttribute('title')).toBe('Project A');
   });
 
   it('a toggle flips its option in [(on)], keeping the options order', () => {
@@ -133,6 +134,19 @@ describe('BxFilterChip (F-061-T01)', () => {
     expect(panel().hidden).toBe(true);
     expect(chip().getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(chip());
+  });
+
+  it('an Escape that closes the panel goes no further; a closed chip lets it through', () => {
+    const { fixture, el, open } = setup();
+    let heard = 0;
+    el.addEventListener('keydown', () => heard++);
+    open();
+    const host = el.querySelector('bx-filter-chip')!;
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(heard).toBe(0);
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(heard).toBe(1);
   });
 
   it('a click outside closes the panel without moving focus', () => {

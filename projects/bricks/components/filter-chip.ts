@@ -10,14 +10,15 @@ let nextPanel = 0;
  * F-061-T01 (for 𖣂 NERV's panel-head project filter, F-217): a chip that shows a filter's state, "3 of 11 projects"
  * or "All projects", as a `bx-button` (`aria-expanded`). A click, Enter or Space opens a panel under it with one
  * `bx-toggle` per option (its icon hidden from the name, B-024) and a reset that switches every option on; Escape or
- * a click outside closes it, and focus inside it goes back to the chip. `[(on)]` holds the ids switched on, in the
+ * a click outside closes it, and focus inside it goes back to the chip. The panel opens from the chip's end edge
+ * when the chip sits in the inline-end half of the screen. `[(on)]` holds the ids switched on, in the
  * options' order; the app filters. Every word is an input.
  */
 @Component({
   selector: 'bx-filter-chip',
   imports: [BxButton, BxIcon, BxToggle],
   host: {
-    '(keydown.escape)': 'close()',
+    '(keydown.escape)': 'close($event)',
     '(document:click)': 'outside($event)',
   },
   template: `
@@ -27,14 +28,25 @@ let nextPanel = 0;
       variant="ghost"
       [expanded]="open()"
       [controls]="id"
-      (pressed)="open.set(!open())"
+      (pressed)="toggle()"
     >
       {{ text() }}
       <bx-icon [name]="open() ? 'chevron-up' : 'chevron-down'" />
     </bx-button>
-    <div class="bx-fc-panel" role="group" [id]="id" [attr.aria-label]="noun()" [hidden]="!open()">
+    <div
+      class="bx-fc-panel"
+      role="group"
+      [id]="id"
+      [attr.aria-label]="noun()"
+      [attr.data-end]="atEnd() ? '' : null"
+      [hidden]="!open()"
+    >
       @for (o of options(); track o.id) {
-        <bx-toggle [checked]="on().includes(o.id)" (checkedChange)="flip(o.id, $event)">
+        <bx-toggle
+          [attr.title]="o.label"
+          [checked]="on().includes(o.id)"
+          (checkedChange)="flip(o.id, $event)"
+        >
           @if (o.icon) {
             <span class="bx-fc-icon" aria-hidden="true">{{ o.icon }}</span>
           }
@@ -53,14 +65,14 @@ let nextPanel = 0;
     }
     .bx-fc-panel {
       position: absolute;
-      z-index: 10;
+      z-index: var(--bx-combobox-popover-z);
       inset-block-start: calc(100% + var(--bx-space-1));
       inset-inline-start: 0;
       box-sizing: border-box;
       display: grid;
       justify-items: start;
       gap: var(--bx-space-1);
-      min-inline-size: max-content;
+      inline-size: max-content;
       max-inline-size: calc(100vw - 2 * var(--bx-space-2));
       max-block-size: 70vh;
       overflow-y: auto;
@@ -69,6 +81,10 @@ let nextPanel = 0;
       border-radius: var(--bx-radius);
       background: var(--bx-surface-raised);
       color: var(--bx-text);
+    }
+    .bx-fc-panel[data-end] {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
     }
     .bx-fc-panel[hidden] {
       display: none;
@@ -85,11 +101,13 @@ export class BxFilterChip {
   /** The options' plural noun: "projects" in "3 of 11 projects"; it also names the panel. */
   readonly noun = input.required<string>();
   readonly ofWord = input('of');
-  /** The chip's text when every option is on; empty reads "All <noun>". */
+  /** The chip's text when every option is on; empty reads "All <noun>" in English, so a translation sets it. */
   readonly allText = input('');
   readonly resetLabel = input('All');
 
   protected readonly open = signal(false);
+  /** The panel opens from the chip's end edge when the chip sits in the screen's inline-end half. */
+  protected readonly atEnd = signal(false);
   protected readonly id = `bx-fc-panel-${nextPanel++}`;
   protected readonly ids = computed(() => this.options().map((o) => o.id));
   protected readonly text = computed(() => {
@@ -105,8 +123,16 @@ export class BxFilterChip {
     this.on.set(this.ids().filter((i) => (i === id ? checked : on.includes(i))));
   }
 
-  protected close(): void {
+  protected toggle(): void {
+    const r = this.host.getBoundingClientRect();
+    this.atEnd.set(r.left + r.width / 2 > document.documentElement.clientWidth / 2);
+    this.open.set(!this.open());
+  }
+
+  /** Escape closes the panel only: it goes no further, so a dialog or panel around the chip stays open. */
+  protected close(event: Event): void {
     if (!this.open()) return;
+    event.stopPropagation();
     const inside = this.host.contains(document.activeElement);
     this.open.set(false);
     if (inside) this.host.querySelector<HTMLElement>('.bx-fc-chip button')?.focus();
