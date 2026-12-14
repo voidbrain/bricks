@@ -194,7 +194,7 @@ The solution's list: consuming projects point here and record their local except
 
 | Family | Shared part | Sizes or variants | Local exceptions (reason) |
 |---|---|---|---|
-| Step or item | `bx-step-card` | see Components | — |
+| Step or item | `bx-step-card` | state word, project mark, area colour and pattern | — |
 | Group of steps | `bx-group-panel` | `kind` | — |
 | Panel | `bx-card` | `heading`, `headingLevel` | — |
 | Dialog or popup | `bx-dialog`, `bx-menu` | — | — |
