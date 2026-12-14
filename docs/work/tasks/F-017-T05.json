@@ -38,12 +38,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Version bump, changelog and the release as for F-015-T02. Estimated 2026-11-27. Not a measurement.",
-    "reviewed": "2026-11-27",
-    "agentHours": 0.75,
+    "estimate": "0.5 h agent",
+    "basis": "Version bump, changelog and the release as for F-015-T02. Estimated 2026-11-27. Not a measurement. Re-estimated 2026-12-13 from 0.75 h to 0.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and release steps took half or less (F-004-T06 2 h to 0.25 h, F-005-T02 1 h to 0.5 h). Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0.5,
     "baselineAgentHours": 0.75,
-    "estimateAgentHours": 0.75
+    "estimateAgentHours": 0.5
   },
   "prs": [
     {

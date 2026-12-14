@@ -4,7 +4,7 @@
   "parent": "B-030",
   "title": "The release's publish step retries a failed provenance signing inside the approved job",
   "goal": "A Sigstore transparency-log 5xx during npm publish --provenance no longer ends the release: the step retries with a wait, so one owner approval is enough",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-11 releasing 0.22.0 (run 48738306578): three publish attempts failed with TLOG_CREATE_ENTRY_ERROR (rekor.sigstore.dev 500), each rerun needing the owner's npm approval again",
     "A test committed failing first: the publish step (a script the workflow calls) retries npm publish --provenance on TLOG_CREATE_ENTRY_ERROR or a 5xx from Rekor, a bounded number of times a few minutes apart, never on other errors and never after a successful publish (409 or 'cannot publish over' ends it as published); gives up with an error naming Rekor and the run to rerun",
@@ -30,10 +30,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-13 (health sweep): PRs #252, #257 merged with every check green; #257 landed as 4910b331f, main CI run(s) 48811168817 green; acceptance automated.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0
