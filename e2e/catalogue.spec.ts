@@ -1220,8 +1220,8 @@ test.describe('catalogue', () => {
           };
         });
     const inner = await read('[data-testid="nested-theme"] bx-card .card');
-    const outer = await read('section[data-bx-theme="eva"] > bx-card .card');
-    const base = await read('section[data-bx-theme="base"] > bx-card .card');
+    const outer = await read('section[data-bx-theme="eva"] cat-card-section > bx-card .card');
+    const base = await read('section[data-bx-theme="base"] cat-card-section > bx-card .card');
     expect(inner.bg).toBe(base.bg);
     expect(inner.fg).toBe(base.fg);
     expect(inner.card).toBe('#ffffff');
@@ -6434,13 +6434,14 @@ test.describe('catalogue', () => {
     const plain = page.locator('section[data-bx-theme="plain"] bx-swipe-confirm').first();
     await plain.getByRole('button', { name: 'Land #12' }).focus();
     await page.keyboard.press('Enter');
-    await expect(confirmed('plain')).toHaveText('Confirmations: 2');
+    // Each theme's section is its own lazy component with its own counter (B-020), not one count shared by all.
+    await expect(confirmed('plain')).toHaveText('Confirmations: 1');
 
     const off = page.locator('section[data-bx-theme="eva"] bx-swipe-confirm').nth(1);
     await expect(off.getByRole('button', { name: 'Land #13' })).toBeDisabled();
     await drag(off, track.width + 40);
     await expect(off.locator('.bx-swipe-thumb')).toHaveAttribute('style', /translateX\(0px\)/);
-    await expect(confirmed('eva')).toHaveText('Confirmations: 2');
+    await expect(confirmed('eva')).toHaveText('Confirmations: 0');
 
     for (const theme of THEMES) {
       // Axe on the samples only: section-wide runs are slow under load (B-036).
