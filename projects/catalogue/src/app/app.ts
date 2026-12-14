@@ -626,6 +626,17 @@ const SPRITE =
           <bx-stat label="Uptime" value="99.2 %" detail="last 30 days" />
           <bx-stat label="Open alerts" value="0" />
         </div>
+        <div class="bx-grid bx-gap-2 stats" data-testid="stats-tone">
+          <bx-stat label="Relays online" value="12" tone="ok" />
+          <bx-stat label="Disk" value="81 %" detail="of 2 TB" tone="warn" />
+          <bx-stat label="Backups" value="2 failed" tone="bad">
+            <bx-button bx-stat-action size="sm" variant="ghost">Retry</bx-button>
+          </bx-stat>
+          <bx-stat lang="it" label="Sensori" value="7 di 9" tone="warn" toneWord="attenzione" />
+          <bx-stat lang="it" label="Pompa" value="ferma" tone="bad" toneWord="guasto">
+            <bx-button bx-stat-action size="sm" variant="ghost">Riavvia</bx-button>
+          </bx-stat>
+        </div>
       </bx-card>
 
       <div class="card-room" data-testid="card-fill-room">

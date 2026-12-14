@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-stat tone input and action slot",
   "goal": "bx-stat gets a tone (ok, warn, bad) from the theme's tone tokens, with an inline tone word so colour is not the only cue, and an action slot, for Grover's stat tiles",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found by 🚦 Coordinator:F-012-T03 (coordinator#386, the shared component contract in docs/SOLUTION.md, 'Shared components'): bx-stat (F-006-T04) has no tone input and no action slot, both needed by Grover's stat tiles (🛒 Grover:F-020, its Bricks adoption record). Searched Bricks' records, steps and open PRs 2026-12-14: no step covers it (F-042-T02 is a data-table icon cell tone, not bx-stat)",
     "tone input ok|warn|bad coloured from the theme tone tokens, plus an inline tone word (Italian and English) so a colour-blind reader gets it without colour",

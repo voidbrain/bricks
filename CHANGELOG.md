@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-stat` `tone` and action slot (F-006-T23, for 🛒 Grover's stat tiles): `tone` `ok`, `warn` or `bad` colours the tile's start edge from the theme's tone tokens and says the tone in a `bx-badge` beside the value (`toneWord` in the host's words, Italian or English); `[bx-stat-action]` content sits at the tile's foot. Nothing changes without them; nothing breaks.
 - `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
 - `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
 - The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
