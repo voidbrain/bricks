@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-14T15:56:45.000Z",
+  "baseline": "9226356bd8a8b104f7ca4655bfb292ff1f580809",
+  "report": "docs/audits/2026-12-14-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: check:conventions exit 0 (99 files, no unused exports); lint and typecheck exit 0; every addEventListener, observer and timer in library code has a release (work-graph press timer cleared in onDestroy at :1153; step-card, toolbar, themes, toast released); no TODO, ::ng-deep or HTML sink; build prints FD-G bundle 767.80 kB over 500 kB (B-020) and river style 9.02 kB over 8 kB (B-056)",
+      "limits": "Targeted reads of code new since 2026-12-09 (+21,951 lines in 107 files: river 1,955 lines, catalogue app 3,018 lines), not line by line"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: Surface contract: REGISTERED_COMPONENTS in contract/surface.ts; version still 1; contract lives in projects/bricks/contract/ (FD-I: docs still say surfaces/surface.ts); open behaviour bugs B-015, B-016, B-017, B-022 owned and in review; no new behaviour defect found",
+      "limits": "NERV's shared/surface.ts not diffed (other repository); no end-to-end trace of the new river and calendar features"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: Not run locally (CI owns the full suite): main CI green on 6 of 7 recent push runs; the failure is run 49300469338, browser suite F-052-T02 mock-compare over half its 30000 ms budget (known, B-051-T04 #364); five more branch runs on 2026-12-14 failed the same suite (FD-J, B-051); no .only or .skip in e2e or projects; coverage table 96.9 % lines still the 2026-12-09 figure (70 files; 91 library files now)",
+      "limits": "Unit and browser suites not re-run here; green CI proves only the checks it ran; Chromium only"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: FD-I: README.md:15 lists 8 components and :20 four cards against 56 component files and 12 cards (B-059); AGENTS.md:8, :13 and areas.md:22 name surfaces/surface.ts, which moved to contract/ (added to B-018-T01); B-018 themes and live wording still open; changelog Unreleased covers mock-compare; library version 0.33.0 equals npm",
+      "limits": "Style-guide token tables not re-derived from the CSS"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: .harness.json 14.0.0 against template 14.2.1: #352 (14.0.0 to 14.2.0) and #371 (to 14.2.1) are open; F-040-T01 still names v12.4.0 as its target (stale, covered by F-065 and F-068); check:rules, tooling, maintenance, integrations, dependencies and queue exit 0; the template backlog has 5 open records, so reconcile waits",
+      "limits": "Template read through check:freshness only; settings and branch protection not re-read"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: npm audit exit 0, 0 vulnerabilities (prod); code scanning 0 open; Dependabot 0 open; workflows: contents read, release permissions {} with id-token only in publish; actions pinned by commit SHA; secret-pattern grep clean",
+      "limits": "Design and contents review, not a penetration test; provenance signatures not verified"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: npm 0.33.0 is the latest and matches projects/bricks/package.json; release runs for 0.29.0 to 0.33.0 succeeded; CI on 8 of the last 60 runs failed: 12 of the 20 newest failures are the first push of a PR before its record names it (check:pr-record, by design, project-harness:B-140), the rest browser budget (B-051) and harness checks on the reconcile branch; build exit 0 with two budget warnings; root package.json 0.5.0 still B-019",
+      "limits": "Merge run logs not read one by one; PR #372 (closing sweep) was still open and failing check:pr-record at the baseline, so it is not in the baseline"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: 63 records pass check:backlog; check:dependencies and check:queue valid; the four 2026-12-09 findings (B-018, B-019, B-020, F-040) are all still planned, none worked in five days; 30 open PRs, 12 records in sweep #372 not yet merged; new B-059; B-018, B-020 and B-051 updated",
+      "limits": "Consumer adoption out of scope (ownership rule); estimates not re-reviewed"
+    }
+  },
+  "findings": [
+    {
+      "id": "FD-I",
+      "text": "README entry-point table and AGENTS/areas contract paths are stale: B-059 and B-018-T01",
+      "evidence": "docs/audits/2026-12-14-full.md"
+    },
+    {
+      "id": "FD-J",
+      "text": "The browser suite's half-budget guard still fails on main and on five branch runs; B-051 closing condition not met",
+      "evidence": "docs/audits/2026-12-14-full.md"
+    },
+    {
+      "id": "FD-K",
+      "text": "The catalogue initial bundle grew to 767.80 kB (budget 500 kB): B-020",
+      "evidence": "docs/audits/2026-12-14-full.md"
+    },
+    {
+      "id": "FD-L",
+      "text": "The four open 2026-12-09 findings (B-018, B-019, B-020, F-040) were not worked in five days",
+      "evidence": "docs/audits/2026-12-14-full.md"
+    }
+  ]
+}
