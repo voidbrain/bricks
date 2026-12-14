@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 210.75 h agent + 0.25 h owner across 121 open steps of 31 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 214.25 h agent + 0.25 h owner across 123 open steps of 31 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -189,7 +189,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-056-T01 — bx-river draws NERV's River as fast as 0.31.0 did (Implemented; verification pending).
 
@@ -204,7 +204,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-056-t01"></a>B-056-T01 — bx-river draws NERV's River as fast as 0.31.0 did | — | 0 h | 2 h | Implemented; verification pending | library | [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| 🟡 Medium | <a id="b-056-t02"></a>B-056-T02 — bx-river opens with less layout: off-screen items windowed, no forced size read in checkNow | — | 0 h | 3 h | Planned | library | [PR #349](https://github.com/voidbrain/bricks/pull/349) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -213,7 +214,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-056-T01: [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0. — |
+| PR / evidence | Steps: B-056-T01: [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 · B-056-T02: [PR #349](https://github.com/voidbrain/bricks/pull/349) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -1971,6 +1972,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-058"></a>[🐞 B-058](#top)
+
+**river-lines timing test fails under a loaded machine**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-058-T01 — Make the B-056 routing timing test robust to machine load (Planned).
+
+| | |
+|---|---|
+| **Issue** | The B-056 timing test in projects/bricks/components/river-lines.spec.ts (routes across the text about as fast as without it) compares two millisecond timings with a 1.5x margin; under a loaded machine it failed once on 2026-12-14 (59.9 ms against a 56.4 ms limit) while running npm test for F-043-T01, and passed alone at once |
+| **Reproduce** | Run npm test while other builds or browser suites run on the same machine; the test can fail with expected N to be less than 1.5 x without |
+| **Check** | The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-058-t01"></a>B-058-T01 — Make the B-056 routing timing test robust to machine load | — | 0 h | 0.5 h | Planned | library | [PR #351](https://github.com/voidbrain/bricks/pull/351) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-058.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-058-T01: [PR #351](https://github.com/voidbrain/bricks/pull/351) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
