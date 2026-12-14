@@ -1483,9 +1483,17 @@ export class BxRiver {
         if (last.key === `t${b.start}`) (last.batches as RiverBatch[]).push(b);
         else out.running.push({ key: `t${b.start}`, time: b.time, batches: [b] });
       }
-      // B-061: the now time and the next row's start at the same time are one label on the rail.
+      // B-061: the now time and the next row's start at the same time are one label on the rail. With running bands
+      // their day must match too; with none the river knows no day for now, and a start at now's clock is now.
       const [first, next] = out.running;
-      if (next && first!.time !== undefined && first!.time === next.time)
+      const nowDay = first!.batches.find((b) => b.day)?.day;
+      const nextDay = next?.batches.find((b) => b.day)?.day;
+      if (
+        next &&
+        first!.time !== undefined &&
+        first!.time === next.time &&
+        (!first!.batches.length || nowDay === nextDay)
+      )
         out.running[0] = { ...first!, time: undefined };
     } else {
       for (const zone of ['queued', 'future'] as const)

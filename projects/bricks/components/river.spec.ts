@@ -1725,4 +1725,28 @@ describe('BxRiver time rail, now beside a start at the same time (B-061)', () =>
     expect(rail.filter((t) => t === '18:11').length).toBe(1);
     expect(rail).toContain('23:15');
   });
+
+  it('keeps both labels when a running band is on another day than the next start', () => {
+    const at = (
+      id: string,
+      zone: RiverBatch['zone'],
+      start: number,
+      time: string,
+      day: string,
+    ): RiverBatch => ({
+      ...batch(id, 'Queue A', zone),
+      start,
+      time,
+      day,
+    });
+    const { el } = make({
+      batches: [
+        at('a1', 'running', Date.UTC(2026, 11, 14, 17), '17:00', 'Mon 14'),
+        at('a2', 'queued', Date.UTC(2026, 11, 15, 18, 11), '18:11', 'Tue 15'),
+      ],
+      nowTime: '18:11',
+    });
+    const rail = [...el.querySelectorAll('.bx-rv-rail')].map((r) => r.textContent?.trim());
+    expect(rail.filter((t) => t === '18:11').length).toBe(2);
+  });
 });
