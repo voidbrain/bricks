@@ -184,19 +184,6 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         />
       }
     </button>
-    @if (stackable() && !genes() && cards().length) {
-      <!-- F-033-T31 (owner 2026-12-14): each band stacks or folds its own cards. -->
-      <button
-        type="button"
-        class="bx-bb-stack-toggle"
-        [attr.aria-pressed]="stacked()"
-        [attr.aria-label]="words().stack + ' ' + batch().label"
-        [attr.title]="words().stack + ' ' + batch().label"
-        (click)="stackToggle.emit(batch().id)"
-      >
-        <bx-icon name="copy" />
-      </button>
-    }
     </div>
     @if (icons().length) {
       <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
@@ -263,6 +250,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         }
       </div>
     }
+    @if (stackable() && !genes() && cards().length) {
+      <!-- F-033-T31 (owner 2026-12-14): each band stacks or folds its own cards; the toggle
+           has its own row at the band's end, inside its padding, so it never covers a line or the edge. -->
+      <button
+        type="button"
+        class="bx-bb-stack-toggle"
+        [attr.aria-pressed]="stacked()"
+        [attr.aria-label]="words().stack + ' ' + batch().label"
+        [attr.title]="words().stack + ' ' + batch().label"
+        (click)="stackToggle.emit(batch().id)"
+      >
+        <bx-icon name="copy" />
+      </button>
+    }
     </div>
     <ng-template #cardTpl let-s>
       <bx-step-card
@@ -312,20 +313,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       flex: 1 1 0;
       min-inline-size: 0;
     }
-    /* F-033-T31: a handle on the frame's bottom edge at its end, so the head keeps the column's whole width (the
-       mock's one-line head at 240 px). */
-    .bx-bb-frame {
-      position: relative;
-    }
+    /* F-033-T31: the Stack toggle on its own row at the band's end, inside its padding (owner 2026-12-14). */
     .bx-bb-stack-toggle {
-      position: absolute;
-      z-index: 1;
-      inset-block-end: -12px;
-      inset-inline-end: var(--bx-space-2);
+      justify-self: end;
       display: inline-grid;
       place-items: center;
       inline-size: 24px;
       block-size: 24px;
+      margin: 0 var(--bx-space-2) var(--bx-space-2);
       padding: 0;
       border: var(--bx-line-width) solid var(--bx-control-border, var(--bx-border));
       border-radius: var(--bx-radius-sm);
