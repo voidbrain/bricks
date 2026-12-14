@@ -554,3 +554,24 @@ describe('BxBatchBand done fold word (F-033-T30)', () => {
     );
   });
 });
+
+// F-033-T30 (owner 2026-12-14 "try area"): a card's edge carries its category's pattern too, as the area's zone does;
+// the done fold's marker follows its words, as the mock.
+describe('BxBatchBand edge pattern and fold marker (F-033-T30)', () => {
+  it("passes the step's category pattern to its card, and folds with the marker at the end", () => {
+    const steps = [
+      { id: 'S-1', state: 'done' as const, card: { id: 'S-1', title: 'One' } },
+      {
+        id: 'S-2',
+        state: 'todo' as const,
+        card: { id: 'S-2', title: 'Two' },
+        category: { area: 'web', colorSlot: 'series-green' as const, pattern: 'stripe' as const },
+      },
+    ];
+    const { el } = make({ batch: { ...batch, steps }, stacked: true });
+    const card = el.querySelector('.bx-bb-stack > bx-step-card')!;
+    expect(card.getAttribute('data-edge-pattern')).toBe('stripe');
+    const summary = el.querySelector('.bx-bb-stack bx-disclosure summary')!;
+    expect(summary.lastElementChild?.classList.contains('chevron')).toBe(true);
+  });
+});
