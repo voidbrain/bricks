@@ -1613,15 +1613,18 @@ test.describe('catalogue', () => {
       );
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
       const stacked = box.locator('bx-batch-band').first();
-      await expect(stacked.getByRole('list', { name: 'Steps' }).getByRole('img')).toHaveCount(5);
-      await expect(stacked.getByRole('img', { name: 'S-44: to do, yours' })).toBeVisible();
-      await expect(stacked.getByRole('img', { name: 'S-45: to do, waits on you' })).toBeVisible();
-      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
+      // F-033-T26 (deliberate change): a stacked band shows no step icons, and at most `openCards` open cards.
+      const ticks = box.locator('bx-batch-band[data-queued]');
+      await expect(ticks.getByRole('list', { name: 'Passi' }).getByRole('img')).toHaveCount(5);
+      await expect(ticks.getByRole('img', { name: 'S-44: da fare, tuo' })).toBeVisible();
+      await expect(ticks.getByRole('img', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
+      await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
+      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
       // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
       await expect(stacked.locator('bx-meter[role="meter"]')).toHaveAttribute('aria-valuenow', '2');
       await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
-      await stacked.locator('.bx-bb-stack summary').click();
-      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(2);
+      await stacked.locator('.bx-bb-stack summary').first().click();
+      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(3);
       await stacked.locator('.bx-bb-stack > bx-step-card').first().getByRole('button').click();
       await expect(events).toHaveText('step: S-43');
       const queued = box.locator('bx-batch-band[data-queued]');

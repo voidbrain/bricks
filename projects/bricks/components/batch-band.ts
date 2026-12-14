@@ -69,6 +69,11 @@ export interface BatchBandLabels {
   /** F-033-T14: before the other batch's label, "from Q1·6" and "to Q1·8". */
   readonly from: string;
   readonly to: string;
+  /** F-033-T26: the open steps past `openCards`, "+ 2 more". */
+  readonly more: string;
+  /** F-033-T26: a queued stacked band folded to its count, "8 steps · 16 h". */
+  readonly stepCount: string;
+  readonly hours: string;
 }
 
 const DEFAULT_LABELS: BatchBandLabels = {
@@ -84,6 +89,9 @@ const DEFAULT_LABELS: BatchBandLabels = {
   of: 'of',
   from: 'from',
   to: 'to',
+  more: 'more',
+  stepCount: 'steps',
+  hours: 'h',
 };
 
 // F-033-T24: as NERV's approved mock: ✓ done, a filled dot for the step now, an empty circle to do.
@@ -206,17 +214,33 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     @if (batch().note && !genes()) {
       <p class="bx-bb-note" [attr.title]="batch().note">{{ batch().note }}</p>
     }
-    @if (stacked() && !genes()) {
+    @if (stacked() && !genes() && cards().length) {
+      <!-- F-033-T26: as NERV's mock: the done steps folded first, the next ones as cards, the rest folded. -->
       <div class="bx-bb-stack">
-        @for (s of openCards(); track s.id) {
-          <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
-        }
-        @if (doneCards().length) {
-          <bx-disclosure [summary]="doneCards().length + ' ' + doneLabel()">
-            @for (s of doneCards(); track s.id) {
+        @if (queued()) {
+          <bx-disclosure [summary]="queuedText()">
+            @for (s of cards(); track s.id) {
               <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
             }
           </bx-disclosure>
+        } @else {
+          @if (doneCards().length) {
+            <bx-disclosure [summary]="'✓ ' + doneCards().length + ' ' + doneLabel()">
+              @for (s of doneCards(); track s.id) {
+                <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+              }
+            </bx-disclosure>
+          }
+          @for (s of shownCards(); track s.id) {
+            <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+          }
+          @if (moreCards().length) {
+            <bx-disclosure [summary]="'+ ' + moreCards().length + ' ' + words().more">
+              @for (s of moreCards(); track s.id) {
+                <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
+              }
+            </bx-disclosure>
+          }
         }
       </div>
     }
@@ -224,6 +248,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     <ng-template #cardTpl let-s>
       <bx-step-card
         size="row"
+        [twoLines]="true"
         [item]="s.card"
         [attr.title]="s.card.id + ' ' + s.card.title"
         [style.--bx-sc-tone]="s.edge"
@@ -431,8 +456,14 @@ export class BxBatchBand {
   readonly hoursLeftLabel = input('h left');
   /** F-033-T09: a queued batch, drawn dashed. */
   readonly queued = input(false);
-  /** F-033-T09: the steps as full step cards (`BatchBandStep.card`), the done ones folded into one line. */
+  /**
+   * F-033-T09: the steps as step cards (`BatchBandStep.card`) instead of the step icons; F-033-T26: the done ones
+   * folded first into "✓ N done", at most `openCards` open ones, the rest in "+ N more"; queued, all folded into
+   * "N steps · H h".
+   */
   readonly stacked = input(false);
+  /** F-033-T26: how many open steps a stacked band shows as cards. */
+  readonly openCards = input(4);
   /** The step words (F-033-T09). */
   readonly labels = input<Partial<BatchBandLabels>>({});
   /** F-033-T21: the queue's name in the head; off where a column head names it (bx-river). */
@@ -448,7 +479,7 @@ export class BxBatchBand {
   /** One icon per step once a step carries a state; none zoomed out to genes. */
   protected readonly icons = computed(() => {
     const steps = this.batch().steps;
-    if (this.genes() || !steps.some((s) => s.state)) return [];
+    if (this.genes() || this.stacked() || !steps.some((s) => s.state)) return [];
     const w = this.words();
     return steps.map((s) => {
       const state = s.state ?? 'todo';
@@ -479,7 +510,7 @@ export class BxBatchBand {
       };
     });
   });
-  private readonly cards = computed(() =>
+  protected readonly cards = computed(() =>
     this.batch()
       .steps.filter((s) => s.card)
       .map((s) => ({
@@ -489,8 +520,14 @@ export class BxBatchBand {
         edge: s.category ? AREA_COLOR_TOKEN[s.category.colorSlot] : null,
       })),
   );
-  protected readonly openCards = computed(() => this.cards().filter((c) => !c.done));
+  private readonly undone = computed(() => this.cards().filter((c) => !c.done));
+  protected readonly shownCards = computed(() => this.undone().slice(0, this.openCards()));
+  protected readonly moreCards = computed(() => this.undone().slice(this.openCards()));
   protected readonly doneCards = computed(() => this.cards().filter((c) => c.done));
+  protected readonly queuedText = computed(() => {
+    const w = this.words();
+    return `${this.batch().total} ${w.stepCount} · ${this.batch().hoursLeft} ${w.hours}`;
+  });
 
   protected readonly tone = computed(() => STATUS_TONE[this.batch().status]);
   protected readonly statusWord = computed(() => {
