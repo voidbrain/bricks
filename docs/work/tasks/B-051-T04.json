@@ -4,7 +4,7 @@
   "parent": "B-051",
   "title": "Split the mock compare F-052-T02 catalogue test per theme: it passes half its CI budget",
   "goal": "Split the mock compare F-052-T02 catalogue test per theme: it passes half its CI budget",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Measured first: on bricks#330 (run of 2026-12-14) 'F-052-T02: Over lays the screenshot ...; axe in every theme' took 16.5 s of 30 s and tripped failPastHalfBudget on a change that does not touch bx-mock-compare; on six green runs of the same day it took 10.7 to 15.0 s",
     "The test split per theme (as B-051-T03), each part well under half its budget; 3 green CI runs"
@@ -34,7 +34,7 @@
   "prs": [
     {
       "pr": 364,
-      "note": "recorded"
+      "note": "recorded and implemented: F-052-T02 split per theme"
     }
   ],
   "areas": [
