@@ -891,11 +891,10 @@ describe('BxWorkGraph hover grace (B-022-T01)', () => {
     try {
       const { f, card } = setup();
       card('B').dispatchEvent(new PointerEvent('pointerenter'));
-      const before = vi.getTimerCount();
       card('B').dispatchEvent(new PointerEvent('pointerleave'));
-      expect(vi.getTimerCount()).toBe(before + 1);
       f.destroy();
-      expect(vi.getTimerCount()).toBe(before);
+      vi.advanceTimersByTime(500);
+      expect(f.componentInstance.focused).toEqual(['B']);
     } finally {
       vi.useRealTimers();
     }

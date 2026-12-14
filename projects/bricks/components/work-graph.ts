@@ -128,6 +128,8 @@ const VIEW_MARGIN = 400;
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP = 8;
 const LASSO_MIN_DRAG = 4;
+/** B-022-T01: how long a card keeps its hover highlight after the pointer leaves it. */
+const HOVER_GRACE_MS = 150;
 
 /**
  * F-017-T03, reworked in F-017-T04: tokened, keyboard-accessible work graph. Cards flow in queue order (rank), left
@@ -263,7 +265,7 @@ const LASSO_MIN_DRAG = 4;
                   [style.width.px]="p.width"
                   [style.height.px]="p.height"
                   (pointerenter)="enter(p.node.id)"
-                  (pointerleave)="enter(null)"
+                  (pointerleave)="leave()"
                   (focusin)="enter(p.node.id)"
                   (focusout)="enter(null)"
                 >
@@ -1146,11 +1148,15 @@ export class BxWorkGraph {
   private lastVisibleKey: string | null = null;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     const host = this.host;
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.pressEnd());
+    destroyRef.onDestroy(() => {
+      this.pressEnd();
+      this.cancelLeave();
+    });
     effect(() => {
       if (!this.onScreen()) return;
       const ids = this.visibleNodeIds();
@@ -1391,8 +1397,23 @@ export class BxWorkGraph {
     );
   }
   protected enter(id: string | null): void {
+    this.cancelLeave();
     this.hovered.set(id);
     this.nodeFocus.emit(id);
+  }
+
+  /** B-022-T01: the pointer left a card; the highlight stays for a moment so crossing the gap does not flash. */
+  protected leave(): void {
+    this.cancelLeave();
+    this.leaveTimer = setTimeout(() => {
+      this.leaveTimer = null;
+      this.enter(null);
+    }, HOVER_GRACE_MS);
+  }
+
+  private cancelLeave(): void {
+    if (this.leaveTimer) clearTimeout(this.leaveTimer);
+    this.leaveTimer = null;
   }
 
   /** Moves focus to a card's title (or its row/tile button) in the active layout. */
