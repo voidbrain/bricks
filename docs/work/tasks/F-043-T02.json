@@ -31,11 +31,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
-    "reviewed": "2026-12-10",
-    "agentHours": 3,
-    "baselineAgentHours": 3
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 2
   },
   "areas": [
     "adoption"

@@ -289,7 +289,7 @@
     "featurePlans": true,
     "order": "queue",
     "estimation": {
-      "since": "2026-11-25"
+      "since": "2026-12-13"
     },
     "repository": "voidbrain/bricks"
   },
