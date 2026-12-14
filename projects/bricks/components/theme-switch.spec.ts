@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { themeChoice } from '@voidbrain/bricks/themes';
+import { VARIANT_THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { BxThemeSwitch } from './theme-switch';
 
 @Component({
@@ -38,7 +38,8 @@ describe('bx-theme-switch (F-056-T03)', () => {
   it('lists every theme, the mode choices and the accents the theme takes, each select labelled', () => {
     const { el, select } = setup();
     const values = (part: string) => [...select(part).options].map((o) => o.value);
-    expect(values('theme')).toEqual(['base', 'plain', 'simple', 'eva']);
+    // Every theme the library ships, so a new theme (F-053-T01, blueprint) shows up without a change here.
+    expect(values('theme')).toEqual([...VARIANT_THEMES]);
     expect(values('mode')).toEqual(['auto', 'dark', 'light']);
     expect(values('accent')).toContain('mono');
     expect([...el.querySelectorAll('label')].map((l) => l.getAttribute('for'))).toEqual([
