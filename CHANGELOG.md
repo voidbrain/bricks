@@ -7,10 +7,11 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
-- `bx-stat` `tone` and action slot (F-006-T23, for 🛒 Grover's stat tiles): `tone` `ok`, `warn` or `bad` colours the tile's start edge from the theme's tone tokens and says the tone in a `bx-badge` beside the value (`toneWord` in the host's words, Italian or English); `[bx-stat-action]` content sits at the tile's foot. Nothing changes without them; nothing breaks.
+- `bx-mock-compare` (F-052-T01 and T02, for 𖣂 NERV:F-181-T34 and 🗿 Clay:F-001-T04): approved mock pictures (`MockPicture`: `src`, `alt`, `caption`, an optional `date` with its ISO `datetime`) beside the latest built screenshot, or an empty slot that says `emptyLabel`, in a grid that wraps at 320 px; a match line in the host's words (`state`), coloured by `matches` and never by colour alone. With a screenshot, a Beside | Over switch (`[(mode)]`): Over lays the screenshot on the chosen mock picture (`[(chosen)]`, a Mock select when there are several) with a labelled fade slider 0 to 100 % (`[(fade)]`, keyboard and pointer).
 - `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
 - `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
 - The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
+- `bx-stat` `tone` and action slot (F-006-T23, for 🛒 Grover's stat tiles): `tone` `ok`, `warn` or `bad` colours the tile's start edge from the theme's tone tokens and says the tone in a `bx-badge` beside the value (`toneWord` in the host's words, Italian or English); `[bx-stat-action]` content sits at the tile's foot. Nothing changes without them; nothing breaks.
 
 ### Changed
 - `bx-batch-band` stacked as NERV's approved mock (F-033-T26, for 𖣂 NERV:F-181-T33): a stacked band draws no step icons; its done steps fold first into "✓ N done", at most `openCards` (default 4) open steps show as two-line cards and the rest fold into "+ N more" (`labels.more`); a queued stacked band folds every card into "8 steps · 16 h" (`labels.stepCount`, `labels.hours`) that opens on a click.
