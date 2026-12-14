@@ -821,3 +821,68 @@ describe('BxDataTable action accessible name (F-044-T04)', () => {
     expect(check!.hasAttribute('aria-label')).toBe(false);
   });
 });
+
+describe('BxDataTable text cell with a hint and marks (F-044-T05)', () => {
+  it('shows its label, keeps the hint as its title and a hidden line, and names each mark after the text', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'radio',
+        cells: {
+          name: 'Radio',
+          channel: {
+            kind: 'text',
+            label: 'late Dec – early Jan',
+            hint: '28 Dec 2026 – 3 Jan 2027, 7 days',
+            marks: [{ glyph: '🧑', name: 'waits on the owner' }],
+          },
+          queue: '1',
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const cell = el.querySelector<HTMLElement>('tbody tr td:nth-child(2)')!;
+    const text = cell.querySelector<HTMLElement>('.text-cell')!;
+    expect(text.getAttribute('title')).toBe('28 Dec 2026 – 3 Jan 2027, 7 days');
+    const hidden = [...cell.querySelectorAll('.sr-only')].map((s) => s.textContent!.trim());
+    expect(hidden).toEqual(['28 Dec 2026 – 3 Jan 2027, 7 days', 'waits on the owner']);
+    const mark = cell.querySelector<HTMLElement>('.text-mark')!;
+    expect(mark.getAttribute('title')).toBe('waits on the owner');
+    expect(mark.querySelector('[aria-hidden="true"]')!.textContent!.trim()).toBe('🧑');
+    // The mark comes after the text, not inside the date.
+    expect(text.textContent!.trim().startsWith('late Dec – early Jan')).toBe(true);
+    expect(text.lastElementChild).toBe(mark);
+  });
+
+  it('without a hint or marks draws as a string cell does', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.selectable.set(true);
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'text', label: 'Pine' }, channel: { kind: 'text', label: 'ch-1' } },
+      },
+      { id: 'b', cells: { name: 'Pine', channel: 'ch-1' } },
+    ]);
+    fixture.detectChanges();
+    const [a, b] = [...el.querySelectorAll('tbody tr')];
+    expect(a!.innerHTML).toBe(b!.innerHTML);
+  });
+
+  it('sorts by its label unless the row sort says otherwise', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: { kind: 'text', label: 'early Jan' } } },
+      {
+        id: 'b',
+        cells: { name: { kind: 'text', label: 'late Dec' } },
+        sort: { name: '2026-12-28' },
+      },
+      { id: 'c', cells: { name: { kind: 'text', label: 'mid Dec', hint: '14 Dec' } } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['late Dec', 'early Jan', 'mid Dec']);
+  });
+});
