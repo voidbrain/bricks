@@ -119,3 +119,7 @@ Merge train #357: #349, #351, merged together from main and tested by one CI run
 ## 2026-12-14 — closing sweep (main `9226356`)
 
 PRs #313, #318, #310, #316, #315, #322, #326, #324, #323, #333, #320, #321, #339, #347, #354, #356, #357 read: all green on their own CI. Main CI failed twice in the last 30 runs: #339 (a checkout cleanup step) and #357 (one e2e, F-052-T02 mock-compare overlay); F-052 stays open for that reason, and as unreleased. Closed on merged PRs, green CI and a tag carrying the change: B-027, B-029 (0.22.0), B-041 (0.27.0), B-045 (0.26.0), B-049, B-050 (0.28.0), B-052 (0.30.0), F-045 (0.22.0), F-003 (0.24.0); harness reconciles F-055, F-059, F-060 closed on green CI. Left implemented: B-057 (alert and Dependabot PRs wait for a harness reconcile), F-052 (unreleased, flaky e2e on main). Open PRs' records untouched.
+
+## 2026-12-14 — merge train #391
+
+Merge train #391: #341, #355, #360, #365, #368, #369, #370, #372, #374, #328, #345, #358, #362, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names. Built by the lander by hand: #368 and #372 each append closures to docs/archive/backlog-2026.md, so the archive region was rebuilt from each side's additions (every line kept) and the closure recap regenerated (train #384); #330 left out after train #387 and #331 after train #388 (a fifth theme: theme-switch spec, and two every-theme axe loops past 30 s).

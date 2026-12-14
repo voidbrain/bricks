@@ -9,8 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 2 |
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 7 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 9 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
@@ -2109,9 +2108,6 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 ### B-048
 
 **Chart series repeat the same colour and pattern after six series**
-### B-027
-
-**bx-menu: a menu opened near the right edge wraps its labels; on macOS axe cannot decide a wrapped item's contrast**
 
 | Signal | Priority | Status | Effort |
 |:---:|---|---|---|
@@ -2124,6 +2120,37 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | **Issue** | Owner 2026-12-12 in chat, NERV's Summary chart legend of eleven projects: "shouldnt project color pattern be unique?": Bricks and Hobo are both green hatch, Clay and NERV both orange dots; seriesPattern(index) and the default tones both take index % 6, so series 1 and 7 match |
 | **Reproduce** | A chart with seven or more series: the seventh looks like the first |
 | **Check** | Spec failing first: every series up to tones × patterns (36) gets a distinct tone and pattern pair (the pattern steps once per full turn of the tones), in the legend, the chart and the data table; a host's own tone per series keeps a unique pattern; catalogue, axe, every theme |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Shipped in #283 (Queue B batch 19), released 0.27.0 (#284); main CI run 49292470637 green at c3fe7c2, which contains #283; a NERV API job found the work done. 2026-12-12: opened; first step B-048-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+## Closed 2026-12-14
+
+### B-027
+
+**bx-menu: a menu opened near the right edge wraps its labels; on macOS axe cannot decide a wrapped item's contrast**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
 💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.22.0.
 
 | | |
@@ -2135,7 +2162,6 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-14: Shipped in #283 (Queue B batch 19), released 0.27.0 (#284); main CI run 49292470637 green at c3fe7c2, which contains #283; a NERV API job found the work done. 2026-12-12: opened; first step B-048-T01.
 **Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #230, #236 with green PR CI; released in 0.22.0 (tag v0.22.0); main CI failures in the last 30 runs (#339, #357) are F-052 e2e and a checkout step, not this record; released in v0.22.0. 2026-12-10: recorded from 𖣂 NERV:B-313-T01 (Queue A batch 12), which waits on a release that carries B-027-T01. PR / evidence: Recorded in [#230](https://github.com/voidbrain/bricks/pull/230)
 
 **Estimates:** No remaining effort.
