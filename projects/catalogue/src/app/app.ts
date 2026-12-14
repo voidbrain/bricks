@@ -2848,6 +2848,7 @@ export class App {
   /**
    * B-046-T01: short cells (ID with its icon, count, day, state, actions) stay on one line; only Title wraps.
    * B-047-T01: the rows come in the host's order, shown and sortable in the # column, the default sort.
+   * F-044-T04: each action shows a short word and names its record for screen readers ("Open F-141").
    */
   protected readonly recordColumns: readonly TableColumn[] = [
     { id: 'rank', label: '#', order: true, align: 'end' },
@@ -2895,8 +2896,8 @@ export class App {
       act: {
         kind: 'actions',
         actions: [
-          { id: 'open', label: 'Open' },
-          { id: 'check', label: 'Check' },
+          { id: 'open', label: 'Open', name: `Open ${id}` },
+          { id: 'check', label: 'Check', name: `Check ${id}` },
         ],
       },
     },

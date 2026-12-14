@@ -34,7 +34,10 @@ export interface TableLinkCell {
 
 export interface TableActionItem {
   readonly id: string;
+  /** The button's visible text, and its accessible name unless `name` gives one. */
   readonly label: string;
+  /** F-044-T04: the button's accessible name when the short `label` does not say what it acts on ("Open Local core"); start it with the label. */
+  readonly name?: string;
   readonly tone?: 'accent' | 'danger' | 'neutral';
 }
 
@@ -303,6 +306,7 @@ function tokenColor(token: string | undefined): string | null {
                               type="button"
                               class="action"
                               [attr.data-tone]="a.tone ?? 'neutral'"
+                              [attr.aria-label]="a.name ?? null"
                               (click)="
                                 cellAction.emit({
                                   rowId: row.id,
