@@ -95,6 +95,13 @@ test.describe('bx-file-drop (F-043-T01)', () => {
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
+        // A refusal shown, so its --bx-danger text is checked too.
+        await drop(
+          page
+            .locator('[data-testid="variant-preview"] [data-testid="file-drop"] .bx-file-drop')
+            .first(),
+          ['notes.txt'],
+        );
         expect(
           await axe(page, '[data-testid="variant-preview"] [data-testid="file-drop"]'),
           `${theme}·${mode}`,

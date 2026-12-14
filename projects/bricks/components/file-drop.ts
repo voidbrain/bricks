@@ -12,6 +12,8 @@ export interface FileDropLabels {
   wrongType: string;
   /** Why a file over `maxBytes` was refused, after its name. */
   tooLarge: string;
+  /** Why a file after the first was refused when `multiple` is off, after its name. */
+  onlyOne: string;
 }
 
 const LABELS: FileDropLabels = {
@@ -20,7 +22,10 @@ const LABELS: FileDropLabels = {
   hint: '',
   wrongType: 'not an accepted type',
   tooLarge: 'larger than the limit',
+  onlyOne: 'only one file is taken',
 };
+
+let nextId = 0;
 
 /** True when `file` matches one entry of an `accept` list: `.ext`, `type/*` or an exact type; an empty list takes any. */
 function accepts(accept: string, file: File): boolean {
@@ -47,6 +52,7 @@ function accepts(accept: string, file: File): boolean {
  * with the same check and the same `filesChosen` either way. An `accept` list and a `maxBytes` limit refuse a file
  * with its name and the reason, announced; the rest are emitted. The picker opens from a real button, so the keyboard
  * and screen readers reach it; the picker is cleared after each choice, so the same file can be chosen again.
+ * With `multiple` off the first accepted file is taken and the others are refused as such.
  * `disabled` keeps the button focusable (aria-disabled) but opens nothing and takes no drop.
  */
 @Component({
@@ -60,14 +66,17 @@ function accepts(accept: string, file: File): boolean {
       (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
     >
-      <p class="bx-file-drop-prompt">{{ words().prompt }}</p>
+      @if (words().prompt) {
+        <p class="bx-file-drop-prompt">{{ words().prompt }}</p>
+      }
       @if (words().hint) {
-        <p class="bx-file-drop-hint">{{ words().hint }}</p>
+        <p class="bx-file-drop-hint" [id]="hintId">{{ words().hint }}</p>
       }
       <button
         type="button"
         class="bx-file-drop-choose"
         [attr.aria-disabled]="disabled() || null"
+        [attr.aria-describedby]="words().hint ? hintId : null"
         (click)="open(picker)"
       >
         {{ words().choose }}
@@ -84,8 +93,8 @@ function accepts(accept: string, file: File): boolean {
     <div role="alert">
       @if (refused().length) {
         <ul class="bx-file-drop-refused">
-          @for (r of refused(); track $index) {
-            <li>{{ r }}</li>
+          @for (r of refused(); track r) {
+            <li>{{ r.text }}</li>
           }
         </ul>
       }
@@ -154,8 +163,12 @@ export class BxFileDrop {
 
   protected readonly words = computed(() => ({ ...LABELS, ...this.labels() }));
   protected readonly dragging = signal(false);
-  /** One line per file refused by the last drop or choice: its name and the reason. */
-  protected readonly refused = signal<string[]>([]);
+  /**
+   * One line per file refused by the last drop or choice: its name and the reason. New objects each time, so the
+   * alert's lines are drawn again and a repeated refusal is announced again.
+   */
+  protected readonly refused = signal<{ text: string }[]>([]);
+  protected readonly hintId = `bx-file-drop-${nextId++}-hint`;
 
   protected open(picker: HTMLInputElement): void {
     if (!this.disabled()) picker.click();
@@ -192,10 +205,13 @@ export class BxFileDrop {
     const words = this.words();
     const max = this.maxBytes();
     const taken: File[] = [];
-    const refused: string[] = [];
-    for (const file of this.multiple() ? files : files.slice(0, 1)) {
-      if (!accepts(this.accept(), file)) refused.push(`${file.name}: ${words.wrongType}`);
-      else if (max !== null && file.size > max) refused.push(`${file.name}: ${words.tooLarge}`);
+    const refused: { text: string }[] = [];
+    const refuse = (file: File, reason: string) =>
+      refused.push({ text: `${file.name}: ${reason}` });
+    for (const file of files) {
+      if (!accepts(this.accept(), file)) refuse(file, words.wrongType);
+      else if (max !== null && file.size > max) refuse(file, words.tooLarge);
+      else if (taken.length && !this.multiple()) refuse(file, words.onlyOne);
       else taken.push(file);
     }
     this.refused.set(refused);
