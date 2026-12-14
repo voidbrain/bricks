@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-003",
-  "kind": "feature",
-  "title": "Components, patterns and the live-view helper, on demand",
-  "priority": "P3",
-  "opened": "2026-11-25",
-  "reviewed": "2026-12-02"
-}
