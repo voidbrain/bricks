@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-057-T01",
+  "parent": "F-057",
+  "title": "bx-sparkline: a small trend line of recent samples, no axes",
+  "goal": "Show a recent trend in a small space, for bx-usage-meter and any tile",
+  "status": "planned",
+  "acceptance": [
+    "bx-sparkline: an SVG polyline of up to a few hundred numeric samples (oldest first), optional fixed min and max (else from the data), a gap for a null sample, the line in a token colour with an optional fill below; no axes, labels or table; height from an input (default 24 px), width fills its container",
+    "Accessible: role img with a label the host gives and a short summary (latest, min, max) in its description; no motion, so reduced motion needs nothing; drawing a new sample redraws only the path",
+    "Unit and browser tests, axe clean in every theme, catalogue demo; reuses chart-base scaling where it fits instead of a second scale helper"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed: a small SVG part beside the existing bx-line-chart. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 323,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
