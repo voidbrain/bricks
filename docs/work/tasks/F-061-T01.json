@@ -47,7 +47,12 @@
     "estimateAgentHours": 2,
     "ownerHours": 0
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 337,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "library"
   ]
