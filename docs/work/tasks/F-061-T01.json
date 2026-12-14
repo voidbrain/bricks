@@ -4,7 +4,7 @@
   "parent": "F-061",
   "title": "bx-filter-chip: \"N of M\" chip that opens a toggle list",
   "goal": "A chip that shows how many of a filter's options are on and opens their toggles, so an app can show its active filter outside the search popover",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Demand: NERV (owner 2026-12-14 in chat: \"in graph page (and other) i cannot filter by project?\", then \"ok filter\"): the panel-head project chip on the Workshop, River, Timeline and Backlog; NERV's record names this step",
     "bx-filter-chip in projects/bricks/components: the chip reads \"N of M <noun>\" (for example \"3 of 11 projects\"; all on reads \"All <noun>\"), the noun and every word an input, with Italian and English catalogue cases",

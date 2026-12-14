@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-filter-chip` (F-061-T01, for 𖣂 NERV's panel-head project filter, F-217): a chip that reads "3 of 11 projects" ("All projects" with every option on) and opens a panel of `bx-toggle`s, one per option (icon hidden from the name, the label read as text), with a reset that switches every option on; `[(on)]` two-way, Escape or a click outside closes it and returns focus to the chip; `noun`, `ofWord`, `allText` and `resetLabel` translate it. Nothing breaks.
 - `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
 - `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
 - The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
