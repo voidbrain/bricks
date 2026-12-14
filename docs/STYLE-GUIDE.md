@@ -125,6 +125,7 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 | `bx-combobox` | `components` | WAI-ARIA filterable select over `ComboboxOption[]` built on `bx-listbox`: optional `group`, `rank` and `hint`, type-to-filter by label, hint and group with the match marked in label and hint (F-018-T03), sort switch (`given`, `alpha`, `rank` highest first), empty-state text, bound like `bx-select`; emits `touch` on blur. The popup is an overlay under the input at the control's width (`--bx-combobox-popover-z`): opening it never moves the page; it always opens downward An option is active as soon as the list opens: the chosen one, else the first enabled one; a typed filter makes its first match active (F-006-T20). |
 | `bx-icon-button` | `components` | an icon-only button: `label` is its accessible name and its tooltip on hover and focus (Escape hides it; text on `--bx-text` with no border, so it never reads as a second button; it starts at the button's start, or at its end in the inline-end half of its clipping container, and stays inside that container and the screen, B-038); `kind` `button`, `toggle` (`aria-pressed`) or `switch` (`role="switch"`, `aria-checked`) bound with `[(on)]`, the on state a filled box with a bar under the icon; `size` `md` (36 px) or `sm` (24 px), 44 px on a coarse pointer; disabled stays in place and focusable (`aria-disabled`); emits `pressed` |
 | `bx-copy-block` | `components` | a command or chat text to paste (F-047-T01, for 𖣂 NERV F-207-T01): monospace on `--bx-surface-sunken` with a border, lines kept, long lines scrolling inside the block (it takes focus, so arrow keys scroll it); a small `bx-icon-button` (`copy` icon) named by `copyLabel` in the host's words puts exactly `text` on the clipboard, and a polite status says `copiedLabel` ("Copied") under it. A refused clipboard claims nothing; a new text clears the note |
+| `bx-mock-compare` | `components` | an approved mock beside the built page (F-052, for 𖣂 NERV:F-181-T34 and 🗿 Clay:F-001-T04): `pictures` (`MockPicture`: `src`, `alt`, `caption`, optional `date` and ISO `datetime`) and a `built` screenshot or an empty dashed slot saying `emptyLabel`, each captioned and dated, in a grid that wraps at 320 px; the match line `state` is in the host's words, `--bx-ok` when `matches`, else `--bx-warn`. With a screenshot, a Beside | Over switch (`aria-pressed`, `[(mode)]`): Over stacks the screenshot on the chosen mock (`[(chosen)]`, a Mock select for several) and a native range slider named `fadeLabel` (0 to 100 % in steps of 5, `aria-valuetext` in %) sets the screenshot's opacity (`[(fade)]`) |
 | `bx-toggle` | `components` | accessible binary switch (`role="switch"`) bound with `[(checked)]`, `[formField]` or a reactive form control; emits `touch` on blur |
 | `bx-swipe-confirm` | `components` | swipe to confirm a consequential action, with a tap fallback (F-046-T01, for 𖣂 NERV's Land card): a drag of the `--bx-accent` thumb to the end of the track (pointer or touch; vertical scrolling still works) emits `confirm` once, a partial or cancelled drag springs back; the track shows `hint` in `--bx-text-muted` and is hidden from screen readers, and a button beside it, named and worded with `label` (the host's words, such as "Land #12"), confirms by a tap, a key, a switch or a screen reader; `disabled`; after a confirm both stay done (the thumb at the end, the button disabled), so the host draws a new one to ask again; the spring-back stops under `prefers-reduced-motion`; at 320 px the button wraps under the track |
 | `bx-form-field` | `components` | a labelled wrapper for one control: the label wraps it, `hint` and `error` are linked with `aria-describedby`, an error marks the control `aria-invalid` and is announced (`role="alert"`), `required` adds `aria-required` and a marker; the field owns the wiring, so do not also bind `ariaDescribedBy` or `invalid` on the control inside |
@@ -186,6 +187,24 @@ Each component is shown in every theme in the catalogue (`npm start`). Component
 ### Dependency lines
 
 One line style, one part (`BxDependencyLines`, B-040), drawn by `bx-work-graph` and `bx-river`; a component that draws what waits on what uses it, never its own curves. Each line is a `.bx-wg-edge` path of 1.5 px in `--bx-border` ending in an arrowhead (`M 0 1 L 10 5 L 0 9`, filled `--bx-border`); lit (in the hovered, focused or selected chain), hovered or focused it turns `--bx-accent` at 2.5 px with an accent arrowhead, on the critical path `--bx-accent` at 3 px; a line to what waits is dashed `6 3`; a kind the host draws apart (`dashed`, such as bx-work-graph's `dashedKinds` for order lines) is dotted `2 4` (F-017-T27). Under it a transparent 12 px hit path takes the pointer; each line is a focusable button named "{from word} {from} {to word} {to}" (the host's words) and emits `lineSelect` on a click, Enter or Space. The host routes the paths; the part draws them. No motion, so reduced motion needs nothing.
+
+## UI families
+
+<!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
+
+The solution's list: consuming projects point here and record their local exceptions in their own style guides.
+
+| Family | Shared part | Sizes or variants | Local exceptions (reason) |
+|---|---|---|---|
+| Step or item | `bx-step-card` | state word, project mark, area colour and pattern | — |
+| Group of steps | `bx-group-panel` | `kind` | — |
+| Panel | `bx-card` | `heading`, `headingLevel` | — |
+| Dialog or popup | `bx-dialog`, `bx-menu` | — | — |
+| Row in a list | `bx-list-row`, `bx-status-row` (with a status) | — | — |
+| Table | `bx-data-table` | sortable columns | — |
+| Chart | `bx-chart-frame` with `bx-line-chart`, `bx-bar-chart`, `bx-stacked-bar-chart`, `bx-donut-chart`, `bx-sunburst-chart` | — | — |
+| Status mark | `bx-badge` | tones accent, ok, warn, danger, info, neutral; `appearance` | — |
+| Dependency lines | `BxDependencyLines` | — | — |
 
 ## Live views
 
