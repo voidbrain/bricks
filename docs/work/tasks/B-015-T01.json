@@ -44,6 +44,10 @@
     {
       "pr": 202,
       "note": "batch 7, recorded"
+    },
+    {
+      "pr": 358,
+      "note": "fix; awaiting CI"
     }
   ]
 }
