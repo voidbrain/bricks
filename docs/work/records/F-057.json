@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-057",
+  "kind": "feature",
+  "title": "bx-usage-meter: a value against its limit, with a sparkline of the last minutes",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

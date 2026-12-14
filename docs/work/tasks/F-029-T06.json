@@ -42,12 +42,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-07",
-    "agentHours": 0.5,
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 0.5 h to 0.25 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and release steps took half or less (F-004-T06 2 h to 0.25 h, F-005-T02 1 h to 0.5 h). Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0.25,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5,
+    "estimateAgentHours": 0.25,
     "ownerHours": 0
   },
   "areas": [
