@@ -501,7 +501,7 @@ const SPRITE =
           (photoRemoved)="removePhoto($event)"
         />
         <bx-photo-strip
-          [photos]="photos().slice(0, 1)"
+          [photos]="firstPhoto()"
           [busy]="true"
           error="Could not remove the photo. Try again."
           [labels]="{ choose: 'Add photos (busy)' }"
@@ -1661,6 +1661,7 @@ export class App {
       alt: `Lantern Hill photo ${i + 1}`,
     })),
   );
+  protected readonly firstPhoto = computed(() => this.photos().slice(0, 1));
   private addedPhotos = 0;
   protected addPhotos(files: File[]): void {
     this.photos.update((photos) => [
