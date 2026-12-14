@@ -454,3 +454,56 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
     expect(el.querySelectorAll('li')[3]!.querySelector(':scope > .bx-bb-you')).not.toBeNull();
   });
 });
+
+// F-033-T30 (owner 2026-12-14 on NERV's River, "really not the same" as the approved mock mock2-1440.png, band B·7):
+// a stacked band is its head and its cards only; the step now's card is marked for its accent outline; each card's
+// edge takes its step's category colour (violet for an owner check).
+describe('BxBatchBand stacked, second look (F-033-T30)', () => {
+  const kind = (colorSlot: 'series-blue' | 'series-green' | 'series-violet') => ({
+    area: colorSlot,
+    colorSlot,
+    pattern: 'solid' as const,
+  });
+  const card = (id: string) => ({ id, title: `Step ${id}`, stateWord: 'code · to do', meta: '1 h' });
+  const b7: BatchBandItem = {
+    ...batch,
+    time: '20:40',
+    note: 'F-185-T06 now · F-033-T07 ~00:00',
+    done: 1,
+    total: 4,
+    steps: [
+      { id: 'S-1', state: 'done', card: card('S-1'), category: kind('series-blue') },
+      { id: 'S-2', state: 'running', card: card('S-2'), category: kind('series-blue') },
+      { id: 'S-3', state: 'todo', card: card('S-3'), category: kind('series-green') },
+      { id: 'S-4', state: 'todo', owner: true, card: card('S-4'), category: kind('series-violet') },
+    ],
+  };
+
+  it('draws no meter and no note under its head; a band not stacked keeps both', () => {
+    const { el } = make({ batch: b7, stacked: true });
+    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(el.querySelector('.bx-bb-note')).toBeNull();
+    expect(el.querySelector('.bx-bb-head')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Q1·7 Queue 1 running 20:40 · 1/4 done · 9.5 h left',
+    );
+    const flat = make({ batch: b7 }).el;
+    expect(flat.querySelector('bx-meter')).not.toBeNull();
+    expect(flat.querySelector('.bx-bb-note')).not.toBeNull();
+  });
+
+  it("marks the step now's card, and only it, for the accent outline", () => {
+    const { el } = make({ batch: b7, stacked: true });
+    const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.hasAttribute('data-now'))).toEqual([true, false, false]);
+  });
+
+  it("edges each card in its step's category colour, violet included", () => {
+    const { el } = make({ batch: b7, stacked: true });
+    const open = [...el.querySelectorAll<HTMLElement>('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.style.getPropertyValue('--bx-sc-edge'))).toEqual([
+      'var(--bx-series-blue)',
+      'var(--bx-series-green)',
+      'var(--bx-series-violet)',
+    ]);
+  });
+});

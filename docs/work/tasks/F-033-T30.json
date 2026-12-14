@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-033-T30",
+  "parent": "F-033",
+  "title": "Stacked batch band and step card as the mock, second look: no meter or note, running outlines, kind edges, the owner's face",
+  "goal": "A stacked river band and its step cards look like NERV's approved mock mock2-1440.png (B·7, B·8)",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-14 in chat on NERV#1681's River: the step cards 'are really not the same' as the approved mock docs/design/river-v2/mock2-1440.png (NERV). Differences in Bricks: a stacked band (B·7) still draws its meter and its note under the head; the running band and its step now have no accent outline; a card's edge ignores the band's category colour (bx-step-card sets --bx-sc-tone on its own box, so bx-batch-band's edge never wins); no violet slot for an owner check's edge; no owner face before the ID",
+    "A stacked band draws its head on one line and no meter or note (the folded band keeps both, owner 2026-12-11); a running band's frame and its step now's card are outlined in the accent, the card's coloured edge kept; a queued band stays dashed; a card's edge takes its step's category colour, and WorkGraphAreaColor gains series-violet outside the area cycle; a StepCardItem with owner true shows the face icon before its mark in the two-line row. Specs first; catalogue River mock sample as the mock; e2e and axe in every theme; a screenshot beside the mock"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

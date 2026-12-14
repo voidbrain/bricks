@@ -1680,3 +1680,20 @@ describe('BxRiver pool flow (F-033-T22)', () => {
     ).toEqual([true, true]);
   });
 });
+
+// F-033-T31 (owner 2026-12-14, NERV's approved mock mock2-1440.png): the head's toggle says Stacked while it is on.
+describe('BxRiver queue head toggle words (F-033-T31)', () => {
+  it('says Stack, or Stacked while pressed, with the copy icon; its name is the shown word and the queue', () => {
+    const { fixture, el } = make({ stacked: ['Queue B'] });
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.bx-rv-head button.bx-rv-stack')];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Stack', 'Stacked']);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Stack Queue A',
+      'Stacked Queue B',
+    ]);
+    expect(buttons[1]!.querySelector('bx-icon')?.getAttribute('name')).toBe('copy');
+    fixture.componentRef.setInput('labels', { stack: 'Impila', stacked: 'Impilata' });
+    fixture.detectChanges();
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Impila', 'Impilata']);
+  });
+});
