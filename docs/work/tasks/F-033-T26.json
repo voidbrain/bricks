@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-033-T26",
+  "parent": "F-033",
+  "title": "Stacked batch band as the mock: done steps folded first, only the next steps as cards, a queued band folded to its count",
+  "goal": "Stacked batch band as the mock: done steps folded first, only the next steps as cards, a queued band folded to its count",
+  "status": "implemented",
+  "acceptance": [
+    "Seen 2026-12-14 by 𖣂 NERV:F-181-T33 (Queue A batch 58) comparing NERV's River with its approved mock mock2-1440.png: a stacked running band (B·7 6/10) reads \"✓ 6 done ▸\" first and then only its next four steps as cards; a queued band of a stacked queue (B·8) is one line \"8 steps ▸ · 16 h\" under its head. bx-batch-band today puts the done fold after the open cards, draws the tick row whenever a step has a state (so a host that wants the done fold gets both), lists every open step as a card (a 10-step batch fills a 1036 px window and pushes the next batch and the pool below the fold) and gives a queued band every card",
+    "Stacked: no tick row; the done steps folded into one bx-disclosure \"✓ N done\" above the cards; at most a host-set number of open cards (`openCards`, default 4), the rest in a \"+ N more\" disclosure; a queued stacked band folds its cards into \"N steps · H h\" that opens on a click. Each card on two lines as the mock: project mark, ID and title cut with an ellipsis on the first; the host's words (kind and state, from `stateWord`) at the start and its meta (hours and ETA) at the end of the second. Every word an input, English by default; catalogue sample; spec committed failing first; axe clean in every theme and at 320 px; a picture beside the mock in the evidence"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 332,
+      "note": "recorded"
+    },
+    {
+      "pr": 333,
+      "note": "implemented, River as the mock with F-033-T25"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
