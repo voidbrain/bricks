@@ -6,6 +6,16 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Added
+- `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
+- `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
+- The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
+
+### Changed
+- `bx-batch-band` stacked as NERV's approved mock (F-033-T26, for 𖣂 NERV:F-181-T33): a stacked band draws no step icons; its done steps fold first into "✓ N done", at most `openCards` (default 4) open steps show as two-line cards and the rest fold into "+ N more" (`labels.more`); a queued stacked band folds every card into "8 steps · 16 h" (`labels.stepCount`, `labels.hours`) that opens on a click.
+- `bx-river` Landing as NERV's approved mock (F-033-T27, for 𖣂 NERV:F-181-T33): the zone head carries each landing train and its merged count at its right end ("Train #1478 · 1 of 3 merged"); the train is one bordered box, its head (label, state badge, "started 22:10 · about 22:40") over one row of PR chips, with the meter between them unless `trainMeter` is off; the meter's words moved to the zone head.
+- `bx-calendar` planner cells as NERV's approved mock (F-033-T25, for 𖣂 NERV:F-181-T33): the night first and the session beside it in one row of icons down to a cell about two icons wide (it stacked them below 6em before), every cell of a row as tall as the tallest, the session as the `face` icon, and a chip too narrow for its time shows its icon alone (the time stays in its name and title).
+
 ## [0.33.0] - 2026-12-13
 
 ### Added

@@ -124,6 +124,8 @@ export interface RiverTrain {
   readonly reruns?: number;
   /** Expected merge time in the host's words (F-033-T17). */
   readonly expectedMerge?: string;
+  /** F-033-T27: when the train started, in the host's words ("22:10"), after `labels.started`. */
+  readonly started?: string;
 }
 
 /** A job state's default word (F-033-T17): a cancelled job had no runner. */
@@ -274,6 +276,8 @@ export interface RiverLabels {
   readonly trainChecks: string;
   /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
   readonly merged: string;
+  /** F-033-T27: before a landing train's `started` time, "started 22:10". */
+  readonly started: string;
   /** Names the pool under the queues (F-033-T08). */
   readonly pool: string;
   /**
@@ -342,6 +346,7 @@ const DEFAULT_LABELS: RiverLabels = {
   pr: 'PR',
   trainChecks: 'checks {state}',
   merged: '{merged} of {total} merged',
+  started: 'started',
   pool: 'Not in a batch yet',
   poolView: 'View',
   flow: 'Flow',
@@ -574,7 +579,11 @@ export function riverAllLinks(
         @for (zone of zones; track zone) {
           @if (zone === 'running' && landing().length) {
             <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
-              <span class="bx-rv-zone-label" aria-hidden="true">{{ words().landing }}</span>
+              <!-- F-033-T27: as NERV's mock, the landing trains and their merged counts at the right of the head. -->
+              <p class="bx-rv-landing-head">
+                <span class="bx-rv-zone-label" aria-hidden="true">{{ words().landing }}</span>
+                <span class="bx-rv-landing-count">{{ landingText() }}</span>
+              </p>
               @for (t of landing(); track t.id) {
                 <ng-container *ngTemplateOutlet="train; context: { $implicit: t }" />
               }
@@ -775,16 +784,13 @@ export function riverAllLinks(
           @if (t.reruns !== undefined) {
             <span class="bx-rv-train-reruns">{{ rerunText(t.reruns) }}</span>&ngsp;
           }
-          @if (t.expectedMerge) {
-            <span class="bx-rv-train-eta">{{ t.expectedMerge }}</span>
+          @if (t.started || t.expectedMerge) {
+            <span class="bx-rv-train-eta">{{ etaText(t) }}</span>
           }
         </p>
-        @if (t.prs.length) {
-          <!-- Owner 2026-12-11: a train's progress bar, its PRs merged out of its PRs, in words. -->
-          <p class="bx-rv-train-progress">
-            <bx-meter [label]="mergedText(t)" [value]="mergedCount(t)" [max]="t.prs.length" tone="ok" />
-            <span class="bx-rv-train-merged" aria-hidden="true">{{ mergedText(t) }}</span>
-          </p>
+        @if (t.prs.length && trainMeter()) {
+          <!-- Owner 2026-12-11: a train's progress bar, its PRs merged out of its PRs; the words are in the zone head. -->
+          <bx-meter class="bx-rv-train-progress" [label]="mergedText(t)" [value]="mergedCount(t)" [max]="t.prs.length" tone="ok" />
         }
         <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
         @if (t.jobs?.length) {
@@ -1110,14 +1116,25 @@ export function riverAllLinks(
       font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-train-progress {
-      display: grid;
-      grid-template-columns: minmax(0, 12rem) auto;
-      align-items: center;
+      max-inline-size: 12rem;
+    }
+    /* F-033-T27: the train as one compact box, as NERV's mock. */
+    .bx-rv-train {
+      padding: var(--bx-space-2) var(--bx-space-3);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+    }
+    .bx-rv-landing-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       gap: var(--bx-space-2);
       margin: 0;
+    }
+    .bx-rv-landing-count {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
-      white-space: nowrap;
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-prs {
       font-size: var(--bx-font-size-sm);
@@ -1364,6 +1381,8 @@ export class BxRiver {
   readonly parked = input<readonly RiverBlocker[]>([]);
   /** Merge trains (F-033-T07), oldest first: the landed ones group the past, the others fill the Landing zone. */
   readonly trains = input<readonly RiverTrain[]>([]);
+  /** F-033-T27: a landing train's meter of PRs merged under its head; off, the zone head's words alone say it. */
+  readonly trainMeter = input(true);
   /** What a what-if moved (F-033-T12): a change label in the warning tone, with the words, on each. */
   readonly changes = input<readonly RiverChange[]>([]);
   /** The what-if being previewed: its summary line with Apply and Discard, and the A/B split with a baseline. */
@@ -1526,6 +1545,17 @@ export class BxRiver {
       .replace('{total}', String(t.prs.length));
   }
   protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
+  /** F-033-T27: the zone head's right end, "Train #1478 · 1 of 3 merged" for each landing train. */
+  protected readonly landingText = computed(() =>
+    this.landing()
+      .map((t) => (t.prs.length ? `${t.label} · ${this.mergedText(t)}` : t.label))
+      .join(' · '),
+  );
+  /** F-033-T27: "started 22:10 · about 22:40". */
+  protected etaText(t: RiverTrain): string {
+    const started = t.started ? `${this.words().started} ${t.started}` : null;
+    return [started, t.expectedMerge].filter(Boolean).join(' · ');
+  }
   /** F-033-T19: the landed trains opened by a click on their row. */
   private readonly pastOpen = signal<ReadonlySet<string>>(new Set());
   protected togglePast(id: string): void {
