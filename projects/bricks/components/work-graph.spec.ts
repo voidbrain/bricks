@@ -971,3 +971,48 @@ describe('BxWorkGraph selection by modifier clicks and lasso (F-017-T15)', () =>
     expect(el.querySelector('.bx-wg-lasso')).toBeNull();
   });
 });
+
+describe('BxWorkGraph text list rows are step cards (B-021-T01)', () => {
+  it('each Text list row is a bx-step-card row with project, area, kind, state, hours and slack; dependencies and unlocks stay on the row', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) =>
+      ns.map((n) => ({
+        ...n,
+        project: 'Relay',
+        projectIcon: '🛰',
+        area: n.id === 'A' ? 'Web' : 'Core',
+        categoryIcon: 'code',
+        categoryLabel: 'Code',
+      })),
+    );
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    const rows = [...el.querySelectorAll<HTMLElement>('[data-testid="bx-wg-text-list"] li')];
+    expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
+    expect(el.querySelector('.bx-wg-row')).toBeNull();
+    const b = rows[1]!;
+    const card = b.querySelector('bx-step-card .bx-sc[data-size="row"]')!;
+    expect(card).not.toBeNull();
+    expect(card.classList.contains('critical')).toBe(true);
+    const button = card.querySelector<HTMLButtonElement>('button')!;
+    expect(button.querySelector('.bx-sc-mark')!.textContent!.trim()).toBe('🛰');
+    expect(button.querySelector('.bx-sc-cat')).not.toBeNull();
+    expect(button.getAttribute('aria-label')).toBe(
+      'Relay · Code · B · Build · ready · 3h · critical',
+    );
+    // The area's colour on the card's edge, its name and the project's name in words on the row.
+    expect((card as HTMLElement).style.getPropertyValue('--bx-sc-tone')).toContain('--bx-series');
+    const words = b.textContent!.replace(/\s+/g, ' ');
+    expect(words).toContain('Relay');
+    expect(words).toContain('Core');
+    expect(words).toContain('Depends on: A');
+    expect(words).toContain('Unlocks: C');
+    expect(b.querySelector('.bx-wg-rank')!.textContent!.trim()).toBe('2');
+    const slackRow = rows[0]!.textContent!.replace(/\s+/g, ' ');
+    expect(slackRow).toContain('1h');
+    button.click();
+    expect(f.componentInstance.picked()).toBe('B');
+  });
+});
