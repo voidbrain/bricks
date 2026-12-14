@@ -4,7 +4,8 @@ describe('icon foundations', () => {
   it('ships a small set, each drawn on the same 24 px box', () => {
     expect(ICON_VIEWBOX).toBe('0 0 24 24');
     expect(ICON_NAMES.length).toBeGreaterThanOrEqual(10);
-    // A small set, grown on real demand (41 with F-017-T16's runner, 47 with F-033-T24's dot and circle).
+    // A small set, grown on real demand (41 with F-017-T16's runner, 47 with F-033-T24's dot and circle, 48 with
+    // F-033-T25's face).
     expect(ICON_NAMES.length).toBeLessThanOrEqual(48);
     expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
   });
