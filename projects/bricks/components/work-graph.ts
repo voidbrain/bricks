@@ -1412,7 +1412,7 @@ export class BxWorkGraph {
   }
 
   private cancelLeave(): void {
-    if (this.leaveTimer) clearTimeout(this.leaveTimer);
+    if (this.leaveTimer !== null) clearTimeout(this.leaveTimer);
     this.leaveTimer = null;
   }
 

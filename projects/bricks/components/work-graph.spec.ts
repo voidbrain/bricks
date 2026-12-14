@@ -822,6 +822,7 @@ describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
 describe('BxWorkGraph hover grace (B-022-T01)', () => {
   function setup() {
     vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { label: 'Ship', rank: 4 })]);
     f.componentInstance.edges.update((es) => [...es, { from: 'C', to: 'D', critical: false }]);
@@ -834,70 +835,57 @@ describe('BxWorkGraph hover grace (B-022-T01)', () => {
   }
 
   it('keeps the highlight for 150 ms after the pointer leaves a card, then returns to normal', () => {
-    try {
-      const { f, card, role } = setup();
-      card('B').dispatchEvent(new PointerEvent('pointerenter'));
-      card('B').dispatchEvent(new PointerEvent('pointerleave'));
-      f.detectChanges();
-      expect(role('B')).toBe('focus');
-      vi.advanceTimersByTime(149);
-      f.detectChanges();
-      expect(role('B')).toBe('focus');
-      vi.advanceTimersByTime(1);
-      f.detectChanges();
-      expect(role('B')).toBeNull();
-      expect(f.componentInstance.focused).toEqual(['B', null]);
-    } finally {
-      vi.useRealTimers();
-    }
+    const { f, card, role } = setup();
+    card('B').dispatchEvent(new PointerEvent('pointerenter'));
+    card('B').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    vi.advanceTimersByTime(149);
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    vi.advanceTimersByTime(1);
+    f.detectChanges();
+    expect(role('B')).toBeNull();
+    expect(f.componentInstance.focused).toEqual(['B', null]);
   });
 
   it('switches straight to the next card entered within the delay, with no normal frame', () => {
-    try {
-      const { f, card, role } = setup();
-      card('A').dispatchEvent(new PointerEvent('pointerenter'));
-      card('A').dispatchEvent(new PointerEvent('pointerleave'));
-      f.detectChanges();
-      vi.advanceTimersByTime(60);
-      card('C').dispatchEvent(new PointerEvent('pointerenter'));
-      f.detectChanges();
-      expect(role('C')).toBe('focus');
-      expect(role('A')).toBe('needs');
-      vi.advanceTimersByTime(500);
-      f.detectChanges();
-      expect(role('C')).toBe('focus');
-      expect(f.componentInstance.focused).toEqual(['A', 'C']);
-    } finally {
-      vi.useRealTimers();
-    }
+    const { f, card, role } = setup();
+    card('A').dispatchEvent(new PointerEvent('pointerenter'));
+    card('A').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    vi.advanceTimersByTime(60);
+    card('C').dispatchEvent(new PointerEvent('pointerenter'));
+    f.detectChanges();
+    expect(role('C')).toBe('focus');
+    expect(role('A')).toBe('needs');
+    vi.advanceTimersByTime(500);
+    f.detectChanges();
+    expect(role('C')).toBe('focus');
+    expect(f.componentInstance.focused).toEqual(['A', 'C']);
   });
 
   it('moves the highlight at once on focus changes', () => {
-    try {
-      const { f, card, role } = setup();
-      const title = (id: string) => card(id).querySelector('.bx-wg-title')!;
-      title('B').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-      f.detectChanges();
-      expect(role('B')).toBe('focus');
-      title('B').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-      f.detectChanges();
-      expect(role('B')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+    const { f, card, role } = setup();
+    const title = (id: string) => card(id).querySelector('.bx-wg-title')!;
+    title('B').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    title('B').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    f.detectChanges();
+    expect(role('B')).toBeNull();
   });
 
   it('clears the timer on destroy', () => {
-    try {
-      const { f, card } = setup();
-      card('B').dispatchEvent(new PointerEvent('pointerenter'));
-      card('B').dispatchEvent(new PointerEvent('pointerleave'));
-      f.destroy();
-      vi.advanceTimersByTime(500);
-      expect(f.componentInstance.focused).toEqual(['B']);
-    } finally {
-      vi.useRealTimers();
-    }
+    const { f, card } = setup();
+    card('B').dispatchEvent(new PointerEvent('pointerenter'));
+    const before = vi.getTimerCount();
+    card('B').dispatchEvent(new PointerEvent('pointerleave'));
+    expect(vi.getTimerCount()).toBe(before + 1);
+    f.destroy();
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(before);
+    vi.advanceTimersByTime(500);
+    expect(f.componentInstance.focused).toEqual(['B']);
   });
 });
 
