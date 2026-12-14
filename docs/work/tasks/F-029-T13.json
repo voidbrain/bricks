@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-029-T13",
+  "parent": "F-029",
+  "title": "bx-gantt: a pointer drag scrolls the chart near its edges, and touch drags from a row's label",
+  "goal": "A bar or group dragged with the pointer can reach rows out of view, and on touch a drag can start from a row's label as well as its handle or bar",
+  "status": "planned",
+  "acceptance": [
+    "Found in F-029-T05's review (2026-12-14): the chart scrolls inside a box at most `--bx-gantt-max-height` tall, and a pointer drag cannot reach rows out of view (the keyboard path can); on touch a drag starts only from a handle or a bar, a press on a label or group toggle pans the page",
+    "Near the box's top or bottom edge a drag scrolls the box; decide with the owner whether a touch on a row's label drags or pans, and record it",
+    "Unit tests; Playwright with axe in every theme"
+  ],
+  "dependsOn": [
+    "F-029-T05"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "e2e/catalogue.spec.ts"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}

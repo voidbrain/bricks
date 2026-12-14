@@ -608,6 +608,25 @@ describe('BxGantt drag and keyboard move (F-029-T05)', () => {
     expect(f.componentInstance.moves).toEqual([]);
   });
 
+  it('focus leaving the handle (a click elsewhere) ends a keyboard move, and the chart never takes focus back', async () => {
+    const { f, el, key, rows, live } = setup();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    const handle = '[data-gantt-handle="S-01"]';
+    key(handle, ' ');
+    key(handle, 'ArrowDown');
+    outside.focus();
+    await Promise.resolve();
+    f.detectChanges();
+    expect(live()).toBe('Move of Tokens cancelled.');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'group:Docs', 'S-03']);
+    // A later redraw (a fold) leaves the focus where the user put it.
+    el.querySelector<HTMLButtonElement>('[data-gantt-group="Docs"]')!.click();
+    f.detectChanges();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
+
   it('a group row moves with its bars and emits groupMove', () => {
     const { f, key, rows, live } = setup();
     const handle = '[data-gantt-group-handle="Docs"]';

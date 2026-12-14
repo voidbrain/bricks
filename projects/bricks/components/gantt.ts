@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   afterRenderEffect,
   computed,
@@ -168,12 +169,6 @@ function formatDay(day: number): string {
 @Component({
   selector: 'bx-gantt',
   imports: [BxIcon, BxStepCard],
-  host: {
-    '(document:pointermove)': 'onPointerMove($event)',
-    '(document:pointerup)': 'onPointerUp($event)',
-    '(document:pointercancel)': 'onPointerCancel()',
-    '(document:keydown.escape)': 'onPointerCancel()',
-  },
   template: `
     <div class="bx-gantt" data-testid="bx-gantt">
       <div class="bx-gantt-head">
@@ -387,9 +382,9 @@ function formatDay(day: number): string {
                           barPlaceholder="…"
                           [describedBy]="openItem() === item.id ? popoverId(item.id) : null"
                           (open)="onBarOpen($event)"
-                          (mouseenter)="openItem.set(item.id)"
+                          (mouseenter)="peek(item.id)"
                           (mouseleave)="close(item.id)"
-                          (focusin)="openItem.set(item.id)"
+                          (focusin)="peek(item.id)"
                           (focusout)="close(item.id)"
                           (keydown.escape)="openItem.set(null)"
                         />
@@ -902,8 +897,11 @@ export class BxGantt {
         if (!key) return;
         const handle = this.host.querySelector<HTMLElement>(key);
         if (handle && this.host.ownerDocument.activeElement !== handle) handle.focus();
+        // Once dropped, the handle is focused where the host's items put it, once: never later.
+        if (handle && !this.moving()) this.focusKey.set(null);
       },
     });
+    inject(DestroyRef).onDestroy(() => this.release());
   }
 
   /** F-029-T01: the navigation's words. */
@@ -1175,19 +1173,63 @@ export class BxGantt {
     }
   }
 
-  /** Focus leaving for another element ends the keyboard move; a handle drawn anew (no next element) keeps it. */
+  /**
+   * Focus leaving the handle (a Tab, a click elsewhere) ends a keyboard move; a handle drawn anew (gone from the page)
+   * or focused again once its row moved keeps it.
+   */
   protected onHandleBlur(ev: FocusEvent): void {
-    if (!ev.relatedTarget) return;
-    this.focusKey.set(null);
-    if (this.moving() && !this.pressed) this.cancel();
+    const handle = ev.target as HTMLElement;
+    queueMicrotask(() => {
+      if (!handle.isConnected || this.host.ownerDocument.activeElement === handle) return;
+      this.focusKey.set(null);
+      if (this.moving() && !this.pressed) this.cancel();
+    });
   }
 
+  /** A bar's details open on hover and focus, never during a move. */
+  protected peek(id: string): void {
+    if (!this.moving()) this.openItem.set(id);
+  }
+
+  /** A press on a movable row listens to the document until it ends, so an idle chart listens to nothing. */
   protected press(ev: PointerEvent, kind: 'item' | 'group', key: string): void {
-    if (!this.movable() || this.moving() || ev.button !== 0) return;
+    if (!this.movable() || this.moving() || this.pressed || ev.button !== 0) return;
     this.pressed = { kind, key, x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+    const doc = this.host.ownerDocument;
+    const move = (e: PointerEvent) => this.onPointerMove(e);
+    const up = (e: PointerEvent) => this.onPointerUp(e);
+    const cancel = () => this.onPointerCancel();
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !this.moving()) return;
+      // Consumed: an enclosing dialog does not close too.
+      e.preventDefault();
+      e.stopPropagation();
+      this.onPointerCancel();
+    };
+    doc.addEventListener('pointermove', move);
+    doc.addEventListener('pointerup', up);
+    doc.addEventListener('pointercancel', cancel);
+    doc.addEventListener('keydown', escape, true);
+    this.release = () => {
+      doc.removeEventListener('pointermove', move);
+      doc.removeEventListener('pointerup', up);
+      doc.removeEventListener('pointercancel', cancel);
+      doc.removeEventListener('keydown', escape, true);
+      this.pressed = null;
+      this.release = () => undefined;
+    };
   }
 
-  protected onPointerMove(ev: PointerEvent): void {
+  /** Ends a press: stops listening to the document. */
+  private release: () => void = () => undefined;
+
+  /** The click that follows a pointer drag neither opens a bar nor folds a group. */
+  private swallowClick(): void {
+    this.dropped = true;
+    setTimeout(() => (this.dropped = false));
+  }
+
+  private onPointerMove(ev: PointerEvent): void {
     const p = this.pressed;
     if (!p || ev.pointerId !== p.id) return;
     if (!this.moving()) {
@@ -1212,20 +1254,19 @@ export class BxGantt {
     if (at !== null) this.moveTo(at);
   }
 
-  protected onPointerUp(ev: PointerEvent): void {
-    const p = this.pressed;
-    if (!p || ev.pointerId !== p.id) return;
-    this.pressed = null;
+  private onPointerUp(ev: PointerEvent): void {
+    if (ev.pointerId !== this.pressed?.id) return;
+    this.release();
     if (!this.moving()) return;
     this.drop();
-    this.dropped = true;
-    setTimeout(() => (this.dropped = false));
+    this.swallowClick();
   }
 
-  protected onPointerCancel(): void {
-    if (!this.pressed) return;
-    this.pressed = null;
-    if (this.moving()) this.cancel();
+  private onPointerCancel(): void {
+    this.release();
+    if (!this.moving()) return;
+    this.cancel();
+    this.swallowClick();
   }
 
   private pickUp(kind: 'item' | 'group', key: string): void {
