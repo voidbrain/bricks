@@ -574,8 +574,10 @@ test.describe('catalogue', () => {
       // Alt+Shift+ArrowLeft on Build (left half) narrows it and Tests' left edge follows (they share it).
       await win('build').focus();
       await page.keyboard.press('Alt+Shift+ArrowLeft');
+      await expect
+        .poll(async () => Math.round((await box('build')).width))
+        .toBe(Math.round(area.width / 2 - 16));
       const [b3, t3] = [await box('build'), await box('tests')];
-      expect(Math.round(b3.width)).toBe(Math.round(area.width / 2 - 16));
       expect(Math.abs(b3.x + b3.width - t3.x)).toBeLessThan(1.5);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="window-layout"]`)

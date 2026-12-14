@@ -95,12 +95,17 @@ type Row = { readonly more: string } | { readonly result: SearchResult };
                   type="button"
                   class="bx-sp-toggle"
                   [attr.aria-pressed]="projectsOn().includes(p.id)"
-                  [attr.aria-label]="p.icon ? p.label : null"
                   [attr.title]="p.label"
                   (pointerdown)="$event.preventDefault()"
                   (click)="projectsOn.set(flip(projectsOn(), p.id))"
                 >
-                  {{ p.icon ?? p.label }}
+                  <!-- B-024-T01: the icon is hidden and the name is text, so the name holds what is read. -->
+                  @if (p.icon) {
+                    <span aria-hidden="true">{{ p.icon }}</span>
+                    <span class="bx-sr-only">{{ p.label }}</span>
+                  } @else {
+                    {{ p.label }}
+                  }
                 </button>
               }
             </div>

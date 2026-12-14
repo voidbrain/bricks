@@ -127,8 +127,10 @@ describe('BxSearchPopover', () => {
     expect(fieldButtons[0]!.getAttribute('aria-pressed')).toBe('false');
 
     const projectButtons = el.querySelectorAll('[role="group"][aria-label="Projects"] button');
-    expect(projectButtons[1]!.textContent?.trim()).toBe('🧱');
-    expect(projectButtons[1]!.getAttribute('aria-label')).toBe('Bricks');
+    // B-024-T01 (requirement changed): the icon is hidden and the name is visually hidden text, no aria-label.
+    expect(projectButtons[1]!.querySelector('[aria-hidden="true"]')!.textContent?.trim()).toBe('🧱');
+    expect(projectButtons[1]!.querySelector('.bx-sr-only')!.textContent?.trim()).toBe('Bricks');
+    expect(projectButtons[1]!.hasAttribute('aria-label')).toBe(false);
     expect(projectButtons[1]!.getAttribute('title')).toBe('Bricks');
     (projectButtons[1] as HTMLButtonElement).click();
     fixture.detectChanges();

@@ -26,6 +26,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-calendar` planner cells as NERV's approved mock (F-033-T25, for 𖣂 NERV:F-181-T33): the night first and the session beside it in one row of icons down to a cell about two icons wide (it stacked them below 6em before), every cell of a row as tall as the tallest, the session as the `face` icon, and a chip too narrow for its time shows its icon alone (the time stays in its name and title).
 
 ### Fixed
+- `bx-search-popover` project toggles (B-024-T01, found by 𖣂 NERV:B-307-T01): a toggle with an icon hides the icon from screen readers and carries the project's name as visually hidden text instead of an `aria-label`, so a letter icon (𖣂) no longer fails axe's label-content-name-mismatch; the title and the pressed state are unchanged. Nothing breaks.
 
 ## [0.33.0] - 2026-12-13
 
