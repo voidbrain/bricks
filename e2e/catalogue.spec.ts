@@ -2626,6 +2626,12 @@ test.describe('catalogue', () => {
         // A stacked band: no meter, no note; the running frame and the step now's card in the accent.
         await expect(b7.locator('bx-meter')).toHaveCount(0);
         await expect(b7.locator('.bx-bb-note')).toHaveCount(0);
+        // The one-line head whole in the mock's 240 px column (owner 2026-12-14: cut after "6/10" before); the
+        // monospace themes (eva, simple) still cut it with an ellipsis, every word in its name.
+        if (theme === 'base' || theme === 'plain')
+          expect(
+            await b7.locator('.bx-bb-meta').evaluate((m) => m.scrollWidth <= m.clientWidth),
+          ).toBe(true);
         await expect(b7.locator('.bx-bb-frame')).toHaveCSS('border-top-color', accent);
         const cards = b7.locator('.bx-bb-stack > bx-step-card .bx-sc');
         await expect(cards.first()).toHaveCSS('border-top-color', accent);
@@ -2732,7 +2738,8 @@ test.describe('catalogue', () => {
           await river.scrollIntoViewIfNeeded();
           const band = river.locator('bx-batch-band[data-batch-id="m-a14"]');
           const head = band.locator('.bx-bb-head');
-          await expect(head).toHaveText(/^\s*A·14\s*running\s*21:30 · 3\/10 done · 9 h left\s*$/);
+          // F-033-T30: the mock sample says the count without a word, as the mock ("3/10").
+          await expect(head).toHaveText(/^\s*A·14\s*running\s*21:30 · 3\/10 · 9 h left\s*$/);
           await expect(band.locator('.bx-bb-steps li')).toHaveCount(10);
           await expect(band.locator('.bx-bb-note')).toHaveText('F-181-T13 now · F-170-T16 ~00:40');
           if (width === 1440) {

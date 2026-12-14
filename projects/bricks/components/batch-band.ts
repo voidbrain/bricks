@@ -346,7 +346,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       gap: var(--bx-space-1);
       inline-size: 100%;
       box-sizing: border-box;
-      padding: var(--bx-space-2) var(--bx-space-3);
+      /* F-033-T30: the mock's tighter inset, so the one-line head fits a 240 px column. */
+      padding: var(--bx-space-2);
       border: 0;
       border-radius: var(--bx-radius);
       background: transparent;
@@ -368,7 +369,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-head {
       display: flex;
       align-items: center;
-      gap: var(--bx-space-2);
+      gap: var(--bx-space-1);
       white-space: nowrap;
     }
     .bx-bb-label {
@@ -388,14 +389,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-note {
       margin: 0;
-      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      padding: 0 var(--bx-space-2) var(--bx-space-2);
       white-space: nowrap;
     }
     .bx-bb-steps {
       display: flex;
       gap: var(--bx-space-1);
       margin: 0;
-      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      padding: 0 var(--bx-space-2) var(--bx-space-2);
       list-style: none;
     }
     .bx-bb-steps li {

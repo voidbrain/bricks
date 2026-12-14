@@ -865,6 +865,7 @@ const SPRITE =
         [labels]="{
           past: 'Past: scroll up for earlier trains',
           pool: 'Not in a batch yet · Workshop order · each queue picks from the top',
+          done: '',
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
