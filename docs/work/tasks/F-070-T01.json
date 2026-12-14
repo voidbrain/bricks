@@ -40,7 +40,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 389,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "adoption"
   ]
