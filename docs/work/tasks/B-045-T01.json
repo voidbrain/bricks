@@ -42,6 +42,10 @@
     {
       "pr": 279,
       "note": "changelog line moved to 0.26.0"
+    },
+    {
+      "pr": 372,
+      "note": "closed in the 2026-12-14 sweep"
     }
   ],
   "areas": [

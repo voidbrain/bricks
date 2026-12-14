@@ -43,6 +43,10 @@
     {
       "pr": 299,
       "note": "released in 0.30.0"
+    },
+    {
+      "pr": 372,
+      "note": "closed in the 2026-12-14 sweep"
     }
   ],
   "areas": [

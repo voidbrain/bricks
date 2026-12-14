@@ -35,6 +35,10 @@
     {
       "pr": 318,
       "note": "Harness reconcile to 13.1.1"
+    },
+    {
+      "pr": 372,
+      "note": "closed in the 2026-12-14 sweep"
     }
   ],
   "areas": [
