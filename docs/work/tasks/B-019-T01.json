@@ -47,7 +47,7 @@
     },
     {
       "pr": 379,
-      "note": "decided: drop the root version (private, no version); test in tools/root-manifest.test.mjs"
+      "note": "decided: the root stays private at version 0.0.0 (no version broke npm sbom); test in tools/root-manifest.test.mjs"
     }
   ],
   "category": "docs"
