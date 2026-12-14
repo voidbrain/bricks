@@ -2673,6 +2673,16 @@ test.describe('catalogue', () => {
         await expect(b7.locator('.bx-bb-stack-toggle')).toHaveAttribute('aria-pressed', 'true');
         const a14Toggle = a14.locator('.bx-bb-stack-toggle');
         await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
+        // Owner 2026-12-14: the toggle sits inside the band, below its last line, never on its edge or over a line.
+        for (const band of [b7, a14]) {
+          const box = (await band.locator('.bx-bb-frame').boundingBox())!;
+          const toggle = (await band.locator('.bx-bb-stack-toggle').boundingBox())!;
+          expect(toggle.y + toggle.height).toBeLessThanOrEqual(box.y + box.height);
+          expect(toggle.x + toggle.width).toBeLessThanOrEqual(box.x + box.width);
+          const above = band.locator('.bx-bb-frame > :not(.bx-bb-stack-toggle)').last();
+          const last = (await above.boundingBox())!;
+          expect(toggle.y).toBeGreaterThanOrEqual(last.y + last.height - 0.5);
+        }
         await a14Toggle.click();
         await expect(a14Toggle).toHaveAttribute('aria-pressed', 'true');
         await expect(a14.locator('.bx-bb-stack')).toHaveCount(1);
