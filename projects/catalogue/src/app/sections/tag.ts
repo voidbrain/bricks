@@ -1,0 +1,19 @@
+import { Component, input } from '@angular/core';
+import { CATALOGUE_STYLES } from '../catalogue-styles';
+import { BxTag } from '@voidbrain/bricks/components';
+
+@Component({
+  selector: 'cat-tag-section',
+  imports: [BxTag],
+  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  template: `
+  <h3>Tag</h3>
+  <div class="row">
+    <bx-tag>sector-north</bx-tag>
+    <bx-tag [removable]="true" [removeLabel]="'Remove sector-east in ' + key()">sector-east</bx-tag>
+  </div>
+  `,
+})
+export class CatTagSection {
+  readonly key = input.required<string>();
+}
