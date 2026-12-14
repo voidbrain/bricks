@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-054-T02",
+  "parent": "F-054",
+  "title": "Board: a project card item (icon, title, description field)",
+  "goal": "A schema of projects is drawn from ready-made cards",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
+    "A 'project' item kind: icon (an emoji or Bricks icon), title, and an editable description field; validated by the board schema (lengths within BOARD_LIMITS) and added through the add operation; movable and resizable like a box; named for screen readers by title",
+    "Unit and browser tests, axe clean in every theme, catalogue demo"
+  ],
+  "dependsOn": [
+    "F-054-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 317,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
