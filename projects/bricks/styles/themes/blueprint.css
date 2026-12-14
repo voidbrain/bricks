@@ -2,7 +2,7 @@
  * Theme "blueprint" (F-053-T01, for 🏗️ Blueprints and 🗿 Clay's mocks): a technical drawing and a typed report. Light
  * is paper: an off-white sheet, dark ink, a faint grid. Dark is a blueprint: a deep blue sheet with white and cyan
  * lines. Typewriter type (Special Elite, Apache-2.0, self-hosted in styles/fonts/, a monospace fallback) and square
- * corners. Light by default; data-bx-mode="dark" changes it. It takes the blue accent only, drawn in its own ink.
+ * corners. Light by default; data-bx-mode="dark" changes it. The grid is drawn on an element marked bx-sheet. It takes the blue accent only, drawn in its own ink.
  * The dark rule redefines every literal colour the light one sets, so a nested theme never inherits the other mode.
  */
 @font-face {
@@ -61,8 +61,11 @@
   --bx-series-violet: #d3b8ff;
   --bx-blueprint-grid: rgb(244 248 255 / 0.1);
 }
-/* The grid, over the foundations' background shorthand (it loads later at the same specificity, hence the repeat). */
-[data-bx-theme='blueprint'][data-bx-theme] {
+/*
+ * The grid, on a drawing sheet the host marks with `bx-sheet` (other themes draw nothing there). Not on the themed
+ * element itself: text straight on a background image leaves axe unable to measure its contrast.
+ */
+[data-bx-theme='blueprint'] .bx-sheet {
   background-image:
     linear-gradient(var(--bx-blueprint-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--bx-blueprint-grid) 1px, transparent 1px);

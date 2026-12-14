@@ -3227,7 +3227,7 @@ test.describe('catalogue', () => {
     expect((await read()).radius).toBe('0px');
   });
 
-  test('blueprint theme (F-053-T01): typewriter type self-hosted, square corners, a grid, paper light by default and blueprint blue in dark; axe in both modes', async ({
+  test('blueprint theme (F-053-T01): typewriter type self-hosted, square corners, a grid on a bx-sheet, paper light by default and blueprint blue in dark; axe in both modes', async ({
     page,
   }) => {
     const section = page.locator('section[data-bx-theme="blueprint"]');
@@ -3237,7 +3237,13 @@ test.describe('catalogue', () => {
         return {
           font: s.fontFamily,
           scheme: s.colorScheme,
-          grid: s.backgroundImage,
+          grid: (() => {
+            const sheet = el.appendChild(document.createElement('div'));
+            sheet.className = 'bx-sheet';
+            const image = getComputedStyle(sheet).backgroundImage;
+            sheet.remove();
+            return image;
+          })(),
           surface: s.getPropertyValue('--bx-surface').trim(),
           radius: getComputedStyle(el.querySelector('bx-card .card')!).borderTopLeftRadius,
         };
