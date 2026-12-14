@@ -6150,10 +6150,11 @@ test.describe('catalogue', () => {
         await expect(chip.locator('.bx-cal-chip-words')).toBeHidden();
         expect(await cut(chip), theme).toEqual([]);
       }
-      // B-044-T01 (deliberate change): a chip with a start time too narrow for icon and time on one line shows the time alone
-      await expect(session.locator('bx-icon')).toBeHidden();
+      // F-033-T25 (deliberate change, was B-044-T01's time alone): a planner chip beside the other, too narrow for its
+      // time, shows its icon alone; the time stays in its name and title
+      await expect(session.locator('bx-icon')).toBeVisible();
       await expect(night.locator('bx-icon')).toBeVisible();
-      await expect(session.locator('.bx-cal-chip-time')).toHaveText('19:00');
+      await expect(session.locator('.bx-cal-chip-time')).toBeHidden();
       await expect(session).toHaveAttribute('title', '19:00 Review');
       await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);
       await expect(night).toHaveAttribute('title', '6 h · night');
