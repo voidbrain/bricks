@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-029-T14",
+  "parent": "F-029",
+  "title": "bx-calendar: a draft step in a night, drawn dashed and said in words",
+  "goal": "The owner sees which steps of a night are drafts waiting for Confirm and which are confirmed",
+  "status": "planned",
+  "acceptance": [
+    "For 𖣂 NERV:F-170-T33 (night drafts, owner 2026-12-13: \"Run at night adds the step to the night queue's next batch as a dashed draft, shown in the River and on that night in the calendar\")",
+    "CalendarItem takes an optional draft flag: the item's card draws a dashed border and says it in the host's words (a `draftLabel` input, English by default), so the dash is never the only cue",
+    "Unit tests committed failing first; a catalogue demo; Playwright with axe in every theme, light and dark; 320 px"
+  ],
+  "dependsOn": [
+    "F-029-T11"
+  ],
+  "resources": [
+    "projects/bricks/components/calendar.ts",
+    "projects/bricks/components/calendar.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1.5,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
