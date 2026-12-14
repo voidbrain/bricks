@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-058-T02",
+  "parent": "F-058",
+  "title": "Live append with auto-scroll, and a tick strip of actions coloured by result",
+  "goal": "Follow a running job live, and see its actions at a glance in the panel header and on the River's running step",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~23:58: newest at the bottom with auto-scroll that stops when the owner scrolls up; a small horizontal strip of action ticks, coloured by result, as a compact overview; clicking a tick jumps to its row",
+    "bx-timeline appends rows live: a new row (or a fold growing) scrolls into view only while the owner is at the bottom; scrolling up stops it and a \"Jump to latest\" control (with the count of new rows) brings it back; new rows announced in a polite live region at most once per few seconds; reduced motion scrolls without animation",
+    "A tick strip part (one tick per action or fold, coloured by result with the ok, warn, danger and neutral tokens plus a shape or word for the state, never colour alone; a label per tick with kind, result and time; keyboard reachable as one group with arrow keys): clicking or Enter on a tick opens and focuses its row in the timeline; usable alone (no timeline) in a compact size for 𖣂 NERV's River running step",
+    "Unit and browser tests (auto-scroll on and off, jump to latest, tick to row, keyboard), axe clean in every theme, 390 px, catalogue demo with a fake live job; released together with F-058-T01"
+  ],
+  "dependsOn": [
+    "F-058-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed: scroll tracking, a small strip part, tests and the release. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 324,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
