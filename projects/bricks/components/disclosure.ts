@@ -11,9 +11,14 @@ import { BxIcon } from './icon';
   imports: [BxIcon],
   template: `
     <details class="disclosure" [open]="open()" (toggle)="onToggle($event)">
-      <summary class="summary">
-        <bx-icon class="chevron" name="chevron-right" />
+      <summary class="summary" [attr.data-marker-end]="markerEnd() ? '' : null">
+        @if (!markerEnd()) {
+          <bx-icon class="chevron" name="chevron-right" />
+        }
         <span class="text">{{ summary() }}</span>
+        @if (markerEnd()) {
+          <bx-icon class="chevron" name="chevron-right" />
+        }
       </summary>
       <div class="content"><ng-content /></div>
     </details>
@@ -50,6 +55,8 @@ import { BxIcon } from './icon';
 })
 export class BxDisclosure {
   readonly summary = input.required<string>();
+  /** F-033-T30: the chevron after the summary text ("✓ 6 done ▸"), as NERV's River mock. */
+  readonly markerEnd = input(false);
   readonly open = model(false);
 
   protected onToggle(event: Event): void {

@@ -1710,8 +1710,9 @@ test.describe('catalogue', () => {
       await expect(ticks.getByRole('img', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
       await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
       await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
-      // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
-      await expect(stacked.locator('bx-meter[role="meter"]')).toHaveAttribute('aria-valuenow', '2');
+      // F-033-T30 (deliberate change, NERV's mock B·7; owner 2026-12-14: a folded band keeps its bar): a stacked
+      // band has no bar.
+      await expect(stacked.locator('bx-meter')).toHaveCount(0);
       await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
       await stacked.locator('.bx-bb-stack summary').first().click();
       await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(3);
@@ -2743,7 +2744,8 @@ test.describe('catalogue', () => {
             const icons = (await band.locator('.bx-bb-steps').boundingBox())!;
             expect(icons.height).toBeLessThan(40);
             const qhead = river.locator('.bx-rv-head').first();
-            await expect(qhead).toHaveText(/^\s*Queue A\s*claude\s*Stack\s*⋯\s*$/);
+            // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on the head.
+            await expect(qhead).toHaveText(/^\s*Queue A\s*claude\s*⋯\s*$/);
             expect((await qhead.boundingBox())!.y).toBeGreaterThan(
               (await river.locator('.bx-rv-now').boundingBox())!.y,
             );
@@ -3349,7 +3351,7 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('river (F-033-T11): narrow queue columns, a later queue dashed, Stack per queue, a Now button; one line each; axe in every theme', async ({
+  test('river (F-033-T11): narrow queue columns, a later queue dashed, no Stack on the heads, a Now button; one line each; axe in every theme', async ({
     page,
   }) => {
     for (const theme of THEMES) {
@@ -3373,16 +3375,14 @@ test.describe('catalogue', () => {
       ).toBeVisible();
       for (const head of await cols.all())
         expect((await head.boundingBox())!.height).toBeLessThan(44);
-      const stack = river.getByRole('button', { name: 'Stack Queue C' });
-      await expect(stack).toHaveAttribute('aria-pressed', 'false');
-      await stack.click();
-      await expect(stack).toHaveAttribute('aria-pressed', 'true');
+      // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on a queue head; each band has its own (the
+      // "river as the mock, second look" test).
+      await expect(river.getByRole('button', { name: 'Stack Queue C' })).toHaveCount(0);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river-queues"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-      await stack.click();
     }
     // A Now button shows once the now line is scrolled out of the river's area, and brings it back.
     await page.setViewportSize({ width: 1440, height: 400 });

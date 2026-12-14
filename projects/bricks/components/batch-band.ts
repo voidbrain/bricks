@@ -237,14 +237,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       <!-- F-033-T26: as NERV's mock: the done steps folded first, the next ones as cards, the rest folded. -->
       <div class="bx-bb-stack">
         @if (queued()) {
-          <bx-disclosure [summary]="queuedText()">
+          <bx-disclosure [markerEnd]="true" [summary]="queuedText()">
             @for (s of cards(); track s.id) {
               <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
             }
           </bx-disclosure>
         } @else {
           @if (doneCards().length) {
-            <bx-disclosure [summary]="'✓ ' + doneCards().length + ' ' + words().done">
+            <bx-disclosure [markerEnd]="true" [summary]="'✓ ' + doneCards().length + ' ' + words().done">
               @for (s of doneCards(); track s.id) {
                 <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
               }
@@ -254,7 +254,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
           }
           @if (moreCards().length) {
-            <bx-disclosure [summary]="'+ ' + moreCards().length + ' ' + words().more">
+            <bx-disclosure [markerEnd]="true" [summary]="'+ ' + moreCards().length + ' ' + words().more">
               @for (s of moreCards(); track s.id) {
                 <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
               }
@@ -271,6 +271,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         [item]="s.card"
         [attr.title]="s.card.id + ' ' + s.card.title"
         [style.--bx-sc-edge]="s.edge"
+        [attr.data-edge-pattern]="s.pattern"
         [attr.data-now]="s.now ? '' : null"
         (open)="stepOpen.emit($event)"
       />
@@ -311,13 +312,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       flex: 1 1 0;
       min-inline-size: 0;
     }
+    /* F-033-T31: a handle on the frame's bottom edge at its end, so the head keeps the column's whole width (the
+       mock's one-line head at 240 px). */
+    .bx-bb-frame {
+      position: relative;
+    }
     .bx-bb-stack-toggle {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: -12px;
+      inset-inline-end: var(--bx-space-2);
       display: inline-grid;
-      flex: none;
       place-items: center;
       inline-size: 24px;
       block-size: 24px;
-      margin: var(--bx-space-2) var(--bx-space-2) 0 0;
       padding: 0;
       border: var(--bx-line-width) solid var(--bx-control-border, var(--bx-border));
       border-radius: var(--bx-radius-sm);
@@ -586,6 +594,7 @@ export class BxBatchBand {
         now: s.state === 'running',
         card: s.card!,
         edge: s.category ? AREA_COLOR_TOKEN[s.category.colorSlot] : null,
+        pattern: s.category && s.category.pattern !== 'solid' ? s.category.pattern : null,
       })),
   );
   private readonly undone = computed(() => this.cards().filter((c) => !c.done));

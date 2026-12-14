@@ -408,6 +408,32 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
     .bx-sc[data-size='full'].has-zone {
       padding-inline-start: calc(var(--bx-space-2) + 20px);
     }
+    /* F-033-T30 (owner 2026-12-14, "try area"): the edge carries the host's area pattern too, over the edge colour. */
+    :host([data-edge-pattern]) .bx-sc[data-size='row']::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: -4px;
+      inline-size: 4px;
+      pointer-events: none;
+    }
+    :host([data-edge-pattern='stripe']) .bx-sc[data-size='row']::before {
+      background: repeating-linear-gradient(0deg, transparent 0 4px, var(--bx-surface-raised) 4px 6px);
+    }
+    :host([data-edge-pattern='diag']) .bx-sc[data-size='row']::before {
+      background: repeating-linear-gradient(45deg, transparent 0 3px, var(--bx-surface-raised) 3px 5px);
+    }
+    :host([data-edge-pattern='dots']) .bx-sc[data-size='row']::before {
+      background: radial-gradient(circle, var(--bx-surface-raised) 1px, transparent 1.5px) 0 0 / 4px 4px;
+    }
+    :host([data-edge-pattern='grid']) .bx-sc[data-size='row']::before {
+      background:
+        repeating-linear-gradient(0deg, transparent 0 3px, var(--bx-surface-raised) 3px 4px),
+        repeating-linear-gradient(90deg, transparent 0 2px, var(--bx-surface-raised) 2px 3px);
+    }
+    :host([data-edge-pattern='band']) .bx-sc[data-size='row']::before {
+      background: repeating-linear-gradient(0deg, transparent 0 8px, var(--bx-surface-raised) 8px 12px);
+    }
     /* F-033-T30: a host's edge colour (bx-batch-band's step category) wins over the card's own tone. */
     .bx-sc[data-size='row'] {
       padding: var(--bx-space-1) var(--bx-space-2);
