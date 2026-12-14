@@ -41,11 +41,11 @@ test.describe('bx-file-drop (F-043-T01)', () => {
     const taken = (theme: string) => demo(theme).locator('p.hint');
 
     const base = demo('base');
+    // Listen first: the interception starts before the key, or the native picker opens unseen.
+    const chooserOpened = page.waitForEvent('filechooser');
     await base.getByRole('button', { name: 'Choose files', exact: true }).focus();
-    const [chooser] = await Promise.all([
-      page.waitForEvent('filechooser'),
-      page.keyboard.press('Enter'),
-    ]);
+    await page.keyboard.press('Enter');
+    const chooser = await chooserOpened;
     expect(chooser.isMultiple()).toBe(true);
     await chooser.setFiles([
       { name: 'bracket.stl', mimeType: 'application/octet-stream', buffer: Buffer.from('solid') },
@@ -59,8 +59,11 @@ test.describe('bx-file-drop (F-043-T01)', () => {
     ]);
 
     const plain = demo('plain');
+    // Listen first: the interception starts before the key, or the native picker opens unseen.
+    const againOpened = page.waitForEvent('filechooser');
     await plain.getByRole('button', { name: 'Choose files', exact: true }).focus();
-    const [again] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press(' ')]);
+    await page.keyboard.press(' ');
+    const again = await againOpened;
     await again.setFiles({ name: 'PLATE.3MF', mimeType: '', buffer: Buffer.from('zip') });
     await expect(taken('plain')).toHaveText('Taken: PLATE.3MF');
 
