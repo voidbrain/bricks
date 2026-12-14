@@ -737,6 +737,8 @@ test.describe('catalogue', () => {
           await rules.hover();
           await expect(tip).toBeVisible();
           await expect(tip).toContainText('Keep the rules working');
+          await page.keyboard.press('Escape');
+          await expect(tip).toBeHidden();
           await page.mouse.move(0, 0);
           await expect(tip).toBeHidden();
           await rules.focus();
@@ -758,12 +760,12 @@ test.describe('catalogue', () => {
           }
           // F-044-T07: no row selected by default; a click selects one, sorting keeps it.
           const row = (name: string) => table.locator('tbody tr', { hasText: name });
-          await expect(table.locator('tbody tr[aria-selected]')).toHaveCount(0);
+          await expect(table.locator('tbody tr[aria-current]')).toHaveCount(0);
           await table.getByRole('button', { name: 'Antenna' }).click();
-          await expect(row('Antenna')).toHaveAttribute('aria-selected', 'true');
-          await expect(row('Relay')).toHaveAttribute('aria-selected', 'false');
+          await expect(row('Antenna')).toHaveAttribute('aria-current', 'true');
+          await expect(row('Relay')).not.toHaveAttribute('aria-current');
           await table.getByRole('button', { name: 'Project' }).click();
-          await expect(table.locator('tbody tr').first()).toHaveAttribute('aria-selected', 'true');
+          await expect(table.locator('tbody tr').first()).toHaveAttribute('aria-current', 'true');
           await table.getByRole('button', { name: 'Project' }).click();
           await table.getByRole('button', { name: 'Project' }).click();
           // The selected row's start bar keeps 3:1 against the table, its fill differs from the other rows.
@@ -787,7 +789,7 @@ test.describe('catalogue', () => {
               const bar = shadow.match(/rgba?\([^)]*\)|color\([^)]*\)/)![0];
               const table = getComputedStyle(td.closest('table')!).backgroundColor;
               const [hi, lo] = [lum(px(bar)), lum(px(table))].sort((a, b) => b - a);
-              const other = td.closest('tbody')!.querySelector('tr[aria-selected="false"] td')!;
+              const other = td.closest('tbody')!.querySelector('tr:not([aria-current]) td')!;
               return {
                 ratio: (hi! + 0.05) / (lo! + 0.05),
                 fill: getComputedStyle(td).backgroundColor,
@@ -800,7 +802,7 @@ test.describe('catalogue', () => {
           const italian = demo.locator('bx-data-table[lang="it"]');
           await expect(italian.getByRole('button', { name: 'Regole funzionanti' })).toBeVisible();
           await expect(italian.locator('tbody tr', { hasText: 'Antenna' })).toHaveAttribute(
-            'aria-selected',
+            'aria-current',
             'true',
           );
           const results = await new AxeBuilder({ page })
