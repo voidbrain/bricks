@@ -10,6 +10,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 2 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 7 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
@@ -2108,6 +2109,9 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 ### B-048
 
 **Chart series repeat the same colour and pattern after six series**
+### B-027
+
+**bx-menu: a menu opened near the right edge wraps its labels; on macOS axe cannot decide a wrapped item's contrast**
 
 | Signal | Priority | Status | Effort |
 |:---:|---|---|---|
@@ -2120,11 +2124,127 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | **Issue** | Owner 2026-12-12 in chat, NERV's Summary chart legend of eleven projects: "shouldnt project color pattern be unique?": Bricks and Hobo are both green hatch, Clay and NERV both orange dots; seriesPattern(index) and the default tones both take index % 6, so series 1 and 7 match |
 | **Reproduce** | A chart with seven or more series: the seventh looks like the first |
 | **Check** | Spec failing first: every series up to tones × patterns (36) gets a distinct tone and pattern pair (the pattern steps once per full turn of the tones), in the legend, the chart and the data table; a host's own tone per series keeps a unique pattern; catalogue, axe, every theme |
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.22.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-10 by 𖣂 NERV:B-313-T01 (Queue A batch 12): `.bx-menu` is `position: fixed` with no width, so its width shrinks to the room left of where it opens; near the right edge (NERV's card menu at 390 px, opened at x ≈ 223) it is 160 px and a longer label ("Dai priorità a questo") wraps to two lines on macOS fonts. Axe then leaves that item's colour contrast undecided ("partially overlaps other elements"). `place()` clamps x after measuring, so the menu could have its natural width and still fit. With `.bx-menu { inline-size: max-content }` injected, NERV's test passes on a Mac. |
+| **Reproduce** | NERV `test/workshop-card-menu.browser.mjs` (it) on a Mac: axe with the menu open at 390 px fails on the second item; or in the catalogue, open a bx-menu at a point near the right edge of a 390 px page with a label longer than 160 px. |
+| **Check** | `B-027-T01`: a test committed failing first: a bx-menu opened near the right edge keeps each label on one line (its natural width, at most the viewport minus the edges) and stays inside the screen; axe in every theme at 390 px. |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-14: Shipped in #283 (Queue B batch 19), released 0.27.0 (#284); main CI run 49292470637 green at c3fe7c2, which contains #283; a NERV API job found the work done. 2026-12-12: opened; first step B-048-T01.
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #230, #236 with green PR CI; released in 0.22.0 (tag v0.22.0); main CI failures in the last 30 runs (#339, #357) are F-052 e2e and a checkout step, not this record; released in v0.22.0. 2026-12-10: recorded from 𖣂 NERV:B-313-T01 (Queue A batch 12), which waits on a release that carries B-027-T01. PR / evidence: Recorded in [#230](https://github.com/voidbrain/bricks/pull/230)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-029
+
+**bx-menu: reopened after the window shrinks, the menu has no left or top and draws off its place**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.22.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-11 by 🧱 Bricks:B-027-T01 (Queue A batch 16): in the catalogue at 1280 px a bx-menu opened at a point near the right edge, closed with Escape, then the window set to 390 px and the menu opened again at x = 223: its `style` is empty (no `left`, no `top`), so the fixed menu draws at its static place, off screen (its box at y ≈ 1413 in an 800 px window). Not yet explained; a phone turned with a menu used before could show it. |
+| **Reproduce** | The B-027-T01 e2e test with the bounds check put back after the resize (`e2e/catalogue.spec.ts`). |
+| **Check** | `B-029-T01`: a test committed failing first: a bx-menu reopened after the window narrows is placed inside the screen (left and top set), in every theme. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #236, #237 with green PR CI; released in 0.22.0 (tag v0.22.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.22.0. 2026-12-11 (Queue A batch 17): B-029-T01 implemented, e2e test failing first: the empty style came from a point with no coordinates (Playwright dispatchEvent makes a plain contextmenu Event); bx-menu opens at its anchor then. B-029-T02 recorded: the catalogue menu tests should dispatch a real MouseEvent. 2026-12-11: recorded from 🧱 Bricks:B-027-T01 (Queue A batch 16). PR / evidence: Recorded in [#236](https://github.com/voidbrain/bricks/pull/236)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-041
+
+**bx-river drops a stacked band's step card click**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.27.0.
+
+| | |
+|---|---|
+| **Issue** | bx-batch-band emits stepOpen when a card of its stacked look is clicked, but bx-river's band template binds only (open) and (itemSelect), so a host of bx-river never hears which step card was clicked. Found 2026-12-11 by 𖣂 NERV:F-181-T16 (river v2 Stack): a stacked queue's step cards cannot open NERV's task panel |
+| **Reproduce** | Catalogue river sample with stacked set to true: click a step card in a stacked band; bx-river emits nothing (its stepOpen fires only for pool and outside cards) |
+| **Check** | B-041-T01: bx-river passes a stacked band's stepOpen on through its own stepOpen output (the card's id); spec committed failing first; no release |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #270, #280 with green PR CI; released in 0.27.0 (tag v0.27.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.27.0. 2026-12-12: B-041-T01 implemented (Queue B batch 18; spec failing first; no release). 2026-12-11: opened; first step B-041-T01. PR / evidence: [bricks#270](https://github.com/voidbrain/bricks/pull/270) (records)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### B-045
+
+**CHANGELOG lists F-029-T04 under 0.25.0, though it merged after the v0.25.0 tag**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.26.0.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-12 in the closing sweep: #275 (F-029-T04, bx-gantt area colours) merged after #273 tagged v0.25.0, but its CHANGELOG line sits under [0.25.0] instead of [Unreleased]; the v0.25.0 tag's CHANGELOG has no F-029-T04 line and npm 0.25.0 lacks the change. check:changelog did not catch it. |
+| **Reproduce** | git show v0.25.0:CHANGELOG.md \| grep F-029-T04 (nothing) vs. CHANGELOG.md on main (listed under 0.25.0) |
+| **Check** | B-045-T01: a check test committed failing first |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #278 with green PR CI; released in 0.26.0 (tag v0.26.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.26.0. 2026-12-12: opened; first step B-045-T01. PR / evidence: Recorded in [#278](https://github.com/voidbrain/bricks/pull/278)
 
 **Estimates:** No remaining effort.
 
@@ -2136,6 +2256,294 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-049
+
+**bx-river lines cross cards, chips and the column beside the river, and share paths**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.28.0.
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-12, two River screenshots after NERV#1535 and NERV#1539 (🧱 Bricks 0.25.0/0.26.0, B-040 closed): lines cross the batch cards and the pool's step chips, run over the column beside the river (NERV's plan column and batch panel) and over their titles, and stack in bundles at the batch rows. The owner's rule (2026-12-11): lines run in the gaps between cards, never over text, no two lines sharing a path. The routing is bx-river's (routeLines), so NERV cannot fix it (𖣂 NERV:B-343-T01). |
+| **Reproduce** | bx-river with two queues of four batches (bands showing their steps as cards, the stacked look), the pool below with chips that depend on band steps, at 1440 px, the host's column beside it |
+| **Check** | A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #282 with green PR CI; released in 0.28.0 (tag v0.28.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.28.0. 2026-12-12: opened; first step B-049-T01. PR / evidence: [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-050
+
+**F-048's thin scrollbars do not reach a host that maps Bricks tokens with data-bx-host**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.28.0.
+
+| | |
+|---|---|
+| **Issue** | NERV owner 2026-12-11 on the River (the river and the page each drew a vertical scrollbar): "thinking about hide them when not scrolling dragging." F-048 (thin, themed, shown only while hovered or focused) applies under [data-bx-theme] only; NERV's workspace maps the Bricks tokens on wrappers marked data-bx-host and never sets data-bx-theme, whose other foundations (type, focus, tokens) would restyle its pages, so NERV cannot adopt the scrollbars (𖣂 NERV:F-181-T27). |
+| **Reproduce** | A page with no data-bx-theme, a wrapper marked data-bx-host holding a scroll area: its scrollbar is the browser's default |
+| **Check** | A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #282 with green PR CI; released in 0.28.0 (tag v0.28.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.28.0. 2026-12-12: opened; first step B-050-T01. PR / evidence: [bricks#282](https://github.com/voidbrain/bricks/pull/282) (records)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### B-052
+
+**bx-river keeps its old lines when its bands fold or unfold**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.30.0.
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-343-T01 (Queue A batch 46, Bricks 0.28.0): after the host switches a river between the stacked look and the batch cards (NERV's All steps toggle, bx-river's stacked queues), the dependency lines keep the paths routed for the previous layout: they end where the cards were, cross the pool's chips and leave the river. A fresh open in either look routes them right. |
+| **Reproduce** | In NERV at 1440 px, two queues of four batches with dependencies and the pool, open the River in the stacked look and switch All steps off: the lines still end at the stacked cards' places |
+| **Check** | A spec committed failing first: after the stacked queues change, routeLines runs again on the new card boxes, so every line starts at its card's bottom and ends at its card's top in the new layout, inside the river's bounds |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #291, #298, #299 with green PR CI; released in 0.30.0 (tag v0.30.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.30.0. 2026-12-12: opened; first step B-052-T01. Relates to F-033-T15 (a pool group folding moves the cards below it too): the same re-route serves both. PR / evidence: #298 (Queue B batch 24)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### F-045
+
+**bx-group-panel: one panel for any group of steps (a batch, an owner session, a night run)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.22.0.
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-181-T10 (owner 2026-12-09: "are calendar panels and river's panels different?") needs one panel that NERV's river and its calendar both open for a group of steps: its kind, its queue or session, start and length, then one row per step with what runs on it, and the group's actions. Bricks has the parts (`bx-step-card` rows, `bx-button`) but no panel that holds a group: NERV draws its own `rv-panel` today, and the calendar has none. |
+| **Reproduce** | `components`: no component takes a group (kind, heading, start, length, steps, actions); `bx-river` emits a selection and leaves the panel to the host. |
+| **Check** | `F-045-T01`: `bx-group-panel` with a heading, the group's kind and times in words, a `bx-step-card` row per step (emits `stepOpen`), host-given actions (emits `action`), a close button (emits `closed`), and its own scroll; failing tests first; catalogue; axe in every theme; CHANGELOG. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #235 with green PR CI; released in 0.22.0 (tag v0.22.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.22.0. 2026-12-11: F-045-T01 implemented in Queue A batch 15 (spec committed failing first; catalogue sample; browser test with axe in every theme and at 320 px); released only with the owner's OK. Earlier: recorded from 𖣂 NERV:F-181-T10 (Queue A batch 14), which waits on a release that carries F-045-T01; 𖣂 NERV:F-170-T16 builds on the same panel. PR / evidence: Recorded in [#234](https://github.com/voidbrain/bricks/pull/234); implemented in [#235](https://github.com/voidbrain/bricks/pull/235)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-11 |
+| Verification | Pending |
+| Reviewed | 2026-12-11 |
+
+</details>
+
+---
+
+### F-003
+
+**Components, patterns and the live-view helper, on demand**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: released in v0.24.0.
+
+| | |
+|---|---|
+| **Issue** | The approved structure names primitives (button, input, select, toggle, badge, tag), components (card, form field, list row, tabs, dialog, toast), patterns (status row, approval card, data table, filters, empty state), foundations (layout, icons) and a live-view helper (render once, update only changed values, keyed rows). Badge and card exist (F-002). The rest is added only on real demand: each step starts when a consuming project needs it and names that project. |
+| **Reproduce** | The catalogue (`npm start`) shows the landed pieces in every theme; the data table and filter bar are in it since F-003-T06. |
+| **Check** | Each added piece: tokens only, inputs and outputs only, unit tests, in the catalogue in every theme with axe passing, a style-guide line, and the consuming record that asked for it named in its step. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #7, #47, #52, #234, #254, #255 with green PR CI; released in 0.24.0 (tag v0.24.0); main CI failures in the last 30 runs (#339, #357) are an F-052 e2e and a checkout step, not this record; released in v0.24.0. 2026-12-10 (Queue B batch 4): F-003-T08 recorded: a cell's sort value, so 𖣂 NERV F-170-T21's Proposed column sorts by day. 2026-12-02: F-003-T06 implemented on branch `feat/f-003-t06-table` (PR not opened yet): `bx-data-table` (keyed rows `track row.id`; `columns` of `id`, `label`, optional `sortable` and `align` start/end; `rows` of text `cells` per column id; sortable header buttons cycling none → ascending → descending → none with `aria-sort` and a chevron, sorting the rows by cell text with numbers compared numerically; `sortChange` with the new state or null; `selectable` makes the first cell a button emitting `rowSelect` with the row id) and `bx-filter-bar` (`filters` of `id`, `label`, `kind` text/select with `options` and optional `placeholder`; one `bx-form-field` wrapping a `bx-input` or `bx-select` each; `[(values)]` holds the value per filter id and emits `valuesChange`; the consumer applies the values to its own rows) in `@voidbrain/bricks/patterns`, named in `PATTERNS`. Component tokens `--bx-data-table-*`/`--bx-filter-bar-gap` on every theme root, a catalogue demo in all four themes (the filter bar narrows the table), style-guide entries. Demand: nerv's dashboard lists (owner-turn, models) hand-roll sorting and filtering today, as do Grover's and FPVBuddy's tables; NERV mirrors bricks contracts until `nerv:F-130-T18`. Assumptions: rows are records of text cells, the simplest contract (no per-column templates); the table sorts its own rows and emits `sortChange` so a consumer can react; `selectable` gates `rowSelect`; the consumer shows its own empty state. The patterns entry-point spec now expects the five names: a deliberate requirement change, the patterns landed. Failing tests first (`e76f6a2`). Local checks: unit 214+1, browser 54 (axe every theme, keyboard sort cycling, filter binding, 320 px, reduced motion), build, `check:fast`, `check:work` green; coverage functions 94.8 %, no drop (the new pattern files 100 % functions). Next: the PR and its CI. 2026-12-02: F-003-T05 in PR #50: bx-status-row, bx-approval-card and bx-empty-state in the patterns entry point; demand: nerv's dashboard hand-rolled status rows, approval cards and empty states, mirrored until nerv:F-130-T18. The implementation entry moved verbatim to the [2026 evidence archive](evidence-2026.md#f-003). 2026-12-02: F-003-T04 in PR #48: bx-dialog (native dialog, focus trap/return, dismissible opt-in) and bx-toast (polite live region, auto-dismiss); demand: nerv hand-rolled confirm/status surfaces, mirrored until nerv:F-130-T18. 2026-12-01: F-003-T02 in PR #47: bx-form-field, bx-list-row, bx-tabs (+bxTabPanel) on component tokens, catalogue in every theme, style-guide rows; demand: nerv dashboard hand-rolled tabs/rows/fields, mirrored until nerv:F-130-T18. rowSelect named per the no-output-native lint (repo convention nodeSelect). The 2026-12-01 implementation entries for T02 and T04 moved verbatim to the [2026 evidence archive](evidence-2026.md#f-003). 2026-11-25/26: step plan adopted; F-003-T01 (#7), F-003-T07 (#8) and F-003-T03 (#9) implemented and verified; audit proposal 2 accepted (#22). Evidence moved verbatim to the [2026 evidence archive](evidence-2026.md#f-003). Verification: Unit/integration & Browser/accessibility · 2026-11-26 · F-003-T01 (#7), F-003-T07 (#8) and F-003-T03 (#9) verified on green CI (#22 green CI); F-003-T02 · 2026-12-01 local unit and browser checks passed, CI pending; F-003-T04 · 2026-12-01 local unit and browser checks passed, CI pending; F-003-T05 · 2026-12-02 local unit and browser checks passed, CI pending; F-003-T06 · 2026-12-02 local unit and browser checks passed, CI pending PR / evidence: [#7](https://github.com/voidbrain/bricks/pull/7) (F-003-T01), [#8](https://github.com/voidbrain/bricks/pull/8) (F-003-T07), [#9](https://github.com/voidbrain/bricks/pull/9) (F-003-T03): tests and independent reviews 2026-11-25/26 moved verbatim to the [2026 evidence archive](evidence-2026.md#f-003); T02: PR #47; T04: PR #48; T05: PR #50 (their failing-first test details moved verbatim to the archive); T06: [#52](https://github.com/voidbrain/bricks/pull/52) (merged; named by the 2026-12-02 audit); Test: `data-table.spec.ts`, `filter-bar.spec.ts`, F-003 tests in `e2e/catalogue.spec.ts` (`e76f6a2`, failing first)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### F-055
+
+**Harness reconcile to v13.1.1 and records as JSON**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #318 with green PR CI; harness check passes on main; reconcile superseded by later harness releases.
+
+| | |
+|---|---|
+| **Issue** | Bricks was on Harness 13.0.0 with Markdown records; the owner asked on 2026-12-13 ("ok harness all", "convert Bricks ... (records from Markdown to JSON)", "adopt all the new mandatory checks") for 13.1.1 and JSON records. |
+| **Reproduce** | node tools/check-harness.mjs reported v13.1.1 out (two copied files behind: tools/merge-when-green.mjs, docs/agents/parallel-work.md); docs/work/records held 49 Markdown records. |
+| **Check** | node tools/check-harness.mjs --strict exits 0 on v13.1.1; every record is <ID>.json plus <ID>.md prose (work-items migrate); the built ledger and the steps view show every record, step status, prs, dependsOn and acceptance as before; CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #318 with green PR CI; harness check passes on main; reconcile superseded by later harness releases. 2026-12-13: opened; first step F-055-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-059
+
+**Reconcile to 🦺 Harness 13.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged on green PR CI (13.2.0 reconcile, since moved on to 14.0.0 in #335); harness check passes on main; reconcile superseded by later harness releases.
+
+| | |
+|---|---|
+| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #312, #329 with green PR CI; harness check passes on main; reconcile superseded by later harness releases. 2026-12-13: opened; first step F-059-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-060
+
+**Reconcile Harness v14.0.0 (archive check in CI)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #329, #335 with green PR CI; harness check passes on main; reconcile superseded by later harness releases.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 once F-059 (PR #329) lands. |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Closed 2026-12-14 (closing sweep): merged #329, #335 with green PR CI; harness check passes on main; reconcile superseded by later harness releases. 2026-12-14: opened; first step F-060-T01. 2026-12-14: 🦺 Harness v14.1.0 is out (hand-built UI baseline, F-139-T04; procedure pages split by trigger). Its reconcile follows in the next Bricks PR once this one lands; no third reconcile PR now. Bricks itself ships the role map consumers point conventions.uiRoles at (F-062-T01, #338).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 

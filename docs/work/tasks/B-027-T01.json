@@ -4,7 +4,7 @@
   "parent": "B-027",
   "title": "bx-menu: a menu opened near the right edge keeps each label on one line",
   "goal": "A bx-menu takes its natural width wherever it opens, so its labels never wrap for want of room on the right",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by 𖣂 NERV:B-313-T01 (2026-12-10): NERV's card menu at 390 px opens at x ≈ 223, shrinks to 160 px and wraps \"Dai priorità a questo\" on macOS; axe leaves the wrapped item undecided (partially overlaps other elements). With .bx-menu { inline-size: max-content } injected, NERV's test passes on a Mac",
     "A test committed failing first: a bx-menu opened at a point near the right edge of a 390 px page keeps each label on one line (the menu at its natural width, at most the viewport minus the edges) and stays inside the screen; other placements unchanged",
@@ -35,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-10",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5,
     "ownerHours": 0
@@ -58,6 +58,10 @@
     {
       "pr": 241,
       "note": "Queue A batch 22 reconcile"
+    },
+    {
+      "pr": 372,
+      "note": "closed in the 2026-12-14 sweep"
     }
   ]
 }
