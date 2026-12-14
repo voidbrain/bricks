@@ -4,11 +4,12 @@
   "parent": "B-021",
   "title": "bx-work-graph's Text list rows are bx-step-card rows with project, area and kind",
   "goal": "The list and the graph show a step the same way",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV owner 2026-12-09: \"text list too. clean but missing\" (Your turn's Text list)",
     "A spec committed failing first: each Text list and List-layout row renders bx-step-card size row with project icon and name, area colour and name, kind, state, hours, slack and the critical mark; dependencies and unlocks stay on the row; the bx-wg-row markup and its CSS go (no dead code)",
-    "axe in every theme; catalogue sample shows a list with areas; CHANGELOG under Unreleased; STYLE-GUIDE row"
+    "axe in every theme; catalogue sample shows a list with areas; CHANGELOG under Unreleased; STYLE-GUIDE row",
+    "2026-12-14: implemented on branch feat/f-044-t04-t05-table-cells (queue B), spec committed failing first: Text list, List and Tree rows are `bx-step-card` size row (project mark, category icon, ID, title, state word, hours and slack or critical, area colour on the edge, the critical class) with the rank before it and a muted line of project and area names, queue mark, Depends on and Unlocks; `bx-wg-row`, `bx-wg-row-btn` and `bx-wg-pill` markup and CSS removed; two older specs' selectors moved to the new row (requirement changed: the row markup goes); catalogue: the lanes sample's List layout with project, area and category; CHANGELOG; STYLE-GUIDE row. Browser axe run pending (batched at the end of queue B)"
   ],
   "dependsOn": [],
   "resources": [

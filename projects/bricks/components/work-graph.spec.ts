@@ -396,7 +396,9 @@ describe('BxWorkGraph (F-017-T03)', () => {
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
     f.detectChanges();
-    const rowBtn = el.querySelector('.bx-wg-row-btn') as HTMLButtonElement;
+    const rowBtn = el.querySelector(
+      '[data-testid="bx-wg-text-list"] li button',
+    ) as HTMLButtonElement;
     rowBtn.click();
     expect(f.componentInstance.picked()).not.toBe('');
     (el.querySelector('[data-testid="bx-wg-view-draw"]') as HTMLButtonElement).click();
@@ -714,7 +716,7 @@ describe('BxWorkGraph (F-017-T03)', () => {
     (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
     f.detectChanges();
     graph.focusNode('A');
-    expect(document.activeElement).toBe(el.querySelector('.bx-wg-row[data-node-id="A"] button'));
+    expect(document.activeElement).toBe(el.querySelector('.bx-wg-item[data-node-id="A"] button'));
     f.nativeElement.remove();
   });
 });

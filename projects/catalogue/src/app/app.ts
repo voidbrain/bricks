@@ -956,7 +956,10 @@ const SPRITE =
         [highlight]="workGraphLineage()"
         (nodeFocus)="workGraphFocus.set($event)"
       />
-      <p class="hint">Matrix rows by lane; each card and row names its queue with a runner icon.</p>
+      <p class="hint">
+        Matrix rows by lane; each card and row names its queue with a runner icon. In the List layout each row is the
+        step's row card, with its project, area and queue in words under it.
+      </p>
       <bx-work-graph
         data-testid="work-graph-lanes"
         layoutMode="matrix"
@@ -2451,10 +2454,18 @@ export class App {
       critical: true,
     },
   ];
-  /** F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks. */
+  /**
+   * F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks.
+   * B-021-T01: with project, area and category, so the List layout's step-card rows show them.
+   */
   protected readonly workGraphLaneNodes: readonly WorkGraphNode[] = [
     {
       id: 'L-01',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Parser',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
       label: 'Port the parser',
       rank: 1,
       remainingHours: 2,
@@ -2467,6 +2478,11 @@ export class App {
     },
     {
       id: 'L-02',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Parser',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
       label: 'Long test run',
       rank: 2,
       remainingHours: 6,
@@ -2479,6 +2495,11 @@ export class App {
     },
     {
       id: 'L-03',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Look',
+      categoryIcon: 'docs',
+      categoryLabel: 'Docs',
       label: 'Pick a colour',
       rank: 3,
       remainingHours: 0.5,
@@ -2490,6 +2511,11 @@ export class App {
     },
     {
       id: 'L-04',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Docs',
+      categoryIcon: 'docs',
+      categoryLabel: 'Docs',
       label: 'Write the guide',
       rank: 4,
       remainingHours: 1,
