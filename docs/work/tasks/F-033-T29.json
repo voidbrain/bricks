@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-033-T29",
+  "parent": "F-033",
+  "title": "River side panels as the mock: bx-card with a quiet head, and a slot card without the step card's 88 px minimum",
+  "goal": "River side panels as the mock: bx-card with a quiet head, and a slot card without the step card's 88 px minimum",
+  "status": "planned",
+  "acceptance": [
+    "Found by 𖣂 NERV:F-181-T38 (2026-12-14) building the River's right column (Run, calendar, Planned, Unplanned) as NERV's approved mock mock2-1440.png with bx-card: bx-card's head draws its title in uppercase with letter spacing and a rule under the head, and inherits the host page's header letter spacing; the mock's panels have a sentence-case title with its meta on the right and no rule. bx-step-card size full keeps min-block-size 88px, so a one-line slot card with chips (bodyTemplate) stands taller than its content. Add a quiet head variant to bx-card (sentence case, no rule, letter spacing reset) and let a full step card with a body template size to its content (or a slot card size); catalogue spec and a picture beside the mock. NERV drops its interim CSS in web/src/river-view.ts when it adopts the release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
