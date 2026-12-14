@@ -99,3 +99,7 @@ The records are still Markdown tables on Harness 13.0.0; #318 (F-055-T01) migrat
 ## 2026-12-13 — merge train #326
 
 Merge train #326: #317, #319, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — merge train #347
+
+Merge train #347: #332, #337, #338, #340, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
