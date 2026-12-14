@@ -187,7 +187,9 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     const { el } = await render();
     const btn = el.querySelector<HTMLElement>('.legend-btn')!;
     expect(getComputedStyle(btn).textAlign).toBe('start');
-    expect(getComputedStyle(el.querySelector<HTMLElement>('.legend-detail')!).whiteSpace).toBe('nowrap');
+    expect(getComputedStyle(el.querySelector<HTMLElement>('.legend-detail')!).whiteSpace).toBe(
+      'nowrap',
+    );
   });
 
   it('renders labels as text, never markup, and shows the empty state', async () => {

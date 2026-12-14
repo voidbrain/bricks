@@ -4,7 +4,7 @@
   "parent": "B-017",
   "title": "Sunburst: clear the hover readout on zoom and on leaving the chart; legend labels wrap left with an unbroken value",
   "goal": "The readout always describes what the pointer is on, and long legend labels stay readable",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-09 (screenshot of the Summary sunburst): the readout \"Hobo › Places, trips…\" freezes after a click on Hobo until a legend label is hovered; a long legend label wraps centred and breaks \"10.7 %\"",
     "A spec committed failing first: after a zoom (click or Enter) the hovered index clears; leaving the drawing area clears it (a leave handler on the drawing, not only per arc)",
@@ -51,6 +51,10 @@
     {
       "pr": 208,
       "note": "recorded"
+    },
+    {
+      "pr": 361,
+      "note": "implemented; started by a NERV API job"
     }
   ]
 }
