@@ -2333,7 +2333,7 @@ test.describe('catalogue', () => {
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
       await expect(landing.locator('.bx-rv-pr')).toHaveText([
-        /#41\s*passed/,
+        /#41\s*opens in a new tab\s*passed/,
         /#42\s*running/,
         /#43\s*failed/,
         /#44\s*waiting/,
@@ -2385,7 +2385,7 @@ test.describe('catalogue', () => {
           await expect(landing.locator('.bx-rv-train-head')).toContainText('1 rerun');
           await expect(landing.locator('.bx-rv-train-head')).toContainText('expected ~16:55');
           await expect(landing.locator('.bx-rv-pr')).toHaveText([
-            /📡\s*Relay\s*#51\s*Wire the packet parser\s*passed/,
+            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*passed/,
             /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*running/,
           ]);
           await expect(landing.getByRole('link', { name: '#51' })).toHaveAttribute(
