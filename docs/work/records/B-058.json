@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-058",
+  "kind": "bug",
+  "title": "river-lines timing test fails under a loaded machine",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}

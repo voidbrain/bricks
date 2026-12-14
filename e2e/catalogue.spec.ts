@@ -557,10 +557,11 @@ test.describe('catalogue', () => {
       ).toEqual([]);
     };
 
-    test('F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; wraps at 320 px; axe in every theme', async ({
-      page,
-    }) => {
-      for (const theme of THEMES) {
+    // B-051-T04: one test per theme, and the 320 px layout on its own, so each stays under half its budget on CI.
+    for (const theme of THEMES)
+      test(`F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; axe, in ${theme}`, async ({
+        page,
+      }) => {
         const at = `section[data-bx-theme="${theme}"]`;
         const demo = page.locator(`${at} [data-testid="mock-compare"]`);
         await expect(demo.getByText("Not yet: waits for the owner's acceptance")).toBeVisible();
@@ -582,7 +583,9 @@ test.describe('catalogue', () => {
           [`${at} [data-testid="mock-compare"]`, `${at} [data-testid="mock-compare-empty"]`],
           theme,
         );
-      }
+      });
+
+    test('F-052-T01: mock pictures wrap at 320 px with no page overflow', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const figures = page.locator('[data-testid="mock-compare"]').first().locator('figure');
       const first = (await figures.nth(0).boundingBox())!;
@@ -594,10 +597,11 @@ test.describe('catalogue', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
-    test('F-052-T02: Over lays the screenshot on the chosen mock with a labelled fade slider, by keyboard and pointer; Beside comes back; axe in every theme', async ({
-      page,
-    }) => {
-      for (const theme of THEMES) {
+    // B-051-T04: one test per theme, so each stays under half its budget on CI.
+    for (const theme of THEMES)
+      test(`F-052-T02: Over lays the screenshot on the chosen mock with a labelled fade slider, by keyboard and pointer; Beside comes back; axe, in ${theme}`, async ({
+        page,
+      }) => {
         const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="mock-compare"]`);
         const over = demo.getByRole('button', { name: 'Over' });
         await expect(over).toHaveAttribute('aria-pressed', 'false');
@@ -629,8 +633,7 @@ test.describe('catalogue', () => {
         );
         await demo.getByRole('button', { name: 'Beside' }).click();
         await expect(demo.locator('figure')).toHaveCount(3);
-      }
-    });
+      });
   });
 
   test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
