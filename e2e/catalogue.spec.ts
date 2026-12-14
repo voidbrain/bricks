@@ -608,6 +608,62 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('F-058-T01: bx-timeline action rows: a fold of reads, the failed test open, Expand all and Collapse all, keyboard, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="timeline-actions"]`,
+      );
+      const fold = demo.locator('bx-timeline-item[data-fold]');
+      await expect(fold.locator('summary').first()).toContainText('read 3 files');
+      await expect(fold.locator('details').first()).not.toHaveAttribute('open');
+      const failed = demo.locator('bx-timeline-item[data-action-id="j8"]');
+      await expect(failed.locator('.bx-tl-problem')).toHaveText('failed');
+      await expect(failed.getByText('expected "4" to be "5"')).toBeVisible();
+      await expect(
+        demo.locator('bx-timeline-item[data-action-id="j12"] .bx-tl-kind'),
+      ).toHaveAttribute('title', 'Pull request');
+      // Keyboard: Enter on the fold's summary opens it.
+      await fold.locator('summary').first().focus();
+      await page.keyboard.press('Enter');
+      await expect(demo.locator('bx-timeline-item[data-action-id="j3"]')).toBeVisible();
+      await demo.getByRole('button', { name: 'Expand all' }).click();
+      await expect(demo.locator('details:not([open])')).toHaveCount(0);
+      await demo.getByRole('button', { name: 'Collapse all' }).click();
+      await expect(demo.locator('details[open]')).toHaveCount(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="timeline-actions"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('F-058-T01: at 390 px the action rows wrap inside the page, axe clean', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-actions"]');
+    await demo.getByRole('button', { name: 'Expand all' }).click();
+    const fits = await demo.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('.bx-tl-row')].every(
+        (r) => r.getBoundingClientRect().right <= box.right + 1,
+      );
+    });
+    expect(fits).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] [data-testid="timeline-actions"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('F-057-T01: bx-sparkline is a named image as wide as its box, the line in its tone, a gap at a missed sample; axe in every theme', async ({
     page,
   }) => {

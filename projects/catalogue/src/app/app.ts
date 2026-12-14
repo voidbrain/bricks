@@ -45,6 +45,8 @@ import {
   BxMockCompare,
   BxSparkline,
   BxTerminal,
+  BxTimelineDetail,
+  type TimelineAction,
   BxWindowLayout,
   BxWindow,
   type WindowRect,
@@ -216,6 +218,7 @@ const SPRITE =
     BxMockCompare,
     BxSparkline,
     BxTerminal,
+    BxTimelineDetail,
     BxWindowLayout,
     BxWindow,
     BxGantt,
@@ -639,6 +642,15 @@ const SPRITE =
           Second relay joined the mesh.
         </bx-timeline-item>
       </bx-timeline>
+
+      <h4>A coding job as action rows</h4>
+      <div class="job-demo" data-testid="timeline-actions">
+        <bx-timeline [label]="'Coding job F-141-T02 (' + key + ')'" [actions]="jobActions">
+          <ng-template bxTimelineDetail let-action>
+            <pre class="job-detail">{{ jobDetail(action.id) }}</pre>
+          </ng-template>
+        </bx-timeline>
+      </div>
 
       <h3>Avatar</h3>
       <div class="row" data-testid="avatars">
@@ -1612,6 +1624,15 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .job-demo {
+      max-inline-size: 40rem;
+    }
+    .job-detail {
+      margin: 0;
+      font-size: var(--bx-font-size-xs);
+      white-space: pre-wrap;
+      color: var(--bx-text-muted);
+    }
     .window-demo {
       block-size: 22rem;
     }
@@ -2463,6 +2484,57 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-058-T01: an invented coding job: reads fold into one row, the failed test starts open. */
+  protected readonly jobActions: readonly TimelineAction[] = [
+    {
+      id: 'j1',
+      kind: 'thinking',
+      title: 'Plan: add a queue column to the relay panel',
+      time: '09:00',
+    },
+    { id: 'j2', kind: 'read', title: 'src/relay-panel.ts', time: '09:01' },
+    { id: 'j3', kind: 'read', title: 'src/relay-queue.ts', time: '09:01' },
+    { id: 'j4', kind: 'read', title: 'test/relay-panel.spec.ts', time: '09:01' },
+    { id: 'j5', kind: 'search', title: 'queueDepth', result: '4 files', time: '09:02' },
+    { id: 'j6', kind: 'edit', title: 'src/relay-panel.ts', result: '+18 −2', time: '09:04' },
+    { id: 'j7', kind: 'run', title: 'npm test', result: 'exit 1', time: '09:05' },
+    {
+      id: 'j8',
+      kind: 'test-fail',
+      title: 'relay-panel.spec.ts',
+      result: '12 passed, 1 failed',
+      time: '09:05',
+    },
+    { id: 'j9', kind: 'edit', title: 'src/relay-panel.ts', result: '+1 −1', time: '09:06' },
+    { id: 'j10', kind: 'test-pass', title: 'npm test', result: '13 passed', time: '09:07' },
+    {
+      id: 'j11',
+      kind: 'commit',
+      title: 'Relay panel: queue column',
+      result: 'a1b2c3d',
+      time: '09:08',
+    },
+    {
+      id: 'j12',
+      kind: 'pull-request',
+      title: 'Relay panel: queue column',
+      result: 'opened #42',
+      time: '09:09',
+    },
+    {
+      id: 'j13',
+      kind: 'waiting',
+      title: 'Owner check: the column reads well at 390 px',
+      time: '09:10',
+    },
+  ];
+  protected jobDetail(id: string): string {
+    return id === 'j8'
+      ? 'relay-panel.spec.ts › shows the queue depth\n  expected "4" to be "5"'
+      : id === 'j7'
+        ? '$ npm test\n  12 passed, 1 failed (exit 1)'
+        : 'No details recorded.';
+  }
   /** F-037-T02: three windows; each theme section keeps its own layout. */
   protected readonly windowLayouts = signal<Readonly<Record<string, readonly WindowRect[]>>>({});
   protected setWindowLayout(key: string, layout: readonly WindowRect[]): void {

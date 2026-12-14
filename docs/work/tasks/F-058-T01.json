@@ -4,14 +4,15 @@
   "parent": "F-058",
   "title": "Action rows on bx-timeline: icon per kind, result, expandable details, folded runs, expand and collapse all",
   "goal": "A coding job reads as a list of agent actions, not a text waterfall, for 𖣂 NERV:F-216",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~23:55 (\"ok job panel\") and ~23:58 (details): vertical, one row per action, readable at 390 px",
     "bx-timeline-item gains an action row form (extending bx-timeline, bx-timeline-item and bx-disclosure; no second timeline part): an icon per action kind (read, edit, write, search, run command, test passed, test failed, git or commit, pull request, thinking or message, waiting for the owner, error), each with a text label for screen readers and a tooltip; a title, a result in words (e.g. \"12 passed, 2 failed\", \"exit 1\", \"opened #42\") and the time; errors and failed tests highlighted with the danger token and a word, never colour alone",
     "Each row opens to its details through a projected slot (the host renders a command and its output tail, failing test names and messages, an edit's diff hunk, a search's files); errors and failed tests start open",
     "A run of rows of the same kind folds into one row (\"read 12 files\") that expands to its rows; \"Expand all\" and \"Collapse all\" (the existing collapse-all and expand-all icons) act on every row and fold",
     "New icons in foundations/icons.ts, named: read, edit, write, terminal, test-pass, test-fail, commit, pull-request, thinking, waiting (the cap in icons.spec.ts rises by ten as deliberate demand); existing search, error and chat are reused",
-    "Unit and browser tests (fold, expand and collapse all, errors open, keyboard, labels), axe clean in every theme, 390 px, a catalogue demo with an invented coding job"
+    "Unit and browser tests (fold, expand and collapse all, errors open, keyboard, labels), axe clean in every theme, 390 px, a catalogue demo with an invented coding job",
+    "2026-12-14: implemented on branch feat/f-044-t04-t05-table-cells (queue B), spec committed failing first: `bx-timeline` `actions`, `labels`, `bxTimelineDetail`, `foldTimelineActions`; `bx-timeline-item` action row form; `bx-disclosure` summary slot; ten icons (cap 48 → 58 in icons.spec.ts, deliberate demand); `message` reuses `chat`, `search` and `error` reuse theirs; unit tests (icons, row parts and names, problem rows danger, worded and open, fold, Expand all and Collapse all); browser tests (fold, failed test open, keyboard Enter on a summary, Expand all and Collapse all, axe in every theme; 390 px wraps inside the page, axe); catalogue: an invented coding job; CHANGELOG; STYLE-GUIDE rows"
   ],
   "dependsOn": [],
   "resources": [

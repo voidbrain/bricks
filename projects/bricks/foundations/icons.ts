@@ -97,6 +97,38 @@ export const ICONS = {
   // F-033-T24: a band's step ticks (𖣂 NERV F-181-T33's mock): the step now a filled dot, a step to do an empty circle.
   dot: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z', 'M12 12h.01'],
   circle: ['M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z'],
+  // F-058-T01: action rows on bx-timeline, one icon per agent action kind (𖣂 NERV:F-216's job panel).
+  read: ['M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z', 'M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+  write: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M12 11v6', 'M9 14h6'],
+  terminal: ['M3 5h18v14H3z', 'M7 10l3 2-3 2', 'M12 15h5'],
+  'test-pass': [
+    'M9 3h6',
+    'M10 3v5l-5 10a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-10V3',
+    'M9 15l2 2 4-4',
+  ],
+  'test-fail': [
+    'M9 3h6',
+    'M10 3v5l-5 10a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-10V3',
+    'M10 13l4 4',
+    'M14 13l-4 4',
+  ],
+  commit: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M3 12h5', 'M16 12h5'],
+  'pull-request': [
+    'M6 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M6 7v10',
+    'M6 17a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M18 17a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M18 17V9a2 2 0 0 0-2-2h-4',
+    'M14 5l-2 2 2 2',
+  ],
+  thinking: ['M7 15a4 4 0 0 1 0-8a5 5 0 0 1 9.6-1.2A4 4 0 0 1 17 15z', 'M8 19h.01', 'M5 21h.01'],
+  waiting: [
+    'M6 3h12',
+    'M6 21h12',
+    'M7 3c0 5 10 5 10 9s-10 4-10 9',
+    'M17 3c0 5-10 5-10 9s10 4 10 9',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;
