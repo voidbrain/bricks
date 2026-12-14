@@ -515,3 +515,59 @@ describe('BxGantt area colours and patterns (F-029-T04)', () => {
     ).toBeNull();
   });
 });
+
+@Component({
+  imports: [BxGantt],
+  template: `<bx-gantt label="Areas" [items]="items" [areaOrder]="order" [collapsed]="folded" />`,
+})
+class TokenHost {
+  readonly order = ['docs', 'library'];
+  folded: ReadonlySet<string> = new Set();
+  readonly items: GanttItem[] = [
+    {
+      id: 'T-01',
+      label: 'Tokens',
+      group: 'library',
+      colorToken: '--app-area-2',
+      start: '2026-12-07',
+      end: '2026-12-09',
+    },
+    { id: 'T-02', label: 'Guide', group: 'docs', start: '2026-12-08', end: '2026-12-10' },
+    {
+      id: 'T-03',
+      label: 'Bad',
+      group: 'docs',
+      colorToken: 'red; x: y',
+      start: '2026-12-08',
+      end: '2026-12-10',
+    },
+  ];
+}
+
+describe('BxGantt colorToken (F-029-T16)', () => {
+  it("a bar and its group take the item's colour token; the pattern still comes from areaOrder", () => {
+    const f = TestBed.createComponent(TokenHost);
+    f.componentInstance.folded = new Set(['library']);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const swatch = el.querySelector<HTMLElement>(
+      '[data-gantt-group="library"] [data-testid="bx-gantt-swatch"]',
+    )!;
+    expect(swatch.style.getPropertyValue('--bx-gantt-area')).toBe('var(--app-area-2)');
+    expect(swatch.getAttribute('data-area-pattern')).toBe('solid');
+    const summary = el.querySelector<HTMLElement>('[data-testid="bx-gantt-summary"]')!;
+    expect(summary.style.getPropertyValue('--bx-gantt-area')).toBe('var(--app-area-2)');
+  });
+
+  it('a bar without a token, or with one that is not a custom property, keeps its area slot', () => {
+    const f = TestBed.createComponent(TokenHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const cards = [...el.querySelectorAll<HTMLElement>('.bx-sc[data-size="bar"]')];
+    expect(cards.map((c) => c.style.getPropertyValue('--bx-sc-tone'))).toEqual([
+      'var(--app-area-2)',
+      'var(--bx-series-blue)',
+      'var(--bx-series-blue)',
+    ]);
+  });
+});
