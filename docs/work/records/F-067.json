@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-067",
+  "kind": "feature",
+  "title": "Editable table with paste and Markdown editor for 🏗️ Blueprints' BOM page",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
