@@ -244,7 +244,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           </bx-disclosure>
         } @else {
           @if (doneCards().length) {
-            <bx-disclosure [summary]="'✓ ' + doneCards().length + ' ' + doneLabel()">
+            <bx-disclosure [summary]="'✓ ' + doneCards().length + ' ' + words().done">
               @for (s of doneCards(); track s.id) {
                 <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: s }" />
               }
