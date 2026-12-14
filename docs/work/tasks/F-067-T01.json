@@ -39,5 +39,11 @@
   "areas": [
     "adoption"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 370,
+      "note": "planned"
+    }
+  ]
 }
