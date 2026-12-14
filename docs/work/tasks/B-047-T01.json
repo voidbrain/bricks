@@ -4,7 +4,7 @@
   "parent": "B-047",
   "title": "bx-data-table: an order column and a third click back to the default order",
   "goal": "bx-data-table: an order column and a third click back to the default order",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Spec failing first: a host can declare an order column (a rank number, shown, sortable, the default sort) and a header's third click returns to the default order; the sorted header says which order is in use (aria-sort); catalogue, axe, every theme; style-guide line"
   ],
@@ -24,10 +24,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-12",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
