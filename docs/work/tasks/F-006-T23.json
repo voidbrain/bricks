@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-006-T23",
+  "parent": "F-006",
+  "title": "bx-stat tone input and action slot",
+  "goal": "bx-stat gets a tone (ok, warn, bad) from the theme's tone tokens, with an inline tone word so colour is not the only cue, and an action slot, for Grover's stat tiles",
+  "status": "planned",
+  "acceptance": [
+    "Found by 🚦 Coordinator:F-012-T03 (coordinator#386, the shared component contract in docs/SOLUTION.md, 'Shared components'): bx-stat (F-006-T04) has no tone input and no action slot, both needed by Grover's stat tiles (🛒 Grover:F-020, its Bricks adoption record). Searched Bricks' records, steps and open PRs 2026-12-14: no step covers it (F-042-T02 is a data-table icon cell tone, not bx-stat)",
+    "tone input ok|warn|bad coloured from the theme tone tokens, plus an inline tone word (Italian and English) so a colour-blind reader gets it without colour",
+    "action slot [bx-stat-action] on bx-stat",
+    "Italian and English labels; catalogue demos pass axe in every theme",
+    "Catalogue entry and the STYLE-GUIDE line for bx-stat updated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
