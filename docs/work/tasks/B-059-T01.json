@@ -31,7 +31,7 @@
   },
   "category": "docs",
   "prs": [
-    {"pr": 378, "note": "recorded by the 2026-12-14 full audit"},],
+    {"pr": 378, "note": "recorded by the 2026-12-14 full audit"}],
   "areas": [
     "library"
   ]
