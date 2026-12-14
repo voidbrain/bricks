@@ -45,6 +45,10 @@
     {
       "pr": 210,
       "note": "recorded by the full audit"
+    },
+    {
+      "pr": 380,
+      "note": "lazy catalogue sections"
     }
   ]
 }
