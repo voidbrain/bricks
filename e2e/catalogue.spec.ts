@@ -543,6 +543,96 @@ test.describe('catalogue', () => {
     }
   });
 
+  test.describe('mock compare (F-052)', () => {
+    failPastHalfBudget();
+    const axeIn = async (page: Page, selectors: string[], theme: string) => {
+      const builder = new AxeBuilder({ page });
+      for (const selector of selectors) builder.include(selector);
+      const results = await builder
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    };
+
+    test('F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; wraps at 320 px; axe in every theme', async ({
+      page,
+    }) => {
+      for (const theme of THEMES) {
+        const at = `section[data-bx-theme="${theme}"]`;
+        const demo = page.locator(`${at} [data-testid="mock-compare"]`);
+        await expect(demo.getByText("Not yet: waits for the owner's acceptance")).toBeVisible();
+        await expect(demo.locator('figure')).toHaveCount(3);
+        await expect(demo.locator('figcaption').nth(0)).toHaveText(/relay-1440\.png\s*·\s*13 Dec/);
+        await expect(demo.locator('figcaption time').nth(2)).toHaveAttribute(
+          'datetime',
+          '2026-12-14',
+        );
+        await expect(
+          demo.getByRole('img', { name: /Screenshot of the built relay page/ }),
+        ).toBeVisible();
+        const empty = page.locator(`${at} [data-testid="mock-compare-empty"]`);
+        await expect(empty.locator('figure')).toHaveCount(1);
+        await expect(empty.getByText('No screenshot of the build yet')).toBeVisible();
+        await expect(empty.getByRole('button')).toHaveCount(0);
+        await axeIn(
+          page,
+          [`${at} [data-testid="mock-compare"]`, `${at} [data-testid="mock-compare-empty"]`],
+          theme,
+        );
+      }
+      await page.setViewportSize({ width: 320, height: 800 });
+      const figures = page.locator('[data-testid="mock-compare"]').first().locator('figure');
+      const first = (await figures.nth(0).boundingBox())!;
+      const second = (await figures.nth(1).boundingBox())!;
+      expect(second.y).toBeGreaterThan(first.y + first.height - 1);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test('F-052-T02: Over lays the screenshot on the chosen mock with a labelled fade slider, by keyboard and pointer; Beside comes back; axe in every theme', async ({
+      page,
+    }) => {
+      for (const theme of THEMES) {
+        const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="mock-compare"]`);
+        const over = demo.getByRole('button', { name: 'Over' });
+        await expect(over).toHaveAttribute('aria-pressed', 'false');
+        await over.click();
+        await expect(over).toHaveAttribute('aria-pressed', 'true');
+        await expect(demo.locator('figure')).toHaveCount(1);
+        const top = demo.locator('img.bx-mc-top');
+        await expect(top).toHaveCSS('opacity', '0.5');
+        const slider = demo.getByRole('slider', { name: 'Screenshot' });
+        await slider.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(slider).toHaveAttribute('aria-valuetext', '55 %');
+        await expect(top).toHaveCSS('opacity', '0.55');
+        await page.keyboard.press('End');
+        await expect(top).toHaveCSS('opacity', '1');
+        await slider.fill('0');
+        await expect(top).toHaveCSS('opacity', '0');
+        await expect(demo.locator('figcaption')).toHaveText(
+          /Built · F-9-T3.*0 % over\s*relay-1440\.png/s,
+        );
+        await demo.getByRole('combobox', { name: 'Mock' }).selectOption({ label: 'relay-390.png' });
+        await expect(
+          demo.getByRole('img', { name: /Mock of the relay page at 390 px/ }),
+        ).toBeVisible();
+        await axeIn(
+          page,
+          [`section[data-bx-theme="${theme}"] [data-testid="mock-compare"]`],
+          theme,
+        );
+        await demo.getByRole('button', { name: 'Beside' }).click();
+        await expect(demo.locator('figure')).toHaveCount(3);
+      }
+    });
+  });
+
   test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
     page,
     context,
@@ -2994,12 +3084,13 @@ test.describe('catalogue', () => {
 
   test.describe('calendar planner cells as the mock (F-033-T25)', () => {
     failPastHalfBudget();
+    // One test per theme and width (B-051): all themes in one test passed half its budget on CI.
     for (const width of [1440, 390])
-      test(`night and session side by side in one row, equal cells, the face for a session; axe in every theme at ${width} px`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 });
-        for (const theme of THEMES) {
+      for (const theme of THEMES)
+        test(`night and session side by side in one row, equal cells, the face for a session; axe in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
           const cal = page.locator(
             `section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`,
           );
@@ -3037,12 +3128,11 @@ test.describe('catalogue', () => {
             results.violations.map((v) => v.id),
             `${theme} at ${width}`,
           ).toEqual([]);
-        }
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow).toBeLessThanOrEqual(0);
-      });
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
   });
 
   test('calendar planner chips (B-044-T01): at 320 px a chip with a start time keeps its icon and time inside, or the time alone; axe in every theme', async ({
