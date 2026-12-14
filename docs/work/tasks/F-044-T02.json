@@ -4,7 +4,7 @@
   "parent": "F-044",
   "title": "bx-data-table area cell takes any colour token, so a consumer draws its own area colours",
   "goal": "A table area cell can name a CSS colour token (for example NERV's --nerv-area-3) instead of one of Bricks' six slots, so NERV's Summary table shows NERV's area colours without overriding Bricks tokens",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV owner decision 2026-12-11 (\"small Bricks change ok\", for NERV F-166-T30): the area cell's six Bricks colour slots are not NERV's six area colours, and two of them are the table's own sort and muted colours; overriding them in NERV would recolour the sort mark and muted text",
     "A spec committed failing first: TableAreaCell takes either colorSlot (as today) or colorToken (a CSS custom property name, validated as --name); the square uses var(colorToken); its border keeps 3:1 against the table in every theme; nothing breaks for colorSlot users; the catalogue shows both; axe",
@@ -35,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-13 (health sweep): PRs #252, #255 merged with every check green; #255 landed as 4bee8d849, main CI run(s) 48801649116 green; acceptance automated.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0
