@@ -50,3 +50,4 @@ export * from './skeleton';
 export * from './spinner';
 export * from './swipe-confirm';
 export * from './file-drop';
+export * from './photo-strip';

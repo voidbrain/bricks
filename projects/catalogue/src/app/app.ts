@@ -31,6 +31,8 @@ import {
   BxStat,
   BxSwipeConfirm,
   BxFileDrop,
+  BxPhotoStrip,
+  type PhotoStripPhoto,
   BxTabPanel,
   BxTabs,
   BxToolbar,
@@ -117,7 +119,7 @@ import { BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { samples } from './samples';
+import { placeholder, samples } from './samples';
 
 function options(values: readonly string[]): readonly SelectOption[] {
   return values.map((value) => ({ value, label: value }));
@@ -182,6 +184,7 @@ const SPRITE =
     BxStat,
     BxSwipeConfirm,
     BxFileDrop,
+    BxPhotoStrip,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -486,6 +489,23 @@ const SPRITE =
         />
         <p class="hint" aria-live="polite">Taken: {{ filesTaken() || 'none' }}</p>
         <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
+      </div>
+
+      <h3>Photo strip</h3>
+      <div class="photo-strip-demo" data-testid="photo-strip">
+        <bx-photo-strip
+          [photos]="photos()"
+          [maxBytes]="5242880"
+          [labels]="photoStripLabels"
+          (filesChosen)="addPhotos($event)"
+          (photoRemoved)="removePhoto($event)"
+        />
+        <bx-photo-strip
+          [photos]="photos().slice(0, 1)"
+          [busy]="true"
+          error="Could not remove the photo. Try again."
+          [labels]="{ choose: 'Add photos (busy)' }"
+        />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -1550,7 +1570,8 @@ const SPRITE =
       block-size: 220px;
     }
     .swipe-demo,
-    .file-drop-demo {
+    .file-drop-demo,
+    .photo-strip-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
@@ -1631,6 +1652,29 @@ export class App {
   protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
   /** The names of the files the file drop took last, comma separated. */
   protected readonly filesTaken = signal('');
+  protected readonly photoStripLabels = { hint: 'JPEG, PNG or WebP, up to 5 MB' };
+  /** Invented photos; added ones are shown from the browser's memory, nothing is uploaded. */
+  protected readonly photos = signal<readonly PhotoStripPhoto[]>(
+    ['#3a7d44', '#b5651d', '#2c5d8a'].map((fill, i) => ({
+      id: `photo-${i + 1}`,
+      src: placeholder(fill),
+      alt: `Lantern Hill photo ${i + 1}`,
+    })),
+  );
+  private addedPhotos = 0;
+  protected addPhotos(files: File[]): void {
+    this.photos.update((photos) => [
+      ...photos,
+      ...files.map((file) => ({
+        id: `added-${++this.addedPhotos}`,
+        src: URL.createObjectURL(file),
+        alt: file.name,
+      })),
+    ]);
+  }
+  protected removePhoto(id: string): void {
+    this.photos.update((photos) => photos.filter((p) => p.id !== id));
+  }
   protected namesOf(files: File[]): string {
     return files.map((f) => f.name).join(', ');
   }

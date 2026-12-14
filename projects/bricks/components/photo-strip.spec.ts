@@ -109,7 +109,7 @@ describe('bx-photo-strip (F-063-T01)', () => {
     expect(choose().getAttribute('aria-disabled')).toBe('true');
     host.busy.set(false);
     await fixture.whenStable();
-    expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
+    expect(el.querySelector('[role="status"]')).toBeNull();
   });
 
   it("shows the host's error as an alert", async () => {
