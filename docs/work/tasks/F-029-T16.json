@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-029-T16",
+  "parent": "F-029",
+  "title": "bx-gantt: an item's colorToken, so a host's own area colours show",
+  "goal": "An area on a host's Gantt has the same colour as on the host's cards and legend",
+  "status": "implemented",
+  "acceptance": [
+    "For 𖣂 NERV:F-170-T36 (owner 2026-12-14 on NERV's Timeline: \"same area hase same color. we defined it ... colors and patterns\"): NERV colours an area ID by its own theme token (B-213 areaTokens), but bx-gantt maps the area's areaOrder index to Bricks' slots (series-blue, series-green, series-orange, info, accent, text-muted), so the 2nd, 5th and 6th areas of every six show other colours on the Timeline than on NERV's cards",
+    "GanttItem gains an optional `colorToken` (a CSS custom property such as `--app-area-2`, as bx-data-table's area cell, F-044-T02): with `areaOrder`, the bar, its group swatch and the folded summary draw `var(colorToken)` in place of the slot; the pattern still comes from `areaOrder`; a value that is not a custom property is ignored (the slot stays). Nothing changes without it",
+    "Implemented 2026-12-14: WorkGraphAreaStyle gains an optional colorToken, bx-step-card draws it through areaColor (validated), bx-gantt passes the item's token to the bar and the group; unit specs committed failing first (token on bar, swatch and summary; no token and an invalid token keep the slot)"
+  ],
+  "dependsOn": [
+    "F-029-T04"
+  ],
+  "resources": [
+    "projects/bricks/components/gantt.ts",
+    "projects/bricks/components/gantt.spec.ts",
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/work-graph-layout.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-029.md",
+    "CHANGELOG.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}

@@ -667,6 +667,8 @@ export interface WorkGraphAreaStyle {
   area: string;
   colorSlot: WorkGraphAreaColor;
   pattern: WorkGraphAreaPattern;
+  /** F-029-T16: a CSS custom property (such as `--app-area-2`) drawn instead of `colorSlot`, so a host's own area colours show. */
+  colorToken?: string;
 }
 
 export interface WorkGraphAreaLegendItem extends WorkGraphAreaStyle {

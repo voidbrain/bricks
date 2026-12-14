@@ -1,8 +1,8 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { isIconName } from '@voidbrain/bricks/foundations';
 import { BxIcon } from './icon';
-import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
-import { workGraphAreaStyle } from './work-graph-layout';
+import { areaColor, BxStepCard, type StepCardItem } from './step-card';
+import { workGraphAreaStyle, type WorkGraphAreaStyle } from './work-graph-layout';
 
 export type GanttZoom = 'day' | 'week' | 'month' | '3m' | '6m' | 'all';
 export type GanttTone = 'accent' | 'ok' | 'warn' | 'danger' | 'neutral';
@@ -27,6 +27,11 @@ export interface GanttItem {
   readonly colorKey?: string;
   /** F-029-T04: the group's display name, apart from its key `group`; `group` when absent. */
   readonly groupLabel?: string;
+  /**
+   * F-029-T16: with `areaOrder`, a CSS custom property (such as `--app-area-2`) the bar and its group draw instead of
+   * the area's slot colour, so the host's own area colours show; the pattern still comes from `areaOrder`.
+   */
+  readonly colorToken?: string;
 }
 
 /**
@@ -45,8 +50,15 @@ export function ganttItemToStepCard(
     end: item.end,
   };
   return areaOrder
-    ? { ...card, areaStyle: workGraphAreaStyle(item.colorKey ?? item.group, areaOrder) }
+    ? {
+        ...card,
+        areaStyle: withToken(workGraphAreaStyle(item.colorKey ?? item.group, areaOrder), item),
+      }
     : { ...card, tone: item.tone ?? 'accent' };
+}
+
+function withToken(style: WorkGraphAreaStyle, item: GanttItem): WorkGraphAreaStyle {
+  return item.colorToken ? { ...style, colorToken: item.colorToken } : style;
 }
 
 export interface GanttMarker {
@@ -190,7 +202,7 @@ function formatDay(day: number): string {
                       data-testid="bx-gantt-swatch"
                       aria-hidden="true"
                       [attr.data-area-pattern]="g.area.pattern"
-                      [style.--bx-gantt-area]="areaToken(g.area.colorSlot)"
+                      [style.--bx-gantt-area]="areaColor(g.area)"
                     ></span>
                   }
                   <span>{{ g.label }}</span>
@@ -203,7 +215,7 @@ function formatDay(day: number): string {
                       data-testid="bx-gantt-summary"
                       [class.bx-gantt-area]="!!g.area"
                       [attr.data-area-pattern]="g.area?.pattern ?? null"
-                      [style.--bx-gantt-area]="g.area ? areaToken(g.area.colorSlot) : null"
+                      [style.--bx-gantt-area]="g.area ? areaColor(g.area) : null"
                       [style.left.%]="barLeft(g.from)"
                       [style.width.%]="barWidth(g.from, g.to)"
                       [attr.title]="g.label + ': ' + g.start + ' – ' + g.end"
@@ -631,9 +643,7 @@ export class BxGantt {
   protected readonly toStepCard = ganttItemToStepCard;
   /** F-029-T04: the work graph's area order; given, bars and groups take their area's colour and pattern. */
   readonly areaOrder = input<readonly string[] | null>(null);
-  protected areaToken(slot: keyof typeof AREA_COLOR_TOKEN): string {
-    return AREA_COLOR_TOKEN[slot];
-  }
+  protected readonly areaColor = areaColor;
   protected readonly display = signal<'chart' | 'table'>('chart');
   /** F-029-T02: the folded groups, by key; a consumer can fold or open them all, or start with every group folded. */
   readonly collapsed = model<ReadonlySet<string>>(new Set());
@@ -729,7 +739,7 @@ export class BxGantt {
         map.set(item.group, {
           name: item.group,
           label: item.groupLabel ?? item.group,
-          area: order ? workGraphAreaStyle(item.group, order) : null,
+          area: order ? withToken(workGraphAreaStyle(item.group, order), item) : null,
           items: [{ ...item, startDay, endDay, from, to }],
           startDay,
           endDay,
