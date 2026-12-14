@@ -45,5 +45,11 @@
   "category": "code",
   "areas": [
     "adoption"
+  ],
+  "prs": [
+    {
+      "pr": 366,
+      "note": "recorded"
+    }
   ]
 }
