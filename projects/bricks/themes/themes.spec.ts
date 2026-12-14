@@ -21,8 +21,8 @@ import {
 describe('themes', () => {
   // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
   it('ships base, plain, eva and simple; every theme takes a mode and an accent', () => {
-    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple']);
-    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva']);
+    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint']);
+    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'blueprint']);
     expect([...MODES]).toEqual(['dark', 'light']);
     expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono']);
   });
@@ -40,10 +40,10 @@ describe('themes', () => {
     expect(themeChoice({ theme: 'plain', accent: 'mono' }).accent).toBe('blue');
   });
 
-  it('lists all 44 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(44);
+  it('lists all 46 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint in 2 modes with blue)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(46);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(44);
+    expect(new Set(keys).size).toBe(46);
     expect(keys).toContain('simple·dark·mono');
     expect(keys).toContain('eva·light·mono');
     expect(keys).not.toContain('base·dark·mono');
