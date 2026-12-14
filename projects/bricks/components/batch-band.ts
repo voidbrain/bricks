@@ -73,6 +73,8 @@ export interface BatchBandLabels {
   readonly more: string;
   /** F-033-T26: a queued stacked band folded to its count, "8 steps · 16 h". */
   readonly stepCount: string;
+  /** F-033-T31: the band's Stack toggle (`stackable`), named with the band's label: "Stack B·7". */
+  readonly stack: string;
   readonly hours: string;
 }
 
@@ -91,6 +93,7 @@ const DEFAULT_LABELS: BatchBandLabels = {
   to: 'to',
   more: 'more',
   stepCount: 'steps',
+  stack: 'Stack',
   hours: 'h',
 };
 
@@ -141,6 +144,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
   },
   template: `
     <div class="bx-bb-frame">
+    <div class="bx-bb-top">
     <button
       type="button"
       class="bx-bb"
@@ -169,7 +173,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
             ></span>
           }
         </span>
-      } @else {
+      } @else if (!stacked()) {
+        <!-- F-033-T30: a stacked band is its head and its cards, as NERV's mock (B·7): no meter. -->
         <bx-meter
           aria-hidden="true"
           label=""
@@ -179,6 +184,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         />
       }
     </button>
+    @if (stackable() && !genes() && cards().length) {
+      <!-- F-033-T31 (owner 2026-12-14): each band stacks or folds its own cards. -->
+      <button
+        type="button"
+        class="bx-bb-stack-toggle"
+        [attr.aria-pressed]="stacked()"
+        [attr.aria-label]="words().stack + ' ' + batch().label"
+        [attr.title]="words().stack + ' ' + batch().label"
+        (click)="stackToggle.emit(batch().id)"
+      >
+        <bx-icon name="copy" />
+      </button>
+    }
+    </div>
     @if (icons().length) {
       <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
         @for (i of icons(); track i.id) {
@@ -211,7 +230,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         }
       </ul>
     }
-    @if (batch().note && !genes()) {
+    @if (batch().note && !genes() && !stacked()) {
       <p class="bx-bb-note" [attr.title]="batch().note">{{ batch().note }}</p>
     }
     @if (stacked() && !genes() && cards().length) {
@@ -251,7 +270,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         [twoLines]="true"
         [item]="s.card"
         [attr.title]="s.card.id + ' ' + s.card.title"
-        [style.--bx-sc-tone]="s.edge"
+        [style.--bx-sc-edge]="s.edge"
+        [attr.data-now]="s.now ? '' : null"
         (open)="stepOpen.emit($event)"
       />
     </ng-template>
@@ -271,9 +291,47 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       border-radius: var(--bx-radius);
       background: var(--bx-surface);
     }
+    /* F-033-T30: as NERV's mock, a running band and its step now's card are outlined in the accent. */
+    :host([data-status='running']) .bx-bb-frame {
+      border-color: var(--bx-accent);
+    }
+    bx-step-card[data-now] {
+      --bx-sc-border: var(--bx-accent);
+    }
     :host([data-queued]) .bx-bb-frame {
       border-style: dashed;
       border-width: calc(var(--bx-line-width) * 2);
+    }
+    .bx-bb-top {
+      display: flex;
+      align-items: start;
+      min-inline-size: 0;
+    }
+    .bx-bb-top > .bx-bb {
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+    .bx-bb-stack-toggle {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      inline-size: 24px;
+      block-size: 24px;
+      margin: var(--bx-space-2) var(--bx-space-2) 0 0;
+      padding: 0;
+      border: var(--bx-line-width) solid var(--bx-control-border, var(--bx-border));
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface);
+      color: var(--bx-text-muted);
+      cursor: pointer;
+    }
+    .bx-bb-stack-toggle[aria-pressed='true'] {
+      border-color: var(--bx-accent);
+      color: var(--bx-accent);
+    }
+    .bx-bb-stack-toggle:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline-offset: 2px;
     }
     .bx-bb {
       display: grid;
@@ -351,6 +409,11 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
       font-size: var(--bx-font-size-xs);
+    }
+    /* F-033-T30 (owner 2026-12-14, "are the void ticks work in progress?"): as the mock, only done and the step now
+       sit in a frame; a step to do is a bare empty circle, so the three read apart at a glance. */
+    li[data-state='todo']:not([data-owner]) .bx-bb-tick {
+      border-color: transparent;
     }
     li[data-state='done'] .bx-bb-tick {
       border-color: var(--bx-ok);
@@ -464,6 +527,8 @@ export class BxBatchBand {
   readonly stacked = input(false);
   /** F-033-T26: how many open steps a stacked band shows as cards. */
   readonly openCards = input(4);
+  /** F-033-T31: a Stack toggle beside the head, which emits `stackToggle`; the host changes `stacked`. */
+  readonly stackable = input(false);
   /** The step words (F-033-T09). */
   readonly labels = input<Partial<BatchBandLabels>>({});
   /** F-033-T21: the queue's name in the head; off where a column head names it (bx-river). */
@@ -472,6 +537,8 @@ export class BxBatchBand {
   readonly open = output<BatchBandItem>();
   /** A stacked step card's id. */
   readonly stepOpen = output<string>();
+  /** F-033-T31: the Stack toggle, with the batch's id. */
+  readonly stackToggle = output<string>();
   /** F-033-T14: a carried step's "from" or a skipped step's "to": the step and the other batch's id. */
   readonly itemSelect = output<BatchBandItemSelect>();
 
@@ -516,6 +583,7 @@ export class BxBatchBand {
       .map((s) => ({
         id: s.id,
         done: s.state === 'done',
+        now: s.state === 'running',
         card: s.card!,
         edge: s.category ? AREA_COLOR_TOKEN[s.category.colorSlot] : null,
       })),

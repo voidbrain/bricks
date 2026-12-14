@@ -51,6 +51,11 @@ export interface StepCardItem {
    * verified); the full card draws diagonal stripes and a muted id and title, and shows these words.
    */
   readonly waiting?: string;
+  /**
+   * F-033-T30: the owner's step: the two-line row draws the face icon before its mark (decorative: the host's words,
+   * such as "owner check", say it).
+   */
+  readonly owner?: boolean;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -65,6 +70,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
   'series-blue': 'var(--bx-series-blue)',
   'series-green': 'var(--bx-series-green)',
   'series-orange': 'var(--bx-series-orange)',
+  'series-violet': 'var(--bx-series-violet)',
   info: 'var(--bx-info)',
   accent: 'var(--bx-accent)',
   'text-muted': 'var(--bx-text-muted)',
@@ -226,6 +232,9 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
           (keydown)="cardKey.emit($event)"
         >
           <span class="bx-sc-line">
+            @if (item().owner) {
+              <bx-icon class="bx-sc-owner" name="face" />&ngsp;
+            }
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
             }
@@ -361,10 +370,11 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       display: block;
       min-width: 0;
     }
+    /* F-033-T30: a host may set the border's colour (bx-batch-band outlines the step now in the accent). */
     .bx-sc {
       position: relative;
       box-sizing: border-box;
-      border: var(--bx-line-width) solid var(--bx-border);
+      border: var(--bx-line-width) solid var(--bx-sc-border, var(--bx-border));
       border-radius: var(--bx-radius-sm);
       background: var(--bx-surface-raised);
       color: var(--bx-text);
@@ -398,9 +408,10 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
     .bx-sc[data-size='full'].has-zone {
       padding-inline-start: calc(var(--bx-space-2) + 20px);
     }
+    /* F-033-T30: a host's edge colour (bx-batch-band's step category) wins over the card's own tone. */
     .bx-sc[data-size='row'] {
       padding: var(--bx-space-1) var(--bx-space-2);
-      border-inline-start: 4px solid var(--bx-sc-tone, var(--bx-border));
+      border-inline-start: 4px solid var(--bx-sc-edge, var(--bx-sc-tone, var(--bx-border)));
     }
     .bx-sc[data-size='block'] {
       padding: var(--bx-space-1) var(--bx-space-2);
@@ -564,10 +575,15 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       min-inline-size: 0;
       white-space: nowrap;
     }
+    .bx-sc-two .bx-sc-owner,
     .bx-sc-two .bx-sc-mark,
     .bx-sc-two .bx-sc-cat,
     .bx-sc-two .bx-sc-id {
       flex: none;
+    }
+    .bx-sc-owner {
+      align-self: center;
+      color: var(--bx-warn);
     }
     .bx-sc-two .bx-sc-title {
       flex: 1 1 0;

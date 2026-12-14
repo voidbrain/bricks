@@ -464,7 +464,12 @@ describe('BxBatchBand stacked, second look (F-033-T30)', () => {
     colorSlot,
     pattern: 'solid' as const,
   });
-  const card = (id: string) => ({ id, title: `Step ${id}`, stateWord: 'code · to do', meta: '1 h' });
+  const card = (id: string) => ({
+    id,
+    title: `Step ${id}`,
+    stateWord: 'code · to do',
+    meta: '1 h',
+  });
   const b7: BatchBandItem = {
     ...batch,
     time: '20:40',
@@ -505,5 +510,27 @@ describe('BxBatchBand stacked, second look (F-033-T30)', () => {
       'var(--bx-series-green)',
       'var(--bx-series-violet)',
     ]);
+  });
+});
+
+// F-033-T31: a band's own Stack toggle, only when the host asks and the band has cards to show.
+describe('BxBatchBand Stack toggle (F-033-T31)', () => {
+  const carded: BatchBandItem = {
+    ...batch,
+    steps: [{ id: 'S-1', state: 'todo', card: { id: 'S-1', title: 'Step' } }],
+  };
+  it('emits the batch id, says its state with aria-pressed and is named with the label', () => {
+    const { el, fixture } = make({ batch: carded, stackable: true, stacked: true });
+    const toggle = el.querySelector<HTMLButtonElement>('.bx-bb-stack-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Stack Q1·7');
+    const got: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((id) => got.push(id));
+    toggle.click();
+    expect(got).toEqual(['q1-7']);
+  });
+  it('draws no toggle unless stackable, nor for a band without cards', () => {
+    expect(make({ batch: carded }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+    expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
   });
 });

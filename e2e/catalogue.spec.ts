@@ -2600,6 +2600,84 @@ test.describe('catalogue', () => {
         });
   });
 
+  // F-033-T30, F-033-T31, B-061 (owner 2026-12-14 on NERV's River against mock2-1440.png).
+  test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`running outlines, kind edges, the owner face, bare to-do ticks, a Stack per band; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river-mock"]');
+        await river.scrollIntoViewIfNeeded();
+        const token = (name: string) =>
+          section.evaluate((s, n) => {
+            const probe = document.createElement('span');
+            probe.style.color = `var(${n})`;
+            s.appendChild(probe);
+            const c = getComputedStyle(probe).color;
+            probe.remove();
+            return c;
+          }, name);
+        const accent = await token('--bx-accent');
+        const b7 = river.locator('bx-batch-band[data-batch-id="m-b7"]');
+        // A stacked band: no meter, no note; the running frame and the step now's card in the accent.
+        await expect(b7.locator('bx-meter')).toHaveCount(0);
+        await expect(b7.locator('.bx-bb-note')).toHaveCount(0);
+        await expect(b7.locator('.bx-bb-frame')).toHaveCSS('border-top-color', accent);
+        const cards = b7.locator('.bx-bb-stack > bx-step-card .bx-sc');
+        await expect(cards.first()).toHaveCSS('border-top-color', accent);
+        await expect(cards.nth(1)).not.toHaveCSS('border-top-color', accent);
+        // Each card's edge in its kind's colour, the step now's kept under its outline.
+        const edges = await cards.evaluateAll((els) =>
+          els.map((e) => getComputedStyle(e).borderLeftColor),
+        );
+        expect(edges).toEqual([
+          await token('--bx-series-blue'),
+          await token('--bx-series-green'),
+          await token('--bx-series-violet'),
+          await token('--bx-series-blue'),
+        ]);
+        // The owner's card: the face before the mark.
+        await expect(
+          cards.nth(2).locator('.bx-sc-line').first().locator(':scope > *').first(),
+        ).toHaveClass(/bx-sc-owner/);
+        // A queued band stays dashed.
+        await expect(river.locator('bx-batch-band[data-batch-id="m-b8"] .bx-bb-frame')).toHaveCSS(
+          'border-top-style',
+          'dashed',
+        );
+        // Ticks: a step to do is a bare circle; done and the step now are framed.
+        const a14 = river.locator('bx-batch-band[data-batch-id="m-a14"]');
+        const frame = (state: string) =>
+          a14
+            .locator(`.bx-bb-steps li[data-state="${state}"]:not([data-owner]) .bx-bb-tick`)
+            .first()
+            .evaluate((e) => getComputedStyle(e).borderTopColor);
+        expect(await frame('todo')).toBe('rgba(0, 0, 0, 0)');
+        expect(await frame('done')).not.toBe('rgba(0, 0, 0, 0)');
+        expect(await frame('running')).toBe(accent);
+        // No Stack on the heads; each band has its own toggle, pressed on a stacked band.
+        await expect(river.locator('.bx-rv-head .bx-rv-stack')).toHaveCount(0);
+        await expect(b7.locator('.bx-bb-stack-toggle')).toHaveAttribute('aria-pressed', 'true');
+        const a14Toggle = a14.locator('.bx-bb-stack-toggle');
+        await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
+        await a14Toggle.click();
+        await expect(a14Toggle).toHaveAttribute('aria-pressed', 'true');
+        await expect(a14.locator('.bx-bb-stack')).toHaveCount(1);
+        await a14Toggle.click();
+        await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
+        // Lands with the next train: muted, at the column's end.
+        await expect(river.locator('.bx-rv-lands').first()).toHaveCSS('text-align', 'end');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
+  });
+
   test.describe('river band step ticks (F-033-T24)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
