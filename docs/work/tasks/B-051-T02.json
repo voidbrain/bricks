@@ -4,10 +4,11 @@
   "parent": "B-051",
   "title": "Split the other catalogue browser tests that pass half their CI budget",
   "goal": "Split the other catalogue browser tests that pass half their CI budget",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each catalogue test that took over half its budget on CI run 48978012248 (listed in B-051) split per theme or width as B-051-T01 did, each part under failPastHalfBudget; the whole-page axe test measured and kept under half its 90 s or split by section; 3 CI runs green",
-    "2026-12-13 (Queue D batch 1): implemented: every remaining test B-051 lists split per theme or width (or both) under failPastHalfBudget, every assertion kept: the whole page by section (each theme's section and the page around them, 90 s budget kept), B-027-T01, B-029-T01, B-046-T01, river F-033-T12 and F-041-T01, work-graph F-017-T17, T19, T20 and T25, dialog F-003, gantt F-029-T04 and F-049-T01, calendar F-029-T10. Closure needs 3 green CI runs."
+    "2026-12-13 (Queue D batch 1): implemented: every remaining test B-051 lists split per theme or width (or both) under failPastHalfBudget, every assertion kept: the whole page by section (each theme's section and the page around them, 90 s budget kept), B-027-T01, B-029-T01, B-046-T01, river F-033-T12 and F-041-T01, work-graph F-017-T17, T19, T20 and T25, dialog F-003, gantt F-029-T04 and F-049-T01, calendar F-029-T10. Closure needs 3 green CI runs.",
+    "2026-12-14, closed (closing sweep): #301, #303 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (5 test and 4 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.31.0 (tag on GitHub)"
   ],
   "dependsOn": [
     "B-051-T01"
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-12",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
