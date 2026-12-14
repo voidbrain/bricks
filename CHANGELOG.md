@@ -6,6 +6,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-13
+
 ### Added
 - `bx-theme-switch` (F-056-T03, for 🗿 Clay:F-001-T06, one mock seen in each theme): Theme, Mode and Accent selects over the themes API: every theme in `VARIANT_THEMES`, the mode choices auto, dark and light, and only the accents `THEME_ACCENTS` allows for the chosen theme; each choice checked by `themeChoice` and bound with `[(choice)]`; given a `target` element it sets that element's theme, mode and accent attributes live (`applyThemeChoice`, auto following the system). `idPrefix` names the three select ids. The catalogue's own switcher is now this part (and offers auto).
 - `bx-toolbar-overflow` (F-006-T22, for 𖣂 NERV:F-181-T35): the controls a narrow toolbar row cannot fit behind a ⋯ button named by `label` (`aria-expanded`); it opens a popover under the button at the inline end holding any projected controls (a switch, a button, a form opener); Escape or a click outside closes it and focus inside goes back to the button. `bx-toolbar`'s arrow keys skip controls inside a `hidden` element. Nothing breaks.
