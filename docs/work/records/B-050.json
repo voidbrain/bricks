@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-050",
-  "kind": "bug",
-  "title": "F-048's thin scrollbars do not reach a host that maps Bricks tokens with data-bx-host",
-  "priority": "P3",
-  "opened": "2026-12-12",
-  "reviewed": "2026-12-12"
-}

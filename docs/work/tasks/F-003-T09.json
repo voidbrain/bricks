@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "bx-data-table: group rows that fold, with a chevron button (aria-expanded), and the folds bound by the consumer",
   "goal": "A table's group row (a subtotal row) shows or hides the rows under it, so 𖣂 NERV's Summary areas table folds each macro-area",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Demand: 𖣂 NERV:F-198-T07 (owner 2026-12-11 with a screenshot of the Summary's Areas section: \"All its areas open close?\"): each macro-area subtotal row of the Summary areas table folds its areas, with Expand all and Collapse all above the table; the table stays a view (no row drag)",
     "A row may name its group row (for example `group: 'macro:build'`); a group row gets a chevron button in its first cell with aria-expanded, named with the row; the folded group ids bind two-way (a model), so the consumer keeps them across reloads and offers Expand all and Collapse all; a sort keeps each row under its group row; rows without a group draw as now",
@@ -38,10 +38,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
