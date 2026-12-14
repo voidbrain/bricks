@@ -515,3 +515,119 @@ describe('BxGantt area colours and patterns (F-029-T04)', () => {
     ).toBeNull();
   });
 });
+
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt
+      label="Plan"
+      [items]="items"
+      [movable]="movable()"
+      [draft]="draft()"
+      [moveLabels]="{ draft: 'Bozza' }"
+      (itemMove)="moves.push($event)"
+      (groupMove)="moves.push($event)"
+      (itemSelect)="picked.push($event)"
+    />
+  `,
+})
+class MoveHost {
+  readonly movable = signal(true);
+  readonly draft = signal<readonly string[]>([]);
+  readonly moves: unknown[] = [];
+  readonly picked: string[] = [];
+  readonly items: GanttItem[] = [
+    { id: 'S-01', label: 'Tokens', group: 'Library', start: '2026-12-07', end: '2026-12-08' },
+    { id: 'S-02', label: 'Build', group: 'Library', start: '2026-12-08', end: '2026-12-09' },
+    { id: 'S-03', label: 'Guide', group: 'Docs', start: '2026-12-09', end: '2026-12-10' },
+  ];
+}
+
+describe('BxGantt drag and keyboard move (F-029-T05)', () => {
+  const setup = () => {
+    const f = TestBed.createComponent(MoveHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const key = (selector: string, k: string) => {
+      el.querySelector<HTMLElement>(selector)!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
+      );
+      f.detectChanges();
+    };
+    const rows = () =>
+      [...el.querySelectorAll<HTMLElement>('[data-gantt-row]')].map((r) =>
+        r.getAttribute('data-gantt-row'),
+      );
+    const live = () => el.querySelector('[data-testid="bx-gantt-live"]')!.textContent!.trim();
+    return { f, el, key, rows, live };
+  };
+
+  it('a handle per bar and per group, named in words, only when movable', () => {
+    const { f, el } = setup();
+    expect(el.querySelector('[data-gantt-handle="S-02"]')!.getAttribute('aria-label')).toBe(
+      'Move Build',
+    );
+    expect(el.querySelector('[data-gantt-group-handle="Docs"]')!.getAttribute('aria-label')).toBe(
+      'Move Docs',
+    );
+    f.componentInstance.movable.set(false);
+    f.detectChanges();
+    expect(el.querySelector('[data-gantt-handle]')).toBeNull();
+    expect(el.querySelector('[data-gantt-group-handle]')).toBeNull();
+  });
+
+  it('Space picks a bar up, arrows show where it lands, Space drops it and emits itemMove; nothing commits', () => {
+    const { f, key, rows, live } = setup();
+    const handle = '[data-gantt-handle="S-03"]';
+    key(handle, ' ');
+    expect(live()).toContain('Guide picked up');
+    key(handle, 'ArrowUp');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'S-03', 'group:Docs']);
+    expect(live()).toBe('Guide at the end of Library.');
+    key(handle, 'ArrowUp');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-03', 'S-02', 'group:Docs']);
+    expect(live()).toBe('Guide before Build.');
+    key(handle, ' ');
+    expect(f.componentInstance.moves).toEqual([{ id: 'S-03', group: 'Library', before: 'S-02' }]);
+    // The consumer's items did not change: the rows go back until it sends new ones.
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'group:Docs', 'S-03']);
+  });
+
+  it('Escape cancels a move, and a drop where it started emits nothing', () => {
+    const { f, key, rows, live } = setup();
+    const handle = '[data-gantt-handle="S-01"]';
+    key(handle, 'Enter');
+    key(handle, 'ArrowDown');
+    expect(rows()).toEqual(['group:Library', 'S-02', 'S-01', 'group:Docs', 'S-03']);
+    key(handle, 'Escape');
+    expect(live()).toBe('Move of Tokens cancelled.');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'group:Docs', 'S-03']);
+    key(handle, ' ');
+    key(handle, 'ArrowUp');
+    key(handle, ' ');
+    expect(f.componentInstance.moves).toEqual([]);
+  });
+
+  it('a group row moves with its bars and emits groupMove', () => {
+    const { f, key, rows, live } = setup();
+    const handle = '[data-gantt-group-handle="Docs"]';
+    key(handle, ' ');
+    key(handle, 'ArrowUp');
+    expect(rows()).toEqual(['group:Docs', 'S-03', 'group:Library', 'S-01', 'S-02']);
+    expect(live()).toBe('Docs before Library.');
+    key(handle, ' ');
+    expect(f.componentInstance.moves).toEqual([{ group: 'Docs', before: 'Library' }]);
+  });
+
+  it('draft marks the moved bars and rows with a dashed outline and the word, not colour alone', () => {
+    const { f, el } = setup();
+    expect(el.querySelector('.bx-gantt-draft')).toBeNull();
+    f.componentInstance.draft.set(['S-02', 'Docs']);
+    f.detectChanges();
+    const marked = [...el.querySelectorAll<HTMLElement>('.bx-gantt-draft')];
+    expect(marked.map((r) => r.getAttribute('data-gantt-row'))).toEqual(['S-02', 'group:Docs']);
+    expect(marked.map((r) => r.querySelector('.bx-gantt-draft-word')!.textContent!.trim())).toEqual(
+      ['Bozza', 'Bozza'],
+    );
+  });
+});
