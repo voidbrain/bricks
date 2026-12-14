@@ -794,3 +794,30 @@ describe('BxDataTable order column and the default order (B-047-T01)', () => {
     ]);
   });
 });
+
+describe('BxDataTable action accessible name (F-044-T04)', () => {
+  it('an action with a name keeps its label as the visible text and takes the name as its accessible name; without one nothing changes', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'radio',
+        cells: {
+          name: 'Radio',
+          queue: {
+            kind: 'actions',
+            actions: [
+              { id: 'open', label: 'Open', name: 'Open Radio' },
+              { id: 'check', label: 'Check' },
+            ],
+          },
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const [open, check] = [...el.querySelectorAll<HTMLButtonElement>('tbody .action')];
+    expect(open!.textContent!.trim()).toBe('Open');
+    expect(open!.getAttribute('aria-label')).toBe('Open Radio');
+    expect(check!.textContent!.trim()).toBe('Check');
+    expect(check!.hasAttribute('aria-label')).toBe(false);
+  });
+});
