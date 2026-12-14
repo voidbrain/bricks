@@ -841,3 +841,63 @@ describe('BxCalendar planner as the mock (F-033-T23)', () => {
     expect(el.querySelector('.bx-cal-legend')).toBeNull();
   });
 });
+
+const DRAFT_NIGHTS: CalendarNightSlot[] = [
+  {
+    id: 'N-1',
+    date: '2026-12-07',
+    items: [
+      { id: 'I-1', title: 'Tidy the logs', duration: '1 h', draft: true },
+      { id: 'I-2', title: 'Build the index' },
+    ],
+    hours: 4,
+    model: 'local',
+  },
+];
+
+@Component({
+  imports: [BxCalendar],
+  template: `<bx-calendar label="Nights" anchorDate="2026-12-07" [nightSlots]="nights" />`,
+})
+class DraftHost {
+  readonly nights = DRAFT_NIGHTS;
+}
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar label="Notti" anchorDate="2026-12-07" [nightSlots]="nights" draftLabel="Bozza" />
+  `,
+})
+class ItalianDraftHost {
+  readonly nights = DRAFT_NIGHTS;
+}
+
+describe('BxCalendar draft steps in a night (F-029-T14)', () => {
+  const card = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`[data-cal-item="${id}"] .bx-sc`)!;
+
+  it('a draft step is drawn dashed and says Draft in words, in its name too; a confirmed step is not', () => {
+    const f = TestBed.createComponent(DraftHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const draft = card(el, 'I-1');
+    expect(draft.hasAttribute('data-draft')).toBe(true);
+    expect(draft.querySelector('.bx-sc-draft')!.textContent!.trim()).toBe('Draft');
+    expect(draft.querySelector('button')!.getAttribute('aria-label')).toMatch(
+      /^Draft, Tidy the logs/,
+    );
+    const confirmed = card(el, 'I-2');
+    expect(confirmed.hasAttribute('data-draft')).toBe(false);
+    expect(confirmed.querySelector('.bx-sc-draft')).toBeNull();
+    expect(confirmed.textContent).not.toContain('Draft');
+  });
+
+  it("says it in the host's words", () => {
+    const f = TestBed.createComponent(ItalianDraftHost);
+    f.detectChanges();
+    const draft = card(f.nativeElement, 'I-1');
+    expect(draft.querySelector('.bx-sc-draft')!.textContent!.trim()).toBe('Bozza');
+    expect(draft.querySelector('button')!.getAttribute('aria-label')).toMatch(/^Bozza, /);
+  });
+});
