@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 215.25 h agent + 0.25 h owner across 124 open steps of 31 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 215.75 h agent + 0.25 h owner across 125 open steps of 31 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -98,7 +98,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-051-T02 — Split the other catalogue browser tests that pass half their CI budget (Implemented; verification pending).
 
@@ -114,7 +114,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-051-t02"></a>B-051-T02 — Split the other catalogue browser tests that pass half their CI budget | — | 0 h | 2 h | Implemented; verification pending | — | [B-051-T03](#b-051-t03) | maintenance | [PR #301](https://github.com/voidbrain/bricks/pull/301) part: bx-work-graph F-017-T21 matrix test split per width (controls) and per width and theme (axe); it blocked #297 and #301 past half its 30 s budget; [PR #303](https://github.com/voidbrain/bricks/pull/303) Queue D batch 1 |
 | 🟢 Small | <a id="b-051-t03"></a>B-051-T03 — Split the two bx-work-graph catalogue tests that pass half their CI budget on main (F-017-T23, F-017-T27) per theme | — | 0 h | 0.5 h | Implemented; verification pending | [B-051-T02](#b-051-t02) | — | maintenance | [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2.5 h | 1 of 3 completed | | | | |
+| 🟢 Small | <a id="b-051-t04"></a>B-051-T04 — Split the mock compare F-052-T01 and F-052-T02 catalogue tests per theme: they pass half their CI budget | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #364](https://github.com/voidbrain/bricks/pull/364) recorded and implemented: F-052-T01 and F-052-T02 split per theme |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 3 h | 1 of 4 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -131,7 +132,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-051-T01: [PR #287](https://github.com/voidbrain/bricks/pull/287) recorded, seen on #287; [PR #289](https://github.com/voidbrain/bricks/pull/289) batch 21 · B-051-T02: [PR #301](https://github.com/voidbrain/bricks/pull/301) part: bx-work-graph F-017-T21 matrix test split per width (controls) and per width and theme (axe); it blocked #297 and #301 past half its 30 s budget; [PR #303](https://github.com/voidbrain/bricks/pull/303) Queue D batch 1 · B-051-T03: [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented. — |
+| PR / evidence | Steps: B-051-T01: [PR #287](https://github.com/voidbrain/bricks/pull/287) recorded, seen on #287; [PR #289](https://github.com/voidbrain/bricks/pull/289) batch 21 · B-051-T02: [PR #301](https://github.com/voidbrain/bricks/pull/301) part: bx-work-graph F-017-T21 matrix test split per width (controls) and per width and theme (axe); it blocked #297 and #301 past half its 30 s budget; [PR #303](https://github.com/voidbrain/bricks/pull/303) Queue D batch 1 · B-051-T03: [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented · B-051-T04: [PR #364](https://github.com/voidbrain/bricks/pull/364) recorded and implemented: F-052-T01 and F-052-T02 split per theme. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
