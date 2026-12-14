@@ -96,3 +96,6 @@ Closed, each with its PRs and the green main run of its last PR's landing commit
 Kept implemented: 42 held by their own notes (most wait for a release or a NERV adoption), F-033-T09 and F-033-T21 to F-033-T24 (owner or live checks). Closures need the step's merge in v0.32.0.
 
 The records are still Markdown tables on Harness 13.0.0; #318 (F-055-T01) migrates them.
+## 2026-12-13 — merge train #326
+
+Merge train #326: #317, #319, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
