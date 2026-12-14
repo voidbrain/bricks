@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-070-T01",
+  "parent": "F-070",
+  "title": "bx-language-switch (en, it) with keyboard and screen-reader names, tested and released",
+  "goal": "Bricks ships a language-switch component (en, it) the app can use",
+  "status": "implemented",
+  "acceptance": [
+    "A `bx-language-switch` with `[(value)]`, `options` (default English and Italiano), `label` (the group's name in the host's language) and `disabled`; native radio inputs, so Tab and the arrow keys are the browser's; each option named by its language in its own words; no new token",
+    "2026-12-14, implemented: spec committed failing first (7 tests), a Playwright check in the catalogue (arrow key chooses, the host reads the value and relabels the group, axe clean), STYLE-GUIDE row and CHANGELOG entry. Screenshots en and it: the catalogue's Language switch section. Not yet released: the release publishes it and FPVBuddy F-108-T03 then bumps @voidbrain/bricks."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/language-switch.ts",
+    "projects/bricks/components/language-switch.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private reports in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "adoption"
+  ]
+}
