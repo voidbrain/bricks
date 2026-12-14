@@ -215,6 +215,33 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
             &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
           </span>
         </button>
+      } @else if (size() === 'row' && twoLines()) {
+        <!-- F-033-T26: two lines, as NERV's mock: mark, ID and title cut on the first; the host's words, then the meta. -->
+        <button
+          type="button"
+          class="bx-sc-btn bx-sc-row-btn bx-sc-two"
+          [attr.data-testid]="buttonTestId()"
+          [attr.aria-label]="ariaLabel() || fullAriaLabel()"
+          (click)="open.emit(item().id)"
+          (keydown)="cardKey.emit($event)"
+        >
+          <span class="bx-sc-line">
+            @if (item().projectMark) {
+              <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
+            }
+            @if (item().categoryIcon) {
+              <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" />&ngsp;
+            }
+            <span class="bx-sc-id">{{ item().id }}</span>
+            &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
+          </span>
+          &ngsp;<span class="bx-sc-line">
+            <span class="bx-sc-row-state">{{ item().stateWord }}</span>
+            @if (item().meta) {
+              &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
+            }
+          </span>
+        </button>
       } @else if (size() === 'row') {
         <button
           type="button"
@@ -527,6 +554,40 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    .bx-sc-two {
+      display: grid;
+    }
+    .bx-sc-two .bx-sc-line {
+      display: flex;
+      align-items: baseline;
+      gap: var(--bx-space-2);
+      min-inline-size: 0;
+      white-space: nowrap;
+    }
+    .bx-sc-two .bx-sc-mark,
+    .bx-sc-two .bx-sc-cat,
+    .bx-sc-two .bx-sc-id {
+      flex: none;
+    }
+    .bx-sc-two .bx-sc-title {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-sc-two .bx-sc-row-state,
+    .bx-sc-two .bx-sc-meta-text {
+      display: block;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: var(--bx-font-size-xs);
+      color: var(--bx-text-muted);
+    }
+    .bx-sc-two .bx-sc-meta-text {
+      flex: none;
+      margin-inline-start: auto;
+    }
     .bx-sc-row-state {
       display: inline-flex;
       align-items: center;
@@ -701,6 +762,8 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
 export class BxStepCard {
   readonly item = input.required<StepCardItem>();
   readonly size = input<StepCardSize>('full');
+  /** F-033-T26: a row on two lines (mark, ID and title cut with an ellipsis; then `stateWord` and `meta`). */
+  readonly twoLines = input(false);
   readonly selected = input(false);
   readonly selectable = input(false);
   readonly menu = input(false);

@@ -24,10 +24,11 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-12",
-    "agentHours": 2
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 2 h to 1 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 1,
+    "estimateAgentHours": 1
   },
   "category": "code",
   "prs": [

@@ -614,7 +614,11 @@ describe('BxRiver', () => {
     expect(meter.getAttribute('aria-valuenow')).toBe('1');
     expect(meter.getAttribute('aria-valuemax')).toBe('3');
     expect(meter.getAttribute('aria-label')).toBe('1 of 3 merged');
-    expect(row.querySelector('.bx-rv-train-merged')?.textContent?.trim()).toBe('1 of 3 merged');
+    // F-033-T27 (deliberate change): the words moved to the zone head's right end.
+    expect(row.querySelector('.bx-rv-train-merged')).toBeNull();
+    expect(el.querySelector('.bx-rv-landing-count')?.textContent?.trim()).toMatch(
+      /· 1 of 3 merged$/,
+    );
     const it = make({
       batches: trainBatches,
       trains,
@@ -623,6 +627,26 @@ describe('BxRiver', () => {
     expect(it.querySelector('[data-zone="landing"] bx-meter')?.getAttribute('aria-label')).toBe(
       '1 di 3 uniti',
     );
+  });
+  // F-033-T27: NERV's mock (docs/design/river-v2/mock2-1440.png, Landing zone).
+  it('heads the zone with the train and its merged count, the train with started and expected time, the meter optional', () => {
+    const t = trains.map((x) =>
+      x.landed ? x : { ...x, label: 'Train #9', started: '22:10', expectedMerge: 'about 22:40' },
+    );
+    const { el } = make({ batches: trainBatches, trains: t, trainMeter: false });
+    expect(el.querySelector('.bx-rv-landing-count')?.textContent?.trim()).toBe(
+      'Train #9 · 1 of 3 merged',
+    );
+    const head = el.querySelector('.bx-rv-train-head')!;
+    expect(head.querySelector('.bx-rv-train-eta')?.textContent?.trim()).toBe(
+      'started 22:10 · about 22:40',
+    );
+    expect(el.querySelector('[data-zone="landing"] bx-meter')).toBeNull();
+    const it = make({ batches: trainBatches, trains: t, labels: { started: 'partito' } }).el;
+    expect(it.querySelector('.bx-rv-train-eta')?.textContent?.trim()).toBe(
+      'partito 22:10 · about 22:40',
+    );
+    expect(it.querySelector('[data-zone="landing"] bx-meter')).not.toBeNull();
   });
 });
 
