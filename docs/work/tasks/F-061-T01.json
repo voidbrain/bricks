@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-061-T01",
+  "parent": "F-061",
+  "title": "bx-filter-chip: \"N of M\" chip that opens a toggle list",
+  "goal": "A chip that shows how many of a filter's options are on and opens their toggles, so an app can show its active filter outside the search popover",
+  "status": "planned",
+  "acceptance": [
+    "Demand: NERV (owner 2026-12-14 in chat: \"in graph page (and other) i cannot filter by project?\", then \"ok filter\"): the panel-head project chip on the Workshop, River, Timeline and Backlog; NERV's record names this step",
+    "bx-filter-chip in projects/bricks/components: the chip reads \"N of M <noun>\" (for example \"3 of 11 projects\"; all on reads \"All <noun>\"), the noun and every word an input, with Italian and English catalogue cases",
+    "A click, Enter or Space opens a popover with a toggle list of the options (icon and name, aria-pressed, the name as label and on hover); Escape closes it and returns focus to the chip; [(on)] two-way; an \"all\" reset; the app filters",
+    "Relates B-024-T01: the toggles' icons are hidden from the accessible name and the label is read as text, not repeating that defect",
+    "Unit tests committed failing first; Playwright with axe in every theme, keyboard open and close, 320 px no horizontal scroll; catalogue entry; style-guide line; CHANGELOG under Unreleased",
+    "Estimate: 2 h agent (component 0.75 h, tests 0.75 h, catalogue, style guide and CHANGELOG 0.5 h)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "e2e/**",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-061.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed, against bx-search-popover's project toggles (F-035-T01, 3 h). Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "ownerHours": 0
+  },
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
