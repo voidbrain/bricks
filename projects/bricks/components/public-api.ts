@@ -50,3 +50,4 @@ export * from './skeleton';
 export * from './spinner';
 export * from './swipe-confirm';
 export * from './mock-compare';
+export * from './sparkline';

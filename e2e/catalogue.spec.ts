@@ -505,6 +505,35 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('F-057-T01: bx-sparkline is a named image as wide as its box, the line in its tone, a gap at a missed sample; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="sparklines"]`);
+      const cpu = demo.getByRole('img', { name: 'CPU, last minute' });
+      await expect(cpu).toBeVisible();
+      const fits = await demo.evaluate((el) => {
+        const svg = el.querySelector('bx-sparkline svg')!.getBoundingClientRect();
+        return { width: svg.width - el.getBoundingClientRect().width, height: svg.height };
+      });
+      expect(Math.abs(fits.width)).toBeLessThan(1);
+      expect(fits.height).toBe(24);
+      // Two runs: the missed sample breaks the line.
+      expect((await cpu.locator('path.line').getAttribute('d'))!.match(/M/g)).toHaveLength(2);
+      const stroke = await cpu.locator('path.line').evaluate((p) => getComputedStyle(p).stroke);
+      expect(stroke).not.toBe('none');
+      await expect(demo.locator('path.area')).toHaveCount(1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="sparklines"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
     const axeIn = async (page: Page, selectors: string[], theme: string) => {

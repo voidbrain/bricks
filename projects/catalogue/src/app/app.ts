@@ -43,6 +43,7 @@ import {
   BxIconButton,
   BxCopyBlock,
   BxMockCompare,
+  BxSparkline,
   type MockPicture,
   BxFileTree,
   type FileTreeEntry,
@@ -209,6 +210,7 @@ const SPRITE =
     BxIconButton,
     BxCopyBlock,
     BxMockCompare,
+    BxSparkline,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -545,6 +547,14 @@ const SPRITE =
         <bx-meter label="Sync" [value]="62" [threshold]="75" tone="warn" valueText="62 percent, below the 75 percent threshold" />
         <span class="hint">Storage 92 %</span>
         <bx-meter label="Storage" [value]="92" tone="danger" />
+      </div>
+
+      <h3>Sparkline</h3>
+      <div class="bx-stack bx-gap-2" data-testid="sparklines">
+        <span class="hint">CPU over the last minute, 0 to 100 %, one sample missing</span>
+        <bx-sparkline label="CPU, last minute" [values]="sparkCpu" [min]="0" [max]="100" />
+        <span class="hint">Memory, filled, 40 px high</span>
+        <bx-sparkline label="Memory, last minute" [values]="sparkMemory" tone="warn" [fill]="true" [height]="40" />
       </div>
 
       <h3>Ring meter</h3>
@@ -2411,6 +2421,28 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-057-T01: invented usage samples, oldest first; a null is a missed sample. */
+  protected readonly sparkCpu: readonly (number | null)[] = [
+    12,
+    18,
+    15,
+    40,
+    62,
+    55,
+    null,
+    38,
+    30,
+    44,
+    71,
+    66,
+    48,
+    35,
+    22,
+    28,
+  ];
+  protected readonly sparkMemory: readonly number[] = [
+    52, 53, 53, 55, 58, 58, 60, 61, 61, 63, 66, 68, 69, 70, 72, 74,
+  ];
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
       id: 'S-01',
