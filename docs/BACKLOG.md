@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 214.25 h agent + 0.25 h owner across 123 open steps of 31 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 215.25 h agent + 0.25 h owner across 124 open steps of 31 features and 30 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -2312,7 +2312,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it (Planned).
 
@@ -2327,7 +2327,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | — |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
+| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — bx-button fills its container's width when asked (a block button) | 1 h | 0 h | 1 h | Planned | adoption | [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded |
+| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h | 1 of 3 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -2344,7 +2345,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-009-T01: [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented. — |
+| PR / evidence | Steps: F-009-T01: [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented · F-009-T03: [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
