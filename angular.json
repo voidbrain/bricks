@@ -21,6 +21,11 @@
                 "glob": "**/*.css",
                 "input": "projects/bricks/styles",
                 "output": "styles"
+              },
+              {
+                "glob": "fonts/*",
+                "input": "projects/bricks/styles",
+                "output": "styles"
               }
             ]
           },
