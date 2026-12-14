@@ -899,7 +899,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | `project-harness:F-140-T01` | — | ⏳ | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it (Planned).
 
@@ -913,7 +913,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it | 3 h | 0 h | 3 h | Planned | `project-harness:F-140-T01` | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded |
+| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it | 3 h | 0 h | 3 h | Planned | — | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4 |
 | 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 1 h | Planned | [F-040-T01](#f-040-t01) | — | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
 | 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
 
@@ -924,7 +924,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
+| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4 · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
