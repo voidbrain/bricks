@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0 # the tagged commit must be on main
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -81,7 +81,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -128,7 +128,7 @@ jobs:
       # No `registry-url`: with it, setup-node writes an .npmrc with `_authToken=${NODE_AUTH_TOKEN}` and a placeholder
       # token, so a failed OIDC exchange falls back to that token and ends in a misleading 404 (run 45720619074).
       # Without it a failed exchange ends in ENEEDAUTH, and `--loglevel verbose` below prints npm's OIDC reason.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 

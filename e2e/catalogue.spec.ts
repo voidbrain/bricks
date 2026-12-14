@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
-import { ICON_NAMES } from '../projects/bricks/foundations/icons';
+import { ICON_NAMES, iconPaths } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
 import { COMPONENT_TOKENS, SEMANTIC_TOKENS } from '../projects/bricks/tokens/tokens';
 
@@ -1651,15 +1651,18 @@ test.describe('catalogue', () => {
       );
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
       const stacked = box.locator('bx-batch-band').first();
-      await expect(stacked.getByRole('list', { name: 'Steps' }).getByRole('img')).toHaveCount(5);
-      await expect(stacked.getByRole('img', { name: 'S-44: to do, yours' })).toBeVisible();
-      await expect(stacked.getByRole('img', { name: 'S-45: to do, waits on you' })).toBeVisible();
-      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(3);
+      // F-033-T26 (deliberate change): a stacked band shows no step icons, and at most `openCards` open cards.
+      const ticks = box.locator('bx-batch-band[data-queued]');
+      await expect(ticks.getByRole('list', { name: 'Passi' }).getByRole('img')).toHaveCount(5);
+      await expect(ticks.getByRole('img', { name: 'S-44: da fare, tuo' })).toBeVisible();
+      await expect(ticks.getByRole('img', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
+      await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
+      await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
       // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
       await expect(stacked.locator('bx-meter[role="meter"]')).toHaveAttribute('aria-valuenow', '2');
       await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
-      await stacked.locator('.bx-bb-stack summary').click();
-      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(2);
+      await stacked.locator('.bx-bb-stack summary').first().click();
+      await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(3);
       await stacked.locator('.bx-bb-stack > bx-step-card').first().getByRole('button').click();
       await expect(events).toHaveText('step: S-43');
       const queued = box.locator('bx-batch-band[data-queued]');
@@ -1677,6 +1680,87 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test.describe('stacked batch band as the mock (F-033-T26)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`done steps folded first, at most four open cards on two lines, a queued band folded to its count; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`);
+        await river.scrollIntoViewIfNeeded();
+        const b7 = river.locator('bx-batch-band[data-batch-id="m-b7"]');
+        // No tick row in a stacked band; the done fold comes first, then the next steps as cards.
+        await expect(b7.locator('.bx-bb-steps')).toHaveCount(0);
+        const first = b7.locator('.bx-bb-stack > :first-child');
+        await expect(first).toHaveJSProperty('tagName', 'BX-DISCLOSURE');
+        await expect(first.locator('summary')).toHaveText('✓ 6 done');
+        const cards = b7.locator('.bx-bb-stack > bx-step-card');
+        await expect(cards).toHaveCount(4);
+        // Each card on two lines: mark, ID and title cut with an ellipsis; the host's words, then the meta at the end.
+        const card = cards.first();
+        await expect(card.locator('.bx-sc-line')).toHaveCount(2);
+        await expect(card.locator('.bx-sc-line').first()).toHaveText(
+          /F-185-T06\s+Queue heads read their runner/,
+        );
+        await expect(card.locator('.bx-sc-line').nth(1)).toHaveText(
+          /code · runs now\s+1\.5 h · ~00:00/,
+        );
+        await expect(card.locator('.bx-sc-title')).toHaveCSS('text-overflow', 'ellipsis');
+        const lines = await card
+          .locator('.bx-sc-line')
+          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+        expect(lines[1]!.top).toBeGreaterThanOrEqual(lines[0]!.bottom - 1);
+        const meta = (await card.locator('.bx-sc-meta-text').boundingBox())!;
+        const line2 = lines[1]!;
+        expect(Math.abs(meta.x + meta.width - line2.right)).toBeLessThan(2);
+        // A queued stacked band reads "8 steps · 16 h" and opens on a click.
+        const b8 = river.locator('bx-batch-band[data-batch-id="m-b8"]');
+        const fold = b8.locator('.bx-bb-stack bx-disclosure');
+        await expect(fold).toHaveCount(1);
+        await expect(fold.locator('summary')).toHaveText('8 steps · 16 h');
+        await expect(b8.locator('bx-step-card').first()).toBeHidden();
+        await fold.locator('summary').click();
+        await expect(b8.locator('bx-step-card')).toHaveCount(8);
+        await expect(b8.locator('bx-step-card').first()).toBeVisible();
+        await fold.locator('summary').click();
+        // The rest of the open steps past `openCards` fold into "+ N more".
+        const sample = page
+          .locator(
+            `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"] bx-batch-band`,
+          )
+          .first();
+        await expect(sample.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
+        await expect(sample.locator('.bx-bb-stack > bx-disclosure summary')).toHaveText([
+          '✓ 2 done',
+          '+ 1 more',
+        ]);
+        for (const box of ['river-mock', 'batch-bands-steps']) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="${box}"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} ${box}`,
+          ).toEqual([]);
+        }
+      });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(page.locator('[data-testid="batch-bands-steps"]').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="batch-bands-steps"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
   });
 
   test('batch band (F-033-T14): a skipped step shows ↷ with its reason, a carried one where it came from, each a link to the other batch; axe in every theme, 320 px', async ({
@@ -2369,6 +2453,55 @@ test.describe('catalogue', () => {
         });
   });
 
+  test.describe('river Landing as the mock (F-033-T27)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`the merged count at the right of the zone head, a two-row train box; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`);
+        await river.scrollIntoViewIfNeeded();
+        const zone = river.locator('[data-zone="landing"]');
+        const label = (await zone.locator('.bx-rv-zone-label').boundingBox())!;
+        const count = zone.locator('.bx-rv-landing-count');
+        await expect(count).toHaveText('Train #1478 · 1 of 3 merged');
+        const right = (await count.boundingBox())!;
+        const box = (await zone.boundingBox())!;
+        expect(Math.abs(right.y + right.height / 2 - (label.y + label.height / 2))).toBeLessThan(4);
+        expect(box.x + box.width - (right.x + right.width)).toBeLessThan(16);
+        // The train: its head with started and the expected time, then one row of PR chips; no meter here.
+        const train = zone.locator('.bx-rv-train');
+        await expect(train.locator('.bx-rv-train-head')).toHaveText(
+          /Train #1478.*started 22:10 · about 22:40/,
+        );
+        await expect(train.locator('bx-meter')).toHaveCount(0);
+        const tops = await train
+          .locator('.bx-rv-pr')
+          .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+        expect(tops).toHaveLength(3);
+        expect(new Set(tops).size).toBe(1);
+        const head = (await train.locator('.bx-rv-train-head').boundingBox())!;
+        const chips = (await train.locator('.bx-rv-prs').boundingBox())!;
+        expect(chips.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+        expect((await train.boundingBox())!.height).toBeLessThan(head.height + chips.height + 32);
+        await expect(train).toHaveCSS('border-top-style', 'solid');
+        // A host keeps the meter by default (owner 2026-12-11).
+        const queues = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
+        );
+        await expect(queues.locator('.bx-rv-train bx-meter')).toHaveCount(1);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+      });
+  });
+
   test.describe('river time axis (F-033-T20)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
@@ -2857,6 +2990,59 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test.describe('calendar planner cells as the mock (F-033-T25)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 390])
+      test(`night and session side by side in one row, equal cells, the face for a session; axe in every theme at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of THEMES) {
+          const cal = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`,
+          );
+          await cal.scrollIntoViewIfNeeded();
+          const heights = await cal
+            .locator('.bx-cal-grid [data-cal-day]')
+            .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+          expect(
+            Math.max(...heights) - Math.min(...heights),
+            `${theme}: equal cells`,
+          ).toBeLessThanOrEqual(1);
+          for (const day of ['2026-12-11', '2026-12-13']) {
+            const cell = cal.locator(`[data-cal-day="${day}"]`);
+            const night = (await cell.locator('[data-cal-night]').boundingBox())!;
+            const session = (await cell.locator('[data-cal-session]').boundingBox())!;
+            // One icon row: the night first, the session beside it, inside the cell.
+            expect(Math.abs(night.y - session.y), `${theme} ${day}`).toBeLessThan(2);
+            expect(session.x, `${theme} ${day}`).toBeGreaterThanOrEqual(night.x + night.width - 1);
+            const box = (await cell.boundingBox())!;
+            expect(session.x + session.width, `${theme} ${day}`).toBeLessThanOrEqual(
+              box.x + box.width + 1,
+            );
+            await expect(cell.locator('[data-cal-session] bx-icon path').first()).toHaveAttribute(
+              'd',
+              iconPaths('face')[0]!,
+            );
+            await expect(cell.locator('[data-cal-session] bx-icon')).toBeVisible();
+            await expect(cell.locator('[data-cal-night] bx-icon')).toBeVisible();
+          }
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        }
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
   });
 
   test('calendar planner chips (B-044-T01): at 320 px a chip with a start time keeps its icon and time inside, or the time alone; axe in every theme', async ({
@@ -6002,10 +6188,11 @@ test.describe('catalogue', () => {
         await expect(chip.locator('.bx-cal-chip-words')).toBeHidden();
         expect(await cut(chip), theme).toEqual([]);
       }
-      // B-044-T01 (deliberate change): a chip with a start time too narrow for icon and time on one line shows the time alone
-      await expect(session.locator('bx-icon')).toBeHidden();
+      // F-033-T25 (deliberate change, was B-044-T01's time alone): a planner chip beside the other, too narrow for its
+      // time, shows its icon alone; the time stays in its name and title
+      await expect(session.locator('bx-icon')).toBeVisible();
       await expect(night.locator('bx-icon')).toBeVisible();
-      await expect(session.locator('.bx-cal-chip-time')).toHaveText('19:00');
+      await expect(session.locator('.bx-cal-chip-time')).toBeHidden();
       await expect(session).toHaveAttribute('title', '19:00 Review');
       await expect(session).toHaveAccessibleName(/19:00 Review, 2026-12-08/);
       await expect(night).toHaveAttribute('title', '6 h · night');
