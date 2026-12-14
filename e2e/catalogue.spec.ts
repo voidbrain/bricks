@@ -2026,6 +2026,83 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test.describe('bx-filter-chip (F-061-T01): "N of M" opens its toggles by keyboard, Escape returns to the chip, English and Italian, axe with it open in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const scope = `section[data-bx-theme="${theme}"] [data-testid="filter-chip"]`;
+        const demo = page.locator(scope);
+        const chip = demo.getByRole('button', { name: '2 of 3 projects' });
+        await expect(chip).toHaveAttribute('aria-expanded', 'false');
+        await chip.focus();
+        await page.keyboard.press('Enter');
+        await expect(chip).toHaveAttribute('aria-expanded', 'true');
+        const panel = demo.getByRole('group', { name: 'projects' });
+        await expect(panel).toBeVisible();
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+        const c = panel.getByRole('switch', { name: 'Project C' });
+        await expect(c).toHaveAttribute('aria-checked', 'false');
+        await c.focus();
+        await page.keyboard.press('Space');
+        await expect(demo.getByRole('button', { name: 'All projects' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        const all = demo.getByRole('button', { name: 'All projects' });
+        await expect(all).toBeFocused();
+        // The themes share the catalogue's state: put Project C back off for the next one.
+        await page.keyboard.press('Space');
+        await panel.getByRole('switch', { name: 'Project C' }).click();
+        await page.mouse.click(2, 2);
+        await expect(panel).toBeHidden();
+        await expect(chip).toBeVisible();
+
+        const it = page.locator(`section[data-bx-theme="${theme}"] [data-testid="filter-chip-it"]`);
+        const chipIt = it.getByRole('button', { name: '1 di 3 progetti' });
+        await chipIt.click();
+        const panelIt = it.getByRole('group', { name: 'progetti' });
+        await expect(panelIt.getByRole('button', { name: 'Tutti' })).toBeVisible();
+        const resultsIt = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="filter-chip-it"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          resultsIt.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(panelIt).toBeHidden();
+      });
+  });
+
+  test('bx-filter-chip (F-061-T01): at 320 px the open panel fits the phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('[data-testid="filter-chip"]').first();
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const panel = demo.getByRole('group', { name: 'projects' });
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    // At the screen's end edge, as in a panel head, the panel opens from the chip's end and stays on screen.
+    await page.mouse.click(2, 2);
+    await demo.evaluate((el) => (el.style.marginInlineStart = '180px'));
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const end = (await panel.boundingBox())!;
+    expect(end.x).toBeGreaterThanOrEqual(0);
+    expect(end.x + end.width).toBeLessThanOrEqual(320);
+  });
+
   test('step card row (B-025-T01): its name contains the text it shows, axe in every theme', async ({
     page,
   }) => {
