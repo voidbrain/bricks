@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-049",
-  "kind": "bug",
-  "title": "bx-river lines cross cards, chips and the column beside the river, and share paths",
-  "priority": "P2",
-  "opened": "2026-12-12",
-  "reviewed": "2026-12-12"
-}
