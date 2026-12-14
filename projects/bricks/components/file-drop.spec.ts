@@ -207,4 +207,11 @@ describe('bx-file-drop (F-043-T01)', () => {
     drag(zone, 'drop', [file('part.stl')]);
     expect(host.chosen()).toBeNull();
   });
+
+  it('focus() puts keyboard focus on the choose button (F-063-T01)', async () => {
+    const { fixture, button } = await render();
+    const drop = fixture.debugElement.children[0]!.componentInstance as BxFileDrop;
+    drop.focus();
+    expect(document.activeElement).toBe(button);
+  });
 });
