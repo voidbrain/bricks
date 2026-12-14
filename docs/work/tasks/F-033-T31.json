@@ -2,12 +2,12 @@
   "version": 1,
   "id": "F-033-T31",
   "parent": "F-033",
-  "title": "River queue head as the mock: the Stack toggle says Stacked when on, with its icon; lands with the next train under the head, right-aligned and muted",
-  "goal": "River queue head as the mock: the Stack toggle says Stacked when on, with its icon; lands with the next train under the head, right-aligned and muted",
+  "title": "River: a Stack toggle on each band, none on the queue heads; lands with the next train under the head, right-aligned and muted",
+  "goal": "River: a Stack toggle on each band, none on the queue heads; lands with the next train under the head, right-aligned and muted",
   "status": "planned",
   "acceptance": [
-    "Owner 2026-12-14 in chat on NERV#1681's River against mock2-1440.png (NERV): the mock's head reads 'Queue B antigravity [⧉ Stacked] ⋯' with '↑ lands with the next train' small, muted and right-aligned under it; bx-river's toggle always says Stack and the lands line is a left-aligned accent strip",
-    "The toggle shows the copy icon and labels.stack, or labels.stacked ('Stacked') while pressed, its name the shown word and the queue; the lands line under the head at the column's end, muted, extra small; Italian words through labels; spec first; e2e and axe in every theme; a screenshot beside the mock"
+    "Owner 2026-12-14 in chat on NERV's live River: \"in river stack expands all the cards in the column. remove col stack, add button each card. stack all is ok.\" And against mock2-1440.png (NERV): '↑ lands with the next train' is small, muted and right-aligned under the queue head; bx-river draws it as a left-aligned accent strip",
+    "No Stack button on the queue heads (the ⋯ stays at the head's end); each bx-batch-band in the river has its own Stack toggle (`stackable`, the copy icon, aria-pressed, named 'Stack B·7' from labels.stack) that emits stackToggle with the batch id; bx-river's `stacked` takes true (Stack all) or the batch ids; breaking: `stacked` no longer takes queue names and `stackToggle` emits a batch id. The lands line muted, extra small, at the column's end. Spec first; e2e and axe in every theme; a screenshot beside the mock"
   ],
   "dependsOn": [],
   "resources": [

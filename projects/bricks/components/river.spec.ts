@@ -1681,19 +1681,44 @@ describe('BxRiver pool flow (F-033-T22)', () => {
   });
 });
 
-// F-033-T31 (owner 2026-12-14, NERV's approved mock mock2-1440.png): the head's toggle says Stacked while it is on.
-describe('BxRiver queue head toggle words (F-033-T31)', () => {
-  it('says Stack, or Stacked while pressed, with the copy icon; its name is the shown word and the queue', () => {
-    const { fixture, el } = make({ stacked: ['Queue B'] });
-    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.bx-rv-head button.bx-rv-stack')];
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Stack', 'Stacked']);
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Stack Queue A',
-      'Stacked Queue B',
-    ]);
-    expect(buttons[1]!.querySelector('bx-icon')?.getAttribute('name')).toBe('copy');
-    fixture.componentRef.setInput('labels', { stack: 'Impila', stacked: 'Impilata' });
-    fixture.detectChanges();
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Impila', 'Impilata']);
+// F-033-T31 (owner 2026-12-14 on NERV's River: "in river stack expands all the cards in the column. remove col stack,
+// add button each card. stack all is ok."): no Stack on the queue heads; each band has its own toggle.
+describe('BxRiver Stack per band (F-033-T31)', () => {
+  it('draws no Stack on the queue heads and one toggle per band, which emits its batch id', () => {
+    const { fixture, el } = make({ stacked: ['b1'] });
+    expect(el.querySelectorAll('.bx-rv-head button.bx-rv-stack').length).toBe(0);
+    const toggles = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band .bx-bb-stack-toggle')];
+    const ids = toggles.map((t) => t.closest('bx-batch-band')!.getAttribute('data-batch-id'));
+    expect(ids).toContain('b1');
+    const b1 = toggles[ids.indexOf('b1')]!;
+    expect(b1.getAttribute('aria-pressed')).toBe('true');
+    expect(b1.getAttribute('aria-label')).toBe('Stack B1');
+    expect(toggles[ids.indexOf('a2')]!.getAttribute('aria-pressed')).toBe('false');
+    const toggled: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((q) => toggled.push(q));
+    toggles[ids.indexOf('a2')]!.click();
+    expect(toggled).toEqual(['a2']);
+  });
+});
+
+// B-061 (owner 2026-12-14 on NERV's River, "now is doubled"): with no running band, the now time and the first later
+// band's start at the same time drew two labels on the rail, one over the other.
+describe('BxRiver time rail, now beside a start at the same time (B-061)', () => {
+  it('draws one label when they coincide', () => {
+    const queued = (id: string, q: string, at: number, time: string): RiverBatch => ({
+      ...batch(id, q, 'queued'),
+      start: at,
+      time,
+    });
+    const { el } = make({
+      batches: [
+        queued('a1', 'Queue A', Date.UTC(2026, 11, 14, 18, 11), '18:11'),
+        queued('a2', 'Queue A', Date.UTC(2026, 11, 14, 23, 15), '23:15'),
+      ],
+      nowTime: '18:11',
+    });
+    const rail = [...el.querySelectorAll('.bx-rv-rail')].map((r) => r.textContent?.trim());
+    expect(rail.filter((t) => t === '18:11').length).toBe(1);
+    expect(rail).toContain('23:15');
   });
 });
