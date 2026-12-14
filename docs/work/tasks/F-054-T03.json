@@ -4,7 +4,7 @@
   "parent": "F-054",
   "title": "Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side",
   "goal": "Arrows read as kinds of relation and leave cards from a chosen side",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
     "A link gains style (solid, dashed or dotted; solid by default, old boards valid) and optional fromSide and toSide (n, s, e or w); dragging an arrow end near a side snaps to its midpoint; a keyboard path chooses the style and each side; the ends follow when a card moves or resizes",
@@ -39,6 +39,10 @@
     {
       "pr": 317,
       "note": "recorded"
+    },
+    {
+      "pr": 328,
+      "note": "Bricks queue batch 3"
     }
   ],
   "areas": [
