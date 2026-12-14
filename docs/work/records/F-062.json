@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-062",
+  "kind": "feature",
+  "title": "Ship the role map (ui-roles.json) in the npm package, so consumers' check:conventions refuses hand-built roles",
+  "priority": "P2",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
