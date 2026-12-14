@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-029-T15",
+  "parent": "F-029",
+  "title": "bx-calendar: Week and Month and the view group's name in the host's words",
+  "goal": "A calendar in Italian says Settimana and Mese, not Week and Month",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-14 building F-029-T14's Italian catalogue demo: bx-calendar's Week and Month buttons and the view group's name ('<label> view') are English whatever the page language; add a word input (as markLabels) with English defaults. Failing tests first; catalogue Italian demo; axe in every theme; CHANGELOG"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.75
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
