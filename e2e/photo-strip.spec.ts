@@ -52,7 +52,7 @@ test.describe('bx-photo-strip (F-063-T01)', () => {
           .evaluate((i: HTMLImageElement) => i.naturalWidth),
       )
       .toBe(1);
-    await expect(strip.getByRole('alert').first()).toHaveText(
+    await expect(strip.locator('bx-file-drop').getByRole('alert')).toHaveText(
       'notes.txt: not an accepted image type',
     );
 
