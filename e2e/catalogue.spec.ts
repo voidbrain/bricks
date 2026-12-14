@@ -664,6 +664,46 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('F-006-T12: bx-git-graph draws lanes with merge curves, scrolls a long history drawing only the rows in view, selects by keyboard, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="git-graph"]`);
+      const list = demo.getByRole('listbox', { name: `Relay history (${theme})` });
+      const first = list.getByRole('option').first();
+      await expect(first).toContainText('Bump the relay to 0.250');
+      await expect(first.locator('.bx-gg-chip')).toHaveText([/head\s*HEAD/, /branch\s*main/]);
+      await expect(first).toHaveAttribute('aria-setsize', '1251');
+      // A merge row curves out to a second lane.
+      const merge = list.getByRole('option', { name: /Merge feature 250/ });
+      expect(
+        (await merge.locator('path').evaluateAll((ps) => ps.map((p) => p.getAttribute('d')))).join(
+          ' ',
+        ),
+      ).toContain('C');
+      expect(await list.getByRole('option').count()).toBeLessThan(40);
+      await list.focus();
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      await expect(
+        page.locator(`section[data-bx-theme="${theme}"] [data-testid="git-selected"]`),
+      ).not.toHaveText('selected: none');
+      await expect(list.getByRole('option', { selected: true })).toContainText(
+        'Start the relay project',
+      );
+      expect(await list.getByRole('option').count()).toBeLessThan(40);
+      await page.keyboard.press('Home');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="git-graph"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('F-057-T01: bx-sparkline is a named image as wide as its box, the line in its tone, a gap at a missed sample; axe in every theme', async ({
     page,
   }) => {
@@ -678,10 +718,14 @@ test.describe('catalogue', () => {
       expect(Math.abs(fits.width)).toBeLessThan(1);
       expect(fits.height).toBe(24);
       // Two runs: the missed sample breaks the line.
-      expect((await cpu.locator('path.line').getAttribute('d'))!.match(/M/g)).toHaveLength(2);
-      const stroke = await cpu.locator('path.line').evaluate((p) => getComputedStyle(p).stroke);
+      expect(
+        (await cpu.locator('path.bx-sparkline-line').getAttribute('d'))!.match(/M/g),
+      ).toHaveLength(2);
+      const stroke = await cpu
+        .locator('path.bx-sparkline-line')
+        .evaluate((p) => getComputedStyle(p).stroke);
       expect(stroke).not.toBe('none');
-      await expect(demo.locator('path.area')).toHaveCount(1);
+      await expect(demo.locator('path.bx-sparkline-area')).toHaveCount(1);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="sparklines"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -2161,6 +2205,35 @@ test.describe('catalogue', () => {
       await search.getByRole('button', { name: 'Project B' }).click();
       await page.keyboard.press('Escape');
       await expect(box).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
+
+  test('search popover (B-024-T01): a project toggle whose icon is a letter or an emoji is named by its project and passes axe while open, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const search = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="search-popover-marks"]`,
+      );
+      const box = search.getByRole('combobox', { name: 'Search with marks' });
+      await box.fill('river');
+      await expect(box).toHaveAttribute('aria-expanded', 'true');
+      for (const name of ['Orbit', 'Relay']) {
+        const toggle = search.getByRole('button', { name, exact: true });
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        await expect(toggle).toHaveAttribute('title', name);
+      }
+      // wcag21a runs label-content-name-mismatch.
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="search-popover-marks"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await box.fill('');
+      await box.press('Escape');
     }
   });
 
@@ -3723,7 +3796,7 @@ test.describe('catalogue', () => {
       const chart = section.locator('bx-line-chart').first();
       await expect(chart.locator('svg.svg > title')).toHaveText(`Probe readings (${theme})`);
       await expect(chart.locator('svg.svg > desc')).toContainText('Canopy (4 points');
-      await expect(chart.locator('svg.svg path.line')).toHaveCount(2);
+      await expect(chart.locator('svg.svg path.bx-sparkline-line')).toHaveCount(2);
       await expect(chart.locator('svg.svg rect.band')).toHaveCount(1);
     }
 
@@ -3818,7 +3891,7 @@ test.describe('catalogue', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const chart = page.locator('section[data-bx-theme="base"] [data-testid="line-chart-local"]');
-    await expect(chart.locator('svg.svg path.line')).toHaveCount(2);
+    await expect(chart.locator('svg.svg path.bx-sparkline-line')).toHaveCount(2);
     const duration = await chart
       .locator('g.datum')
       .first()

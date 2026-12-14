@@ -45,6 +45,8 @@ import {
   BxMockCompare,
   BxSparkline,
   BxTerminal,
+  BxGitGraph,
+  type GitCommit,
   BxTimelineDetail,
   type TimelineAction,
   BxWindowLayout,
@@ -218,6 +220,7 @@ const SPRITE =
     BxMockCompare,
     BxSparkline,
     BxTerminal,
+    BxGitGraph,
     BxTimelineDetail,
     BxWindowLayout,
     BxWindow,
@@ -383,6 +386,17 @@ const SPRITE =
         />
         <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
       </div>
+
+      <h3>Git graph</h3>
+      <p class="hint">An invented history of {{ gitHistory.length }} commits; only the rows in view are drawn.</p>
+      <div class="git-demo" data-testid="git-graph">
+        <bx-git-graph
+          [label]="'Relay history (' + key + ')'"
+          [commits]="gitHistory"
+          [(selected)]="gitSelected"
+        />
+      </div>
+      <p class="hint" data-testid="git-selected">selected: {{ gitSelected() ?? 'none' }}</p>
 
       <h3>Window layout</h3>
       <p class="hint">
@@ -855,6 +869,19 @@ const SPRITE =
         (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
       />
       <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+      <p class="hint">Project toggles whose icon is letters (OB) and an emoji (🛰): each named by its project.</p>
+      <bx-search-popover
+        data-testid="search-popover-marks"
+        ariaLabel="Search with marks"
+        [kinds]="searchKinds"
+        [results]="searchResults()"
+        [projects]="[
+          { id: 'a', label: 'Orbit', icon: 'OB' },
+          { id: 'b', label: 'Relay', icon: '🛰' },
+        ]"
+        [projectsOn]="['a', 'b']"
+        placeholder="Search records, steps, areas"
+      />
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1632,6 +1659,9 @@ const SPRITE =
       font-size: var(--bx-font-size-xs);
       white-space: pre-wrap;
       color: var(--bx-text-muted);
+    }
+    .git-demo {
+      block-size: 16rem;
     }
     .window-demo {
       block-size: 22rem;
@@ -2484,6 +2514,47 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-006-T12: an invented history, newest first: a feature branch forked and merged back every few commits. */
+  protected readonly gitHistory: readonly GitCommit[] = (() => {
+    const out: GitCommit[] = [];
+    const authors = ['Robin Vale', 'Sam Okafor', 'Kit'];
+    let head: string;
+    const add = (subject: string, parents: string[]) => {
+      const n = out.length;
+      const hash = (0x1000000 + n * 7919).toString(16).padStart(7, '0') + 'abc';
+      out.push({
+        hash,
+        parents,
+        subject,
+        author: authors[n % 3]!,
+        date: `2026-${String(1 + (Math.floor(n / 180) % 12)).padStart(2, '0')}-${String(1 + (n % 28)).padStart(2, '0')}`,
+      });
+      return hash;
+    };
+    head = add('Start the relay project', []);
+    for (let block = 1; block <= 250; block++) {
+      const f1 = add(`Feature ${block}: first part`, [head]);
+      const main = add(`Fix relay queue ${block}`, [head]);
+      const f2 = add(`Feature ${block}: tests`, [f1]);
+      head = add(`Merge feature ${block}`, [main, f2]);
+      head = add(`Bump the relay to 0.${block}`, [head]);
+      if (block % 25 === 0)
+        out[out.length - 1] = {
+          ...out[out.length - 1]!,
+          refs: [{ name: `v0.${block}`, kind: 'tag' }],
+        };
+    }
+    const newest = out[out.length - 1]!;
+    out[out.length - 1] = {
+      ...newest,
+      refs: [
+        { name: 'HEAD', kind: 'head' },
+        { name: 'main', kind: 'branch' },
+      ],
+    };
+    return out.reverse();
+  })();
+  protected readonly gitSelected = signal<string | null>(null);
   /** F-058-T01: an invented coding job: reads fold into one row, the failed test starts open. */
   protected readonly jobActions: readonly TimelineAction[] = [
     {

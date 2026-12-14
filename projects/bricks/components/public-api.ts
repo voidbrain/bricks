@@ -53,3 +53,4 @@ export * from './mock-compare';
 export * from './sparkline';
 export * from './terminal';
 export * from './window-layout';
+export * from './git-graph';

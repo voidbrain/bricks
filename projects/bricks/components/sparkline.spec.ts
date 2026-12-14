@@ -68,9 +68,9 @@ describe('BxSparkline (F-057-T01)', () => {
     expect(svg().getAttribute('preserveAspectRatio')).toBe('none');
     expect(svg().getAttribute('height')).toBe('24');
     expect(svg().getAttribute('width')).toBe('100%');
-    const line = el.querySelector<SVGPathElement>('path.line')!;
+    const line = el.querySelector<SVGPathElement>('path.bx-sparkline-line')!;
     expect(line.getAttribute('stroke')).toContain('--bx-warn');
-    expect(el.querySelector('path.area')).toBeNull();
+    expect(el.querySelector('path.bx-sparkline-area')).toBeNull();
   });
 
   it('uses the fixed min and max when given, and draws the fill when asked', () => {
@@ -79,18 +79,18 @@ describe('BxSparkline (F-057-T01)', () => {
     f.componentInstance.max.set(100);
     f.componentInstance.fill.set(true);
     f.detectChanges();
-    expect(el.querySelector('path.line')!.getAttribute('d')).toBe(
+    expect(el.querySelector('path.bx-sparkline-line')!.getAttribute('d')).toBe(
       sparklinePaths([10, 30, 20], 0, 100, 24).line,
     );
-    expect(el.querySelector('path.area')).not.toBeNull();
+    expect(el.querySelector('path.bx-sparkline-area')).not.toBeNull();
   });
 
   it('a new sample redraws the same path element', () => {
     const { f, el } = setup();
-    const before = el.querySelector('path.line');
+    const before = el.querySelector('path.bx-sparkline-line');
     f.componentInstance.values.set([10, 30, 20, 40]);
     f.detectChanges();
-    expect(el.querySelector('path.line')).toBe(before);
+    expect(el.querySelector('path.bx-sparkline-line')).toBe(before);
     expect(el.querySelector('desc')!.textContent!.trim()).toBe('latest 40, min 10, max 40');
   });
 

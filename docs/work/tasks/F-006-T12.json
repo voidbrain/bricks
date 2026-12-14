@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-git-graph: commits in lanes with branch chips",
   "goal": "NERV's Coding page shows a repository's history like VS Code's graph",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
     "Rows of commits (subject, date, author, short hash) with a lane graph on the left: one coloured lane per branch, merge and fork curves, branch and tag chips on their commit; select a commit (event); virtual scrolling for thousands of rows; the host supplies commits with parents",
-    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first"
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first",
+    "2026-12-14: implemented on branch feat/f-044-t04-t05-table-cells (queue B), spec committed failing first: `bx-git-graph` and `layoutGitGraph` (lanes, merge and fork curves, chips, listbox keyboard, virtual rows); unit tests (straight history, merge and fork lanes, names and chips, click and keyboard selection, 5000 commits draw under 40 rows); browser test (lanes and curves, 1251-commit invented history scrolls with under 40 rows in the page, End and Enter select, axe in every theme; light and dark through the catalogue's Theme · Mode · Accent axe runs, which include every demo); catalogue Git graph demo; CHANGELOG; STYLE-GUIDE row"
   ],
   "dependsOn": [],
   "resources": [

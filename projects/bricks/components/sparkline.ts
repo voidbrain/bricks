@@ -81,10 +81,10 @@ let nextSparklineId = 0;
     >
       <desc [id]="descId">{{ summary() }}</desc>
       @if (fill()) {
-        <path class="area" [attr.d]="paths().area" [attr.fill]="color()" />
+        <path class="bx-sparkline-area" [attr.d]="paths().area" [attr.fill]="color()" />
       }
       <path
-        class="line"
+        class="bx-sparkline-line"
         [attr.d]="paths().line"
         fill="none"
         [attr.stroke]="color()"
@@ -104,7 +104,7 @@ let nextSparklineId = 0;
       display: block;
       overflow: visible;
     }
-    .area {
+    .bx-sparkline-area {
       opacity: 0.2;
     }
   `,
