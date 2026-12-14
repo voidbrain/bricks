@@ -2,12 +2,12 @@
   "version": 1,
   "id": "B-051-T04",
   "parent": "B-051",
-  "title": "Split the mock compare F-052-T02 catalogue test per theme: it passes half its CI budget",
-  "goal": "Split the mock compare F-052-T02 catalogue test per theme: it passes half its CI budget",
+  "title": "Split the mock compare F-052-T01 and F-052-T02 catalogue tests per theme: they pass half their CI budget",
+  "goal": "Split the mock compare F-052-T01 and F-052-T02 catalogue tests per theme: they pass half their CI budget",
   "status": "implemented",
   "acceptance": [
-    "Measured first: on bricks#330 (run of 2026-12-14) 'F-052-T02: Over lays the screenshot ...; axe in every theme' took 16.5 s of 30 s and tripped failPastHalfBudget on a change that does not touch bx-mock-compare; on six green runs of the same day it took 10.7 to 15.0 s",
-    "The test split per theme (as B-051-T03), each part well under half its budget; 3 green CI runs"
+    "Measured first: on bricks#330 (run of 2026-12-14) 'F-052-T02: Over lays the screenshot ...; axe in every theme' took 16.5 s of 30 s and tripped failPastHalfBudget on a change that does not touch bx-mock-compare; on six green runs of the same day it took 10.7 to 15.0 s; on main (run 49300469338) T02 failed the guard too, and on the merge train #367 F-052-T01 failed it as well",
+    "Both tests split per theme (as B-051-T03), the T01 320 px layout check on its own, each part well under half its budget; 3 green CI runs"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,7 +34,7 @@
   "prs": [
     {
       "pr": 364,
-      "note": "recorded and implemented: F-052-T02 split per theme"
+      "note": "recorded and implemented: F-052-T01 and F-052-T02 split per theme"
     }
   ],
   "areas": [

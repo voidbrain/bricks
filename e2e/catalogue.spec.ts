@@ -519,10 +519,11 @@ test.describe('catalogue', () => {
       ).toEqual([]);
     };
 
-    test('F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; wraps at 320 px; axe in every theme', async ({
-      page,
-    }) => {
-      for (const theme of THEMES) {
+    // B-051-T04: one test per theme, and the 320 px layout on its own, so each stays under half its budget on CI.
+    for (const theme of THEMES)
+      test(`F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; axe, in ${theme}`, async ({
+        page,
+      }) => {
         const at = `section[data-bx-theme="${theme}"]`;
         const demo = page.locator(`${at} [data-testid="mock-compare"]`);
         await expect(demo.getByText("Not yet: waits for the owner's acceptance")).toBeVisible();
@@ -544,7 +545,9 @@ test.describe('catalogue', () => {
           [`${at} [data-testid="mock-compare"]`, `${at} [data-testid="mock-compare-empty"]`],
           theme,
         );
-      }
+      });
+
+    test('F-052-T01: mock pictures wrap at 320 px with no page overflow', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const figures = page.locator('[data-testid="mock-compare"]').first().locator('figure');
       const first = (await figures.nth(0).boundingBox())!;
