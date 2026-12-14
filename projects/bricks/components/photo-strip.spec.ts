@@ -99,7 +99,8 @@ describe('bx-photo-strip (F-063-T01)', () => {
     const { fixture, el, host, removeButtons, choose } = await render();
     host.busy.set(true);
     await fixture.whenStable();
-    expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('Caricamento');
+    expect(el.querySelector('.bx-sr-only[role="status"]')?.textContent?.trim()).toBe('Caricamento');
+    expect(el.querySelector('bx-spinner')?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('ul')?.getAttribute('aria-busy')).toBe('true');
     const button = removeButtons()[0]!;
     expect(button.getAttribute('aria-disabled')).toBe('true');
@@ -109,14 +110,15 @@ describe('bx-photo-strip (F-063-T01)', () => {
     expect(choose().getAttribute('aria-disabled')).toBe('true');
     host.busy.set(false);
     await fixture.whenStable();
-    expect(el.querySelector('[role="status"]')).toBeNull();
+    expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
+    expect(el.querySelector('bx-spinner')).toBeNull();
   });
 
   it("shows the host's error as an alert", async () => {
     const { fixture, el, host } = await render();
     host.error.set('Impossibile rimuovere la foto.');
     await fixture.whenStable();
-    expect(el.querySelector('.bx-photo-strip-error[role="alert"]')?.textContent?.trim()).toBe(
+    expect(el.querySelector('[role="alert"] .bx-photo-strip-error')?.textContent?.trim()).toBe(
       'Impossibile rimuovere la foto.',
     );
   });
@@ -149,6 +151,26 @@ describe('bx-photo-strip (F-063-T01)', () => {
     host.removed.set('p1.jpg');
     await hostRemoves(fixture);
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Rimuovi Collina 3');
+  });
+
+  it('a removal whose busy state ends with the photo still there moves no focus later', async () => {
+    const { fixture, host, removeButtons } = await render();
+    removeButtons()[0]!.click();
+    host.busy.set(true);
+    await fixture.whenStable();
+    host.busy.set(false);
+    await fixture.whenStable();
+    removeButtons()[2]!.focus();
+    host.removed.set('p1.jpg');
+    await hostRemoves(fixture);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Rimuovi Collina 3');
+  });
+
+  it("names a Remove button with the photo's removeLabel when the host gives one", async () => {
+    const { fixture, host, removeButtons } = await render();
+    host.photos.set([{ ...photo(1), removeLabel: 'Remove photo 1 of Lantern Hill' }]);
+    await fixture.whenStable();
+    expect(removeButtons()[0]!.getAttribute('aria-label')).toBe('Remove photo 1 of Lantern Hill');
   });
 
   it('draws no list with no photos', async () => {

@@ -17,6 +17,8 @@ export interface PhotoStripPhoto {
   id: string;
   src: string;
   alt: string;
+  /** The Remove button's name in the host's words ("Remove photo 1 of Lantern Hill"); default `labels.remove` then the alt. */
+  removeLabel?: string;
 }
 
 /** Every word `bx-photo-strip` shows, in the host's words; English by default. */
@@ -43,7 +45,8 @@ const LABELS: PhotoStripLabels = {
  * with its alt, and a `bx-file-drop` to add more. Inputs and outputs only: the host uploads `filesChosen`, removes on
  * `photoRemoved` and sets `photos`, `busy` and `error`. While busy the buttons stay focusable but take nothing.
  * When a photo the strip asked to remove leaves `photos`, focus goes to the next Remove button, the previous at the
- * end, or the add button when none is left; a removal the host answers with an error moves no focus later.
+ * end, or the add button when none is left; a removal the host answers with an error, or that ends its busy state
+ * with the photo still there, moves no focus later. `removeLabel` names one Remove button in the host's words.
  */
 @Component({
   selector: 'bx-photo-strip',
@@ -58,7 +61,7 @@ const LABELS: PhotoStripLabels = {
               #remove
               type="button"
               class="bx-photo-strip-remove"
-              [attr.aria-label]="words().remove + ' ' + p.alt"
+              [attr.aria-label]="p.removeLabel ?? words().remove + ' ' + p.alt"
               [attr.aria-disabled]="busy() || null"
               (click)="askRemove(p.id, $index)"
             >
@@ -69,11 +72,14 @@ const LABELS: PhotoStripLabels = {
       </ul>
     }
     @if (busy()) {
-      <bx-spinner [label]="words().busy" />
+      <bx-spinner aria-hidden="true" [label]="words().busy" />
     }
-    @if (error()) {
-      <p class="bx-photo-strip-error" role="alert">{{ error() }}</p>
-    }
+    <span class="bx-sr-only" role="status">{{ busy() ? words().busy : '' }}</span>
+    <div role="alert">
+      @if (error()) {
+        <p class="bx-photo-strip-error">{{ error() }}</p>
+      }
+    </div>
     <bx-file-drop
       [accept]="accept()"
       [maxBytes]="maxBytes()"
@@ -153,17 +159,22 @@ export class BxPhotoStrip {
   private readonly drop = viewChild.required(BxFileDrop);
   /** The photo the strip asked to remove and its place, until it leaves `photos` or the host says it failed. */
   private pending: { id: string; index: number } | null = null;
+  /** Busy at the last render: busy ending with the photo still there means the removal is over and failed. */
+  private wasBusy = false;
 
   constructor() {
     afterRenderEffect(() => {
       const photos = this.photos();
       const buttons = this.removeButtons();
       const failed = this.error() !== '';
+      const busy = this.busy();
       untracked(() => {
+        const settled = this.wasBusy && !busy;
+        this.wasBusy = busy;
         const pending = this.pending;
         if (!pending) return;
         if (photos.some((p) => p.id === pending.id)) {
-          if (failed) this.pending = null;
+          if (failed || settled) this.pending = null;
           return;
         }
         this.pending = null;
