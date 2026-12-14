@@ -2015,6 +2015,33 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const search = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
+      );
+      const box = search.getByRole('combobox', { name: 'Search' });
+      const axe = async () =>
+        (
+          await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="search-popover"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+            .analyze()
+        ).violations.map((v) => v.id);
+      expect(await axe(), `${theme} closed`).toEqual([]);
+      await box.fill('zzzz');
+      await expect(box).toHaveAttribute('aria-expanded', 'true');
+      await expect(search.getByText('No results')).toBeVisible();
+      expect(await axe(), `${theme} no result`).toEqual([]);
+      await box.fill('river');
+      await expect(search.getByRole('listbox', { name: 'Results' })).toBeVisible();
+      expect(await axe(), `${theme} results`).toEqual([]);
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('search popover (F-035-T01): at 320 px the popover fits the phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const search = page.locator('[data-testid="search-popover"]').first();
