@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-060-T01",
+  "parent": "B-060",
+  "title": "Bring bx-river's component styles under the 8 kB budget",
+  "goal": "Bring bx-river's component styles under the 8 kB budget",
+  "status": "planned",
+  "acceptance": [
+    "The build shows no budget warning for river.ts (the styles split by part, shared rules moved to the theme, or unused rules removed), with the river browser tests unchanged and green."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
