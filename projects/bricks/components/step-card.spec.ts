@@ -187,6 +187,25 @@ describe('BxStepCard row name (B-025-T01)', () => {
   });
 });
 
+// F-033-T26: a row on two lines for bx-batch-band's stacked cards, as NERV's mock.
+describe('BxStepCard two-line row (F-033-T26)', () => {
+  it('puts mark, ID and title on the first line and the host words then the meta on the second', () => {
+    const item: StepCardItem = { ...SAMPLE, categoryIcon: 'code', categoryLabel: 'Code' };
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', item);
+    f.componentRef.setInput('size', 'row');
+    f.componentRef.setInput('twoLines', true);
+    f.detectChanges();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
+    const lines = [...button.querySelectorAll('.bx-sc-line')].map((l) =>
+      curated(shownText(l as HTMLElement)),
+    );
+    expect(lines).toEqual(['code alpha f 001 t01 wire sensor relay', 'ready 2 h critical']);
+    expect(curated(button.getAttribute('aria-label') ?? '')).toContain(lines.join(' '));
+    f.destroy();
+  });
+});
+
 // B-033-T01 (found by 𖣂 NERV:F-181-T10): a word or letter mark is read apart from the ID ("Alpha Alpha:F-001-T21",
 // not "AlphaAlpha:F-001-T21"), so the row's text stays a run of its name (axe label-content-name-mismatch).
 describe('BxStepCard row mark (B-033-T01)', () => {
