@@ -7,9 +7,10 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
-- `bx-filter-chip` (F-061-T01, for 𖣂 NERV's panel-head project filter, F-217): a chip that reads "3 of 11 projects" ("All projects" with every option on) and opens a panel of `bx-toggle`s, one per option (icon hidden from the name, the label read as text), with a reset that switches every option on; `[(on)]` two-way, Escape or a click outside closes it and returns focus to the chip; `noun`, `ofWord`, `allText` and `resetLabel` translate it. Nothing breaks.
+- `bx-mock-compare` (F-052-T01 and T02, for 𖣂 NERV:F-181-T34 and 🗿 Clay:F-001-T04): approved mock pictures (`MockPicture`: `src`, `alt`, `caption`, an optional `date` with its ISO `datetime`) beside the latest built screenshot, or an empty slot that says `emptyLabel`, in a grid that wraps at 320 px; a match line in the host's words (`state`), coloured by `matches` and never by colour alone. With a screenshot, a Beside | Over switch (`[(mode)]`): Over lays the screenshot on the chosen mock picture (`[(chosen)]`, a Mock select when there are several) with a labelled fade slider 0 to 100 % (`[(fade)]`, keyboard and pointer).
 - `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
 - `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
+- `bx-filter-chip` (F-061-T01, for 𖣂 NERV's panel-head project filter, F-217): a chip that reads "3 of 11 projects" ("All projects" with every option on) and opens a panel of `bx-toggle`s, one per option (icon hidden from the name, the label read as text), with a reset that switches every option on; `[(on)]` two-way, Escape or a click outside closes it and returns focus to the chip; `noun`, `ofWord`, `allText` and `resetLabel` translate it. Nothing breaks.
 - The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
 
 ### Changed
