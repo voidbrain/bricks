@@ -180,7 +180,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
         >
           <span class="bx-sc-block-head">
             @if (item().draft) {
-              <span class="bx-sc-draft">{{ item().draft }}</span>
+              <span class="bx-sc-draft">{{ item().draft }}</span>&ngsp;
             }
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
