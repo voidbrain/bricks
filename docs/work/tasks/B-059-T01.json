@@ -30,7 +30,8 @@
     "agentHours": 0.5
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {"pr": 378, "note": "recorded by the 2026-12-14 full audit"},],
   "areas": [
     "library"
   ]
