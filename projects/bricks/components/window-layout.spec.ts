@@ -1,0 +1,155 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import {
+  BxWindow,
+  BxWindowLayout,
+  type PxRect,
+  type WindowRect,
+  freePlace,
+  presetLayout,
+  resizeShared,
+  snapMove,
+} from './window-layout';
+
+const AREA = { width: 1000, height: 600 };
+
+describe('window layout math (F-037-T02)', () => {
+  it('snaps a moved window to the area edge within the snap distance, not beyond it', () => {
+    expect(snapMove({ x: 9, y: 30, width: 400, height: 300 }, [], AREA, 12)).toEqual({
+      x: 0,
+      y: 30,
+      width: 400,
+      height: 300,
+    });
+    expect(snapMove({ x: 20, y: 30, width: 400, height: 300 }, [], AREA, 12).x).toBe(20);
+    // The far edges too: right edge at 990 snaps to 1000.
+    expect(snapMove({ x: 590, y: 295, width: 400, height: 300 }, [], AREA, 12)).toEqual({
+      x: 600,
+      y: 300,
+      width: 400,
+      height: 300,
+    });
+  });
+
+  it('snaps to a neighbour: its left edge to the other window’s right edge', () => {
+    const other: PxRect = { x: 0, y: 0, width: 400, height: 600 };
+    expect(snapMove({ x: 408, y: 100, width: 300, height: 300 }, [other], AREA, 12).x).toBe(400);
+  });
+
+  it('moves two windows that share an edge together when the edge is dragged, keeping the minimum size', () => {
+    const rects = new Map<string, PxRect>([
+      ['a', { x: 0, y: 0, width: 500, height: 600 }],
+      ['b', { x: 500, y: 0, width: 500, height: 600 }],
+    ]);
+    const out = resizeShared(rects, 'a', 'right', 100, AREA, { width: 320, height: 200 });
+    expect(out.get('a')).toEqual({ x: 0, y: 0, width: 600, height: 600 });
+    expect(out.get('b')).toEqual({ x: 600, y: 0, width: 400, height: 600 });
+    // b cannot go below 320 wide: the edge stops at 680.
+    const far = resizeShared(rects, 'a', 'right', 400, AREA, { width: 320, height: 200 });
+    expect(far.get('a')!.width).toBe(680);
+    expect(far.get('b')).toEqual({ x: 680, y: 0, width: 320, height: 600 });
+  });
+
+  it('a drop that would overlap moves to the nearest free place', () => {
+    const other: PxRect = { x: 0, y: 0, width: 500, height: 600 };
+    expect(freePlace({ x: 450, y: 0, width: 400, height: 600 }, [other], AREA)).toEqual({
+      x: 500,
+      y: 0,
+      width: 400,
+      height: 600,
+    });
+  });
+
+  it('presets fill the area: one column, side by side, two by two', () => {
+    expect(presetLayout('one', ['a'])).toEqual([{ id: 'a', x: 0, y: 0, width: 1, height: 1 }]);
+    expect(presetLayout('side', ['a', 'b'])).toEqual([
+      { id: 'a', x: 0, y: 0, width: 0.5, height: 1 },
+      { id: 'b', x: 0.5, y: 0, width: 0.5, height: 1 },
+    ]);
+    expect(presetLayout('grid', ['a', 'b', 'c', 'd']).map((r) => [r.x, r.y])).toEqual([
+      [0, 0],
+      [0.5, 0],
+      [0, 0.5],
+      [0.5, 0.5],
+    ]);
+  });
+});
+
+@Component({
+  imports: [BxWindowLayout, BxWindow],
+  template: `
+    <div [style.width.px]="width()" style="height: 600px">
+      <bx-window-layout label="Terminals" [(layout)]="layout" [narrowWidth]="720">
+        <ng-template bxWindow="a" bxWindowTitle="Shell A"><p class="content-a">A</p></ng-template>
+        <ng-template bxWindow="b" bxWindowTitle="Shell B"><p class="content-b">B</p></ng-template>
+      </bx-window-layout>
+    </div>
+  `,
+})
+class Host {
+  readonly width = signal(1000);
+  readonly layout = signal<readonly WindowRect[]>([
+    { id: 'a', x: 0, y: 0, width: 0.5, height: 1 },
+    { id: 'b', x: 0.5, y: 0, width: 0.5, height: 1 },
+  ]);
+}
+
+describe('BxWindowLayout (F-037-T02)', () => {
+  function setup(width = 1000) {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.width.set(width);
+    document.body.appendChild(f.nativeElement);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const layout = f.debugElement.children[0]!.children[0]!.componentInstance as BxWindowLayout;
+    layout.measure(width, 600);
+    f.detectChanges();
+    return { f, el };
+  }
+
+  it('draws each window named by its title at its rectangle, with its content', () => {
+    const { f, el } = setup();
+    const wins = [...el.querySelectorAll<HTMLElement>('.bx-wl-window')];
+    expect(wins.map((w) => w.getAttribute('aria-label'))).toEqual(['Shell A', 'Shell B']);
+    expect(wins[1]!.style.left).toBe('50%');
+    expect(wins[1]!.querySelector('.content-b')).not.toBeNull();
+    f.nativeElement.remove();
+  });
+
+  it('Alt+arrows move the focused window (snapped, never overlapping) and Alt+Shift+arrows resize it', () => {
+    const { f, el } = setup();
+    f.componentInstance.layout.set([{ id: 'a', x: 0.1, y: 0.1, width: 0.4, height: 0.5 }]);
+    f.detectChanges();
+    const a = el.querySelector<HTMLElement>('.bx-wl-window')!;
+    a.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }),
+    );
+    expect(f.componentInstance.layout()[0]!.x).toBeCloseTo(0.116);
+    a.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        altKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    expect(f.componentInstance.layout()[0]!.height).toBeCloseTo(0.5 + 16 / 600);
+    a.dispatchEvent(new KeyboardEvent('keydown', { key: '2', altKey: true, bubbles: true }));
+    expect(f.componentInstance.layout()).toEqual([{ id: 'a', x: 0, y: 0, width: 1, height: 1 }]);
+    f.nativeElement.remove();
+  });
+
+  it('below the narrow width shows one window with tabs and never emits a changed layout', () => {
+    const { f, el } = setup(600);
+    const before = f.componentInstance.layout();
+    expect(el.querySelector('.bx-wl-window')).toBeNull();
+    const tabs = [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent!.trim());
+    expect(tabs).toEqual(['Shell A', 'Shell B']);
+    const panel = (c: string) => el.querySelector(c)!.closest<HTMLElement>('[role="tabpanel"]')!;
+    expect(panel('.content-a').hidden).toBe(false);
+    expect(panel('.content-b').hidden).toBe(true);
+    expect(f.componentInstance.layout()).toBe(before);
+    f.nativeElement.remove();
+  });
+});
