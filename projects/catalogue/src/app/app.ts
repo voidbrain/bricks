@@ -714,7 +714,12 @@ const SPRITE =
         />
       </div>
       <div class="bx-stack bx-gap-2" data-testid="batch-bands-steps">
-        <bx-batch-band [batch]="steppedBand" [stacked]="true" (stepOpen)="batchEvent.set('step: ' + $event)" />
+        <bx-batch-band
+          [batch]="steppedBand"
+          [stacked]="true"
+          [openCards]="2"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
+        />
         <bx-batch-band
           [batch]="steppedBand"
           [queued]="true"
@@ -812,6 +817,7 @@ const SPRITE =
         [stacked]="['Queue B']"
         [batches]="mockBatches"
         [trains]="mockTrains"
+        [trainMeter]="false"
         nowLabel="now 22:30"
         nowTime="22:30"
         [pool]="mockPool"
@@ -1055,7 +1061,8 @@ const SPRITE =
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
 
-      <h4>Planner as NERV's mock (F-033-T23)</h4>
+      <h4>Planner as NERV's mock (F-033-T23), in a side panel's width (F-033-T25)</h4>
+      <div class="planner-panel">
       <bx-calendar
         data-testid="calendar-mock"
         [label]="'Mock plan (' + key + ')'"
@@ -1083,6 +1090,7 @@ const SPRITE =
         <bx-toggle bx-calendar-tools [(checked)]="mockNights">Nights</bx-toggle>
         <bx-toggle bx-calendar-tools [(checked)]="mockMe">Me</bx-toggle>
       </bx-calendar>
+      </div>
 
       <h3>Loading</h3>
       <div data-testid="loading" aria-busy="true">
@@ -1515,6 +1523,10 @@ const SPRITE =
     .field label {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
+    }
+    /* F-033-T25: the planner as wide as NERV's side panel in the approved mock (about 25rem at 1440 px). */
+    .planner-panel {
+      max-inline-size: 25rem;
     }
     .group-panel-demo {
       max-block-size: 220px;
@@ -2085,7 +2097,8 @@ export class App {
       id: 'mt-1478',
       label: 'Train #1478',
       state: 'running',
-      expectedMerge: 'started 22:10 · about 22:40',
+      started: '22:10',
+      expectedMerge: 'about 22:40',
       prs: [
         {
           projectMark: '𖣂',
@@ -2168,7 +2181,13 @@ export class App {
           title,
           projectMark: '𖣂',
           projectLabel: 'NERV',
-          state: state === 'done' ? ('done' as const) : ('available' as const),
+          // As the mock: the step now outlined in the accent, the others plain.
+          state:
+            state === 'done'
+              ? ('done' as const)
+              : state === 'running'
+                ? ('available' as const)
+                : undefined,
           stateWord: stateWord ?? 'done',
           meta: meta ?? '',
         },
@@ -2222,7 +2241,19 @@ export class App {
       hoursLeft: 16,
       status: 'waiting',
       dependsOn: ['m-a14'],
-      steps: [],
+      // F-033-T26: a queued band of a stacked queue folds its cards into "8 steps · 16 h".
+      steps: Array.from({ length: 8 }, (_, i) => ({
+        id: `F-192-T0${i + 1}`,
+        state: 'todo' as const,
+        card: {
+          id: `F-192-T0${i + 1}`,
+          title: `Queued step ${i + 1}`,
+          projectMark: '𖣂',
+          projectLabel: 'NERV',
+          stateWord: 'code · to do',
+          meta: '2 h',
+        },
+      })),
     },
   ];
   /** F-033-T22: the mock's pool: groups under estimate labels, a busy row, folded groups, owner steps. */

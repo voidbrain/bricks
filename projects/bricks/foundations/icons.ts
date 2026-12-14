@@ -65,6 +65,8 @@ export const ICONS = {
     'M15 11l2 2 4-4',
   ],
   'night-run': ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+  // F-033-T25: the owner's session in bx-calendar's planner, a face as NERV's approved mock.
+  face: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M9 10h.01', 'M15 10h.01', 'M9 15h6'],
   'day-off': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M5.6 5.6l12.8 12.8'],
   holiday: ['M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.7l-5.3 2.8 1.1-6-4.4-4.2 6-.8z'],
   purchase: ['M3 4h2l2.5 11h11L21 7H6.5', 'M9 19h.01', 'M17 19h.01'],

@@ -310,6 +310,9 @@ function mondayOf(day: number): number {
                   <span [class.bx-sr-only]="compact()">{{ markText(m) }}</span>
                 </span>
               }
+              <!-- F-033-T25: the planner puts the night first and the session beside it, as NERV's mock. -->
+              @for (lane of laneOrder(); track lane) {
+              @if (lane === 'sessions') {
               @if (day.sessions.length) {
               <div class="bx-cal-lane" data-cal-lane="sessions">
               @if (!compact() && lanes(); as ln) {
@@ -332,7 +335,7 @@ function mondayOf(day: number): number {
                     (dragover)="onDragOver($event, 'slot:' + s.id)"
                     (drop)="onDrop($event, day.iso, s.id)"
                   >
-                    <bx-icon name="owner-check" />
+                    <bx-icon [name]="planner() ? 'face' : 'owner-check'" />
                     @if (s.time) {
                       <span class="bx-cal-chip-time">{{ s.time.start }}</span>&ngsp;
                     }
@@ -344,6 +347,7 @@ function mondayOf(day: number): number {
               }
               </div>
               }
+              } @else {
               @if (day.nights.length) {
               <div class="bx-cal-lane" data-cal-lane="nights">
               @if (!compact() && lanes(); as ln) {
@@ -379,6 +383,8 @@ function mondayOf(day: number): number {
                 }
               }
               </div>
+              }
+              }
               }
             </div>
           }
@@ -672,6 +678,15 @@ function mondayOf(day: number): number {
         display: none;
       }
     }
+    /* F-033-T25: a planner chip too narrow for its time shows its icon alone; the time stays in its name and title. */
+    @container (max-width: 3em) {
+      .planner .bx-cal-chip bx-icon:has(+ .bx-cal-chip-time) {
+        display: inline-flex;
+      }
+      .planner .bx-cal-chip-time {
+        display: none;
+      }
+    }
     .bx-cal-chip.night {
       line-height: 22px;
       cursor: pointer;
@@ -683,8 +698,12 @@ function mondayOf(day: number): number {
       align-content: start;
       container-type: inline-size;
     }
-    /* B-039: a cell too narrow for two chips side by side stacks the session and the night. */
-    @container (max-width: 6em) {
+    /* F-033-T25: every planner cell of a row as tall as the tallest, as NERV's mock. */
+    .planner .bx-cal-day {
+      align-self: stretch;
+    }
+    /* B-039: a cell too narrow for two chips side by side stacks the session and the night (F-033-T25: two icons). */
+    @container (max-width: 2.75em) {
       .bx-cal-day.layers > .bx-cal-lane {
         grid-column: 1 / -1;
       }
@@ -886,6 +905,10 @@ export class BxCalendar {
   readonly daySelect = output<string | null>();
   /** F-033-T10: a step dragged from outside (its id as text) dropped on a day or a slot. */
   readonly stepDrop = output<CalendarStepDrop>();
+  /** F-033-T25: the planner draws the night first, as NERV's mock. */
+  protected readonly laneOrder = computed(() =>
+    this.planner() ? (['nights', 'sessions'] as const) : (['sessions', 'nights'] as const),
+  );
   protected readonly compact = computed(() => this.view() === 'month' || this.planner());
   protected readonly slotWords = computed(() => ({ ...SLOT_LABELS, ...this.slotLabels() }));
   protected readonly dropOver = signal<string | null>(null);

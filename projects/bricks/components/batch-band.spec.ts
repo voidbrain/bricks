@@ -244,7 +244,9 @@ describe('BxBatchBand', () => {
     ]);
     expect(open[0]!.getAttribute('title')).toBe('S-3 Wire the river');
     const fold = el.querySelector('.bx-bb-stack bx-disclosure')!;
-    expect(fold.querySelector('summary')?.textContent?.trim()).toBe('2 done');
+    // F-033-T26 (deliberate change): the done fold says ✓ and comes first, as NERV's mock.
+    expect(fold.querySelector('summary')?.textContent?.trim()).toBe('✓ 2 done');
+    expect(el.querySelector('.bx-bb-stack > :first-child')).toBe(fold);
     expect(fold.querySelectorAll('bx-step-card').length).toBe(2);
     const opened: string[] = [];
     fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
@@ -252,6 +254,34 @@ describe('BxBatchBand', () => {
     expect(opened).toEqual(['S-4']);
     // Not stacked, no cards are drawn.
     expect(make({ batch: cards }).el.querySelector('.bx-bb-stack')).toBeNull();
+  });
+
+  // F-033-T26: NERV's mock (docs/design/river-v2/mock2-1440.png, bands B·7 and B·8).
+  it('stacked, draws no step icons, shows at most `openCards` open cards on two lines and folds the rest', () => {
+    const steps = Array.from({ length: 7 }, (_, i) => ({
+      id: `S-${i + 1}`,
+      state: i < 2 ? ('done' as const) : ('todo' as const),
+      card: { id: `S-${i + 1}`, title: `Step ${i + 1}`, stateWord: 'code · to do', meta: '1 h' },
+    }));
+    const many: BatchBandItem = { ...batch, done: 2, total: 7, hoursLeft: 5, steps };
+    const { el } = make({ batch: many, stacked: true, openCards: 3, labels: { more: 'altri' } });
+    expect(el.querySelector('.bx-bb-steps')).toBeNull();
+    const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.querySelector('.bx-sc-id')?.textContent?.trim())).toEqual([
+      'S-3',
+      'S-4',
+      'S-5',
+    ]);
+    expect(open[0]!.querySelectorAll('.bx-sc-line').length).toBe(2);
+    const summaries = [...el.querySelectorAll('.bx-bb-stack > bx-disclosure summary')];
+    expect(summaries.map((x) => x.textContent?.trim())).toEqual(['✓ 2 done', '+ 2 altri']);
+    // Queued, every card folds into the count and its hours.
+    const queued = make({ batch: many, stacked: true, queued: true }).el;
+    const folds = queued.querySelectorAll('.bx-bb-stack bx-disclosure');
+    expect(folds.length).toBe(1);
+    expect(folds[0]!.querySelector('summary')?.textContent?.trim()).toBe('7 steps · 5 h');
+    expect(folds[0]!.querySelectorAll('bx-step-card').length).toBe(7);
+    expect(queued.querySelector('.bx-bb-stack > bx-step-card')).toBeNull();
   });
 
   it('keeps its meter of steps done beside the step icons (owner 2026-12-11)', () => {
