@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-054-T04",
+  "parent": "F-054",
+  "title": "Board: arrows meeting the same side point spread slightly apart; release",
+  "goal": "Several arrows into one side stay readable",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
+    "Arrow ends that share a card side are spread evenly along that side (a fixed small gap, centred on the midpoint, ordered to avoid crossings where the other ends allow), recomputed on move and resize; one arrow still meets the midpoint",
+    "Unit tests on the spreading with invented boards; browser test and catalogue demo; CHANGELOG, style guide and a released minor version that 🗿 Clay adopts"
+  ],
+  "dependsOn": [
+    "F-054-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 317,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
