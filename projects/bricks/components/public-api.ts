@@ -52,3 +52,4 @@ export * from './swipe-confirm';
 export * from './mock-compare';
 export * from './sparkline';
 export * from './terminal';
+export * from './window-layout';

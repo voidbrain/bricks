@@ -540,6 +540,74 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-037-T02: bx-window-layout snaps a dragged window to a neighbour, resizes a shared edge, moves by keyboard, and passes axe in every theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="window-layout"]`);
+      // The mouse works in the viewport: bring the demo into it first.
+      await demo.scrollIntoViewIfNeeded();
+      const area = (await demo.locator('.bx-wl-area').boundingBox())!;
+      const win = (id: string) => demo.locator(`.bx-wl-window[data-window-id="${id}"]`);
+      const box = async (id: string) => (await win(id).boundingBox())!;
+      // Drag the shared edge between Build and the right column: all three follow it.
+      const build = await box('build');
+      await page.mouse.move(build.x + build.width - 2, build.y + build.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(build.x + build.width - 62, build.y + build.height / 2, { steps: 4 });
+      await page.mouse.up();
+      const [b2, t2, n2] = [await box('build'), await box('tests'), await box('notes')];
+      expect(Math.abs(b2.x + b2.width - t2.x), theme).toBeLessThan(1.5);
+      expect(Math.abs(t2.x - n2.x), theme).toBeLessThan(1.5);
+      expect(b2.width).toBeLessThan(build.width - 40);
+      // Alt+1 tiles one column; Alt+3 two by two.
+      await win('tests').focus();
+      await page.keyboard.press('Alt+1');
+      await expect
+        .poll(async () => Math.round((await box('notes')).width))
+        .toBe(Math.round(area.width));
+      await page.keyboard.press('Alt+3');
+      await expect
+        .poll(async () => Math.round((await box('tests')).x - area.x))
+        .toBe(Math.round(area.width / 2));
+      // Alt+Shift+ArrowLeft on Build (left half) narrows it and Tests' left edge follows (they share it).
+      await win('build').focus();
+      await page.keyboard.press('Alt+Shift+ArrowLeft');
+      const [b3, t3] = [await box('build'), await box('tests')];
+      expect(Math.round(b3.width)).toBe(Math.round(area.width / 2 - 16));
+      expect(Math.abs(b3.x + b3.width - t3.x)).toBeLessThan(1.5);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="window-layout"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('F-037-T02: at 320 px bx-window-layout shows one window under tabs, axe clean', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="window-layout"]');
+    await expect(demo.getByRole('tab')).toHaveText(['Build log', 'Tests', 'Notes']);
+    await expect(demo.locator('.bx-wl-window')).toHaveCount(0);
+    await demo.getByRole('tab', { name: 'Tests' }).click();
+    await expect(demo.getByText('42 passed, 1 failed')).toBeVisible();
+    await expect(demo.getByText('npm run build · done in 4 s')).toBeHidden();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="base"] [data-testid="window-layout"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('F-057-T01: bx-sparkline is a named image as wide as its box, the line in its tone, a gap at a missed sample; axe in every theme', async ({
     page,
   }) => {

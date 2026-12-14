@@ -45,6 +45,9 @@ import {
   BxMockCompare,
   BxSparkline,
   BxTerminal,
+  BxWindowLayout,
+  BxWindow,
+  type WindowRect,
   type MockPicture,
   BxFileTree,
   type FileTreeEntry,
@@ -213,6 +216,8 @@ const SPRITE =
     BxMockCompare,
     BxSparkline,
     BxTerminal,
+    BxWindowLayout,
+    BxWindow,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -374,6 +379,22 @@ const SPRITE =
           (resized)="terminalSize.set($event.cols + ' × ' + $event.rows)"
         />
         <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
+      </div>
+
+      <h3>Window layout</h3>
+      <p class="hint">
+        Drag a title bar or an edge: edges snap within 12 px, a shared edge resizes both windows. Focus a window:
+        Alt+arrows move it, Alt+Shift+arrows resize it, Alt+1, 2, 3 tile one column, side by side, two by two. Below 720
+        px, tabs.
+      </p>
+      <div class="window-demo" data-testid="window-layout">
+        <bx-window-layout [label]="'Windows (' + key + ')'" [layout]="windowLayouts()[key] ?? windowStart"
+          (layoutChange)="setWindowLayout(key, $event)"
+        >
+          <ng-template bxWindow="build" bxWindowTitle="Build log"><p class="hint">npm run build · done in 4 s</p></ng-template>
+          <ng-template bxWindow="tests" bxWindowTitle="Tests"><p class="hint">42 passed, 1 failed</p></ng-template>
+          <ng-template bxWindow="notes" bxWindowTitle="Notes"><p class="hint">Relay north answers again.</p></ng-template>
+        </bx-window-layout>
       </div>
 
       <h3>Copy block</h3>
@@ -1591,6 +1612,12 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .window-demo {
+      block-size: 22rem;
+    }
+    .window-demo .hint {
+      margin: var(--bx-space-2);
+    }
     .swipe-demo {
       display: grid;
       gap: var(--bx-space-2);
@@ -2436,6 +2463,16 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-037-T02: three windows; each theme section keeps its own layout. */
+  protected readonly windowLayouts = signal<Readonly<Record<string, readonly WindowRect[]>>>({});
+  protected setWindowLayout(key: string, layout: readonly WindowRect[]): void {
+    this.windowLayouts.update((all) => ({ ...all, [key]: layout }));
+  }
+  protected readonly windowStart: readonly WindowRect[] = [
+    { id: 'build', x: 0, y: 0, width: 0.5, height: 1 },
+    { id: 'tests', x: 0.5, y: 0, width: 0.5, height: 0.5 },
+    { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+  ];
   /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
   private readonly terminals = viewChildren(BxTerminal);
   protected readonly terminalSize = signal('');
