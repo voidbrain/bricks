@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 202.75 h agent + 0.25 h owner across 110 open steps of 25 features and 28 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 194.25 h agent + 0.25 h owner across 111 open steps of 25 features and 29 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -230,7 +230,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟣 Very large | 12 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
+| 🔴 Open | 🔺 P1 | 🟣 Very large | 11.75 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
 
 💻 **→** Next: F-029-T02 — bx-gantt: compact rows, a placeholder in each bar, details on hover and click (Implemented; verification pending).
 
@@ -249,8 +249,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-029-t04"></a>F-029-T04 — bx-gantt: area colours and patterns like the work graph | 2 h | 0 h | 2 h | Implemented; verification pending | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | 🤖 | [PR #275](https://github.com/voidbrain/bricks/pull/275) Queue B batch 16; [PR #278](https://github.com/voidbrain/bricks/pull/278) closing sweep: kept; [PR #279](https://github.com/voidbrain/bricks/pull/279) release 0.26.0 |
 | 🟡 Medium | <a id="f-029-t05"></a>F-029-T05 — bx-gantt: drag a bar or a group row, with a draft the consumer confirms | 4 h | 0 h | 4 h | Planned | [F-029-T02](#f-029-t02) | [F-029-T07](#f-029-t07) | library | ⏳ 🤖 | [PR #161](https://github.com/voidbrain/bricks/pull/161) |
 | 🟢 Small | <a id="f-029-t07"></a>F-029-T07 — Owner: approve the 0.20.0 release and its npm publish | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-029-T02](#f-029-t02), [F-029-T03](#f-029-t03), [F-029-T04](#f-029-t04), [F-029-T05](#f-029-t05) | [F-029-T06](#f-029-t06) | library | ⏳ 🤔 | [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release |
-| 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.20.0 with the Gantt changes | 0.5 h | 0 h | 0.5 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release |
-| 🟣 Very large | **Total** | 24 h | 0 h (0 of 11 steps recorded) | 12 h agent + 0.25 h owner | 5 of 11 completed | | | | | |
+| 🟢 Small | <a id="f-029-t06"></a>F-029-T06 — Release 0.20.0 with the Gantt changes | 0.25 h | 0 h | 0.25 h | Planned | [F-029-T07](#f-029-t07) | — | library | ⏳ 🤖 | [PR #166](https://github.com/voidbrain/bricks/pull/166); [PR #181](https://github.com/voidbrain/bricks/pull/181); [PR #198](https://github.com/voidbrain/bricks/pull/198); [PR #201](https://github.com/voidbrain/bricks/pull/201) 0.19.0 release |
+| 🟣 Very large | **Total** | 23.75 h | 0 h (0 of 11 steps recorded) | 11.75 h agent + 0.25 h owner | 5 of 11 completed | | | | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -607,6 +607,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-052-T01: [PR #291](https://github.com/voidbrain/bricks/pull/291) recorded; [PR #298](https://github.com/voidbrain/bricks/pull/298) Queue B batch 24; [PR #299](https://github.com/voidbrain/bricks/pull/299) released in 0.30.0. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### <a id="f-051"></a>[✨ F-051](#top)
+
+**bx-toolbar: groups of controls on one row, apart by a separator, wrapping only when out of room**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-051-T01 — bx-toolbar and bx-toolbar-group (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-12 in chat, on the NERV Workshop toolbar: "i asked you to separate buttons but to use toolbars, not to go new line". NERV put its page switches on a row of their own (nerv:F-210-T01); there is no Bricks toolbar, so each host lays groups out by hand |
+| **Reproduce** | NERV's Workshop at 1440 px: the page switches sit on one row, filters and actions on a second, though both fit on one |
+| **Check** | bx-toolbar with bx-toolbar-group children: role=toolbar, one row, groups apart by a themed separator and token gap, wraps a whole group (never splits one) only when the row is out of room, arrow keys move between controls (roving tabindex), Home and End; holds icon buttons, toggles, selects and inputs with labels beside them (not above); catalogue in every theme, axe, 1440 and 390 px; spec failing first |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-051-t01"></a>F-051-T01 — bx-toolbar and bx-toolbar-group | 1 h | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-051.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-051-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
@@ -996,7 +1037,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | `clay:F-006-T01` | — | ⏳ | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | `clay:F-006-T01` | — | ⏳ | — | — |
 
 💻 **→** Next: F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft (Planned).
 
@@ -1010,8 +1051,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-050-t01"></a>F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft | 3 h | 0 h | 3 h | Planned | `clay:F-006-T01` | — | library | [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | | |
+| 🟡 Medium | <a id="f-050-t01"></a>F-050-T01 — bx-trace: nested steps on a time axis, with model, tokens and duration, built from the Clay draft | 2 h | 0 h | 2 h | Planned | `clay:F-006-T01` | — | library | [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1021,47 +1062,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-050-T01: [PR #274](https://github.com/voidbrain/bricks/pull/274) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-12 |
-| Verification | Pending |
-| Reviewed | 2026-12-12 |
-
-</details>
-
----
-
-### <a id="f-051"></a>[✨ F-051](#top)
-
-**bx-toolbar: groups of controls on one row, apart by a separator, wrapping only when out of room**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-051-T01 — bx-toolbar and bx-toolbar-group (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat, on the NERV Workshop toolbar: "i asked you to separate buttons but to use toolbars, not to go new line". NERV put its page switches on a row of their own (nerv:F-210-T01); there is no Bricks toolbar, so each host lays groups out by hand |
-| **Reproduce** | NERV's Workshop at 1440 px: the page switches sit on one row, filters and actions on a second, though both fit on one |
-| **Check** | bx-toolbar with bx-toolbar-group children: role=toolbar, one row, groups apart by a themed separator and token gap, wraps a whole group (never splits one) only when the row is out of room, arrow keys move between controls (roving tabindex), Home and End; holds icon buttons, toggles, selects and inputs with labels beside them (not above); catalogue in every theme, axe, 1440 and 390 px; spec failing first |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-051-t01"></a>F-051-T01 — bx-toolbar and bx-toolbar-group | — | 0 h | 2 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-051.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-051-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
@@ -1172,7 +1172,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 13 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 11 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-006-T11 — bx-code-view: highlighted code and diffs, editable on request (Planned).
 
@@ -1186,13 +1186,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t11"></a>F-006-T11 — bx-code-view: highlighted code and diffs, editable on request | 3 h | 0 h | 3 h | Planned | adoption | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
-| 🟡 Medium | <a id="f-006-t12"></a>F-006-T12 — bx-git-graph: commits in lanes with branch chips | 3 h | 0 h | 3 h | Planned | adoption | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
+| 🟡 Medium | <a id="f-006-t11"></a>F-006-T11 — bx-code-view: highlighted code and diffs, editable on request | 2 h | 0 h | 2 h | Planned | adoption | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
+| 🟡 Medium | <a id="f-006-t12"></a>F-006-T12 — bx-git-graph: commits in lanes with branch chips | 2 h | 0 h | 2 h | Planned | adoption | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟡 Medium | <a id="f-006-t19"></a>F-006-T19 — bx-card fill: the card takes its parent's height and its body scrolls or hands the height to one child | — | 0 h | 2 h | Implemented; verification pending | library | [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
 | 🟢 Small | <a id="f-006-t20"></a>F-006-T20 — bx-combobox: an option is active as soon as the list opens | — | 0 h | 1 h | Implemented; verification pending | library | [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
 | 🟡 Medium | <a id="f-006-t21"></a>F-006-T21 — bx-dialog: a non-modal side sheet for a detail panel beside the content | — | 0 h | 2 h | Implemented; verification pending | library | [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
 | 🟡 Medium | <a id="f-006-t22"></a>F-006-T22 — bx-toolbar: a ⋯ overflow that holds the controls a narrow row cannot fit | — | 0 h | 2 h | Implemented; verification pending | library | [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 |
-| 🟣 Very large | **Total** | 40.5 h (18 of 22 steps) | 0 h (0 of 22 steps recorded) | 13 h | 16 of 22 completed | | |
+| 🟣 Very large | **Total** | 38.5 h (18 of 22 steps) | 0 h (0 of 22 steps recorded) | 11 h | 16 of 22 completed | | |
 
 <details><summary>Done steps (16)</summary>
 
@@ -1724,6 +1724,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-057"></a>[🐞 B-057](#top)
+
+**Maintenance of 2026-12-13: open Dependabot PRs, a code-scanning alert, estimate calibration**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-057-T01 — Bump setup-node in release.yml and re-estimate open steps from the calibration (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The coordinator's health on 2026-12-13 reads for Bricks: dependency-currency due (Dependabot #262 setup-node 7.1.0 -> 7.2.0 in release.yml, #263 download-artifact 7.0.0 -> 8.0.2 in the copied backlog-views.yml), security-alerts due (code-scanning #1 js/regex-injection in the copied tools/work-usage.mjs:975, project-harness:B-142) and estimate-calibration due (median actual/baseline 0.63 over 16 closed steps; F-004-T06 0.13x and F-014-T03 0.1x). |
+| **Reproduce** | gh pr list -R voidbrain/bricks --author app/dependabot; gh api repos/voidbrain/bricks/code-scanning/alerts?state=open; node tools/work-items.mjs calibrate |
+| **Check** | release.yml on setup-node 7.2.0 and #262 closed; #263 and alert #1 close with the next harness reconcile that carries project-harness #466 and B-142; open steps like the missed samples re-estimated and workItems.estimation.since moved to 2026-12-13. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-057-t01"></a>B-057-T01 — Bump setup-node in release.yml and re-estimate open steps from the calibration | — | 0 h | 0.5 h | Implemented; verification pending | maintenance |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-057.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
 ### <a id="f-025"></a>[✨ F-025](#top)
 
 **Every theme in light and dark, and an Auto mode that follows the device**
@@ -2061,6 +2102,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-037"></a>[✨ F-037](#top)
+
+**A browser terminal and windows with magnetic borders, for NERV's Coding page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-037-T01 — bx-terminal: a themed terminal view (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09, from 𖣂 NERV F-174-T01 (web terminals design, `docs/decisions/web-terminals.md`, proposed): NERV's Coding page needs terminal windows that move, resize and snap to each other and the page edges (the owner's "windows with magnetic borders", the herdr port). Bricks has neither a terminal view nor a window layout; NERV builds UI pieces in Bricks first. |
+| **Reproduce** | No `bx-terminal` or window layout component in `projects/bricks/components/`. |
+| **Check** | `F-037-T01`: `bx-terminal`, a themed terminal view (bytes in, keystrokes and resize out; no socket inside). `F-037-T02`: `bx-window-layout`, free windows with snap, shared-edge resize, presets, keyboard moves and a layout in and out. Each in the catalogue in every theme, axe clean, 320 px; a minor release after the owner's OK. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-037-t01"></a>F-037-T01 — bx-terminal: a themed terminal view | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded |
+| 🟡 Medium | <a id="f-037-t02"></a>F-037-T02 — bx-window-layout: windows with magnetic borders | 2.5 h | 0 h | 2.5 h | Planned | library | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-037.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-037-T01: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded · F-037-T02: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
 ### <a id="f-042"></a>[✨ F-042](#top)
 
 **Project colours for nine projects: a ninth chart tone, and a tone on the data table's icon cell**
@@ -2187,55 +2270,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-037"></a>[✨ F-037](#top)
-
-**A browser terminal and windows with magnetic borders, for NERV's Coding page**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-037-T01 — bx-terminal: a themed terminal view (Planned).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-09, from 𖣂 NERV F-174-T01 (web terminals design, `docs/decisions/web-terminals.md`, proposed): NERV's Coding page needs terminal windows that move, resize and snap to each other and the page edges (the owner's "windows with magnetic borders", the herdr port). Bricks has neither a terminal view nor a window layout; NERV builds UI pieces in Bricks first. |
-| **Reproduce** | No `bx-terminal` or window layout component in `projects/bricks/components/`. |
-| **Check** | `F-037-T01`: `bx-terminal`, a themed terminal view (bytes in, keystrokes and resize out; no socket inside). `F-037-T02`: `bx-window-layout`, free windows with snap, shared-edge resize, presets, keyboard moves and a layout in and out. Each in the catalogue in every theme, axe clean, 320 px; a minor release after the owner's OK. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-037-t01"></a>F-037-T01 — bx-terminal: a themed terminal view | 2.5 h | 0 h | 2.5 h | Planned | library | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded |
-| 🟡 Medium | <a id="f-037-t02"></a>F-037-T02 — bx-window-layout: windows with magnetic borders | 3.5 h | 0 h | 3.5 h | Planned | library | [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded |
-| 🔴 Large | **Total** | 6 h | 0 h (0 of 2 steps recorded) | 6 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-037.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-037-T01: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded · F-037-T02: [PR #189](https://github.com/voidbrain/bricks/pull/189) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
 ### <a id="f-043"></a>[✨ F-043](#top)
 
 **Blueprints adoption: what bricks ships for 🏗️ Blueprints**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 7 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe (Planned).
 
@@ -2249,10 +2290,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1.5 h | 0 h | 1.5 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
-| 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 3 h | 0 h | 3 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
-| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Board surface: pads on a box, wires pad to pad, a tone per item | 2.5 h | 0 h | 2.5 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
-| 🔴 Large | **Total** | 7 h | 0 h (0 of 3 steps recorded) | 7 h | 0 of 3 completed | | |
+| 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1 h | 0 h | 1 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 2 h | 0 h | 2 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Board surface: pads on a box, wires pad to pad, a tone per item | 1.5 h | 0 h | 1.5 h | Planned | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🔴 Large | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -2363,7 +2404,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 12.25 h | [B-021-T01](#b-021-t01) | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 12 h | [B-021-T01](#b-021-t01) | — | 🤖 | — | — |
 
 💻 **→** Next: F-017-T05 — Release the work graph component (Planned).
 
@@ -2377,13 +2418,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.75 h | 0 h | 0.75 h | Planned | — | — | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
+| 🟢 Small | <a id="f-017-t05"></a>F-017-T05 — Release the work graph component | 0.5 h | 0 h | 0.5 h | Planned | — | — | library | [PR #37](https://github.com/voidbrain/bricks/pull/37) plan; [PR #70](https://github.com/voidbrain/bricks/pull/70) plan |
 | 🟢 Small | <a id="f-017-t18"></a>F-017-T18 — bx-work-graph kanban: a To verify column | 1 h | 0 h | 1 h | Implemented; verification pending | — | — | library | [PR #276](https://github.com/voidbrain/bricks/pull/276) recorded; [PR #277](https://github.com/voidbrain/bricks/pull/277) Queue B batch 17; [PR #279](https://github.com/voidbrain/bricks/pull/279) release 0.26.0 |
 | 🟡 Medium | <a id="f-017-t23"></a>F-017-T23 — bx-work-graph: host content in a matrix head and a folded cell | — | 0 h | 2 h | Implemented; verification pending | — | — | library | [PR #285](https://github.com/voidbrain/bricks/pull/285) recorded, Queue A batch 43; [PR #293](https://github.com/voidbrain/bricks/pull/293) Queue B batch 22; [PR #294](https://github.com/voidbrain/bricks/pull/294) released in 0.29.0 |
 | 🟡 Medium | <a id="f-017-t24"></a>F-017-T24 — bx-work-graph: the treemap drills down by project and area | — | 0 h | 3 h | Planned | — | — | library | [PR #285](https://github.com/voidbrain/bricks/pull/285) recorded, Queue A batch 43 |
 | 🟡 Medium | <a id="f-017-t27"></a>F-017-T27 — bx-work-graph queue layout: the full card fits NERV's Graph (move buttons clear of the meta, host names in labels, wrapped titles, a style per line kind) | 3 h | 0 h | 3 h | Implemented; verification pending | — | — | library | [PR #292](https://github.com/voidbrain/bricks/pull/292) recorded; [PR #293](https://github.com/voidbrain/bricks/pull/293) Queue B batch 22; [PR #294](https://github.com/voidbrain/bricks/pull/294) released in 0.29.0 |
 | 🟡 Medium | <a id="f-017-t22"></a>F-017-T22 — bx-work-graph: tree and list rows take the host's row body, move and menu | — | 0 h | 2.5 h | Planned | [B-021-T01](#b-021-t01) | — | library | [PR #285](https://github.com/voidbrain/bricks/pull/285) recorded, Queue A batch 43 |
-| 🟣 Very large | **Total** | 43.75 h (20 of 27 steps) | 3 h (2 of 27 steps recorded) | 12.25 h | 21 of 27 completed | | | | |
+| 🟣 Very large | **Total** | 43.5 h (20 of 27 steps) | 3 h (2 of 27 steps recorded) | 12 h | 21 of 27 completed | | | | |
 
 <details><summary>Done steps (21)</summary>
 
