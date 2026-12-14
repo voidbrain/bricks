@@ -521,7 +521,7 @@ describe('BxGantt area colours and patterns (F-029-T04)', () => {
   template: `<bx-gantt label="Areas" [items]="items" [areaOrder]="order" [collapsed]="folded" />`,
 })
 class TokenHost {
-  readonly order = ['docs', 'library'];
+  order: string[] | null = ['docs', 'library'];
   folded: ReadonlySet<string> = new Set();
   readonly items: GanttItem[] = [
     {
@@ -569,5 +569,25 @@ describe('BxGantt colorToken (F-029-T16)', () => {
       'var(--bx-series-blue)',
       'var(--bx-series-blue)',
     ]);
+  });
+
+  it('a group whose first item has an invalid token keeps its slot on the swatch', () => {
+    const f = TestBed.createComponent(TokenHost);
+    f.componentInstance.items.reverse();
+    f.detectChanges();
+    const swatch = (f.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '[data-gantt-group="docs"] [data-testid="bx-gantt-swatch"]',
+    )!;
+    expect(swatch.style.getPropertyValue('--bx-gantt-area')).toBe('var(--bx-series-blue)');
+  });
+
+  it('without areaOrder the token is ignored and the bar keeps its tone', () => {
+    const f = TestBed.createComponent(TokenHost);
+    f.componentInstance.order = null;
+    f.detectChanges();
+    const card = (f.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '.bx-sc[data-size="bar"]',
+    )!;
+    expect(card.style.getPropertyValue('--bx-sc-tone')).not.toContain('--app-area-2');
   });
 });

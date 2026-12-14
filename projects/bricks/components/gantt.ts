@@ -29,7 +29,8 @@ export interface GanttItem {
   readonly groupLabel?: string;
   /**
    * F-029-T16: with `areaOrder`, a CSS custom property (such as `--app-area-2`) the bar and its group draw instead of
-   * the area's slot colour, so the host's own area colours show; the pattern still comes from `areaOrder`.
+   * the area's slot colour, so the host's own area colours show; the pattern still comes from `areaOrder`. A group's
+   * swatch and summary take its first item's token.
    */
   readonly colorToken?: string;
 }
