@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-029-T12",
+  "parent": "F-029",
+  "title": "bx-gantt: its own words in the page's language, and a swatch only on area rows",
+  "goal": "A consumer in Italian shows no English word in the Gantt; a row that is not an area carries no area colour",
+  "status": "planned",
+  "acceptance": [
+    "For 𖣂 NERV:F-170-T11 and T12 (2026-12-14, NERV's Timeline in Italian): the zoom names (Day, Week, Month, 3 months, 6 months, All), the Timeline and Table switch, the axis head 'Group / Item' and the bar details' raw ISO dates are English or raw whatever the page language; add word inputs (as navLabels) with English defaults, and the details' dates in the locale's words (with the time on a timed item)",
+    "A group's colour and swatch come from its items' colorKey (the group key only when absent), and a group whose key is in no areaOrder (a queue, a Steps or Now row) draws no swatch and no area colour",
+    "Unit tests and Playwright with axe in every theme; catalogue in Italian"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 355,
+      "note": "records the step"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
