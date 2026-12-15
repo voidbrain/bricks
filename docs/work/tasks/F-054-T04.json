@@ -4,11 +4,12 @@
   "parent": "F-054",
   "title": "Board: arrows meeting the same side point spread slightly apart; release",
   "goal": "Several arrows into one side stay readable",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
     "Arrow ends that share a card side are spread evenly along that side (a fixed small gap, centred on the midpoint, ordered to avoid crossings where the other ends allow), recomputed on move and resize; one arrow still meets the midpoint",
-    "Unit tests on the spreading with invented boards; browser test and catalogue demo; CHANGELOG, style guide and a released minor version that 🗿 Clay adopts"
+    "Unit tests on the spreading with invented boards; browser test and catalogue demo; CHANGELOG, style guide and a released minor version that 🗿 Clay adopts",
+    "2026-12-15, closed: released in Bricks 0.34.0 (tag v0.34.0 on main 72a5e367, train #405 with release PR #401; release.yml run 49539932497 published @voidbrain/bricks@0.34.0 with provenance after the npm-environment approval)"
   ],
   "dependsOn": [
     "F-054-T03"
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -42,6 +43,10 @@
     {
       "pr": 328,
       "note": "Bricks queue batch 3"
+    },
+    {
+      "pr": 408,
+      "note": "closed on the v0.34.0 release"
     }
   ],
   "areas": [

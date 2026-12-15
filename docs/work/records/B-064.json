@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-064",
+  "kind": "bug",
+  "title": "Every PR that adds a CHANGELOG Unreleased line conflicts with every other one",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

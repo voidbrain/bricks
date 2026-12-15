@@ -38,6 +38,10 @@
       "note": "records the step"
     },
     {
+      "pr": 409,
+      "note": "records NERV #1746 hitting the same gap"
+    },
+    {
       "pr": 410,
       "note": "implementation (Queue BG)"
     }

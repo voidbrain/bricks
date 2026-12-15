@@ -53,6 +53,7 @@
     "check:rule-load": "node tools/rule-load.mjs --check",
     "new": "node tools/new.mjs",
     "check:changelog": "node tools/check-changelog.mjs",
+    "changelog:release": "node tools/changelog-fragments.mjs release",
     "check:licences": "node tools/check-licences.mjs",
     "test:tools": "node --test tools/*.test.mjs",
     "check:fast": "npm run format:check && npm run lint && npm run typecheck && npm run check:backlog && npm run check:work && npm run check:rules && npm run check:changelog && npm run check:licences && npm run test:tools && npm run check:conflict-markers",
