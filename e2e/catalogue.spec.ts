@@ -4318,53 +4318,55 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
-      const card = page
-        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
-        .filter({ hasText: 'Relay network' });
-      await card.scrollIntoViewIfNeeded();
-      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
-      const width = (id: string) => item(id).locator('rect').getAttribute('width');
-      await expect(item('heading')).toHaveAttribute('aria-label', 'Text: Relay network');
-      await expect(item('hub')).toHaveAttribute('aria-label', 'Project: Hub');
-      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects the readings');
-      await expect(item('garden').locator('bx-icon')).toHaveCount(1);
-      // Resize by keys
-      await item('spare').focus();
-      await page.keyboard.press('Alt+ArrowRight');
-      await expect.poll(() => width('spare')).toBe('150');
-      // Resize by the handle of a selected item
-      await page.keyboard.press('Space');
-      const handle = card.locator('[data-handle-for="spare"]');
-      const h = (await handle.boundingBox())!;
-      await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(h.x + 60, h.y + 30, { steps: 5 });
-      await page.mouse.up();
-      expect(Number(await width('spare'))).toBeGreaterThan(150);
-      // Describe a project card by D
-      await item('hub').focus();
-      await page.keyboard.press('d');
-      const field = card.getByRole('textbox', { name: 'Description' });
-      await expect(field).toHaveValue('Collects the readings');
-      await field.fill('Collects every reading');
-      await page.keyboard.press('Enter');
-      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects every reading');
-      await expect(item('hub')).toBeFocused();
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-      expect(
-        results.violations.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-        ),
-        theme,
-      ).toEqual([]);
-    }
+  // F-053-T01: one test per theme, as the search popover: in one test, the fifth theme (blueprint) took this one past
+  // the 30 s limit on CI (run 49604825821, twice).
+  test.describe('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const card = page
+          .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+          .filter({ hasText: 'Relay network' });
+        await card.scrollIntoViewIfNeeded();
+        const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+        const width = (id: string) => item(id).locator('rect').getAttribute('width');
+        await expect(item('heading')).toHaveAttribute('aria-label', 'Text: Relay network');
+        await expect(item('hub')).toHaveAttribute('aria-label', 'Project: Hub');
+        await expect(item('hub')).toHaveAttribute('aria-description', 'Collects the readings');
+        await expect(item('garden').locator('bx-icon')).toHaveCount(1);
+        // Resize by keys
+        await item('spare').focus();
+        await page.keyboard.press('Alt+ArrowRight');
+        await expect.poll(() => width('spare')).toBe('150');
+        // Resize by the handle of a selected item
+        await page.keyboard.press('Space');
+        const handle = card.locator('[data-handle-for="spare"]');
+        const h = (await handle.boundingBox())!;
+        await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(h.x + 60, h.y + 30, { steps: 5 });
+        await page.mouse.up();
+        expect(Number(await width('spare'))).toBeGreaterThan(150);
+        // Describe a project card by D
+        await item('hub').focus();
+        await page.keyboard.press('d');
+        const field = card.getByRole('textbox', { name: 'Description' });
+        await expect(field).toHaveValue('Collects the readings');
+        await field.fill('Collects every reading');
+        await page.keyboard.press('Enter');
+        await expect(item('hub')).toHaveAttribute('aria-description', 'Collects every reading');
+        await expect(item('hub')).toBeFocused();
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+          theme,
+        ).toEqual([]);
+      });
   });
 
   test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
