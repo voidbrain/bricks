@@ -1737,3 +1737,42 @@ describe('BxRiver pool flow (F-033-T22)', () => {
     ).toEqual([true, true]);
   });
 });
+
+// F-074-T01 (for 𖣂 NERV:F-178-T12): a pool step's owner kind, to do 🧑‍🔧 or to decide 🤔, drawn and said so.
+describe('BxRiver pool owner kind (F-074-T01)', () => {
+  const pool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g1',
+      label: 'today',
+      steps: [
+        { id: 'S-1', title: 'Flash the board', ownerKind: 'do' },
+        { id: 'S-2', title: 'Pick a model', ownerKind: 'decide' },
+        { id: 'S-3', title: 'Check the colours', owner: true },
+      ],
+    },
+  ];
+
+  it('draws 🧑‍🔧 or 🤔 with matching words; the boolean keeps 🧑', () => {
+    const { el } = make({ pool, openGroups: ['g1'] });
+    const chips = [...el.querySelectorAll('.bx-rv-chip[data-pool-step]')];
+    expect(chips.map((c) => c.hasAttribute('data-owner'))).toEqual([true, true, true]);
+    const mark = (c: Element) => c.querySelector('.bx-rv-chip-owner')?.textContent?.trim();
+    const said = (c: Element) =>
+      c.querySelector('.bx-rv-chip-owner + .bx-sr-only')?.textContent?.trim();
+    expect(chips.map(mark)).toEqual(['🧑‍🔧', '🤔', '🧑']);
+    expect(chips.map(said)).toEqual(['yours to do', 'yours to decide', 'yours']);
+    expect(chips[0]!.querySelector('.bx-rv-chip-owner')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('takes the kind words through its labels', () => {
+    const { el } = make({
+      pool,
+      openGroups: ['g1'],
+      labels: { ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+    });
+    const said = [...el.querySelectorAll('.bx-rv-chip-owner + .bx-sr-only')].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(said).toEqual(['tuo da fare', 'tuo da decidere', 'yours']);
+  });
+});

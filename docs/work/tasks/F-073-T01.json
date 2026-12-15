@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-073-T01",
+  "parent": "F-073",
+  "title": "Landing item kind and lane in bx-calendar",
+  "goal": "Landing item kind and lane in bx-calendar",
+  "status": "implemented",
+  "acceptance": [
+    "A landing item kind (a train or a single PR, its PR count, expected merge time, state) in its own lane, keyboard reachable, with an action event; catalogue demo; unit and e2e tests with axe in every theme",
+    "2026-12-15, implemented on branch queue/bn-1215 (no PR yet: Bricks PR freeze, the coordinator opens it): bx-calendar landings (CalendarLanding: train or pr, prs, at, state) in their own lane, landingLabels, landingSelect; catalogue demo, unit tests in calendar.spec.ts, browser test with axe in every theme in e2e/catalogue.spec.ts; style guide and changelog."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

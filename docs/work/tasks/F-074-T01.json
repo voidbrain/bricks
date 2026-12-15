@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-074-T01",
+  "parent": "F-074",
+  "title": "Owner kind on folded queue icons and pool marks",
+  "goal": "Owner kind on folded queue icons and pool marks",
+  "status": "implemented",
+  "acceptance": [
+    "The parts take an owner kind (do, decide) instead of a boolean and draw 🧑‍🔧 or 🤔 with the matching screen-reader words; the boolean keeps working for older hosts; tests with axe",
+    "2026-12-15, implemented on branch queue/bn-1215 (no PR yet: Bricks PR freeze, the coordinator opens it): bx-batch-band and bx-river pool steps take ownerKind (do, decide) and draw 🧑‍🔧 or 🤔 with the words ownerDo or ownerDecide; the owner flag keeps 🧑; catalogue demo, unit tests in batch-band.spec.ts and river.spec.ts, browser test with axe in every theme; style guide and changelog."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -21,6 +21,8 @@ export interface CalendarItem {
 export interface CalendarLanes {
   readonly sessions: string;
   readonly nights: string;
+  /** F-073-T01: the landings lane's heading. */
+  readonly landings?: string;
 }
 
 /** F-029-T11: a time of day, "HH:MM" (24 h); an end at or before the start is on the next day. */
@@ -94,6 +96,42 @@ export interface CalendarNightSlot {
   /** F-033-T10: kept, planned or unplanned, in words in the planner's cells. */
   readonly state?: CalendarSlotState;
 }
+
+/** F-073-T01: a merge train (several PRs landed in one CI run) or a single PR. */
+export type CalendarLandingKind = 'train' | 'pr';
+export type CalendarLandingState = 'queued' | 'running' | 'merged' | 'failed';
+
+/** F-073-T01: a landing on a day, in its own lane: its kind, PR count, expected merge time and state. */
+export interface CalendarLanding {
+  readonly id: string;
+  /** ISO date (YYYY-MM-DD). */
+  readonly date: string;
+  readonly kind: CalendarLandingKind;
+  /** How many PRs it lands (1 for a single PR). */
+  readonly prs: number;
+  /** The expected merge time, "HH:MM" (24 h). */
+  readonly at?: string;
+  readonly state: CalendarLandingState;
+}
+
+/** F-073-T01: the landing words; English by default, the host passes its own. */
+export interface CalendarLandingLabels extends Record<
+  CalendarLandingKind | CalendarLandingState,
+  string
+> {
+  /** The count's word after the number ("3 PRs"). */
+  readonly prs: string;
+}
+
+const LANDING_LABELS: CalendarLandingLabels = {
+  train: 'Train',
+  pr: 'PR',
+  prs: 'PRs',
+  queued: 'queued',
+  running: 'running',
+  merged: 'merged',
+  failed: 'failed',
+};
 
 /** F-031-T02: maps a CalendarSession to the shared StepCardItem model rendered in `block` size. */
 export function calendarSessionToStepCard(session: CalendarSession): StepCardItem {
@@ -385,6 +423,30 @@ function mondayOf(day: number): number {
               </div>
               }
               }
+              }
+              @if (day.landings.length) {
+              <div class="bx-cal-lane" data-cal-lane="landings">
+              @if (!compact() && lanes()?.landings; as head) {
+                <span class="bx-cal-lane-head">{{ head }}</span>
+              }
+              @for (l of day.landings; track l.id) {
+                <button
+                  type="button"
+                  class="bx-cal-chip landing"
+                  [attr.data-cal-landing]="l.id"
+                  [attr.data-state]="l.state"
+                  [attr.aria-label]="landingText(l)"
+                  [attr.title]="landingText(l)"
+                  (click)="landingSelect.emit(l)"
+                >
+                  <bx-icon name="chain" />
+                  @if (l.at) {
+                    <span class="bx-cal-chip-time">{{ l.at }}</span>&ngsp;
+                  }
+                  <span class="bx-cal-chip-words">{{ landingWords(l) }}</span>
+                </button>
+              }
+              </div>
               }
             </div>
           }
@@ -695,6 +757,23 @@ function mondayOf(day: number): number {
       line-height: 22px;
       cursor: pointer;
     }
+    /* F-073-T01: a landing says its state in words; the border repeats it. */
+    .bx-cal-chip.landing {
+      cursor: pointer;
+    }
+    .bx-cal-chip.landing[data-state='queued'] {
+      border-style: dashed;
+    }
+    .bx-cal-chip.landing[data-state='running'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-cal-chip.landing[data-state='merged'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-cal-chip.landing[data-state='failed'] {
+      border-color: var(--bx-danger);
+      border-width: calc(var(--bx-line-width) * 2);
+    }
     /* F-033-T10: the planner's cells: session and night side by side, the state's border, drops and the picked day. */
     .bx-cal-day.layers {
       display: grid;
@@ -849,6 +928,24 @@ export class BxCalendar {
   readonly sessionSelect = output<CalendarSession>();
   /** F-033-T13: a click or Enter on a night (chip or card) gives it. */
   readonly nightSelect = output<CalendarNightSlot>();
+  /** F-073-T01: merge trains and single PRs, each in its day's landings lane. */
+  readonly landings = input<readonly CalendarLanding[]>([]);
+  readonly landingLabels = input<Partial<CalendarLandingLabels>>({});
+  /** F-073-T01: a click or Enter on a landing gives it. */
+  readonly landingSelect = output<CalendarLanding>();
+  protected readonly landingWordsOf = computed(() => ({
+    ...LANDING_LABELS,
+    ...this.landingLabels(),
+  }));
+  /** F-073-T01: "Train · 3 PRs · merged"; the time comes before it on the chip. */
+  protected landingWords(l: CalendarLanding): string {
+    const w = this.landingWordsOf();
+    const count = l.kind === 'train' ? ` · ${l.prs} ${w.prs}` : '';
+    return `${w[l.kind]}${count} · ${w[l.state]}`;
+  }
+  protected landingText(l: CalendarLanding): string {
+    return `${l.at ? `${l.at} ` : ''}${this.landingWords(l)}, ${l.date}`;
+  }
   /** F-034-T01: days off and holidays, each marked with an icon and words. */
   readonly marks = input<readonly CalendarDayMark[]>([]);
   readonly markLabels = input<Partial<CalendarMarkLabels>>({});
@@ -1013,6 +1110,10 @@ export class BxCalendar {
     for (const n of this.nightSlots()) {
       nightsByDay.set(n.date, [...(nightsByDay.get(n.date) ?? []), n]);
     }
+    const landingsByDay = new Map<string, CalendarLanding[]>();
+    for (const l of this.landings()) {
+      landingsByDay.set(l.date, [...(landingsByDay.get(l.date) ?? []), l]);
+    }
     const marksByDay = new Map<string, CalendarDayMark[]>();
     for (const m of this.marks()) {
       const day = marksByDay.get(m.date) ?? [];
@@ -1043,6 +1144,7 @@ export class BxCalendar {
       kinds: CalendarMarkKind[];
       sessions: CalendarSession[];
       nights: CalendarNightSlot[];
+      landings: CalendarLanding[];
     }[] = [];
     for (let i = 0; i < count; i++) {
       const cur = startDay + i;
@@ -1062,6 +1164,9 @@ export class BxCalendar {
         nights: this.showNights()
           ? (nightsByDay.get(iso) ?? []).filter((n) => !timedAway || !n.time)
           : [],
+        landings: [...(landingsByDay.get(iso) ?? [])].sort((a, b) =>
+          (a.at ?? '').localeCompare(b.at ?? ''),
+        ),
       });
     }
     return out;

@@ -24,6 +24,8 @@ import {
   type BatchBandItemSelect,
   type BatchBandLabels,
   type BatchBandStatus,
+  OWNER_KIND_MARK,
+  type OwnerKind,
 } from './batch-band';
 import { GANTT_ZOOMS, type GanttZoom } from './gantt';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
@@ -158,6 +160,8 @@ export interface RiverPoolStep {
   readonly meta?: string;
   /** The owner's step: drawn 🧑, and said in words. */
   readonly owner?: boolean;
+  /** F-074-T01: the owner's step to do (🧑‍🔧) or to decide (🤔), drawn and said so; it implies `owner`. */
+  readonly ownerKind?: OwnerKind;
   /** Batches or pool steps it needs: a line to it ends at its chip. */
   readonly dependsOn?: readonly string[];
 }
@@ -301,6 +305,9 @@ export interface RiverLabels {
   readonly hours: string;
   /** Said for an owner step's 🧑. */
   readonly owner: string;
+  /** F-074-T01: said for an owner step's 🧑‍🔧 and 🤔. */
+  readonly ownerDo: string;
+  readonly ownerDecide: string;
   readonly milestone: string;
   /** Each check state's word, for trains and their PR cells. */
   readonly checks: Partial<Record<RiverCheckState, string>>;
@@ -362,6 +369,8 @@ const DEFAULT_LABELS: RiverLabels = {
   step: 'step',
   hours: 'h',
   owner: 'yours',
+  ownerDo: 'yours to do',
+  ownerDecide: 'yours to decide',
   milestone: 'Milestone',
   checks: {},
   jobs: {},
@@ -875,7 +884,7 @@ export function riverAllLinks(
         class="bx-rv-chip"
         draggable="true"
         [attr.data-pool-step]="pooled ? s.id : null"
-        [attr.data-owner]="s.owner ? '' : null"
+        [attr.data-owner]="s.owner || s.ownerKind ? '' : null"
         [attr.title]="chipTitle(s)"
         (click)="stepOpen.emit(s.id)"
         (dragstart)="dragStart($event, s.id)"
@@ -897,7 +906,10 @@ export function riverAllLinks(
         @if (s.meta) {
           &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
         }
-        @if (s.owner) {
+        @if (ownerOf(s); as o) {
+          &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">{{ o.mark }}</span>
+          <span class="bx-sr-only">{{ o.words }}</span>
+        } @else if (s.owner) {
           &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">🧑</span>
           <span class="bx-sr-only">{{ words().owner }}</span>
         }
@@ -1459,6 +1471,15 @@ export class BxRiver {
   /** From Month out the pool folds each group to its label and count. */
   protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  /** F-074-T01: a pool step's owner kind, its mark and its words. */
+  protected ownerOf(s: RiverPoolStep): { mark: string; words: string } | null {
+    if (!s.ownerKind) return null;
+    const w = this.words();
+    return {
+      mark: OWNER_KIND_MARK[s.ownerKind],
+      words: s.ownerKind === 'do' ? w.ownerDo : w.ownerDecide,
+    };
+  }
   protected readonly zoomOptions = computed(() =>
     GANTT_ZOOMS.map((z) => ({ value: z.id, label: this.words().zoomLevels[z.id] ?? z.label })),
   );

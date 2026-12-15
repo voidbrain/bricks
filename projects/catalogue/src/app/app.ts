@@ -444,6 +444,25 @@ const SPRITE =
             [(value)]="selectedRoute"
           />
         </div>
+        <div class="field" data-testid="number-input">
+          <label [for]="'dose-' + key">Dose in mg ({{ key }})</label>
+          <bx-input
+            [inputId]="'dose-' + key"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.25"
+            [(value)]="dose"
+          />
+        </div>
+        <div class="field" data-testid="number-select">
+          <label [for]="'interval-' + key">Interval ({{ key }})</label>
+          <bx-select [selectId]="'interval-' + key" [options]="intervalOptions" [(value)]="interval" />
+        </div>
+        <p class="hint" data-testid="number-values">
+          dose {{ dose() === null ? 'empty' : dose() }} · interval
+          {{ interval() === null ? 'none' : interval() }}
+        </p>
         <div class="field">
           <label [for]="'model-' + key">Model combobox ({{ key }})</label>
           <bx-combobox
@@ -757,6 +776,7 @@ const SPRITE =
           [batch]="movedBand"
           (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
         />
+        <bx-batch-band data-testid="batch-band-owner-kinds" [batch]="ownerKindBand" />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
@@ -1059,7 +1079,14 @@ const SPRITE =
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
         [marks]="calendarMarks()"
-        [lanes]="{ sessions: 'You', nights: 'Night' }"
+        [lanes]="{ sessions: 'You', nights: 'Night', landings: 'Landings' }"
+        [landings]="[
+          { id: 'L-1', date: '2026-12-09', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+          { id: 'L-2', date: '2026-12-09', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+          { id: 'L-3', date: '2026-12-08', kind: 'train', prs: 2, at: '09:10', state: 'merged' },
+          { id: 'L-4', date: '2026-12-10', kind: 'train', prs: 4, at: '11:00', state: 'running' },
+        ]"
+        (landingSelect)="calendarEvent.set('landing: ' + $event.id)"
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
@@ -1690,6 +1717,14 @@ export class App {
   ];
   protected readonly buttonVariants = BUTTON_VARIANTS;
   protected readonly filterText = signal('relay-01');
+  /** F-077-T01: a number input and a select of numbers, both empty as null. */
+  protected readonly dose = signal<number | null>(2.5);
+  protected readonly interval = signal<number | null>(6);
+  protected readonly intervalOptions: readonly SelectOption<number | null>[] = [
+    { value: null, label: 'None' },
+    { value: 6, label: 'Every 6 h' },
+    { value: 12, label: 'Every 12 h' },
+  ];
   protected readonly selectedChannel = signal('ch-1');
   protected readonly channelOptions: readonly SelectOption[] = [
     { value: 'ch-1', label: 'Primary channel' },
@@ -1982,6 +2017,22 @@ export class App {
       { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
     ],
   };
+  /** F-074-T01: owner steps to do (🧑‍🔧) and to decide (🤔), and one on the older yes/no flag (🧑 icon). */
+  protected readonly ownerKindBand: BatchBandItem = {
+    id: 'b-6',
+    label: 'A·6',
+    queue: 'Queue A',
+    done: 1,
+    total: 4,
+    hoursLeft: 3,
+    status: 'running',
+    steps: [
+      { id: 'S-61', state: 'done' },
+      { id: 'S-62', state: 'todo', ownerKind: 'do' },
+      { id: 'S-63', state: 'todo', ownerKind: 'decide' },
+      { id: 'S-64', state: 'todo', owner: true },
+    ],
+  };
   protected readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
@@ -2144,7 +2195,8 @@ export class App {
           projectMark: '📡',
           projectLabel: 'Relay',
           meta: '1 h',
-          owner: true,
+          // F-074-T01: an owner step's kind draws 🤔 and says "yours to decide".
+          ownerKind: 'decide',
         },
       ],
     },

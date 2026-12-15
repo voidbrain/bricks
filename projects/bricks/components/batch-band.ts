@@ -21,6 +21,8 @@ export interface BatchBandStep {
   readonly state?: BatchBandStepState;
   /** The owner's step: its icon is the owner's and its name says so. */
   readonly owner?: boolean;
+  /** F-074-T01: the owner's step to do (🧑‍🔧) or to decide (🤔), drawn and said so; it implies `owner`. */
+  readonly ownerKind?: OwnerKind;
   /** An agent step that waits on an owner step: a small "you" mark. */
   readonly waitsOnOwner?: boolean;
   /** The step as a full card, for the stacked look. */
@@ -45,6 +47,12 @@ export interface BatchBandItemSelect {
   readonly batch: string;
 }
 
+/** F-074-T01: an owner step's kind: something to do or a decision. */
+export type OwnerKind = 'do' | 'decide';
+
+/** F-074-T01: the mark of each owner kind, the same NERV draws everywhere. */
+export const OWNER_KIND_MARK: Record<OwnerKind, string> = { do: '🧑‍🔧', decide: '🤔' };
+
 export const BATCH_BAND_STEP_STATES = ['done', 'running', 'todo', 'skipped'] as const;
 export type BatchBandStepState = (typeof BATCH_BAND_STEP_STATES)[number];
 
@@ -57,6 +65,9 @@ export interface BatchBandLabels {
   readonly todo: string;
   /** Said after an owner step's state. */
   readonly owner: string;
+  /** F-074-T01: said after an owner step's state for each kind, in place of `owner`. */
+  readonly ownerDo: string;
+  readonly ownerDecide: string;
   /** Said after the state of a step that waits on an owner step. */
   readonly waitsOnOwner: string;
   /** The small mark beside such a step's icon. */
@@ -82,6 +93,8 @@ const DEFAULT_LABELS: BatchBandLabels = {
   running: 'running',
   todo: 'to do',
   owner: 'yours',
+  ownerDo: 'yours to do',
+  ownerDecide: 'yours to decide',
   waitsOnOwner: 'waits on you',
   you: 'you',
   skipped: 'skipped',
@@ -185,10 +198,13 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           <li
             [attr.data-state]="i.state"
             [attr.data-owner]="i.owner ? '' : null"
-            [attr.title]="i.icon ? null : i.name"
+            [attr.title]="i.icon && !i.mark ? null : i.name"
           >
             <span class="bx-bb-tick">
-              @if (i.icon) {
+              @if (i.mark) {
+                <span aria-hidden="true">{{ i.mark }}</span>
+                <span class="bx-bb-sr">{{ i.name }}</span>
+              } @else if (i.icon) {
                 <bx-icon [name]="i.icon" [label]="i.name" />
               } @else {
                 <span class="bx-bb-skip" aria-hidden="true">↷</span>
@@ -483,26 +499,29 @@ export class BxBatchBand {
     const w = this.words();
     return steps.map((s) => {
       const state = s.state ?? 'todo';
+      const owner = !!s.owner || !!s.ownerKind;
       const extra =
         state === 'skipped'
           ? (s.reason ?? null)
-          : s.owner
-            ? w.owner
-            : s.waitsOnOwner
-              ? w.waitsOnOwner
-              : null;
+          : s.ownerKind
+            ? w[s.ownerKind === 'do' ? 'ownerDo' : 'ownerDecide']
+            : owner
+              ? w.owner
+              : s.waitsOnOwner
+                ? w.waitsOnOwner
+                : null;
       const other = s.carriedFrom ?? s.carriedTo;
       return {
         id: s.id,
         state,
-        owner: !!s.owner,
-        waitsOnOwner: !s.owner && !!s.waitsOnOwner,
+        owner,
+        waitsOnOwner: !owner && !!s.waitsOnOwner,
+        mark:
+          s.ownerKind && state !== 'done' && state !== 'skipped'
+            ? OWNER_KIND_MARK[s.ownerKind]
+            : null,
         icon:
-          state === 'skipped'
-            ? null
-            : s.owner && state !== 'done'
-              ? 'owner-check'
-              : STEP_ICON[state],
+          state === 'skipped' ? null : owner && state !== 'done' ? 'owner-check' : STEP_ICON[state],
         name: `${s.id}: ${w[state]}${extra ? `, ${extra}` : ''}`,
         link: other
           ? { id: other.id, text: `${s.carriedFrom ? w.from : w.to} ${other.label}` }
