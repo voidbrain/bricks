@@ -159,6 +159,57 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Diagram board',
+      surface: {
+        version: 2,
+        component: 'nerv-board-card',
+        props: {
+          title: `Relay network (${theme})`,
+          readOnly: false,
+          items: [
+            { id: 'heading', kind: 'text', x: 0, y: 0, w: 220, h: 32, label: 'Relay network' },
+            {
+              id: 'hub',
+              kind: 'project',
+              x: 0,
+              y: 50,
+              w: 200,
+              h: 100,
+              label: 'Hub',
+              icon: '📡',
+              description: 'Collects the readings',
+            },
+            {
+              id: 'garden',
+              kind: 'project',
+              x: 260,
+              y: 50,
+              w: 200,
+              h: 100,
+              label: 'Garden',
+              icon: 'folder',
+              description: 'Waters the beds',
+            },
+            { id: 'spare', kind: 'box', x: 0, y: 190, w: 140, h: 60, label: 'Spare relay' },
+            { id: 'probe', kind: 'box', x: 200, y: 190, w: 140, h: 60, label: 'Soil probe' },
+          ],
+          links: [
+            {
+              id: 'feeds',
+              from: 'hub',
+              to: 'garden',
+              label: 'feeds',
+              style: 'dashed',
+              fromSide: 'e',
+              toSide: 'w',
+            },
+            { id: 'backup', from: 'spare', to: 'hub', style: 'dotted', toSide: 's' },
+            { id: 'reads', from: 'probe', to: 'hub', toSide: 's' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Form',
       surface: {
         version: 1,
