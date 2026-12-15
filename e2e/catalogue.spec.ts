@@ -4125,6 +4125,73 @@ test.describe('catalogue', () => {
     }
   });
 
+  test.describe('bx-floating-panel (F-056-T01): drag by the title bar, click to minimise, kept, axe clean in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const stage = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="floating-stage"]`,
+        );
+        const panel = stage.locator('bx-floating-panel');
+        const title = panel.locator('.bx-fp-title');
+        await title.scrollIntoViewIfNeeded();
+        const start = (await panel.boundingBox())!;
+        const t = (await title.boundingBox())!;
+        await page.mouse.move(t.x + 20, t.y + t.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(t.x + 80, t.y + t.height / 2 + 30, { steps: 5 });
+        await page.mouse.up();
+        await expect
+          .poll(async () => Math.round((await panel.boundingBox())!.x - start.x), {
+            message: theme,
+          })
+          .toBe(60);
+        const moved = (await panel.boundingBox())!;
+        expect(Math.round(moved.y - start.y), theme).toBe(30);
+        await expect(title).toHaveAttribute('aria-expanded', 'true');
+        await title.focus();
+        await page.keyboard.press('ArrowLeft');
+        await expect
+          .poll(async () => Math.round((await panel.boundingBox())!.x - moved.x), {
+            message: theme,
+          })
+          .toBe(-10);
+        // Dragged far right, it stays inside its area.
+        const s = (await stage.boundingBox())!;
+        const t2 = (await title.boundingBox())!;
+        await page.mouse.move(t2.x + 20, t2.y + 10);
+        await page.mouse.down();
+        await page.mouse.move(t2.x + 2000, t2.y + 10, { steps: 5 });
+        await page.mouse.up();
+        const edge = (await panel.boundingBox())!;
+        expect(edge.x + edge.width, theme).toBeLessThanOrEqual(s.x + s.width);
+        await title.click();
+        await expect(title).toHaveAttribute('aria-expanded', 'false');
+        await expect(panel.locator('.bx-fp-body')).toBeHidden();
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="floating-stage"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+          theme,
+        ).toEqual([]);
+        // Kept: a reload brings it back minimised where it was.
+        const kept = (await panel.boundingBox())!;
+        await page.reload();
+        await expect(title).toHaveAttribute('aria-expanded', 'false');
+        await title.scrollIntoViewIfNeeded();
+        const back = (await panel.boundingBox())!;
+        expect(Math.round(back.x - (await stage.boundingBox())!.x), theme).toBe(
+          Math.round(kept.x - s.x),
+        );
+        await title.click();
+        await expect(panel.locator('.bx-fp-body')).toBeVisible();
+      });
+  });
+
   test('B-026-T01: a primary button reads at full opacity the moment it is enabled, in every theme', async ({
     page,
   }) => {

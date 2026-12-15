@@ -43,6 +43,7 @@ import {
   BxIconButton,
   BxCopyBlock,
   BxMockCompare,
+  BxFloatingPanel,
   type MockPicture,
   BxFileTree,
   type FileTreeEntry,
@@ -209,6 +210,7 @@ const SPRITE =
     BxIconButton,
     BxCopyBlock,
     BxMockCompare,
+    BxFloatingPanel,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -681,6 +683,25 @@ const SPRITE =
           <bx-tag>{{ slot.time }}</bx-tag>
         </span>
       </ng-template>
+
+      <h3>Floating panel</h3>
+      <p class="hint">
+        Drag it by its title bar, or focus the title and use the arrow keys; a click on the title minimises it. Its place
+        is kept in this browser.
+      </p>
+      <div class="panel-stage" data-testid="floating-stage">
+        <bx-floating-panel
+          [heading]="'Layers (' + key + ')'"
+          [storageKey]="'bricks-catalogue-panel-' + key"
+          [x]="16"
+          [y]="16"
+          resizable
+          data-testid="floating-panel"
+        >
+          <button type="button" class="demo-button" bx-floating-panel-actions>Tips</button>
+          <p class="flush">Sector north, three layers on.</p>
+        </bx-floating-panel>
+      </div>
 
       <h3>Live-view helper</h3>
       <cat-live-demo />
@@ -1612,6 +1633,12 @@ const SPRITE =
       overflow: hidden;
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
+    }
+    .panel-stage {
+      position: relative;
+      block-size: 220px;
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius);
     }
     .card-room {
       display: flex;
