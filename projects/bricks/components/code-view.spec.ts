@@ -14,6 +14,24 @@ import {
 function fakeMonaco() {
   const log: { kind: string; options: Record<string, unknown> }[] = [];
   const themes: string[] = [];
+  /** A diff side: Monaco's own editor, whose options the diff editor rewrites (and whose name it clears). */
+  const side = () => {
+    const options: Record<string, unknown> = {};
+    const listeners: (() => void)[] = [];
+    return {
+      options,
+      getRawOptions: () => options,
+      updateOptions: (o: Record<string, unknown>) => {
+        Object.assign(options, o);
+        listeners.forEach((l) => l());
+      },
+      onDidChangeConfiguration: (l: () => void) => {
+        listeners.push(l);
+        return { dispose: () => undefined };
+      },
+    };
+  };
+  const sides = { original: side(), modified: side() };
   const models: (MonacoModel & { language: string; listeners: (() => void)[] })[] = [];
   const model = (
     text: string,
@@ -49,13 +67,18 @@ function fakeMonaco() {
       },
       createDiffEditor: (_el, options) => {
         log.push({ kind: 'diff', options });
-        return { ...editor(options), setModel: (pair) => Object.assign(options, { pair }) };
+        return {
+          ...editor(options),
+          setModel: (pair) => Object.assign(options, { pair }),
+          getOriginalEditor: () => sides.original,
+          getModifiedEditor: () => sides.modified,
+        };
       },
       createModel: (text, language) => model(text, language),
       defineTheme: (name) => themes.push(name),
     },
   };
-  return { api, log, themes, models };
+  return { api, log, themes, models, sides };
 }
 
 @Component({
@@ -161,6 +184,21 @@ describe('BxCodeView (F-006-T11)', () => {
     const pair = diff?.options['pair'] as { original: MonacoModel; modified: MonacoModel };
     expect(pair.original.getValue()).toBe('const a = 0;\n');
     expect(pair.modified.getValue()).toBe('const a = 1;\n');
+  });
+
+  it('keeps both diff sides named when Monaco clears their names (axe aria-input-field-name)', async () => {
+    const fake = fakeMonaco();
+    const fixture = await mount(fake.api);
+    fixture.componentInstance.original.set('const a = 0;\n');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fake.sides.original.options['ariaLabel']).toBe('main.ts, before');
+    expect(fake.sides.modified.options['ariaLabel']).toBe('main.ts, after');
+    // Monaco's diff editor rewrites each side's options and leaves ariaLabel empty when its pass carries no name.
+    fake.sides.original.updateOptions({ ariaLabel: '' });
+    fake.sides.modified.updateOptions({ ariaLabel: '' });
+    expect(fake.sides.original.options['ariaLabel']).toBe('main.ts, before');
+    expect(fake.sides.modified.options['ariaLabel']).toBe('main.ts, after');
   });
 
   it('says so in an alert when the editor cannot load, and keeps the plain code', async () => {
