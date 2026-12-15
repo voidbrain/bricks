@@ -31,7 +31,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 437,
+      "note": "owner answer 2026-12-15"
+    }
+  ],
   "areas": [
     "adoption"
   ]
