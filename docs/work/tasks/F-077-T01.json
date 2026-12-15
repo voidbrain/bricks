@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-077-T01",
+  "parent": "F-077",
+  "title": "bx-input and bx-select hold numbers and empty values; bx-input takes inputMode",
+  "goal": "bx-input and bx-select hold numbers and empty values; bx-input takes inputMode",
+  "status": "implemented",
+  "acceptance": [
+    "A number bx-input bound to a number or null gives a number, or null when emptied (strings stay strings), `inputMode` sets the keypad, bx-select options take number and null values; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog",
+    "2026-12-15, implemented on branch queue/bn-1215 (no PR yet: Bricks PR freeze, the coordinator opens it): bx-input number values (number or null) and inputMode; bx-select number and null option values (SelectValue); catalogue demo, unit tests in forms.spec.ts, browser test with axe in every theme; style guide and changelog."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
