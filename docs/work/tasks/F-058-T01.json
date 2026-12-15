@@ -12,7 +12,7 @@
     "A run of rows of the same kind folds into one row (\"read 12 files\") that expands to its rows; \"Expand all\" and \"Collapse all\" (the existing collapse-all and expand-all icons) act on every row and fold",
     "New icons in foundations/icons.ts, named: read, edit, write, terminal, test-pass, test-fail, commit, pull-request, thinking, waiting (the cap in icons.spec.ts rises by ten as deliberate demand); existing search, error and chat are reused",
     "Unit and browser tests (fold, expand and collapse all, errors open, keyboard, labels), axe clean in every theme, 390 px, a catalogue demo with an invented coding job",
-    "2026-12-14: implemented on branch feat/f-044-t04-t05-table-cells (queue B), spec committed failing first: `bx-timeline` `actions`, `labels`, `bxTimelineDetail`, `foldTimelineActions`; `bx-timeline-item` action row form; `bx-disclosure` summary slot; ten icons (cap 48 → 58 in icons.spec.ts, deliberate demand); `message` reuses `chat`, `search` and `error` reuse theirs; unit tests (icons, row parts and names, problem rows danger, worded and open, fold, Expand all and Collapse all); browser tests (fold, failed test open, keyboard Enter on a summary, Expand all and Collapse all, axe in every theme; 390 px wraps inside the page, axe); catalogue: an invented coding job; CHANGELOG; STYLE-GUIDE rows"
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (queue B), spec committed failing first: `bx-timeline` `actions`, `labels`, `bxTimelineDetail`, `foldTimelineActions`; `bx-timeline-item` action row form; `bx-disclosure` summary slot; ten icons (cap 48 → 58 in icons.spec.ts, deliberate demand); `message` reuses `chat`, `search` and `error` reuse theirs; unit tests (icons, row parts and names, problem rows danger, worded and open, fold, Expand all and Collapse all); browser tests (fold, failed test open, keyboard Enter on a summary, Expand all and Collapse all, axe in every theme; 390 px wraps inside the page, axe); catalogue: an invented coding job; CHANGELOG; STYLE-GUIDE rows"
   ],
   "dependsOn": [],
   "resources": [
@@ -40,6 +40,10 @@
     {
       "pr": 324,
       "note": "recorded"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
     }
   ],
   "areas": [

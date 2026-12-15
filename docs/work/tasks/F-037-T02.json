@@ -12,7 +12,7 @@
     "The layout comes in and goes out as data (each window id with its rectangle as fractions of the area); below a width input it shows one window with tabs and never emits a changed layout",
     "A failing spec first: snap to an edge and to a neighbour, shared-edge resize, keyboard move, narrow-width tabs",
     "In the catalogue in every theme; axe clean; 320 px",
-    "2026-12-14: implemented on branch feat/f-044-t04-t05-table-cells (queue B), spec committed failing first (snap to an edge and to a neighbour, shared-edge resize, keyboard move and resize, narrow-width tabs): `bx-window-layout`, `bxWindow` and the layout functions; catalogue Window layout demo (three windows, a layout per theme); browser tests: a dragged shared edge moves all three windows, Alt+1 and Alt+3 tile, Alt+Shift+ArrowLeft resizes a shared edge, axe in every theme; at 320 px tabs, one window shown, no page overflow, axe; CHANGELOG; STYLE-GUIDE row. Assumption (cheap to change): the design names three presets (one, two side by side, two by two) and Alt+1…4; Alt+1–3 pick them and Alt+4 does nothing; with more windows `one` stacks them in one column, `side` puts them in one row and `grid` adds rows of two"
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (queue B), spec committed failing first (snap to an edge and to a neighbour, shared-edge resize, keyboard move and resize, narrow-width tabs): `bx-window-layout`, `bxWindow` and the layout functions; catalogue Window layout demo (three windows, a layout per theme); browser tests: a dragged shared edge moves all three windows, Alt+1 and Alt+3 tile, Alt+Shift+ArrowLeft resizes a shared edge, axe in every theme; at 320 px tabs, one window shown, no page overflow, axe; CHANGELOG; STYLE-GUIDE row. Assumption (cheap to change): the design names three presets (one, two side by side, two by two) and Alt+1…4; Alt+1–3 pick them and Alt+4 does nothing; with more windows `one` stacks them in one column, `side` puts them in one row and `grid` adds rows of two"
   ],
   "dependsOn": [],
   "resources": [
@@ -55,6 +55,10 @@
     {
       "pr": 189,
       "note": "recorded"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
     }
   ]
 }
