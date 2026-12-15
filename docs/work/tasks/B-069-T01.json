@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "B-069-T01",
+  "parent": "B-069",
+  "title": "bx-button: a pressed-state input that sets aria-pressed on the inner button",
+  "goal": "bx-button: a pressed-state input that sets aria-pressed on the inner button",
+  "status": "planned",
+  "acceptance": [
+    "T01: an input (a boolean, undefined meaning not a toggle) sets aria-pressed on the inner button and a pressed style from tokens; the output name pressed clashes, so choose another input name (toggled or ariaPressed) or rename the output with a deprecation; failing unit test and axe browser test in every theme first, catalogue demo, style guide UI families line for bx-button, CHANGELOG Unreleased line (a changelog/unreleased/ fragment if that folder exists on main)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 4
+  },
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
