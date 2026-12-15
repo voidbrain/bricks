@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const root = join(import.meta.dirname, '..', 'dist', 'catalogue', 'browser');
-const port = Number(process.env.PORT ?? 4300);
+const port = Number(process.env.BRICKS_E2E_PORT || 4300);
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
