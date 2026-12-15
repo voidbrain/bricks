@@ -4,7 +4,7 @@
   "parent": "F-061",
   "title": "A pressed toggle with an icon and a name (aria-pressed)",
   "goal": "A Bricks toggle button that shows an icon and its name and reports aria-pressed, so a toggle list is not a list of switches",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found by F-061-T01 (#345): its record's Check asks for aria-pressed toggles with icon and name; Bricks has none (bx-icon-button toggle takes a set icon only, bx-toggle is a switch, bx-search-popover's toggles are private markup), so F-061-T01 chose bx-toggle switches (aria-checked). Searched Bricks' records, steps and open PRs 2026-12-14: no toggle step fits",
     "A pressed toggle (bx-button gains a pressed state, or a new part; decided in the step): a text icon aria-hidden, the name as text (B-024), aria-pressed, [(on)], on shown by more than colour",
