@@ -5,7 +5,6 @@ import {
   ElementRef,
   inject,
   input,
-  signal,
   ViewEncapsulation,
 } from '@angular/core';
 import { BxIcon } from './icon';
@@ -167,13 +166,13 @@ let nextOverflow = 0;
       class="bx-tb-more"
       [attr.aria-label]="label()"
       [attr.title]="label()"
-      [attr.aria-expanded]="open()"
+      [attr.aria-expanded]="pop.open()"
       [attr.aria-controls]="id"
-      (click)="open.set(!open())"
+      (click)="pop.open.set(!pop.open())"
     >
       <bx-icon name="more" />
     </button>
-    <bx-popover class="bx-tb-pop" [id]="id" [label]="label()" [end]="true" [(open)]="open">
+    <bx-popover #pop class="bx-tb-pop" [id]="id" [label]="label()" [end]="true">
       <ng-content />
     </bx-popover>
   `,
@@ -209,6 +208,5 @@ let nextOverflow = 0;
 export class BxToolbarOverflow {
   /** Names the ⋯ button and its popover. */
   readonly label = input.required<string>();
-  protected readonly open = signal(false);
   protected readonly id = `bx-tb-pop-${nextOverflow++}`;
 }

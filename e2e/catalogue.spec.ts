@@ -2163,6 +2163,39 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('bx-popover (F-061-T02): opens under its opener, Escape returns focus, a click outside closes it; axe open in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="popover"]`);
+      await demo.scrollIntoViewIfNeeded();
+      const opener = demo.getByRole('button', { name: 'Sort' });
+      const pop = demo.getByRole('group', { name: 'Sort by' });
+      await expect(pop).toBeHidden();
+      await opener.click();
+      await expect(opener).toHaveAttribute('aria-expanded', 'true');
+      await expect(pop).toBeVisible();
+      const o = (await opener.boundingBox())!;
+      const p = (await pop.boundingBox())!;
+      expect(p.y).toBeGreaterThanOrEqual(o.y + o.height - 1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="popover"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await pop.getByRole('button', { name: 'Oldest first' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(pop).toBeHidden();
+      await expect(opener).toBeFocused();
+      await opener.click();
+      await page.mouse.click(2, 2);
+      await expect(pop).toBeHidden();
+    }
+  });
+
   test('bx-filter-chip (F-061-T01): at 320 px the open panel fits the phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const demo = page.locator('[data-testid="filter-chip"]').first();

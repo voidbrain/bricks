@@ -852,10 +852,10 @@ const SPRITE =
       <h3>Popover</h3>
       <!-- F-061-T02: the panel under bx-toolbar-overflow and bx-filter-chip. -->
       <span class="popover-demo" data-testid="popover">
-        <bx-button size="sm" variant="ghost" controls="popover-demo" [expanded]="popoverOpen()" (pressed)="popoverOpen.set(!popoverOpen())">
+        <bx-button size="sm" variant="ghost" [controls]="'popover-' + key" [expanded]="pop.open()" (pressed)="pop.open.set(!pop.open())">
           Sort
         </bx-button>
-        <bx-popover id="popover-demo" label="Sort by" [(open)]="popoverOpen">
+        <bx-popover [id]="'popover-' + key" label="Sort by" #pop>
           <bx-button size="sm" variant="ghost">Newest first</bx-button>
           <bx-button size="sm" variant="ghost">Oldest first</bx-button>
         </bx-popover>
@@ -1994,7 +1994,6 @@ export class App {
   ];
   protected readonly filterOn = signal<readonly string[]>(['a', 'b']);
   protected readonly filterOnIt = signal<readonly string[]>(['a']);
-  protected readonly popoverOpen = signal(false);
   protected readonly searchKinds = [
     { id: 'record', label: 'Records' },
     { id: 'step', label: 'Steps' },

@@ -23,14 +23,14 @@ let nextPanel = 0;
       class="bx-fc-chip"
       size="sm"
       variant="ghost"
-      [expanded]="open()"
+      [expanded]="pop.open()"
       [controls]="id"
-      (pressed)="toggle()"
+      (pressed)="toggle(pop)"
     >
       {{ text() }}
-      <bx-icon [name]="open() ? 'chevron-up' : 'chevron-down'" />
+      <bx-icon [name]="pop.open() ? 'chevron-up' : 'chevron-down'" />
     </bx-button>
-    <bx-popover class="bx-fc-panel" [id]="id" [label]="noun()" [end]="atEnd()" [(open)]="open">
+    <bx-popover #pop class="bx-fc-panel" [id]="id" [label]="noun()" [end]="atEnd()">
       @for (o of options(); track o.id) {
         <bx-toggle
           [attr.title]="o.label"
@@ -69,7 +69,6 @@ export class BxFilterChip {
   readonly allText = input('');
   readonly resetLabel = input('All');
 
-  protected readonly open = signal(false);
   /** The panel opens from the chip's end edge when the chip sits in the screen's inline-end half. */
   protected readonly atEnd = signal(false);
   protected readonly id = `bx-fc-panel-${nextPanel++}`;
@@ -87,9 +86,9 @@ export class BxFilterChip {
     this.on.set(this.ids().filter((i) => (i === id ? checked : on.includes(i))));
   }
 
-  protected toggle(): void {
+  protected toggle(pop: BxPopover): void {
     const r = this.host.getBoundingClientRect();
     this.atEnd.set(r.left + r.width / 2 > document.documentElement.clientWidth / 2);
-    this.open.set(!this.open());
+    pop.open.set(!pop.open());
   }
 }
