@@ -1124,6 +1124,20 @@ const SPRITE =
         <span class="wg-host-id">{{ n.shortName }}</span>
         <span class="wg-host-title">{{ n.label }}</span>
       </ng-template>
+      <p class="hint">
+        Edge tones on a fixed map (F-017-T29): a taken route ok, the decision route in the warn colour, a conditional
+        route dimmed and dashed, routes not taken faded and dotted; the last line has no tone. Each tone also has its own
+        weight or dash and says its word in the line's name.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-tones"
+        [label]="'Route map (' + key + ')'"
+        layoutMode="fixed"
+        [nodes]="workGraphToneNodes"
+        [edges]="workGraphToneEdges"
+        [selectable]="false"
+        [menu]="false"
+      />
 
       <h3>Gantt timeline</h3>
       <bx-gantt
@@ -2945,6 +2959,34 @@ export class App {
   protected readonly workGraphSittingEdges: readonly WorkGraphEdge[] = [
     { from: 'alpha:F-001-T01', to: 'alpha:F-001-T02', kind: 'flow' },
     { from: 'alpha:F-001-T02', to: 'alpha:F-001-T03' },
+  ];
+  protected readonly workGraphToneNodes: readonly WorkGraphNode[] = [
+    ['start', 'Start', 'Leave the hangar', 12, 12, 'done'],
+    ['apartment', 'Apartment', 'Stop at the apartment', 276, 12, 'done'],
+    ['debrief', 'Debrief', 'Write the debrief', 540, 12, 'available'],
+    ['plug', 'Entry plug', 'Board the entry plug', 12, 156, 'locked'],
+    ['cages', 'Cages', 'Open the cages', 276, 156, 'locked'],
+    ['archive', 'Archive', 'File the report', 540, 156, 'locked'],
+  ].map(([id, shortName, label, x, y, state], i) => ({
+    id: id as string,
+    shortName: shortName as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: null,
+    actualHours: null,
+    slack: null,
+    state: state as WorkGraphNode['state'],
+    critical: false,
+    x: x as number,
+    y: y as number,
+  }));
+  protected readonly workGraphToneEdges: readonly WorkGraphEdge[] = [
+    { from: 'start', to: 'apartment', tone: 'ok' },
+    { from: 'apartment', to: 'debrief', tone: 'decision' },
+    { from: 'start', to: 'plug', tone: 'dim' },
+    { from: 'plug', to: 'cages', tone: 'faded' },
+    { from: 'cages', to: 'debrief', tone: 'faded' },
+    { from: 'debrief', to: 'archive' },
   ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });

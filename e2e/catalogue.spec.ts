@@ -5432,6 +5432,74 @@ test.describe('catalogue', () => {
         });
   });
 
+  // F-017-T29 (for 𖣂 NERV:F-130-T07, the Sephirot routes): one test per theme, light and dark, axe on each.
+  test.describe('bx-work-graph edge tones (F-017-T29)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`each tone has its own weight or dash and its word in the line name; axe clean in ${theme}, light and dark`, async ({
+        page,
+      }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const graph = section.locator('[data-testid="work-graph-tones"]');
+        await graph.scrollIntoViewIfNeeded();
+        const edge = (tone: string) =>
+          graph.locator(`.bx-wg-line[data-tone="${tone}"] .bx-wg-edge`);
+        const plain = graph.locator('.bx-wg-line:not([data-tone]) .bx-wg-edge');
+        await expect(graph.locator('.bx-wg-line[data-tone="decision"]')).toHaveAttribute(
+          'aria-label',
+          'Line from Apartment to Debrief, decision',
+        );
+        await expect(graph.locator('.bx-wg-line[data-tone="ok"]').first()).toHaveAttribute(
+          'aria-label',
+          /, taken$/,
+        );
+        await expect(graph.locator('.bx-wg-line[data-tone="dim"]').first()).toHaveAttribute(
+          'aria-label',
+          /, conditional$/,
+        );
+        await expect(graph.locator('.bx-wg-line[data-tone="faded"]').first()).toHaveAttribute(
+          'aria-label',
+          /, not taken$/,
+        );
+        for (const mode of ['light', 'dark']) {
+          await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+          const look = (l: ReturnType<typeof edge>) =>
+            l.first().evaluate((p) => {
+              const s = getComputedStyle(p);
+              return `${s.stroke}|${s.strokeWidth}|${s.strokeDasharray}`;
+            });
+          const looks = {
+            ok: await look(edge('ok')),
+            decision: await look(edge('decision')),
+            dim: await look(edge('dim')),
+            faded: await look(edge('faded')),
+            plain: await look(plain),
+          };
+          // Not colour alone: weight and dash differ between every pair, colours aside.
+          const shapes = Object.values(looks).map((v) => v.split('|').slice(1).join('|'));
+          expect(new Set(shapes).size, `${theme} ${mode}: ${JSON.stringify(looks)}`).toBe(5);
+          const token = (name: string) =>
+            section.evaluate((el, n) => {
+              const probe = document.createElement('span');
+              probe.style.color = `var(${n})`;
+              el.append(probe);
+              const c = getComputedStyle(probe).color;
+              probe.remove();
+              return c;
+            }, name);
+          expect(looks.ok.split('|')[0]).toBe(await token('--bx-ok'));
+          expect(looks.decision.split('|')[0]).toBe(await token('--bx-warn'));
+          expect(looks.dim.split('|')[0]).toBe(await token('--bx-text-muted'));
+          expect(looks.faded.split('|')[0]).toBe(await token('--bx-border'));
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-tones"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} ${mode}`).toEqual([]);
+        }
+      });
+  });
+
   test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
     page,
   }) => {
