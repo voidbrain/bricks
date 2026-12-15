@@ -520,6 +520,7 @@ export function riverAllLinks(
             [parked]="parked()"
             [trains]="trains()"
             [labels]="labels()"
+            [tools]="tools()"
             [(zoom)]="zoom"
           />
         </div>
@@ -532,6 +533,7 @@ export function riverAllLinks(
       <ng-container *ngTemplateOutlet="body" />
     }
     <ng-template #body>
+    @if (tools()) {
     <div class="bx-rv-tools">
       @if (nowAway()) {
         <button type="button" class="bx-rv-nowbtn" (click)="toNow()">
@@ -548,6 +550,7 @@ export function riverAllLinks(
         />
       </span>
     </div>
+    }
     @if (narrow()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
         <ng-template [bxTabPanel]="tab()">
@@ -912,7 +915,9 @@ export function riverAllLinks(
       }
     </ng-template>
   `,
-  styles: `
+  // B-060-T01: two sheets in order (layout and lanes; past rows, trains, PRs and jobs), each under the 8 kB budget.
+  styles: [
+    `
     :host {
       display: block;
       min-inline-size: 0;
@@ -1124,6 +1129,8 @@ export function riverAllLinks(
       text-align: start;
       cursor: pointer;
     }
+  `,
+    `
     .bx-rv-past,
     .bx-rv-train {
       display: grid;
@@ -1382,6 +1389,7 @@ export function riverAllLinks(
       pointer-events: none;
     }
   `,
+  ],
 })
 export class BxRiver {
   /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
@@ -1428,6 +1436,8 @@ export class BxRiver {
     return this.addedIds().has(id);
   }
   readonly zoom = model<RiverZoom>('day');
+  /** B-054-T01: false leaves the tools row (Zoom and Now) out; the host draws them with `[(zoom)]`, `nowAway` and `toNow()`. */
+  readonly tools = input(true);
   readonly labels = input<Partial<RiverLabels>>({});
   /** The selected batch's id. */
   readonly selected = model<string | null>(null);
@@ -1791,7 +1801,7 @@ export class BxRiver {
   }
 
   /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
-  protected readonly nowAway = signal(false);
+  readonly nowAway = model(false);
   protected checkNow(): void {
     const area = this.host.querySelector('.bx-rv-scroll');
     const now = this.host.querySelector('.bx-rv-now');
@@ -1800,7 +1810,8 @@ export class BxRiver {
     const n = now.getBoundingClientRect();
     this.nowAway.set(n.bottom < a.top || n.top > a.bottom);
   }
-  protected toNow(): void {
+  /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
+  toNow(): void {
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
   }
 
