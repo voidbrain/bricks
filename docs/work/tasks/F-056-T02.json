@@ -4,15 +4,22 @@
   "parent": "F-056",
   "title": "bx-tool-palette: a vertical tool strip, one tool active, shortcuts and tooltips",
   "goal": "Pick a drawing tool as in an image editor",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'select, line, arrow, rectangle, ellipse and other shapes, text, a freehand lasso to select, pan and zoom. A vertical tool strip, one tool active at a time, keyboard shortcuts, tooltips'",
     "bx-tool-palette takes a list of tools (id, icon, label, shortcut) and emits the active one; one active at a time (a radio group with arrow keys), each shortcut selects its tool unless focus is in a text field, a tooltip shows label and shortcut; vertical by default, horizontal as an option; fits in a bx-floating-panel",
-    "Unit and browser tests, axe clean in every theme, catalogue demo"
+    "Unit and browser tests, axe clean in every theme, catalogue demo",
+    "2026-12-15, implemented on queue/bn2-1215: bx-tool-palette (projects/bricks/components/tool-palette.ts) with 8 unit tests, a Playwright check in the catalogue (column layout, arrow key and shortcut choose, a letter in a text field stays a letter, tooltip on focus and hover, axe clean; the every-theme axe tests cover it in each theme), catalogue demo vertical and horizontal with English and Italian labels, nine drawing-tool icons, STYLE-GUIDE row, changelog fragment. Remaining: the fit in a bx-floating-panel is checked when F-056-T01 builds that panel (it does not exist yet); the palette has no fixed width and its tooltip is absolutely placed, so a clipping panel would cut it. Not yet released."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/tool-palette.ts",
+    "projects/bricks/components/tool-palette.spec.ts",
+    "projects/bricks/foundations/icons.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/F-056-T02-tool-palette.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,9 +34,9 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-13",
-    "agentHours": 2.5
+    "basis": "Estimated 2026-12-13 at agent speed; 2026-12-15 implemented, 0.25 h left for CI and the floating-panel fit with F-056-T01. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
   },
   "category": "code",
   "prs": [

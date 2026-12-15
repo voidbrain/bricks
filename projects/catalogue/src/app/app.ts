@@ -33,6 +33,8 @@ import {
   BxFileDrop,
   BxTabPanel,
   BxLanguageSwitch,
+  BxToolPalette,
+  type PaletteTool,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -193,6 +195,7 @@ const SPRITE =
     BxSurface,
     BxTabPanel,
     BxLanguageSwitch,
+    BxToolPalette,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -1218,6 +1221,24 @@ const SPRITE =
       <p class="hint" data-testid="language-switch-value">
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
+
+      <h3>Tool palette</h3>
+      <div class="bx-cluster bx-gap-4">
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti' : 'Tools'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          data-testid="tool-palette"
+        />
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti in riga' : 'Tools in a row'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          orientation="horizontal"
+          data-testid="tool-palette-row"
+        />
+      </div>
+      <p class="hint" data-testid="tool-palette-value">Active tool: {{ demoTool() }}</p>
 
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
@@ -2795,6 +2816,22 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-056-T02: 🗿 Clay's drawing tools, named in the language the switch above picks. */
+  protected readonly demoTools = computed<readonly PaletteTool[]>(() => {
+    const it = this.demoLanguage() === 'it';
+    return [
+      { id: 'select', icon: 'pointer', label: it ? 'Seleziona' : 'Select', shortcut: 'V' },
+      { id: 'line', icon: 'line', label: it ? 'Linea' : 'Line', shortcut: 'L' },
+      { id: 'arrow', icon: 'arrow', label: it ? 'Freccia' : 'Arrow', shortcut: 'A' },
+      { id: 'rectangle', icon: 'rectangle', label: it ? 'Rettangolo' : 'Rectangle', shortcut: 'R' },
+      { id: 'ellipse', icon: 'ellipse', label: it ? 'Ellisse' : 'Ellipse', shortcut: 'O' },
+      { id: 'text', icon: 'text', label: it ? 'Testo' : 'Text', shortcut: 'T' },
+      { id: 'lasso', icon: 'lasso', label: 'Lasso', shortcut: 'Q' },
+      { id: 'pan', icon: 'pan', label: it ? 'Sposta la vista' : 'Pan', shortcut: 'H' },
+      { id: 'zoom', icon: 'zoom', label: 'Zoom', shortcut: 'Z' },
+    ];
+  });
+  protected readonly demoTool = signal('select');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
