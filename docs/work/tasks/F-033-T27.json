@@ -40,6 +40,10 @@
     {
       "pr": 333,
       "note": "implemented, River as the mock with F-033-T25"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
     }
   ],
   "areas": [
