@@ -2,7 +2,7 @@
 // Run with `npm run test:tools`. Every entry below is invented.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -134,4 +134,55 @@ test('the release command folds the fragments into CHANGELOG.md and deletes them
   assert.match(text, /## \[0\.2\.0\] - 2026-12-15\n\n### Added\n- Existing added\.\n- A widget\.\n/);
   assert.equal(existsSync(join(root, 'changelog/unreleased/F-001-T01-widget.md')), false);
   assert.deepEqual(checkRepository(root, '0.2.0'), []);
+});
+
+test('the fold puts Unreleased lines before fragment lines in every section, and Breaking last', () => {
+  const out = foldRelease(
+    changelog,
+    [
+      { name: 'F-002-b.md', text: '### Breaking\n- B breaks.\n\n### Fixed\n- B fixed.\n\n### Added\n- B added.\n' },
+      { name: 'F-001-a.md', text: '### Changed\n- A changed.\n\n### Breaking\n- A breaks.\n' },
+    ],
+    '0.2.0',
+    '2026-12-15',
+  );
+  const entry = out.slice(out.indexOf('## [0.2.0]'), out.indexOf('## [0.1.0]'));
+  assert.equal(
+    entry,
+    [
+      '## [0.2.0] - 2026-12-15',
+      '',
+      '### Added',
+      '- Existing added.',
+      '- B added.',
+      '',
+      '### Changed',
+      '- A changed.',
+      '',
+      '### Fixed',
+      '- Existing fixed.',
+      '- B fixed.',
+      '',
+      '### Breaking',
+      '- A breaks.',
+      '- B breaks.',
+      '',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('the release command writes CHANGELOG.md through a temporary file it leaves nowhere, and keeps fragments on failure', () => {
+  const root = repo();
+  writeFileSync(join(root, 'changelog/unreleased/F-001-T01-widget.md'), '### Added\n- A widget.\n');
+  const release = (version) =>
+    spawnSync(process.execPath, [join(import.meta.dirname, 'changelog-fragments.mjs'), 'release', version, '--date', '2026-12-15'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+  assert.equal(release('0.1.0').status, 1);
+  assert.equal(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'), changelog);
+  assert.equal(existsSync(join(root, 'changelog/unreleased/F-001-T01-widget.md')), true);
+  assert.equal(release('0.2.0').status, 0);
+  assert.deepEqual(readdirSync(root).sort(), ['CHANGELOG.md', 'changelog', 'projects']);
 });
