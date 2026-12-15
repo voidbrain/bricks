@@ -2912,7 +2912,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-056-t01"></a>F-056-T01 — bx-floating-panel: drag by the title bar, minimise by clicking it, position kept | — | 0 h | 2.5 h | Planned | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
 | 🟡 Medium | <a id="f-056-t02"></a>F-056-T02 — bx-tool-palette: a vertical tool strip, one tool active, shortcuts and tooltips | — | 0 h | 2.5 h | Planned | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
-| 🟡 Medium | <a id="f-056-t03"></a>F-056-T03 — bx-theme-switch: theme, mode and accent from the themes API, live | — | 0 h | 1.5 h | Planned | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
+| 🟡 Medium | <a id="f-056-t03"></a>F-056-T03 — bx-theme-switch: theme, mode and accent from the themes API, live | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #330](https://github.com/voidbrain/bricks/pull/330) Bricks queue batch 4 |
 | 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6.5 h | 0 of 3 completed | | |
 
 <details>
@@ -2922,7 +2922,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-056-T01: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T02: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T03: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded. — |
+| PR / evidence | Steps: F-056-T01: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T02: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T03: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #330](https://github.com/voidbrain/bricks/pull/330) Bricks queue batch 4. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
