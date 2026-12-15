@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import {
   BxEditTable,
+  isLink,
   parsePastedRows,
   type EditColumn,
   type EditRow,
@@ -184,5 +185,67 @@ describe('bx-edit-table (F-067-T01)', () => {
       'Row 1, Quantity: not a number',
     );
     expect(paste(cell(0, 0), 'just text\n').defaultPrevented).toBe(false);
+  });
+});
+
+describe('bx-edit-table review fixes (F-067-T01, #432 security review)', () => {
+  it('leaves Up and Down to a number cell (native stepping); Enter still moves', async () => {
+    const { cell } = await render();
+    const key = (target: HTMLElement, key: string) => {
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      target.dispatchEvent(e);
+      return e;
+    };
+    cell(0, 1).focus();
+    expect(key(cell(0, 1), 'ArrowDown').defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(cell(0, 1));
+    key(cell(0, 1), 'Enter');
+    expect(document.activeElement).toBe(cell(1, 1));
+    cell(0, 0).focus();
+    key(cell(0, 0), 'ArrowDown');
+    expect(document.activeElement).toBe(cell(1, 0));
+  });
+
+  it('never puts a typed non-http link into the rows: the cell stays invalid and is named on change', async () => {
+    const { fixture, el, host, cell } = await render();
+    cell(0, 2).value = 'javascript:alert(1)';
+    cell(0, 2).dispatchEvent(new Event('input'));
+    cell(0, 2).dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(host.rows()[0]!['url']).toBe('https://parts.example/hinge');
+    expect(cell(0, 2).getAttribute('aria-invalid')).toBe('true');
+    expect(cell(0, 2).value).toBe('javascript:alert(1)');
+    expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'Row 1, Link: not an http or https link',
+    );
+    cell(0, 2).value = 'https://parts.example/new';
+    cell(0, 2).dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(host.rows()[0]!['url']).toBe('https://parts.example/new');
+    expect(cell(0, 2).getAttribute('aria-invalid')).toBeNull();
+    expect(isLink('javascript:alert(1)')).toBe(false);
+    expect(isLink('https://parts.example')).toBe(true);
+  });
+
+  it('skips blank lines in a paste and reads only plain decimals as numbers', () => {
+    expect(parsePastedRows('A\t1\n\n\t\t\t\nB\t2', COLUMNS).rows.map((r) => r['part'])).toEqual([
+      'A',
+      'B',
+    ]);
+    expect(parsePastedRows('A\t0x10\nB\t1e3\nC\tInfinity', COLUMNS).errors).toEqual([
+      'Row 1, Quantity: not a number',
+      'Row 2, Quantity: not a number',
+      'Row 3, Quantity: not a number',
+    ]);
+  });
+
+  it('adds at most 1,000 pasted rows and says how many were left out', async () => {
+    const { fixture, el, host, cell } = await render();
+    paste(cell(0, 0), Array.from({ length: 1003 }, (_, i) => `P${i}\t${i}`).join('\n'));
+    await fixture.whenStable();
+    expect(host.rows().length).toBe(2 + 1000);
+    expect(el.querySelector('[role="status"]')?.textContent).toBe(
+      '1000 rows pasted, 3 left out (1000 at most per paste)',
+    );
   });
 });

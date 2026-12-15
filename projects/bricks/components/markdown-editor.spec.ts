@@ -114,3 +114,37 @@ describe('bx-markdown-editor (F-067-T02)', () => {
     expect(preview.textContent).toContain('Ancora niente');
   });
 });
+
+describe('parseMarkdown review fixes (F-067-T02, #432 security review)', () => {
+  it('stays linear on unmatched brackets, stars and backticks (50k characters well under 50 ms)', () => {
+    for (const text of [
+      '['.repeat(50_000),
+      '[a]('.repeat(12_500),
+      '**a'.repeat(16_000),
+      '`'.repeat(50_000),
+      '_a'.repeat(25_000),
+    ]) {
+      const start = performance.now();
+      parseMarkdown(text);
+      expect(performance.now() - start, text.slice(0, 4)).toBeLessThan(50);
+    }
+  });
+
+  it('keeps snake_case_words as text and still reads _italic_', () => {
+    expect(parseMarkdown('a snake_case_word and _this_')[0]).toEqual({
+      kind: 'paragraph',
+      inlines: [
+        { kind: 'text', text: 'a snake_case_word and ' },
+        { kind: 'em', text: 'this' },
+      ],
+    });
+  });
+
+  it('reads an unclosed fence as text, not the rest of the notes as code', () => {
+    expect(parseMarkdown('```\nstill text\n# Heading')).toEqual([
+      { kind: 'paragraph', inlines: [{ kind: 'text', text: '```' }] },
+      { kind: 'paragraph', inlines: [{ kind: 'text', text: 'still text' }] },
+      { kind: 'heading', level: 1, inlines: [{ kind: 'text', text: 'Heading' }] },
+    ]);
+  });
+});
