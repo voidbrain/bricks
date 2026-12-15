@@ -4,10 +4,12 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 `npm run check:changelog` fails when the version in `projects/bricks/package.json` has no `## [X.Y.Z] - YYYY-MM-DD` heading here. The release that publishes a version sets its date to the release day.
 
+A change adds its entry as its own file in `changelog/unreleased/`, never as a line here, so open PRs do not conflict (B-064): the file is named by its record ID and a short slug (`F-001-T01-widget.md`) and holds one or more `### Added`, `### Changed`, `### Removed`, `### Fixed` or `### Breaking` headings, each with `- ` lines; `npm run check:changelog` checks it. One fragment per record and PR: a second PR for the same record uses a distinct slug; only `.md` files are fragments (dotfiles are ignored). The release PR runs `npm run changelog:release -- X.Y.Z`, which puts the lines under `## [Unreleased]` and then every fragment, by file name, under `## [X.Y.Z] - YYYY-MM-DD` and deletes the fragments; the release PR then adds its one-line summary. A step whose acceptance asks for "CHANGELOG under Unreleased" (or a CHANGELOG line) meets it with a fragment.
+
 ## [Unreleased]
 
-### Added
-- `bx-photo-strip` (F-063-T01, for 🗺️ Hobo:B-003): photos as thumbnails (`PhotoStripPhoto`: `id`, `src`, `alt`) with a Remove button each, named with the photo's alt or its `removeLabel`, and a `bx-file-drop` to add more; `filesChosen`, `photoRemoved`, `busy` (a spinner, buttons focusable but inert), `error` (an alert); focus goes to the next Remove button, or the add button, when a removed photo leaves `photos`; `labels` (`PhotoStripLabels`, English by default). `bx-file-drop` gains `focus()`. Nothing breaks.
+### Fixed
+- `bx-sunburst-chart` readout (B-017-T01): a pointer zoom (a click on an arc or the centre) moves focus to the centre, not to the first arc, so the readout no longer holds that arc's path after the click; leaving the drawing clears the hover. Keyboard zoom (Enter, Escape) still focuses an arc. A long chart legend label wraps left-aligned and its value ("10.7 h · 3 %") never breaks inside itself.
 
 ## [0.34.0] - 2026-12-15
 
@@ -32,6 +34,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-calendar` planner cells as NERV's approved mock (F-033-T25, for 𖣂 NERV:F-181-T33): the night first and the session beside it in one row of icons down to a cell about two icons wide (it stacked them below 6em before), every cell of a row as tall as the tallest, the session as the `face` icon, and a chip too narrow for its time shows its icon alone (the time stays in its name and title).
 
 ### Fixed
+- `bx-bar-chart` bar names (B-065-T01, for 🚁 FPVBuddy#125): each bar's category text now comes before its value in the DOM, so its name ("2026-12-07: 3") contains its drawn text in order and axe's label-content-name-mismatch (WCAG 2.5.3) passes; the chart looks the same. A bar whose category is cut is named by the drawn text and value, then the full category in parentheses. Nothing breaks.
 - `bx-calendar` planner chips' time (B-044-T02, for 𖣂 NERV:B-326-T01, the 320 px plan column): the time paints above the night chip's state words, which sat over it and left axe unable to decide its contrast. Nothing else changes.
 
 ## [0.33.0] - 2026-12-13
