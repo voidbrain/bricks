@@ -3,7 +3,7 @@
 // (<record ID>-<slug>.md: one or more `### Section` headings, each with `- ` bullet lines), so no two PRs
 // touch the same lines of CHANGELOG.md. The release folds them under the new version and deletes them.
 // Usage: node tools/changelog-fragments.mjs release X.Y.Z [--date YYYY-MM-DD]   (date: today, UTC, by default)
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -95,7 +95,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const fragments = readFragments(root);
   const path = join(root, 'CHANGELOG.md');
   try {
-    writeFileSync(path, foldRelease(readFileSync(path, 'utf8'), fragments, version, date));
+    // Atomic: a crash leaves either the old CHANGELOG.md or the folded one, never a half-written file;
+    // the fragments go only after the rename.
+    const temp = `${path}.${process.pid}.tmp`;
+    writeFileSync(temp, foldRelease(readFileSync(path, 'utf8'), fragments, version, date));
+    renameSync(temp, path);
   } catch (e) {
     console.error(`✖ ${e.message}`);
     process.exit(1);
