@@ -15,6 +15,7 @@ import {
   type ChartTone,
   formatChartNumber,
   formatChartTime,
+  formatChartStamp,
   linearDomain,
   linearScale,
   linearTicks,
@@ -48,6 +49,7 @@ import {
       [unit]="unit()"
       [axisMode]="axisMode()"
       [timeZone]="timeZone()"
+      [fullPointTime]="fullPointTime()"
       [series]="series()"
       [bands]="bands()"
       [markers]="markers()"
@@ -66,6 +68,7 @@ class LineHost {
   readonly unit = signal('mΩ');
   readonly axisMode = signal<'number' | 'time'>('number');
   readonly timeZone = signal<'utc' | 'local'>('utc');
+  readonly fullPointTime = signal(false);
   readonly height = signal(200);
   readonly series = signal<readonly LineChartSeries[]>([
     {
@@ -165,6 +168,17 @@ describe('chart-base helpers', () => {
     expect(formatChartTime(ms, 6 * 3_600_000, 'utc')).toBe('09:05');
     expect(formatChartTime(ms, 7 * 86_400_000, 'utc')).toBe('11-27');
     expect(formatChartTime(Number.NaN, 1000, 'local')).toBe('—');
+  });
+
+  it('formats a full date and time stamp in UTC or the viewer zone (F-069-T01)', () => {
+    const ms = Date.UTC(2026, 10, 27, 9, 5);
+    expect(formatChartStamp(ms)).toBe('2026-11-27 09:05');
+    expect(formatChartStamp(ms, 'utc')).toBe('2026-11-27 09:05');
+    const d = new Date(ms);
+    expect(formatChartStamp(ms, 'local')).toBe(
+      `${d.getFullYear()}-${localDate(ms)} ${localTime(ms)}`,
+    );
+    expect(formatChartStamp(Number.NaN)).toBe('—');
   });
 
   it('reads local midnight across a DST transition when the viewer zone is pinned to Rome (F-016)', () => {
@@ -1074,5 +1088,42 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     btns()[0]!.click();
     await fixture.whenStable();
     expect(el.querySelectorAll('path.line').length).toBe(2);
+  });
+});
+
+describe('BxLineChart fullPointTime (F-069-T01)', () => {
+  it('labels points with the full date and time over 48 h when asked, ticks unchanged; off by default', async () => {
+    const { fixture, host, el } = await renderLine();
+    const t0 = Date.UTC(2026, 10, 20, 9, 5);
+    const t1 = Date.UTC(2026, 10, 27, 18, 30);
+    host.axisMode.set('time');
+    host.markers.set([]);
+    host.series.set([
+      {
+        name: 'Cell 1',
+        points: [
+          { x: t0, y: 11 },
+          { x: t1, y: 12 },
+        ],
+      },
+    ]);
+    await fixture.whenStable();
+    const label = () => el.querySelector('g.datum')!.getAttribute('aria-label');
+    const rows = () =>
+      [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+        [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
+      );
+    expect(label()).toBe('Cell 1, 11-20: 11 mΩ');
+
+    host.fullPointTime.set(true);
+    await fixture.whenStable();
+    expect(label()).toBe('Cell 1, 2026-11-20 09:05: 11 mΩ');
+    expect(rows()).toEqual([
+      ['2026-11-20 09:05', '11'],
+      ['2026-11-27 18:30', '12'],
+    ]);
+    const ticks = [...el.querySelectorAll('svg.svg > text.tick')].map((t) => t.textContent?.trim());
+    expect(ticks.some((t) => t === '11-20')).toBe(true);
+    expect(ticks.some((t) => t?.includes('09:05'))).toBe(false);
   });
 });
