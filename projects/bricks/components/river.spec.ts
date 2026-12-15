@@ -1737,3 +1737,28 @@ describe('BxRiver pool flow (F-033-T22)', () => {
     ).toEqual([true, true]);
   });
 });
+
+// B-056-T02 (for 𖣂 NERV:B-346): NERV's profile of a large river spent about 95 ms of each open in one forced layout,
+// checkNow's getBoundingClientRect in an afterRenderEffect. The now line's place in view comes from an
+// IntersectionObserver instead: opening the river reads no layout for it.
+describe("BxRiver opens without reading the now line's layout (B-056-T02)", () => {
+  it('reads neither the scroll area nor the now line box on open, after a scroll or a new width', () => {
+    const read: Element[] = [];
+    const real = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      read.push(this);
+      return real.call(this);
+    });
+    try {
+      const { fixture, el } = make();
+      el.querySelector('.bx-rv-scroll')!.dispatchEvent(new Event('scroll'));
+      fixture.componentRef.setInput('batches', batches.slice(1));
+      fixture.detectChanges();
+      expect(read.filter((e) => e.matches('.bx-rv-scroll, .bx-rv-now'))).toEqual([]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
