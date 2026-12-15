@@ -5663,6 +5663,66 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  for (const theme of THEMES) {
+    test(`bx-tabs tablist only on a title line, title left and tabs right, keyboard and axe in ${theme} (F-003-T10)`, async ({
+      page,
+    }) => {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      for (const [lang, title, name, tabNames] of [
+        ['en', 'Workshop', 'Workshop views', ['River', 'Board', 'List']],
+        ['it', 'Officina', "Viste dell'officina", ['Fiume', 'Bacheca', 'Elenco']],
+      ] as const) {
+        const line = section.getByTestId(`title-line-${lang}`);
+        const tablist = line.getByRole('tablist', { name: `${name} (${theme})` });
+        await expect(tablist.getByRole('tab')).toHaveCount(3);
+        await expect(tablist.locator('[role="tabpanel"]')).toHaveCount(0);
+        const heading = line.getByRole('heading', { name: title });
+        const titleBox = (await heading.boundingBox())!;
+        const tabsBox = (await tablist.boundingBox())!;
+        // One line: the title on the left, the tabs at the right end.
+        expect(
+          Math.abs(titleBox.y + titleBox.height / 2 - (tabsBox.y + tabsBox.height / 2)),
+        ).toBeLessThan(4);
+        expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(tabsBox.x);
+        const lineBox = (await line.boundingBox())!;
+        expect(lineBox.x + lineBox.width - (tabsBox.x + tabsBox.width)).toBeLessThan(24);
+
+        const first = line.getByTestId(`title-line-${lang}-tab-river`);
+        const second = line.getByTestId(`title-line-${lang}-tab-board`);
+        const third = line.getByTestId(`title-line-${lang}-tab-list`);
+        await first.click();
+        await expect(first).toHaveAccessibleName(tabNames[0]);
+        await expect(first).toHaveAttribute('aria-selected', 'true');
+        await expect(first).toHaveAttribute('tabindex', '0');
+        await expect(second).toHaveAttribute('tabindex', '-1');
+        const view = page.locator(`#${(await first.getAttribute('aria-controls'))!}`);
+        await expect(view).toBeVisible();
+        await expect(view).toHaveAttribute('aria-labelledby', (await first.getAttribute('id'))!);
+        await page.keyboard.press('ArrowRight');
+        await expect(second).toBeFocused();
+        await expect(second).toHaveAttribute('aria-selected', 'true');
+        await expect(
+          page.locator(`#${(await second.getAttribute('aria-controls'))!}`),
+        ).toBeVisible();
+        await expect(view).toBeHidden();
+        await page.keyboard.press('End');
+        await expect(third).toBeFocused();
+        await page.keyboard.press('ArrowRight');
+        await expect(first).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(third).toBeFocused();
+        await page.keyboard.press('Home');
+        await expect(first).toBeFocused();
+        await expect(first).toHaveAttribute('aria-selected', 'true');
+      }
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid^="title-line-"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  }
+
   test('bx-language-switch: a named radio group, arrow keys choose, the host reads the value, axe (F-070-T01)', async ({
     page,
   }) => {
