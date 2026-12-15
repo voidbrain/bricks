@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 205.75 h agent + 0.25 h owner across 118 open steps of 34 features and 24 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 206.25 h agent + 0.25 h owner across 117 open steps of 33 features and 26 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -706,6 +706,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-065"></a>[🐞 B-065](#top)
+
+**A bar chart's bar shows its value before its name, so its accessible name fails Label in Name**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-065-T01 — Failing spec, then a bar name that contains its visible text in order (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | bx-bar-chart renders each bar as a role="button" group named "<label>: <value>" while its visible text reads value first, then label ("3 2026-12-07"). axe reports serious label-content-name-mismatch on every bar, in every theme. No public input avoids it. Found 2026-12-15 by 🚁 FPVBuddy#125 (F-025-T02: the charge cycles per week chart on /batteries), whose axe CI check fails on 0.33.0. |
+| **Reproduce** | bx-bar-chart with bars [{ label: '2026-12-07', value: 3 }], vertical or horizontal: axe reports label-content-name-mismatch on the bar group. |
+| **Check** | A spec committed failing first: every bar's visible text is contained, in order, in its accessible name, and axe passes label-content-name-mismatch in every theme, vertical and horizontal; CHANGELOG under Unreleased. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-065-t01"></a>B-065-T01 — Failing spec, then a bar name that contains its visible text in order | — | 0 h | 1 h | Implemented; verification pending | library | [PR #400](https://github.com/voidbrain/bricks/pull/400) fix; failing spec first; awaiting CI |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-065.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-065-T01: [PR #400](https://github.com/voidbrain/bricks/pull/400) fix; failing spec first; awaiting CI. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
 ### <a id="f-036"></a>[✨ F-036](#top)
 
 **The surface contract as a framework-free entry point**
@@ -1044,6 +1085,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-064"></a>[🐞 B-064](#top)
+
+**Every PR that adds a CHANGELOG Unreleased line conflicts with every other one**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-064-T01 — Conflict-free changelog entries: one fragment file per PR, folded into CHANGELOG.md at release (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Each PR appends its entry at the end of the same ### Added/Changed/Fixed list under ## [Unreleased] in CHANGELOG.md, so any two open PRs touch the same lines: once one lands, all others conflict with main, and the landing train leaves out every member but one (a conflict with the train). On 2026-12-15, 15 green PRs (327 to 380) sat conflicting, almost all only on CHANGELOG.md; landing a train of N took N rounds of merging main by hand, each with its own CI run. |
+| **Reproduce** | Open two PRs from the same main that each add a line under ## [Unreleased] ### Added; land one; the other shows CONFLICTING on CHANGELOG.md, and node tools/merge-when-green.mjs on both leaves the second out (exit 8). |
+| **Check** | Two PRs that each record a change for the changelog land in one train without a conflict, and the release still writes every entry under its version heading (check:changelog passes). |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-064-t01"></a>B-064-T01 — Conflict-free changelog entries: one fragment file per PR, folded into CHANGELOG.md at release | — | 0 h | 3 h | Implemented; verification pending | maintenance | [PR #399](https://github.com/voidbrain/bricks/pull/399) recorded; implemented, proposal A |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-064.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-064-T01: [PR #399](https://github.com/voidbrain/bricks/pull/399) recorded; implemented, proposal A. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -2154,9 +2236,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-070-T01 — bx-language-switch (en, it) with keyboard and screen-reader names, tested and released (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -2166,10 +2248,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-070-t01"></a>F-070-T01 — bx-language-switch (en, it) with keyboard and screen-reader names, tested and released | — | 0 h | 0 h | Implemented; verification pending | adoption | [PR #389](https://github.com/voidbrain/bricks/pull/389) recorded; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-070-t01"></a>F-070-T01 — bx-language-switch (en, it) with keyboard and screen-reader names, tested and released | — | 0 h | Completed | [PR #389](https://github.com/voidbrain/bricks/pull/389) recorded; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -2178,7 +2267,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-070-T01: [PR #389](https://github.com/voidbrain/bricks/pull/389) recorded; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0. — |
+| PR / evidence | Steps: F-070-T01: [PR #389](https://github.com/voidbrain/bricks/pull/389) recorded; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -2940,7 +3029,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-056-T01 — bx-floating-panel: drag by the title bar, minimise by clicking it, position kept (Planned).
 
@@ -2956,8 +3045,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-056-t01"></a>F-056-T01 — bx-floating-panel: drag by the title bar, minimise by clicking it, position kept | — | 0 h | 2.5 h | Planned | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
 | 🟡 Medium | <a id="f-056-t02"></a>F-056-T02 — bx-tool-palette: a vertical tool strip, one tool active, shortcuts and tooltips | — | 0 h | 2.5 h | Planned | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
-| 🟡 Medium | <a id="f-056-t03"></a>F-056-T03 — bx-theme-switch: theme, mode and accent from the themes API, live | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #330](https://github.com/voidbrain/bricks/pull/330) Bricks queue batch 4; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0 |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6.5 h | 0 of 3 completed | | |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 5 h | 1 of 3 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-056-t03"></a>F-056-T03 — bx-theme-switch: theme, mode and accent from the themes API, live | — | 0 h | Completed | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #330](https://github.com/voidbrain/bricks/pull/330) Bricks queue batch 4; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -2966,7 +3062,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-056-T01: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T02: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T03: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #330](https://github.com/voidbrain/bricks/pull/330) Bricks queue batch 4; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0. — |
+| PR / evidence | Steps: F-056-T01: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T02: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded · F-056-T03: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #330](https://github.com/voidbrain/bricks/pull/330) Bricks queue batch 4; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -3057,7 +3153,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 13 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 11 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item (Implemented; verification pending).
 
@@ -3073,10 +3169,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-054-t01"></a>F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item | — | 0 h | 3 h | Implemented; verification pending | — | [F-054-T02](#f-054-t02), [F-054-T03](#f-054-t03), [F-054-T05](#f-054-t05) | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
 | 🟡 Medium | <a id="f-054-t02"></a>F-054-T02 — Board: a project card item (icon, title, description field) | — | 0 h | 2 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
-| 🟡 Medium | <a id="f-054-t03"></a>F-054-T03 — Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | [F-054-T04](#f-054-t04) | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 |
-| 🟡 Medium | <a id="f-054-t04"></a>F-054-T04 — Board: arrows meeting the same side point spread slightly apart; release | — | 0 h | 2 h | Implemented; verification pending | [F-054-T03](#f-054-t03) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 |
+| 🟡 Medium | <a id="f-054-t03"></a>F-054-T03 — Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 |
 | 🟡 Medium | <a id="f-054-t05"></a>F-054-T05 — Board: ellipse and line shapes, and lasso selection | — | 0 h | 3 h | Planned | [F-054-T01](#f-054-t01) | — | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 5 steps recorded) | 13 h | 0 of 5 completed | | | | |
+| 🟣 Very large | **Total** | — | 0 h (0 of 5 steps recorded) | 11 h | 1 of 5 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-054-t04"></a>F-054-T04 — Board: arrows meeting the same side point spread slightly apart; release | — | 0 h | Completed | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -3085,7 +3188,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded. — |
+| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
