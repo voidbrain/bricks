@@ -40,6 +40,8 @@ export interface EditTableLabels {
   leftOut: string;
   perPaste: string;
   notNumber: string;
+  /** A pasted number shaped like 1,000 or 12.345: a thousands separator or a decimal cannot be told apart. */
+  ambiguousNumber: string;
   notLink: string;
   notYesNo: string;
   /** A pasted row with more cells than the table has columns ("Row 2: too many cells"). */
@@ -57,6 +59,7 @@ const LABELS: EditTableLabels = {
   leftOut: 'left out',
   perPaste: 'at most per paste',
   notNumber: 'not a number',
+  ambiguousNumber: 'ambiguous: a thousands separator or a decimal? Write 1000 or 1.5',
   notLink: 'not an http or https link',
   notYesNo: 'not yes or no',
   tooManyCells: 'too many cells',
@@ -118,6 +121,7 @@ export function parsePastedRows(
       if (col.type === 'number') {
         // Plain decimals only: 0x10, 1e3 and Infinity are not numbers here.
         if (cell === '') row[col.key] = null;
+        else if (/^-?\d{1,3}([.,]\d{3})+$/.test(cell)) bad(words.ambiguousNumber);
         else if (/^-?\d+([.,]\d+)?$/.test(cell)) row[col.key] = Number(cell.replace(',', '.'));
         else bad(words.notNumber);
       } else if (col.type === 'yes-no') {

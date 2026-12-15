@@ -50,8 +50,9 @@ export function parseMarkdown(source: string): MarkdownBlock[] {
     if (line.trim() === '') {
       i++;
     } else if (line.trimStart().startsWith('```')) {
-      const end = lines.findIndex((l, j) => j > i && l.trimStart().startsWith('```'));
-      if (end < 0) {
+      let end = i + 1;
+      while (end < lines.length && !lines[end]!.trimStart().startsWith('```')) end++;
+      if (end === lines.length) {
         // Unclosed: the fence line is text, and the notes after it are read as usual.
         blocks.push({ kind: 'paragraph', inlines: [{ kind: 'text', text: line.trim() }] });
         i++;
