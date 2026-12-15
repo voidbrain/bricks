@@ -376,3 +376,98 @@ describe('BxSortableList trailing actions (F-007-T04)', () => {
     expect(el.querySelector('.actions')).toBeNull();
   });
 });
+
+@Component({
+  imports: [BxSortableList, BxSortableActions],
+  template: `
+    <bx-sortable-list
+      label="Day 1"
+      [items]="items()"
+      (orderChange)="emitted.set($event)"
+      (reorderCancel)="cancelled.set(cancelled() + 1)"
+    >
+      <ng-template bxSortableActions let-item>
+        <button type="button" class="remove" (click)="remove(item.id)">
+          Remove {{ item.label }}
+        </button>
+      </ng-template>
+    </bx-sortable-list>
+  `,
+})
+class RemovableHost {
+  readonly items = signal<readonly SortableItem[]>(ITEMS);
+  readonly emitted = signal<readonly string[] | null>(null);
+  readonly cancelled = signal(0);
+  remove(id: string): void {
+    this.items.set(this.items().filter((item) => item.id !== id));
+  }
+}
+
+describe('BxSortableList grab and removed rows (F-007-T04 review)', () => {
+  function removable() {
+    const fixture = TestBed.createComponent(RemovableHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const ids = () =>
+      Array.from(el.querySelectorAll('.item')).map((row) => row.getAttribute('data-item-id'));
+    const handle = (id: string) =>
+      el.querySelector<HTMLButtonElement>(`.item[data-item-id="${id}"] .handle`)!;
+    const remove = (id: string) =>
+      el.querySelector<HTMLButtonElement>(`.item[data-item-id="${id}"] .remove`)!;
+    const key = (target: HTMLElement, k: string) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
+      );
+    return { fixture, el, ids, handle, remove, key };
+  }
+
+  it('leaving the grabbed handle for another row action cancels the grab, and removing that row keeps focus off the handle', () => {
+    const { fixture, el, ids, handle, remove, key } = removable();
+    handle('a').focus();
+    key(handle('a'), ' ');
+    fixture.detectChanges();
+    expect(handle('a').getAttribute('aria-pressed')).toBe('true');
+
+    remove('b').focus();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.cancelled()).toBe(1);
+    expect(handle('a').getAttribute('aria-pressed')).toBe('false');
+
+    remove('b').click();
+    fixture.detectChanges();
+    expect(ids()).toEqual(['a', 'c']);
+    expect(document.activeElement).not.toBe(handle('a'));
+    expect(el.querySelector('.handle[aria-pressed="true"]')).toBeNull();
+    expect(fixture.componentInstance.cancelled()).toBe(1);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  it('removing the grabbed row cancels the grab: reorderCancel emits and no stale grab is left', () => {
+    const { fixture, el, ids, handle, key } = removable();
+    handle('a').focus();
+    key(handle('a'), ' ');
+    fixture.detectChanges();
+    key(handle('a'), 'ArrowDown');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'a', 'c']);
+
+    fixture.componentInstance.remove('a');
+    fixture.detectChanges();
+    expect(ids()).toEqual(['b', 'c']);
+    expect(fixture.componentInstance.cancelled()).toBe(1);
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    expect(el.querySelector('.handle[aria-pressed="true"]')).toBeNull();
+
+    // the next grab starts clean and drops normally
+    handle('c').focus();
+    key(handle('c'), ' ');
+    fixture.detectChanges();
+    key(handle('c'), 'ArrowUp');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(handle('c'));
+    key(handle('c'), ' ');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toEqual(['c', 'b']);
+    expect(fixture.componentInstance.cancelled()).toBe(1);
+  });
+});
