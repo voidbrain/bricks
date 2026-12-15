@@ -4,7 +4,7 @@
   "parent": "F-056",
   "title": "bx-theme-switch: theme, mode and accent from the themes API, live",
   "goal": "Any app switches its Bricks theme with one part instead of its own selects",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'switch the board's and the mock's Bricks theme live (Simple, dark, and the new Blueprint theme), so one mock is seen in each theme'",
     "bx-theme-switch lists THEMES, MODE_CHOICES and the accents THEME_ACCENTS allows for the chosen theme (the Blueprint theme of F-053 when it lands), emits a ThemeChoice and can set the three attributes on a target element; the catalogue's own switcher is replaced by it",
@@ -36,6 +36,10 @@
     {
       "pr": 319,
       "note": "recorded"
+    },
+    {
+      "pr": 330,
+      "note": "Bricks queue batch 4"
     }
   ],
   "areas": [
