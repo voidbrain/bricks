@@ -3,44 +3,51 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 194.75 h agent + 0.25 h owner across 110 open steps of 32 features and 26 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 199 h agent + 0.25 h owner across 113 open steps of 34 features and 23 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
 
-### <a id="b-047"></a>[🐞 B-047](#top)
+### <a id="b-046"></a>[🐞 B-046](#top)
 
-**bx-data-table: once sorted by a column, no way back to the host's own order**
+**bx-data-table breaks short cells over several lines**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-047-T01 — bx-data-table: an order column and a third click back to the default order (Planned).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
-| **Issue** | Owner 2026-12-12 in chat, on NERV's Summary areas and records tables: "ordered by priority but priority col missing. when you order by another how do you reorder by priority?": the rows come in the host's order (area, then solution order, then priority) with no column for it, and a header click cycles ascending and descending only |
-| **Reproduce** | bx-data-table with rows in a host order: click a sortable header twice; the first order cannot be restored without a reload |
-| **Check** | Spec failing first: a host can declare an order column (a rank number, shown, sortable, the default sort) and a header's third click returns to the default order; the sorted header says which order is in use (aria-sort); catalogue, axe, every theme; style-guide line |
+| **Issue** | Owner 2026-12-12 in chat, on NERV's Summary records table: "avoid the fucking breaks in tables!": the ID wraps as F- / 141 under its project icon, '4 of 5 / steps' and '13 / Dec' wrap, while the Title column has room |
+| **Reproduce** | bx-data-table with an icon-plus-ID cell, a count and a short date beside a long title, at 1440 px |
+| **Check** | Spec failing first: ID, number, count, date, status and action cells never wrap (icon inline before the ID); only the column marked wrap (the title or description) wraps and takes the remaining width; at 390 px the table scrolls sideways instead of breaking short cells; catalogue, axe, every theme; style-guide line: tables never break short cells |
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-047-t01"></a>B-047-T01 — bx-data-table: an order column and a third click back to the default order | — | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-046-t01"></a>B-046-T01 — bx-data-table: short cells stay on one line; only the wrap column wraps | — | 0 h | Completed | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-047.md)
+[Full notes & evidence](work/records/B-046.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-047-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
+| PR / evidence | Steps: B-046-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
@@ -92,47 +99,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-051-T01: [PR #287](https://github.com/voidbrain/bricks/pull/287) recorded, seen on #287; [PR #289](https://github.com/voidbrain/bricks/pull/289) batch 21 · B-051-T02: [PR #301](https://github.com/voidbrain/bricks/pull/301) part: bx-work-graph F-017-T21 matrix test split per width (controls) and per width and theme (axe); it blocked #297 and #301 past half its 30 s budget; [PR #303](https://github.com/voidbrain/bricks/pull/303) Queue D batch 1 · B-051-T03: [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented · B-051-T04: [PR #364](https://github.com/voidbrain/bricks/pull/364) recorded and implemented: F-052-T01 and F-052-T02 split per theme. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-12 |
-| Verification | Pending |
-| Reviewed | 2026-12-12 |
-
-</details>
-
----
-
-### <a id="b-046"></a>[🐞 B-046](#top)
-
-**bx-data-table breaks short cells over several lines**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-046-T01 — bx-data-table: short cells stay on one line; only the wrap column wraps (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat, on NERV's Summary records table: "avoid the fucking breaks in tables!": the ID wraps as F- / 141 under its project icon, '4 of 5 / steps' and '13 / Dec' wrap, while the Title column has room |
-| **Reproduce** | bx-data-table with an icon-plus-ID cell, a count and a short date beside a long title, at 1440 px |
-| **Check** | Spec failing first: ID, number, count, date, status and action cells never wrap (icon inline before the ID); only the column marked wrap (the title or description) wraps and takes the remaining width; at 390 px the table scrolls sideways instead of breaking short cells; catalogue, axe, every theme; style-guide line: tables never break short cells |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-046-t01"></a>B-046-T01 — bx-data-table: short cells stay on one line; only the wrap column wraps | — | 0 h | 1.5 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-046.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-046-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
@@ -650,47 +616,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-048"></a>[🐞 B-048](#top)
-
-**Chart series repeat the same colour and pattern after six series**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-048-T01 — Unique tone and pattern pairs for up to 36 series (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-12 in chat, NERV's Summary chart legend of eleven projects: "shouldnt project color pattern be unique?": Bricks and Hobo are both green hatch, Clay and NERV both orange dots; seriesPattern(index) and the default tones both take index % 6, so series 1 and 7 match |
-| **Reproduce** | A chart with seven or more series: the seventh looks like the first |
-| **Check** | Spec failing first: every series up to tones × patterns (36) gets a distinct tone and pattern pair (the pattern steps once per full turn of the tones), in the legend, the chart and the data table; a host's own tone per series keeps a unique pattern; catalogue, axe, every theme |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-048-t01"></a>B-048-T01 — Unique tone and pattern pairs for up to 36 series | — | 0 h | 1 h | Planned | library | [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-048.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-048-T01: [PR #281](https://github.com/voidbrain/bricks/pull/281) recorded; [PR #283](https://github.com/voidbrain/bricks/pull/283) Queue B batch 19; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-12 |
-| Verification | Pending |
-| Reviewed | 2026-12-12 |
-
-</details>
-
----
-
 ### <a id="b-052"></a>[🐞 B-052](#top)
 
 **bx-river keeps its old lines when its bands fold or unfold**
@@ -1124,58 +1049,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-044"></a>[✨ F-044](#top)
-
-**bx-data-table: a cell that starts with a colour square in an area's colour**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV:F-166-T30 (owner 2026-12-10 on NERV's Summary areas table: "add a square with color / area theme") needs each area row to start with a square in the area's colour, the one the Workshop's cards use (`WorkGraphAreaStyle.colorSlot`, `AREA_COLOR_TOKEN`). A `TableCell` has no colour: `icon` has an icon and a name only, and F-042-T02's planned tone is a chart tone, not an area colour slot. |
-| **Reproduce** | `TableCell` in `patterns`: string, icon, mark, link, actions; none takes a colour. |
-| **Check** | `F-044-T01`: a cell names its text and an area colour slot and draws a square in that slot's token before the text, `aria-hidden`, the text kept in words; the square has 3:1 against the table's surface in every theme or a border that has; failing tests first; catalogue; axe in every theme; CHANGELOG. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-044-t03"></a>F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
-| 🟢 Small | <a id="f-044-t04"></a>F-044-T04 — bx-data-table: an action's accessible name apart from its visible label | — | 0 h | 0.75 h | Planned | library | [PR #310](https://github.com/voidbrain/bricks/pull/310) recorded |
-| 🟢 Small | <a id="f-044-t05"></a>F-044-T05 — bx-data-table: a text cell with a tooltip and screen-reader line, and marks of its own | — | 0 h | 1 h | Planned | library | [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded |
-| 🟡 Medium | **Total** | 3.5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 3.25 h | 2 of 5 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-044-t01"></a>F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text | 1 h | 0 h | Completed | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
-| — | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | Completed | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-044.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T03: [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T04: [PR #310](https://github.com/voidbrain/bricks/pull/310) recorded · F-044-T05: [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
 ### <a id="f-045"></a>[✨ F-045](#top)
 
 **bx-group-panel: one panel for any group of steps (a batch, an owner session, a night run)**
@@ -1340,6 +1213,60 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-044"></a>[✨ F-044](#top)
+
+**bx-data-table: a cell that starts with a colour square in an area's colour**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 5.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-166-T30 (owner 2026-12-10 on NERV's Summary areas table: "add a square with color / area theme") needs each area row to start with a square in the area's colour, the one the Workshop's cards use (`WorkGraphAreaStyle.colorSlot`, `AREA_COLOR_TOKEN`). A `TableCell` has no colour: `icon` has an icon and a name only, and F-042-T02's planned tone is a chart tone, not an area colour slot. |
+| **Reproduce** | `TableCell` in `patterns`: string, icon, mark, link, actions; none takes a colour. |
+| **Check** | `F-044-T01`: a cell names its text and an area colour slot and draws a square in that slot's token before the text, `aria-hidden`, the text kept in words; the square has 3:1 against the table's surface in every theme or a border that has; failing tests first; catalogue; axe in every theme; CHANGELOG. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-044-t03"></a>F-044-T03 — bx-data-table meter cell: a progress bar with its number, also on group rows | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
+| 🟢 Small | <a id="f-044-t04"></a>F-044-T04 — bx-data-table: an action's accessible name apart from its visible label | — | 0 h | 0.75 h | Planned | library | [PR #310](https://github.com/voidbrain/bricks/pull/310) recorded |
+| 🟢 Small | <a id="f-044-t05"></a>F-044-T05 — bx-data-table: a text cell with a tooltip and screen-reader line, and marks of its own | — | 0 h | 1 h | Planned | library | [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded |
+| 🟡 Medium | <a id="f-044-t06"></a>F-044-T06 — bx-data-table: a column head as an icon, its name and description on hover and focus; mark columns centred | — | 0 h | 1.25 h | Planned | library | [PR #365](https://github.com/voidbrain/bricks/pull/365) recorded |
+| 🟢 Small | <a id="f-044-t07"></a>F-044-T07 — bx-data-table: a selected-row state, accessible and themed | — | 0 h | 1 h | Planned | library | [PR #369](https://github.com/voidbrain/bricks/pull/369) recorded |
+| 🔴 Large | **Total** | 3.5 h (3 of 7 steps) | 0 h (0 of 7 steps recorded) | 5.5 h | 2 of 7 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-044-t01"></a>F-044-T01 — bx-data-table: a cell with a colour square in an area colour slot before its text | 1 h | 0 h | Completed | [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
+| — | <a id="f-044-t02"></a>F-044-T02 — bx-data-table area cell takes any colour token, so a consumer draws its own area colours | 1 h | 0 h | Completed | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-044.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-044-T01: [PR #230](https://github.com/voidbrain/bricks/pull/230) recorded, Queue A batch 12; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-044-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T03: [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-044-T04: [PR #310](https://github.com/voidbrain/bricks/pull/310) recorded · F-044-T05: [PR #313](https://github.com/voidbrain/bricks/pull/313) recorded · F-044-T06: [PR #365](https://github.com/voidbrain/bricks/pull/365) recorded · F-044-T07: [PR #369](https://github.com/voidbrain/bricks/pull/369) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
 ### <a id="f-058"></a>[✨ F-058](#top)
 
 **Activity timeline: one row per agent action, with icons, results, folding runs and a tick strip**
@@ -1388,7 +1315,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 8.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 10 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-006-T11 — bx-code-view: highlighted code and diffs, editable on request (Planned).
 
@@ -1406,8 +1333,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-006-t12"></a>F-006-T12 — bx-git-graph: commits in lanes with branch chips | 2 h | 0 h | 2 h | Planned | adoption | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟡 Medium | <a id="f-006-t22"></a>F-006-T22 — bx-toolbar: a ⋯ overflow that holds the controls a narrow row cannot fit | — | 0 h | 2 h | Implemented; verification pending | library | [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 |
 | 🟡 Medium | <a id="f-006-t23"></a>F-006-T23 — bx-stat tone input and action slot | — | 0 h | 1.5 h | Planned | library | [PR #340](https://github.com/voidbrain/bricks/pull/340) recorded |
+| 🟡 Medium | <a id="f-006-t24"></a>F-006-T24 — bx-chat-popover keeps clear of the page's own bottom panel | — | 0 h | 1.5 h | Planned | library | [PR #360](https://github.com/voidbrain/bricks/pull/360) recorded |
 | 🟢 Small | <a id="f-006-t25"></a>F-006-T25 — bx-icon-button: a tap opens and closes its tooltip on touch devices | — | 0 h | 1 h | Planned | library | [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded |
-| 🟣 Very large | **Total** | 38.5 h (18 of 24 steps) | 0 h (0 of 24 steps recorded) | 8.5 h | 19 of 24 completed | | |
+| 🟣 Very large | **Total** | 38.5 h (18 of 25 steps) | 0 h (0 of 25 steps recorded) | 10 h | 19 of 25 completed | | |
 
 <details><summary>Done steps (19)</summary>
 
@@ -1442,7 +1370,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #13](https://github.com/voidbrain/bricks/pull/13) NERV UI inventory against bricks 0.3.0, recorded in F-006 (feeds nerv:F-130) · F-006-T02: [PR #20](https://github.com/voidbrain/bricks/pull/20) theme simple, data-bx-mode and data-bx-accent (20 combinations), catalogue switcher · F-006-T03: [PR #192](https://github.com/voidbrain/bricks/pull/192) · F-006-T04: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #16](https://github.com/voidbrain/bricks/pull/16) bx-card header (heading, meta slot, eva bar and glow tokens) and bx-stat · F-006-T05: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #17](https://github.com/voidbrain/bricks/pull/17) compact button, outlined/dashed badge, meter, disclosure, inline alert, bx-sr-only, bx-columns-phone · F-006-T06: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack · F-006-T07: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) · F-006-T08: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens · F-006-T09: [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded; [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #225](https://github.com/voidbrain/bricks/pull/225) batch 11; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T10: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded; [PR #197](https://github.com/voidbrain/bricks/pull/197) · F-006-T11: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T12: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T13: [PR #195](https://github.com/voidbrain/bricks/pull/195) · F-006-T14: [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons · F-006-T15: [PR #146](https://github.com/voidbrain/bricks/pull/146) implemented · F-006-T16: [PR #169](https://github.com/voidbrain/bricks/pull/169); [PR #193](https://github.com/voidbrain/bricks/pull/193) · F-006-T17: [PR #171](https://github.com/voidbrain/bricks/pull/171); [PR #174](https://github.com/voidbrain/bricks/pull/174) · F-006-T18: [PR #180](https://github.com/voidbrain/bricks/pull/180); [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T19: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T20: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T21: [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile; [PR #390](https://github.com/voidbrain/bricks/pull/390) closing sweep · F-006-T22: [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 · F-006-T23: [PR #340](https://github.com/voidbrain/bricks/pull/340) recorded · F-006-T25: [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded. — |
+| PR / evidence | Steps: F-006-T01: [PR #13](https://github.com/voidbrain/bricks/pull/13) NERV UI inventory against bricks 0.3.0, recorded in F-006 (feeds nerv:F-130) · F-006-T02: [PR #20](https://github.com/voidbrain/bricks/pull/20) theme simple, data-bx-mode and data-bx-accent (20 combinations), catalogue switcher · F-006-T03: [PR #192](https://github.com/voidbrain/bricks/pull/192) · F-006-T04: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #16](https://github.com/voidbrain/bricks/pull/16) bx-card header (heading, meta slot, eva bar and glow tokens) and bx-stat · F-006-T05: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #17](https://github.com/voidbrain/bricks/pull/17) compact button, outlined/dashed badge, meter, disclosure, inline alert, bx-sr-only, bx-columns-phone · F-006-T06: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack · F-006-T07: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) · F-006-T08: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens · F-006-T09: [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded; [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #225](https://github.com/voidbrain/bricks/pull/225) batch 11; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T10: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded; [PR #197](https://github.com/voidbrain/bricks/pull/197) · F-006-T11: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T12: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T13: [PR #195](https://github.com/voidbrain/bricks/pull/195) · F-006-T14: [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons · F-006-T15: [PR #146](https://github.com/voidbrain/bricks/pull/146) implemented · F-006-T16: [PR #169](https://github.com/voidbrain/bricks/pull/169); [PR #193](https://github.com/voidbrain/bricks/pull/193) · F-006-T17: [PR #171](https://github.com/voidbrain/bricks/pull/171); [PR #174](https://github.com/voidbrain/bricks/pull/174) · F-006-T18: [PR #180](https://github.com/voidbrain/bricks/pull/180); [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T19: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T20: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T21: [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile; [PR #390](https://github.com/voidbrain/bricks/pull/390) closing sweep · F-006-T22: [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 · F-006-T23: [PR #340](https://github.com/voidbrain/bricks/pull/340) recorded · F-006-T24: [PR #360](https://github.com/voidbrain/bricks/pull/360) recorded · F-006-T25: [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -2785,6 +2713,89 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-064-T01: [PR #342](https://github.com/voidbrain/bricks/pull/342) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-066"></a>[✨ F-066](#top)
+
+**A list surface for chat: nerv-list-card with rows of label, detail and status**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-066-T01 — nerv-list-card surface and component, failing spec first (Planned).
+
+| | |
+|---|---|
+| **Issue** | FPVBuddy:F-009-T03 (2026-12-14) returns battery chat surfaces from the genUI catalogue; a pack list can only be one summary nerv-status-card, because the catalogue has no surface with one status per row (nerv-checklist-card rows are to-do items, not states). |
+| **Reproduce** | Return a list of batteries from an MCP tool as a surface: no catalogue component shows each row with its own status |
+| **Check** | A nerv-list-card surface (title plus rows of label, detail and status) in the contract schemas and validateSurfaceResult, rendered by a bx- component; catalogue, axe, every theme; style-guide line |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-066-t01"></a>F-066-T01 — nerv-list-card surface and component, failing spec first | — | 0 h | 2 h | Planned | library | [PR #368](https://github.com/voidbrain/bricks/pull/368) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-066.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-066-T01: [PR #368](https://github.com/voidbrain/bricks/pull/368) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-067"></a>[✨ F-067](#top)
+
+**Editable table with paste and Markdown editor for 🏗️ Blueprints' BOM page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet (Planned).
+
+| | |
+|---|---|
+| **Issue** | 🏗️ Blueprints:F-004-T01 needs an Angular page that edits BOM rows (part, quantity, supplier, link, owned), takes a pasted spreadsheet and writes notes in Markdown. Bricks has a data table (F-003-T06) but no editable table with paste, and no Markdown editor. Bricks first: these parts are built here. |
+| **Reproduce** | The catalogue has no table whose cells are edited in place or that takes pasted rows, and no Markdown editor. |
+| **Check** | `F-067-T01` editable table with paste and `F-067-T02` Markdown editor, each with tests and axe, in a released version. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-067-t01"></a>F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet | 1 h | 0 h | 1 h | Planned | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned |
+| 🟢 Small | <a id="f-067-t02"></a>F-067-T02 — Markdown editor: write notes in Markdown with a preview | 1 h | 0 h | 1 h | Planned | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned |
+| 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-067.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-067-T01: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned · F-067-T02: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
