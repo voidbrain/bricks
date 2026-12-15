@@ -7,6 +7,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 ## [Unreleased]
 
 ### Added
+- `bx-line-chart` `fullPointTime` (F-069-T01, for 🛒 Grover:F-029-T05): on a time axis, each point's name, the readout and the data table say the full date and time, `YYYY-MM-DD HH:mm` in `timeZone` (UTC or the viewer's zone), on any span; the ticks keep their short labels. `formatChartStamp` in `chart-base`. Off by default: nothing changes.
 - A `neutral` chart tone (F-042-T01, for 𖣂 NERV:B-271-T01): `CHART_TONES` gains `neutral`, drawn with the new semantic token `--bx-series-neutral` (a grey, in every theme, light and dark, at least 4.5:1 on every surface), so nine series or projects get nine tones, none following the accent. Nothing breaks; a theme of a consumer's own defines `--bx-series-neutral` too.
 - `bx-chat-popover` `bottomInset` (F-006-T24, for 𖣂 NERV:B-321-T01): the height in px of the page's own bottom panel (a bottom sheet, a docked detail panel); the floating button, the open panel and the phone's bottom sheet sit that much higher and the panel's max height shrinks by as much, at every width. Default 0: nothing breaks.
 - `bx-language-switch` (F-070-T01, for FPVBuddy:F-108-T02): a named radio group of language codes (`EN | IT` by default; `options` for others) on native radios, so Tab and the arrow keys are the browser's; `[(value)]` carries the code, `label` names the group in the host's language, `disabled`; each option is named by its language in its own words. Nothing breaks.

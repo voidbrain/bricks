@@ -1354,6 +1354,17 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
+        <bx-line-chart
+          data-testid="line-chart-week"
+          [label]="'Probe readings over a week (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          fullPointTime
+          [series]="weekSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <bx-bar-chart
           [label]="'Flights per month (' + key + ')'"
           unit="flights"
@@ -1731,6 +1742,19 @@ export class App {
       group: 'Vision',
       rank: 76,
       hint: 'Reads screenshots · 8B · 76%',
+    },
+  ];
+  /** F-069-T01: invented readings across a week. */
+  protected readonly weekSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-week',
+      name: 'Canopy',
+      points: [
+        { x: Date.UTC(2026, 10, 20, 9, 5), y: 21.4 },
+        { x: Date.UTC(2026, 10, 22, 14, 30), y: 23.1 },
+        { x: Date.UTC(2026, 10, 25, 7, 45), y: 22.2 },
+        { x: Date.UTC(2026, 10, 27, 18, 30), y: 24.6 },
+      ],
     },
   ];
   protected readonly lineSeries: readonly LineChartSeries[] = [
