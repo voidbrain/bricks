@@ -4519,6 +4519,8 @@ test.describe('catalogue', () => {
       const grip = card.locator('.item').first().locator('.handle');
       await grip.press('Space');
       await grip.press('ArrowDown');
+      // The move renders before the drop: focus on another row's handle cancels the grab (F-007-T04).
+      await expect(card.locator('.item').nth(1)).toHaveAttribute('data-item-id', 'relay');
       await card.locator('.item').nth(1).locator('.handle').press('Space');
       await expect(card.locator('.item').first()).toHaveAttribute('data-item-id', 'garden');
       const results = await new AxeBuilder({ page })
