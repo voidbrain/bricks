@@ -6,6 +6,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-15
+
 ### Added
 - `bx-language-switch` (F-070-T01, for FPVBuddy:F-108-T02): a named radio group of language codes (`EN | IT` by default; `options` for others) on native radios, so Tab and the arrow keys are the browser's; `[(value)]` carries the code, `label` names the group in the host's language, `disabled`; each option is named by its language in its own words. Nothing breaks.
 - `bx-file-drop` (F-043-T01, for 🏗️ Blueprints:F-004-T02): drop files on a zone or choose them with the native picker from a real button (keyboard and screen readers); `accept` and `maxBytes` refuse a file with its name and a visible, announced reason, and the rest come out as `filesChosen`; the picker is cleared after each choice; the hint describes the button; `multiple` (off refuses the extra files with a reason), `disabled` (`aria-disabled`, focus kept) and `labels` (`FileDropLabels`, English by default). Nothing breaks.
