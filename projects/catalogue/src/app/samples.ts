@@ -192,6 +192,17 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
             },
             { id: 'spare', kind: 'box', x: 0, y: 190, w: 140, h: 60, label: 'Spare relay' },
             { id: 'probe', kind: 'box', x: 200, y: 190, w: 140, h: 60, label: 'Soil probe' },
+            { id: 'weather', kind: 'ellipse', x: 400, y: 190, w: 120, h: 60, label: 'Weather' },
+            {
+              id: 'phase',
+              kind: 'line',
+              x: 0,
+              y: 290,
+              w: 520,
+              h: 0,
+              label: 'Phase 2 below',
+              style: 'dashed',
+            },
           ],
           links: [
             {

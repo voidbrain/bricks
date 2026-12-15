@@ -4363,6 +4363,63 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      await expect(item('weather')).toHaveAttribute('aria-label', 'Ellipse: Weather');
+      await expect(item('weather').locator('ellipse')).toHaveCount(1);
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dashed');
+      // S steps the style; Alt with arrow keys moves the line's end
+      await item('phase').focus();
+      await page.keyboard.press('s');
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dotted');
+      await page.keyboard.press('Alt+ArrowUp');
+      await expect(item('phase').locator('line.stroke')).toHaveAttribute('y2', '280');
+      // The lasso: a loop drawn around the spare relay and the soil probe selects both, not the hub
+      await card.getByRole('button', { name: 'Lasso' }).click();
+      await expect(card.getByRole('button', { name: 'Lasso' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const a = (await item('spare').locator('rect').boundingBox())!;
+      const b = (await item('probe').locator('rect').boundingBox())!;
+      const [x0, y0, x1, y1] = [a.x - 12, a.y - 12, b.x + b.width + 12, b.y + b.height + 12];
+      await page.mouse.move(x0, y0);
+      await page.mouse.down();
+      for (const [x, y] of [
+        [(x0 + x1) / 2, y0 - 4],
+        [x1, y0],
+        [x1 + 4, (y0 + y1) / 2],
+        [x1, y1],
+        [(x0 + x1) / 2, y1 + 4],
+        [x0, y1],
+        [x0 - 4, (y0 + y1) / 2],
+      ])
+        await page.mouse.move(x!, y!, { steps: 3 });
+      await page.mouse.up();
+      await expect(item('spare')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('probe')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('hub')).toHaveAttribute('aria-pressed', 'false');
+      await expect(card.locator('polygon.lasso')).toHaveCount(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
     page,
   }) => {
