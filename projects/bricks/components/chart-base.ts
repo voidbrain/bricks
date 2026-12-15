@@ -24,6 +24,7 @@ export const CHART_TONES = [
   'ok',
   'warn',
   'danger',
+  'neutral',
 ] as const;
 export type ChartTone = (typeof CHART_TONES)[number];
 
@@ -76,6 +77,8 @@ export function chartToneColor(tone: ChartTone): string {
       return cssVar('--bx-series-blue');
     case 'violet':
       return cssVar('--bx-series-violet');
+    case 'neutral':
+      return cssVar('--bx-series-neutral');
     case 'info':
       return cssVar('--bx-info');
     case 'ok':

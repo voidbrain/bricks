@@ -283,6 +283,7 @@ const SPRITE =
         <span class="series-green">uplink 12</span>
         <span class="series-orange">queue 4</span>
         <span class="series-blue">downlink 9</span>
+        <span class="series-neutral">shared 3</span>
       </div>
 
       <h3>Button</h3>
@@ -1528,6 +1529,9 @@ const SPRITE =
     }
     .series-blue {
       color: var(--bx-series-blue);
+    }
+    .series-neutral {
+      color: var(--bx-series-neutral);
     }
     /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
     .side-sheet-box {
