@@ -14,10 +14,12 @@
     "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (hand-built controls and token maps outside the library's own parts); its check runs in CI and the counts can only go down",
     "The lander lands in trains by default (project-harness:B-152, 12.7.0)",
     "2026-12-11: narrowed (review of bricks#260): the reconcile to 13.0.0 with built views, landing in trains and the code-scanning alert #1 fix landed in B-032-T01 (bricks#260); what remains is the UI baseline, project-harness F-139-T04, not in v13.0.0",
-    "2026-12-13: project-harness:F-140-T01 met (externalMet): closed and shipped in Harness 13.0.0, which bricks runs (2026-12-13 gap review proposal 4, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))"
+    "2026-12-13: project-harness:F-140-T01 met (externalMet): closed and shipped in Harness 13.0.0, which bricks runs (2026-12-13 gap review proposal 4, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))",
+    "2026-12-15, skipped by Queue BX (branch queue/bx-1215): the check ships in Harness 14.1.0 (project-harness F-139-T04, angular/tools/check-conventions.mjs reads docs/ui-baseline.json and conventions.uiRoles), but bricks runs 14.0.0 and the reconcile that brings the tool is still open (bricks#371, 14.2.0 -> 14.2.1 with 14.2.2 stacked, conflicting); and conventions.uiRoles needs bricks' own role map, F-062-T01 (ui-roles.json), still planned. Next: after #371 lands and F-062-T01 is done, write the baseline with node tools/check-conventions.mjs --baseline"
   ],
   "dependsOn": [
-    "project-harness:F-140-T01"
+    "project-harness:F-140-T01",
+    "F-062-T01"
   ],
   "externalMet": [
     "project-harness:F-140-T01"
