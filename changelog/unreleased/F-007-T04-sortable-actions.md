@@ -1,0 +1,2 @@
+### Added
+- `bx-sortable-list` trailing actions (F-007-T04, for 🗺️ Hobo:F-027-T02): an optional `ng-template bxSortableActions let-item` (with `index`) renders the consumer's own buttons at the end of every row, after the move buttons and outside the drag handle, so a click on them never grabs or drags the row; new `BxSortableActions` export and `actions` CSS part. Without the template the list is unchanged. Nothing breaks.

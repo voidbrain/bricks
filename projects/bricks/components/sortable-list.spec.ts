@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxSortableList, moveItem, type SortableItem, type SortableLabels } from './sortable-list';
+import {
+  BxSortableActions,
+  BxSortableList,
+  moveItem,
+  type SortableItem,
+  type SortableLabels,
+} from './sortable-list';
 
 const ITEMS: readonly SortableItem[] = [
   { id: 'a', label: 'Alpha', detail: 'first step' },
@@ -311,5 +317,62 @@ describe('BxSortableList words (F-021-T03)', () => {
     key('Escape');
     fixture.detectChanges();
     expect(status()).toContain('Annullato. Alpha torna in posizione 1 di 3.');
+  });
+});
+
+@Component({
+  imports: [BxSortableList, BxSortableActions],
+  template: `
+    <bx-sortable-list label="Day 1" [items]="items()" (orderChange)="emitted.set($event)">
+      <ng-template bxSortableActions let-item let-i="index">
+        <button type="button" class="remove" (click)="removed.set(item.id + '@' + i)">
+          Remove {{ item.label }}
+        </button>
+      </ng-template>
+    </bx-sortable-list>
+  `,
+})
+class ActionsHost {
+  readonly items = signal<readonly SortableItem[]>(ITEMS);
+  readonly emitted = signal<readonly string[] | null>(null);
+  readonly removed = signal<string | null>(null);
+}
+
+describe('BxSortableList trailing actions (F-007-T04)', () => {
+  it('renders the actions template at the end of every row with the item and its index', () => {
+    const fixture = TestBed.createComponent(ActionsHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const rows = Array.from(el.querySelectorAll('.item'));
+    expect(rows.map((r) => r.querySelector('.actions .remove')?.textContent?.trim())).toEqual([
+      'Remove Alpha',
+      'Remove Beta',
+      'Remove Gamma',
+    ]);
+    // after the move buttons, outside the drag handle
+    expect(rows[0]!.lastElementChild?.classList.contains('actions')).toBe(true);
+    expect(rows[0]!.querySelector('.handle .remove')).toBeNull();
+    el.querySelector<HTMLButtonElement>('.item[data-item-id="b"] .remove')!.click();
+    expect(fixture.componentInstance.removed()).toBe('b@1');
+  });
+
+  it('keeps the actions with their item after a reorder, and a click on one neither grabs nor emits', () => {
+    const fixture = TestBed.createComponent(ActionsHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .move-down')!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.emitted()).toEqual(['b', 'a', 'c']);
+    fixture.componentInstance.emitted.set(null);
+    el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .remove')!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.removed()).toBe('a@1');
+    expect(fixture.componentInstance.emitted()).toBeNull();
+    expect(el.querySelector('.handle[aria-pressed="true"]')).toBeNull();
+  });
+
+  it('renders no actions container without the template', () => {
+    const { el } = setup();
+    expect(el.querySelector('.actions')).toBeNull();
   });
 });

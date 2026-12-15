@@ -26,6 +26,7 @@ import {
   BxRingMeter,
   BxSelect,
   BxSkeleton,
+  BxSortableActions,
   BxSortableList,
   BxSpinner,
   BxStat,
@@ -184,6 +185,7 @@ const SPRITE =
     BxRingMeter,
     BxSelect,
     BxSkeleton,
+    BxSortableActions,
     BxSortableList,
     BxSpinner,
     BxStat,
@@ -1165,6 +1167,21 @@ const SPRITE =
         (orderChange)="applySortableOrder($event)"
       />
       <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+      <bx-sortable-list
+        [label]="'Day 1 stops (' + key + ')'"
+        [items]="tripStops()"
+        (orderChange)="applyTripStopOrder($event)"
+        data-testid="sortable-actions"
+      >
+        <ng-template bxSortableActions let-item>
+          <bx-icon-button
+            icon="close"
+            size="sm"
+            [label]="'Remove ' + item.label"
+            (click)="removeTripStop(item.id)"
+          />
+        </ng-template>
+      </bx-sortable-list>
 
       <h3>List row</h3>
       <div class="bx-stack bx-gap-2" data-testid="list-rows">
@@ -2576,6 +2593,12 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-007-T04: a day's stops with a Remove action on each row (Hobo's trip days). */
+  protected readonly tripStops = signal<readonly SortableItem[]>([
+    { id: 'harbour', label: 'Old harbour', detail: '09:00' },
+    { id: 'market', label: 'Covered market', detail: '11:30' },
+    { id: 'tower', label: 'Clock tower' },
+  ]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
   protected readonly ganttSelected = signal('');
@@ -3055,6 +3078,13 @@ export class App {
     const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
     this.sortableItems.set(ids.map((id) => byId.get(id)!));
     this.sortableOrder.set(ids);
+  }
+  protected applyTripStopOrder(ids: readonly string[]): void {
+    const byId = new Map(this.tripStops().map((item) => [item.id, item]));
+    this.tripStops.set(ids.map((id) => byId.get(id)!));
+  }
+  protected removeTripStop(id: string): void {
+    this.tripStops.update((stops) => stops.filter((stop) => stop.id !== id));
   }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */

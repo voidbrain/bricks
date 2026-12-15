@@ -5408,6 +5408,60 @@ test.describe('catalogue', () => {
     await expect(list.locator('.item').first()).toHaveAttribute('data-item-id', 'mount');
   });
 
+  test('F-007-T04: bx-sortable-list trailing actions sit after the move buttons, take Tab and Enter, never grab the row, fit 320 px; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const list = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="sortable-actions"]`,
+      );
+      await list.scrollIntoViewIfNeeded();
+      const row = list.locator('.item[data-item-id="market"]');
+      const remove = row.getByRole('button', { name: 'Remove Covered market' });
+      await expect(remove).toBeVisible();
+      // After the move buttons, at the row's trailing end.
+      const down = (await row.locator('.move-down').boundingBox())!;
+      const action = (await remove.boundingBox())!;
+      expect(action.x).toBeGreaterThanOrEqual(down.x + down.width);
+      // Tab from the move-down button reaches the row's action; the grab stays on the handle.
+      await row.locator('.move-down').focus();
+      await page.keyboard.press('Tab');
+      await expect(remove).toBeFocused();
+      await expect(list.locator('.handle[aria-pressed="true"]')).toHaveCount(0);
+      await row.locator('.handle').focus();
+      await page.keyboard.press('Space');
+      await expect(row.locator('.handle')).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Escape');
+      await expect(row.locator('.handle')).toHaveAttribute('aria-pressed', 'false');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="sortable-actions"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    // At 320 px every row keeps its action inside the list and the page does not widen.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const list = page.locator('section[data-bx-theme="base"] [data-testid="sortable-actions"]');
+    await list.scrollIntoViewIfNeeded();
+    const box = (await list.boundingBox())!;
+    for (const b of await list.getByRole('button', { name: /^Remove / }).all()) {
+      const r = (await b.boundingBox())!;
+      expect(r.x + r.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    // Enter on an action runs it and leaves the order alone.
+    const ids = () =>
+      list.locator('.item').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-item-id')));
+    await list.getByRole('button', { name: 'Remove Covered market' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(ids).toEqual(['harbour', 'tower']);
+  });
+
   test('bx-form-field wires label, hint, error and required to its control in every theme (F-003)', async ({
     page,
   }) => {

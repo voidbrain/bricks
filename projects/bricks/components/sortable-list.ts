@@ -1,14 +1,18 @@
 import {
   Component,
+  Directive,
   ElementRef,
+  TemplateRef,
   afterRenderEffect,
   computed,
+  contentChild,
   inject,
   input,
   linkedSignal,
   output,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { BxIcon } from './icon';
 
 export interface SortableItem {
@@ -107,6 +111,28 @@ const ENGLISH: SortableLabels = {
   cancelled: 'Reorder cancelled. {item} returned to position {position} of {count}.',
 };
 
+/** What a `bxSortableActions` template gets for each row: the item and its place in the current order. */
+export interface SortableActionsContext {
+  readonly $implicit: SortableItem;
+  readonly index: number;
+}
+
+/**
+ * F-007-T04: marks an `ng-template` as the trailing actions of every `bx-sortable-list` row, after the move buttons:
+ * `<ng-template bxSortableActions let-item>`. The actions are the consumer's own buttons, outside the drag handle.
+ */
+@Directive({ selector: 'ng-template[bxSortableActions]' })
+export class BxSortableActions {
+  readonly template = inject<TemplateRef<SortableActionsContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _dir: BxSortableActions,
+    _ctx: unknown,
+  ): _ctx is SortableActionsContext {
+    return true;
+  }
+}
+
 let nextSortableId = 0;
 
 /**
@@ -119,7 +145,7 @@ let nextSortableId = 0;
  */
 @Component({
   selector: 'bx-sortable-list',
-  imports: [BxIcon],
+  imports: [BxIcon, NgTemplateOutlet],
   template: `
     <ul class="list" [attr.aria-label]="label()">
       @for (item of rows(); track item.id; let i = $index) {
@@ -171,6 +197,13 @@ let nextSortableId = 0;
           >
             <bx-icon name="chevron-down" />
           </button>
+          @if (actions(); as a) {
+            <span class="actions" part="actions">
+              <ng-container
+                *ngTemplateOutlet="a.template; context: { $implicit: item, index: i }"
+              />
+            </span>
+          }
         </li>
       }
     </ul>
@@ -278,6 +311,12 @@ let nextSortableId = 0;
       color: var(--bx-control-fg);
       cursor: pointer;
     }
+    .actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
     .move:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -294,6 +333,8 @@ export class BxSortableList {
   readonly items = input.required<readonly SortableItem[]>();
   readonly label = input.required<string>();
   readonly labels = input<Partial<SortableLabels>>({});
+  /** F-007-T04: the consumer's trailing actions for every row, from a `bxSortableActions` template. */
+  protected readonly actions = contentChild(BxSortableActions);
   /** The ids in the new order, on a committed move; the consumer decides what to do with them. */
   readonly orderChange = output<readonly string[]>();
   /** A grab (keyboard) or drag (pointer) was cancelled and the order returned to what it was. */
