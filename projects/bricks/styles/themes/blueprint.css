@@ -34,6 +34,7 @@
   --bx-series-orange: #8a4a10;
   --bx-series-blue: #0b4f9c;
   --bx-series-violet: #5b3a99;
+  --bx-series-neutral: #52525b;
   --bx-font: 'Special Elite', var(--bx-font-mono);
   --bx-radius: 0;
   --bx-radius-badge: 0;
@@ -59,6 +60,7 @@
   --bx-series-orange: #ffc27a;
   --bx-series-blue: #9be1ff;
   --bx-series-violet: #d3b8ff;
+  --bx-series-neutral: #c8ccd4;
   --bx-blueprint-grid: rgb(244 248 255 / 0.1);
 }
 /*
