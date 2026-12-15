@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-033-T32",
+  "parent": "F-033",
+  "title": "River Landing train head as the mock: plain bold name, '· started', the zone head's train word lowercase",
+  "goal": "River Landing train head as the mock: plain bold name, '· started', the zone head's train word lowercase",
+  "status": "planned",
+  "acceptance": [
+    "Seen 2026-12-15 by 𖣂 NERV:F-181-T42 (NERV#1775, Bricks 0.34.0) beside NERV's approved mock docs/design/river-v2/mock2-1440.png: F-033-T27 left three differences that NERV cannot change through bx-river's inputs. (1) The zone head repeats the train's label ('Train #78 · 1 of 3 merged'); the mock writes it lowercase in the running line ('train #1478 · 1 of 3 merged'), and one label feeds both. (2) The train head draws the label in a bordered button with a solid accent bx-badge ('checks running') inside it; the mock has the name in plain bold text and no badge. (3) 'started 10:40' follows after the flex gap with no separator; the mock reads 'Train #1478 · started 22:10 · about 22:40'",
+    "The zone head's train words come from a label input or the host's own text (English default 'train {label}'-style lowercase as the mock; Italian given by the host); the train head is the name in bold with no border or badge, still one button that emits trainOpen (B-055) with the checks state in its accessible name; started and the optional expected merge follow as muted '· started 22:10 · about 22:40'; the meter stays under it while trainMeter is on (owner 2026-12-11); spec committed failing first; axe clean in every theme; picture beside mock2-1440.png"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ],
+  "relates": [
+    {
+      "step": "F-033-T27",
+      "kind": "distinct",
+      "why": "F-033-T27's compact Landing shipped in 0.34.0; this step is the train head's look and the zone head's words it left unlike the mock"
+    },
+    {
+      "step": "B-055-T01",
+      "kind": "distinct",
+      "why": "B-055-T01 made the train head a button; this keeps that button and only changes its look"
+    }
+  ]
+}
