@@ -144,6 +144,9 @@ jobs:
       - name: Build (the package, then the catalogue)
         run: npm run build
 
+      - name: A consumer without xterm bundles the packed package (and the terminal entry with it)
+        run: npm run test:consumer
+
       - name: Browser for the axe suite
         run: npx playwright install --with-deps chromium
 
