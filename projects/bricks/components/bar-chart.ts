@@ -59,7 +59,10 @@ interface RenderedBar {
   /** The category's icon on a column chart (F-023), drawn instead of `text`. */
   readonly icon: string | null;
   readonly valueText: string;
+  /** The category and value, for the readout and summary. */
   readonly ariaLabel: string;
+  /** The bar's accessible name: its drawn words in order, the full category after a cut one (B-065). */
+  readonly name: string;
 }
 
 const PAD_VERTICAL = { l: 48, r: 16, t: 24, b: 32 };
@@ -117,7 +120,7 @@ let nextBarChartId = 0;
               class="datum"
               role="button"
               [attr.tabindex]="roving.tabStop() === b.index ? 0 : -1"
-              [attr.aria-label]="b.ariaLabel"
+              [attr.aria-label]="b.name"
               [attr.data-hovered]="roving.hovered() === b.index ? '' : null"
               (focus)="roving.focus(b.index)"
               (blur)="roving.blur(b.index)"
@@ -134,9 +137,6 @@ let nextBarChartId = 0;
                 [attr.height]="b.h"
                 [style.fill]="color()"
               />
-              <text class="value" [attr.x]="b.vx" [attr.y]="b.vy" [attr.text-anchor]="b.vAnchor">
-                {{ b.valueText }}
-              </text>
               @if (b.icon) {
                 <text class="icon" [attr.x]="b.cx" [attr.y]="b.cy" text-anchor="middle">
                   {{ b.icon }}
@@ -156,6 +156,10 @@ let nextBarChartId = 0;
                   }
                 </text>
               }
+              <!-- after the category, so the drawn text reads in the name's order (B-065) -->
+              <text class="value" [attr.x]="b.vx" [attr.y]="b.vy" [attr.text-anchor]="b.vAnchor">
+                {{ b.valueText }}
+              </text>
             </g>
           }
 
@@ -314,6 +318,10 @@ export class BxBarChart {
         icon: horizontal ? null : (datum.icon ?? null),
         valueText,
         ariaLabel: `${datum.label}: ${valueText}`,
+        name:
+          text === datum.label || (!horizontal && datum.icon)
+            ? `${datum.label}: ${valueText}`
+            : `${text}: ${valueText} (${datum.label})`,
       };
       if (horizontal) {
         return {
