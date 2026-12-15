@@ -1053,6 +1053,19 @@ const SPRITE =
         <span class="wg-host-title">{{ n.label }}</span>
       </ng-template>
 
+      <h4>Treemap by project and area</h4>
+      <p class="hint">
+        A project head opens its areas, an area head its steps; the crumbs lead back. Each box names its step on hover.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-drill"
+        layoutMode="treemap"
+        [treemapDrill]="true"
+        [label]="'Work by project (' + key + ')'"
+        [nodes]="workGraphDrillNodes"
+        [edges]="[]"
+      />
+
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
@@ -2674,6 +2687,25 @@ export class App {
   ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** F-017-T24: steps across two projects and their areas, for the drilled treemap. */
+  protected readonly workGraphDrillNodes: readonly WorkGraphNode[] = [
+    ['D-01', 'Draft the form', 'Relay', 'ui', 3],
+    ['D-02', 'Check the import', 'Relay', 'core', 2],
+    ['D-03', 'Name the colours', 'Relay', 'ui', 1],
+    ['D-04', 'Write the help page', 'Beacon', 'docs', 2],
+    ['D-05', 'Sort the list', 'Beacon', 'core', 1],
+  ].map(([id, label, project, area, hours], i) => ({
+    id: id as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: hours as number,
+    actualHours: null,
+    slack: null,
+    state: 'available',
+    critical: false,
+    project: project as string,
+    area: area as string,
+  }));
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
     ['K-01', 'Draft the form', 'ui', 'in-progress', 3, 'Code'],
     ['K-02', 'Check the import', 'core', 'in-pr', 1, 'Code'],

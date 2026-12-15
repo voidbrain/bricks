@@ -4590,6 +4590,43 @@ test.describe('catalogue', () => {
       });
   });
 
+  test.describe('bx-work-graph (F-017-T24): the treemap drills down by project and area, crumbs lead back, axe clean in every theme and at 320 px', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`drills down and back in ${theme}`, async ({ page }) => {
+        const graph = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-drill"]`,
+        );
+        const heads = graph.locator('.bx-wg-tm-head');
+        await expect(heads).toHaveText(['Relay', 'Beacon']);
+        await expect(graph.locator('.bx-wg-tm-tile[data-node-id="D-01"]')).toHaveAttribute(
+          'title',
+          'D-01 · Draft the form',
+        );
+        await heads.first().focus();
+        await page.keyboard.press('Enter');
+        await expect(heads).toHaveText(['ui', 'core']);
+        await heads.first().click();
+        await expect(heads).toHaveCount(0);
+        await expect(graph.locator('.bx-wg-tm-tile')).toHaveCount(2);
+        await expect(graph.locator('[data-testid="bx-wg-tm-crumbs"] li')).toHaveText([
+          'All',
+          /Relay/,
+          /ui/,
+        ]);
+        for (const w of theme === 'base' ? [1280, 320] : [1280]) {
+          await page.setViewportSize({ width: w, height: 900 });
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-drill"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${w}`).toEqual([]);
+        }
+        await graph.locator('[data-testid="bx-wg-tm-crumbs"] button', { hasText: 'All' }).click();
+        await expect(heads).toHaveText(['Relay', 'Beacon']);
+      });
+  });
+
   test.describe('bx-work-graph (F-017-T20): Move earlier and Move later on each open card, named and pressed by keyboard, axe clean in every theme and at 320 px', () => {
     failPastHalfBudget();
     const queueLayout = (page: Page, theme: string) =>
