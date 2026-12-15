@@ -4041,7 +4041,7 @@ test.describe('catalogue', () => {
       const chart = section.locator('bx-line-chart').first();
       await expect(chart.locator('svg.svg > title')).toHaveText(`Probe readings (${theme})`);
       await expect(chart.locator('svg.svg > desc')).toContainText('Canopy (4 points');
-      await expect(chart.locator('svg.svg path.bx-sparkline-line')).toHaveCount(2);
+      await expect(chart.locator('svg.svg path.line')).toHaveCount(2);
       await expect(chart.locator('svg.svg rect.band')).toHaveCount(1);
     }
 
@@ -4136,7 +4136,7 @@ test.describe('catalogue', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const chart = page.locator('section[data-bx-theme="base"] [data-testid="line-chart-local"]');
-    await expect(chart.locator('svg.svg path.bx-sparkline-line')).toHaveCount(2);
+    await expect(chart.locator('svg.svg path.line')).toHaveCount(2);
     const duration = await chart
       .locator('g.datum')
       .first()
