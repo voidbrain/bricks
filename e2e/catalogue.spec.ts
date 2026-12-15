@@ -4474,6 +4474,8 @@ test.describe('catalogue', () => {
   test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
     page,
   }) => {
+    // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
+    test.setTimeout(90_000);
     for (const theme of THEMES) {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
