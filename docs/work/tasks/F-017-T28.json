@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-017-T28",
+  "parent": "F-017",
+  "title": "bx-work-graph: fold and open an area of the graph, with Collapse all and Expand all over every area",
+  "goal": "bx-work-graph: fold and open an area of the graph, with Collapse all and Expand all over every area",
+  "status": "planned",
+  "acceptance": [
+    "Asked by 𖣂 NERV:F-205-T01 (owner 2026-12-11: Collapse all / Expand all fold groups, never hide results): the graph view folds an area into one head that keeps its steps counted, opens it again, and takes a consumer's fold-all / open-all; keyboard; Italian and English labels from the consumer; axe; a browser test committed failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
