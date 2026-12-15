@@ -125,7 +125,9 @@ describe('BxChatPopover bottomInset (F-006-T24)', () => {
   it('passes the page bottom panel height to its styles, 0 px by default', () => {
     const fixture = TestBed.createComponent(InsetHost);
     fixture.detectChanges();
-    const host = (fixture.nativeElement as HTMLElement).querySelector('bx-chat-popover') as HTMLElement;
+    const host = (fixture.nativeElement as HTMLElement).querySelector(
+      'bx-chat-popover',
+    ) as HTMLElement;
     expect(host.style.getPropertyValue('--bx-chat-bottom-inset')).toBe('0px');
     fixture.componentInstance.inset.set(120);
     fixture.detectChanges();

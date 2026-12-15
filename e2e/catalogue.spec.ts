@@ -4469,6 +4469,48 @@ test.describe('catalogue', () => {
     expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
   });
 
+  test('bx-chat-popover bottomInset (F-006-T24): the button and the panel keep clear of the page bottom panel at 1440, 1024 and 390 px; axe in every theme', async ({
+    page,
+  }) => {
+    const box = page.locator('[data-testid="chat-inset-base"]');
+    const fab = box.getByRole('button', { name: "Chatta con l'assistente" });
+    const panel = box.getByRole('dialog', { name: "Chatta con l'assistente" });
+    const bottom = box.getByTestId('chat-bottom-panel');
+    const overlaps = (a: { y: number; height: number }, b: { y: number; height: number }) =>
+      a.y + a.height > b.y + 0.5 && b.y + b.height > a.y + 0.5;
+    for (const width of [1440, 1024, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await box.scrollIntoViewIfNeeded();
+      const strip = (await bottom.boundingBox())!;
+      const f = (await fab.boundingBox())!;
+      expect(overlaps(f, strip), `button at ${width}`).toBe(false);
+      const hit = await fab.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+      expect(hit, `button clickable at ${width}`).toBe(true);
+      await fab.click();
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole('textbox', { name: 'Messaggio' })).toBeFocused();
+      expect(overlaps((await panel.boundingBox())!, strip), `panel at ${width}`).toBe(false);
+      await panel.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const themed = page.locator(`[data-testid="chat-inset-${theme}"] .bx-chat-fab`);
+      if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
+      const results = await new AxeBuilder({ page })
+        .include(`[data-testid="chat-inset-${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({
     page,
   }) => {
