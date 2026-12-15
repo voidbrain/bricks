@@ -627,6 +627,44 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`);
+      const target = demo.locator('.nested');
+      await expect(target).toHaveAttribute('data-bx-theme', 'base');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('eva');
+      await expect(target).toHaveAttribute('data-bx-theme', 'eva');
+      await demo.getByRole('combobox', { name: 'Accent' }).selectOption('mono');
+      await expect(target).toHaveAttribute('data-bx-accent', 'mono');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('plain');
+      await expect(target).toHaveAttribute('data-bx-accent', 'blue');
+      await expect(demo.getByRole('combobox', { name: 'Accent' }).locator('option')).toHaveText([
+        'orange',
+        'blue',
+        'green',
+        'violet',
+        'ochre',
+      ]);
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('light');
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('auto');
+      await expect(target).toHaveAttribute('data-bx-mode', 'dark');
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
     const axeIn = async (page: Page, selectors: string[], theme: string) => {
@@ -2101,6 +2139,8 @@ test.describe('catalogue', () => {
   test('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', async ({
     page,
   }) => {
+    // Twelve axe passes over the whole catalogue: past 30 s on CI runners (B-068).
+    test.setTimeout(90_000);
     for (const theme of THEMES) {
       const search = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
