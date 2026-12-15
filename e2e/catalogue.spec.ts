@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
@@ -370,6 +371,46 @@ test.describe('catalogue', () => {
       ).toEqual([]);
       await page.keyboard.press('ArrowLeft');
       await expect(src).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
+
+  test('bx-model-viewer loads three.js only when shown, draws a part, turns by keys and resets, shows an alert for a broken file and is axe clean in every theme (F-043-T02)', async ({
+    page,
+  }) => {
+    // three.js is in a lazy chunk: the catalogue's first scripts do not carry it.
+    const dist = 'dist/catalogue/browser';
+    const main = readdirSync(dist).filter((f) => /^main-.*\.js$/.test(f));
+    expect(main.length).toBeGreaterThan(0);
+    for (const f of main)
+      expect(readFileSync(`${dist}/${f}`, 'utf8')).not.toContain('THREE.WebGLRenderer');
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="model-viewer-demo"]`,
+      );
+      await demo.scrollIntoViewIfNeeded();
+      const view = demo.getByRole('img', { name: `Block, 3D preview (${theme})` });
+      await expect(view).not.toHaveAttribute('aria-busy', 'true');
+      await expect(demo.getByRole('alert')).toContainText('The model cannot be shown.');
+      // The part is drawn: the canvas holds pixels that are not the background.
+      const before = await view.locator('canvas').screenshot();
+      await view.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('+');
+      const turned = await view.locator('canvas').screenshot();
+      expect(turned.equals(before)).toBe(false);
+      await demo.getByRole('button', { name: 'Reset view' }).first().click();
+      const reset = await view.locator('canvas').screenshot();
+      expect(reset.equals(before)).toBe(true);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="model-viewer-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
     }
   });
 

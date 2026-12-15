@@ -97,6 +97,7 @@ import {
   type WorkGraphTreemapSizeBy,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
+import { BxModelViewer } from '@voidbrain/bricks/model-viewer';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -166,6 +167,7 @@ const SPRITE =
     BxAlert,
     BxFileTree,
     BxCodeView,
+    BxModelViewer,
     BxMenu,
     BxApprovalCard,
     BxAvatar,
@@ -329,6 +331,16 @@ const SPRITE =
           (opened)="loadFolder($event)"
         />
         <span class="hint" data-testid="file-tree-selected">selected: {{ fileTreeSelected() || 'none' }}</span>
+      </div>
+
+      <h3>Model viewer</h3>
+      <div class="model-viewer-demo" data-testid="model-viewer-demo">
+        @defer (on viewport) {
+          <bx-model-viewer [label]="'Block, 3D preview (' + key + ')'" src="models/block.stl" />
+          <bx-model-viewer [label]="'Broken file (' + key + ')'" src="models/broken.stl" />
+        } @placeholder {
+          <p class="hint">The 3D preview loads when it scrolls into view.</p>
+        }
       </div>
 
       <h3>Code view</h3>
@@ -1593,6 +1605,15 @@ const SPRITE =
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 20rem;
+    }
+    /* F-043-T02: a part preview and a file that does not parse. */
+    .model-viewer-demo {
+      display: grid;
+      gap: var(--bx-space-3);
+      max-inline-size: 32rem;
+    }
+    .model-viewer-demo bx-model-viewer {
+      block-size: 16rem;
     }
     /* F-006-T11: a short code view and its diff, as wide as the section. */
     .code-view-demo {

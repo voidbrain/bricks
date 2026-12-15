@@ -9,7 +9,8 @@
   },
   "peerDependencies": {
     "@angular/common": "^22.3.0",
-    "@angular/core": "^22.3.0"
+    "@angular/core": "^22.3.0",
+    "three": ">=0.187.0"
   },
   "sideEffects": [
     "*.css"
@@ -24,6 +25,12 @@
     "./contract": "./contract/public-api.ts",
     "./surfaces": "./surfaces/public-api.ts",
     "./patterns": "./patterns/public-api.ts",
+    "./model-viewer": "./model-viewer/public-api.ts",
     "./styles/*": "./styles/*"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   }
 }
