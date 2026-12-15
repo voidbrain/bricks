@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-066-T01",
+  "parent": "B-066",
+  "title": "Port from BRICKS_E2E_PORT, no reuse of another worktree's server, docs note, test",
+  "goal": "Port from BRICKS_E2E_PORT, no reuse of another worktree's server, docs note, test",
+  "status": "implemented",
+  "acceptance": [
+    "Two worktrees run the browser suite at the same time, each against its own build; a test fails if the config reuses a server that serves another worktree.",
+    "2026-12-15, implemented: tools/e2e-port.test.mjs committed failing first (config reads BRICKS_E2E_PORT and passes it to the server, default 4300, reuseExistingServer false, e2e/serve.mjs listens on BRICKS_E2E_PORT); playwright.config.ts and e2e/serve.mjs read BRICKS_E2E_PORT (serve.mjs no longer reads PORT); reuse is off, so a second lane on a busy port stops instead of testing another worktree's build; docs/agents/areas.md, Catalogue and accessibility, says parallel lanes set their own port. Browser suite run with BRICKS_E2E_PORT=4391: 408 passed."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0,
+    "actualAgentHours": 0.75,
+    "actualSource": "stated"
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 404,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
