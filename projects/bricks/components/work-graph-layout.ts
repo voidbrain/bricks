@@ -978,3 +978,61 @@ function layoutPositioned(
   const height = Math.max(120, ...placedNodes.map((p) => p.y + p.height + PAD));
   return { width, height, columns: 1, nodes: placedNodes, edges: placedEdges, cycle: null };
 }
+
+/** F-017-T28: a folded area's head in the graph view: its area and how many steps it holds. */
+export interface WorkGraphAreaFold {
+  readonly id: string;
+  readonly area: string;
+  readonly count: number;
+}
+
+/** The node id a folded area's head takes in the graph. */
+export function workGraphFoldId(area: string): string {
+  return `bx-area-fold:${area}`;
+}
+
+/**
+ * F-017-T28: the graph with each `folded` area's steps replaced by one head node at the area's first rank (its
+ * remaining hours summed, critical when any step is), every line into or out of the area drawn to the head once,
+ * and lines inside the area left out. No step is dropped: each is counted in its head.
+ */
+export function foldWorkGraphAreas(
+  nodes: readonly WorkGraphNode[],
+  edges: readonly WorkGraphEdge[],
+  folded: readonly string[],
+): { nodes: WorkGraphNode[]; edges: WorkGraphEdge[]; heads: Map<string, WorkGraphAreaFold> } {
+  const heads = new Map<string, WorkGraphAreaFold>();
+  if (!folded.length) return { nodes: [...nodes], edges: [...edges], heads };
+  const into = new Map<string, string>();
+  const out: WorkGraphNode[] = [];
+  for (const area of folded) {
+    const steps = nodes.filter((n) => n.area === area);
+    if (!steps.length) continue;
+    const id = workGraphFoldId(area);
+    for (const n of steps) into.set(n.id, id);
+    heads.set(id, { id, area, count: steps.length });
+    const hours = steps.map((n) => n.remainingHours).filter((h): h is number => h !== null);
+    out.push({
+      id,
+      label: area,
+      rank: Math.min(...steps.map((n) => n.rank)),
+      remainingHours: hours.length ? hours.reduce((a, b) => a + b, 0) : null,
+      actualHours: null,
+      slack: null,
+      state: steps.every((n) => n.state === 'done') ? 'done' : 'available',
+      critical: steps.some((n) => n.critical),
+      area,
+    });
+  }
+  const seen = new Set<string>();
+  const kept: WorkGraphEdge[] = [];
+  for (const e of edges) {
+    const from = into.get(e.from) ?? e.from;
+    const to = into.get(e.to) ?? e.to;
+    const key = `${from}\u0000${to}\u0000${e.kind ?? ''}`;
+    if (from === to || seen.has(key)) continue;
+    seen.add(key);
+    kept.push(from === e.from && to === e.to ? e : { ...e, from, to });
+  }
+  return { nodes: [...nodes.filter((n) => !into.has(n.id)), ...out], edges: kept, heads };
+}
