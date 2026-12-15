@@ -107,7 +107,7 @@
       "when": [
         "projects/bricks/contract/surface.ts"
       ],
-      "then": "The genUI contract changed: version 1 stays identical to NERV's shared/surface.ts; a change is a new version with its tests, a changelog entry and a note in each consumer's adoption record.",
+      "then": "The genUI contract changed: version 1 stays identical to NERV's shared/surface.ts; a change is a new version with its tests, a changelog fragment (changelog/unreleased/) and a note in each consumer's adoption record.",
       "run": "npm test",
       "checked": "Validator unit tests in CI",
       "after": [
@@ -133,7 +133,7 @@
       "when": [
         "projects/bricks/package.json"
       ],
-      "then": "The public package changed (exports, version, peers): a changelog entry under the right semantic version (F-005), and the consumers' adoption records name the version they need.",
+      "then": "The public package changed (exports, version, peers): a changelog fragment (changelog/unreleased/), released under the right semantic version (F-005), and the consumers' adoption records name the version they need.",
       "run": "npm run build",
       "checked": "Library build in CI; changelog by review",
       "after": []

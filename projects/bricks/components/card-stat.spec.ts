@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BxBadge } from './badge';
 import { BxCard } from './card';
-import { BxStat } from './stat';
+import { BxStat, STAT_TONES, type StatTone } from './stat';
 
 @Component({
   imports: [BxCard, BxBadge, BxStat],
@@ -142,5 +142,72 @@ describe('bx-card fill (F-006-T19)', () => {
     const plain = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#plain')!;
     expect(plain.classList.contains('fill')).toBe(false);
     expect(getComputedStyle(plain.querySelector('.body')!).overflowY).toBe('visible');
+  });
+});
+
+@Component({
+  imports: [BxStat],
+  template: `
+    <bx-stat label="Relays" value="3" [tone]="tone()" [toneWord]="toneWord()" id="toned">
+      <button bx-stat-action type="button">Restart</button>
+    </bx-stat>
+    <bx-stat label="Plain" value="1" id="plain-stat" />
+  `,
+})
+class ToneHost {
+  readonly tone = signal<StatTone | undefined>('bad');
+  readonly toneWord = signal('');
+}
+
+describe('bx-stat tone and action (F-006-T23)', () => {
+  async function renderTone() {
+    const fixture = TestBed.createComponent(ToneHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    return { fixture, el, stat: el.querySelector<HTMLElement>('#toned')! };
+  }
+
+  it('takes ok, warn or bad as data-tone and says it in a bx-badge on the matching tone', async () => {
+    const { fixture, stat } = await renderTone();
+    expect(STAT_TONES).toEqual(['ok', 'warn', 'bad']);
+    const cases: [StatTone, string, string][] = [
+      ['ok', 'ok', 'ok'],
+      ['warn', 'warn', 'warn'],
+      ['bad', 'danger', 'bad'],
+    ];
+    for (const [tone, badgeTone, word] of cases) {
+      fixture.componentInstance.tone.set(tone);
+      await fixture.whenStable();
+      expect(stat.getAttribute('data-tone')).toBe(tone);
+      const badge = stat.querySelector('bx-badge.tone')!;
+      expect(badge.getAttribute('data-tone')).toBe(badgeTone);
+      expect(badge.textContent!.trim()).toBe(word);
+    }
+  });
+
+  it('reads the tone word from toneWord (Italian), inline after the value', async () => {
+    const { fixture, stat } = await renderTone();
+    fixture.componentInstance.toneWord.set('guasto');
+    await fixture.whenStable();
+    const badge = stat.querySelector('bx-badge.tone')!;
+    expect(badge.textContent!.trim()).toBe('guasto');
+    expect(badge.parentElement!.classList.contains('row')).toBe(true);
+    expect(badge.previousElementSibling!.classList.contains('value')).toBe(true);
+  });
+
+  it('shows no tone without one', async () => {
+    const { fixture, el, stat } = await renderTone();
+    fixture.componentInstance.tone.set(undefined);
+    await fixture.whenStable();
+    expect(stat.hasAttribute('data-tone')).toBe(false);
+    expect(stat.querySelector('bx-badge')).toBeNull();
+    expect(el.querySelector('#plain-stat bx-badge')).toBeNull();
+  });
+
+  it('projects [bx-stat-action] content into the tile, inside its group', async () => {
+    const { el, stat } = await renderTone();
+    const action = stat.querySelector('.action button[bx-stat-action]')!;
+    expect(action.textContent).toBe('Restart');
+    expect(el.querySelector('#plain-stat .action')!.children.length).toBe(0);
   });
 });

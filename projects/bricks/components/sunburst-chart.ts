@@ -7,6 +7,7 @@ import {
   inject,
   input,
   linkedSignal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import {
@@ -168,6 +169,7 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
           role="group"
           [attr.aria-labelledby]="svgTitleId"
           [attr.aria-describedby]="svgDescId"
+          (mouseleave)="roving.hovered.set(-1)"
         >
           <title [id]="svgTitleId">{{ label() }}</title>
           <desc [id]="svgDescId">{{ descText() }}</desc>
@@ -183,7 +185,7 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
               (blur)="roving.blur(a.index)"
               (mouseenter)="roving.hovered.set(a.index)"
               (mouseleave)="roving.leave(a.index)"
-              (click)="zoomInto(a)"
+              (click)="zoomInto(a, true)"
               (keydown)="onKey($event, a)"
             >
               <title>{{ a.ariaLabel }}</title>
@@ -201,11 +203,12 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
             </g>
           }
           <g
+            #centreEl
             class="centre"
             [attr.role]="zoom().length ? 'button' : null"
             [attr.tabindex]="zoom().length ? 0 : null"
             [attr.aria-label]="zoom().length ? zoomOutLabel() + ': ' + m.parentLabel : null"
-            (click)="zoomOut()"
+            (click)="zoomOut(true)"
             (keydown)="onCentreKey($event)"
           >
             <circle class="hole" [attr.cx]="center" [attr.cy]="center" [attr.r]="hole" />
@@ -301,6 +304,7 @@ export class BxSunburstChart {
   protected readonly svgTitleId = `bx-sunburst-title-${this.uid}`;
   protected readonly svgDescId = `bx-sunburst-desc-${this.uid}`;
   private readonly arcEls = viewChildren<ElementRef<SVGGElement>>('arcEl');
+  private readonly centreEl = viewChild<ElementRef<SVGGElement>>('centreEl');
   private readonly injector = inject(Injector);
 
   /** Labels from the top level down to the zoomed branch; a new tree starts unzoomed. */
@@ -442,19 +446,22 @@ export class BxSunburstChart {
     };
   });
 
-  protected zoomInto(a: RenderedArc): void {
+  // B-017: a pointer zoom moves focus to the centre, not to an arc: a focused arc would hold the readout on its
+  // path until the focus left (focus wins over hover). The new model already resets the hover.
+  protected zoomInto(a: RenderedArc, pointer = false): void {
     if (!a.hasChildren) {
       this.roving.focus(a.index);
       return;
     }
     this.zoom.set(a.path);
-    this.focusAfterRender(() => this.arcEls()[0]?.nativeElement);
+    this.focusAfterRender(() => (pointer ? this.centreEl() : this.arcEls()[0])?.nativeElement);
   }
 
-  protected zoomOut(): void {
+  protected zoomOut(pointer = false): void {
     const from = this.zoom();
     if (!from.length) return;
     this.zoom.set(from.slice(0, -1));
+    if (pointer) return;
     this.focusAfterRender(() => {
       const index = this.model()?.arcs.findIndex(
         (a) => a.path.join('\u0000') === from.join('\u0000'),

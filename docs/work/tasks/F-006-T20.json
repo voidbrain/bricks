@@ -4,12 +4,13 @@
   "parent": "F-006",
   "title": "bx-combobox: an option is active as soon as the list opens",
   "goal": "NERV's models panel can use bx-combobox without losing its keyboard path (for 𖣂 NERV:F-130-T25)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV:F-130-T20 (Queue A, batch 1): NERV's combobox marks an option active when its list opens on focus, so Enter picks at once and aria-activedescendant names it (NERV's B-186 browser test). bx-combobox opens on focus with no active option; only ArrowDown or ArrowUp on a closed list marks one",
     "When the list opens on focus or click, the chosen option is active, or the first enabled one when nothing is chosen; aria-activedescendant names it; typing to filter keeps the first match active",
     "Unit and browser tests committed failing first; axe in every theme; CHANGELOG under Unreleased; STYLE-GUIDE row",
-    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)",
+    "2026-12-14, closed (closing sweep): #188, #238, #241 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (3 test and 3 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.22.0 (tag on GitHub)"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,10 +37,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-09",
-    "agentHours": 1
+    "agentHours": 0
   },
   "areas": [
     "library"
