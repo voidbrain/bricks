@@ -34,6 +34,7 @@ import {
   BxPhotoStrip,
   type PhotoStripPhoto,
   BxEditTable,
+  BxMarkdownEditor,
   type EditColumn,
   type EditRow,
   BxTabPanel,
@@ -198,6 +199,7 @@ const SPRITE =
     BxFileDrop,
     BxPhotoStrip,
     BxEditTable,
+    BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -533,6 +535,11 @@ const SPRITE =
       <div class="edit-table-demo" data-testid="edit-table">
         <bx-edit-table caption="Bill of materials" [columns]="bomColumns" [(rows)]="bomRows" />
         <p class="hint" aria-live="polite">Rows: {{ bomRows().length }}</p>
+      </div>
+
+      <h3>Markdown editor</h3>
+      <div class="markdown-editor-demo" data-testid="markdown-editor">
+        <bx-markdown-editor label="Build notes" hint="Markdown: # heading, **bold**, - list" [(value)]="notes" />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -1659,6 +1666,9 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .markdown-editor-demo {
+      max-inline-size: 48rem;
+    }
     .edit-table-demo {
       display: grid;
       gap: var(--bx-space-2);
@@ -1767,6 +1777,10 @@ export class App {
     { part: 'Lid hinge', qty: 2, source: 'https://parts.example/hinge', printed: true },
     { part: 'Bolt M3 × 8', qty: 8, source: '', printed: false },
   ]);
+  /** Invented build notes. */
+  protected readonly notes = signal(
+    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\nSee the [hinge sheet](https://parts.example/hinge).',
+  );
   protected readonly firstPhoto = computed(() => this.photos().slice(0, 1));
   private addedPhotos = 0;
   protected addPhotos(files: File[]): void {

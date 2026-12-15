@@ -4,7 +4,7 @@
   "parent": "F-067",
   "title": "Markdown editor: write notes in Markdown with a preview",
   "goal": "A page takes notes in Markdown and shows them rendered, safely",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Serves blueprints:F-004-T01 (BOM edited row by row or pasted from a spreadsheet; notes in Markdown); Bricks first (owner rule): the blueprint page uses Bricks parts, not page-local ones",
     "A text area with a rendered preview (raw HTML in the input is not rendered); labelled, keyboard reachable; a browser test and axe in every theme pass",
