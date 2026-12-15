@@ -1465,7 +1465,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h | — | [F-063-T01](#f-063-t01) | 🤖 | — | — |
 
-💻 **→** Next: F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe (Planned).
+💻 **→** Next: F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1477,7 +1477,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1 h | 0 h | 1 h | Planned | — | [F-063-T01](#f-063-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
+| 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-063-T01](#f-063-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented |
 | 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 2 h | 0 h | 2 h | Planned | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
 | 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Board surface: pads on a box, wires pad to pad, a tone per item | 1.5 h | 0 h | 1.5 h | Planned | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
 | 🔴 Large | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
@@ -1489,7 +1489,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned. — |
+| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
