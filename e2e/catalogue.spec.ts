@@ -512,6 +512,8 @@ test.describe('catalogue', () => {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="terminal"]`);
       const term = demo.locator('bx-terminal');
       await expect(term).toHaveAttribute('aria-label', `Relay shell (${theme})`);
+      // xterm pauses drawing while its screen is off the viewport and draws on scroll-in: read it as a user sees it.
+      await term.scrollIntoViewIfNeeded();
       await expect(term.locator('.xterm-rows')).toContainText('42 passed');
       await expect(demo.getByTestId('terminal-size')).toHaveText(/\d+ × \d+/);
       const bg = await term.evaluate((el) => {
