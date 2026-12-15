@@ -11,6 +11,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-step-card` row on two lines (F-033-T26): `twoLines` puts the project mark, category icon, ID and title (cut with an ellipsis) on the first line and the item's `stateWord` then its `meta` (at the end) on the second, both muted and cut; the name is unchanged.
 - `bx-river` `trainMeter` (F-033-T27, default on, as the owner kept it on 2026-12-11) and a `RiverTrain`'s optional `started` (the host's words, "22:10") after `labels.started` ("started").
 - The `face` icon (F-033-T25): a line face on the 24 px box, for the owner's session in `bx-calendar`'s planner.
+- `bx-card` `quiet` and `bx-step-card` `fit` (F-033-T29, for 𖣂 NERV:F-181-T38's River side panels as the approved mock): a quiet card head is a plain line, the title in sentence case with the meta on the right, no bar, no rule and the page's letter spacing reset; a `fit` full step card (a slot card with a body template) is as tall as its content, not 88 px. Nothing changes by default.
 
 ### Changed
 - `bx-batch-band` stacked as NERV's approved mock (F-033-T26, for 𖣂 NERV:F-181-T33): a stacked band draws no step icons; its done steps fold first into "✓ N done", at most `openCards` (default 4) open steps show as two-line cards and the rest fold into "+ N more" (`labels.more`); a queued stacked band folds every card into "8 steps · 16 h" (`labels.stepCount`, `labels.hours`) that opens on a click.

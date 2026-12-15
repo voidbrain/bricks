@@ -672,13 +672,13 @@ const SPRITE =
       <bx-card [heading]="'Planned (' + key + ')'" [headingLevel]="4" quiet data-testid="card-quiet">
         <span bx-card-meta>2 slots</span>
         @for (slot of slotCards; track slot.id) {
-          <bx-step-card size="full" [item]="slot" [bodyTemplate]="slotBody" />
+          <bx-step-card size="full" fit [item]="slot" [bodyTemplate]="slotBody" [bodyContext]="slot" />
         }
       </bx-card>
       <ng-template #slotBody let-slot>
         <span class="bx-cluster bx-gap-2">
           <span>{{ slot.title }}</span>
-          <bx-tag>{{ slot.meta }}</bx-tag>
+          <bx-tag>{{ slot.time }}</bx-tag>
         </span>
       </ng-template>
 
@@ -2406,9 +2406,9 @@ export class App {
     },
   ];
   /** F-033-T29: one-line slot cards for the quiet card demo. */
-  protected readonly slotCards: readonly StepCardItem[] = [
-    { id: 'SL-1', title: 'Evening session', meta: '19:00 · 2 h' },
-    { id: 'SL-2', title: 'Night run', meta: '23:00 · 6 h' },
+  protected readonly slotCards: readonly (StepCardItem & { readonly time: string })[] = [
+    { id: 'SL-1', title: 'Evening session', time: '19:00 · 2 h' },
+    { id: 'SL-2', title: 'Night run', time: '23:00 · 6 h' },
   ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
