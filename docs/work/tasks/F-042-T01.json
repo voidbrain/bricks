@@ -4,11 +4,12 @@
   "parent": "F-042",
   "title": "A neutral chart tone for a ninth series",
   "goal": "Nine series or projects get nine chart tones, none following the theme's accent",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:B-271-T01 (owner 2026-12-08: \"treemap not using shared colors\"): nine projects, eight chart tones apart from accent; NERV gives the ninth (🧱 Bricks) its --eva03 grey",
     "CHART_TONES gains 'neutral', drawn with a new --bx-series-neutral token in every theme, light and dark, distinct from the other tones and at least 3:1 on chart surfaces; chartToneColor maps it",
-    "A failing spec first; the tokens list and catalogue; axe; CHANGELOG"
+    "A failing spec first; the tokens list and catalogue; axe; CHANGELOG",
+    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; CHART_TONES gains 'neutral', chartToneColor maps it to the new semantic token --bx-series-neutral (a grey: #52525b light, #a1a1aa dark; mono #474747 and #dedede) in every theme and mode, in SEMANTIC_TOKENS, the catalogue's Brand and series row and the STYLE-GUIDE token table; the browser text-pair check (now including it, 4.5:1 on every surface) and the token and combination checks pass in every theme; CHANGELOG. Not yet released; NERV:B-271-T01 then gives its ninth project the neutral tone."
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,10 @@
     {
       "pr": 252,
       "note": "recorded"
+    },
+    {
+      "pr": 414,
+      "note": "implementation"
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-067",
+  "kind": "bug",
+  "title": "Suspected flake: e2e river-lines.spec failed once in a full npm test",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
