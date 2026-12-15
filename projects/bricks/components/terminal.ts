@@ -104,8 +104,12 @@ export class BxTerminal {
 
   constructor() {
     let observer: ResizeObserver | undefined;
+    let themeWatch: MutationObserver | undefined;
     let done = (_: { term: Terminal; fit: FitAddon }) => {};
-    this.ready = new Promise((resolve) => (done = resolve));
+    let fail = (_: Error) => {};
+    this.ready = new Promise((resolve, reject) => ((done = resolve), (fail = reject)));
+    // Nobody may be waiting when it is destroyed early: that rejection is not an unhandled error.
+    this.ready.catch(() => undefined);
     afterNextRender(async () => {
       const [{ Terminal }, { FitAddon }] = await Promise.all([
         import('@xterm/xterm'),
@@ -148,17 +152,28 @@ export class BxTerminal {
         observer = new ResizeObserver(refit);
         observer.observe(this.host);
       }
+      // A theme, mode or accent change anywhere above re-resolves the tokens (F-037-T01).
+      themeWatch = new MutationObserver(() => (term.options.theme = themeFrom(this.host)));
+      themeWatch.observe(document.documentElement, {
+        subtree: true,
+        attributeFilter: ['data-bx-theme', 'data-bx-mode', 'data-bx-accent'],
+      });
       done({ term, fit });
     });
     let destroyed = false;
     inject(DestroyRef).onDestroy(() => {
       destroyed = true;
+      fail(new Error('bx-terminal was destroyed before its emulator loaded'));
       observer?.disconnect();
+      themeWatch?.disconnect();
       this.term?.dispose();
     });
   }
 
-  /** Writes output (text or bytes) to the screen; resolves once it is drawn into the buffer. */
+  /**
+   * Writes output (text or bytes) to the screen; resolves once it is drawn into the buffer, rejects when the terminal
+   * is destroyed before its emulator loads.
+   */
   async write(data: string | Uint8Array): Promise<void> {
     const { term } = await this.ready;
     return new Promise((resolve) => term.write(data, resolve));

@@ -80,6 +80,14 @@ describe('BxTerminal (F-037-T01)', () => {
     f.nativeElement.remove();
   });
 
+  it('a write rejects when the terminal is destroyed before the emulator loads', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const pending = f.componentInstance.terminal().write('late');
+    f.destroy();
+    await expect(pending).rejects.toThrow(/destroyed/);
+  });
+
   it('re-reads its colours when the theme or mode changes', async () => {
     const style = document.createElement('style');
     style.textContent = `

@@ -29,6 +29,11 @@ export interface GitCommit {
   readonly refs?: readonly GitRef[];
 }
 
+/** The hidden words read before each chip's name, one per ref kind. */
+export type GitGraphLabels = Readonly<Record<GitRef['kind'], string>>;
+
+const GIT_GRAPH_LABELS: GitGraphLabels = { branch: 'branch', tag: 'tag', head: 'head' };
+
 /**
  * One line of a row's lane graph: `up` from lane `from` at the row's top into the commit's dot (lane `to`), `down`
  * from the dot (`from`) to lane `to` at the bottom, `through` a lane passing from the top (`from`) to the bottom (`to`).
@@ -153,7 +158,7 @@ let nextGraphId = 0;
             <span class="bx-gg-subject">{{ r.row.commit.subject }}</span>
             @for (ref of r.row.commit.refs ?? []; track ref.name) {
               <span class="bx-gg-chip" [attr.data-kind]="ref.kind" [style.--bx-gg-lane]="laneColor(r.row.lane)">
-                <span class="bx-sr-only">{{ ref.kind }}</span>
+                <span class="bx-sr-only">{{ words()[ref.kind] }}</span>
                 {{ ref.name }}
               </span>
             }
@@ -253,6 +258,9 @@ export class BxGitGraph {
   readonly commits = input<readonly GitCommit[]>([]);
   readonly selected = model<string | null>(null);
   readonly rowHeight = input(28);
+  readonly labels = input<Partial<GitGraphLabels>>({});
+
+  protected readonly words = computed(() => ({ ...GIT_GRAPH_LABELS, ...this.labels() }));
 
   private readonly uid = `bx-gg-${++nextGraphId}`;
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;

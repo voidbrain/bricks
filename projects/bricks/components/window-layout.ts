@@ -530,7 +530,9 @@ export class BxWindowLayout {
 
   protected onKey(ev: KeyboardEvent, id: string): void {
     if (!ev.altKey || ev.target !== ev.currentTarget) return;
-    const preset = WINDOW_PRESETS[Number(ev.key) - 1];
+    // By physical key: macOS Option+digit types "¡" or "«", not the digit.
+    const digit = /^Digit([1-9])$/.exec(ev.code)?.[1];
+    const preset = digit ? WINDOW_PRESETS[Number(digit) - 1] : undefined;
     if (preset) {
       ev.preventDefault();
       this.layout.set(

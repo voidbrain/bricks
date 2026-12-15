@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, booleanAttribute, computed, input } from '@angular/core';
 import { type ChartTone, chartToneColor, formatChartNumber, linearScale } from './chart-base';
 
 /** The words of a sparkline's description, English by default. */
@@ -118,7 +118,7 @@ export class BxSparkline {
   readonly max = input<number | null>(null);
   readonly height = input(24);
   readonly tone = input<ChartTone>('accent');
-  readonly fill = input(false);
+  readonly fill = input(false, { transform: booleanAttribute });
   readonly labels = input<Partial<SparklineLabels>>({});
 
   protected readonly descId = `bx-sparkline-${++nextSparklineId}`;

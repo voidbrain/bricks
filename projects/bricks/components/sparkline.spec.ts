@@ -85,6 +85,17 @@ describe('BxSparkline (F-057-T01)', () => {
     expect(el.querySelector('path.bx-sparkline-area')).not.toBeNull();
   });
 
+  it('takes a bare fill attribute as on', () => {
+    @Component({
+      imports: [BxSparkline],
+      template: `<bx-sparkline label="CPU" [values]="[1, 2]" fill />`,
+    })
+    class Bare {}
+    const f = TestBed.createComponent(Bare);
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('path.bx-sparkline-area')).not.toBeNull();
+  });
+
   it('a new sample redraws the same path element', () => {
     const { f, el } = setup();
     const before = el.querySelector('path.bx-sparkline-line');
