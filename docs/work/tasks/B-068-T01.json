@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-068-T01",
+  "parent": "B-068",
+  "title": "Give the search popover axe test a 90 s timeout, as the other every-theme axe groups have",
+  "goal": "Give the search popover axe test a 90 s timeout, as the other every-theme axe groups have",
+  "status": "planned",
+  "acceptance": [
+    "The test gets the same 90 s budget as the other every-theme axe groups, and the Browser suite passes on CI for main."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
