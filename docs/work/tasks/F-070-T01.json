@@ -44,6 +44,10 @@
     {
       "pr": 389,
       "note": "recorded"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
     }
   ],
   "areas": [
