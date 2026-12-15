@@ -6,11 +6,13 @@ import {
   afterRenderEffect,
   computed,
   contentChild,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { BxIcon } from './icon';
@@ -166,6 +168,7 @@ let nextSortableId = 0;
             [attr.aria-pressed]="item.id === grabbed()"
             [attr.aria-describedby]="instructionsId"
             (keydown)="onHandleKey($event, item.id)"
+            (focusout)="onHandleFocusOut($event, item.id)"
             (pointerdown)="onPointerDown($event, item.id)"
             (pointermove)="onPointerMove($event)"
             (pointerup)="onPointerUp($event)"
@@ -370,21 +373,35 @@ export class BxSortableList {
   private draggedBox: SlotBox = { top: 0, bottom: 0 };
 
   private grabStart: readonly string[] | null = null;
+  /** The grabbed id whose handle a keyboard move or cancel just re-rendered; its focus returns after the render. */
+  private refocus: string | null = null;
   private dragStart: readonly string[] | null = null;
   private dragPointer = -1;
 
   constructor() {
-    // Moving a row can drop the browser's focus; the grab keeps its handle focused across moves.
+    // Moving a row by keyboard can drop the browser's focus; its handle gets it back after the render. Any other
+    // change of order (a row the consumer removed, new items) leaves the focus where the user put it.
     afterRenderEffect({
       write: () => {
-        const id = this.grabbed();
-        const count = this.order().length;
-        if (id === null || count === 0) return;
+        this.order();
+        const id = this.refocus;
+        this.refocus = null;
+        if (id === null) return;
         const handle = this.host.querySelector<HTMLElement>(
           `[data-item-id="${CSS.escape(id)}"] .handle`,
         );
         if (handle && this.host.ownerDocument.activeElement !== handle) handle.focus();
       },
+    });
+    // The grabbed row left the items: its grab ends as a cancel, with nothing left to announce.
+    effect(() => {
+      const ids = this.items().map((item) => item.id);
+      const id = untracked(this.grabbed);
+      if (id === null || ids.includes(id)) return;
+      this.grabbed.set(null);
+      this.grabStart = null;
+      this.refocus = null;
+      this.reorderCancel.emit();
     });
   }
 
@@ -410,14 +427,27 @@ export class BxSortableList {
     if (this.grabbed() !== id) return;
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
-      this.applyMove(id, event.key === 'ArrowUp' ? -1 : 1);
+      if (this.applyMove(id, event.key === 'ArrowUp' ? -1 : 1)) this.refocus = id;
     } else if (event.key === 'Escape') {
       event.preventDefault();
-      this.grabbed.set(null);
-      const start = this.grabStart;
-      this.grabStart = null;
-      this.cancel(id, start);
+      if (this.grabStart?.some((value, i) => value !== this.order()[i])) this.refocus = id;
+      this.cancelGrab(id);
     }
+  }
+
+  /** Focus leaving the grabbed handle (Tab to a row action, a click elsewhere) cancels the grab. */
+  protected onHandleFocusOut(event: FocusEvent, id: string): void {
+    if (this.grabbed() !== id || this.refocus === id) return;
+    const to = event.relatedTarget as Node | null;
+    if (to && (event.currentTarget as HTMLElement).contains(to)) return;
+    this.cancelGrab(id);
+  }
+
+  private cancelGrab(id: string): void {
+    this.grabbed.set(null);
+    const start = this.grabStart;
+    this.grabStart = null;
+    this.cancel(id, start);
   }
 
   protected onPointerDown(event: PointerEvent, id: string): void {
