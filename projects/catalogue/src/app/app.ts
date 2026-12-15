@@ -277,6 +277,7 @@ const SPRITE =
         <span class="series-green">uplink 12</span>
         <span class="series-orange">queue 4</span>
         <span class="series-blue">downlink 9</span>
+        <span class="series-neutral">shared 3</span>
       </div>
 
       <h3>Button</h3>
@@ -811,6 +812,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="group-events">{{ groupEvent() || 'no event yet' }}</p>
+      <div class="group-panel-demo" data-testid="group-panel-items">
+        <bx-group-panel
+          [heading]="'Batch A·3, item actions (' + key + ')'"
+          kind="Batch"
+          [steps]="groupSteps"
+          [itemActions]="groupItemActions"
+          (itemAction)="groupItemEvent.set('item: ' + $event.stepId + ' ' + $event.action)"
+          (closed)="groupItemEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="group-item-events">{{ groupItemEvent() || 'no event yet' }}</p>
 
       <h3>Search popover</h3>
       <bx-search-popover
@@ -1430,6 +1442,17 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
+        <bx-line-chart
+          data-testid="line-chart-week"
+          [label]="'Probe readings over a week (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          fullPointTime
+          [series]="weekSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <bx-bar-chart
           [label]="'Flights per month (' + key + ')'"
           unit="flights"
@@ -1613,6 +1636,9 @@ const SPRITE =
     }
     .series-blue {
       color: var(--bx-series-blue);
+    }
+    .series-neutral {
+      color: var(--bx-series-neutral);
     }
     /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
     .side-sheet-box {
@@ -1850,6 +1876,19 @@ export class App {
       hint: 'Reads screenshots · 8B · 76%',
     },
   ];
+  /** F-069-T01: invented readings across a week. */
+  protected readonly weekSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-week',
+      name: 'Canopy',
+      points: [
+        { x: Date.UTC(2026, 10, 20, 9, 5), y: 21.4 },
+        { x: Date.UTC(2026, 10, 22, 14, 30), y: 23.1 },
+        { x: Date.UTC(2026, 10, 25, 7, 45), y: 22.2 },
+        { x: Date.UTC(2026, 10, 27, 18, 30), y: 24.6 },
+      ],
+    },
+  ];
   protected readonly lineSeries: readonly LineChartSeries[] = [
     {
       id: 'canopy',
@@ -1948,11 +1987,23 @@ export class App {
   protected readonly draftEvent = signal('');
   protected readonly batchEvent = signal('');
   protected readonly groupEvent = signal('');
+  protected readonly groupItemEvent = signal('');
   protected readonly groupActions: readonly GroupPanelAction[] = [
     { id: 'pause', label: 'Pause' },
     { id: 'move', label: 'Move' },
     { id: 'stop', label: 'Stop', tone: 'danger' },
   ];
+  /** F-072-T01: two steps with their own actions menu; S-14's Move is off (invented). */
+  protected readonly groupItemActions: Readonly<Record<string, readonly MenuItem[]>> = {
+    'S-13': [
+      { value: 'park', label: 'Park' },
+      { value: 'move-2', label: 'Move to queue 2' },
+    ],
+    'S-14': [
+      { value: 'park', label: 'Park' },
+      { value: 'move-2', label: 'Move to queue 2', disabled: true },
+    ],
+  };
   protected readonly groupSteps: readonly StepCardItem[] = [
     {
       id: 'S-11',

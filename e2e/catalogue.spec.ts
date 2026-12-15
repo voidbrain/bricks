@@ -63,6 +63,7 @@ function contrastFailures(root: Element): string[] {
     '--bx-series-orange',
     '--bx-series-blue',
     '--bx-series-violet',
+    '--bx-series-neutral',
   ];
   for (const fg of text)
     for (const bg of ['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken']) need(fg, bg);
@@ -1972,6 +1973,52 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('group panel item actions (F-072-T01): each step ⋯ opens its own menu by keyboard, a choice emits the step and the action, Escape closes only the menu; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`,
+      );
+      const events = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-item-events"]`,
+      );
+      await expect(demo.getByRole('button', { name: /^Actions for S-1[12] / })).toHaveCount(0);
+      const opener = demo.getByRole('button', { name: 'Actions for S-13 Write the release notes' });
+      await opener.focus();
+      await page.keyboard.press('Enter');
+      const menu = page.getByRole('menu', { name: 'Actions for S-13 Write the release notes' });
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Park' })).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('item: S-13 move-2');
+      await expect(menu).toHaveCount(0);
+      await expect(opener).toBeFocused();
+
+      const other = demo.getByRole('button', { name: 'Actions for S-14 Check the phone layout' });
+      // Focus moves on by keyboard: the S-13 button's tooltip, shown while it has focus, hides.
+      await other.focus();
+      await page.keyboard.press('Enter');
+      const second = page.getByRole('menu', { name: 'Actions for S-14 Check the phone layout' });
+      await expect(second.getByRole('menuitem', { name: 'Move to queue 2' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      await page.keyboard.press('Escape');
+      await expect(second).toHaveCount(0);
+      await expect(events).toHaveText('item: S-13 move-2');
     }
   });
 
@@ -4446,6 +4493,63 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      await expect(item('weather')).toHaveAttribute('aria-label', 'Ellipse: Weather');
+      await expect(item('weather').locator('ellipse')).toHaveCount(1);
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dashed');
+      // S steps the style; Alt with arrow keys moves the line's end
+      await item('phase').focus();
+      await page.keyboard.press('s');
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dotted');
+      await page.keyboard.press('Alt+ArrowUp');
+      await expect(item('phase').locator('line.stroke')).toHaveAttribute('y2', '280');
+      // The lasso: a loop drawn around the spare relay and the soil probe selects both, not the hub
+      await card.getByRole('button', { name: 'Lasso' }).click();
+      await expect(card.getByRole('button', { name: 'Lasso' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const a = (await item('spare').locator('rect').boundingBox())!;
+      const b = (await item('probe').locator('rect').boundingBox())!;
+      const [x0, y0, x1, y1] = [a.x - 12, a.y - 12, b.x + b.width + 12, b.y + b.height + 12];
+      await page.mouse.move(x0, y0);
+      await page.mouse.down();
+      for (const [x, y] of [
+        [(x0 + x1) / 2, y0 - 4],
+        [x1, y0],
+        [x1 + 4, (y0 + y1) / 2],
+        [x1, y1],
+        [(x0 + x1) / 2, y1 + 4],
+        [x0, y1],
+        [x0 - 4, (y0 + y1) / 2],
+      ])
+        await page.mouse.move(x!, y!, { steps: 3 });
+      await page.mouse.up();
+      await expect(item('spare')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('probe')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('hub')).toHaveAttribute('aria-pressed', 'false');
+      await expect(card.locator('polygon.lasso')).toHaveCount(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
     page,
   }) => {
@@ -4827,6 +4931,48 @@ test.describe('catalogue', () => {
     // Inside the box's 1 px dashed border.
     expect(Math.abs(p!.width - b!.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
+  });
+
+  test('bx-chat-popover bottomInset (F-006-T24): the button and the panel keep clear of the page bottom panel at 1440, 1024 and 390 px; axe in every theme', async ({
+    page,
+  }) => {
+    const box = page.locator('[data-testid="chat-inset-base"]');
+    const fab = box.getByRole('button', { name: "Chatta con l'assistente" });
+    const panel = box.getByRole('dialog', { name: "Chatta con l'assistente" });
+    const bottom = box.getByTestId('chat-bottom-panel');
+    const overlaps = (a: { y: number; height: number }, b: { y: number; height: number }) =>
+      a.y + a.height > b.y + 0.5 && b.y + b.height > a.y + 0.5;
+    for (const width of [1440, 1024, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await box.scrollIntoViewIfNeeded();
+      const strip = (await bottom.boundingBox())!;
+      const f = (await fab.boundingBox())!;
+      expect(overlaps(f, strip), `button at ${width}`).toBe(false);
+      const hit = await fab.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+      expect(hit, `button clickable at ${width}`).toBe(true);
+      await fab.click();
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole('textbox', { name: 'Messaggio' })).toBeFocused();
+      expect(overlaps((await panel.boundingBox())!, strip), `panel at ${width}`).toBe(false);
+      await panel.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const themed = page.locator(`[data-testid="chat-inset-${theme}"] .bx-chat-fab`);
+      if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
+      const results = await new AxeBuilder({ page })
+        .include(`[data-testid="chat-inset-${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
   });
 
   test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({

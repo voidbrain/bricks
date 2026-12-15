@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-067-T01",
+  "parent": "B-067",
+  "title": "Reproduce under load (20 full runs), find the timing cause, fix failing-first or close as not reproducible with the run counts",
+  "goal": "Reproduce under load (20 full runs), find the timing cause, fix failing-first or close as not reproducible with the run counts",
+  "status": "closed",
+  "acceptance": [
+    "river-lines.spec passes 20 full-suite runs, or under load, or the timing cause is fixed with a test that failed first.",
+    "2026-12-15, closed as not reproducible with these run counts: river-lines.spec is a unit spec (projects/bricks/components/river-lines.spec.ts, ng test / Vitest), not a Playwright spec, so --repeat-each does not apply; under /private/tmp/bricks-heavy-test.lock it passed 20 of 20 runs alone (ng test bricks --include river-lines.spec.ts), once more with 4 cores busy (yes > /dev/null), and a full npm test under that load passed (754 + 1 tests). B-066 (port) is not the cause: npm test starts no server. The likely cause is the wall-clock timing test 'routes across the text about as fast as without it' (1.5x margin), already recorded as B-058; B-058-T01 owns making it robust to load."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0,
+    "actualAgentHours": 0.75,
+    "actualSource": "stated"
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 404,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

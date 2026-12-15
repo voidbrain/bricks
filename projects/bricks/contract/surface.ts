@@ -210,15 +210,23 @@ export interface FormSurface {
 }
 
 export const BOARD_ITEM_KINDS = ['box', 'note', 'group'] as const;
-/** F-054: a version 2 board adds a free text label and a project card. */
-export const BOARD_ITEM_KINDS_V2 = [...BOARD_ITEM_KINDS, 'text', 'project'] as const;
+/** F-054: a version 2 board adds a free text label, a project card, an ellipse and a line (F-054-T05). */
+export const BOARD_ITEM_KINDS_V2 = [
+  ...BOARD_ITEM_KINDS,
+  'text',
+  'project',
+  'ellipse',
+  'line',
+] as const;
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS_V2)[number];
 /** A board's surface version: 1 (F-021-T07, frozen) or 2 (F-054: resize, text, project cards). */
 export type BoardVersion = 1 | 2;
 
 /**
  * A box, a sticky note or a group frame on a board (F-021-T07); `by` names who made it. Version 2 (F-054) adds a free
- * text label (`text`) and a project card (`project`: `label` is its title, with an `icon` and a `description`).
+ * text label (`text`) and a project card (`project`: `label` is its title, with an `icon` and a `description`), and
+ * (F-054-T05) an `ellipse` in its box and a `line` from (`x`, `y`) to (`x + w`, `y + h`): a line's `w` and `h` may be
+ * negative or zero, its length is at least `BOARD_LIMITS.minSize`, and it has an arrow's `style`, without a head.
  */
 export interface BoardItem {
   id: string;
@@ -234,6 +242,8 @@ export interface BoardItem {
   icon?: string;
   /** A project card's description (version 2). */
   description?: string;
+  /** A line's style, solid when missing (version 2, F-054-T05). */
+  style?: BoardLinkStyle;
   by?: string;
 }
 
@@ -775,7 +785,10 @@ const boardSchemaProps = boardSurfaceSchema.properties.props;
 const boardSchemaItem = boardSchemaProps.properties.items.items;
 const boardSchemaLink = boardSchemaProps.properties.links.items;
 
-/** F-054: board version 2 adds the text and project kinds and a project card's icon and description. */
+/**
+ * F-054: board version 2 adds the text, project, ellipse and line kinds, a project card's icon and description and a
+ * line's style. Also checked in code: a line is at least 20 long and no link joins it.
+ */
 export const boardSurfaceSchemaV2 = {
   ...boardSurfaceSchema,
   properties: {
@@ -792,8 +805,12 @@ export const boardSurfaceSchemaV2 = {
             properties: {
               ...boardSchemaItem.properties,
               kind: { enum: [...BOARD_ITEM_KINDS_V2] },
+              // A line's w and h run to its end and may be negative; code checks every other kind's from 20.
+              w: { type: 'number', minimum: -4000, maximum: 4000 },
+              h: { type: 'number', minimum: -4000, maximum: 4000 },
               icon: { type: 'string', minLength: 1, maxLength: 16 },
               description: { type: 'string', maxLength: 500 },
+              style: { enum: [...BOARD_LINK_STYLES] },
             },
           },
         },
@@ -1122,7 +1139,7 @@ function boardItem(raw: unknown, version: BoardVersion): BoardItem {
     raw,
     'board item',
     ['id', 'kind', 'x', 'y', 'w', 'h', 'label'],
-    version === 1 ? ['group', 'by'] : ['group', 'icon', 'description', 'by'],
+    version === 1 ? ['group', 'by'] : ['group', 'icon', 'description', 'style', 'by'],
   );
   const { place, minSize, maxSize } = BOARD_LIMITS;
   const kind = oneOf(
@@ -1134,19 +1151,28 @@ function boardItem(raw: unknown, version: BoardVersion): BoardItem {
     throw new PropsError(
       'Invalid surface props: only a project card has an icon or a description.',
     );
+  if (kind !== 'line' && 'style' in f)
+    throw new PropsError('Invalid surface props: only a line has a style.');
+  // F-054-T05: a line's w and h run from its start to its end, either way.
+  const least = kind === 'line' ? -maxSize : minSize;
+  const w = boardNumber(f['w'], 'w', least, maxSize);
+  const h = boardNumber(f['h'], 'h', least, maxSize);
+  if (kind === 'line' && Math.hypot(w, h) < minSize)
+    throw new PropsError(`Invalid surface props: a line is at least ${minSize} long.`);
   return {
     id: text(f['id'], 'item id', 1, 120),
     kind,
     x: boardNumber(f['x'], 'x', -place, place),
     y: boardNumber(f['y'], 'y', -place, place),
-    w: boardNumber(f['w'], 'w', minSize, maxSize),
-    h: boardNumber(f['h'], 'h', minSize, maxSize),
+    w,
+    h,
     label: text(f['label'], 'item label', 0, 200),
     ...('group' in f ? { group: text(f['group'], 'item group', 1, 120) } : {}),
     ...('icon' in f ? { icon: text(f['icon'], 'item icon', 1, BOARD_LIMITS.icon) } : {}),
     ...('description' in f
       ? { description: text(f['description'], 'item description', 0, BOARD_LIMITS.description) }
       : {}),
+    ...('style' in f ? { style: oneOf(f['style'], 'item style', BOARD_LINK_STYLES) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
@@ -1192,6 +1218,8 @@ export function boardProps(p: unknown, version: BoardVersion = 1): BoardSurface[
   for (const l of links)
     if (!kinds.has(l.from) || !kinds.has(l.to) || l.from === l.to)
       throw new PropsError('Invalid surface props: a link joins two different items of the board.');
+    else if (kinds.get(l.from) === 'line' || kinds.get(l.to) === 'line')
+      throw new PropsError('Invalid surface props: a link never joins a line.');
   return {
     title: text(props['title'], 'title', 1, 120),
     readOnly: flag(props['readOnly'], 'readOnly'),
@@ -1209,7 +1237,10 @@ export type BoardOp =
   | { op: 'label'; by: string; id: string; label: string }
   | { op: 'resize'; by: string; id: string; w: number; h: number }
   | { op: 'describe'; by: string; id: string; description: string }
-  /** F-054-T03: a link's style and the sides its ends meet; a side set to null aims at the centre again. */
+  /**
+   * F-054-T03: a link's style and the sides its ends meet; a side set to null aims at the centre again. F-054-T05: on a
+   * line item it sets the style only.
+   */
   | {
       op: 'arrow';
       by: string;
@@ -1292,12 +1323,13 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
     case 'label':
       return { op, by, id: id(), label: text(f['label'], 'label', 0, 200) };
     case 'resize':
+      // The item's own size rules (a line's may be negative) are checked on the board after the operations.
       return {
         op,
         by,
         id: id(),
-        w: boardNumber(f['w'], 'w', BOARD_LIMITS.minSize, BOARD_LIMITS.maxSize),
-        h: boardNumber(f['h'], 'h', BOARD_LIMITS.minSize, BOARD_LIMITS.maxSize),
+        w: boardNumber(f['w'], 'w', -BOARD_LIMITS.maxSize, BOARD_LIMITS.maxSize),
+        h: boardNumber(f['h'], 'h', -BOARD_LIMITS.maxSize, BOARD_LIMITS.maxSize),
       };
     case 'describe':
       return {
@@ -1353,6 +1385,13 @@ export function applyBoardOps(
           throw new PropsError('Invalid operation: only a project card has a description.');
         item.description = o.description;
       } else if (o.op === 'arrow') {
+        const line = items.find((i) => i.id === o.id && i.kind === 'line');
+        if (line) {
+          if (!o.style || 'fromSide' in o || 'toSide' in o)
+            throw new PropsError('Invalid operation: a line takes a style only.');
+          line.style = o.style;
+          continue;
+        }
         const link = find(links, o.id);
         if (o.style) link.style = o.style;
         for (const k of ['fromSide', 'toSide'] as const)
