@@ -111,3 +111,24 @@ describe('BxChatPopover (F-006-T09)', () => {
     el.remove();
   });
 });
+
+@Component({
+  imports: [BxChatPopover],
+  template: `<bx-chat-popover buttonLabel="Chat" [bottomInset]="inset()" [(open)]="open" />`,
+})
+class InsetHost {
+  readonly inset = signal(0);
+  readonly open = signal(true);
+}
+
+describe('BxChatPopover bottomInset (F-006-T24)', () => {
+  it('passes the page bottom panel height to its styles, 0 px by default', () => {
+    const fixture = TestBed.createComponent(InsetHost);
+    fixture.detectChanges();
+    const host = (fixture.nativeElement as HTMLElement).querySelector('bx-chat-popover') as HTMLElement;
+    expect(host.style.getPropertyValue('--bx-chat-bottom-inset')).toBe('0px');
+    fixture.componentInstance.inset.set(120);
+    fixture.detectChanges();
+    expect(host.style.getPropertyValue('--bx-chat-bottom-inset')).toBe('120px');
+  });
+});
