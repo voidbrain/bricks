@@ -4081,6 +4081,50 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-033-T29: a quiet card head in sentence case without a rule, over slot cards sized to their content; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] [data-testid="card-quiet"]`);
+      const look = await card.evaluate((el) => {
+        const head = el.querySelector('header.head')!;
+        const title = head.querySelector('.title')!;
+        const h = getComputedStyle(head);
+        const t = getComputedStyle(title);
+        return {
+          rule: h.borderBlockEndWidth,
+          fill: h.backgroundColor,
+          spacing: [h.letterSpacing, t.letterSpacing],
+          caps: t.textTransform,
+        };
+      });
+      expect(look, theme).toEqual({
+        rule: '0px',
+        fill: 'rgba(0, 0, 0, 0)',
+        spacing: ['normal', 'normal'],
+        caps: 'none',
+      });
+      // The meta sits on the right of the head's one row.
+      const titleBox = (await card.locator('header .title').boundingBox())!;
+      const metaBox = (await card.locator('header .meta').boundingBox())!;
+      expect(metaBox.x, theme).toBeGreaterThan(titleBox.x + titleBox.width);
+      expect(Math.abs(metaBox.y - titleBox.y), theme).toBeLessThan(titleBox.height);
+      // A full step card with a body template sizes to its one line, not the 88 px minimum.
+      for (const box of await card.locator('bx-step-card .bx-sc').all())
+        expect((await box.boundingBox())!.height, theme).toBeLessThan(60);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="card-quiet"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('B-026-T01: a primary button reads at full opacity the moment it is enabled, in every theme', async ({
     page,
   }) => {
