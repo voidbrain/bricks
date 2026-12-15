@@ -4,12 +4,13 @@
   "parent": "F-006",
   "title": "bx-dialog: a non-modal side sheet for a detail panel beside the content",
   "goal": "NERV's Workshop task panel can be a Bricks dialog (for 𖣂 NERV:F-178-T04)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-11 by 𖣂 NERV:F-178-T04 (Queue A, batch 18): NERV's task panel is a non-modal side panel (role dialog) beside the Workshop graph: the cards stay usable while it is open (a click on another card opens that one, the chat beside it keeps the selection), it can be resized, and on the phone it covers the screen. bx-dialog is modal only (showModal makes the page inert), so the panel cannot use it",
     "A side-sheet variant of bx-dialog: non-modal (show, not showModal), docked to the inline end, its width from a token with a resize handle, full screen at phone width; Escape closes it and focus returns to the opener; heading or label names it; the closed output reports every close",
     "Unit and browser tests committed failing first; axe in every theme; catalogue entry; CHANGELOG under Unreleased; STYLE-GUIDE row; no release in this step",
-    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)",
+    "2026-12-14, closed (closing sweep, supersedes the keep for no release): #238, #239 and #241 merged with green PR checks; the change is in the CHANGELOG under [0.22.0] and tag v0.22.0 is on GitHub; dialog.spec.ts and the catalogue e2e run in the CI browser suite; the three main CI failures of 2026-12-14 are time-budget flakes in other specs (F-052-T02, F-033-T25), none in a Gantt or Dialog spec, and the latest main CI run passed"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,10 +37,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 2
+    "agentHours": 0
   },
   "areas": [
     "library"
@@ -56,6 +57,10 @@
     {
       "pr": 241,
       "note": "Queue A batch 22 reconcile"
+    },
+    {
+      "pr": 390,
+      "note": "closing sweep"
     }
   ]
 }

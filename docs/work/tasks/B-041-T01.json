@@ -4,9 +4,10 @@
   "parent": "B-041",
   "title": "bx-river passes a stacked band's step card click on as stepOpen",
   "goal": "bx-river passes a stacked band's step card click on as stepOpen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "B-041-T01: bx-river passes a stacked band's stepOpen on through its own stepOpen output (the card's id); spec committed failing first; no release"
+    "B-041-T01: bx-river passes a stacked band's stepOpen on through its own stepOpen output (the card's id); spec committed failing first; no release",
+    "2026-12-14, closed (closing sweep): #270, #273, #280, #284 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (2 test and 5 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.27.0 (tag on GitHub)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
