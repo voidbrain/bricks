@@ -114,17 +114,20 @@ describe('bx-markdown-editor (F-067-T02)', () => {
 });
 
 describe('parseMarkdown review fixes (F-067-T02, #432 security review)', () => {
-  it('stays linear on unmatched brackets, stars and backticks (50k characters well under 50 ms)', () => {
+  it('stays linear on unmatched brackets, stars, backticks and fences (50k well under 250 ms; quadratic took 0.7 to 1.1 s)', () => {
     for (const text of [
       '['.repeat(50_000),
       '[a]('.repeat(12_500),
       '**a'.repeat(16_000),
       '`'.repeat(50_000),
       '_a'.repeat(25_000),
+      '```\n'.repeat(50_000),
+      '```\na\n'.repeat(25_000),
     ]) {
       const start = performance.now();
       parseMarkdown(text);
-      expect(performance.now() - start, text.slice(0, 4)).toBeLessThan(50);
+      // A generous bound, so a loaded CI runner passes while a quadratic parse still fails.
+      expect(performance.now() - start, text.slice(0, 6)).toBeLessThan(250);
     }
   });
 

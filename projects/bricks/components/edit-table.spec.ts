@@ -242,6 +242,17 @@ describe('bx-edit-table review fixes (F-067-T01, #432 security review)', () => {
     ]);
   });
 
+  it('refuses a thousands-separator number as ambiguous and keeps 1,5 and 1.5 as decimals', () => {
+    expect(parsePastedRows('A\t1,000\nB\t12.345\nC\t1,234,567', COLUMNS).errors).toEqual([
+      'Row 1, Quantity: ambiguous: a thousands separator or a decimal? Write 1000 or 1.5',
+      'Row 2, Quantity: ambiguous: a thousands separator or a decimal? Write 1000 or 1.5',
+      'Row 3, Quantity: ambiguous: a thousands separator or a decimal? Write 1000 or 1.5',
+    ]);
+    expect(
+      parsePastedRows('A\t1,5\nB\t1.5\nC\t1000\nD\t-0,25', COLUMNS).rows.map((r) => r['qty']),
+    ).toEqual([1.5, 1.5, 1000, -0.25]);
+  });
+
   it('adds at most 1,000 pasted rows and says how many were left out', async () => {
     const { fixture, el, host, cell } = await render();
     paste(cell(0, 0), Array.from({ length: 1003 }, (_, i) => `P${i}\t${i}`).join('\n'));
