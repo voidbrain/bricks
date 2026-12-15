@@ -12,6 +12,7 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
     <span class="series-green">uplink 12</span>
     <span class="series-orange">queue 4</span>
     <span class="series-blue">downlink 9</span>
+    <span class="series-neutral">shared 3</span>
   </div>
   `,
 })

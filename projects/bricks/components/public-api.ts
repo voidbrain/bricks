@@ -31,6 +31,8 @@ export * from './sunburst-chart';
 export * from './work-graph';
 export * from './step-card';
 export * from './gantt';
+// B-020: `export *`, as every line here: a named re-export pulls the whole barrel into the catalogue's first load.
+export * from './gantt-move';
 export * from './calendar';
 export * from './sortable-list';
 export * from './form-field';
@@ -53,4 +55,5 @@ export * from './spinner';
 export * from './swipe-confirm';
 export * from './theme-switch';
 export * from './file-drop';
+export * from './photo-strip';
 export * from './mock-compare';

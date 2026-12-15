@@ -56,6 +56,7 @@ import { CatToastSection } from './sections/toast';
 import { CatChartsSection } from './sections/charts';
 import { CatSurfacesSection } from './sections/surfaces';
 import { CatFileDropSection } from './sections/file-drop';
+import { CatPhotoStripSection } from './sections/photo-strip';
 import { CatFilterChipSection } from './sections/filter-chip';
 import { CatLanguageSwitchSection } from './sections/language-switch';
 import { CatThemeSwitchSection } from './sections/theme-switch';
@@ -118,6 +119,7 @@ import { CatThemeSwitchSection } from './sections/theme-switch';
     CatChartsSection,
     CatSurfacesSection,
     CatFileDropSection,
+    CatPhotoStripSection,
     CatFilterChipSection,
     CatLanguageSwitchSection,
     CatThemeSwitchSection,
@@ -199,6 +201,9 @@ import { CatThemeSwitchSection } from './sections/theme-switch';
       }
       @defer (on immediate) {
         <cat-file-drop-section />
+      }
+      @defer (on immediate) {
+        <cat-photo-strip-section />
       }
       @defer (on immediate) {
         <cat-date-time-and-checkbox-section />

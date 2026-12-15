@@ -73,6 +73,9 @@ export const CATALOGUE_STYLES = `
     .series-blue {
       color: var(--bx-series-blue);
     }
+    .series-neutral {
+      color: var(--bx-series-neutral);
+    }
     /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
     .side-sheet-box {
       position: relative;
@@ -122,7 +125,8 @@ export const CATALOGUE_STYLES = `
       block-size: 220px;
     }
     .swipe-demo,
-    .file-drop-demo {
+    .file-drop-demo,
+    .photo-strip-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
