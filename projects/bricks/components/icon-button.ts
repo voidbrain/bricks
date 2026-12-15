@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { BxIcon } from './icon';
+import { clipBounds } from './clip-bounds';
 import type { ButtonSize } from './button';
 
 export const ICON_BUTTON_KINDS = ['button', 'toggle', 'switch'] as const;
@@ -163,15 +164,7 @@ export class BxIconButton {
 
   /** Puts the tooltip inside the nearest clipping container and the screen (B-038). */
   private place(tip: HTMLElement): void {
-    let start = 0;
-    let end = document.documentElement.clientWidth;
-    for (let el = this.host.parentElement; el; el = el.parentElement) {
-      if (getComputedStyle(el).overflowX === 'visible') continue;
-      const r = el.getBoundingClientRect();
-      start = Math.max(start, r.left + el.clientLeft);
-      end = Math.min(end, r.left + el.clientLeft + el.clientWidth);
-      break;
-    }
+    const { start, end } = clipBounds(this.host);
     const host = this.host.getBoundingClientRect();
     const width = Math.min(tip.offsetWidth, end - start);
     const atEnd = host.left + host.width / 2 > (start + end) / 2;
