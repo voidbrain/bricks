@@ -30,6 +30,7 @@ import {
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
+  BxFileDrop,
   BxTabPanel,
   BxLanguageSwitch,
   BxTabs,
@@ -60,6 +61,7 @@ import {
   type GroupPanelAction,
   BxRiver,
   BxSearchPopover,
+  BxFilterChip,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -186,6 +188,7 @@ const SPRITE =
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
+    BxFileDrop,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -210,6 +213,7 @@ const SPRITE =
     BxBatchBand,
     BxGroupPanel,
     BxSearchPopover,
+    BxFilterChip,
     BxRiver,
     BxWorkGraph,
     ChatDemo,
@@ -487,6 +491,18 @@ const SPRITE =
         <bx-swipe-confirm label="Land #13" hint="Swipe to land" [disabled]="true" />
       </div>
 
+      <h3>File drop</h3>
+      <div class="file-drop-demo" data-testid="file-drop">
+        <bx-file-drop
+          accept=".stl,.3mf,.glb"
+          [maxBytes]="1048576"
+          [labels]="fileDropLabels"
+          (filesChosen)="filesTaken.set(namesOf($event))"
+        />
+        <p class="hint" aria-live="polite">Taken: {{ filesTaken() || 'none' }}</p>
+        <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
+      </div>
+
       <h3>Date, time and checkbox</h3>
       <div class="controls" data-testid="date-time-checkbox">
         <bx-form-field label="Cycle date">
@@ -639,6 +655,17 @@ const SPRITE =
           <bx-stat label="Uptime" value="99.2 %" detail="last 30 days" />
           <bx-stat label="Open alerts" value="0" />
         </div>
+        <div class="bx-grid bx-gap-2 stats" data-testid="stats-tone">
+          <bx-stat label="Relays online" value="12" tone="ok" />
+          <bx-stat label="Disk" value="81 %" detail="of 2 TB" tone="warn" />
+          <bx-stat label="Backups" value="2 failed" tone="bad">
+            <bx-button bx-stat-action size="sm" variant="ghost">Retry</bx-button>
+          </bx-stat>
+          <bx-stat lang="it" label="Sensori" value="7 di 9" tone="warn" toneWord="attenzione" />
+          <bx-stat lang="it" label="Pompa" value="ferma" tone="bad" toneWord="guasto">
+            <bx-button bx-stat-action size="sm" variant="ghost">Riavvia</bx-button>
+          </bx-stat>
+        </div>
       </bx-card>
 
       <div class="card-room" data-testid="card-fill-room">
@@ -782,6 +809,22 @@ const SPRITE =
         (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
       />
       <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+
+      <h3>Filter chip</h3>
+      <div class="bx-cluster bx-gap-2">
+        <bx-filter-chip data-testid="filter-chip" [options]="filterOptions" [(on)]="filterOn" noun="projects" />
+        <bx-filter-chip
+          data-testid="filter-chip-it"
+          lang="it"
+          [options]="filterOptions"
+          [(on)]="filterOnIt"
+          noun="progetti"
+          ofWord="di"
+          allText="Tutti i progetti"
+          resetLabel="Tutti"
+        />
+      </div>
+      <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1568,7 +1611,8 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
-    .swipe-demo {
+    .swipe-demo,
+    .file-drop-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
@@ -1646,6 +1690,12 @@ const SPRITE =
 export class App {
   protected readonly themes = THEMES;
   protected readonly swipeConfirmed = signal(0);
+  protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
+  /** The names of the files the file drop took last, comma separated. */
+  protected readonly filesTaken = signal('');
+  protected namesOf(files: File[]): string {
+    return files.map((f) => f.name).join(', ');
+  }
   /** An invented 8 × 8 pixel-art sprite, inline: the catalogue loads nothing from another origin. */
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;
@@ -1857,6 +1907,13 @@ export class App {
   protected readonly searchQuery = signal('');
   protected readonly searchFields = signal<readonly string[]>(['id', 'title']);
   protected readonly searchProjects = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOptions = [
+    { id: 'a', label: 'Project A', icon: '🅰' },
+    { id: 'b', label: 'Project B', icon: '🅱' },
+    { id: 'c', label: 'Project C', icon: '𖣂' },
+  ];
+  protected readonly filterOn = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOnIt = signal<readonly string[]>(['a']);
   protected readonly searchKinds = [
     { id: 'record', label: 'Records' },
     { id: 'step', label: 'Steps' },
