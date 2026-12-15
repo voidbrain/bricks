@@ -34,6 +34,10 @@
     {
       "pr": 349,
       "note": "recorded"
+    },
+    {
+      "pr": 426,
+      "note": "implemented (Queue BM, branch queue/bm-1215)"
     }
   ],
   "areas": [
