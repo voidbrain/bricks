@@ -506,6 +506,44 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`);
+      const target = demo.locator('.nested');
+      await expect(target).toHaveAttribute('data-bx-theme', 'base');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('eva');
+      await expect(target).toHaveAttribute('data-bx-theme', 'eva');
+      await demo.getByRole('combobox', { name: 'Accent' }).selectOption('mono');
+      await expect(target).toHaveAttribute('data-bx-accent', 'mono');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('plain');
+      await expect(target).toHaveAttribute('data-bx-accent', 'blue');
+      await expect(demo.getByRole('combobox', { name: 'Accent' }).locator('option')).toHaveText([
+        'orange',
+        'blue',
+        'green',
+        'violet',
+        'ochre',
+      ]);
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('light');
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('auto');
+      await expect(target).toHaveAttribute('data-bx-mode', 'dark');
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
     const axeIn = async (page: Page, selectors: string[], theme: string) => {
@@ -1526,6 +1564,60 @@ test.describe('catalogue', () => {
     expect(columns).toBe(1);
   });
 
+  test.describe('bx-stat tone and action (F-006-T23): ok, warn and bad say their word beside the value, the action is in the tile, English and Italian, axe in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const scope = `section[data-bx-theme="${theme}"] [data-testid="stats-tone"]`;
+        const tiles = page.locator(scope);
+        for (const [name, word, tone] of [
+          ['Relays online', 'ok', 'ok'],
+          ['Disk', 'warn', 'warn'],
+          ['Backups', 'bad', 'bad'],
+          ['Sensori', 'attenzione', 'warn'],
+          ['Pompa', 'guasto', 'bad'],
+        ]) {
+          const tile = tiles.getByRole('group', { name });
+          await expect(tile, `${theme} ${name}`).toHaveAttribute('data-tone', tone!);
+          await expect(tile.locator('bx-badge.tone')).toHaveText(word!);
+        }
+        const backups = tiles.getByRole('group', { name: 'Backups' });
+        await expect(backups.getByRole('button', { name: 'Retry' })).toBeVisible();
+        const pompa = tiles.getByRole('group', { name: 'Pompa' });
+        await expect(pompa.getByRole('button', { name: 'Riavvia' })).toBeVisible();
+        // The tile's border takes the tone's colour; the word, not the colour, says the tone.
+        const colours = await backups.evaluate((el) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--bx-danger)';
+          el.append(probe);
+          const danger = getComputedStyle(probe).color;
+          probe.remove();
+          return [getComputedStyle(el).borderInlineStartColor, danger];
+        });
+        expect(colours[0], theme).toBe(colours[1]);
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+      });
+  });
+
+  test('bx-stat tone and action (F-006-T23): at 320 px the toned tiles fit the phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const tiles = page.locator('section[data-bx-theme="base"] [data-testid="stats-tone"]');
+    await expect(tiles.getByRole('button', { name: 'Retry' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('compact buttons keep a 24 px target and are smaller than the default', async ({ page }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -2026,6 +2118,8 @@ test.describe('catalogue', () => {
   test('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', async ({
     page,
   }) => {
+    // Twelve axe passes over the whole catalogue: past 30 s on CI runners (B-068).
+    test.setTimeout(90_000);
     for (const theme of THEMES) {
       const search = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
@@ -2059,6 +2153,83 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test.describe('bx-filter-chip (F-061-T01): "N of M" opens its toggles by keyboard, Escape returns to the chip, English and Italian, axe with it open in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const scope = `section[data-bx-theme="${theme}"] [data-testid="filter-chip"]`;
+        const demo = page.locator(scope);
+        const chip = demo.getByRole('button', { name: '2 of 3 projects' });
+        await expect(chip).toHaveAttribute('aria-expanded', 'false');
+        await chip.focus();
+        await page.keyboard.press('Enter');
+        await expect(chip).toHaveAttribute('aria-expanded', 'true');
+        const panel = demo.getByRole('group', { name: 'projects' });
+        await expect(panel).toBeVisible();
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+        const c = panel.getByRole('switch', { name: 'Project C' });
+        await expect(c).toHaveAttribute('aria-checked', 'false');
+        await c.focus();
+        await page.keyboard.press('Space');
+        await expect(demo.getByRole('button', { name: 'All projects' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        const all = demo.getByRole('button', { name: 'All projects' });
+        await expect(all).toBeFocused();
+        // The themes share the catalogue's state: put Project C back off for the next one.
+        await page.keyboard.press('Space');
+        await panel.getByRole('switch', { name: 'Project C' }).click();
+        await page.mouse.click(2, 2);
+        await expect(panel).toBeHidden();
+        await expect(chip).toBeVisible();
+
+        const it = page.locator(`section[data-bx-theme="${theme}"] [data-testid="filter-chip-it"]`);
+        const chipIt = it.getByRole('button', { name: '1 di 3 progetti' });
+        await chipIt.click();
+        const panelIt = it.getByRole('group', { name: 'progetti' });
+        await expect(panelIt.getByRole('button', { name: 'Tutti' })).toBeVisible();
+        const resultsIt = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="filter-chip-it"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          resultsIt.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(panelIt).toBeHidden();
+      });
+  });
+
+  test('bx-filter-chip (F-061-T01): at 320 px the open panel fits the phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('[data-testid="filter-chip"]').first();
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const panel = demo.getByRole('group', { name: 'projects' });
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    // At the screen's end edge, as in a panel head, the panel opens from the chip's end and stays on screen.
+    await page.mouse.click(2, 2);
+    await demo.evaluate((el) => (el.style.marginInlineStart = '180px'));
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const end = (await panel.boundingBox())!;
+    expect(end.x).toBeGreaterThanOrEqual(0);
+    expect(end.x + end.width).toBeLessThanOrEqual(320);
   });
 
   test('step card row (B-025-T01): its name contains the text it shows, axe in every theme', async ({
@@ -4084,7 +4255,9 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`);
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Release plan' });
       await card.scrollIntoViewIfNeeded();
       const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
       const x = (id: string) => item(id).locator('rect').getAttribute('x');
@@ -4120,6 +4293,110 @@ test.describe('catalogue', () => {
       await board.focus();
       await page.keyboard.press('ArrowLeft');
       await expect(board).not.toHaveAttribute('viewBox', view!);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      const width = (id: string) => item(id).locator('rect').getAttribute('width');
+      await expect(item('heading')).toHaveAttribute('aria-label', 'Text: Relay network');
+      await expect(item('hub')).toHaveAttribute('aria-label', 'Project: Hub');
+      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects the readings');
+      await expect(item('garden').locator('bx-icon')).toHaveCount(1);
+      // Resize by keys
+      await item('spare').focus();
+      await page.keyboard.press('Alt+ArrowRight');
+      await expect.poll(() => width('spare')).toBe('150');
+      // Resize by the handle of a selected item
+      await page.keyboard.press('Space');
+      const handle = card.locator('[data-handle-for="spare"]');
+      const h = (await handle.boundingBox())!;
+      await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(h.x + 60, h.y + 30, { steps: 5 });
+      await page.mouse.up();
+      expect(Number(await width('spare'))).toBeGreaterThan(150);
+      // Describe a project card by D
+      await item('hub').focus();
+      await page.keyboard.press('d');
+      const field = card.getByRole('textbox', { name: 'Description' });
+      await expect(field).toHaveValue('Collects the readings');
+      await field.fill('Collects every reading');
+      await page.keyboard.press('Enter');
+      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects every reading');
+      await expect(item('hub')).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const line = (id: string) => card.locator(`line[data-link-id="${id}"]`);
+      const at = async (id: string) =>
+        Promise.all(
+          ['x1', 'y1', 'x2', 'y2'].map(async (a) => Number(await line(id).getAttribute(a))),
+        );
+      await expect(line('feeds')).toHaveAttribute('stroke-dasharray', '8 5');
+      await expect(line('backup')).toHaveAttribute('data-style', 'dotted');
+      await expect(line('reads')).not.toHaveAttribute('stroke-dasharray');
+      // Two ends on the hub's south side, 12 apart around its midpoint (x 100), the left card's on the left
+      const [, , backupX, backupY] = await at('backup');
+      const [, , readsX, readsY] = await at('reads');
+      expect([backupX, readsX, backupY, readsY]).toEqual([94, 106, 150, 150]);
+      // The list says each style and sets style and sides by keyboard
+      await card.locator('summary').click();
+      const reads = card.getByRole('group', { name: 'Soil probe → Hub, solid' });
+      await reads.getByRole('combobox', { name: 'Style' }).selectOption('dashed');
+      await expect(line('reads')).toHaveAttribute('stroke-dasharray', '8 5');
+      await card
+        .getByRole('group', { name: 'Soil probe → Hub, dashed' })
+        .getByRole('combobox', { name: 'End side' })
+        .selectOption('e');
+      // It now shares the hub's east side with the start of feeds (whose other end is higher): spread apart
+      await expect.poll(async () => (await at('reads')).slice(2)).toEqual([200, 106]);
+      expect((await at('feeds')).slice(0, 2)).toEqual([200, 94]);
+      await expect.poll(async () => (await at('backup'))[2]).toBe(100);
+      // Dragging the end back near the south side snaps it there
+      const end = card.locator('[data-end-for="reads to"]');
+      const e = (await end.boundingBox())!;
+      const hub = (await card.locator('[data-board-id="hub"] rect').boundingBox())!;
+      await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(hub.x + hub.width / 2 + 4, hub.y + hub.height + 6, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(async () => (await at('reads'))[3]).toBe(150);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] bx-board-card`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
