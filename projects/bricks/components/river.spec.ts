@@ -1334,8 +1334,9 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     ]);
     const { el } = make({ trains: [detailedTrain] });
     const train = el.querySelector('[data-zone="landing"] [data-train-id="t-ci"]')!;
+    // F-033-T32 (deliberate change): a muted '·' before the reruns and the times, as NERV's mock.
     expect(flat(train.querySelector('.bx-rv-train-head'))).toBe(
-      'Train 11 running 2 reruns expected ~17:05',
+      'Train 11 running · 2 reruns · expected ~17:05',
     );
     const prs = [...train.querySelectorAll('.bx-rv-pr')];
     expect(prs.map((p) => flat(p))).toEqual([
@@ -1375,7 +1376,7 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
       flat(
         make({ trains: [{ ...detailedTrain, reruns: 0 }] }).el.querySelector('.bx-rv-train-head'),
       ),
-    ).toBe('Train 11 running 0 reruns expected ~17:05');
+    ).toBe('Train 11 running · 0 reruns · expected ~17:05'); // F-033-T32: the '·' separators
     const { el } = make({
       trains: [{ ...detailedTrain, reruns: 1 }],
       labels: {
@@ -1393,7 +1394,7 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     });
     const train = el.querySelector('[data-zone="landing"] [data-train-id="t-ci"]')!;
     expect(flat(train.querySelector('.bx-rv-train-head'))).toBe(
-      'Train 11 running 1 riesecuzione expected ~17:05',
+      'Train 11 running · 1 riesecuzione · expected ~17:05', // F-033-T32: the '·' separators
     );
     expect([...train.querySelectorAll('.bx-rv-job')].map((j) => flat(j))).toEqual([
       'Linux passato',
