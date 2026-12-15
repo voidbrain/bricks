@@ -1,0 +1,73 @@
+/*
+ * Theme "blueprint" (F-053-T01, for 🏗️ Blueprints and 🗿 Clay's mocks): a technical drawing and a typed report. Light
+ * is paper: an off-white sheet, dark ink, a faint grid. Dark is a blueprint: a deep blue sheet with white and cyan
+ * lines. Typewriter type (Special Elite, Apache-2.0, self-hosted in styles/fonts/, a monospace fallback) and square
+ * corners. Light by default; data-bx-mode="dark" changes it. The grid is drawn on an element marked bx-sheet. It takes the blue accent only, drawn in its own ink.
+ * The dark rule redefines every literal colour the light one sets, so a nested theme never inherits the other mode.
+ */
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/special-elite-latin-400-normal.woff2') format('woff2');
+}
+[data-bx-theme='blueprint'] {
+  color-scheme: light;
+  --bx-surface: #f3efe3;
+  --bx-surface-raised: #fbf8ef;
+  --bx-surface-sunken: #ebe5d4;
+  --bx-border: #8f8670;
+  --bx-text: #1c2433;
+  --bx-text-muted: #4f5868;
+  --bx-accent: #0b4f9c;
+  --bx-on-accent: #ffffff;
+  --bx-focus: #0b4f9c;
+  --bx-ok: #1f6b33;
+  --bx-warn: #8a5300;
+  --bx-danger: #a8231d;
+  --bx-info: #0b5c80;
+  --bx-on-status: #ffffff;
+  --bx-brand-bg: var(--bx-accent);
+  --bx-brand-fg: var(--bx-on-accent);
+  --bx-series-green: #1f6b33;
+  --bx-series-orange: #8a4a10;
+  --bx-series-blue: #0b4f9c;
+  --bx-series-violet: #5b3a99;
+  --bx-font: 'Special Elite', var(--bx-font-mono);
+  --bx-radius: 0;
+  --bx-radius-badge: 0;
+  --bx-blueprint-grid: rgb(11 79 156 / 0.08);
+}
+[data-bx-theme='blueprint'][data-bx-mode='dark'] {
+  color-scheme: dark;
+  --bx-surface: #0d3b66;
+  --bx-surface-raised: #124a7d;
+  --bx-surface-sunken: #0a3156;
+  --bx-border: #6f9fd0;
+  --bx-text: #f4f8ff;
+  --bx-text-muted: #bcd3ec;
+  --bx-accent: #9be1ff;
+  --bx-on-accent: #062540;
+  --bx-focus: #9be1ff;
+  --bx-ok: #8ee6a8;
+  --bx-warn: #ffd27a;
+  --bx-danger: #ffaaa3;
+  --bx-info: #9be1ff;
+  --bx-on-status: #062540;
+  --bx-series-green: #8ee6a8;
+  --bx-series-orange: #ffc27a;
+  --bx-series-blue: #9be1ff;
+  --bx-series-violet: #d3b8ff;
+  --bx-blueprint-grid: rgb(244 248 255 / 0.1);
+}
+/*
+ * The grid, on a drawing sheet the host marks with `bx-sheet` (other themes draw nothing there). Not on the themed
+ * element itself: text straight on a background image leaves axe unable to measure its contrast.
+ */
+[data-bx-theme='blueprint'] .bx-sheet {
+  background-image:
+    linear-gradient(var(--bx-blueprint-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bx-blueprint-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
