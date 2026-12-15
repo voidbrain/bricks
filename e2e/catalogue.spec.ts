@@ -2038,6 +2038,8 @@ test.describe('catalogue', () => {
   test('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', async ({
     page,
   }) => {
+    // Twelve axe passes over the whole catalogue: past 30 s on CI runners (B-068).
+    test.setTimeout(90_000);
     for (const theme of THEMES) {
       const search = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
