@@ -4,7 +4,7 @@
   "parent": "F-025",
   "title": "Release light and dark for every theme, with Auto",
   "goal": "NERV and Hobo adopt it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04: \"bricks has no dark mode? should.\"",
     "A tagged release with its changelog entry; nerv:F-178-T05 and Hobo adopt it"
