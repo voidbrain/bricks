@@ -82,7 +82,8 @@ test.describe('bx-file-drop (F-043-T01)', () => {
     const off = demo('eva').getByRole('button', { name: 'Choose files (disabled)' });
     await expect(off).toHaveAttribute('aria-disabled', 'true');
     await drop(demo('eva').locator('.bx-file-drop').nth(1), ['part.stl']);
-    await expect(taken('eva')).toHaveText('Taken: rover.glb');
+    // Each theme's section is its own lazy component with its own state (B-020): eva's disabled zone takes nothing.
+    await expect(taken('eva')).toHaveText('Taken: none');
 
     for (const theme of THEMES)
       expect(
