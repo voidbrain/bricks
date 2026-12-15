@@ -169,7 +169,7 @@ function answerFor(surface: Surface, value: unknown, options: SurfaceAnswerOptio
     }
     case 'nerv-board-card': {
       if (surface.props.readOnly) fail('A read-only board takes no change.');
-      const applied = applyBoardOps(surface.props, [value]);
+      const applied = applyBoardOps(surface.props, [value], surface.version);
       if (!applied.ok) fail(applied.reason);
       return { component: surface.component, answer: value as BoardOp };
     }

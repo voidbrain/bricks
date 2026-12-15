@@ -2,10 +2,12 @@
 // Every version of @voidbrain/bricks has a changelog entry (F-005-T01).
 // projects/bricks/package.json `version` must have exactly one dated heading in CHANGELOG.md,
 // Keep a Changelog style: `## [X.Y.Z] - YYYY-MM-DD`, with at least one line under it.
+// It also checks the changelog fragments in changelog/unreleased/ (B-064-T01), which the release folds in.
 // Usage: node tools/check-changelog.mjs [--version X.Y.Z]   (--version: check that version instead, e.g. a release tag)
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkFragments } from './changelog-fragments.mjs';
 
 const SEMVER =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -34,12 +36,12 @@ export function changelogErrors(version, text) {
   return [];
 }
 
-/** Checks the library version (or `version`) against CHANGELOG.md in the repository at `root`. */
+/** Checks the library version (or `version`) against CHANGELOG.md, and the fragments, in the repository at `root`. */
 export function checkRepository(root, version) {
   const v = version ?? JSON.parse(readFileSync(join(root, 'projects/bricks/package.json'), 'utf8')).version;
   const path = join(root, 'CHANGELOG.md');
   if (!existsSync(path)) return ['CHANGELOG.md is missing.'];
-  return changelogErrors(v, readFileSync(path, 'utf8'));
+  return [...changelogErrors(v, readFileSync(path, 'utf8')), ...checkFragments(root)];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -52,7 +54,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const errors = checkRepository(process.cwd(), version);
   for (const e of errors) console.error(`✖ ${e}`);
   if (errors.length) {
-    console.error('Add the entry to CHANGELOG.md (F-005): what changed, and what breaks before 1.0.0.');
+    console.error(
+      'A change adds its entry as a fragment in changelog/unreleased/ (B-064); a release folds them into CHANGELOG.md (F-005).',
+    );
     process.exit(1);
   }
   console.log('Changelog has an entry for the library version.');
