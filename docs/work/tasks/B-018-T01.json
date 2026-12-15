@@ -7,6 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-E): AGENTS.md names three themes and omits live; the contract rule forbids what AGENTS.md:24 and the changelog do",
+    "2026-12-14 full audit (FD-I): AGENTS.md:8 and :13 and docs/agents/areas.md:22 name `surfaces/surface.ts`, which does not exist; the contract is `projects/bricks/contract/surface.ts` (the ESLint framework-free glob already says contract/). The same change fixes those paths",
     "AGENTS.md Architecture lists base, plain, eva and simple and the live entry point; AGENTS.md:13 and docs/agents/areas.md:23 say a new component id with its own schema and tests stays version 1, and editing an existing schema or validation is a new version",
     "check:rules and check:fast pass; the AGENTS change follows docs/agents/rule-review.md"
   ],
