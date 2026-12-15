@@ -4,10 +4,11 @@
   "parent": "B-026",
   "title": "Find why the eva primary button reads below contrast under load; fix with a failing test first",
   "goal": "The proposal surface's axe run passes on a loaded machine",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-10 (NERV Queue C batch 1): one color-contrast failure on the eva primary Send button in a full browser run under load; three passes alone",
-    "The cause is shown (for example colours read mid-transition) and fixed with a failing test first, or the reason it cannot recur is recorded"
+    "The cause is shown (for example colours read mid-transition) and fixed with a failing test first, or the reason it cannot recur is recorded",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (fa0d3a96, e2e/catalogue.spec.ts 'B-026-T01': right after the Send button is enabled it read opacity 0.65 with one transition running). Cause: bx-button faded opacity both ways (0.5 to 1 over 120 ms), so axe run at once after enabling read the eva primary button mid-fade, below contrast; a loaded machine widens the window. Fix: the transition sits on :disabled only, so a button fades into disabled and is at full opacity at once when enabled. The new spec and the proposal and owner check surface specs pass 3 of 3 locally."
   ],
   "dependsOn": [],
   "resources": [

@@ -45,7 +45,6 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       font-weight: var(--bx-font-weight-medium);
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
-      transition: opacity var(--bx-duration-fast) var(--bx-easing-standard);
     }
     .button[data-size='sm'] {
       gap: var(--bx-space-1);
@@ -68,9 +67,11 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       border-color: var(--bx-border);
       color: var(--bx-text);
     }
+    /* Fades only into the disabled state: an enabled button reads at full contrast at once (B-026). */
     .button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+      transition: opacity var(--bx-duration-fast) var(--bx-easing-standard);
     }
   `,
 })
