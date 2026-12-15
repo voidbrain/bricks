@@ -47,6 +47,10 @@
     {
       "pr": 426,
       "note": "Queue BM: reproduced, stacking fix tried and reverted, owner question"
+    },
+    {
+      "pr": 428,
+      "note": "owner decision b recorded; closed as decided, not fixed"
     }
   ],
   "areas": [
