@@ -8,6 +8,22 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-15
+
+### Added
+- `bx-river` `tools` (B-054-T01, for 𖣂 NERV:B-352, default true): `[tools]="false"` leaves the tools row (Zoom and Now) out so a host draws them in its own toolbar; `[(zoom)]` still drives the river, `nowAway` (a model) says whether the now line is out of view, and `toNow()` scrolls to it.
+- `bx-chat-popover` `bottomInset` (F-006-T24, for 𖣂 NERV:B-321-T01): the height in px of the page's own bottom panel (a bottom sheet, a docked detail panel); the floating button, the open panel and the phone's bottom sheet sit that much higher and the panel's max height shrinks by as much, at every width. Default 0: nothing breaks.
+- `bx-gantt` moves (F-029-T05, for 𖣂 NERV:F-170-T13): with `movable`, a bar or a group row is dragged with the pointer (the others shift to show where it lands) or moved with its handle's keyboard path (Space picks up, arrows move, Space drops, Escape cancels, each step announced); a drop emits `itemMove` (`{ id, group, before? }`) or `groupMove` (`{ group, before? }`) and commits nothing. `draft` (item ids and group keys) marks the moved rows with a dashed outline and the word Draft, so the host shows Confirm and Discard; `moveLabels` holds every word, English by default. `moveGanttItem` and `moveGanttGroup` apply a move to the items. A group row's toggle now sits in a sticky cell beside its handle. On touch a drag starts from a handle or a bar. Nothing else changes without `movable`.
+- A `neutral` chart tone (F-042-T01, for 𖣂 NERV:B-271-T01): `CHART_TONES` gains `neutral`, drawn with the new semantic token `--bx-series-neutral` (a grey, in every theme, light and dark, at least 4.5:1 on every surface), so nine series or projects get nine tones, none following the accent. Nothing breaks; a theme of a consumer's own defines `--bx-series-neutral` too.
+- Board shapes and lasso (F-054-T05, version 2 boards, for 🗿 Clay's tool palette): an `ellipse` item and a `line` item (from `x`, `y` to `x + w`, `y + h`, either way, at least 20 long; a `style` solid, dashed or dotted, no head; no link joins it), added by Add ellipse and Add line; the `resize` operation moves a line's end and the `arrow` operation sets a line's style (S by keyboard). A Lasso toggle draws a freehand loop on the board that selects the items it encloses (Shift adds). `boardSurfaceSchemaV2` takes the new kinds, a line's `style` and negative sizes for a line. New `lasso` icon.
+- `bx-photo-strip` (F-063-T01, for 🗺️ Hobo:B-003): photos as thumbnails (`PhotoStripPhoto`: `id`, `src`, `alt`) with a Remove button each, named with the photo's alt or its `removeLabel`, and a `bx-file-drop` to add more; `filesChosen`, `photoRemoved`, `busy` (a spinner, buttons focusable but inert), `error` (an alert); focus goes to the next Remove button, or the add button, when a removed photo leaves `photos`; `labels` (`PhotoStripLabels`, English by default). `bx-file-drop` gains `focus()`. Nothing breaks.
+- The app shell a new Angular project starts from (F-064-T01, for project-harness:F-142): `docs/adoption/app-shell.md` names the version range, the CSS to load, the theme root and its attributes, the layout parts and a start example (`index.html`, `styles.css`, `app.ts`), linked from the README. Documentation only; nothing breaks.
+- `bx-line-chart` `fullPointTime` (F-069-T01, for 🛒 Grover:F-029-T05): on a time axis, each point's name, the readout and the data table say the full date and time, `YYYY-MM-DD HH:mm` in `timeZone` (UTC or the viewer's zone), on any span; the ticks keep their short labels. `formatChartStamp` in `chart-base`. Off by default: nothing changes.
+- `bx-group-panel` item actions (F-072-T01, for 𖣂 NERV:F-185-T18): `itemActions` (step id → `MenuItem`s) puts a ⋯ button on those steps, named `labels.itemActions` (default "Actions for") plus the step's id and title, opening its own `bx-menu`; a choice emits `itemAction` with `stepId` and `action`; Escape inside the menu no longer closes the panel. Nothing breaks.
+
+### Changed
+- `bx-work-graph` keeps a card's hover highlight for 150 ms after the pointer leaves it (B-022-T01, reported by 𖣂 NERV): moving to the next card no longer flashes the normal state in the gap, and `nodeFocus` emits `null` after the same delay; focus moves still switch at once. Nothing breaks.
+
 ## [0.34.1] - 2026-12-15
 
 ### Fixed
