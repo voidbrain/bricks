@@ -3182,6 +3182,40 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-calendar landings (F-073-T01): a train or a PR in its own lane, keyboard reachable, Enter or a click emits it, week and month; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const events = section.locator('[data-testid="calendar-events"]');
+      const cal = section.locator('bx-calendar:not([data-testid])');
+      const lane = cal.locator('[data-cal-day="2026-12-09"] [data-cal-lane="landings"]');
+      await expect(lane.locator('.bx-cal-lane-head')).toHaveText('Landings');
+      await expect(
+        lane.getByRole('button', { name: '14:30 Train · 3 PRs · queued, 2026-12-09' }),
+      ).toBeVisible();
+      await lane.locator('[data-cal-landing="L-1"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('landing: L-1');
+      await lane.locator('[data-cal-landing="L-2"]').click();
+      await expect(events).toHaveText('landing: L-2');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+      await cal.locator('[data-cal-view="month"]').click();
+      await cal.locator('[data-cal-landing="L-3"]').click();
+      await expect(events).toHaveText('landing: L-3');
+      const month = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(month.violations.map((v) => v.id)).toEqual([]);
+      await cal.locator('[data-cal-view="week"]').click();
+    }
+  });
+
   test('river on a phone (B-014): one queue at a time behind tabs named by queue, axe in every theme at 390 px', async ({
     page,
   }) => {

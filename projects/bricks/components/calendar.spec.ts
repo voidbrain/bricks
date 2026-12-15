@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BxCalendar,
   type CalendarDayMark,
+  type CalendarLanding,
   type CalendarLanes,
   type CalendarMarkKind,
   type CalendarMarkLabels,
@@ -839,5 +840,63 @@ describe('BxCalendar planner as the mock (F-033-T23)', () => {
     expect(el.querySelector('.bx-cal-title')).not.toBeNull();
     expect(el.querySelectorAll('[data-cal-mark-mode]').length).toBe(2);
     expect(el.querySelector('.bx-cal-legend')).toBeNull();
+  });
+});
+
+describe('BxCalendar landings (F-073-T01)', () => {
+  const landings: CalendarLanding[] = [
+    { id: 'T-2', date: '2026-12-08', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+    { id: 'T-1', date: '2026-12-08', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+    { id: 'T-3', date: '2026-12-09', kind: 'train', prs: 2, state: 'merged' },
+  ];
+  function render(view: CalendarView, extra: Record<string, unknown> = {}) {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-07');
+    f.componentRef.setInput('landings', landings);
+    f.componentRef.setInput('view', view);
+    for (const [k, v] of Object.entries(extra)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    return f;
+  }
+
+  it('draws each landing in its own lane, by expected time, with its kind, PR count, time and state in words', () => {
+    const el: HTMLElement = render('week').nativeElement;
+    const lane = el.querySelector('[data-cal-day="2026-12-08"] [data-cal-lane="landings"]')!;
+    const chips = [...lane.querySelectorAll<HTMLButtonElement>('[data-cal-landing]')];
+    expect(chips.map((c) => c.dataset['calLanding'])).toEqual(['T-1', 'T-2']);
+    expect(chips[0]!.textContent!.replace(/\s+/g, ' ').trim()).toBe('14:30 Train · 3 PRs · queued');
+    expect(chips[0]!.getAttribute('aria-label')).toBe('14:30 Train · 3 PRs · queued, 2026-12-08');
+    expect(chips[1]!.textContent).toContain('PR · failed');
+    expect(chips[1]!.getAttribute('data-state')).toBe('failed');
+    expect(chips[1]!.tagName).toBe('BUTTON');
+    const merged = el.querySelector('[data-cal-landing="T-3"]')!;
+    expect(merged.getAttribute('aria-label')).toBe('Train · 2 PRs · merged, 2026-12-09');
+  });
+
+  it('shows the lane heading from lanes and takes the host words', () => {
+    const el: HTMLElement = render('week', {
+      lanes: { sessions: 'You', nights: 'Night', landings: 'Landings' },
+      landingLabels: { train: 'Treno', queued: 'in coda' },
+    }).nativeElement;
+    const lane = el.querySelector('[data-cal-day="2026-12-08"] [data-cal-lane="landings"]')!;
+    expect(lane.querySelector('.bx-cal-lane-head')!.textContent).toBe('Landings');
+    expect(el.querySelector('[data-cal-landing="T-1"]')!.textContent).toContain(
+      'Treno · 3 PRs · in coda',
+    );
+  });
+
+  it('emits landingSelect on a click, in the week and the month', () => {
+    for (const view of ['week', 'month'] as const) {
+      const f = render(view);
+      const picked: string[] = [];
+      f.componentInstance.landingSelect.subscribe((l) => picked.push(l.id));
+      f.nativeElement.querySelector('[data-cal-landing="T-3"]').click();
+      expect(picked).toEqual(['T-3']);
+    }
+  });
+
+  it('draws no landings lane on a day without one', () => {
+    const el: HTMLElement = render('week').nativeElement;
+    expect(el.querySelector('[data-cal-day="2026-12-10"] [data-cal-lane="landings"]')).toBeNull();
   });
 });

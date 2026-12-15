@@ -1062,7 +1062,14 @@ const SPRITE =
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
         [marks]="calendarMarks()"
-        [lanes]="{ sessions: 'You', nights: 'Night' }"
+        [lanes]="{ sessions: 'You', nights: 'Night', landings: 'Landings' }"
+        [landings]="[
+          { id: 'L-1', date: '2026-12-09', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+          { id: 'L-2', date: '2026-12-09', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+          { id: 'L-3', date: '2026-12-08', kind: 'train', prs: 2, at: '09:10', state: 'merged' },
+          { id: 'L-4', date: '2026-12-10', kind: 'train', prs: 4, at: '11:00', state: 'running' },
+        ]"
+        (landingSelect)="calendarEvent.set('landing: ' + $event.id)"
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
