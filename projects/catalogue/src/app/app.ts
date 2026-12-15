@@ -2174,8 +2174,8 @@ export class App {
     {
       ...this.batchBands[0]!,
       id: 'r-8',
-      label: 'B·0',
-      queue: 'Queue B',
+      label: 'A·0',
+      queue: 'Queue A',
       zone: 'past',
       day: 'Tue 9 Dec',
     },
