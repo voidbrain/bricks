@@ -186,3 +186,21 @@ test('the release command writes CHANGELOG.md through a temporary file it leaves
   assert.equal(release('0.2.0').status, 0);
   assert.deepEqual(readdirSync(root).sort(), ['CHANGELOG.md', 'changelog', 'projects']);
 });
+
+test('a version that is not X.Y.Z is refused with a plain message, and nothing is written', () => {
+  for (const version of ['1.2.3|.*', '1.2.3)', '0.1.0.*', 'v0.2.0']) {
+    assert.throws(() => foldRelease(changelog, [], version, '2026-12-15'), /X\.Y\.Z/);
+    const root = repo();
+    writeFileSync(join(root, 'changelog/unreleased/F-001-T01-widget.md'), '### Added\n- A widget.\n');
+    const run = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, 'changelog-fragments.mjs'), 'release', version, '--date', '2026-12-15'],
+      { cwd: root, encoding: 'utf8' },
+    );
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /X\.Y\.Z/);
+    assert.equal(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'), changelog);
+    assert.equal(existsSync(join(root, 'changelog/unreleased/F-001-T01-widget.md')), true);
+    assert.deepEqual(readdirSync(root).sort(), ['CHANGELOG.md', 'changelog', 'projects']);
+  }
+});
