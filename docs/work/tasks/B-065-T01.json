@@ -37,6 +37,10 @@
     {
       "pr": 400,
       "note": "fix; failing spec first; awaiting CI"
+    },
+    {
+      "pr": 412,
+      "note": "release 0.34.1"
     }
   ],
   "areas": [

@@ -55,6 +55,10 @@
     {
       "pr": 361,
       "note": "implemented; started by a NERV API job"
+    },
+    {
+      "pr": 412,
+      "note": "release 0.34.1"
     }
   ]
 }
