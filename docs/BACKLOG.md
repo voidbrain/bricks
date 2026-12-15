@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 220.25 h agent + 0.25 h owner across 124 open steps of 38 features and 27 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 224.25 h agent + 0.25 h owner across 125 open steps of 39 features and 27 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1487,9 +1487,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-061-t01"></a>F-061-T01 — bx-filter-chip: "N of M" chip that opens a toggle list | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #337](https://github.com/voidbrain/bricks/pull/337) recorded; [PR #345](https://github.com/voidbrain/bricks/pull/345) implemented |
-| 🟡 Medium | <a id="f-061-t02"></a>F-061-T02 — bx-popover: one popover part for bx-toolbar-overflow and bx-filter-chip | 1.5 h | 0 h | 1.5 h | Planned | library | — |
-| 🟡 Medium | <a id="f-061-t03"></a>F-061-T03 — A pressed toggle with an icon and a name (aria-pressed) | 1.5 h | 0 h | 1.5 h | Planned | library | — |
+| 🟡 Medium | <a id="f-061-t01"></a>F-061-T01 — bx-filter-chip: "N of M" chip that opens a toggle list | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #337](https://github.com/voidbrain/bricks/pull/337) recorded; [PR #345](https://github.com/voidbrain/bricks/pull/345) implemented; [PR #429](https://github.com/voidbrain/bricks/pull/429) recorded |
+| 🟡 Medium | <a id="f-061-t02"></a>F-061-T02 — bx-popover: one popover part for bx-toolbar-overflow and bx-filter-chip | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #429](https://github.com/voidbrain/bricks/pull/429) recorded |
+| 🟡 Medium | <a id="f-061-t03"></a>F-061-T03 — A pressed toggle with an icon and a name (aria-pressed) | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #429](https://github.com/voidbrain/bricks/pull/429) implemented, queue BV |
 | 🔴 Large | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 5 h | 0 of 3 completed | | |
 
 <details>
@@ -1499,7 +1499,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-061-T01: [PR #337](https://github.com/voidbrain/bricks/pull/337) recorded; [PR #345](https://github.com/voidbrain/bricks/pull/345) implemented. — |
+| PR / evidence | Steps: F-061-T01: [PR #337](https://github.com/voidbrain/bricks/pull/337) recorded; [PR #345](https://github.com/voidbrain/bricks/pull/345) implemented; [PR #429](https://github.com/voidbrain/bricks/pull/429) recorded · F-061-T02: [PR #429](https://github.com/voidbrain/bricks/pull/429) recorded · F-061-T03: [PR #429](https://github.com/voidbrain/bricks/pull/429) implemented, queue BV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -1696,6 +1696,58 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-054"></a>[✨ F-054](#top)
+
+**Board surface for diagrams: project cards, resizable rectangles, text labels, arrow styles, side snapping and spread arrow ends**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟣 Very large | 11 h | — | [F-082-T01](#f-082-t01) | 🤖 | — | — |
+
+💻 **→** Next: F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05). The board surface (F-021-T07, nerv-board-card) has boxes, notes, groups and centre-to-centre arrows only: no resize operation, no free text label, no project card, one arrow style, no arrow end on a card's side and no spreading of arrows that meet at one point. |
+| **Reproduce** | In the catalogue board demo: an item cannot be resized; arrows are solid only and aim at item centres; two arrows into the same item overlap |
+| **Check** | The board schema and its validated operations gain: a resize operation with handles (pointer and keyboard); a text label item; a project card item (icon, title, description field); arrow styles solid, dashed and dotted; arrow ends snapped to a card's N, S, E or W side; several arrows meeting the same side point spread slightly apart. Unit and browser tests, axe clean in every theme, catalogue demo, released |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-054-t01"></a>F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item | — | 0 h | 3 h | Implemented; verification pending | — | [F-054-T02](#f-054-t02), [F-054-T03](#f-054-t03), [F-054-T05](#f-054-t05), [F-082-T01](#f-082-t01) | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
+| 🟡 Medium | <a id="f-054-t02"></a>F-054-T02 — Board: a project card item (icon, title, description field) | — | 0 h | 2 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
+| 🟡 Medium | <a id="f-054-t03"></a>F-054-T03 — Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 |
+| 🟡 Medium | <a id="f-054-t05"></a>F-054-T05 — Board: ellipse and line shapes, and lasso selection | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation |
+| 🟣 Very large | **Total** | — | 0 h (0 of 5 steps recorded) | 11 h | 1 of 5 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-054-t04"></a>F-054-T04 — Board: arrows meeting the same side point spread slightly apart; release | — | 0 h | Completed | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-054.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
 
 </details>
 
@@ -3027,9 +3079,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-066-T01 — nerv-list-card surface and component, failing spec first (Planned).
+💻 **→** Next: F-066-T01 — nerv-list-card surface and component, failing spec first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3041,7 +3093,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-066-t01"></a>F-066-T01 — nerv-list-card surface and component, failing spec first | — | 0 h | 2 h | Planned | library | [PR #368](https://github.com/voidbrain/bricks/pull/368) recorded |
+| 🟡 Medium | <a id="f-066-t01"></a>F-066-T01 — nerv-list-card surface and component, failing spec first | — | 0 h | 2 h | Implemented; verification pending | library | [PR #368](https://github.com/voidbrain/bricks/pull/368) recorded; [PR #429](https://github.com/voidbrain/bricks/pull/429) implemented, queue BV |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -3051,7 +3103,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-066-T01: [PR #368](https://github.com/voidbrain/bricks/pull/368) recorded. — |
+| PR / evidence | Steps: F-066-T01: [PR #368](https://github.com/voidbrain/bricks/pull/368) recorded; [PR #429](https://github.com/voidbrain/bricks/pull/429) implemented, queue BV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -3068,9 +3120,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet (Planned).
+💻 **→** Next: F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3082,8 +3134,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-067-t01"></a>F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet | 1 h | 0 h | 1 h | Planned | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned |
-| 🟢 Small | <a id="f-067-t02"></a>F-067-T02 — Markdown editor: write notes in Markdown with a preview | 1 h | 0 h | 1 h | Planned | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned |
+| 🟢 Small | <a id="f-067-t01"></a>F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet | 1 h | 0 h | 1 h | Implemented; verification pending | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215 |
+| 🟢 Small | <a id="f-067-t02"></a>F-067-T02 — Markdown editor: write notes in Markdown with a preview | 1 h | 0 h | 1 h | Implemented; verification pending | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215 |
 | 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
 
 <details>
@@ -3093,7 +3145,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-067-T01: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned · F-067-T02: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned. — |
+| PR / evidence | Steps: F-067-T01: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215 · F-067-T02: [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -3268,6 +3320,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-082"></a>[✨ F-082](#top)
+
+**Board: a freehand pen layer (pointer and pen strokes, undo, erase)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | [F-054-T01](#f-054-t01) | — | ⏳ | — | — |
+
+💻 **→** Next: F-082-T01 — Board: freehand pen strokes, undo and eraser in the board format (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15: 🗿 Clay F-002-T03 (freehand drawing: a rough rectangle snaps to a box; voidbrain/Clay#35) was skipped because the board surface (nerv-board-card, F-021-T07, F-054) has no freehand pen. F-054-T05 (ellipse, line, lasso selection) and F-056-T02 (bx-tool-palette) are close but neither draws a stroke. Bricks first: Clay needs the pen here, not a Clay-only part. Consumer: 🗿 Clay F-002-T03. |
+| **Reproduce** | In the catalogue board demo, press a pointer or pen on the board and drag: nothing is drawn; no pen tool, stroke item, undo or eraser exists |
+| **Check** | A pen tool on the board surface draws freehand strokes with a pointer, touch or pen (pressure optional); undo of the last stroke and an eraser that removes the strokes it touches; the pen and eraser reachable by keyboard (a tool shortcut and a focusable control, as in bx-tool-palette); strokes serialised in the board format (a stroke item with its points, in the board version 2 schema and its validated operations, so a host such as Clay reads them back); unit and browser tests, axe clean in every theme, light and dark; catalogue demo |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-082-t01"></a>F-082-T01 — Board: freehand pen strokes, undo and eraser in the board format | — | 0 h | 4 h | Planned | [F-054-T01](#f-054-t01) | — | library | [PR #431](https://github.com/voidbrain/bricks/pull/431) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 4 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-082.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-082-T01: [PR #431](https://github.com/voidbrain/bricks/pull/431) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
 ### <a id="f-053"></a>[✨ F-053](#top)
 
 **Blueprint theme: paper, report layout, typewriter type and technical-drawing lines, light and dark**
@@ -3429,58 +3522,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-27 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-054"></a>[✨ F-054](#top)
-
-**Board surface for diagrams: project cards, resizable rectangles, text labels, arrow styles, side snapping and spread arrow ends**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟣 Very large | 11 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05). The board surface (F-021-T07, nerv-board-card) has boxes, notes, groups and centre-to-centre arrows only: no resize operation, no free text label, no project card, one arrow style, no arrow end on a card's side and no spreading of arrows that meet at one point. |
-| **Reproduce** | In the catalogue board demo: an item cannot be resized; arrows are solid only and aim at item centres; two arrows into the same item overlap |
-| **Check** | The board schema and its validated operations gain: a resize operation with handles (pointer and keyboard); a text label item; a project card item (icon, title, description field); arrow styles solid, dashed and dotted; arrow ends snapped to a card's N, S, E or W side; several arrows meeting the same side point spread slightly apart. Unit and browser tests, axe clean in every theme, catalogue demo, released |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-054-t01"></a>F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item | — | 0 h | 3 h | Implemented; verification pending | — | [F-054-T02](#f-054-t02), [F-054-T03](#f-054-t03), [F-054-T05](#f-054-t05) | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
-| 🟡 Medium | <a id="f-054-t02"></a>F-054-T02 — Board: a project card item (icon, title, description field) | — | 0 h | 2 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
-| 🟡 Medium | <a id="f-054-t03"></a>F-054-T03 — Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 |
-| 🟡 Medium | <a id="f-054-t05"></a>F-054-T05 — Board: ellipse and line shapes, and lasso selection | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation |
-| 🟣 Very large | **Total** | — | 0 h (0 of 5 steps recorded) | 11 h | 1 of 5 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-054-t04"></a>F-054-T04 — Board: arrows meeting the same side point spread slightly apart; release | — | 0 h | Completed | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-054.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
 
 </details>
 
