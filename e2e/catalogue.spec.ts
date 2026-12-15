@@ -1563,6 +1563,60 @@ test.describe('catalogue', () => {
     expect(columns).toBe(1);
   });
 
+  test.describe('bx-stat tone and action (F-006-T23): ok, warn and bad say their word beside the value, the action is in the tile, English and Italian, axe in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const scope = `section[data-bx-theme="${theme}"] [data-testid="stats-tone"]`;
+        const tiles = page.locator(scope);
+        for (const [name, word, tone] of [
+          ['Relays online', 'ok', 'ok'],
+          ['Disk', 'warn', 'warn'],
+          ['Backups', 'bad', 'bad'],
+          ['Sensori', 'attenzione', 'warn'],
+          ['Pompa', 'guasto', 'bad'],
+        ]) {
+          const tile = tiles.getByRole('group', { name });
+          await expect(tile, `${theme} ${name}`).toHaveAttribute('data-tone', tone!);
+          await expect(tile.locator('bx-badge.tone')).toHaveText(word!);
+        }
+        const backups = tiles.getByRole('group', { name: 'Backups' });
+        await expect(backups.getByRole('button', { name: 'Retry' })).toBeVisible();
+        const pompa = tiles.getByRole('group', { name: 'Pompa' });
+        await expect(pompa.getByRole('button', { name: 'Riavvia' })).toBeVisible();
+        // The tile's border takes the tone's colour; the word, not the colour, says the tone.
+        const colours = await backups.evaluate((el) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--bx-danger)';
+          el.append(probe);
+          const danger = getComputedStyle(probe).color;
+          probe.remove();
+          return [getComputedStyle(el).borderInlineStartColor, danger];
+        });
+        expect(colours[0], theme).toBe(colours[1]);
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+      });
+  });
+
+  test('bx-stat tone and action (F-006-T23): at 320 px the toned tiles fit the phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const tiles = page.locator('section[data-bx-theme="base"] [data-testid="stats-tone"]');
+    await expect(tiles.getByRole('button', { name: 'Retry' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('compact buttons keep a 24 px target and are smaller than the default', async ({ page }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
