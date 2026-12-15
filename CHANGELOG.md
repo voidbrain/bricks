@@ -4,6 +4,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 `npm run check:changelog` fails when the version in `projects/bricks/package.json` has no `## [X.Y.Z] - YYYY-MM-DD` heading here. The release that publishes a version sets its date to the release day.
 
+A change adds its entry as its own file in `changelog/unreleased/`, never as a line here, so open PRs do not conflict (B-064): the file is named by its record ID and a short slug (`F-001-T01-widget.md`) and holds one or more `### Added`, `### Changed`, `### Removed`, `### Fixed` or `### Breaking` headings, each with `- ` lines; `npm run check:changelog` checks it. The release PR runs `npm run changelog:release -- X.Y.Z`, which puts the lines under `## [Unreleased]` and then every fragment, by file name, under `## [X.Y.Z] - YYYY-MM-DD` and deletes the fragments; the release PR then adds its one-line summary.
+
 ## [Unreleased]
 
 ### Added

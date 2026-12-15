@@ -4,27 +4,33 @@
   "parent": "B-064",
   "title": "Conflict-free changelog entries: one fragment file per PR, folded into CHANGELOG.md at release",
   "goal": "Conflict-free changelog entries: proposal A, one fragment file per PR (changes/<ID>.md: a section and a line) that the release folds into CHANGELOG.md and deletes; proposal B, the release PR writes the entries from the records and steps it ships; stop-gap, a .gitattributes merge=union on CHANGELOG.md (keeps both lines, can misplace one across sections). Proposal A recommended; the owner may pick another.",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Two PRs that each record a change for the changelog land in one train without a conflict, and the release still writes every entry under its version heading (check:changelog passes)."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "tools/changelog-fragments.mjs",
+    "tools/changelog-fragments.test.mjs",
+    "tools/check-changelog.mjs",
+    "CHANGELOG.md",
+    "package.json"
   ],
   "capabilities": [
     "bounded-edit"
   ],
   "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
   "validation": [
-    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+    "npm run test:tools",
+    "npm run check:fast",
+    "CI"
   ],
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
     "agentHours": 3
@@ -33,7 +39,7 @@
   "prs": [
     {
       "pr": 399,
-      "note": "recorded"
+      "note": "recorded; implemented, proposal A"
     }
   ],
   "areas": [
