@@ -1,0 +1,2 @@
+### Added
+- `bx-photo-strip` (F-063-T01, for 🗺️ Hobo:B-003): photos as thumbnails (`PhotoStripPhoto`: `id`, `src`, `alt`) with a Remove button each, named with the photo's alt or its `removeLabel`, and a `bx-file-drop` to add more; `filesChosen`, `photoRemoved`, `busy` (a spinner, buttons focusable but inert), `error` (an alert); focus goes to the next Remove button, or the add button, when a removed photo leaves `photos`; `labels` (`PhotoStripLabels`, English by default). `bx-file-drop` gains `focus()`. Nothing breaks.
