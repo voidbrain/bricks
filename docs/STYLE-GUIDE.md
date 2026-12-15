@@ -118,7 +118,7 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 
 | Component | Entry point | Use |
 |---|---|---|
-| `bx-button` | `components` | action button (`primary`, `secondary`, `danger`, `ghost`), `size` `md` or compact `sm` (24 px target, for dense rows), emits `pressed` A button that shows or hides a panel takes `expanded` (aria-expanded) and `controls` (aria-controls) (F-006-T13). |
+| `bx-button` | `components` | action button (`primary`, `secondary`, `danger`, `ghost`), `size` `md` or compact `sm` (24 px target, for dense rows), emits `pressed` A button that shows or hides a panel takes `expanded` (aria-expanded) and `controls` (aria-controls) (F-006-T13). `block` makes the host and its button take the container's width (F-009-T03). |
 | `bx-input` | `components` | single-line text input bound with `[(value)]`, `[formField]` or a reactive form control; sets `aria-invalid` when `invalid`; emits `touch` on blur |
 | `bx-select` | `components` | native select over `SelectOption[]` (with optional `group` rendered as `<optgroup>`), bound like `bx-input`; emits `touch` on blur |
 | `bx-combobox` | `components` | WAI-ARIA filterable select over `ComboboxOption[]` built on `bx-listbox`: optional `group`, `rank` and `hint`, type-to-filter by label, hint and group with the match marked in label and hint (F-018-T03), sort switch (`given`, `alpha`, `rank` highest first), empty-state text, bound like `bx-select`; emits `touch` on blur. The popup is an overlay under the input at the control's width (`--bx-combobox-popover-z`): opening it never moves the page; it always opens downward An option is active as soon as the list opens: the chosen one, else the first enabled one; a typed filter makes its first match active (F-006-T20). |

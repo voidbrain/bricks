@@ -312,6 +312,11 @@ const SPRITE =
         }
       </div>
 
+      <div class="block-button-demo" data-testid="block-button">
+        <bx-button variant="primary" [block]="true">Start camera</bx-button>
+        <bx-button [block]="true">Describe the scene</bx-button>
+      </div>
+
       <h3>File tree</h3>
       <div class="row" data-testid="file-tree-demo">
         <bx-file-tree
@@ -1582,6 +1587,12 @@ const SPRITE =
     /* F-033-T25: the planner as wide as NERV's side panel in the approved mock (about 25rem at 1440 px). */
     .planner-panel {
       max-inline-size: 25rem;
+    }
+    /* F-009-T03: block buttons fill this narrow panel, as in a phone's side panel. */
+    .block-button-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 20rem;
     }
     /* F-006-T11: a short code view and its diff, as wide as the section. */
     .code-view-demo {

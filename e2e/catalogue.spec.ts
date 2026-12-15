@@ -292,6 +292,24 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('a block bx-button fills its container and passes axe in every theme (F-009-T03)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="block-button"]`);
+      const box = await demo.boundingBox();
+      for (const name of ['Start camera', 'Describe the scene']) {
+        const button = await demo.getByRole('button', { name }).boundingBox();
+        expect(Math.round(button!.width), `${theme} ${name}`).toBe(Math.round(box!.width));
+      }
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="block-button"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {
