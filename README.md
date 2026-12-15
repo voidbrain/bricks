@@ -30,6 +30,8 @@ Using it in a project (once published on npm, F-004):
 </body>
 ```
 
+The package also ships its role map, `ui-roles.json` (F-062): for each ARIA role or tag a part builds (tablist, switch, dialog, disclosure, menu, listbox, combobox, toolbar), the `bx-*` part to use. A project's `check:conventions` reads it from the installed package, offline, when `.harness.json` sets `conventions.uiRoles` to `node_modules/@voidbrain/bricks/ui-roles.json`, and reports a component that hand-builds one of those roles.
+
 ## Run it
 
 ```bash
