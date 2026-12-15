@@ -23,6 +23,14 @@
   --bx-hue-deep: #1d5fd1;
   --bx-hue-ink: #0f3069;
 }
+[data-bx-theme='hobo'],
+[data-bx-theme][data-bx-accent='teal'] {
+  --bx-hue-base: #5bb8b5;
+  --bx-hue-tint: #a3dcda;
+  --bx-hue-soft: #7fa6a5;
+  --bx-hue-deep: #1d6f72;
+  --bx-hue-ink: #0e3739;
+}
 [data-bx-theme][data-bx-accent='green'] {
   --bx-hue-base: #22c55e;
   --bx-hue-tint: #8ef0b0;
