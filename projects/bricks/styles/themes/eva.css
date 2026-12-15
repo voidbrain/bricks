@@ -29,7 +29,16 @@
   --bx-series-violet: #9b5cff;
   --bx-font: 'Share Tech Mono', var(--bx-font-mono);
   --bx-radius: var(--bx-radius-0);
-  --bx-radius-badge: var(--bx-radius-0);
+  --bx-radius-badge: 1px;
+  /* 𖣂 NERV:B-405 (owner 2026-12-14: "must have exact old eva style"): the spacing of NERV's old EVA dashboard
+     (web/public/dashboard): controls 4px 8px (small 2px 6px), badges 1px 6px, the card's header bar 5px 10px over an
+     8px body, tight lines at 1.4. The type scale stays the base one, so chart text keeps its readable sizes (B-005). */
+  --bx-line-height-tight: 1.4;
+  --bx-control-padding: var(--bx-space-1) var(--bx-space-2);
+  --bx-control-padding-sm: 2px 6px;
+  --bx-badge-padding: 1px 6px;
+  --bx-card-padding: var(--bx-space-2);
+  --bx-card-header-padding: 5px 10px;
   --bx-card-title: var(--bx-brand-fg);
   --bx-card-header-bg: var(--bx-brand-bg);
   --bx-card-header-fg: var(--bx-brand-fg);
