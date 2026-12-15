@@ -4,11 +4,12 @@
   "parent": "B-029",
   "title": "Catalogue menu tests open bx-menu with a real MouseEvent, so the point placement is tested",
   "goal": "The e2e tests that open a bx-menu at a point (F-030-T01, B-027-T01, B-029-T01) pass a contextmenu MouseEvent with its coordinates, and check the menu stands at the point, clamped inside the screen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-11 by B-029-T01 (Queue A batch 17): Playwright area.dispatchEvent('contextmenu', { clientX, clientY }) makes a plain Event without coordinates, so these tests never placed the menu at a point: the F-030-T01 corner check passed with the menu at its static place (before B-029-T01) or its anchor (after)",
     "The tests dispatch new MouseEvent('contextmenu', { clientX, clientY, bubbles: true }) (or use a real right click) and check the menu box starts at the point, or ends inside the screen near a corner; every theme; axe",
-    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)",
+    "2026-12-14, closed (closing sweep): #237, #239, #241 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (6 test and 24 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.22.0 (tag on GitHub)"
   ],
   "dependsOn": [
     "B-029-T01"
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5,
     "ownerHours": 0
