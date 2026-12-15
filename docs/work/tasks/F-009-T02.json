@@ -4,10 +4,11 @@
   "parent": "F-009",
   "title": "Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it",
   "goal": "FPVBuddy can switch once on Angular 22",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/adoption/fpvbuddy.md with the Angular 22 prerequisite",
-    "Released in a published version named here"
+    "Released in a published version named here",
+    "2026-12-15, implemented on branch queue/bx-1215 (Queue BX, no PR yet: PR freeze, the coordinator opens it): docs/adoption/fpvbuddy.md, measured read-only against FPVBuddy origin/main 9748c91 (Angular ^22.3.0, bricks 0.33.0): the Angular 22 prerequisite (met by FPVBuddy:F-007-T03), the theme load order with FPVBuddy's own fpvbuddy-theme.css (kept local: no owner decision moves it into bricks), the components left (G1 bottom nav, G2 chip filter, G3 display font, F-009-T03 block button) and lessons. Released in the next published version, named here when published: the release is the owner's"
   ],
   "dependsOn": [
     "F-009-T01",
