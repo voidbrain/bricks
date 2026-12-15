@@ -6,6 +6,8 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-15
+
 ### Added
 - `bx-language-switch` (F-070-T01, for FPVBuddy:F-108-T02): a named radio group of language codes (`EN | IT` by default; `options` for others) on native radios, so Tab and the arrow keys are the browser's; `[(value)]` carries the code, `label` names the group in the host's language, `disabled`; each option is named by its language in its own words. Nothing breaks.
 - `bx-mock-compare` (F-052-T01 and T02, for 𖣂 NERV:F-181-T34 and 🗿 Clay:F-001-T04): approved mock pictures (`MockPicture`: `src`, `alt`, `caption`, an optional `date` with its ISO `datetime`) beside the latest built screenshot, or an empty slot that says `emptyLabel`, in a grid that wraps at 320 px; a match line in the host's words (`state`), coloured by `matches` and never by colour alone. With a screenshot, a Beside | Over switch (`[(mode)]`): Over lays the screenshot on the chosen mock picture (`[(chosen)]`, a Mock select when there are several) with a labelled fade slider 0 to 100 % (`[(fade)]`, keyboard and pointer).
