@@ -542,8 +542,9 @@ export class BxBatchBand {
     const w = this.words();
     return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
   });
-  protected readonly hoursText = computed(
-    () => `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
+  /** F-033-T28: a done batch has nothing left, so it says no hours left. */
+  protected readonly hoursText = computed(() =>
+    this.batch().status === 'done' ? '' : `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
   );
   /** F-033-T21: the head's words after the badge: "21:30 · 3/10 · 9 h left". */
   protected readonly metaText = computed(() =>
@@ -553,7 +554,7 @@ export class BxBatchBand {
   // queue is not shown, so it comes last or follows the status), so it contains the visible text.
   protected readonly name = computed(() => {
     const { label, queue, time } = this.batch();
-    const counts = [this.doneText(), this.hoursText()];
+    const counts = [this.doneText(), this.hoursText()].filter(Boolean);
     if (this.genes()) return [label, this.statusWord(), queue, ...counts].join(', ');
     const words = [this.statusWord(), ...(time ? [time] : []), ...counts];
     return (this.showQueue() ? [label, queue, ...words] : [label, ...words, queue]).join(', ');

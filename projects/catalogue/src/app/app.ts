@@ -2170,6 +2170,15 @@ export class App {
   }
   protected readonly riverBatches: readonly RiverBatch[] = [
     { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
+    // F-033-T28: a past batch in no train, under its day line after that day's train.
+    {
+      ...this.batchBands[0]!,
+      id: 'r-8',
+      label: 'B·0',
+      queue: 'Queue B',
+      zone: 'past',
+      day: 'Tue 9 Dec',
+    },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },

@@ -126,6 +126,8 @@ export interface RiverTrain {
   readonly expectedMerge?: string;
   /** F-033-T27: when the train started, in the host's words ("22:10"), after `labels.started`. */
   readonly started?: string;
+  /** F-033-T28: when it landed (epoch ms): a past batch with no train sits before the first train landed after it. */
+  readonly at?: number;
 }
 
 /** A job state's default word (F-033-T17): a cancelled job had no runner. */
@@ -639,7 +641,7 @@ export function riverAllLinks(
           }
           @if (zone !== 'queued' || !timed()) {
           <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
-            @if (zone === 'past' && pastGroups().length) {
+            @if (zone === 'past' && landed().length) {
               <!-- F-033-T19: older trains are above; each landed train is one row. -->
               <p class="bx-rv-past-head" aria-hidden="true">
                 <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>&ngsp;
@@ -649,12 +651,27 @@ export function riverAllLinks(
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
             @if (zone === 'past') {
-              @for (g of pastGroups(); track g.train.id) {
+              @for (g of pastGroups(); track g.key) {
                 @if (g.dayLine) {
                   <p class="bx-rv-dayline">
-                    <bx-icon name="calendar" /><span>{{ g.train.day }}</span>
+                    <bx-icon name="calendar" /><span>{{ g.day }}</span>
                   </p>
                 }
+                @if (!g.train) {
+                  <div class="bx-rv-past-day" role="group" [attr.data-past-day]="g.day" [attr.aria-label]="g.day">
+                    <div class="bx-rv-cols">
+                      @for (q of columns(); track q) {
+                        <div class="bx-rv-col">
+                          @for (b of g.batches; track b.id) {
+                            @if (b.queue === q) {
+                              <ng-container *ngTemplateOutlet="band; context: { $implicit: b }" />
+                            }
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                } @else {
                 <div
                   class="bx-rv-past"
                   role="group"
@@ -687,6 +704,7 @@ export function riverAllLinks(
                     }
                   }
                 </div>
+                }
               }
             }
             @if (zone === 'future') {
@@ -1125,6 +1143,7 @@ export function riverAllLinks(
       cursor: pointer;
     }
     .bx-rv-past,
+    .bx-rv-past-day,
     .bx-rv-train {
       display: grid;
       gap: var(--bx-space-1);
@@ -1603,21 +1622,61 @@ export class BxRiver {
     );
     return prs.length ? prs.join(' · ') : null;
   }
+  protected readonly landed = computed(() => this.trains().filter((t) => t.landed));
+  /** F-033-T28: the past batches with no landed train but a day, one group per day, in time order. */
+  private readonly pastDays = computed(() => {
+    const out = new Map<string, RiverBatch[]>();
+    const loose = this.batches()
+      .filter((b) => b.zone === 'past' && b.day !== undefined && !this.isCarried(b))
+      .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
+    for (const b of loose) out.set(b.day!, [...(out.get(b.day!) ?? []), b]);
+    return out;
+  });
+  private isCarried(b: RiverBatch): boolean {
+    return b.train !== undefined && this.landed().some((t) => t.id === b.train);
+  }
   /**
    * The landed trains in order, each with its past batches, a day line when its day differs from the one before, and
-   * whether its row is open (F-033-T19).
+   * whether its row is open (F-033-T19). F-033-T28: each day's past batches with no train come before the first train
+   * that landed after them (by `at` and `start`), else after the last train of their day, else last.
    */
   protected readonly pastGroups = computed(() => {
-    let day: string | undefined;
     const open = this.pastOpen();
-    return this.trains()
-      .filter((t) => t.landed)
-      .map((train) => {
-        const dayLine = train.day !== undefined && train.day !== day;
-        day = train.day ?? day;
-        const batches = this.batches().filter((b) => b.zone === 'past' && b.train === train.id);
-        return { train, dayLine, batches, open: open.has(train.id) };
-      });
+    const trains = this.landed();
+    // slots[i]: the day groups before train i; slots[trains.length]: after the last train.
+    const slots = [...trains, null].map(() => [] as { day: string; batches: RiverBatch[] }[]);
+    for (const [day, batches] of this.pastDays()) {
+      const start = batches[0]!.start;
+      let i = trains.findIndex((t) => t.at !== undefined && start !== undefined && t.at > start);
+      if (i < 0) i = trains.map((t) => t.day).lastIndexOf(day) + 1 || trains.length;
+      slots[i]!.push({ day, batches });
+    }
+    const dayGroup = (g: { day: string; batches: RiverBatch[] }) => ({
+      key: `day:${g.day}`,
+      day: g.day as string | undefined,
+      train: null,
+      batches: g.batches,
+      open: false,
+    });
+    const groups = [
+      ...trains.flatMap((train, i) => [
+        ...slots[i]!.map(dayGroup),
+        {
+          key: train.id,
+          day: train.day,
+          train,
+          batches: this.batches().filter((b) => b.zone === 'past' && b.train === train.id),
+          open: open.has(train.id),
+        },
+      ]),
+      ...slots[trains.length]!.map(dayGroup),
+    ];
+    let day: string | undefined;
+    return groups.map((g) => {
+      const dayLine = g.day !== undefined && g.day !== day;
+      day = g.day ?? day;
+      return { ...g, dayLine };
+    });
   });
   protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
   protected readonly parkedItems = computed(() => this.parked().map(blockerItem));
@@ -1722,6 +1781,7 @@ export class BxRiver {
     );
     for (const b of this.batches()) {
       if (b.zone === 'past' && b.train !== undefined && landed.has(b.train)) continue;
+      if (b.zone === 'past' && b.day !== undefined) continue;
       out[b.zone].push(b);
     }
     return out;

@@ -315,7 +315,8 @@ describe('BxRiver', () => {
     expect(bands.length).toBe(batches.length);
     for (const text of bands) {
       expect(text).toMatch(/\d+\/10 fatti/);
-      expect(text).toMatch(/\d+ h rimaste/);
+      // F-033-T28 (deliberate change): a past band (a1) leaves out hours left.
+      if (!text.includes('A1')) expect(text).toMatch(/\d+ h rimaste/);
       expect(text).not.toContain('h left');
     }
     expect(el.textContent).toContain('in corso');
@@ -497,7 +498,8 @@ describe('BxRiver', () => {
       'q1',
       'Tue 9 Dec',
       't1',
-      'q2 q3',
+      // The group draws its bands by queue column: q3 (Queue A) before q2 (Queue B).
+      'q3 q2',
       't2',
       'Wed 10 Dec',
       't3',
