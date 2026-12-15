@@ -12,3 +12,4 @@ export * from './choice-card';
 export * from './form-card';
 export * from './board-card';
 export * from './surface-renderer';
+export * from './wiring-board';
