@@ -328,7 +328,7 @@ export function placeholder(fill: string): string {
   );
 }
 
-function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
+export function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
   return { version: 1, component: 'nerv-status-card', props: { title, detail, status } };
 }
 

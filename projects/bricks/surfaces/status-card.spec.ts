@@ -36,15 +36,15 @@ describe('bx-status-card labels (F-084-T01, for 𖣂 NERV:F-130-T19)', () => {
   });
 
   it("says the status in the consumer's words, the prefix inside the badge's accessible name", async () => {
-    const it: Partial<StatusLabels> = {
+    const italian: Partial<StatusLabels> = {
       status: 'Stato',
       ok: 'ok',
       waiting: 'in attesa',
       error: 'errore',
     };
-    expect(badge(await card(payload('ok'), it))).toBe('Stato: ok');
-    expect(badge(await card(payload('waiting'), it))).toBe('Stato: in attesa');
-    expect(badge(await card(payload('error'), it))).toBe('Stato: errore');
+    expect(badge(await card(payload('ok'), italian))).toBe('Stato: ok');
+    expect(badge(await card(payload('waiting'), italian))).toBe('Stato: in attesa');
+    expect(badge(await card(payload('error'), italian))).toBe('Stato: errore');
     expect(badge(await card(payload('ok'), { status: 'Status' }))).toBe('Status: ok');
   });
 
@@ -59,15 +59,15 @@ describe('bx-status-card labels (F-084-T01, for 𖣂 NERV:F-130-T19)', () => {
     expect(en.querySelector('h3')?.textContent).toBe('Status');
     expect(en.querySelector('.detail')?.textContent).toBe('Invalid surface');
     expect(badge(en)).toBe('error');
-    const it = await card(other, {
+    const itEl = await card(other, {
       status: 'Stato',
       error: 'errore',
       fallbackTitle: 'Stato',
       invalid: 'Superficie non valida',
     });
-    expect(it.querySelector('h3')?.textContent).toBe('Stato');
-    expect(it.querySelector('.detail')?.textContent).toBe('Superficie non valida');
-    expect(badge(it)).toBe('Stato: errore');
+    expect(itEl.querySelector('h3')?.textContent).toBe('Stato');
+    expect(itEl.querySelector('.detail')?.textContent).toBe('Superficie non valida');
+    expect(badge(itEl)).toBe('Stato: errore');
   });
 });
 

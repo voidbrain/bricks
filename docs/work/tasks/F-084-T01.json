@@ -4,7 +4,7 @@
   "parent": "F-084",
   "title": "bx-status-card labels input and bx-surface labels.status, failing spec first",
   "goal": "bx-status-card labels input and bx-surface labels.status, failing spec first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-status-card takes labels (status prefix, ok, waiting, error, fallback title, invalid text; English defaults), bx-surface passes labels.status; a consumer shows 'Stato: ok', the badge's accessible name includes the prefix; nothing changes for a consumer that passes nothing; unit spec, browser axe in every theme, catalogue demo in Italian and English, style-guide row, changelog fragment"
   ],
