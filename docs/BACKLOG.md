@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 200.5 h agent + 0.25 h owner across 114 open steps of 34 features and 23 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 200.75 h agent + 0.25 h owner across 115 open steps of 34 features and 24 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -104,6 +104,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+### <a id="b-068"></a>[🐞 B-068](#top)
+
+**Search popover axe test (B-015-T01) runs past its 30 s timeout on CI**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-068-T01 — Give the search popover axe test a 90 s timeout, as the other every-theme axe groups have (Planned).
+
+| | |
+|---|---|
+| **Issue** | e2e/catalogue.spec.ts 'search popover (B-015-T01)' runs axe three times in each theme (12 passes over the catalogue page) and since 2026-12-15 (main at 09050d69, after #330) it exceeds Playwright's 30 s test timeout on CI runners; the page is then closed mid-axe ('browserContext.newPage: Target page, context or browser has been closed'). It failed on main (run 49489607601) and on nine PR and train runs that day, blocking every landing. |
+| **Reproduce** | Run CI on main at 09050d69 or later: the Browser suite fails with 'Test timeout of 30000ms exceeded' in that test. |
+| **Check** | The test gets the same 90 s budget as the other every-theme axe groups, and the Browser suite passes on CI for main. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-068-t01"></a>B-068-T01 — Give the search popover axe test a 90 s timeout, as the other every-theme axe groups have | — | 0 h | 0.25 h | Planned | library | [PR #403](https://github.com/voidbrain/bricks/pull/403) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-068.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-068-T01: [PR #403](https://github.com/voidbrain/bricks/pull/403) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 
