@@ -912,7 +912,9 @@ export function riverAllLinks(
       }
     </ng-template>
   `,
-  styles: `
+  // B-060-T01: two sheets in order (layout and lanes; past rows, trains, PRs and jobs), each under the 8 kB budget.
+  styles: [
+    `
     :host {
       display: block;
       min-inline-size: 0;
@@ -1124,6 +1126,8 @@ export function riverAllLinks(
       text-align: start;
       cursor: pointer;
     }
+  `,
+    `
     .bx-rv-past,
     .bx-rv-train {
       display: grid;
@@ -1382,6 +1386,7 @@ export function riverAllLinks(
       pointer-events: none;
     }
   `,
+  ],
 })
 export class BxRiver {
   /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
