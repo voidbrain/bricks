@@ -24,6 +24,16 @@ Using it in a project (once published on npm, F-004):
 @import '@voidbrain/bricks/styles/bricks.css';
 ```
 
+The terminal only: xterm.js is an optional peer, so an app using the terminal (style guide, UI families) installs it and imports its styles too.
+
+```sh
+npm install @xterm/xterm @xterm/addon-fit
+```
+
+```css
+@import '@voidbrain/bricks/styles/terminal.css';
+```
+
 ```html
 <body data-bx-theme="eva" data-bx-mode="light" data-bx-accent="blue">
   <bx-surface [surface]="payload" (rejected)="log($event)" (checklistToggle)="save($event)" />

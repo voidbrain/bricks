@@ -364,7 +364,11 @@ const SPRITE =
       </div>
 
       <h3>Terminal</h3>
-      <p class="hint">Typed keys and pastes come back as the host's echo; no shell behind it.</p>
+      <p class="hint">
+        Typed keys and pastes come back as the host's echo; no shell behind it. An app using it installs
+        <code>&#64;xterm/xterm</code> and <code>&#64;xterm/addon-fit</code> and imports
+        <code>&#64;voidbrain/bricks/styles/terminal.css</code>.
+      </p>
       <div data-testid="terminal">
         <bx-terminal
           #term
