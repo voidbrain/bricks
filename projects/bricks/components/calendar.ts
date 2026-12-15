@@ -723,7 +723,11 @@ function mondayOf(day: number): number {
       --bx-icon-size: 1em;
       flex: none;
     }
+    /* B-044-T02: the time paints above the chip's absolutely placed state words (a night's .bx-sr-only), which sit
+       over it otherwise and leave axe unable to judge the time's contrast. */
     .bx-cal-chip-time {
+      position: relative;
+      z-index: 1;
       white-space: nowrap;
     }
     .bx-cal-chip-words {

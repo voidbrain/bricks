@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-061-T02",
+  "parent": "F-061",
+  "title": "bx-popover: one popover part for bx-toolbar-overflow and bx-filter-chip",
+  "goal": "One popover part instead of two copies of the same panel, Escape and outside-click code",
+  "status": "planned",
+  "acceptance": [
+    "Found by F-061-T01 (#345, design review 2026-12-14): bx-filter-chip copies bx-toolbar-overflow's popover panel and its close() and outside() code; two copies now. Searched Bricks' records, steps and open PRs 2026-12-14: no popover or overlay step fits (B-002-T01 is the combobox popup, B-015-T01 search-popover axe)",
+    "bx-popover in projects/bricks/components: a panel under its anchor (start or end edge), role group named by a label input, hidden when closed, on --bx-combobox-popover-z; Escape (stopped there) or a click outside closes it, focus inside returns to the opener",
+    "bx-toolbar-overflow and bx-filter-chip use it; a refactor: no behaviour change, the same unit and browser tests pass unchanged before and after",
+    "Catalogue, style-guide line, CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "e2e/**",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-061.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed, against F-061-T01 (2 h). Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ]
+}

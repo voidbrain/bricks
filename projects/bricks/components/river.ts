@@ -278,6 +278,8 @@ export interface RiverLabels {
   readonly prs: string;
   readonly pr: string;
   readonly trainChecks: string;
+  /** B-055-T01: said after a PR link, which opens in a new tab. */
+  readonly newTab: string;
   /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
   readonly merged: string;
   /** F-033-T27: before a landing train's `started` time, "started 22:10". */
@@ -352,6 +354,7 @@ const DEFAULT_LABELS: RiverLabels = {
   prs: 'PRs',
   pr: 'PR',
   trainChecks: 'checks {state}',
+  newTab: 'opens in a new tab',
   merged: '{merged} of {total} merged',
   started: 'started',
   pool: 'Not in a batch yet',
@@ -672,7 +675,7 @@ export function riverAllLinks(
                     class="bx-rv-past-row"
                     [attr.aria-expanded]="g.open"
                     [attr.title]="pastTitle(g.train)"
-                    (click)="togglePast(g.train.id)"
+                    (click)="togglePast(g.train); trainOpen.emit(g.train)"
                   >
                     {{ pastText(g.train) }}
                   </button>
@@ -788,8 +791,11 @@ export function riverAllLinks(
     <ng-template #train let-t>
       <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
         <p class="bx-rv-train-head">
-          <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
-          <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>&ngsp;
+          <!-- B-055-T01: the head is one button, named by the label and the checks; it emits trainOpen. -->
+          <button type="button" class="bx-rv-train-open" (click)="trainOpen.emit(t)">
+            <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
+            <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>
+          </button>&ngsp;
           @if (t.reruns !== undefined) {
             <span class="bx-rv-train-reruns">{{ rerunText(t.reruns) }}</span>&ngsp;
           }
@@ -833,7 +839,9 @@ export function riverAllLinks(
               <span class="bx-rv-pr-project">{{ pr.projectLabel }}</span>&ngsp;
             }
             @if (pr.href) {
-              <a [href]="pr.href">{{ pr.label }}</a>&ngsp;
+              <a [href]="pr.href" target="_blank" rel="noopener"
+                >{{ pr.label }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
+              >&ngsp;
             } @else {
               <span>{{ pr.label }}</span>&ngsp;
             }
@@ -962,6 +970,23 @@ export function riverAllLinks(
       border-color: var(--bx-accent);
       color: var(--bx-accent);
     }
+    .bx-rv-train-open {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-surface);
+      color: var(--bx-text);
+      font: inherit;
+      cursor: pointer;
+    }
+    .bx-rv-train-open:hover {
+      border-color: var(--bx-accent);
+    }
+    .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
     .bx-rv-nowbtn:focus-visible,
     .bx-rv-stack:focus-visible,
@@ -1420,6 +1445,8 @@ export class BxRiver {
   readonly selected = model<string | null>(null);
 
   readonly open = output<RiverBatch>();
+  /** B-055-T01: a train's head (landing) or past row (landed), with the train, as a band's click emits `open`. */
+  readonly trainOpen = output<RiverTrain>();
   /** A Blocked row's id (F-033-T06). */
   readonly blockerOpen = output<string>();
   /** A pool chip's, a Parked row's (F-033-T08) or a stacked band's step card's step id (B-041). */
@@ -1579,9 +1606,9 @@ export class BxRiver {
   }
   /** F-033-T19: the landed trains opened by a click on their row. */
   private readonly pastOpen = signal<ReadonlySet<string>>(new Set());
-  protected togglePast(id: string): void {
+  protected togglePast(t: RiverTrain): void {
     const next = new Set(this.pastOpen());
-    if (!next.delete(id)) next.add(id);
+    if (!next.delete(t.id)) next.add(t.id);
     this.pastOpen.set(next);
   }
   /** F-033-T19: a landed train's row: "Train #1471 · landed 19:40 · 2 PRs · checks passed". */

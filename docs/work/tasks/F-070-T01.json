@@ -4,10 +4,11 @@
   "parent": "F-070",
   "title": "bx-language-switch (en, it) with keyboard and screen-reader names, tested and released",
   "goal": "Bricks ships a language-switch component (en, it) the app can use",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A `bx-language-switch` with `[(value)]`, `options` (default English and Italiano), `label` (the group's name in the host's language) and `disabled`; native radio inputs, so Tab and the arrow keys are the browser's; each option named by its language in its own words; no new token",
-    "2026-12-14, implemented: spec committed failing first (7 tests), a Playwright check in the catalogue (arrow key chooses, the host reads the value and relabels the group, axe clean), STYLE-GUIDE row and CHANGELOG entry. Screenshots en and it: the catalogue's Language switch section. Not yet released: the release publishes it and FPVBuddy F-108-T03 then bumps @voidbrain/bricks."
+    "2026-12-14, implemented: spec committed failing first (7 tests), a Playwright check in the catalogue (arrow key chooses, the host reads the value and relabels the group, axe clean), STYLE-GUIDE row and CHANGELOG entry. Screenshots en and it: the catalogue's Language switch section. Not yet released: the release publishes it and FPVBuddy F-108-T03 then bumps @voidbrain/bricks.",
+    "2026-12-15, closed: released in Bricks 0.34.0 (tag v0.34.0 on main 72a5e367, train #405 with release PR #401; release.yml run 49539932497 published @voidbrain/bricks@0.34.0 with provenance after the npm-environment approval)"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,7 +36,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-14",
     "agentHours": 0
   },
@@ -44,6 +45,14 @@
     {
       "pr": 389,
       "note": "recorded"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
+    },
+    {
+      "pr": 408,
+      "note": "closed on the v0.34.0 release"
     }
   ],
   "areas": [
