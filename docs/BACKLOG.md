@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 215.25 h agent + 0.25 h owner across 120 open steps of 35 features and 26 other records. 3 h of actual effort recorded on 2 steps. Generated from the task files.
+**Remaining effort:** 221.25 h agent + 0.25 h owner across 125 open steps of 38 features and 28 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -748,6 +748,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-066"></a>[🐞 B-066](#top)
+
+**Browser tests share port 4300, so two worktrees running them at once test each other's build**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-066-T01 — Port from BRICKS&#95;E2E&#95;PORT, no reuse of another worktree's server, docs note, test (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | playwright.config.ts hard-codes port 4300 for the catalogue test server (and e2e/serve.mjs reads PORT, default 4300); with reuseExistingServer on outside CI, a second lane reuses the first lane's server. 2026-12-15: one lane's browser tests ran against another lane's build and reported false failures. |
+| **Reproduce** | Start npm run e2e (or the Playwright suite) in worktree A, then in worktree B while A's server is up: B's tests run against A's build. |
+| **Check** | Two worktrees run the browser suite at the same time, each against its own build; a test fails if the config reuses a server that serves another worktree. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-066-t01"></a>B-066-T01 — Port from BRICKS&#95;E2E&#95;PORT, no reuse of another worktree's server, docs note, test | — | 0.75 h so far (stated) | 0 h | Implemented; verification pending | maintenance | [PR #404](https://github.com/voidbrain/bricks/pull/404) recorded |
+| 🟢 Small | **Total** | — | 0.75 h | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-066.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-066-T01: [PR #404](https://github.com/voidbrain/bricks/pull/404) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
 ### <a id="f-036"></a>[✨ F-036](#top)
 
 **The surface contract as a framework-free entry point**
@@ -1015,9 +1056,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-054-T01 — Let a host draw bx-river's Zoom and Now in its own toolbar (Planned).
+💻 **→** Next: B-054-T01 — Let a host draw bx-river's Zoom and Now in its own toolbar (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1029,7 +1070,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-054-t01"></a>B-054-T01 — Let a host draw bx-river's Zoom and Now in its own toolbar | — | 0 h | 2 h | Planned | library | [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded |
+| 🟡 Medium | <a id="b-054-t01"></a>B-054-T01 — Let a host draw bx-river's Zoom and Now in its own toolbar | — | 0 h | 2 h | Implemented; verification pending | library | [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded; [PR #376](https://github.com/voidbrain/bricks/pull/376) implemented; started by a NERV API job, stewarded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -1039,7 +1080,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-054-T01: [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded. — |
+| PR / evidence | Steps: B-054-T01: [PR #304](https://github.com/voidbrain/bricks/pull/304) recorded; [PR #376](https://github.com/voidbrain/bricks/pull/376) implemented; started by a NERV API job, stewarded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -1542,7 +1583,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-006-t12"></a>F-006-T12 — bx-git-graph: commits in lanes with branch chips | 2 h | 0 h | 2 h | Planned | adoption | [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded |
 | 🟡 Medium | <a id="f-006-t22"></a>F-006-T22 — bx-toolbar: a ⋯ overflow that holds the controls a narrow row cannot fit | — | 0 h | 2 h | Implemented; verification pending | library | [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 |
 | 🟡 Medium | <a id="f-006-t23"></a>F-006-T23 — bx-stat tone input and action slot | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #340](https://github.com/voidbrain/bricks/pull/340) recorded; [PR #346](https://github.com/voidbrain/bricks/pull/346) implemented |
-| 🟡 Medium | <a id="f-006-t24"></a>F-006-T24 — bx-chat-popover keeps clear of the page's own bottom panel | — | 0 h | 1.5 h | Planned | library | [PR #360](https://github.com/voidbrain/bricks/pull/360) recorded |
+| 🟡 Medium | <a id="f-006-t24"></a>F-006-T24 — bx-chat-popover keeps clear of the page's own bottom panel | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #360](https://github.com/voidbrain/bricks/pull/360) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation |
 | 🟢 Small | <a id="f-006-t25"></a>F-006-T25 — bx-icon-button: a tap opens and closes its tooltip on touch devices | — | 0 h | 1 h | Planned | library | [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded |
 | 🟣 Very large | **Total** | 38.5 h (18 of 25 steps) | 0 h (0 of 25 steps recorded) | 10 h | 19 of 25 completed | | |
 
@@ -1579,7 +1620,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #13](https://github.com/voidbrain/bricks/pull/13) NERV UI inventory against bricks 0.3.0, recorded in F-006 (feeds nerv:F-130) · F-006-T02: [PR #20](https://github.com/voidbrain/bricks/pull/20) theme simple, data-bx-mode and data-bx-accent (20 combinations), catalogue switcher · F-006-T03: [PR #192](https://github.com/voidbrain/bricks/pull/192) · F-006-T04: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #16](https://github.com/voidbrain/bricks/pull/16) bx-card header (heading, meta slot, eva bar and glow tokens) and bx-stat · F-006-T05: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #17](https://github.com/voidbrain/bricks/pull/17) compact button, outlined/dashed badge, meter, disclosure, inline alert, bx-sr-only, bx-columns-phone · F-006-T06: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack · F-006-T07: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) · F-006-T08: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens · F-006-T09: [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded; [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #225](https://github.com/voidbrain/bricks/pull/225) batch 11; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T10: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded; [PR #197](https://github.com/voidbrain/bricks/pull/197) · F-006-T11: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T12: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T13: [PR #195](https://github.com/voidbrain/bricks/pull/195) · F-006-T14: [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons · F-006-T15: [PR #146](https://github.com/voidbrain/bricks/pull/146) implemented · F-006-T16: [PR #169](https://github.com/voidbrain/bricks/pull/169); [PR #193](https://github.com/voidbrain/bricks/pull/193) · F-006-T17: [PR #171](https://github.com/voidbrain/bricks/pull/171); [PR #174](https://github.com/voidbrain/bricks/pull/174) · F-006-T18: [PR #180](https://github.com/voidbrain/bricks/pull/180); [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T19: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T20: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T21: [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile; [PR #390](https://github.com/voidbrain/bricks/pull/390) closing sweep · F-006-T22: [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 · F-006-T23: [PR #340](https://github.com/voidbrain/bricks/pull/340) recorded; [PR #346](https://github.com/voidbrain/bricks/pull/346) implemented · F-006-T24: [PR #360](https://github.com/voidbrain/bricks/pull/360) recorded · F-006-T25: [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded. — |
+| PR / evidence | Steps: F-006-T01: [PR #13](https://github.com/voidbrain/bricks/pull/13) NERV UI inventory against bricks 0.3.0, recorded in F-006 (feeds nerv:F-130) · F-006-T02: [PR #20](https://github.com/voidbrain/bricks/pull/20) theme simple, data-bx-mode and data-bx-accent (20 combinations), catalogue switcher · F-006-T03: [PR #192](https://github.com/voidbrain/bricks/pull/192) · F-006-T04: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #16](https://github.com/voidbrain/bricks/pull/16) bx-card header (heading, meta slot, eva bar and glow tokens) and bx-stat · F-006-T05: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #17](https://github.com/voidbrain/bricks/pull/17) compact button, outlined/dashed badge, meter, disclosure, inline alert, bx-sr-only, bx-columns-phone · F-006-T06: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #18](https://github.com/voidbrain/bricks/pull/18) bx-timeline, bx-timeline-item, bx-avatar, bx-avatar-stack · F-006-T07: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #19](https://github.com/voidbrain/bricks/pull/19) bx-message-log, bx-message, bx-composer, bx-listbox (slash-command combobox) · F-006-T08: [PR #14](https://github.com/voidbrain/bricks/pull/14) plan addition; [PR #21](https://github.com/voidbrain/bricks/pull/21) --bx-brand-&#42; and --bx-series-&#42; semantic tokens · F-006-T09: [PR #94](https://github.com/voidbrain/bricks/pull/94) recorded; [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #225](https://github.com/voidbrain/bricks/pull/225) batch 11; [PR #231](https://github.com/voidbrain/bricks/pull/231) 0.21.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T10: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded; [PR #197](https://github.com/voidbrain/bricks/pull/197) · F-006-T11: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T12: [PR #95](https://github.com/voidbrain/bricks/pull/95) recorded · F-006-T13: [PR #195](https://github.com/voidbrain/bricks/pull/195) · F-006-T14: [PR #125](https://github.com/voidbrain/bricks/pull/125) failing tests first (8fc84b8), then bx-icon-button and the Workshop icons · F-006-T15: [PR #146](https://github.com/voidbrain/bricks/pull/146) implemented · F-006-T16: [PR #169](https://github.com/voidbrain/bricks/pull/169); [PR #193](https://github.com/voidbrain/bricks/pull/193) · F-006-T17: [PR #171](https://github.com/voidbrain/bricks/pull/171); [PR #174](https://github.com/voidbrain/bricks/pull/174) · F-006-T18: [PR #180](https://github.com/voidbrain/bricks/pull/180); [PR #219](https://github.com/voidbrain/bricks/pull/219) batch 3; [PR #220](https://github.com/voidbrain/bricks/pull/220) 0.20.0 release; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T19: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T20: [PR #188](https://github.com/voidbrain/bricks/pull/188); [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-006-T21: [PR #238](https://github.com/voidbrain/bricks/pull/238) NERV Queue A batch 18; [PR #239](https://github.com/voidbrain/bricks/pull/239) Queue A batch 19; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile; [PR #390](https://github.com/voidbrain/bricks/pull/390) closing sweep · F-006-T22: [PR #311](https://github.com/voidbrain/bricks/pull/311) recorded; [PR #314](https://github.com/voidbrain/bricks/pull/314) implemented, Queue A river mock 2; [PR #315](https://github.com/voidbrain/bricks/pull/315) release 0.33.0 · F-006-T23: [PR #340](https://github.com/voidbrain/bricks/pull/340) recorded; [PR #346](https://github.com/voidbrain/bricks/pull/346) implemented · F-006-T24: [PR #360](https://github.com/voidbrain/bricks/pull/360) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation · F-006-T25: [PR #374](https://github.com/voidbrain/bricks/pull/374) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -2187,9 +2228,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-058-T01 — Make the B-056 routing timing test robust to machine load (Planned).
+💻 **→** Next: B-058-T01 — Make the B-056 routing timing test robust to machine load (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2201,8 +2242,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-058-t01"></a>B-058-T01 — Make the B-056 routing timing test robust to machine load | — | 0 h | 0.5 h | Planned | library | [PR #351](https://github.com/voidbrain/bricks/pull/351) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-058-t01"></a>B-058-T01 — Make the B-056 routing timing test robust to machine load | — | 0.75 h so far (stated) | 0 h | Implemented; verification pending | library | [PR #351](https://github.com/voidbrain/bricks/pull/351) recorded; [PR #404](https://github.com/voidbrain/bricks/pull/404) recorded |
+| 🟢 Small | **Total** | — | 0.75 h | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -2211,7 +2252,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-058-T01: [PR #351](https://github.com/voidbrain/bricks/pull/351) recorded. — |
+| PR / evidence | Steps: B-058-T01: [PR #351](https://github.com/voidbrain/bricks/pull/351) recorded; [PR #404](https://github.com/voidbrain/bricks/pull/404) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -2228,9 +2269,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-059-T01 — README entry-point table: name every family and link the catalogue and the style guide (Planned).
+💻 **→** Next: B-059-T01 — README entry-point table: name every family and link the catalogue and the style guide (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2242,7 +2283,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-059-t01"></a>B-059-T01 — README entry-point table: name every family and link the catalogue and the style guide | — | 0 h | 0.5 h | Planned | library | [PR #378](https://github.com/voidbrain/bricks/pull/378) recorded by the 2026-12-14 full audit |
+| 🟢 Small | <a id="b-059-t01"></a>B-059-T01 — README entry-point table: name every family and link the catalogue and the style guide | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #378](https://github.com/voidbrain/bricks/pull/378) recorded by the 2026-12-14 full audit |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -2258,6 +2299,95 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-063"></a>[🐞 B-063](#top)
+
+**bx-menu does not re-place itself when its items change while it is open**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-063-T01 — Re-place an open bx-menu when its items change (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-185-T28 (2026-12-14): the Suggest runner item changes while the card menu is open; bx-menu places itself only when it opens, so NERV redraws the open menu with focus kept on its trigger as a workaround. |
+| **Reproduce** | Open a bx-menu near the viewport edge and add items while it is open: the menu runs off screen until reopened. |
+| **Check** | Test committed failing first: an open bx-menu whose items change re-places within the viewport and keeps focus; NERV then drops its workaround |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-063-t01"></a>B-063-T01 — Re-place an open bx-menu when its items change | — | 0 h | 1 h | Planned | library |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-063.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-067"></a>[🐞 B-067](#top)
+
+**Suspected flake: e2e river-lines.spec failed once in a full npm test**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | 2026-12-15, lane F-081 (branch records/line-gap): river-lines.spec failed once in a full npm test, then passed 11/11 run alone. Cause unknown; may be load timing, or the port collision of the sibling record (another lane's server). |
+| **Reproduce** | Run the full npm test repeatedly (or the spec under CPU load) and watch river-lines.spec. |
+| **Check** | river-lines.spec passes 20 full-suite runs, or under load, or the timing cause is fixed with a test that failed first. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0.75 h | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-067-t01"></a>B-067-T01 — Reproduce under load (20 full runs), find the timing cause, fix failing-first or close as not reproducible with the run counts | — | 0.75 h (stated) | Completed | [PR #404](https://github.com/voidbrain/bricks/pull/404) recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-067.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-067-T01: [PR #404](https://github.com/voidbrain/bricks/pull/404) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -2449,9 +2579,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-060-T01 — Bring bx-river's component styles under the 8 kB budget (Planned).
+💻 **→** Next: B-060-T01 — Bring bx-river's component styles under the 8 kB budget (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2463,7 +2593,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-060-t01"></a>B-060-T01 — Bring bx-river's component styles under the 8 kB budget | — | 0 h | 2 h | Planned | library | [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded |
+| 🟡 Medium | <a id="b-060-t01"></a>B-060-T01 — Bring bx-river's component styles under the 8 kB budget | — | 0 h | 2 h | Implemented; verification pending | library | [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -2473,7 +2603,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-060-T01: [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded. — |
+| PR / evidence | Steps: B-060-T01: [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -2740,7 +2870,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-042-T01 — A neutral chart tone for a ninth series (Planned).
+💻 **→** Next: F-042-T01 — A neutral chart tone for a ninth series (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -2752,7 +2882,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-042-t01"></a>F-042-T01 — A neutral chart tone for a ninth series | 1 h | 0 h | 1 h | Planned | — | [F-042-T02](#f-042-t02) | library | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded |
+| 🟢 Small | <a id="f-042-t01"></a>F-042-T01 — A neutral chart tone for a ninth series | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-042-T02](#f-042-t02) | library | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation |
 | 🟢 Small | <a id="f-042-t02"></a>F-042-T02 — An icon cell in bx-data-table takes a tone | 0.5 h | 0 h | 0.5 h | Planned | [F-042-T01](#f-042-t01) | — | library | [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 1.5 h | 0 of 2 completed | | | | |
 
@@ -2763,7 +2893,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-042-T01: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded · F-042-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded. — |
+| PR / evidence | Steps: F-042-T01: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation · F-042-T02: [PR #252](https://github.com/voidbrain/bricks/pull/252) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -3029,9 +3159,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-069-T01 — Offer a full date and time point label on a chart range over 48 h (Planned).
+💻 **→** Next: F-069-T01 — Offer a full date and time point label on a chart range over 48 h (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3043,7 +3173,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-069-t01"></a>F-069-T01 — Offer a full date and time point label on a chart range over 48 h | — | 0 h | 2 h | Planned | library | [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded |
+| 🟡 Medium | <a id="f-069-t01"></a>F-069-T01 — Offer a full date and time point label on a chart range over 48 h | — | 0 h | 2 h | Implemented; verification pending | library | [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
 
 <details>
@@ -3053,12 +3183,135 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-069-T01: [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded. — |
+| PR / evidence | Steps: F-069-T01: [PR #381](https://github.com/voidbrain/bricks/pull/381) recorded; [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-072"></a>[✨ F-072](#top)
+
+**bx-group-panel: a per-item actions menu beside the panel-wide actions**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-072-T01 — Per-item actions menu in bx-group-panel (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-185-T18 (Queue NWK, 2026-12-15) needs Park and Move to queue N on each step of a batch panel; bx-group-panel takes actions for the whole group only. |
+| **Reproduce** | Render a bx-group-panel with items: there is no way to give one item its own actions. |
+| **Check** | Each item can carry its own actions menu (bx-menu), keyboard reachable, named for screen readers, emitting the item and action; catalogue demo; unit and e2e tests with axe in every theme |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-072-t01"></a>F-072-T01 — Per-item actions menu in bx-group-panel | — | 0 h | 2 h | Implemented; verification pending | library | [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-072.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-072-T01: [PR #414](https://github.com/voidbrain/bricks/pull/414) implementation. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-073"></a>[✨ F-073](#top)
+
+**bx-calendar: a lane for trains and landings at their expected merge time**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-073-T01 — Landing item kind and lane in bx-calendar (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-191-T04 (Queue NWK, 2026-12-15) shows merge trains and landings on the Timeline calendar; bx-calendar has lanes only for owner sessions and night runs. |
+| **Reproduce** | Give bx-calendar a train with an expected merge time: there is no lane or item kind for it. |
+| **Check** | A landing item kind (a train or a single PR, its PR count, expected merge time, state) in its own lane, keyboard reachable, with an action event; catalogue demo; unit and e2e tests with axe in every theme |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-073-t01"></a>F-073-T01 — Landing item kind and lane in bx-calendar | — | 0 h | 2 h | Planned | library |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-073.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-074"></a>[✨ F-074](#top)
+
+**Folded queue icons and pool marks take an owner kind (to do, to decide)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-074-T01 — Owner kind on folded queue icons and pool marks (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV:F-178-T12 (Queue N2, 2026-12-14): owner steps show 🧑‍🔧 to do and 🤔 to decide everywhere in NERV except the river's folded queue icons and pool marks, which are Bricks parts that draw 🧑 from a yes/no owner flag. |
+| **Reproduce** | Render bx-river folded queues and pool marks for an owner step: they show 🧑 whatever its kind. |
+| **Check** | The parts take an owner kind (do, decide) instead of a boolean and draw 🧑‍🔧 or 🤔 with the matching screen-reader words; the boolean keeps working for older hosts; tests with axe |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-074-t01"></a>F-074-T01 — Owner kind on folded queue icons and pool marks | — | 0 h | 1.5 h | Planned | library |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-074.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -3236,7 +3489,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 11 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟣 Very large | 11 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item (Implemented; verification pending).
 
@@ -3253,7 +3506,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-054-t01"></a>F-054-T01 — Board: resize operation with handles (pointer and keyboard) and a free text label item | — | 0 h | 3 h | Implemented; verification pending | — | [F-054-T02](#f-054-t02), [F-054-T03](#f-054-t03), [F-054-T05](#f-054-t05) | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
 | 🟡 Medium | <a id="f-054-t02"></a>F-054-T02 — Board: a project card item (icon, title, description field) | — | 0 h | 2 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 |
 | 🟡 Medium | <a id="f-054-t03"></a>F-054-T03 — Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 |
-| 🟡 Medium | <a id="f-054-t05"></a>F-054-T05 — Board: ellipse and line shapes, and lasso selection | — | 0 h | 3 h | Planned | [F-054-T01](#f-054-t01) | — | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded |
+| 🟡 Medium | <a id="f-054-t05"></a>F-054-T05 — Board: ellipse and line shapes, and lasso selection | — | 0 h | 3 h | Implemented; verification pending | [F-054-T01](#f-054-t01) | — | library | [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation |
 | 🟣 Very large | **Total** | — | 0 h (0 of 5 steps recorded) | 11 h | 1 of 5 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
@@ -3271,7 +3524,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded. — |
+| PR / evidence | Steps: F-054-T01: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T02: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #327](https://github.com/voidbrain/bricks/pull/327) Bricks queue batch 2 · F-054-T03: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3 · F-054-T04: [PR #317](https://github.com/voidbrain/bricks/pull/317) recorded; [PR #328](https://github.com/voidbrain/bricks/pull/328) Bricks queue batch 3; [PR #408](https://github.com/voidbrain/bricks/pull/408) closed on the v0.34.0 release · F-054-T05: [PR #319](https://github.com/voidbrain/bricks/pull/319) recorded; [PR #406](https://github.com/voidbrain/bricks/pull/406) implementation. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
