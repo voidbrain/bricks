@@ -43,6 +43,10 @@
     {
       "pr": 328,
       "note": "Bricks queue batch 3"
+    },
+    {
+      "pr": 408,
+      "note": "closed on the v0.34.0 release"
     }
   ],
   "areas": [
