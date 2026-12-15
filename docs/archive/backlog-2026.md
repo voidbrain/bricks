@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 2 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 3 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
@@ -2125,6 +2125,44 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-14: Shipped in #283 (Queue B batch 19), released 0.27.0 (#284); main CI run 49292470637 green at c3fe7c2, which contains #283; a NERV API job found the work done. 2026-12-12: opened; first step B-048-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-12 |
+| Verification | Pending |
+| Reviewed | 2026-12-12 |
+
+</details>
+
+---
+
+## Closed 2026-12-15
+
+### B-044
+
+**bx-calendar: a planner chip's start time overflows its 37 px chip**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: B-044-T02 decided, not fixed: owner "b" in chat accepts side-by-side planner chips under 24 px in a ~320 px column (target-size and overlapped-time contrast accepted there; the 390 px mock of F-033-T25 stays); stacking fix tried on #426 and reverted; recorded in #428. No test: not fixed by owner decision.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-12 by NERV Queue A batch 37 (NERV#1535, nerv:B-326-T01 notes on branch queue-a/batch-37): with slot start times passed (B-039's time display), a night chip's time overflows its 37 px chip by about 1 px in the 320 px planner column, so axe cannot judge its contrast (partially obscured). Blocks nerv:B-326-T01. |
+| **Reproduce** | catalogue calendar, planner look in a 320 px column, a night slot with start and end: the chip's time runs about 1 px past the chip |
+| **Check** | B-044-T01: a spec or e2e test committed failing first |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-15: B-044-T02 decided, not fixed: owner "b" in chat accepts side-by-side planner chips under 24 px in a ~320 px column (target-size and overlapped-time contrast accepted there; the 390 px mock of F-033-T25 stays); stacking fix tried on #426 and reverted; recorded in #428. No test: not fixed by owner decision. 2026-12-15: owner decision in chat (briefed as 2026-12-16 ~00:05; machine clock 2026-12-15) on B-044-T02: "b" = keep the two calendar chips side by side under 24 px; the overlap when the planner sits in a ~320 px column (day cells ~36-55 px) is accepted; the approved mock at 390 px (F-033-T25) stays as is. Finding (side-by-side screenshots of Queue BM, not committed): the reverted stacking fix (calendar.ts container query '(max-width: 2.75em) or (width < 52px)') did not stack the chips, because a planner cell has aspect-ratio 1 and is a size container, so the cell widened instead, and it broke the 390 px mock. B-044-T02 closed as decided, not fixed; accepted axe exception: target-size and the undecided contrast of an overlapped chip time in a planner cell narrower than two 24 px chips (the catalogue's axe checks keep no exception list, so none is added). The question was recorded on queue/bm-1215 (#426). 2026-12-14: B-044-T02 candidate fix in #375 (the time paints above the night chip's state words). Its browser test passes on main too: at a 320 px viewport the catalogue hides the time (B-044-T01), and no viewport from 340 to 1400 px leaves contrast undecided, so the catalogue does not reproduce NERV's column. Stays planned until 𖣂 NERV:B-326-T01 passes on a release with it. 2026-12-12: B-044-T01 implemented (Queue B batch 18; browser test failing first, every theme, axe, 320 px; no release); then 𖣂 NERV:B-326-T01 passes {start, end}. 2026-12-12: opened; first step B-044-T01. PR / evidence: Recorded in [#278](https://github.com/voidbrain/bricks/pull/278)
 
 **Estimates:** No remaining effort.
 
