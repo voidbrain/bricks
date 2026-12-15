@@ -4,9 +4,10 @@
   "parent": "B-058",
   "title": "Make the B-056 routing timing test robust to machine load",
   "goal": "Make the B-056 routing timing test robust to machine load",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load"
+    "The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, test only (a flaky test, not a product bug, so no failing-first spec: the failure did not reproduce in 22 runs of the old test on a machine at load 28 to 31). The B-056 test now runs one warm-up, then nine back-to-back pairs (without the head, with it) and asserts the median ratio under 1.5, not the fastest of five each way. Under load 28 to 45 single ratios ranged 0.60 to over 1.3 while the medians read 0.95 to 1.03; ten runs in a row passed at load about 45; against river-lines.ts from before the B-056 fix (bb26840e^) it still fails with a median ratio of 2.66."
   ],
   "dependsOn": [],
   "resources": [

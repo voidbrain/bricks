@@ -293,21 +293,23 @@ describe('routeLines past a full-width text (B-056)', () => {
     ...Array.from({ length: 7 }, (_, i) => ({ from: `b${i}`, to: `b${i + 1}`, kind: 'queue' })),
     ...Array.from({ length: 16 }, (_, i) => ({ from: `b${(i * 3) % 8}`, to: `S-${i}` })),
   ];
-  /** The fastest of five routings, in ms. */
-  const fastest = (obstacles: readonly LineBox[]) =>
-    Math.min(
-      ...Array.from({ length: 5 }, () => {
-        const start = performance.now();
-        const routed = routeLines(wideLinks, river, wideGutters, bounds, obstacles);
-        expect(routed.every((d) => d !== null)).toBe(true);
-        return performance.now() - start;
-      }),
-    );
+  /** One routing, in ms. */
+  const once = (obstacles: readonly LineBox[]) => {
+    const start = performance.now();
+    const routed = routeLines(wideLinks, river, wideGutters, bounds, obstacles);
+    expect(routed.every((d) => d !== null)).toBe(true);
+    return performance.now() - start;
+  };
 
   it('routes across the text about as fast as without it', () => {
-    const without = fastest(texts);
-    const across = fastest([...texts, head]);
+    // B-058: each pair runs back to back and the median of nine ratios decides, so machine load that slows a few runs
+    // cannot tip it (the fastest of five each way once read 59.9 ms against a 56.4 ms limit under load).
+    once(texts);
+    const ratios = Array.from({ length: 9 }, () => {
+      const without = once(texts);
+      return once([...texts, head]) / without;
+    }).sort((a, b) => a - b);
     // 0.32.0: about 2.5 times as long (105 ms against 41); a route that must cross the text searches near its way.
-    expect(across).toBeLessThan(1.5 * without);
+    expect(ratios[4]).toBeLessThan(1.5);
   });
 });
