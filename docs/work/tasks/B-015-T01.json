@@ -4,7 +4,7 @@
   "parent": "B-015",
   "title": "bx-search-popover: axe-clean combobox while the popover is open with no result",
   "goal": "The search popover passes axe in every state",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV:F-169-T14: open with no result (the app's answer on its way, or nothing found), the input has aria-expanded=true and no aria-controls: axe aria-required-attr (critical)",
     "The combobox is axe-clean open with no result, with results and closed; a catalogue test with axe that fails first"
@@ -32,7 +32,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
     "reviewed": "2026-12-09",
     "agentHours": 1
@@ -44,6 +44,10 @@
     {
       "pr": 202,
       "note": "batch 7, recorded"
+    },
+    {
+      "pr": 358,
+      "note": "fix; awaiting CI"
     }
   ]
 }

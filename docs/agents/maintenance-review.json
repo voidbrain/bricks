@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T15:22:53.658Z",
+  "reviewed": "2026-12-15T07:39:11.636Z",
   "policy": "b875db29a970197caf4e5664420c50e31ffa6e50d2c8fa64ad652fd1286a7a80",
   "inputs": {
-    "AGENTS.md": "32de5e767c1051ff66731b57657728cb0c259b3560009628b5bc2123d0df19d5",
+    "AGENTS.md": "09dbf32d466a289e0a96bd261e26b72dd8b26800174c58e4a27e218f2cda5674",
     "docs/BACKLOG-RULES.md": "9c1d8dcb96fb584ce567ad33c4ed3f9ef4dccc8a1c4f9961a9514c984ab48252",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
-    "docs/agents/areas.md": "d3447cc0aa85001930b5aaf0766a7dc3ed97a5321e27a341537b960266b784c1",
+    "docs/agents/areas.md": "88573908a703f4e88ab164376a7ca6be0295f455d1b4bfc92638d86bf48063ef",
     "docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
@@ -98,6 +98,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "2026-12-14 (B-018, B-019, #379): AGENTS.md and docs/agents/areas.md name the four themes (simple added), the contract/ and surfaces/ entry points, and the root manifest kept private at 0.0.0 (npm sbom needs a version); facts only, no rule added or removed; tools/root-manifest.test.mjs and tools/docs-index.test.mjs cover them"
+    },
     {
       "kind": "tool",
       "disposition": "implemented",

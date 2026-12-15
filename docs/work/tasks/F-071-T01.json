@@ -39,5 +39,17 @@
   ],
   "areas": [
     "maintenance"
+  ],
+  "relates": [
+    {
+      "step": "F-068-T01",
+      "kind": "distinct",
+      "why": "A reconcile to another Harness release (14.2.1): a different release, different copied files."
+    },
+    {
+      "step": "F-065-T01",
+      "kind": "distinct",
+      "why": "A reconcile to another Harness release (14.2.0): a different release, different copied files."
+    }
   ]
 }

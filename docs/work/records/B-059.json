@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-059",
+  "kind": "bug",
+  "title": "README's entry-point table lists 8 components and 4 surface cards; the library ships 56 component files and 12 cards",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}

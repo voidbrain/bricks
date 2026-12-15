@@ -34,6 +34,10 @@
     {
       "pr": 288,
       "note": "Queue A batch 44, recorded"
+    },
+    {
+      "pr": 375,
+      "note": "candidate fix from NERV API job; the browser test passes on main too, so it is unproven until NERV:B-326-T01 runs on a release with it"
     }
   ],
   "areas": [

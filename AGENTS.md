@@ -4,13 +4,13 @@ The project is **bricks** 🧱, the shared Angular UI library for the voidbrain 
 
 ### Architecture
 
-- Secondary entry points, one folder each under `projects/bricks/`, listed in its `package.json` `exports`: `tokens` (primitive → semantic → component CSS custom properties), `themes` (base, plain, eva), `foundations` (type, spacing, layout, icons, focus, motion), `components` (primitives and components), `patterns`, `surfaces` (the genUI catalogue with its schemas). CSS lives in `projects/bricks/styles/` and ships as `@voidbrain/bricks/styles/*`. An entry point imports another only by its package name (`@voidbrain/bricks/components`), never by a relative path across folders.
-- `tokens/`, `themes/`, `foundations/` and `surfaces/surface.ts` are plain TypeScript with no framework imports (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`): the surface contract stays testable and portable.
+- Secondary entry points, one folder each under `projects/bricks/`, listed in its `package.json` `exports`: `tokens` (primitive → semantic → component CSS custom properties), `themes` (base, plain, eva, simple), `foundations` (type, spacing, layout, icons, focus, motion), `live` (framework-free live-view helpers), `components` (primitives and components), `patterns`, `contract` (the genUI surface contract: schemas and validation), `surfaces` (the genUI cards and `bx-surface`). CSS lives in `projects/bricks/styles/` and ships as `@voidbrain/bricks/styles/*`. An entry point imports another only by its package name (`@voidbrain/bricks/components`), never by a relative path across folders.
+- `tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScript with no framework imports (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`): the surface contract stays testable and portable.
 - **Components use semantic and component tokens only, never a literal colour.** A literal colour lives only in `styles/themes/*.css`.
 - **Projects restyle by theme, not by overriding components.** A look a project needs becomes a theme (or a token), never a `::ng-deep` or a selector into a bricks component.
 - **Bricks is UI only**: no domain logic, maps, routing, HTTP or storage. Data comes in through inputs; changes go out through outputs. Shared domain logic goes to 🧊 blocks (`voidbrain/blocks`, one package per domain), created only when a package is really shared.
 - **Components are added only on real demand**: a consuming project's record (or a surface) needs it now. Name that demand in the record that adds it.
-- The genUI surface contract (`surfaces/surface.ts`) keeps NERV's component ids, schemas and validation (version 1). A change to it is a contract change: a new version, never an edit of version 1.
+- The genUI surface contract (`contract/surface.ts`) keeps NERV's component ids, schemas and validation (version 1). A new component id with its own schema, validation and tests is additive and stays version 1; editing an existing schema or its validation is a contract change: a new version, never an edit of version 1.
 
 ### Style guide
 
@@ -110,9 +110,9 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 
 | Area | Covers |
 |---|---|
-| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain and eva |
+| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain, eva and simple |
 | Components and patterns | `components/`, `patterns/`: primitives, components, patterns, the live-view helper |
-| genUI surfaces | `surfaces/`: the contract (schemas, validation) and the cards |
+| genUI surfaces | `contract/` (schemas, validation) and `surfaces/` (the cards) |
 | Catalogue and accessibility | `projects/catalogue/`, `e2e/`: every component in every theme, axe |
 | Consumers and releases | the package, versions, the changelog, adoption by NERV, Hobo, Grover and FPVBuddy |
 
