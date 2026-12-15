@@ -75,6 +75,16 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
   'text-muted': 'var(--bx-text-muted)',
 };
 
+const CUSTOM_PROPERTY = /^--[A-Za-z0-9_-]+$/;
+
+/** F-029-T16: an area's colour: its `colorToken` when it names a custom property, else its slot's token. */
+export function areaColor(style: WorkGraphAreaStyle): string {
+  const token = style.colorToken;
+  return token !== undefined && CUSTOM_PROPERTY.test(token)
+    ? `var(${token})`
+    : AREA_COLOR_TOKEN[style.colorSlot];
+}
+
 /**
  * One step card component in five sizes: full (graph card), row (lists), block (calendar/Timeline),
  * bar (Gantt), and box (treemap). Token-only CSS, keyboard and screen-reader accessible.
@@ -841,13 +851,13 @@ export class BxStepCard {
 
   protected readonly areaBg = computed(() => {
     const style = this.item().areaStyle;
-    return style ? AREA_COLOR_TOKEN[style.colorSlot] : 'var(--bx-accent)';
+    return style ? areaColor(style) : 'var(--bx-accent)';
   });
 
   protected readonly toneVar = computed(() => {
     const it = this.item();
     if (it.tone) return TONE_TOKEN[it.tone];
-    if (it.areaStyle) return AREA_COLOR_TOKEN[it.areaStyle.colorSlot];
+    if (it.areaStyle) return areaColor(it.areaStyle);
     return 'var(--bx-accent)';
   });
 

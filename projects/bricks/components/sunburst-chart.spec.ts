@@ -161,6 +161,37 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     expect(labels()).toHaveLength(6);
   });
 
+  it('a pointer zoom leaves no readout behind; leaving the drawing clears the hover (B-017-T01)', async () => {
+    const { fixture, el, arcs, readout } = await render();
+    arcs()[0]!.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(readout()).toBe('Alpha: 6 h (75 %)');
+    // the arc under the pointer is replaced by the zoom, so its mouseleave never fires
+    arcs()[0]!.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(readout()).toBe('');
+    expect(document.activeElement).toBe(el.querySelector('g.centre'));
+    el.querySelector('g.centre')!.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(readout()).toBe('');
+
+    arcs()[1]!.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(readout()).not.toBe('');
+    el.querySelector('svg')!.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(readout()).toBe('');
+  });
+
+  it('a long legend label wraps left-aligned and its value never breaks (B-017-T01)', async () => {
+    const { el } = await render();
+    const btn = el.querySelector<HTMLElement>('.legend-btn')!;
+    expect(getComputedStyle(btn).textAlign).toBe('start');
+    expect(getComputedStyle(el.querySelector<HTMLElement>('.legend-detail')!).whiteSpace).toBe(
+      'nowrap',
+    );
+  });
+
   it('renders labels as text, never markup, and shows the empty state', async () => {
     const { fixture, el } = await render();
     fixture.componentInstance.data.set({

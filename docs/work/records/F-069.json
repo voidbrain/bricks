@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-069",
+  "kind": "feature",
+  "title": "A chart point's label can show the full date and time on a range over 48 h",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
