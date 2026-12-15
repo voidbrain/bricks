@@ -761,29 +761,51 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     expect(opened).toEqual(['S-4']);
   });
 
+  // B-056-T02 (deliberate change of mechanism, same requirement): the now line's IntersectionObserver, not a scroll
+  // handler reading boxes, tells whether it is out of view.
   it('a Now button shows while the now line is out of view and scrolls it back', () => {
     const spy = vi.fn();
     const real = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = spy;
+    const watch: {
+      report?: (entries: { isIntersecting: boolean }[]) => void;
+      target?: Element;
+      root?: unknown;
+    } = {};
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(
+          report: (entries: { isIntersecting: boolean }[]) => void,
+          init: { root: unknown },
+        ) {
+          watch.report = report;
+          watch.root = init.root;
+        }
+        observe(target: Element) {
+          watch.target = target;
+        }
+        disconnect() {}
+      },
+    );
     try {
       const { fixture, el } = make({ labels: { now: 'Adesso' } });
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
-      const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
-      area.getBoundingClientRect = () => ({ top: 0, bottom: 300 }) as DOMRect;
-      now.getBoundingClientRect = () => ({ top: 500, bottom: 520 }) as DOMRect;
-      area.dispatchEvent(new Event('scroll'));
+      expect(watch.target).toBe(now);
+      expect(watch.root).toBe(el.querySelector('.bx-rv-scroll'));
+      watch.report!([{ isIntersecting: false }]);
       fixture.detectChanges();
       const btn = el.querySelector('.bx-rv-nowbtn') as HTMLButtonElement;
       expect(btn.textContent).toContain('Adesso');
       btn.click();
       expect(spy.mock.contexts.at(-1)).toBe(now);
-      now.getBoundingClientRect = () => ({ top: 100, bottom: 120 }) as DOMRect;
-      area.dispatchEvent(new Event('scroll'));
+      watch.report!([{ isIntersecting: true }]);
       fixture.detectChanges();
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
     } finally {
       Element.prototype.scrollIntoView = real;
+      vi.unstubAllGlobals();
     }
   });
 
