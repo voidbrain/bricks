@@ -292,6 +292,27 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('B-069: a toggle bx-button carries aria-pressed on its inner button, looks pressed and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="toggle-button"]`);
+      const button = demo.getByRole('button', { name: 'Follow' });
+      await expect(button).toHaveAttribute('aria-pressed', 'false');
+      const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(demo.getByRole('button', { name: 'Follow', pressed: true })).toBeVisible();
+      const after = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(after).not.toBe(before);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="toggle-button"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {

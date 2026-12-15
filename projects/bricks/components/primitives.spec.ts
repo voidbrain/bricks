@@ -164,3 +164,31 @@ describe('bx-button show/hide (F-006-T13)', () => {
     expect(plain.hasAttribute('aria-controls')).toBe(false);
   });
 });
+
+@Component({
+  imports: [BxButton],
+  template: `
+    <bx-button [toggled]="on()" (pressed)="on.set(!on())">Follow</bx-button>
+    <bx-button>Plain</bx-button>
+  `,
+})
+class ToggleHost {
+  readonly on = signal(false);
+}
+
+describe('bx-button pressed state (B-069)', () => {
+  it('sets aria-pressed on the inner button from toggled; renders none when unset', async () => {
+    const fixture = TestBed.createComponent(ToggleHost);
+    await fixture.whenStable();
+    const [toggle, plain]: HTMLButtonElement[] = [
+      ...fixture.nativeElement.querySelectorAll('bx-button button'),
+    ];
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(plain.hasAttribute('aria-pressed')).toBe(false);
+    const hosts: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('bx-button')];
+    expect(hosts.some((host) => host.hasAttribute('aria-pressed'))).toBe(false);
+  });
+});
