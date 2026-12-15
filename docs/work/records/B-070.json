@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-070",
+  "kind": "bug",
+  "title": "axe-core 4.14.1 reads Monaco's lines-content as covering samples under a code view",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

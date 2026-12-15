@@ -328,17 +328,6 @@ const SPRITE =
         }
       </div>
 
-      <h3>Code view</h3>
-      <div class="stack code-view-demo" data-testid="code-view-demo">
-        <bx-code-view [label]="'main.ts (' + key + ')'" fileName="src/main.ts" [value]="codeAfter" />
-        <bx-code-view
-          [label]="'main.ts changes (' + key + ')'"
-          fileName="src/main.ts"
-          [original]="codeBefore"
-          [value]="codeAfter"
-        />
-      </div>
-
       <h3>Menu</h3>
       <div class="row" data-testid="menu-demo">
         <span #menuOpener
@@ -1485,6 +1474,19 @@ const SPRITE =
         }
       </div>
       <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
+
+      <!-- Last in the section (F-006-T11): axe-core 4.14.1 reads Monaco's 16777216 px lines-content as covering any
+           sample in the 200 px grid row under it (B-070); no hint or interactive sample sits directly under it. -->
+      <h3>Code view</h3>
+      <div class="stack code-view-demo" data-testid="code-view-demo">
+        <bx-code-view [label]="'main.ts (' + key + ')'" fileName="src/main.ts" [value]="codeAfter" />
+        <bx-code-view
+          [label]="'main.ts changes (' + key + ')'"
+          fileName="src/main.ts"
+          [original]="codeBefore"
+          [value]="codeAfter"
+        />
+      </div>
     </ng-template>
   `,
   styles: `
