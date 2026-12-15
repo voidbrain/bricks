@@ -19,6 +19,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-expanded]="expanded() ?? null"
       [attr.aria-controls]="controls() || null"
+      [attr.aria-pressed]="toggled() ?? null"
       (click)="onClick($event)"
     >
       <ng-content />
@@ -68,6 +69,12 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       border-color: var(--bx-border);
       color: var(--bx-text);
     }
+    .button[aria-pressed='true'] {
+      background: var(--bx-accent);
+      border-color: var(--bx-accent);
+      color: var(--bx-on-accent);
+      box-shadow: inset 0 0 0 var(--bx-line-width) var(--bx-on-accent);
+    }
     .button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -85,6 +92,11 @@ export class BxButton {
   readonly expanded = input<boolean | undefined>(undefined);
   /** F-006-T13: the id of the panel the button shows or hides, as aria-controls (unset: not rendered). */
   readonly controls = input<string>('');
+  /**
+   * B-069: for a toggle button: its state as aria-pressed on the inner button (unset: not a toggle, not rendered).
+   * Not named `pressed`, which is the click output.
+   */
+  readonly toggled = input<boolean | undefined>(undefined);
   readonly pressed = output<MouseEvent>();
 
   protected onClick(event: MouseEvent): void {

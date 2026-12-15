@@ -295,6 +295,10 @@ const SPRITE =
         }
       </div>
 
+      <div class="row" data-testid="toggle-button">
+        <bx-button size="sm" [toggled]="!!followed()[key]" (pressed)="toggleFollow(key)">Follow</bx-button>
+      </div>
+
       <h3>File tree</h3>
       <div class="row" data-testid="file-tree-demo">
         <bx-file-tree
@@ -3000,6 +3004,11 @@ export class App {
   protected readonly openMenu = signal('');
   protected readonly menuAt = signal<MenuPoint | null>(null);
   protected readonly menuChosen = signal('');
+  /** B-069: which theme's Follow toggle is pressed. */
+  protected readonly followed = signal<Readonly<Record<string, boolean>>>({});
+  protected toggleFollow(key: string): void {
+    this.followed.update((on) => ({ ...on, [key]: !on[key] }));
+  }
   /** F-006-T13: which theme's Details panel is shown. */
   protected readonly shownDetails = signal<Readonly<Record<string, boolean>>>({});
   protected toggleDetails(key: string): void {

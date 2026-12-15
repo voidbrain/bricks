@@ -4,13 +4,19 @@
   "parent": "B-069",
   "title": "bx-button: a pressed-state input that sets aria-pressed on the inner button",
   "goal": "bx-button: a pressed-state input that sets aria-pressed on the inner button",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "T01: an input (a boolean, undefined meaning not a toggle) sets aria-pressed on the inner button and a pressed style from tokens; the output name pressed clashes, so choose another input name (toggled or ariaPressed) or rename the output with a deprecation; failing unit test and axe browser test in every theme first, catalogue demo, style guide UI families line for bx-button, CHANGELOG Unreleased line (a changelog/unreleased/ fragment if that folder exists on main)."
+    "T01: an input (a boolean, undefined meaning not a toggle) sets aria-pressed on the inner button and a pressed style from tokens; the output name pressed clashes, so choose another input name (toggled or ariaPressed) or rename the output with a deprecation; failing unit test and axe browser test in every theme first, catalogue demo, style guide UI families line for bx-button, CHANGELOG Unreleased line (a changelog/unreleased/ fragment if that folder exists on main).",
+    "2026-12-15, implemented on queue/bb-1215 (failing unit and browser tests first, ff56d0c9): input named `toggled` (the record's first proposal; the `pressed` output is unchanged), aria-pressed on the inner button, pressed style from tokens (accent, on-accent inner ring), catalogue Follow toggle demo in every theme with an axe check, STYLE-GUIDE bx-button row, CHANGELOG Unreleased line (no changelog/unreleased/ on main). Not yet released; the PR is opened later by the coordinator (PR freeze)."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/button.ts",
+    "projects/bricks/components/primitives.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md"
   ],
   "capabilities": [
     "bounded-edit"
