@@ -119,3 +119,7 @@ Merge train #357: #349, #351, merged together from main and tested by one CI run
 ## 2026-12-15 — merge train #393
 
 Merge train #393: #390, #389, #385, #383, #381, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-15 — merge train #394
+
+Merge train #394: #379, #378, #377, #375, #374, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
