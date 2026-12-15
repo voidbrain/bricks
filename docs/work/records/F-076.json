@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-076",
+  "kind": "feature",
+  "title": "bx-heartbeat-trace: a live pulse line for a running thing",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

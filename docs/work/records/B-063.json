@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-063",
+  "kind": "bug",
+  "title": "bx-menu does not re-place itself when its items change while it is open",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

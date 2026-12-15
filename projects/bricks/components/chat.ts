@@ -151,6 +151,7 @@ export class BxChat {
 @Component({
   selector: 'bx-chat-popover',
   imports: [BxIcon],
+  host: { '[style.--bx-chat-bottom-inset]': 'bottomInset() + "px"' },
   template: `
     @if (open()) {
       <section
@@ -182,7 +183,7 @@ export class BxChat {
   styles: `
     :host {
       position: fixed;
-      inset-block-end: calc(var(--bx-space-4) + var(--bx-safe-bottom));
+      inset-block-end: calc(var(--bx-space-4) + var(--bx-safe-bottom) + var(--bx-chat-bottom-inset, 0px));
       inset-inline-end: calc(var(--bx-space-4) + var(--bx-safe-right));
       z-index: 20;
       display: flex;
@@ -210,7 +211,7 @@ export class BxChat {
     .bx-chat-panel {
       box-sizing: border-box;
       inline-size: min(24rem, calc(100vw - 2 * var(--bx-space-4)));
-      max-block-size: 70vh;
+      max-block-size: calc(70vh - var(--bx-chat-bottom-inset, 0px));
       overflow: auto;
       padding: var(--bx-space-3);
       border: var(--bx-line-width) solid var(--bx-border);
@@ -226,9 +227,9 @@ export class BxChat {
       .bx-chat-panel {
         position: fixed;
         inset-inline: 0;
-        inset-block-end: 0;
+        inset-block-end: var(--bx-chat-bottom-inset, 0px);
         inline-size: auto;
-        max-block-size: 70vh;
+        max-block-size: calc(70vh - var(--bx-chat-bottom-inset, 0px));
         padding-block-end: calc(var(--bx-space-3) + var(--bx-safe-bottom));
         border-radius: var(--bx-radius) var(--bx-radius) 0 0;
       }
@@ -240,6 +241,11 @@ export class BxChatPopover {
   readonly buttonLabel = input.required<string>();
   /** The panel's name; the button's when empty. */
   readonly panelLabel = input('');
+  /**
+   * F-006-T24: the height in px of the page's own bottom panel (a bottom sheet, a docked detail panel). The button,
+   * the open panel and the phone's bottom sheet sit that much higher, and the panel's max height shrinks by as much.
+   */
+  readonly bottomInset = input(0);
   readonly open = model(false);
   protected readonly panelId = `bx-chat-panel-${++nextChatId}`;
   private readonly fab = viewChild.required<ElementRef<HTMLButtonElement>>('fab');

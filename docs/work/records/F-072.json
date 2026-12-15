@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-072",
+  "kind": "feature",
+  "title": "bx-group-panel: a per-item actions menu beside the panel-wide actions",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
