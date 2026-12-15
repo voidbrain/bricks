@@ -355,6 +355,65 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('bx-code-view loads Monaco on use, colours code and diffs from the theme tokens, lets Tab leave a read-only view and is axe clean in every theme (F-006-T11)', async ({
+    page,
+  }) => {
+    // Monaco comes from the copied AMD build only, never from the catalogue's own bundle.
+    const scripts = await page.evaluate(() =>
+      [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src),
+    );
+    expect(scripts.some((src) => src.endsWith('/monaco/vs/loader.js'))).toBe(true);
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="code-view-demo"]`);
+      await demo.scrollIntoViewIfNeeded();
+      const view = demo.getByRole('region', { name: `main.ts (${theme})` });
+      const editor = view.locator('.monaco-editor');
+      await expect(editor).toBeVisible();
+      await expect(view.locator('pre')).toHaveCount(0);
+      await expect(view.locator('.view-lines')).toContainText('Greets the reader by name.');
+      // A keyword is drawn in the theme's blue series token, the background is the sunken surface.
+      const colours = await view.evaluate((el) => {
+        const keyword = [...el.querySelectorAll('.view-line span span')].find(
+          (s) => s.textContent === 'const',
+        )!;
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--bx-series-blue)';
+        probe.style.backgroundColor = 'var(--bx-surface-sunken)';
+        el.appendChild(probe);
+        const want = getComputedStyle(probe);
+        const got = {
+          keyword: getComputedStyle(keyword).color,
+          background: getComputedStyle(el.querySelector('.monaco-editor-background')!)
+            .backgroundColor,
+        };
+        probe.remove();
+        return { got, want: { keyword: want.color, background: want.backgroundColor } };
+      });
+      expect(colours.got, theme).toEqual(colours.want);
+      // The diff names both sides and marks the inserted and removed lines.
+      const diff = demo.getByRole('region', { name: `main.ts changes (${theme})` });
+      await expect(diff.locator('.monaco-diff-editor')).toBeVisible();
+      await expect(diff.locator('.line-insert').first()).toBeAttached();
+      await expect(diff.locator('.line-delete').first()).toBeAttached();
+      // Read-only: Tab leaves the editor instead of typing a tab.
+      await view.locator('.view-lines').click();
+      await expect(view.locator('textarea, .native-edit-context').first()).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(view.locator('textarea, .native-edit-context').first()).not.toBeFocused();
+      await expect(view.locator('.view-lines')).toContainText('Greets the reader by name.');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="code-view-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('bx-menu opens beside its opener or at the pointer inside the viewport, works by keyboard and is axe clean in every theme (F-030-T01)', async ({
     page,
   }) => {

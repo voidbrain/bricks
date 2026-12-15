@@ -46,6 +46,7 @@ import {
   BxMockCompare,
   type MockPicture,
   BxFileTree,
+  BxCodeView,
   type FileTreeEntry,
   BxMenu,
   type MenuItem,
@@ -164,6 +165,7 @@ const SPRITE =
   imports: [
     BxAlert,
     BxFileTree,
+    BxCodeView,
     BxMenu,
     BxApprovalCard,
     BxAvatar,
@@ -322,6 +324,17 @@ const SPRITE =
           (opened)="loadFolder($event)"
         />
         <span class="hint" data-testid="file-tree-selected">selected: {{ fileTreeSelected() || 'none' }}</span>
+      </div>
+
+      <h3>Code view</h3>
+      <div class="stack code-view-demo" data-testid="code-view-demo">
+        <bx-code-view [label]="'main.ts (' + key + ')'" fileName="src/main.ts" [value]="codeAfter" />
+        <bx-code-view
+          [label]="'main.ts changes (' + key + ')'"
+          fileName="src/main.ts"
+          [original]="codeBefore"
+          [value]="codeAfter"
+        />
       </div>
 
       <h3>Menu</h3>
@@ -1570,6 +1583,14 @@ const SPRITE =
     .planner-panel {
       max-inline-size: 25rem;
     }
+    /* F-006-T11: a short code view and its diff, as wide as the section. */
+    .code-view-demo {
+      display: grid;
+      gap: var(--bx-space-3);
+    }
+    .code-view-demo bx-code-view {
+      block-size: 9rem;
+    }
     .group-panel-demo {
       max-block-size: 220px;
       max-inline-size: 480px;
@@ -2790,6 +2811,11 @@ export class App {
         (!channel || row.cells['channel'] === channel),
     );
   });
+  /** F-006-T11: invented code for the code view and its diff. */
+  protected readonly codeBefore =
+    "// Greets the reader.\nconst name = 'reader';\nconsole.log('Hello, ' + name);\n";
+  protected readonly codeAfter =
+    "// Greets the reader by name.\nconst name: string = 'reader';\nconst times = 2;\nconsole.log(`Hello, ${name}`.repeat(times));\n";
   /** F-006-T10: the file tree demo; src loads its children when first opened, as a host would. */
   protected readonly fileTree = signal<readonly FileTreeEntry[]>([
     { path: 'src', name: 'src', kind: 'folder' },

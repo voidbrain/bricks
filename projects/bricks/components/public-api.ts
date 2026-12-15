@@ -46,6 +46,7 @@ export * from './river';
 export type { RiverPoolView } from './river-pool';
 export * from './toast';
 export * from './file-tree';
+export * from './code-view';
 export * from './menu';
 export * from './skeleton';
 export * from './spinner';

@@ -15,7 +15,10 @@ function fakeMonaco() {
   const log: { kind: string; options: Record<string, unknown> }[] = [];
   const themes: string[] = [];
   const models: (MonacoModel & { language: string; listeners: (() => void)[] })[] = [];
-  const model = (text: string, language = ''): MonacoModel & { language: string; listeners: (() => void)[] } => {
+  const model = (
+    text: string,
+    language = '',
+  ): MonacoModel & { language: string; listeners: (() => void)[] } => {
     let value = text;
     const m = {
       language,
@@ -74,7 +77,9 @@ class Host {
 }
 
 async function mount(monaco: MonacoApi | Promise<MonacoApi>) {
-  TestBed.configureTestingModule({ providers: [{ provide: BX_MONACO, useValue: () => Promise.resolve(monaco) }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: BX_MONACO, useValue: () => Promise.resolve(monaco) }],
+  });
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
   await fixture.whenStable();
@@ -100,7 +105,9 @@ describe('codeLanguage (F-006-T11)', () => {
 
 describe('BxCodeView (F-006-T11)', () => {
   it('shows the text as plain code until the editor loads, named by its label', () => {
-    TestBed.configureTestingModule({ providers: [{ provide: BX_MONACO, useValue: () => new Promise(() => undefined) }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: BX_MONACO, useValue: () => new Promise(() => undefined) }],
+    });
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
@@ -114,7 +121,12 @@ describe('BxCodeView (F-006-T11)', () => {
     const fixture = await mount(fake.api);
     expect(fake.log).toHaveLength(1);
     expect(fake.log[0].kind).toBe('editor');
-    expect(fake.log[0].options).toMatchObject({ readOnly: true, ariaLabel: 'main.ts', theme: 'bx', tabFocusMode: true });
+    expect(fake.log[0].options).toMatchObject({
+      readOnly: true,
+      ariaLabel: 'main.ts',
+      theme: 'bx',
+      tabFocusMode: true,
+    });
     expect(fake.models[0].language).toBe('typescript');
     expect(fake.themes).toContain('bx');
     expect((fixture.nativeElement as HTMLElement).querySelector('pre')).toBeNull();
