@@ -30,7 +30,9 @@ import {
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
+  BxFileDrop,
   BxTabPanel,
+  BxLanguageSwitch,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -42,6 +44,7 @@ import {
   BxToggle,
   BxIconButton,
   BxCopyBlock,
+  BxThemeSwitch,
   BxMockCompare,
   BxSparkline,
   BxTerminal,
@@ -67,6 +70,7 @@ import {
   type GroupPanelAction,
   BxRiver,
   BxSearchPopover,
+  BxFilterChip,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -115,23 +119,13 @@ import {
   type TableRow,
 } from '@voidbrain/bricks/patterns';
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
-import {
-  MODES,
-  THEMES,
-  THEME_ACCENTS,
-  VARIANT_THEMES,
-  themeChoice,
-} from '@voidbrain/bricks/themes';
+import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
 import { BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
 import { samples } from './samples';
-
-function options(values: readonly string[]): readonly SelectOption[] {
-  return values.map((value) => ({ value, label: value }));
-}
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -203,9 +197,11 @@ const SPRITE =
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
+    BxFileDrop,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
+    BxLanguageSwitch,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -217,6 +213,7 @@ const SPRITE =
     BxToggle,
     BxIconButton,
     BxCopyBlock,
+    BxThemeSwitch,
     BxMockCompare,
     BxSparkline,
     BxTerminal,
@@ -231,6 +228,7 @@ const SPRITE =
     BxBatchBand,
     BxGroupPanel,
     BxSearchPopover,
+    BxFilterChip,
     BxRiver,
     BxWorkGraph,
     ChatDemo,
@@ -256,26 +254,17 @@ const SPRITE =
         <p class="flush">
           Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
         </p>
-        <div class="controls" data-testid="theme-switcher">
-          <div class="field">
-            <label for="variant-theme">Theme</label>
-            <bx-select selectId="variant-theme" [options]="variantThemeOptions" [(value)]="variantTheme" />
-          </div>
-          <div class="field">
-            <label for="variant-mode">Mode</label>
-            <bx-select selectId="variant-mode" [options]="modeOptions" [(value)]="variantMode" />
-          </div>
-          <div class="field">
-            <label for="variant-accent">Accent</label>
-            <bx-select selectId="variant-accent" [options]="accentOptions()" [(value)]="variantAccent" />
-          </div>
-        </div>
+        <bx-theme-switch
+          class="controls"
+          data-testid="theme-switcher"
+          idPrefix="variant"
+          [(choice)]="variant"
+          [target]="previewEl"
+        />
         <div
           class="variant"
           data-testid="variant-preview"
-          [attr.data-bx-theme]="preview().theme"
-          [attr.data-bx-mode]="preview().mode"
-          [attr.data-bx-accent]="preview().accent"
+          #previewEl
         >
           <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
         </div>
@@ -557,6 +546,18 @@ const SPRITE =
         <bx-swipe-confirm label="Land #13" hint="Swipe to land" [disabled]="true" />
       </div>
 
+      <h3>File drop</h3>
+      <div class="file-drop-demo" data-testid="file-drop">
+        <bx-file-drop
+          accept=".stl,.3mf,.glb"
+          [maxBytes]="1048576"
+          [labels]="fileDropLabels"
+          (filesChosen)="filesTaken.set(namesOf($event))"
+        />
+        <p class="hint" aria-live="polite">Taken: {{ filesTaken() || 'none' }}</p>
+        <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
+      </div>
+
       <h3>Date, time and checkbox</h3>
       <div class="controls" data-testid="date-time-checkbox">
         <bx-form-field label="Cycle date">
@@ -726,6 +727,17 @@ const SPRITE =
           <bx-stat label="Uptime" value="99.2 %" detail="last 30 days" />
           <bx-stat label="Open alerts" value="0" />
         </div>
+        <div class="bx-grid bx-gap-2 stats" data-testid="stats-tone">
+          <bx-stat label="Relays online" value="12" tone="ok" />
+          <bx-stat label="Disk" value="81 %" detail="of 2 TB" tone="warn" />
+          <bx-stat label="Backups" value="2 failed" tone="bad">
+            <bx-button bx-stat-action size="sm" variant="ghost">Retry</bx-button>
+          </bx-stat>
+          <bx-stat lang="it" label="Sensori" value="7 di 9" tone="warn" toneWord="attenzione" />
+          <bx-stat lang="it" label="Pompa" value="ferma" tone="bad" toneWord="guasto">
+            <bx-button bx-stat-action size="sm" variant="ghost">Riavvia</bx-button>
+          </bx-stat>
+        </div>
       </bx-card>
 
       <div class="card-room" data-testid="card-fill-room">
@@ -882,6 +894,22 @@ const SPRITE =
         [projectsOn]="['a', 'b']"
         placeholder="Search records, steps, areas"
       />
+
+      <h3>Filter chip</h3>
+      <div class="bx-cluster bx-gap-2">
+        <bx-filter-chip data-testid="filter-chip" [options]="filterOptions" [(on)]="filterOn" noun="projects" />
+        <bx-filter-chip
+          data-testid="filter-chip-it"
+          lang="it"
+          [options]="filterOptions"
+          [(on)]="filterOnIt"
+          noun="progetti"
+          ofWord="di"
+          allText="Tutti i progetti"
+          resetLabel="Tutti"
+        />
+      </div>
+      <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1166,10 +1194,12 @@ const SPRITE =
         [sessions]="[
           { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept', time: { start: '19:00', end: '20:30' } },
           { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+          { id: 'P-S3', date: '2026-12-11', label: 'Sync', items: [], state: 'kept', time: { start: '18:00', end: '19:00' } },
         ]"
         [nightSlots]="[
           { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
           { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned', time: { start: '23:30', end: '03:30' } },
+          { id: 'P-N3', date: '2026-12-11', items: [], hours: 5, model: 'night', state: 'planned', time: { start: '22:00', end: '03:00' } },
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
         (daySelect)="calendarEvent.set('day: ' + ($event ?? 'none'))"
@@ -1266,6 +1296,16 @@ const SPRITE =
           <p class="flush">The log tab is disabled in this sample.</p>
         </ng-template>
       </bx-tabs>
+
+      <h3>Language switch</h3>
+      <bx-language-switch
+        [label]="demoLanguage() === 'it' ? 'Lingua' : 'Language'"
+        [(value)]="demoLanguage"
+        data-testid="language-switch"
+      />
+      <p class="hint" data-testid="language-switch-value">
+        {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
+      </p>
 
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
@@ -1510,6 +1550,14 @@ const SPRITE =
         </div>
       }
 
+      <h3>Theme switch</h3>
+      <div data-testid="theme-switch">
+        <bx-theme-switch [idPrefix]="'switch-' + key" [target]="switchTarget" />
+        <div class="nested" #switchTarget>
+          <bx-card><p class="flush">A card in the chosen theme ({{ key }}).</p></bx-card>
+        </div>
+      </div>
+
       <h3>Surfaces</h3>
       <div class="grid">
         @for (sample of samplesFor(key); track sample.name) {
@@ -1669,7 +1717,8 @@ const SPRITE =
     .window-demo .hint {
       margin: var(--bx-space-2);
     }
-    .swipe-demo {
+    .swipe-demo,
+    .file-drop-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
@@ -1747,6 +1796,12 @@ const SPRITE =
 export class App {
   protected readonly themes = THEMES;
   protected readonly swipeConfirmed = signal(0);
+  protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
+  /** The names of the files the file drop took last, comma separated. */
+  protected readonly filesTaken = signal('');
+  protected namesOf(files: File[]): string {
+    return files.map((f) => f.name).join(', ');
+  }
   /** An invented 8 × 8 pixel-art sprite, inline: the catalogue loads nothing from another origin. */
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;
@@ -1958,6 +2013,13 @@ export class App {
   protected readonly searchQuery = signal('');
   protected readonly searchFields = signal<readonly string[]>(['id', 'title']);
   protected readonly searchProjects = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOptions = [
+    { id: 'a', label: 'Project A', icon: '🅰' },
+    { id: 'b', label: 'Project B', icon: '🅱' },
+    { id: 'c', label: 'Project C', icon: '𖣂' },
+  ];
+  protected readonly filterOn = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOnIt = signal<readonly string[]>(['a']);
   protected readonly searchKinds = [
     { id: 'record', label: 'Records' },
     { id: 'step', label: 'Steps' },
@@ -2995,6 +3057,7 @@ export class App {
   }
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
+  protected readonly demoLanguage = signal('en');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
@@ -3268,22 +3331,9 @@ export class App {
     this.sortableOrder.set(ids);
   }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
-  protected readonly variantThemeOptions = options(VARIANT_THEMES);
-  protected readonly modeOptions = options(MODES);
-  /** The switcher's choice, checked part by part, on the preview's data-bx-theme, -mode and -accent. */
-  protected readonly variantTheme = signal<string>('simple');
-  /** The accents the chosen theme takes: mono only for simple and eva (F-038-T01). */
-  protected readonly accentOptions = computed(() =>
-    options(THEME_ACCENTS[themeChoice({ theme: this.variantTheme() }).theme]),
-  );
-  protected readonly variantMode = signal<string>('dark');
-  protected readonly variantAccent = signal<string>('orange');
-  protected readonly preview = computed(() =>
-    themeChoice({
-      theme: this.variantTheme(),
-      mode: this.variantMode(),
-      accent: this.variantAccent(),
-    }),
+  /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */
+  protected readonly variant = signal(
+    themeChoice({ theme: 'simple', mode: 'dark', accent: 'orange' }),
   );
   private readonly byKey = new Map([...THEMES, 'variant'].map((k) => [k, samples(k)]));
   protected samplesFor(key: string) {

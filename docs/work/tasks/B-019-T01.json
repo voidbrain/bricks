@@ -4,7 +4,7 @@
   "parent": "B-019",
   "title": "The root manifest follows each release, or says it is not versioned",
   "goal": "The root version never misleads",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-F): root package.json 0.5.0, library 0.19.0",
     "A test in tools/ committed failing first: the root and library versions match after a release, or the root is private with version 0.0.0; the release procedure in docs/agents/areas.md says which"
@@ -44,6 +44,11 @@
     {
       "pr": 210,
       "note": "recorded by the full audit"
+    },
+    {
+      "pr": 379,
+      "note": "decided: the root stays private at version 0.0.0 (no version broke npm sbom); test in tools/root-manifest.test.mjs"
     }
-  ]
+  ],
+  "category": "docs"
 }

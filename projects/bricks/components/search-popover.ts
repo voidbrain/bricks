@@ -40,6 +40,8 @@ export interface SearchResultRef {
   readonly id: string;
 }
 
+let nextPopupId = 0;
+
 type Row = { readonly more: string } | { readonly result: SearchResult };
 
 /**
@@ -64,7 +66,7 @@ type Row = { readonly more: string } | { readonly result: SearchResult };
         aria-autocomplete="list"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-expanded]="open()"
-        [attr.aria-controls]="open() && options().length ? (listbox()?.id ?? null) : null"
+        [attr.aria-controls]="controls()"
         [attr.aria-activedescendant]="activeId()"
         [placeholder]="placeholder()"
         [value]="query()"
@@ -72,7 +74,7 @@ type Row = { readonly more: string } | { readonly result: SearchResult };
         (keydown)="onKeydown($event)"
       />
       @if (open()) {
-        <div class="bx-sp-popup">
+        <div class="bx-sp-popup" [id]="popupId">
           @if (fields().length) {
             <div class="bx-sp-toggles" role="group" [attr.aria-label]="fieldsLabel()">
               @for (f of fields(); track f.id) {
@@ -262,6 +264,15 @@ export class BxSearchPopover {
   protected readonly options = computed(() => this.rows().options);
 
   protected readonly active = linkedSignal({ source: this.options, computation: () => -1 });
+  protected readonly popupId = `bx-sp-popup-${nextPopupId++}`;
+  /** The listbox when there are options, else the popup holding the empty text: an open combobox always controls something. */
+  protected readonly controls = computed(() =>
+    this.open()
+      ? this.options().length
+        ? (this.listbox()?.id ?? this.popupId)
+        : this.popupId
+      : null,
+  );
   protected readonly activeId = computed(() => {
     const listbox = this.listbox();
     const i = this.active();
