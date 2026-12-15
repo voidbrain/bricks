@@ -1172,6 +1172,18 @@ const SPRITE =
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Draft steps in a night, in Italian (F-029-T14)</h4>
+      <bx-calendar
+        data-testid="calendar-drafts-it"
+        lang="it"
+        [label]="'Notti (' + key + ')'"
+        anchorDate="2026-12-07"
+        [weekdayNames]="['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']"
+        [dayMarks]="false"
+        draftLabel="Bozza"
+        moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
+        [nightSlots]="calendarDraftsIt"
+      />
       <h4>Planner (week and month, the same cells)</h4>
       <bx-calendar
         data-testid="calendar-planner"
@@ -1368,6 +1380,24 @@ const SPRITE =
           [rows]="groupRows"
           [folded]="groupFolds()[key] ?? []"
           (foldedChange)="setGroupFolds(key, $event)"
+        />
+      </div>
+      <!-- F-044-T06: icon heads with a tooltip, centred mark columns; F-044-T07: the selected row. -->
+      <div class="bx-stack bx-gap-2" data-testid="table-icon-demo">
+        <bx-data-table
+          [label]="'Project health (' + key + ')'"
+          [columns]="healthColumns"
+          [rows]="healthRows"
+          [selectable]="true"
+          [selectedRow]="healthSelected()[key] ?? null"
+          (rowSelect)="selectHealth(key, $event)"
+        />
+        <bx-data-table
+          lang="it"
+          [label]="'Salute dei progetti (' + key + ')'"
+          [columns]="healthColumnsIt"
+          [rows]="healthRowsIt"
+          selectedRow="antenna"
         />
       </div>
       <div data-testid="table-records-demo">
@@ -2843,10 +2873,28 @@ export class App {
     {
       id: 'N-2',
       date: '2026-12-13',
-      items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
+      items: [
+        'F-07 · Rebuild the search index',
+        { id: 'I-2', title: 'Sort the parts list' },
+        // F-029-T14: a draft waiting for Confirm, dashed and said in words.
+        { id: 'I-3', title: 'Tidy the logs', duration: '1 h', draft: true },
+      ],
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+    },
+  ];
+  /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
+  protected readonly calendarDraftsIt: CalendarNightSlot[] = [
+    {
+      id: 'IT-N1',
+      date: '2026-12-09',
+      items: [
+        { id: 'IT-1', title: 'Riordina i log', duration: '1 h', draft: true },
+        { id: 'IT-2', title: "Ricostruisci l'indice" },
+      ],
+      hours: 4,
+      model: 'locale',
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
@@ -3063,6 +3111,72 @@ export class App {
    * from a slot (Radio) or, F-044-T02, any colour token (Mast).
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
+  /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
+  protected readonly healthColumns: readonly TableColumn[] = [
+    { id: 'project', label: 'Project', sortable: true },
+    {
+      id: 'rules',
+      label: 'Keep the rules working',
+      hint: "Whether the project's rules and checks still catch what they should",
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: 'The last run on main', icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthColumnsIt: readonly TableColumn[] = [
+    { id: 'project', label: 'Progetto', sortable: true },
+    {
+      id: 'rules',
+      label: 'Regole funzionanti',
+      hint: 'Se le regole e i controlli del progetto colgono ancora ciò che devono',
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: "L'ultima esecuzione su main", icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthRows: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Green' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Yes' },
+        ci: { kind: 'mark', state: 'due', label: 'Running' },
+      },
+    },
+  ];
+  protected readonly healthRowsIt: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Verde' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Sì' },
+        ci: { kind: 'mark', state: 'due', label: 'In corso' },
+      },
+    },
+  ];
+  /** F-044-T07: the selected health row per theme section, chosen by a click on its first cell. */
+  protected readonly healthSelected = signal<Readonly<Record<string, string>>>({});
+  protected selectHealth(key: string, id: string): void {
+    this.healthSelected.update((all) => ({ ...all, [key]: id }));
+  }
   protected readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },
     { id: 'area', label: 'Area' },

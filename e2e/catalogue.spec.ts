@@ -791,6 +791,103 @@ test.describe('catalogue', () => {
     }
   });
 
+  test.describe('F-044-T06, F-044-T07: icon heads with a tooltip, centred marks and a selected row, English and Italian', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`in ${theme} at ${width} px`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const scope = `section[data-bx-theme="${theme}"] [data-testid="table-icon-demo"]`;
+          const demo = page.locator(scope);
+          const table = demo.locator('bx-data-table').first();
+          // F-044-T06: the head is the icon alone, named by its label, described by its hint.
+          const rules = table.getByRole('button', { name: 'Keep the rules working' });
+          await expect(rules).toHaveAccessibleDescription(/still catch what they should/);
+          const tip = table.locator('thead th').nth(1).locator('.head-tip');
+          await expect(tip).toBeHidden();
+          await rules.hover();
+          await expect(tip).toBeVisible();
+          await expect(tip).toContainText('Keep the rules working');
+          await page.keyboard.press('Escape');
+          await expect(tip).toBeHidden();
+          await page.mouse.move(0, 0);
+          await expect(tip).toBeHidden();
+          await rules.focus();
+          await expect(tip).toBeVisible();
+          await page.keyboard.press('Escape');
+          await expect(tip).toBeHidden();
+          const ciHead = table.locator('thead th').nth(2).locator('.hint-head');
+          await ciHead.focus();
+          await expect(ciHead.locator('.head-tip')).toBeVisible();
+          await expect(ciHead.locator('.head-tip')).toContainText('The last run on main');
+          // Mark columns centred: the mark's centre is the cell's centre.
+          for (const i of [1, 2]) {
+            const td = table.locator('tbody tr').first().locator('td').nth(i);
+            const [cell, mark] = [
+              (await td.boundingBox())!,
+              (await td.locator('.mark').boundingBox())!,
+            ];
+            expect(Math.abs(cell.x + cell.width / 2 - (mark.x + mark.width / 2))).toBeLessThan(2);
+          }
+          // F-044-T07: no row selected by default; a click selects one, sorting keeps it.
+          const row = (name: string) => table.locator('tbody tr', { hasText: name });
+          await expect(table.locator('tbody tr[aria-current]')).toHaveCount(0);
+          await table.getByRole('button', { name: 'Antenna' }).click();
+          await expect(row('Antenna')).toHaveAttribute('aria-current', 'true');
+          await expect(row('Relay')).not.toHaveAttribute('aria-current');
+          await table.getByRole('button', { name: 'Project' }).click();
+          await expect(table.locator('tbody tr').first()).toHaveAttribute('aria-current', 'true');
+          await table.getByRole('button', { name: 'Project' }).click();
+          await table.getByRole('button', { name: 'Project' }).click();
+          // The selected row's start bar keeps 3:1 against the table, its fill differs from the other rows.
+          const look = await row('Antenna')
+            .locator('td')
+            .first()
+            .evaluate((td) => {
+              const ctx = document.createElement('canvas').getContext('2d')!;
+              const px = (c: string) => {
+                ctx.clearRect(0, 0, 1, 1);
+                ctx.fillStyle = c;
+                ctx.fillRect(0, 0, 1, 1);
+                return [...ctx.getImageData(0, 0, 1, 1).data];
+              };
+              const lum = ([r, g, b]: number[]) =>
+                [r!, g!, b!]
+                  .map((v) => v / 255)
+                  .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+                  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+              const shadow = getComputedStyle(td).boxShadow;
+              const bar = shadow.match(/rgba?\([^)]*\)|color\([^)]*\)/)![0];
+              const table = getComputedStyle(td.closest('table')!).backgroundColor;
+              const [hi, lo] = [lum(px(bar)), lum(px(table))].sort((a, b) => b - a);
+              const other = td.closest('tbody')!.querySelector('tr:not([aria-current]) td')!;
+              return {
+                ratio: (hi! + 0.05) / (lo! + 0.05),
+                fill: getComputedStyle(td).backgroundColor,
+                otherFill: getComputedStyle(other).backgroundColor,
+              };
+            });
+          expect(look.ratio).toBeGreaterThanOrEqual(3);
+          expect(look.fill).not.toBe(look.otherFill);
+          // Italian: the head named in Italian, Antenna selected by the host.
+          const italian = demo.locator('bx-data-table[lang="it"]');
+          await expect(italian.getByRole('button', { name: 'Regole funzionanti' })).toBeVisible();
+          await expect(italian.locator('tbody tr', { hasText: 'Antenna' })).toHaveAttribute(
+            'aria-current',
+            'true',
+          );
+          const results = await new AxeBuilder({ page })
+            .include(scope)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
+  });
+
   test('F-044-T01, F-044-T02, F-003-T08: area cells keep 3:1 against the table, and a sort value sorts dates by day, in every theme', async ({
     page,
   }) => {
@@ -6885,6 +6982,48 @@ test.describe('catalogue', () => {
             .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(results.violations.map((v) => v.id)).toEqual([]);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
+  });
+
+  test.describe('bx-calendar draws a draft step in a night dashed and in words, English and Italian (F-029-T14)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`in ${theme} at ${width} px`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const section = page.locator(`section[data-bx-theme="${theme}"]`);
+          const draft = section.locator(
+            'bx-calendar:not([data-testid]) [data-cal-item="I-3"] .bx-sc',
+          );
+          await expect(draft).toHaveAttribute('data-draft', '');
+          await expect(draft.locator('.bx-sc-draft')).toHaveText('Draft');
+          await expect(draft.getByRole('button')).toHaveAccessibleName(/^Draft, Tidy the logs/);
+          expect(await draft.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+          const confirmed = section.locator(
+            'bx-calendar:not([data-testid]) [data-cal-item="I-2"] .bx-sc',
+          );
+          expect(await confirmed.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe(
+            'solid',
+          );
+          const it = section.locator(
+            '[data-testid="calendar-drafts-it"] [data-cal-item="IT-1"] .bx-sc',
+          );
+          await expect(it.locator('.bx-sc-draft')).toHaveText('Bozza');
+          await expect(it.getByRole('button')).toHaveAccessibleName(/^Bozza, Riordina i log/);
+          for (const cal of [
+            'bx-calendar:not([data-testid])',
+            '[data-testid="calendar-drafts-it"]',
+          ]) {
+            const results = await new AxeBuilder({ page })
+              .include(`section[data-bx-theme="${theme}"] ${cal}`)
+              .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+              .analyze();
+            expect(results.violations.map((v) => v.id)).toEqual([]);
+          }
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
           );
