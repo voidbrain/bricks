@@ -22,6 +22,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-calendar` planner cells as NERV's approved mock (F-033-T25, for 𖣂 NERV:F-181-T33): the night first and the session beside it in one row of icons down to a cell about two icons wide (it stacked them below 6em before), every cell of a row as tall as the tallest, the session as the `face` icon, and a chip too narrow for its time shows its icon alone (the time stays in its name and title).
 
 ### Fixed
+- `bx-bar-chart` bar names (B-065-T01, for 🚁 FPVBuddy#125): each bar's category text now comes before its value in the DOM, so its name ("2026-12-07: 3") contains its drawn text in order and axe's label-content-name-mismatch (WCAG 2.5.3) passes; the chart looks the same. A bar whose category is cut is named by the drawn text and value, then the full category in parentheses. Nothing breaks.
 - `bx-calendar` planner chips' time (B-044-T02, for 𖣂 NERV:B-326-T01, the 320 px plan column): the time paints above the night chip's state words, which sat over it and left axe unable to decide its contrast. Nothing else changes.
 
 ## [0.33.0] - 2026-12-13
