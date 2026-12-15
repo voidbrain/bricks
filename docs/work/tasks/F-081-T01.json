@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-081-T01",
+  "parent": "F-081",
+  "title": "bx-line-chart: a null point breaks the line, has no marker and reads \"no data\" (en, it)",
+  "goal": "bx-line-chart: a null point breaks the line, has no marker and reads \"no data\" (en, it)",
+  "status": "planned",
+  "acceptance": [
+    "A point with value null breaks the line (no segment across it) and has no marker; the accessible table or summary says \"no data\" for it, in en and it; a unit test and a browser axe test hold."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
