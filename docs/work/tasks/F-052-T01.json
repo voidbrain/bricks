@@ -6,7 +6,8 @@
   "goal": "bx-mock-compare with catalogue demo and e2e (axe, every theme)",
   "status": "implemented",
   "acceptance": [
-    "bx-mock-compare: pictures (src, alt, caption, date) and one built screenshot or an empty slot, a match line in words (matches or not yet); grid that wraps at 320 px; catalogue demo, e2e with axe in every theme; NERV replaces its interim"
+    "bx-mock-compare: pictures (src, alt, caption, date) and one built screenshot or an empty slot, a match line in words (matches or not yet); grid that wraps at 320 px; catalogue demo, e2e with axe in every theme; NERV replaces its interim",
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock, screenshot; not in a Bricks release tag yet"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 325,
       "note": "Bricks queue batch 1"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
     }
   ],
   "areas": [

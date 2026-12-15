@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-009-T03",
+  "parent": "F-009",
+  "title": "bx-button fills its container's width when asked (a block button)",
+  "goal": "FPVBuddy's vision panel keeps its full-width Start Camera and Describe buttons on bx-button",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-14 by FPVBuddy:F-008-T03: bx-button's host is inline-block and its inner button sizes to its content, so a host class (flex-1, w-full) widens the host but not the button; FPVBuddy's full-width primary buttons shrank to their text",
+    "An optional input (block, boolean) makes the host and its button take the container's width; unset keeps today's look",
+    "A spec committed failing first; a catalogue sample; axe clean in every theme; CHANGELOG under Unreleased; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "docs/work/records/F-009.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed: one input, a host style and a spec. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "adoption"
+  ],
+  "prs": [
+    {
+      "pr": 366,
+      "note": "recorded"
+    }
+  ]
+}

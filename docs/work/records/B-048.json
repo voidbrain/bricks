@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-048",
-  "kind": "bug",
-  "title": "Chart series repeat the same colour and pattern after six series",
-  "priority": "P2",
-  "opened": "2026-12-12",
-  "reviewed": "2026-12-12"
-}
