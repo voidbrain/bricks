@@ -293,16 +293,20 @@ describe('routeLines past a full-width text (B-056)', () => {
     ...Array.from({ length: 7 }, (_, i) => ({ from: `b${i}`, to: `b${i + 1}`, kind: 'queue' })),
     ...Array.from({ length: 16 }, (_, i) => ({ from: `b${(i * 3) % 8}`, to: `S-${i}` })),
   ];
-  /** The cost of a routing: the fastest of five, in ms. */
-  const cost = (obstacles: readonly LineBox[]) =>
-    Math.min(
-      ...Array.from({ length: 5 }, () => {
-        const start = performance.now();
-        const routed = routeLines(wideLinks, river, wideGutters, bounds, obstacles);
-        expect(routed.every((d) => d !== null)).toBe(true);
-        return performance.now() - start;
-      }),
+  /**
+   * The cost of a routing: how often it reads the texts' edges. B-058: a count, not the wall clock, so a busy machine
+   * cannot change the verdict; it tracks the search, since every run the search tries reads the texts near it.
+   * Measured: with the B-056 estimate 1.16 times the reads without the head, without it (0.32.0's search) 2.69 times.
+   */
+  const cost = (obstacles: readonly LineBox[]) => {
+    let reads = 0;
+    const counted = obstacles.map(
+      (o) => new Proxy(o, { get: (box, edge: keyof LineBox) => (reads++, box[edge]) }),
     );
+    const routed = routeLines(wideLinks, river, wideGutters, bounds, counted);
+    expect(routed.every((d) => d !== null)).toBe(true);
+    return reads;
+  };
 
   it('routes across the text about as fast as without it', () => {
     const without = cost(texts);
