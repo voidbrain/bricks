@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 export const FRAGMENTS = 'changelog/unreleased';
 // The sections CHANGELOG.md uses, in the order a release lists them.
 const SECTIONS = ['Added', 'Changed', 'Removed', 'Fixed', 'Breaking'];
+const VERSION = /^\d+\.\d+\.\d+$/;
 const NAME = /^[A-Z]+-\d+(?:-T\d+)?-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 
 /** The sections of a fragment or of the Unreleased body: a Map of section name to its lines, and the problems. */
@@ -49,9 +50,10 @@ export function fragmentErrors(name, text) {
  * `## [version] - date`, below an empty `## [Unreleased]`. Throws on an invalid fragment or changelog.
  */
 export function foldRelease(changelog, fragments, version, date) {
+  if (!VERSION.test(version)) throw new Error(`The version must be X.Y.Z (digits only), not "${version}".`);
   const errors = fragments.flatMap((f) => fragmentErrors(f.name, f.text));
   if (errors.length) throw new Error(errors.join('\n'));
-  if (new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\]`, 'm').test(changelog))
+  if (changelog.split(/\r?\n/).some((line) => line.startsWith(`## [${version}]`)))
     throw new Error(`CHANGELOG.md already has a heading for ${version}.`);
   const start = changelog.search(/^## \[Unreleased\][^\n]*$/m);
   if (start < 0) throw new Error('CHANGELOG.md has no "## [Unreleased]" heading.');
