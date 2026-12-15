@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { routeLines, type LineBox } from './river-lines';
 
 // B-040 (𖣂 NERV owner 2026-12-11 on the river: "overlapping, weid start end point, no arrows"): each line starts on
@@ -293,8 +293,8 @@ describe('routeLines past a full-width text (B-056)', () => {
     ...Array.from({ length: 7 }, (_, i) => ({ from: `b${i}`, to: `b${i + 1}`, kind: 'queue' })),
     ...Array.from({ length: 16 }, (_, i) => ({ from: `b${(i * 3) % 8}`, to: `S-${i}` })),
   ];
-  /** The fastest of five routings, in ms. */
-  const fastest = (obstacles: readonly LineBox[]) =>
+  /** The cost of a routing: the fastest of five, in ms. */
+  const cost = (obstacles: readonly LineBox[]) =>
     Math.min(
       ...Array.from({ length: 5 }, () => {
         const start = performance.now();
@@ -305,9 +305,22 @@ describe('routeLines past a full-width text (B-056)', () => {
     );
 
   it('routes across the text about as fast as without it', () => {
-    const without = fastest(texts);
-    const across = fastest([...texts, head]);
+    const without = cost(texts);
+    const across = cost([...texts, head]);
     // 0.32.0: about 2.5 times as long (105 ms against 41); a route that must cross the text searches near its way.
     expect(across).toBeLessThan(1.5 * without);
+  });
+
+  // B-058: under a loaded machine the wall clock ran slow in one measure (59.9 ms against a 56.4 ms limit); the
+  // verdict must come from the routing's own work, not from how busy the machine is.
+  it('keeps its verdict when the machine slows down between the two measures', () => {
+    const without = cost(texts);
+    const real = performance.now.bind(performance);
+    const slow = vi.spyOn(performance, 'now').mockImplementation(() => 3 * real());
+    try {
+      expect(cost([...texts, head])).toBeLessThan(1.5 * without);
+    } finally {
+      slow.mockRestore();
+    }
   });
 });
