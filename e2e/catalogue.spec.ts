@@ -505,6 +505,44 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`);
+      const target = demo.locator('.nested');
+      await expect(target).toHaveAttribute('data-bx-theme', 'base');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('eva');
+      await expect(target).toHaveAttribute('data-bx-theme', 'eva');
+      await demo.getByRole('combobox', { name: 'Accent' }).selectOption('mono');
+      await expect(target).toHaveAttribute('data-bx-accent', 'mono');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('plain');
+      await expect(target).toHaveAttribute('data-bx-accent', 'blue');
+      await expect(demo.getByRole('combobox', { name: 'Accent' }).locator('option')).toHaveText([
+        'orange',
+        'blue',
+        'green',
+        'violet',
+        'ochre',
+      ]);
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('light');
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('auto');
+      await expect(target).toHaveAttribute('data-bx-mode', 'dark');
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
     const axeIn = async (page: Page, selectors: string[], theme: string) => {
@@ -519,10 +557,11 @@ test.describe('catalogue', () => {
       ).toEqual([]);
     };
 
-    test('F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; wraps at 320 px; axe in every theme', async ({
-      page,
-    }) => {
-      for (const theme of THEMES) {
+    // B-051-T04: one test per theme, and the 320 px layout on its own, so each stays under half its budget on CI.
+    for (const theme of THEMES)
+      test(`F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; axe, in ${theme}`, async ({
+        page,
+      }) => {
         const at = `section[data-bx-theme="${theme}"]`;
         const demo = page.locator(`${at} [data-testid="mock-compare"]`);
         await expect(demo.getByText("Not yet: waits for the owner's acceptance")).toBeVisible();
@@ -544,7 +583,9 @@ test.describe('catalogue', () => {
           [`${at} [data-testid="mock-compare"]`, `${at} [data-testid="mock-compare-empty"]`],
           theme,
         );
-      }
+      });
+
+    test('F-052-T01: mock pictures wrap at 320 px with no page overflow', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const figures = page.locator('[data-testid="mock-compare"]').first().locator('figure');
       const first = (await figures.nth(0).boundingBox())!;
@@ -556,10 +597,11 @@ test.describe('catalogue', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
-    test('F-052-T02: Over lays the screenshot on the chosen mock with a labelled fade slider, by keyboard and pointer; Beside comes back; axe in every theme', async ({
-      page,
-    }) => {
-      for (const theme of THEMES) {
+    // B-051-T04: one test per theme, so each stays under half its budget on CI.
+    for (const theme of THEMES)
+      test(`F-052-T02: Over lays the screenshot on the chosen mock with a labelled fade slider, by keyboard and pointer; Beside comes back; axe, in ${theme}`, async ({
+        page,
+      }) => {
         const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="mock-compare"]`);
         const over = demo.getByRole('button', { name: 'Over' });
         await expect(over).toHaveAttribute('aria-pressed', 'false');
@@ -591,8 +633,7 @@ test.describe('catalogue', () => {
         );
         await demo.getByRole('button', { name: 'Beside' }).click();
         await expect(demo.locator('figure')).toHaveCount(3);
-      }
-    });
+      });
   });
 
   test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
@@ -1973,6 +2014,33 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const search = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
+      );
+      const box = search.getByRole('combobox', { name: 'Search' });
+      const axe = async () =>
+        (
+          await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="search-popover"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+            .analyze()
+        ).violations.map((v) => v.id);
+      expect(await axe(), `${theme} closed`).toEqual([]);
+      await box.fill('zzzz');
+      await expect(box).toHaveAttribute('aria-expanded', 'true');
+      await expect(search.getByText('No results')).toBeVisible();
+      expect(await axe(), `${theme} no result`).toEqual([]);
+      await box.fill('river');
+      await expect(search.getByRole('listbox', { name: 'Results' })).toBeVisible();
+      expect(await axe(), `${theme} results`).toEqual([]);
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('search popover (F-035-T01): at 320 px the popover fits the phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const search = page.locator('[data-testid="search-popover"]').first();
@@ -2330,7 +2398,7 @@ test.describe('catalogue', () => {
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
       await expect(landing.locator('.bx-rv-pr')).toHaveText([
-        /#41\s*passed/,
+        /#41\s*opens in a new tab\s*passed/,
         /#42\s*running/,
         /#43\s*failed/,
         /#44\s*waiting/,
@@ -2382,7 +2450,7 @@ test.describe('catalogue', () => {
           await expect(landing.locator('.bx-rv-train-head')).toContainText('1 rerun');
           await expect(landing.locator('.bx-rv-train-head')).toContainText('expected ~16:55');
           await expect(landing.locator('.bx-rv-pr')).toHaveText([
-            /📡\s*Relay\s*#51\s*Wire the packet parser\s*passed/,
+            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*passed/,
             /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*running/,
           ]);
           await expect(landing.getByRole('link', { name: '#51' })).toHaveAttribute(
@@ -3150,6 +3218,51 @@ test.describe('catalogue', () => {
           .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
         theme,
       ).toEqual([]);
+    }
+  });
+
+  test('calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged', async ({
+    page,
+  }) => {
+    for (const width of [320, 1200]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const theme of THEMES) {
+        const sel = `section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`;
+        const cal = page.locator(sel);
+        await expect(cal).toBeVisible();
+        for (const id of ['[data-cal-session="P-S3"]', '[data-cal-night="P-N3"]']) {
+          const chip = cal.locator(id);
+          const time = chip.locator('.bx-cal-chip-time');
+          if (width > 320) await expect(time).toBeVisible();
+          const out = await chip.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const t = el.querySelector('.bx-cal-chip-time')!;
+            if (getComputedStyle(t).display === 'none') return [];
+            const r = t.getBoundingClientRect();
+            return [
+              ...(r.left < box.left || r.right > box.right || r.bottom > box.bottom
+                ? ['its time leaves the chip']
+                : []),
+              ...(t.scrollWidth > t.clientWidth ? ['its time is cut'] : []),
+            ];
+          });
+          expect(out, `${theme} ${id} at ${width}`).toEqual([]);
+        }
+        const results = await new AxeBuilder({ page })
+          .include(sel)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+        expect(
+          results.incomplete
+            .filter((v) => v.id === 'color-contrast')
+            .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+      }
     }
   });
 
@@ -5158,6 +5271,30 @@ test.describe('catalogue', () => {
     await queue.click();
     await expect(queue).toHaveAttribute('aria-selected', 'true');
 
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-language-switch: a named radio group, arrow keys choose, the host reads the value, axe (F-070-T01)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const group = section.getByTestId('language-switch');
+    const english = group.getByRole('radio', { name: 'English' });
+    const italian = group.getByRole('radio', { name: 'Italiano' });
+    await expect(section.getByRole('radiogroup', { name: 'Language' })).toBeVisible();
+    await expect(english).toBeChecked();
+    await english.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(italian).toBeFocused();
+    await expect(italian).toBeChecked();
+    await expect(section.getByTestId('language-switch-value')).toHaveText(
+      'Lingua scelta: italiano',
+    );
+    await expect(section.getByRole('radiogroup', { name: 'Lingua' })).toBeVisible();
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="eva"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
