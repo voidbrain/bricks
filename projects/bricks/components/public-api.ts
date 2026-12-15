@@ -31,6 +31,12 @@ export * from './sunburst-chart';
 export * from './work-graph';
 export * from './step-card';
 export * from './gantt';
+export {
+  moveGanttGroup,
+  moveGanttItem,
+  type GanttGroupMove,
+  type GanttItemMove,
+} from './gantt-move';
 export * from './calendar';
 export * from './sortable-list';
 export * from './form-field';
