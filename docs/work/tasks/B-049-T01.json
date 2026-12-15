@@ -6,7 +6,8 @@
   "goal": "Route bx-river's lines in the gutters, never over a card or chip, inside the river, one track per line",
   "status": "implemented",
   "acceptance": [
-    "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px"
+    "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px",
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [

@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-river trains: each CI job by name with its state in words, the reruns so far and an expected merge time; PR cells with project, ID and title",
   "goal": "bx-river trains: each CI job by name with its state in words, the reruns so far and an expected merge time; PR cells with project, ID and title",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Asked by 𖣂 NERV:F-191-T03 (Queue A batch 50): NERV's Landing zone needs, per train, each CI job by name with its state in words (queued, running, passed, failed, rerun, cancelled with no runner), the reruns so far and the expected merge time (host words), and PR cells that name their project icon and name, ID and title; RiverTrain and RiverPrCell (0.28.0) carry only a label, one state of passed, running, failed or waiting, a link and merged",
     "Additive inputs, every word an input (English by default); a failed job a link that opens its run; spec and browser test with axe at 1440 and 320 px committed failing first; no release (the owner publishes)",
-    "2026-12-13 (Queue D batch 1, started by Antigravity, finished by Claude): implemented, spec and browser test committed failing first: RiverTrain `jobs` (RiverTrainJob, RIVER_JOB_STATES queued, running, passed, failed, rerun, cancelled = \"cancelled with no runner\"), each job by name with its state in words, a failed job's name a link to its run; `reruns` (\"2 reruns\") and `expectedMerge` (host words) in the train head; RiverPrCell `projectMark`, `projectLabel`, `title`, the whole as the cell's tooltip; words `jobs`, `rerun`, `reruns`. Catalogue sample on the queues river; e2e with axe in every theme at 1440 and 320 px. No release (the owner publishes)."
+    "2026-12-13 (Queue D batch 1, started by Antigravity, finished by Claude): implemented, spec and browser test committed failing first: RiverTrain `jobs` (RiverTrainJob, RIVER_JOB_STATES queued, running, passed, failed, rerun, cancelled = \"cancelled with no runner\"), each job by name with its state in words, a failed job's name a link to its run; `reruns` (\"2 reruns\") and `expectedMerge` (host words) in the train head; RiverPrCell `projectMark`, `projectLabel`, `title`, the whole as the cell's tooltip; words `jobs`, `rerun`, `reruns`. Catalogue sample on the queues river; e2e with axe in every theme at 1440 and 320 px. No release (the owner publishes).",
+    "2026-12-14, closed (closing sweep): #296, #303, #305 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (2 test and 3 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.31.0 (tag on GitHub)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-12",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
