@@ -380,10 +380,67 @@ describe('BxRiver', () => {
     expect(rows.map((r) => r.getAttribute('data-train-id'))).toEqual(['t4']);
     expect(flat(rows[0]!.querySelector('.bx-rv-train-head'))).toBe('Train 4 running');
     const cells = [...rows[0]!.querySelectorAll('.bx-rv-pr')];
-    expect(cells.map((c) => flat(c))).toEqual(['#14 passed', '#15 failed', '#16 waiting']);
+    // B-055-T01 (deliberate change): a PR link also says, to screen readers, that it opens in a new tab.
+    expect(cells.map((c) => flat(c))).toEqual([
+      '#14 opens in a new tab passed',
+      '#15 failed',
+      '#16 waiting',
+    ]);
     expect(cells.map((c) => c.getAttribute('data-state'))).toEqual(['passed', 'failed', 'waiting']);
     expect(cells[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/14');
     expect(cells[1]!.querySelector('a')).toBeNull();
+  });
+
+  // B-055-T01 (found by 𖣂 NERV:B-356): a train's head opens it, as a band's click emits open; its PR links open a new tab.
+  it('opens a landing train from its head, a button named by its label and checks, on click, Enter and Space', () => {
+    const { fixture, el } = make({ batches: trainBatches, trains });
+    const opened: string[] = [];
+    fixture.componentInstance.trainOpen.subscribe((t) => opened.push(t.id));
+    const head = el.querySelector<HTMLButtonElement>(
+      '[data-zone="landing"] .bx-rv-train-head button.bx-rv-train-open',
+    )!;
+    expect(head.type).toBe('button');
+    expect(flat(head)).toBe('Train 4 running');
+    head.click();
+    expect(opened).toEqual(['t4']);
+    // A button's own keys: Enter and Space click it in a browser; the native element needs no key handler.
+    expect(head.tagName).toBe('BUTTON');
+  });
+
+  it('opens a landed train from its past row, which still folds its batches', () => {
+    const { fixture, el } = make({ batches: trainBatches, trains });
+    const opened: RiverTrain[] = [];
+    fixture.componentInstance.trainOpen.subscribe((t) => opened.push(t));
+    const row = el.querySelector<HTMLButtonElement>('[data-train-id="t3"] button.bx-rv-past-row')!;
+    expect(flat(row)).toBe('Train 3 · 1 PR · checks passed');
+    row.click();
+    fixture.detectChanges();
+    expect(opened).toEqual([trains[2]]);
+    expect(row.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('opens every PR link in a new tab, and says so to screen readers', () => {
+    const { fixture, el } = make({ batches: trainBatches, trains });
+    for (const row of el.querySelectorAll<HTMLButtonElement>('button.bx-rv-past-row')) row.click();
+    fixture.detectChanges();
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('.bx-rv-pr a')];
+    expect(links.length).toBe(2);
+    for (const a of links) {
+      expect(a.getAttribute('target')).toBe('_blank');
+      expect(a.getAttribute('rel')).toBe('noopener');
+      expect(a.querySelector('.bx-sr-only')?.textContent?.trim()).toBe('opens in a new tab');
+    }
+    expect(el.querySelectorAll('[data-zone="landing"] .bx-rv-pr a[target="_blank"]').length).toBe(
+      1,
+    );
+    const it = make({
+      batches: trainBatches,
+      trains,
+      labels: { newTab: 'si apre in una nuova scheda' },
+    }).el;
+    expect(it.querySelector('.bx-rv-pr a .bx-sr-only')?.textContent?.trim()).toBe(
+      'si apre in una nuova scheda',
+    );
   });
 
   it('groups the past by landed train, with a day line and a calendar icon per date', () => {
@@ -424,7 +481,7 @@ describe('BxRiver', () => {
     expect(landing.getAttribute('aria-label')).toBe('Atterraggio');
     expect(flat(landing.querySelector('.bx-rv-zone-label'))).toBe('Atterraggio');
     expect([...landing.querySelectorAll('.bx-rv-pr')].map((c) => flat(c))).toEqual([
-      '#14 passed',
+      '#14 opens in a new tab passed',
       '#15 fallito',
       '#16 in attesa',
     ]);
@@ -1282,12 +1339,12 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     );
     const prs = [...train.querySelectorAll('.bx-rv-pr')];
     expect(prs.map((p) => flat(p))).toEqual([
-      '📡 Relay #144 Wire the packet parser passed',
+      '📡 Relay #144 opens in a new tab Wire the packet parser passed',
       '🛰 Beacon #88 Calibrate the sweep running',
     ]);
     expect(prs[0]!.querySelector('.bx-rv-pr-mark')?.getAttribute('aria-hidden')).toBe('true');
     expect(prs[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/144');
-    expect(prs[0]!.querySelector('a')?.textContent?.trim()).toBe('#144');
+    expect(prs[0]!.querySelector('a')?.textContent?.trim()).toBe('#144 opens in a new tab');
     expect(prs[0]!.getAttribute('title')).toBe('Relay · #144 · Wire the packet parser · passed');
 
     const jobs = [...train.querySelectorAll('.bx-rv-job')];

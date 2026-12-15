@@ -4,12 +4,13 @@
   "parent": "B-029",
   "title": "bx-menu: reopened after the window narrows, the menu is placed inside the screen",
   "goal": "A reopened bx-menu always has its left and top, whatever the window did since it last opened",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-11 by B-027-T01 (Queue A batch 16): after a resize from 1280 to 390 px the reopened menu's style was empty, so it drew off screen",
     "A test committed failing first: a bx-menu reopened after the window narrows is inside the screen with left and top set, in every theme; axe; CHANGELOG under Unreleased",
     "2026-12-11 (Queue A batch 17): explained and fixed, e2e test committed failing first. Playwright dispatchEvent('contextmenu') makes a plain Event, not a MouseEvent, so the catalogue demo passed a point with clientX and clientY undefined; place() clamped them to NaN, Angular set left and top to \"NaNpx\", which the browser drops, and the fixed menu drew at its static place. A real pointer or keyboard contextmenu always carries numbers, so users were not hit. bx-menu now opens at its anchor when the point has no finite x and y (menu.ts place()); the new test (\"B-029-T01: a bx-menu reopened after the window narrows ...\") passes unchanged, in every theme, axe clean. The catalogue menu tests still dispatch that plain Event, so their pointer placement is untested: 🧱 Bricks:B-029-T02",
-    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)",
+    "2026-12-14, closed (closing sweep): #236, #237, #241 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (2 test and 3 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.22.0 (tag on GitHub)"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0
