@@ -6354,6 +6354,141 @@ test.describe('catalogue', () => {
     }
   });
 
+  test.describe('bx-gantt: drag a bar or a group row, a keyboard path, a draft the host confirms (F-029-T05)', () => {
+    failPastHalfBudget();
+    const order = (gantt: Locator) =>
+      gantt
+        .locator('[data-gantt-row]')
+        .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-gantt-row')));
+    const START = ['group:Library', 'G-01', 'G-02', 'group:Docs', 'G-03'];
+    /** Drags from the middle of `from` to the upper part of `to`, in steps, with the mouse. */
+    const drag = async (page: Page, from: Locator, to: Locator) => {
+      await from.scrollIntoViewIfNeeded();
+      const a = (await from.boundingBox())!;
+      const b = (await to.boundingBox())!;
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(a.x + a.width / 2, b.y + b.height / 3, { steps: 8 });
+      await page.mouse.up();
+    };
+
+    test('a pointer drag moves a bar and a group row into a draft; Discard and Confirm', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const section = page.locator('section[data-bx-theme="base"]');
+      const gantt = section.locator('bx-gantt');
+      await expect.poll(() => order(gantt)).toEqual(START);
+      // G-02's bar over G-01's row: it lands before G-01, marked as a draft in words; the drop opens nothing.
+      await drag(
+        page,
+        gantt.locator('[data-gantt-row="G-02"] [data-testid="bx-gantt-bar"]'),
+        gantt.locator('[data-gantt-row="G-01"]'),
+      );
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Library', 'G-02', 'G-01', 'group:Docs', 'G-03']);
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveAttribute('data-gantt-row', 'G-02');
+      await expect(gantt.locator('[data-gantt-row="G-02"] .bx-gantt-draft-word')).toHaveText(
+        'Draft',
+      );
+      await expect(section.getByTestId('gantt-selected')).toHaveText('itemSelect: none');
+      await section.getByTestId('gantt-discard').click();
+      await expect.poll(() => order(gantt)).toEqual(START);
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveCount(0);
+      // The Docs row over Library's: Docs goes first with its bar, and stays open.
+      await drag(
+        page,
+        gantt.locator('[data-gantt-group="Docs"]'),
+        gantt.locator('[data-gantt-row="group:Library"]'),
+      );
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Docs', 'G-03', 'group:Library', 'G-01', 'G-02']);
+      await expect(gantt.locator('[data-gantt-group="Docs"]')).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+      await section.getByTestId('gantt-confirm').click();
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveCount(0);
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Docs', 'G-03', 'group:Library', 'G-01', 'G-02']);
+      // A press without travel is still a click: the bar opens.
+      await gantt.locator('[data-gantt-row="G-01"] [data-testid="bx-gantt-bar"]').click();
+      await expect(section.getByTestId('gantt-selected')).toHaveText('itemSelect: G-01');
+    });
+
+    const keyboardMove = async (page: Page, gantt: Locator, where: string) => {
+      const handle = gantt.locator('[data-gantt-handle="G-03"]');
+      await expect(handle).toHaveAccessibleName('Move Guide review');
+      await handle.focus();
+      await page.keyboard.press('Space');
+      await expect(handle).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('ArrowUp');
+      await expect
+        .poll(() => order(gantt), { message: where })
+        .toEqual(['group:Library', 'G-01', 'G-03', 'G-02', 'group:Docs']);
+      await expect(gantt.getByTestId('bx-gantt-live')).toHaveText(
+        'Guide review before Weekend build: the catalogue, the package and the release notes for every theme.',
+      );
+      // Escape puts it back; picked up again and dropped, it goes into the draft and keeps the focus.
+      await page.keyboard.press('Escape');
+      await expect.poll(() => order(gantt), { message: where }).toEqual(START);
+      await page.keyboard.press('Space');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('Space');
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveAttribute('data-gantt-row', 'G-03');
+      await expect
+        .poll(() => order(gantt), { message: where })
+        .toEqual(['group:Library', 'G-01', 'G-02', 'G-03']);
+      // Docs, left with no bar in the host's draft, is gone; the handle keeps the focus.
+      await expect(gantt.locator('[data-gantt-handle="G-03"]')).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`${where} bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        where,
+      ).toEqual([]);
+    };
+
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`the keyboard path and a draft pass axe in theme ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const where = `section[data-bx-theme="${theme}"]`;
+          await keyboardMove(page, page.locator(`${where} bx-gantt`), where);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
+
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'])
+        test(`the keyboard path and a draft pass axe in ${theme} ${mode}`, async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          const preview = page.locator('[data-testid="variant-preview"]');
+          await page.selectOption('#variant-theme', theme);
+          await page.selectOption('#variant-mode', mode);
+          await expect(preview).toHaveAttribute('data-bx-mode', mode);
+          await preview.evaluate((el) =>
+            Promise.all(
+              el
+                .getAnimations({ subtree: true })
+                .filter((a) => a instanceof CSSTransition)
+                .map((a) => a.finished.catch(() => undefined)),
+            ),
+          );
+          await keyboardMove(page, preview.locator('bx-gantt'), '[data-testid="variant-preview"]');
+        });
+  });
+
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
     page,
   }) => {

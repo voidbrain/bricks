@@ -80,6 +80,8 @@ import {
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
+  moveGanttGroup,
+  moveGanttItem,
   type GanttMarker,
   type StepCardItem,
   type ComboboxOption,
@@ -1089,17 +1091,33 @@ const SPRITE =
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
-        [items]="ganttItems"
+        [items]="ganttDraft() ?? ganttConfirmed()"
         [areaOrder]="ganttAreas"
         [markers]="ganttMarkers"
         today="2026-12-07"
+        [movable]="true"
+        [draft]="ganttMoved()"
         (itemSelect)="ganttSelected.set($event)"
+        (itemMove)="ganttMove(moveGanttItem, $event, $event.id)"
+        (groupMove)="ganttMove(moveGanttGroup, $event, $event.group)"
       >
         <bx-button bx-gantt-actions size="sm" (pressed)="ganttSelected.set('host filter')">
           Filter
         </bx-button>
       </bx-gantt>
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
+      <!-- F-029-T05: a move is a draft the host confirms or discards, as on the work graph's reorder. -->
+      <bx-draft-bar
+        [compact]="true"
+        [hasDraft]="!!ganttDraft()"
+        draftText="Timeline draft"
+        commitLabel="Confirm"
+        dropLabel="Discard"
+        commitTestId="gantt-confirm"
+        dropTestId="gantt-discard"
+        (commit)="ganttConfirm()"
+        (dropDraft)="ganttDiscard()"
+      />
 
       <h3>Calendar</h3>
       <bx-calendar
@@ -2651,6 +2669,28 @@ export class App {
     },
     { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
   ];
+  // F-029-T05: the confirmed order, the draft a move makes, and what the draft moved.
+  protected readonly ganttConfirmed = signal<readonly GanttItem[]>(this.ganttItems);
+  protected readonly ganttDraft = signal<readonly GanttItem[] | null>(null);
+  protected readonly ganttMoved = signal<readonly string[]>([]);
+  protected readonly moveGanttItem = moveGanttItem;
+  protected readonly moveGanttGroup = moveGanttGroup;
+  protected ganttMove<M>(
+    apply: (items: readonly GanttItem[], move: M) => GanttItem[],
+    move: M,
+    key: string,
+  ): void {
+    this.ganttDraft.set(apply(this.ganttDraft() ?? this.ganttConfirmed(), move));
+    this.ganttMoved.update((keys) => (keys.includes(key) ? keys : [...keys, key]));
+  }
+  protected ganttConfirm(): void {
+    this.ganttConfirmed.set(this.ganttDraft() ?? this.ganttConfirmed());
+    this.ganttDiscard();
+  }
+  protected ganttDiscard(): void {
+    this.ganttDraft.set(null);
+    this.ganttMoved.set([]);
+  }
   // F-029-T04: the work graph's area order: Library takes the second colour, Docs the first colour striped.
   protected readonly ganttAreas = [
     'Tokens',
