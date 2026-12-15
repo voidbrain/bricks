@@ -809,6 +809,49 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     }
   });
 
+  // B-054-T01 (𖣂 NERV:B-352): a host draws Zoom and Now in its own toolbar.
+  it('tools: false leaves the tools row out, [(zoom)] still drives the river, and the river says where Now is', () => {
+    const spy = vi.fn();
+    const real = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = spy;
+    // B-056-T02: the now line's place in view comes from an IntersectionObserver, not a scroll and a layout read.
+    let report: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(r: (entries: { isIntersecting: boolean }[]) => void) {
+          report = r;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    try {
+      const { fixture, el } = make({ tools: false });
+      expect(el.querySelector('.bx-rv-tools')).toBeNull();
+      expect(el.querySelector('bx-select')).toBeNull();
+      fixture.componentRef.setInput('zoom', 'week');
+      fixture.detectChanges();
+      expect(el.querySelector('.bx-rv')!.getAttribute('data-zoom')).toBe('week');
+      expect(fixture.componentInstance.nowAway()).toBe(false);
+      const now = el.querySelector('.bx-rv-now') as HTMLElement;
+      report!([{ isIntersecting: false }]);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.nowAway()).toBe(true);
+      expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
+      fixture.componentInstance.toNow();
+      expect(spy.mock.contexts.at(-1)).toBe(now);
+    } finally {
+      Element.prototype.scrollIntoView = real;
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('the default river keeps its tools row with the Zoom select', () => {
+    const { el } = make();
+    expect(el.querySelector('.bx-rv-tools bx-select')).not.toBeNull();
+  });
+
   it('from Month out the pool folds each group to its label and count; milestones stay', () => {
     const pool: RiverPoolGroup[] = [
       {
