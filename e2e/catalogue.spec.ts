@@ -1884,6 +1884,52 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('group panel item actions (F-072-T01): each step ⋯ opens its own menu by keyboard, a choice emits the step and the action, Escape closes only the menu; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`,
+      );
+      const events = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-item-events"]`,
+      );
+      await expect(demo.getByRole('button', { name: /^Actions for S-1[12] / })).toHaveCount(0);
+      const opener = demo.getByRole('button', { name: 'Actions for S-13 Write the release notes' });
+      await opener.focus();
+      await page.keyboard.press('Enter');
+      const menu = page.getByRole('menu', { name: 'Actions for S-13 Write the release notes' });
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Park' })).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('item: S-13 move-2');
+      await expect(menu).toHaveCount(0);
+      await expect(opener).toBeFocused();
+
+      const other = demo.getByRole('button', { name: 'Actions for S-14 Check the phone layout' });
+      // Focus moves on by keyboard: the S-13 button's tooltip, shown while it has focus, hides.
+      await other.focus();
+      await page.keyboard.press('Enter');
+      const second = page.getByRole('menu', { name: 'Actions for S-14 Check the phone layout' });
+      await expect(second.getByRole('menuitem', { name: 'Move to queue 2' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      await page.keyboard.press('Escape');
+      await expect(second).toHaveCount(0);
+      await expect(events).toHaveText('item: S-13 move-2');
+    }
+  });
+
   test('group panel (F-045-T01): at 320 px it takes the full width without sideways scroll', async ({
     page,
   }) => {
