@@ -3703,7 +3703,9 @@ test.describe('catalogue', () => {
     const tabs = river.getByRole('tablist', { name: 'Queues' });
     await expect(tabs).toBeVisible();
     // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
-    await expect(river.locator('bx-batch-band')).toHaveCount(3);
+    // F-033-T28 (deliberate change): Queue A's train-less past batch r-8 shows under its day line.
+    await expect(river.locator('bx-batch-band')).toHaveCount(4);
+    await expect(river.locator('[data-batch-id="r-8"]')).toBeVisible();
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
     await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
     await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);
