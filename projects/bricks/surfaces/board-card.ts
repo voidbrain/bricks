@@ -11,12 +11,15 @@ import {
 } from '@angular/core';
 import { BxButton, BxCard } from '@voidbrain/bricks/components';
 import {
-  applyBoardOps,
+  applyBoardOpsV2,
+  padPoint,
+  upgradeBoard,
   validateSurfaceResult,
-  type BoardItem,
   type BoardItemKind,
+  type BoardItemV2 as BoardItem,
   type BoardOp,
-  type BoardSurface,
+  type BoardSurfaceV2,
+  type BoardTone,
 } from '@voidbrain/bricks/contract';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
@@ -34,6 +37,9 @@ export interface BoardLabels {
   instructions: string;
   readOnlyInstructions: string;
   invalid: string;
+  /** F-043-T03: the word before a box's pad names, and each tone's word. */
+  pads: string;
+  tones: Record<BoardTone, string>;
 }
 
 const ENGLISH: BoardLabels = {
@@ -51,9 +57,11 @@ const ENGLISH: BoardLabels = {
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
+  pads: 'pads',
+  tones: { neutral: 'neutral', info: 'info', ok: 'ok', warn: 'warning', danger: 'danger' },
 };
 
-type Props = BoardSurface['props'];
+type Props = BoardSurfaceV2['props'];
 const STEP = 10;
 const BIG_STEP = 50;
 const PAD = 40;
@@ -163,7 +171,15 @@ let nextBoardId = 0;
             </g>
           }
           @for (k of lines(); track k.id) {
-            <line class="link" [attr.x1]="k.x1" [attr.y1]="k.y1" [attr.x2]="k.x2" [attr.y2]="k.y2" [attr.marker-end]="'url(#' + arrowId + ')'" />
+            <line
+              class="link"
+              [attr.data-tone]="k.tone"
+              [attr.x1]="k.x1"
+              [attr.y1]="k.y1"
+              [attr.x2]="k.x2"
+              [attr.y2]="k.y2"
+              [attr.marker-end]="k.wire ? null : 'url(#' + arrowId + ')'"
+            />
             @if (k.label) {
               <text class="link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
@@ -174,6 +190,7 @@ let nextBoardId = 0;
             <g
               class="item"
               [class.note]="i.kind === 'note'"
+              [attr.data-tone]="i.tone ?? null"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -186,6 +203,19 @@ let nextBoardId = 0;
               <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
                 <div class="text">{{ i.label }}</div>
               </foreignObject>
+              @for (p of i.pads ?? []; track p.id) {
+                @let at = padAt(i, p.id);
+                <g class="pad" [attr.data-tone]="p.tone ?? null" aria-hidden="true">
+                  <rect [attr.x]="at.x - 4" [attr.y]="at.y - 4" width="8" height="8" />
+                  <text
+                    [attr.x]="at.x + (p.side === 'left' ? 8 : p.side === 'right' ? -8 : 0)"
+                    [attr.y]="at.y + (p.side === 'top' ? 16 : p.side === 'bottom' ? -8 : 4)"
+                    [attr.text-anchor]="p.side === 'left' ? 'start' : p.side === 'right' ? 'end' : 'middle'"
+                  >
+                    {{ p.label }}
+                  </text>
+                </g>
+              }
             </g>
           }
         </svg>
@@ -272,6 +302,41 @@ let nextBoardId = 0;
       stroke: var(--bx-text-muted);
       stroke-width: 1.5;
     }
+    /* F-043-T03: a tone on a box, a pad or a wire, from the status tokens. */
+    [data-tone='neutral'] {
+      --bx-board-tone: var(--bx-text-muted);
+    }
+    [data-tone='info'] {
+      --bx-board-tone: var(--bx-info);
+    }
+    [data-tone='ok'] {
+      --bx-board-tone: var(--bx-ok);
+    }
+    [data-tone='warn'] {
+      --bx-board-tone: var(--bx-warn);
+    }
+    [data-tone='danger'] {
+      --bx-board-tone: var(--bx-danger);
+    }
+    .item[data-tone] > rect {
+      stroke: var(--bx-board-tone);
+      stroke-width: 2;
+    }
+    .link[data-tone] {
+      stroke: var(--bx-board-tone);
+      stroke-width: 2;
+    }
+    .pad rect {
+      fill: var(--bx-surface);
+      stroke: var(--bx-text-muted);
+    }
+    .pad[data-tone] rect {
+      fill: var(--bx-board-tone);
+      stroke: var(--bx-board-tone);
+    }
+    .pad text {
+      font-size: var(--bx-font-size-xs);
+    }
     .arrow {
       fill: var(--bx-text-muted);
     }
@@ -311,7 +376,7 @@ export class BxBoardCard {
 
   private readonly valid = computed(() => {
     const r = validateSurfaceResult(this.surface());
-    return r.ok && r.surface.component === 'nerv-board-card' ? r.surface.props : null;
+    return r.ok && r.surface.component === 'nerv-board-card' ? upgradeBoard(r.surface).props : null;
   });
   protected readonly title = computed(() => this.valid()?.title ?? 'Board');
   /** The board as edited here; a new payload replaces it. */
@@ -364,10 +429,14 @@ export class BxBoardCard {
     return b.links.map((k) => {
       const from = byId.get(k.from)!;
       const to = byId.get(k.to)!;
-      const tip = edgePoint(from, to);
-      const start = edgePoint(to, from);
+      const tip = (k.toPad && padPoint(to, k.toPad)) || edgePoint(from, to);
+      const start = (k.fromPad && padPoint(from, k.fromPad)) || edgePoint(to, from);
+      const pad = (i: BoardItem, id?: string) =>
+        id ? ` ${i.pads?.find((p) => p.id === id)?.label ?? id}` : '';
       return {
         id: k.id,
+        wire: !!(k.fromPad || k.toPad),
+        tone: k.tone ?? null,
         label: k.label ?? '',
         x1: start.x,
         y1: start.y,
@@ -375,7 +444,7 @@ export class BxBoardCard {
         y2: tip.y,
         mx: (start.x + tip.x) / 2,
         my: (start.y + tip.y) / 2,
-        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}`,
+        text: `${from.label || from.id}${pad(from, k.fromPad)} → ${to.label || to.id}${pad(to, k.toPad)}${k.label ? `: ${k.label}` : ''}`,
       };
     });
   });
@@ -402,7 +471,15 @@ export class BxBoardCard {
     const l = this.words();
     const kind = i.kind === 'box' ? l.box : i.kind === 'note' ? l.note : l.group;
     const group = i.group ? this.board()?.items.find((g) => g.id === i.group) : undefined;
-    return `${kind}: ${i.label}${group ? `, in ${group.label}` : ''}`;
+    const tone = i.tone ? `, ${l.tones[i.tone]}` : '';
+    const pads = i.pads?.length
+      ? `, ${l.pads} ${i.pads.map((p) => p.label || p.id).join(', ')}`
+      : '';
+    return `${kind}: ${i.label}${group ? `, in ${group.label}` : ''}${tone}${pads}`;
+  }
+
+  protected padAt(i: BoardItem, pad: string): { x: number; y: number } {
+    return padPoint(i, pad)!;
   }
 
   protected isSelected(id: string): boolean {
@@ -413,7 +490,7 @@ export class BxBoardCard {
   private edit(op: BoardOp): boolean {
     const b = this.board();
     if (!b || b.readOnly) return false;
-    const r = applyBoardOps(b, [op]);
+    const r = applyBoardOpsV2(b, [op]);
     if (!r.ok) return false;
     this.board.set(r.props);
     this.changed.emit(op);

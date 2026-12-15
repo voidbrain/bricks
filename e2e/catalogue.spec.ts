@@ -4151,11 +4151,52 @@ test.describe('catalogue', () => {
       }
   });
 
+  test('board version 2 (F-043-T03): pads, wires that follow a moved box, tones from the tokens, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`, {
+        hasText: 'Receiver wiring',
+      });
+      await card.scrollIntoViewIfNeeded();
+      const rx = card.locator('[data-board-id="rx"]');
+      await expect(rx).toHaveAttribute('aria-label', 'Box: Receiver, danger, pads IN, GND');
+      await expect(card.locator('.pad')).toHaveCount(4);
+      const wire = card.locator('line.link[data-tone="warn"]');
+      const stroke = await wire.evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--bx-warn)';
+        el.closest('bx-board-card')!.appendChild(probe);
+        const want = getComputedStyle(probe).color;
+        probe.remove();
+        return { got: getComputedStyle(el).stroke, want };
+      });
+      expect(stroke.got, theme).toBe(stroke.want);
+      const y2 = await wire.getAttribute('y2');
+      await rx.focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(wire).toHaveAttribute('y2', String(Number(y2) + 10));
+      await expect(card.locator('.connections')).toContainText('Controller TX → Receiver IN');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
     page,
   }) => {
     for (const theme of THEMES) {
-      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`);
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`, {
+        hasText: 'Release plan',
+      });
       await card.scrollIntoViewIfNeeded();
       const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
       const x = (id: string) => item(id).locator('rect').getAttribute('x');

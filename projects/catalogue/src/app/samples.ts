@@ -159,6 +159,51 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      // F-043-T03: board format version 2, an invented wiring diagram with pads, wires and tones.
+      name: 'Wiring board',
+      surface: {
+        version: 2,
+        component: 'nerv-board-card',
+        props: {
+          title: `Receiver wiring (${theme})`,
+          readOnly: false,
+          items: [
+            {
+              id: 'fc',
+              kind: 'box',
+              x: 0,
+              y: 0,
+              w: 140,
+              h: 90,
+              label: 'Controller',
+              pads: [
+                { id: 'tx', label: 'TX', side: 'right', tone: 'ok' },
+                { id: 'gnd', label: 'GND', side: 'right' },
+              ],
+            },
+            {
+              id: 'rx',
+              kind: 'box',
+              x: 260,
+              y: 0,
+              w: 140,
+              h: 90,
+              label: 'Receiver',
+              tone: 'danger',
+              pads: [
+                { id: 'in', label: 'IN', side: 'left' },
+                { id: 'gnd', label: 'GND', side: 'left' },
+              ],
+            },
+          ],
+          links: [
+            { id: 'signal', from: 'fc', to: 'rx', fromPad: 'tx', toPad: 'in', tone: 'warn' },
+            { id: 'ground', from: 'fc', to: 'rx', fromPad: 'gnd', toPad: 'gnd' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Form',
       surface: {
         version: 1,
