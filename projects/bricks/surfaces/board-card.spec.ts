@@ -4,6 +4,7 @@ import {
   BxBoardCard,
   BxSurface,
   applyBoardOps,
+  boardSurfaceSchemaV2,
   validateSurfaceResult,
   type BoardLabels,
   type BoardOp,
@@ -288,5 +289,158 @@ describe('bx-surface board (F-021-T07)', () => {
     expect(fixture.componentInstance.answers).toEqual([
       { component: 'nerv-board-card', answer: { op: 'move', by: 'owner', id: 'b', x: 220, y: 30 } },
     ]);
+  });
+});
+
+// F-054-T01, T02: version 2 of the board, with a free text label and a project card.
+const boardV2 = (patch: Record<string, unknown> = {}) => {
+  const b = board(patch);
+  return {
+    ...b,
+    version: 2,
+    props: {
+      ...b.props,
+      items: [
+        ...b.props.items,
+        { id: 't', kind: 'text', x: 20, y: 360, w: 160, h: 40, label: 'Core' },
+        {
+          id: 'p',
+          kind: 'project',
+          x: 220,
+          y: 260,
+          w: 200,
+          h: 100,
+          label: 'Relay',
+          icon: '📡',
+          description: 'Sends the morning notes',
+        },
+      ],
+    },
+  };
+};
+const propsV2 = () => (validateSurfaceResult(boardV2()) as { surface: BoardSurface }).surface.props;
+
+describe('board surface version 2 (F-054-T01, T02)', () => {
+  it('has a version 2 schema with the new kinds and fields', () => {
+    expect(boardSurfaceSchemaV2.properties.version).toEqual({ const: 2 });
+    const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
+    expect(item.properties.kind.enum).toEqual(['box', 'note', 'group', 'text', 'project']);
+    expect(Object.keys(item.properties)).toEqual(expect.arrayContaining(['icon', 'description']));
+  });
+
+  it('accepts text and project items on a version 2 board, and keeps version 1 frozen', () => {
+    const r = validateSurfaceResult(boardV2());
+    expect(r.ok && r.surface).toEqual(boardV2());
+    expect(validateSurfaceResult({ ...boardV2(), version: 1 }).ok).toBe(false);
+    expect(
+      validateSurfaceResult({ ...board(), component: 'nerv-status-card', version: 2 }).ok,
+    ).toBe(false);
+  });
+
+  it.each([
+    ['an icon on a box', { kind: 'box', icon: '📡' }],
+    ['a description on a text', { kind: 'text', description: 'x' }],
+    ['an icon over 16 characters', { kind: 'project', icon: 'x'.repeat(17) }],
+    ['a description over 500 characters', { kind: 'project', description: 'x'.repeat(501) }],
+  ])('rejects %s', (_, patch) => {
+    const b = boardV2();
+    b.props.items.push({ id: 'x', x: 0, y: 0, w: 80, h: 40, label: 'X', ...patch } as never);
+    expect(validateSurfaceResult(b).ok).toBe(false);
+  });
+
+  it('resizes any item and describes a project card; version 1 refuses both', () => {
+    const ops: BoardOp[] = [
+      { op: 'resize', by: 'owner', id: 'a', w: 180, h: 90 },
+      { op: 'describe', by: 'agent', id: 'p', description: 'Sends the evening notes' },
+    ];
+    const r = applyBoardOps(propsV2(), ops, 2);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.props.items.find((i) => i.id === 'a')).toMatchObject({ w: 180, h: 90 });
+    expect(r.props.items.find((i) => i.id === 'p')!.description).toBe('Sends the evening notes');
+    expect(applyBoardOps(props(), [ops[0]!]).ok).toBe(false);
+  });
+
+  it.each([
+    ['a size below 20', { op: 'resize', by: 'owner', id: 'a', w: 10, h: 40 }],
+    ['a resize of a missing item', { op: 'resize', by: 'owner', id: 'zz', w: 40, h: 40 }],
+    ['a description of a box', { op: 'describe', by: 'owner', id: 'a', description: 'x' }],
+    [
+      'a project card added to a version 1 board',
+      {
+        op: 'add',
+        by: 'owner',
+        item: { id: 'q', kind: 'project', x: 0, y: 0, w: 40, h: 40, label: '' },
+      },
+    ],
+  ])('refuses %s', (what, op) => {
+    const r = what.includes('version 1')
+      ? applyBoardOps(props(), [op])
+      : applyBoardOps(propsV2(), [op], 2);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('bx-board-card version 2 (F-054-T01, T02)', () => {
+  async function renderV2() {
+    const r = await render();
+    r.fixture.componentInstance.surface.set(boardV2());
+    await r.fixture.whenStable();
+    return r;
+  }
+
+  it('names a text label and a project card by their words, and draws the project icon and description', async () => {
+    const { node } = await renderV2();
+    expect(node('t').getAttribute('aria-label')).toBe('Text: Core');
+    expect(node('p').getAttribute('aria-label')).toBe('Project: Relay');
+    expect(node('p').getAttribute('aria-description')).toBe('Sends the morning notes');
+    expect(node('p').querySelector('.project-icon')!.textContent).toBe('📡');
+    expect(node('p').querySelector('.project-description')!.textContent).toBe(
+      'Sends the morning notes',
+    );
+  });
+
+  it('resizes by Alt with arrow keys, describes a project card by D, adds a text and a project', async () => {
+    const { el, node, key, button, host, fixture } = await renderV2();
+    await key(node('a'), 'ArrowRight', { altKey: true });
+    await key(node('a'), 'ArrowDown', { altKey: true, shiftKey: true });
+    expect(host.ops).toEqual([
+      { op: 'resize', by: 'owner', id: 'a', w: 130, h: 60 },
+      { op: 'resize', by: 'owner', id: 'a', w: 130, h: 110 },
+    ]);
+    expect(node('a').querySelector('rect')!.getAttribute('width')).toBe('130');
+    await key(node('p'), 'd');
+    const field = el.querySelector<HTMLInputElement>('input.label-field')!;
+    expect(field.value).toBe('Sends the morning notes');
+    field.value = 'Sends notes';
+    field.dispatchEvent(new Event('input'));
+    await key(field, 'Enter');
+    expect(host.ops.at(-1)).toEqual({
+      op: 'describe',
+      by: 'owner',
+      id: 'p',
+      description: 'Sends notes',
+    });
+    button('Add text').click();
+    button('Add project').click();
+    await fixture.whenStable();
+    expect(host.ops.slice(-2).map((o) => o.op === 'add' && o.item.kind)).toEqual([
+      'text',
+      'project',
+    ]);
+  });
+
+  it('shows a resize handle on a selected item only, and no version 2 controls on a version 1 board', async () => {
+    const { el, node, key, button, fixture, host } = await renderV2();
+    expect(el.querySelector('.handle')).toBeNull();
+    await key(node('a'), ' ');
+    expect(el.querySelector('[data-handle-for="a"]')).not.toBeNull();
+    host.surface.set(board());
+    await fixture.whenStable();
+    expect(button('Add text')).toBeUndefined();
+    await key(node('a'), ' ');
+    expect(el.querySelector('.handle')).toBeNull();
+    await key(node('a'), 'ArrowRight', { altKey: true });
+    expect(host.ops.filter((o) => o.op === 'resize')).toEqual([]);
   });
 });

@@ -210,9 +210,16 @@ export interface FormSurface {
 }
 
 export const BOARD_ITEM_KINDS = ['box', 'note', 'group'] as const;
-export type BoardItemKind = (typeof BOARD_ITEM_KINDS)[number];
+/** F-054: a version 2 board adds a free text label and a project card. */
+export const BOARD_ITEM_KINDS_V2 = [...BOARD_ITEM_KINDS, 'text', 'project'] as const;
+export type BoardItemKind = (typeof BOARD_ITEM_KINDS_V2)[number];
+/** A board's surface version: 1 (F-021-T07, frozen) or 2 (F-054: resize, text, project cards). */
+export type BoardVersion = 1 | 2;
 
-/** A box, a sticky note or a group frame on a board (F-021-T07); `by` names who made it. */
+/**
+ * A box, a sticky note or a group frame on a board (F-021-T07); `by` names who made it. Version 2 (F-054) adds a free
+ * text label (`text`) and a project card (`project`: `label` is its title, with an `icon` and a `description`).
+ */
 export interface BoardItem {
   id: string;
   kind: BoardItemKind;
@@ -223,6 +230,10 @@ export interface BoardItem {
   label: string;
   /** The group item it sits in. */
   group?: string;
+  /** A project card's icon: an emoji or a Bricks icon name (version 2). */
+  icon?: string;
+  /** A project card's description (version 2). */
+  description?: string;
   by?: string;
 }
 
@@ -236,7 +247,7 @@ export interface BoardLink {
 }
 
 export interface BoardSurface {
-  version: 1;
+  version: BoardVersion;
   component: 'nerv-board-card';
   props: {
     title: string;
@@ -254,6 +265,9 @@ export const BOARD_LIMITS = {
   place: 20000,
   minSize: 20,
   maxSize: 4000,
+  /** A project card's icon and description (version 2). */
+  icon: 16,
+  description: 500,
 } as const;
 
 export type Surface =
@@ -745,6 +759,36 @@ export const boardSurfaceSchema = {
   },
 } as const;
 
+const boardSchemaProps = boardSurfaceSchema.properties.props;
+const boardSchemaItem = boardSchemaProps.properties.items.items;
+
+/** F-054: board version 2 adds the text and project kinds and a project card's icon and description. */
+export const boardSurfaceSchemaV2 = {
+  ...boardSurfaceSchema,
+  properties: {
+    ...boardSurfaceSchema.properties,
+    version: { const: 2 },
+    props: {
+      ...boardSchemaProps,
+      properties: {
+        ...boardSchemaProps.properties,
+        items: {
+          ...boardSchemaProps.properties.items,
+          items: {
+            ...boardSchemaItem,
+            properties: {
+              ...boardSchemaItem.properties,
+              kind: { enum: [...BOARD_ITEM_KINDS_V2] },
+              icon: { type: 'string', minLength: 1, maxLength: 16 },
+              description: { type: 'string', maxLength: 500 },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -1048,18 +1092,36 @@ function boardNumber(v: unknown, what: string, min: number, max: number): number
   return v;
 }
 
-function boardItem(raw: unknown): BoardItem {
-  const f = fields(raw, 'board item', ['id', 'kind', 'x', 'y', 'w', 'h', 'label'], ['group', 'by']);
+function boardItem(raw: unknown, version: BoardVersion): BoardItem {
+  const f = fields(
+    raw,
+    'board item',
+    ['id', 'kind', 'x', 'y', 'w', 'h', 'label'],
+    version === 1 ? ['group', 'by'] : ['group', 'icon', 'description', 'by'],
+  );
   const { place, minSize, maxSize } = BOARD_LIMITS;
+  const kind = oneOf(
+    f['kind'],
+    'item kind',
+    version === 1 ? BOARD_ITEM_KINDS : BOARD_ITEM_KINDS_V2,
+  );
+  if (kind !== 'project' && ('icon' in f || 'description' in f))
+    throw new PropsError(
+      'Invalid surface props: only a project card has an icon or a description.',
+    );
   return {
     id: text(f['id'], 'item id', 1, 120),
-    kind: oneOf(f['kind'], 'item kind', BOARD_ITEM_KINDS),
+    kind,
     x: boardNumber(f['x'], 'x', -place, place),
     y: boardNumber(f['y'], 'y', -place, place),
     w: boardNumber(f['w'], 'w', minSize, maxSize),
     h: boardNumber(f['h'], 'h', minSize, maxSize),
     label: text(f['label'], 'item label', 0, 200),
     ...('group' in f ? { group: text(f['group'], 'item group', 1, 120) } : {}),
+    ...('icon' in f ? { icon: text(f['icon'], 'item icon', 1, BOARD_LIMITS.icon) } : {}),
+    ...('description' in f
+      ? { description: text(f['description'], 'item description', 0, BOARD_LIMITS.description) }
+      : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
@@ -1075,10 +1137,15 @@ function boardLink(raw: unknown): BoardLink {
   };
 }
 
-/** A board's props, checked: limits, unique ids, links between existing items, groups one level deep. */
-export function boardProps(p: unknown): BoardSurface['props'] {
+/**
+ * A board's props, checked: limits, unique ids, links between existing items, groups one level deep. Version 1 takes
+ * only version 1's kinds and fields.
+ */
+export function boardProps(p: unknown, version: BoardVersion = 1): BoardSurface['props'] {
   const props = fields(p, 'board', ['title', 'readOnly', 'items', 'links']);
-  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map(boardItem);
+  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) =>
+    boardItem(i, version),
+  );
   const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map(boardLink);
   unique([...items.map((i) => i.id), ...links.map((l) => l.id)], 'item or link id');
   const kinds = new Map(items.map((i) => [i.id, i.kind]));
@@ -1104,21 +1171,25 @@ export type BoardOp =
   | { op: 'connect'; by: string; link: BoardLink }
   | { op: 'move'; by: string; id: string; x: number; y: number }
   | { op: 'group'; by: string; ids: string[]; group: string | null }
-  | { op: 'label'; by: string; id: string; label: string };
+  | { op: 'label'; by: string; id: string; label: string }
+  | { op: 'resize'; by: string; id: string; w: number; h: number }
+  | { op: 'describe'; by: string; id: string; description: string };
 export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
+/** F-054: a version 2 board also takes resize (any item) and describe (a project card). */
+export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'resize', 'describe'] as const;
 /** At most this many operations in one call. */
 export const BOARD_OPS_MAX = 100;
 
-function boardOp(raw: unknown): BoardOp {
+function boardOp(raw: unknown, version: BoardVersion): BoardOp {
   const op = oneOf(
     fields(
       raw,
       'operation',
       ['op', 'by'],
-      ['item', 'link', 'id', 'x', 'y', 'ids', 'group', 'label'],
+      ['item', 'link', 'id', 'x', 'y', 'w', 'h', 'ids', 'group', 'label', 'description'],
     )['op'],
     'op',
-    BOARD_OP_KINDS,
+    version === 1 ? BOARD_OP_KINDS : BOARD_OP_KINDS_V2,
   );
   const need = {
     add: ['item'],
@@ -1126,6 +1197,8 @@ function boardOp(raw: unknown): BoardOp {
     move: ['id', 'x', 'y'],
     group: ['ids', 'group'],
     label: ['id', 'label'],
+    resize: ['id', 'w', 'h'],
+    describe: ['id', 'description'],
   }[op];
   const f = fields(raw, `${op} operation`, ['op', 'by', ...need]);
   const by = text(f['by'], 'by', 1, 60);
@@ -1133,7 +1206,7 @@ function boardOp(raw: unknown): BoardOp {
   const { place } = BOARD_LIMITS;
   switch (op) {
     case 'add':
-      return { op, by, item: { ...boardItem(f['item']), by } };
+      return { op, by, item: { ...boardItem(f['item'], version), by } };
     case 'connect':
       return { op, by, link: { ...boardLink(f['link']), by } };
     case 'move':
@@ -1153,19 +1226,36 @@ function boardOp(raw: unknown): BoardOp {
       };
     case 'label':
       return { op, by, id: id(), label: text(f['label'], 'label', 0, 200) };
+    case 'resize':
+      return {
+        op,
+        by,
+        id: id(),
+        w: boardNumber(f['w'], 'w', BOARD_LIMITS.minSize, BOARD_LIMITS.maxSize),
+        h: boardNumber(f['h'], 'h', BOARD_LIMITS.minSize, BOARD_LIMITS.maxSize),
+      };
+    case 'describe':
+      return {
+        op,
+        by,
+        id: id(),
+        description: text(f['description'], 'description', 0, BOARD_LIMITS.description),
+      };
   }
 }
 
 /**
  * Applies operations to a board in order, all or nothing: each is checked (shape, author, ids it names), and the
- * board after them must still hold every board rule. `props` is never changed; the result is a new board.
+ * board after them must still hold every board rule. `props` is never changed; the result is a new board. `version` is
+ * the board's surface version: version 1 takes only version 1's operations, kinds and fields.
  */
 export function applyBoardOps(
   props: BoardSurface['props'],
   ops: readonly unknown[],
+  version: BoardVersion = 1,
 ): { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string } {
   try {
-    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map(boardOp);
+    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) => boardOp(o, version));
     const items = props.items.map((i) => ({ ...i }));
     const links = props.links.map((l) => ({ ...l }));
     const find = <T extends { id: string }>(xs: T[], id: string): T => {
@@ -1177,7 +1267,13 @@ export function applyBoardOps(
       if (o.op === 'add') items.push(o.item);
       else if (o.op === 'connect') links.push(o.link);
       else if (o.op === 'move') Object.assign(find(items, o.id), { x: o.x, y: o.y });
-      else if (o.op === 'group')
+      else if (o.op === 'resize') Object.assign(find(items, o.id), { w: o.w, h: o.h });
+      else if (o.op === 'describe') {
+        const item = find(items, o.id);
+        if (item.kind !== 'project')
+          throw new PropsError('Invalid operation: only a project card has a description.');
+        item.description = o.description;
+      } else if (o.op === 'group')
         for (const id of o.ids) {
           const item = find(items, id);
           if (o.group === null) delete item.group;
@@ -1190,7 +1286,7 @@ export function applyBoardOps(
         target.label = o.label;
       }
     }
-    return { ok: true, props: boardProps({ ...props, items, links }) };
+    return { ok: true, props: boardProps({ ...props, items, links }, version) };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;
@@ -1229,10 +1325,14 @@ export function validateSurfaceResult(
     return { ok: false, reason: 'Surface must contain exactly [version, component, props] keys.' };
   }
 
-  if (value['version'] !== 1) {
+  // F-054: version 2 exists for the board only.
+  if (
+    value['version'] !== 1 &&
+    !(value['version'] === 2 && value['component'] === 'nerv-board-card')
+  ) {
     return {
       ok: false,
-      reason: `Unsupported surface version: ${String(value['version'])}. Only version 1 is supported.`,
+      reason: `Unsupported surface version: ${String(value['version'])}. Only version 1 is supported, and 2 for nerv-board-card.`,
     };
   }
 
@@ -1730,8 +1830,10 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: ownerCheckProps(p) } };
     if (comp === 'nerv-form-card')
       return { ok: true, surface: { version: 1, component: comp, props: formProps(p) } };
-    if (comp === 'nerv-board-card')
-      return { ok: true, surface: { version: 1, component: comp, props: boardProps(p) } };
+    if (comp === 'nerv-board-card') {
+      const version = value['version'] as BoardVersion;
+      return { ok: true, surface: { version, component: comp, props: boardProps(p, version) } };
+    }
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;
