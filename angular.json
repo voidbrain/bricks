@@ -16,6 +16,7 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/bricks/tsconfig.lib.json",
+            "allowedNonPeerDependencies": ["^@xterm/"],
             "assets": [
               {
                 "glob": "**/*.css",
