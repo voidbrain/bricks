@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-043-T05",
+  "parent": "F-043",
+  "title": "Split queue/ba-1215: its parts other than the board go out in their own PRs from main",
+  "goal": "bx-code-view, bx-model-viewer, ui-roles.json and the block bx-button, built on queue/ba-1215 beside the conflicting board version 2, reach main in their own PRs without applyBoardOpsV2",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-15 ~22:00 in chat: \"add pads and wires to main's version as a feature... but are they related? shouldn't be different boards? rename the wiring one\": queue/ba-1215's applyBoardOpsV2 and its board version 2 are not landed; the wiring board is rebuilt on main's F-054 board engine (F-043-T03)",
+    "From origin/main, one PR per part (or one PR with the four, if they do not touch each other): bx-code-view (F-006-T11, with B-070), bx-model-viewer (F-043-T02), ui-roles.json (F-062-T01, with F-036-T02's path line) and the block bx-button (F-009-T03), each with its tests and records moved over; queue/ba-1215 is then closed unmerged. queue/by-1215 merged queue/ba-1215 in: its F-080-T01 image item is built on ba's version 2, so this step notes in F-080 that the image item moves to main's engine before it lands"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "adoption"
+  ]
+}
