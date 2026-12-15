@@ -16,12 +16,23 @@ const TOOLS: readonly PaletteTool[] = [
     <input class="field" type="text" />
     <textarea class="area"></textarea>
     <div class="editable" contenteditable="true"></div>
+    <button class="plain" type="button">Plain</button>
+    <dialog><button class="in-dialog" type="button">In dialog</button></dialog>
+    <div role="listbox" tabindex="0" class="widget-listbox"></div>
+    <div role="menu" tabindex="0" class="widget-menu"></div>
+    <div role="toolbar"><button class="widget-toolbar" type="button">B</button></div>
+    <div role="grid" tabindex="0" class="widget-grid"></div>
+    @if (second()) {
+      <bx-tool-palette class="second" label="Other" [tools]="tools" [(value)]="otherValue" />
+    }
   `,
 })
 class Host {
   readonly tools = TOOLS;
   readonly value = signal('select');
   readonly orientation = signal<ToolPaletteOrientation>('vertical');
+  readonly second = signal(false);
+  readonly otherValue = signal('select');
 }
 
 function setup() {
@@ -88,6 +99,39 @@ describe('bx-tool-palette (F-056-T02)', () => {
     expect(fixture.componentInstance.value()).toBe('select');
     press('r', radio('select'));
     expect(fixture.componentInstance.value()).toBe('rectangle');
+  });
+
+  it('a shortcut does nothing inside an open dialog or another widget that does not hold the palette', () => {
+    const { fixture, el, press } = setup();
+    const dialog = el.querySelector<HTMLDialogElement>('dialog')!;
+    dialog.setAttribute('open', '');
+    press('r', el.querySelector('.in-dialog')!);
+    for (const role of ['listbox', 'menu', 'toolbar', 'grid']) {
+      press('r', el.querySelector(`.widget-${role}`)!);
+    }
+    expect(fixture.componentInstance.value()).toBe('select');
+    press('r', el.querySelector('.plain')!);
+    expect(fixture.componentInstance.value()).toBe('rectangle');
+  });
+
+  it('with two palettes, a key pressed in one is not answered by the other', () => {
+    const { fixture, el, press } = setup();
+    fixture.componentInstance.second.set(true);
+    fixture.detectChanges();
+    const other = el.querySelector<HTMLInputElement>('.second input[type="radio"]')!;
+    press('r', other);
+    expect(fixture.componentInstance.value()).toBe('select');
+    expect(fixture.componentInstance.otherValue()).toBe('rectangle');
+  });
+
+  it('moves focus to the picked tool when focus is already in the strip', () => {
+    const { radio, press } = setup();
+    radio('select').focus();
+    press('r', radio('select'));
+    expect(document.activeElement).toBe(radio('rectangle'));
+    radio('rectangle').blur();
+    press('v');
+    expect(document.activeElement).not.toBe(radio('select'));
   });
 
   it('names the shortcut for assistive technology and shows a tooltip with name and key on focus', () => {
