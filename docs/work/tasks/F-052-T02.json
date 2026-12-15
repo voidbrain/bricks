@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-10 (🗿 Clay:F-001-T04): a live page screenshot beside or over its mock, with a fade slider; Bricks first, so the overlay is a bx-mock-compare mode, not a Clay part",
     "bx-mock-compare gains an overlay mode: the built screenshot over the chosen mock picture with a fade slider (keyboard and pointer, labelled, 0 to 100 %), beside mode unchanged",
-    "Catalogue demo in both modes; e2e with axe in every theme; CHANGELOG and style guide updated"
+    "Catalogue demo in both modes; e2e with axe in every theme; CHANGELOG and style guide updated",
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock, screenshot; not in a Bricks release tag yet"
   ],
   "dependsOn": [
     "F-052-T01"
