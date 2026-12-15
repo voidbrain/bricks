@@ -5168,6 +5168,30 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('bx-language-switch: a named radio group, arrow keys choose, the host reads the value, axe (F-070-T01)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const group = section.getByTestId('language-switch');
+    const english = group.getByRole('radio', { name: 'English' });
+    const italian = group.getByRole('radio', { name: 'Italiano' });
+    await expect(section.getByRole('radiogroup', { name: 'Language' })).toBeVisible();
+    await expect(english).toBeChecked();
+    await english.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(italian).toBeFocused();
+    await expect(italian).toBeChecked();
+    await expect(section.getByTestId('language-switch-value')).toHaveText(
+      'Lingua scelta: italiano',
+    );
+    await expect(section.getByRole('radiogroup', { name: 'Lingua' })).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test('bx-tabs and bx-list-row stop transitions under reduced motion and still work (F-003)', async ({
     page,
   }) => {
