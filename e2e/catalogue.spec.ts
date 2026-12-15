@@ -1959,7 +1959,9 @@ test.describe('catalogue', () => {
         'title',
         'S-52: skipped, waits on a design review',
       );
-      await expect(past.getByRole('img', { name: 'S-38: to do, skipped: context ran out' })).toBeVisible();
+      await expect(
+        past.getByRole('img', { name: 'S-38: to do, skipped: context ran out' }),
+      ).toBeVisible();
       const from = past.getByRole('button', { name: 'from Q2·3' });
       await expect(from).toHaveAttribute('title', 'skipped: context ran out');
       await from.click();
@@ -1981,7 +1983,9 @@ test.describe('catalogue', () => {
       await expect(text).toHaveAttribute('title', meta);
       const [c, t] = await Promise.all([card.boundingBox(), text.boundingBox()]);
       expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x + c!.width);
-      expect(await text.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+      // At 320 px the meta does not fit: it is cut, not drawn past the card.
+      if (width === 320)
+        expect(await text.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
       await expect(text).toHaveCSS('text-overflow', 'ellipsis');
     }
   });
