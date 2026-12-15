@@ -470,6 +470,68 @@ describe('BxRiver', () => {
     expect(ids(past.querySelector(':scope > .bx-rv-cols')!)).toEqual(['p0']);
   });
 
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a past batch in no train goes under a day line for its day, in time
+  // order among the train groups; a past band leaves out hours left.
+  it('puts a past batch with no train under a day line for its day, in time order among the trains', () => {
+    const at = (d: number, h: number) => Date.UTC(2026, 11, d, h);
+    const landedAt: Record<string, number> = { t1: at(9, 10), t2: at(9, 14), t3: at(10, 10) };
+    const timed: readonly RiverTrain[] = trains.map((t) =>
+      landedAt[t.id] ? { ...t, at: landedAt[t.id] } : t,
+    );
+    const { el } = make({
+      trains: timed,
+      batches: [
+        ...trainBatches,
+        { ...batch('q1', 'Queue A', 'past'), day: 'Mon 8 Dec', start: at(8, 9) },
+        { ...batch('q2', 'Queue B', 'past'), day: 'Tue 9 Dec', start: at(9, 12) },
+        { ...batch('q3', 'Queue A', 'past'), day: 'Tue 9 Dec', start: at(9, 13) },
+        { ...batch('q4', 'Queue A', 'past'), day: 'Wed 10 Dec', start: at(10, 23) },
+      ],
+    });
+    const past = el.querySelector('[data-zone="past"]')!;
+    const sequence = [...past.querySelectorAll('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')].map(
+      (n) => n.getAttribute('data-train-id') ?? (ids(n).join(' ') || flat(n)),
+    );
+    expect(sequence).toEqual([
+      'Mon 8 Dec',
+      'q1',
+      'Tue 9 Dec',
+      't1',
+      'q2 q3',
+      't2',
+      'Wed 10 Dec',
+      't3',
+      'q4',
+    ]);
+    const day = past.querySelector('.bx-rv-past-day')!;
+    expect(day.getAttribute('role')).toBe('group');
+    expect(day.getAttribute('aria-label')).toBe('Mon 8 Dec');
+    // q2 and q3 sit in their queues' columns; a batch with no day stays in the zone's own columns.
+    const tue = past.querySelectorAll('.bx-rv-past-day')[1]!;
+    expect(ids(tue.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['q2']);
+    expect(ids(past.querySelector(':scope > .bx-rv-cols')!)).toEqual(['p0']);
+  });
+
+  it('places a past batch with no train after the trains of its day when the trains give no time', () => {
+    const { el } = make({
+      trains,
+      batches: [...trainBatches, { ...batch('q2', 'Queue B', 'past'), day: 'Tue 9 Dec' }],
+    });
+    const past = el.querySelector('[data-zone="past"]')!;
+    const sequence = [...past.querySelectorAll('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')].map(
+      (n) => n.getAttribute('data-train-id') ?? (ids(n).join(' ') || flat(n)),
+    );
+    expect(sequence).toEqual(['Tue 9 Dec', 't1', 't2', 'q2', 'Wed 10 Dec', 't3']);
+  });
+
+  it('leaves hours left out of a past band', () => {
+    const { el } = make({ batches: trainBatches, trains });
+    const band = el.querySelector('[data-zone="past"] [data-batch-id="p0"]')!;
+    expect(band.textContent).toContain('10/10 done');
+    expect(band.textContent).not.toContain('h left');
+    expect(el.querySelector('[data-batch-id="a2"]')?.textContent).toContain('8 h left');
+  });
+
   it('draws no Landing zone without trains, and takes its words from labels', () => {
     expect(make().el.querySelector('[data-zone="landing"]')).toBeNull();
     const { el } = make({

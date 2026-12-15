@@ -2706,6 +2706,52 @@ test.describe('catalogue', () => {
         });
   });
 
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a past batch in no train under a day line for its day, after the train
+  // of that day; a past band leaves out hours left.
+  test.describe('river past batch with no train (F-033-T28)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`under its day line in time order, no hours left, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+          await river.scrollIntoViewIfNeeded();
+          const past = river.locator('[data-zone="past"]');
+          await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
+          const order = await past
+            .locator('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')
+            .evaluateAll((nodes) =>
+              nodes.map(
+                (n) =>
+                  n.getAttribute('data-train-id') ??
+                  n.getAttribute('data-past-day') ??
+                  n.textContent?.trim(),
+              ),
+            );
+          expect(order).toEqual(['Tue 9 Dec', 't-1', 'Tue 9 Dec']);
+          const band = past
+            .getByRole('group', { name: 'Tue 9 Dec' })
+            .locator('[data-batch-id="r-8"]');
+          await expect(band).toBeVisible();
+          await expect(band).toContainText('10/10 fatti');
+          await expect(band).not.toContainText('h rimaste');
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test.describe('river Landing as the mock (F-033-T27)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
