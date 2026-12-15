@@ -52,5 +52,12 @@
       "pr": 435,
       "note": "recorded and implemented (Bricks lane CA)"
     }
+  ],
+  "relates": [
+    {
+      "step": "F-033-T34",
+      "kind": "distinct",
+      "why": "T34 draws a stacked past band's step states; T35 names the earlier skip reason on a carried step"
+    }
   ]
 }
