@@ -1,5 +1,26 @@
-import { Component, computed, input, model, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { isIconName } from '@voidbrain/bricks/foundations';
+import {
+  ganttDropIndex,
+  ganttGroupTargets,
+  ganttItemTargets,
+  moveGanttGroup,
+  moveGanttItem,
+  type GanttGroupMove,
+  type GanttItemMove,
+  type GanttRowRef,
+} from './gantt-move';
 import { BxIcon } from './icon';
 import { areaColor, BxStepCard, type StepCardItem } from './step-card';
 import { workGraphAreaStyle, type WorkGraphAreaStyle } from './work-graph-layout';
@@ -114,6 +135,50 @@ const LABELS: GanttLabels = {
   start: 'Start',
   end: 'End',
 };
+
+/**
+ * F-029-T05: the words of a move; English by default. `{item}` is the moving bar's label or group's name, `{target}`
+ * the bar or group it lands before, or the group it lands at the end of.
+ */
+export interface GanttMoveLabels {
+  /** A handle's name. */
+  readonly move: string;
+  readonly instructions: string;
+  readonly picked: string;
+  readonly before: string;
+  /** A bar at the end of the group `{target}`. */
+  readonly end: string;
+  /** A group moved last. */
+  readonly last: string;
+  readonly dropped: string;
+  readonly cancelled: string;
+  /** The word on a bar or group row the consumer marks as `draft`. */
+  readonly draft: string;
+}
+
+const MOVE_LABELS: GanttMoveLabels = {
+  move: 'Move {item}',
+  instructions: 'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.',
+  picked: '{item} picked up. Arrow keys move it, Space drops it, Escape cancels.',
+  before: '{item} before {target}.',
+  end: '{item} at the end of {target}.',
+  last: '{item} last.',
+  dropped: '{item} dropped.',
+  cancelled: 'Move of {item} cancelled.',
+  draft: 'Draft',
+};
+
+/** A pointer travels this far (px) before a press becomes a drag; less is a click. */
+const DRAG_START_PX = 4;
+
+/** F-029-T05: a move in progress: what moves, the places it can land, where it started and where it lands now. */
+interface GanttMoving {
+  readonly kind: 'item' | 'group';
+  readonly key: string;
+  readonly targets: readonly (GanttItemMove | GanttGroupMove)[];
+  readonly start: number;
+  readonly at: number;
+}
 const NAV_KEYS = ['previous', 'today', 'next'] as const;
 /** The width of the label column, which the track does not take. */
 const LABEL_PX = 180;
@@ -214,7 +279,13 @@ function formatDay(day: number): string {
         <p class="bx-gantt-empty">{{ emptyText() }}</p>
       } @else if (display() === 'chart') {
         <div class="bx-gantt-scroll" (wheel)="onWheel($event)">
-          <div class="bx-gantt-grid" role="region" [attr.aria-label]="label()">
+          <div
+            class="bx-gantt-grid"
+            role="region"
+            [attr.aria-label]="label()"
+            [class.bx-gantt-movable]="movable()"
+            [class.bx-gantt-dragging]="!!moving()"
+          >
             <div class="bx-gantt-axis">
               <span class="bx-gantt-axis-label">{{ words().axis }}</span>
               <div class="bx-gantt-track bx-gantt-ticks">
@@ -225,13 +296,34 @@ function formatDay(day: number): string {
             </div>
 
             @for (g of groups(); track g.name) {
-              <div class="bx-gantt-row bx-gantt-group-row">
+              <div
+                class="bx-gantt-row bx-gantt-group-row"
+                [attr.data-gantt-row]="'group:' + g.name"
+                [class.bx-gantt-draft]="isDraft(g.name)"
+                [class.bx-gantt-moving]="isMoving('group', g.name)"
+                (pointerdown)="press($event, 'group', g.name)"
+              >
+                <div class="bx-gantt-group-cell">
+                @if (movable()) {
+                  <button
+                    type="button"
+                    class="bx-gantt-handle"
+                    [attr.data-gantt-group-handle]="g.name"
+                    [attr.aria-label]="say('move', g.label)"
+                    [attr.aria-pressed]="isMoving('group', g.name)"
+                    [attr.aria-describedby]="howtoId"
+                    (keydown)="onHandleKey($event, 'group', g.name)"
+                    (focusout)="onHandleBlur($event)"
+                  >
+                    <bx-icon name="menu" />
+                  </button>
+                }
                 <button
                   type="button"
                   class="bx-gantt-group-btn"
                   [attr.data-gantt-group]="g.name"
                   [attr.aria-expanded]="!isCollapsed(g.name)"
-                  (click)="toggleGroup(g.name)"
+                  (click)="onGroupClick(g.name)"
                 >
                   <span aria-hidden="true">{{ isCollapsed(g.name) ? '▸' : '▾' }}</span>
                   @if (g.area) {
@@ -246,6 +338,10 @@ function formatDay(day: number): string {
                   <span>{{ g.label }}</span>
                   <span class="bx-gantt-count">({{ g.items.length }})</span>
                 </button>
+                @if (isDraft(g.name)) {
+                  <span class="bx-gantt-draft-word">{{ moveWords().draft }}</span>
+                }
+                </div>
                 <div class="bx-gantt-track">
                   @if (isCollapsed(g.name)) {
                     <span
@@ -284,19 +380,46 @@ function formatDay(day: number): string {
 
               @if (!isCollapsed(g.name)) {
                 @for (item of g.items; track item.id) {
-                  <div class="bx-gantt-row">
-                    @if (item.short) {
-                      <span class="bx-gantt-item-label bx-gantt-item-short" [attr.title]="item.label">
+                  <div
+                    class="bx-gantt-row"
+                    [attr.data-gantt-row]="item.id"
+                    [class.bx-gantt-draft]="isDraft(item.id)"
+                    [class.bx-gantt-moving]="isMoving('item', item.id)"
+                    (pointerdown)="press($event, 'item', item.id)"
+                  >
+                    <span
+                      class="bx-gantt-item-label"
+                      [class.bx-gantt-item-short]="!!item.short"
+                      [attr.title]="item.short ? item.label : null"
+                    >
+                      @if (movable()) {
+                        <button
+                          type="button"
+                          class="bx-gantt-handle"
+                          [attr.data-gantt-handle]="item.id"
+                          [attr.aria-label]="say('move', item.label)"
+                          [attr.aria-pressed]="isMoving('item', item.id)"
+                          [attr.aria-describedby]="howtoId"
+                          (keydown)="onHandleKey($event, 'item', item.id)"
+                          (focusout)="onHandleBlur($event)"
+                        >
+                          <bx-icon name="menu" />
+                        </button>
+                      }
+                      @if (item.short) {
                         @if (item.icon && isIcon(item.icon)) {
                           <bx-icon [name]="item.icon" />
                         } @else if (item.icon) {
                           <span aria-hidden="true">{{ item.icon }}</span>
                         }
                         {{ item.short }}
-                      </span>
-                    } @else {
-                      <span class="bx-gantt-item-label">{{ item.label }}</span>
-                    }
+                      } @else {
+                        {{ item.label }}
+                      }
+                      @if (isDraft(item.id)) {
+                        <span class="bx-gantt-draft-word">{{ moveWords().draft }}</span>
+                      }
+                    </span>
                     <div class="bx-gantt-track">
                       @if (barWidth(item.from, item.to) > 0) {
                         <bx-step-card
@@ -308,10 +431,10 @@ function formatDay(day: number): string {
                           [style.width.%]="barWidth(item.from, item.to)"
                           barPlaceholder="…"
                           [describedBy]="openItem() === item.id ? popoverId(item.id) : null"
-                          (open)="itemSelect.emit($event)"
-                          (mouseenter)="openItem.set(item.id)"
+                          (open)="onBarOpen($event)"
+                          (mouseenter)="peek(item.id)"
                           (mouseleave)="close(item.id)"
-                          (focusin)="openItem.set(item.id)"
+                          (focusin)="peek(item.id)"
                           (focusout)="close(item.id)"
                           (keydown.escape)="openItem.set(null)"
                         />
@@ -342,6 +465,13 @@ function formatDay(day: number): string {
                   </div>
                 }
               }
+            }
+
+            @if (movable()) {
+              <p class="bx-sr-only" [id]="howtoId">{{ moveWords().instructions }}</p>
+              <div class="bx-sr-only" role="status" aria-live="polite" data-testid="bx-gantt-live">
+                {{ announcement() }}
+              </div>
             }
 
             @if (visibleMarkers().length) {
@@ -473,7 +603,7 @@ function formatDay(day: number): string {
     }
     .bx-gantt-axis-label,
     .bx-gantt-item-label,
-    .bx-gantt-group-btn {
+    .bx-gantt-group-cell {
       position: sticky;
       left: 0;
       z-index: 2;
@@ -487,7 +617,15 @@ function formatDay(day: number): string {
     .bx-gantt-group-row {
       background: var(--bx-surface-raised);
     }
+    .bx-gantt-group-cell {
+      display: flex;
+      align-items: center;
+      background: var(--bx-surface-raised);
+    }
     .bx-gantt-group-btn {
+      flex: 1;
+      align-self: stretch;
+      min-inline-size: 0;
       min-block-size: 28px;
       display: inline-flex;
       align-items: center;
@@ -650,6 +788,67 @@ function formatDay(day: number): string {
       text-decoration: underline;
       cursor: pointer;
     }
+    /* F-029-T05: moving bars and groups: a handle for the keyboard, the moving row outlined, a draft dashed and named. */
+    .bx-gantt-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      min-block-size: 24px;
+      min-inline-size: 24px;
+      margin-inline-end: var(--bx-space-1);
+      padding: 0;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      color: var(--bx-text-muted);
+      vertical-align: middle;
+      cursor: grab;
+    }
+    .bx-gantt-handle[aria-pressed='true'] {
+      color: var(--bx-accent);
+    }
+    .bx-gantt-movable .bx-gantt-row {
+      user-select: none;
+    }
+    .bx-gantt-movable .bx-gantt-handle,
+    .bx-gantt-movable .bx-gantt-bar-host {
+      touch-action: none;
+    }
+    .bx-gantt-dragging,
+    .bx-gantt-dragging * {
+      cursor: grabbing;
+    }
+    /* The outline is drawn over the row's sticky label cell (z-index 2), under the sticky date header (3). */
+    .bx-gantt-row.bx-gantt-moving,
+    .bx-gantt-row.bx-gantt-draft {
+      position: relative;
+    }
+    .bx-gantt-row.bx-gantt-moving::after,
+    .bx-gantt-row.bx-gantt-draft::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border: 2px dashed var(--bx-accent);
+      pointer-events: none;
+    }
+    .bx-gantt-row.bx-gantt-moving {
+      background: color-mix(in srgb, var(--bx-accent) 12%, var(--bx-surface));
+    }
+    .bx-gantt-row.bx-gantt-moving::after {
+      border-style: solid;
+    }
+    .bx-gantt-draft-word {
+      margin-inline-start: var(--bx-space-1);
+      padding: 0 var(--bx-space-1);
+      border: var(--bx-line-width) dashed var(--bx-text-muted);
+      border-radius: var(--bx-radius-sm);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-regular);
+      white-space: nowrap;
+    }
     .bx-gantt-empty {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
@@ -677,6 +876,52 @@ export class BxGantt {
   /** F-029-T01: the day Today moves to (YYYY-MM-DD); null reads the clock when pressed. */
   readonly today = input<string | null>(null);
   readonly itemSelect = output<string>();
+  /**
+   * F-029-T05: bars and group rows move by pointer drag and by a handle's keyboard path (Space picks up, arrows move,
+   * Space drops, Escape cancels). Off by default.
+   */
+  readonly movable = input(false);
+  /** F-029-T05: a bar dropped in a new place; the consumer decides what it means and sends new items. */
+  readonly itemMove = output<GanttItemMove>();
+  /** F-029-T05: a group row dropped in a new place, with its bars. */
+  readonly groupMove = output<GanttGroupMove>();
+  /** F-029-T05: the item ids and group keys the consumer's draft moved: dashed and named, until it confirms. */
+  readonly draft = input<readonly string[]>([]);
+  /** F-029-T05: the words of a move. */
+  readonly moveLabels = input<Partial<GanttMoveLabels>>({});
+  protected readonly moveWords = computed(() => ({ ...MOVE_LABELS, ...this.moveLabels() }));
+  protected readonly moving = signal<GanttMoving | null>(null);
+  protected readonly announcement = signal('');
+  /** The items as drawn: with the move in progress applied, else the consumer's. */
+  private readonly shownItems = computed(() => {
+    const m = this.moving();
+    const items = this.items();
+    if (!m) return items;
+    const target = m.targets[m.at]!;
+    return m.kind === 'item'
+      ? moveGanttItem(items, target as GanttItemMove)
+      : moveGanttGroup(items, target as GanttGroupMove);
+  });
+  /** The rows as drawn, in order: a group's head, then its bars when open. */
+  private readonly rowRefs = computed<GanttRowRef[]>(() =>
+    this.groups().flatMap((g) => [
+      { group: g.name },
+      ...(this.isCollapsed(g.name) ? [] : g.items.map((i) => ({ group: g.name, item: i.id }))),
+    ]),
+  );
+  /** A pointer press that becomes a drag once it travels; null for a keyboard move. */
+  private pressed: {
+    kind: 'item' | 'group';
+    key: string;
+    x: number;
+    y: number;
+    id: number;
+  } | null = null;
+  /** True just after a pointer drop: the click that follows it neither opens a bar nor folds a group. */
+  private dropped = false;
+  /** The handle a keyboard move keeps focused while its row moves. */
+  private readonly focusKey = signal<string | null>(null);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly zooms = GANTT_ZOOMS;
   protected readonly toStepCard = ganttItemToStepCard;
@@ -690,6 +935,23 @@ export class BxGantt {
   protected readonly openItem = signal<string | null>(null);
   protected readonly isIcon = isIconName;
   private readonly uid = `bx-gantt-${++ganttCount}`;
+  protected readonly howtoId = `${this.uid}-howto`;
+
+  constructor() {
+    // F-029-T05: a row moving to another group is drawn anew; the keyboard move keeps its handle focused.
+    afterRenderEffect({
+      write: () => {
+        const key = this.focusKey();
+        this.groups();
+        if (!key) return;
+        const handle = this.host.querySelector<HTMLElement>(key);
+        if (handle && this.host.ownerDocument.activeElement !== handle) handle.focus();
+        // Once dropped, the handle is focused where the host's items put it, once: never later.
+        if (handle && !this.moving()) this.focusKey.set(null);
+      },
+    });
+    inject(DestroyRef).onDestroy(() => this.release());
+  }
 
   /** F-029-T01: the navigation's words. */
   readonly navLabels = input<Partial<GanttNavLabels>>({});
@@ -759,7 +1021,7 @@ export class BxGantt {
         end: string;
       }
     >();
-    for (const item of this.items()) {
+    for (const item of this.shownItems()) {
       const startDay = parseDay(item.start);
       const endDay = Math.max(startDay, parseDay(item.end));
       const from = startDay + ((hours && timeOfDay(item.start)) || 0);
@@ -796,7 +1058,23 @@ export class BxGantt {
         });
       }
     }
-    return [...map.values()];
+    if (this.moving()?.kind !== 'item') return [...map.values()];
+    // F-029-T05: a group the moving bar left empty stays where it was, so the bar can go back to it.
+    return [...new Set(this.items().map((i) => i.group))].map(
+      (name) =>
+        map.get(name) ?? {
+          name,
+          label: this.items().find((i) => i.group === name)?.groupLabel ?? name,
+          area: order ? workGraphAreaStyle(name, order) : null,
+          items: [],
+          startDay: 0,
+          endDay: 0,
+          from: 0,
+          to: 0,
+          start: '',
+          end: '',
+        },
+    );
   });
 
   /**
@@ -920,5 +1198,213 @@ export class BxGantt {
   protected markerPct(date: string): number {
     const { start, span } = this.range();
     return Math.max(0, Math.min(99, ((parseDay(date) - start) / span) * 100));
+  }
+
+  protected isDraft(key: string): boolean {
+    return this.draft().includes(key);
+  }
+
+  protected isMoving(kind: 'item' | 'group', key: string): boolean {
+    const m = this.moving();
+    return m?.kind === kind && m.key === key;
+  }
+
+  protected onBarOpen(id: string): void {
+    if (!this.dropped) this.itemSelect.emit(id);
+  }
+
+  protected onGroupClick(group: string): void {
+    if (!this.dropped) this.toggleGroup(group);
+  }
+
+  protected onHandleKey(ev: KeyboardEvent, kind: 'item' | 'group', key: string): void {
+    const m = this.moving();
+    const mine = this.isMoving(kind, key);
+    if (ev.key === ' ' || ev.key === 'Enter') {
+      ev.preventDefault();
+      if (mine) this.drop();
+      else if (!m) {
+        this.pickUp(kind, key);
+        this.focusKey.set(
+          kind === 'item'
+            ? `[data-gantt-handle="${CSS.escape(key)}"]`
+            : `[data-gantt-group-handle="${CSS.escape(key)}"]`,
+        );
+      }
+      return;
+    }
+    if (!mine) return;
+    if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      this.moveTo(m!.at + (ev.key === 'ArrowUp' ? -1 : 1));
+    } else if (ev.key === 'Escape') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.cancel();
+    }
+  }
+
+  /**
+   * Focus leaving the handle (a Tab, a click elsewhere) ends a keyboard move; a handle drawn anew (gone from the page)
+   * or focused again once its row moved keeps it.
+   */
+  protected onHandleBlur(ev: FocusEvent): void {
+    const handle = ev.target as HTMLElement;
+    queueMicrotask(() => {
+      if (!handle.isConnected || this.host.ownerDocument.activeElement === handle) return;
+      this.focusKey.set(null);
+      if (this.moving() && !this.pressed) this.cancel();
+    });
+  }
+
+  /** A bar's details open on hover and focus, never during a move. */
+  protected peek(id: string): void {
+    if (!this.moving()) this.openItem.set(id);
+  }
+
+  /** A press on a movable row listens to the document until it ends, so an idle chart listens to nothing. */
+  protected press(ev: PointerEvent, kind: 'item' | 'group', key: string): void {
+    if (!this.movable() || this.moving() || this.pressed || ev.button !== 0) return;
+    this.pressed = { kind, key, x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+    const doc = this.host.ownerDocument;
+    const move = (e: PointerEvent) => this.onPointerMove(e);
+    const up = (e: PointerEvent) => this.onPointerUp(e);
+    const cancel = () => this.onPointerCancel();
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !this.moving()) return;
+      // Consumed: an enclosing dialog does not close too.
+      e.preventDefault();
+      e.stopPropagation();
+      this.onPointerCancel();
+    };
+    doc.addEventListener('pointermove', move);
+    doc.addEventListener('pointerup', up);
+    doc.addEventListener('pointercancel', cancel);
+    doc.addEventListener('keydown', escape, true);
+    this.release = () => {
+      doc.removeEventListener('pointermove', move);
+      doc.removeEventListener('pointerup', up);
+      doc.removeEventListener('pointercancel', cancel);
+      doc.removeEventListener('keydown', escape, true);
+      this.pressed = null;
+      this.release = () => undefined;
+    };
+  }
+
+  /** Ends a press: stops listening to the document. */
+  private release: () => void = () => undefined;
+
+  /** The click that follows a pointer drag neither opens a bar nor folds a group. */
+  private swallowClick(): void {
+    this.dropped = true;
+    setTimeout(() => (this.dropped = false));
+  }
+
+  private onPointerMove(ev: PointerEvent): void {
+    const p = this.pressed;
+    if (!p || ev.pointerId !== p.id) return;
+    if (!this.moving()) {
+      if (Math.hypot(ev.clientX - p.x, ev.clientY - p.y) < DRAG_START_PX) return;
+      this.focusKey.set(null);
+      this.pickUp(p.kind, p.key);
+    }
+    ev.preventDefault();
+    const m = this.moving()!;
+    const hovered = [...this.host.querySelectorAll<HTMLElement>('[data-gantt-row]')].findIndex(
+      (row) => {
+        const box = row.getBoundingClientRect();
+        return ev.clientY >= box.top && ev.clientY < box.bottom;
+      },
+    );
+    const at = ganttDropIndex(
+      this.rowRefs(),
+      (r) => (m.kind === 'item' ? r.item === m.key : r.group === m.key),
+      hovered,
+      m.targets,
+    );
+    if (at !== null) this.moveTo(at);
+  }
+
+  private onPointerUp(ev: PointerEvent): void {
+    if (ev.pointerId !== this.pressed?.id) return;
+    this.release();
+    if (!this.moving()) return;
+    this.drop();
+    this.swallowClick();
+  }
+
+  private onPointerCancel(): void {
+    this.release();
+    if (!this.moving()) return;
+    this.cancel();
+    this.swallowClick();
+  }
+
+  private pickUp(kind: 'item' | 'group', key: string): void {
+    const items = this.items();
+    let targets: readonly (GanttItemMove | GanttGroupMove)[];
+    let start: number;
+    if (kind === 'item') {
+      const item = items.find((i) => i.id === key)!;
+      const own = items.filter((i) => i.group === item.group);
+      const next = own[own.indexOf(item) + 1]?.id;
+      targets = ganttItemTargets(items, key, this.collapsed());
+      start = targets.findIndex((t) => t.group === item.group && t.before === next);
+    } else {
+      const order = [...new Set(items.map((i) => i.group))];
+      const next = order[order.indexOf(key) + 1];
+      targets = ganttGroupTargets(items, key);
+      start = targets.findIndex((t) => t.before === next);
+    }
+    this.openItem.set(null);
+    this.moving.set({ kind, key, targets, start, at: start });
+    this.announcement.set(this.say('picked', this.nameOf(kind, key)));
+  }
+
+  private moveTo(at: number): void {
+    const m = this.moving()!;
+    const next = Math.max(0, Math.min(m.targets.length - 1, at));
+    if (next === m.at) return;
+    this.moving.set({ ...m, at: next });
+    const t = m.targets[next]!;
+    const name = this.nameOf(m.kind, m.key);
+    this.announcement.set(
+      t.before
+        ? this.say('before', name, this.nameOf(m.kind, t.before))
+        : m.kind === 'item'
+          ? this.say('end', name, this.nameOf('group', t.group))
+          : this.say('last', name),
+    );
+  }
+
+  private drop(): void {
+    const m = this.moving()!;
+    this.moving.set(null);
+    if (m.at !== m.start) {
+      const t = m.targets[m.at]!;
+      if (m.kind === 'item') this.itemMove.emit(t as GanttItemMove);
+      else this.groupMove.emit(t as GanttGroupMove);
+    }
+    this.announcement.set(this.say('dropped', this.nameOf(m.kind, m.key)));
+  }
+
+  private cancel(): void {
+    const m = this.moving()!;
+    this.moving.set(null);
+    this.announcement.set(this.say('cancelled', this.nameOf(m.kind, m.key)));
+  }
+
+  /** A bar's label, or a group's display name. */
+  private nameOf(kind: 'item' | 'group', key: string): string {
+    const items = this.items();
+    if (kind === 'item') return items.find((i) => i.id === key)?.label ?? key;
+    return items.find((i) => i.group === key)?.groupLabel ?? key;
+  }
+
+  /** One of the move's words with the names filled in; a name is never read as a placeholder. */
+  protected say(word: keyof GanttMoveLabels, item: string, target = ''): string {
+    return this.moveWords()[word].replace(/\{(item|target)\}/g, (_, k: string) =>
+      k === 'item' ? item : target,
+    );
   }
 }

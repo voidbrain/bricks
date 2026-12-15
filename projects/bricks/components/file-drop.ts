@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 
 /** Every word `bx-file-drop` shows, in the host's words; English by default. */
 export interface FileDropLabels {
@@ -73,6 +73,7 @@ function accepts(accept: string, file: File): boolean {
         <p class="bx-file-drop-hint" [id]="hintId">{{ words().hint }}</p>
       }
       <button
+        #choose
         type="button"
         class="bx-file-drop-choose"
         [attr.aria-disabled]="disabled() || null"
@@ -169,6 +170,13 @@ export class BxFileDrop {
    */
   protected readonly refused = signal<{ text: string }[]>([]);
   protected readonly hintId = `bx-file-drop-${nextId++}-hint`;
+
+  private readonly chooseButton = viewChild.required<ElementRef<HTMLButtonElement>>('choose');
+
+  /** Puts keyboard focus on the choose button (F-063-T01: where the photo strip sends focus after its last photo). */
+  focus(): void {
+    this.chooseButton().nativeElement.focus();
+  }
 
   protected open(picker: HTMLInputElement): void {
     if (!this.disabled()) picker.click();

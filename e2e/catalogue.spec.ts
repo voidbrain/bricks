@@ -63,6 +63,7 @@ function contrastFailures(root: Element): string[] {
     '--bx-series-orange',
     '--bx-series-blue',
     '--bx-series-violet',
+    '--bx-series-neutral',
   ];
   for (const fg of text)
     for (const bg of ['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken']) need(fg, bg);
@@ -1972,6 +1973,52 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('group panel item actions (F-072-T01): each step ⋯ opens its own menu by keyboard, a choice emits the step and the action, Escape closes only the menu; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`,
+      );
+      const events = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-item-events"]`,
+      );
+      await expect(demo.getByRole('button', { name: /^Actions for S-1[12] / })).toHaveCount(0);
+      const opener = demo.getByRole('button', { name: 'Actions for S-13 Write the release notes' });
+      await opener.focus();
+      await page.keyboard.press('Enter');
+      const menu = page.getByRole('menu', { name: 'Actions for S-13 Write the release notes' });
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Park' })).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('item: S-13 move-2');
+      await expect(menu).toHaveCount(0);
+      await expect(opener).toBeFocused();
+
+      const other = demo.getByRole('button', { name: 'Actions for S-14 Check the phone layout' });
+      // Focus moves on by keyboard: the S-13 button's tooltip, shown while it has focus, hides.
+      await other.focus();
+      await page.keyboard.press('Enter');
+      const second = page.getByRole('menu', { name: 'Actions for S-14 Check the phone layout' });
+      await expect(second.getByRole('menuitem', { name: 'Move to queue 2' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      await page.keyboard.press('Escape');
+      await expect(second).toHaveCount(0);
+      await expect(events).toHaveText('item: S-13 move-2');
     }
   });
 
@@ -4363,6 +4410,63 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      await expect(item('weather')).toHaveAttribute('aria-label', 'Ellipse: Weather');
+      await expect(item('weather').locator('ellipse')).toHaveCount(1);
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dashed');
+      // S steps the style; Alt with arrow keys moves the line's end
+      await item('phase').focus();
+      await page.keyboard.press('s');
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dotted');
+      await page.keyboard.press('Alt+ArrowUp');
+      await expect(item('phase').locator('line.stroke')).toHaveAttribute('y2', '280');
+      // The lasso: a loop drawn around the spare relay and the soil probe selects both, not the hub
+      await card.getByRole('button', { name: 'Lasso' }).click();
+      await expect(card.getByRole('button', { name: 'Lasso' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const a = (await item('spare').locator('rect').boundingBox())!;
+      const b = (await item('probe').locator('rect').boundingBox())!;
+      const [x0, y0, x1, y1] = [a.x - 12, a.y - 12, b.x + b.width + 12, b.y + b.height + 12];
+      await page.mouse.move(x0, y0);
+      await page.mouse.down();
+      for (const [x, y] of [
+        [(x0 + x1) / 2, y0 - 4],
+        [x1, y0],
+        [x1 + 4, (y0 + y1) / 2],
+        [x1, y1],
+        [(x0 + x1) / 2, y1 + 4],
+        [x0, y1],
+        [x0 - 4, (y0 + y1) / 2],
+      ])
+        await page.mouse.move(x!, y!, { steps: 3 });
+      await page.mouse.up();
+      await expect(item('spare')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('probe')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('hub')).toHaveAttribute('aria-pressed', 'false');
+      await expect(card.locator('polygon.lasso')).toHaveCount(0);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
     page,
   }) => {
@@ -4744,6 +4848,48 @@ test.describe('catalogue', () => {
     // Inside the box's 1 px dashed border.
     expect(Math.abs(p!.width - b!.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
+  });
+
+  test('bx-chat-popover bottomInset (F-006-T24): the button and the panel keep clear of the page bottom panel at 1440, 1024 and 390 px; axe in every theme', async ({
+    page,
+  }) => {
+    const box = page.locator('[data-testid="chat-inset-base"]');
+    const fab = box.getByRole('button', { name: "Chatta con l'assistente" });
+    const panel = box.getByRole('dialog', { name: "Chatta con l'assistente" });
+    const bottom = box.getByTestId('chat-bottom-panel');
+    const overlaps = (a: { y: number; height: number }, b: { y: number; height: number }) =>
+      a.y + a.height > b.y + 0.5 && b.y + b.height > a.y + 0.5;
+    for (const width of [1440, 1024, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await box.scrollIntoViewIfNeeded();
+      const strip = (await bottom.boundingBox())!;
+      const f = (await fab.boundingBox())!;
+      expect(overlaps(f, strip), `button at ${width}`).toBe(false);
+      const hit = await fab.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+      expect(hit, `button clickable at ${width}`).toBe(true);
+      await fab.click();
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole('textbox', { name: 'Messaggio' })).toBeFocused();
+      expect(overlaps((await panel.boundingBox())!, strip), `panel at ${width}`).toBe(false);
+      await panel.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const themed = page.locator(`[data-testid="chat-inset-${theme}"] .bx-chat-fab`);
+      if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
+      const results = await new AxeBuilder({ page })
+        .include(`[data-testid="chat-inset-${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
   });
 
   test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({
@@ -6395,6 +6541,145 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
       await gantt.locator('[data-gantt-zoom="all"]').click();
     }
+  });
+
+  test.describe('bx-gantt: drag a bar or a group row, a keyboard path, a draft the host confirms (F-029-T05)', () => {
+    failPastHalfBudget();
+    const order = (gantt: Locator) =>
+      gantt
+        .locator('[data-gantt-row]')
+        .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-gantt-row')));
+    const START = ['group:Library', 'G-01', 'G-02', 'group:Docs', 'G-03'];
+    /** Drags from the middle of `from` to the upper part of `to`, in steps, with the mouse. */
+    const drag = async (page: Page, from: Locator, to: Locator) => {
+      await from.scrollIntoViewIfNeeded();
+      const a = (await from.boundingBox())!;
+      const b = (await to.boundingBox())!;
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(a.x + a.width / 2, b.y + b.height / 3, { steps: 8 });
+      await page.mouse.up();
+    };
+
+    test('a pointer drag moves a bar and a group row into a draft; Discard and Confirm', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const section = page.locator('section[data-bx-theme="base"]');
+      const gantt = section.locator('bx-gantt:not([lang])');
+      await expect.poll(() => order(gantt)).toEqual(START);
+      // G-02's bar over G-01's row: it lands before G-01, marked as a draft in words; the drop opens nothing.
+      await drag(
+        page,
+        gantt.locator('[data-gantt-row="G-02"] [data-testid="bx-gantt-bar"]'),
+        gantt.locator('[data-gantt-row="G-01"]'),
+      );
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Library', 'G-02', 'G-01', 'group:Docs', 'G-03']);
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveAttribute('data-gantt-row', 'G-02');
+      await expect(gantt.locator('[data-gantt-row="G-02"] .bx-gantt-draft-word')).toHaveText(
+        'Draft',
+      );
+      await expect(section.getByTestId('gantt-selected')).toHaveText('itemSelect: none');
+      await section.getByTestId('gantt-discard').click();
+      await expect.poll(() => order(gantt)).toEqual(START);
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveCount(0);
+      // The Docs row over Library's: Docs goes first with its bar, and stays open.
+      await drag(
+        page,
+        gantt.locator('[data-gantt-group="Docs"]'),
+        gantt.locator('[data-gantt-row="group:Library"]'),
+      );
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Docs', 'G-03', 'group:Library', 'G-01', 'G-02']);
+      await expect(gantt.locator('[data-gantt-group="Docs"]')).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+      await section.getByTestId('gantt-confirm').click();
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveCount(0);
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Docs', 'G-03', 'group:Library', 'G-01', 'G-02']);
+      // A press without travel is still a click: the bar opens.
+      await gantt.locator('[data-gantt-row="G-01"] [data-testid="bx-gantt-bar"]').click();
+      await expect(section.getByTestId('gantt-selected')).toHaveText('itemSelect: G-01');
+    });
+
+    const keyboardMove = async (page: Page, gantt: Locator, where: string) => {
+      const handle = gantt.locator('[data-gantt-handle="G-03"]');
+      await expect(handle).toHaveAccessibleName('Move Guide review');
+      await handle.focus();
+      await page.keyboard.press('Space');
+      await expect(handle).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('ArrowUp');
+      await expect
+        .poll(() => order(gantt), { message: where })
+        .toEqual(['group:Library', 'G-01', 'G-03', 'G-02', 'group:Docs']);
+      await expect(gantt.getByTestId('bx-gantt-live')).toHaveText(
+        'Guide review before Weekend build: the catalogue, the package and the release notes for every theme.',
+      );
+      // Escape puts it back; picked up again and dropped, it goes into the draft and keeps the focus.
+      await page.keyboard.press('Escape');
+      await expect.poll(() => order(gantt), { message: where }).toEqual(START);
+      await page.keyboard.press('Space');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('Space');
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveAttribute('data-gantt-row', 'G-03');
+      await expect
+        .poll(() => order(gantt), { message: where })
+        .toEqual(['group:Library', 'G-01', 'G-02', 'G-03']);
+      // Docs, left with no bar in the host's draft, is gone; the handle keeps the focus.
+      await expect(gantt.locator('[data-gantt-handle="G-03"]')).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`${where} bx-gantt:not([lang])`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        where,
+      ).toEqual([]);
+    };
+
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`the keyboard path and a draft pass axe in theme ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const where = `section[data-bx-theme="${theme}"]`;
+          await keyboardMove(page, page.locator(`${where} bx-gantt:not([lang])`), where);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
+
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'])
+        test(`the keyboard path and a draft pass axe in ${theme} ${mode}`, async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          const preview = page.locator('[data-testid="variant-preview"]');
+          await page.selectOption('#variant-theme', theme);
+          await page.selectOption('#variant-mode', mode);
+          await expect(preview).toHaveAttribute('data-bx-mode', mode);
+          await preview.evaluate((el) =>
+            Promise.all(
+              el
+                .getAnimations({ subtree: true })
+                .filter((a) => a instanceof CSSTransition)
+                .map((a) => a.finished.catch(() => undefined)),
+            ),
+          );
+          await keyboardMove(
+            page,
+            preview.locator('bx-gantt:not([lang])'),
+            '[data-testid="variant-preview"]',
+          );
+        });
   });
 
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({
