@@ -23,6 +23,7 @@ export const SEMANTIC_TOKENS = [
   '--bx-series-orange',
   '--bx-series-blue',
   '--bx-series-violet',
+  '--bx-series-neutral',
   '--bx-font',
   '--bx-radius',
   '--bx-radius-badge',
