@@ -3,14 +3,14 @@ import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { App } from './app';
 
 describe('catalogue', () => {
-  it('shows every surface sample in each of the four themes and in the variant preview', async () => {
+  it('shows every surface sample in each of the five themes and in the variant preview', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
     const themes = [...el.querySelectorAll('section.theme')].map((s) =>
       s.getAttribute('data-bx-theme'),
     );
-    expect(themes).toEqual(['base', 'plain', 'eva', 'simple']);
+    expect(themes).toEqual(['base', 'plain', 'eva', 'simple', 'grover']);
     expect(el.querySelector('section[data-bx-theme="eva"] [data-bx-theme="base"]')).not.toBeNull();
     const preview = el.querySelector('[data-testid=variant-preview]')!;
     expect(preview.getAttribute('data-bx-theme')).toBe('simple');

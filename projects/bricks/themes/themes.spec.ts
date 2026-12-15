@@ -20,9 +20,9 @@ import {
 
 describe('themes', () => {
   // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
-  it('ships base, plain, eva and simple; every theme takes a mode and an accent', () => {
-    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple']);
-    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva']);
+  it('ships base, plain, eva, simple and grover; every theme takes a mode and an accent', () => {
+    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'grover']);
+    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'grover']);
     expect([...MODES]).toEqual(['dark', 'light']);
     expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono']);
   });
@@ -40,10 +40,24 @@ describe('themes', () => {
     expect(themeChoice({ theme: 'plain', accent: 'mono' }).accent).toBe('blue');
   });
 
-  it('lists all 44 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(44);
+  // F-008-T02: grover is Grover's own green palette; any other accent falls back to green, and it is light by default.
+  it('gives grover its green only, light by default', () => {
+    expect([...THEME_ACCENTS.grover]).toEqual(['green']);
+    expect(themeChoice({ theme: 'grover', accent: 'orange' }).accent).toBe('green');
+    const el = document.createElement('div');
+    applyThemeChoice(el, { theme: 'grover', mode: 'dark' });
+    expect(el.getAttribute(THEME_ATTRIBUTE)).toBe('grover');
+    expect(el.getAttribute(MODE_ATTRIBUTE)).toBe('dark');
+    expect(el.getAttribute(ACCENT_ATTRIBUTE)).toBe('green');
+  });
+
+  it('lists all 46 variant combinations once (4 themes × 2 modes × 5 accents, mono for simple and eva, grover in green)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(46);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(44);
+    expect(new Set(keys).size).toBe(46);
+    expect(keys).toContain('grover·light·green');
+    expect(keys).toContain('grover·dark·green');
+    expect(keys).not.toContain('grover·dark·orange');
     expect(keys).toContain('simple·dark·mono');
     expect(keys).toContain('eva·light·mono');
     expect(keys).not.toContain('base·dark·mono');

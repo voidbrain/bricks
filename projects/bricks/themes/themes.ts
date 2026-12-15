@@ -1,13 +1,13 @@
 /**
  * The themes bricks ships (styles/themes/<name>.css). Projects restyle by theme, never by overriding a component.
  * `base` and `plain` are single palettes; `simple` and `eva` also take a mode and an accent (NERV's Theme · Mode ·
- * Accent selector, F-006-T02).
+ * Accent selector, F-006-T02); `grover` is Grover's fixed green palette in light and dark (F-008-T02).
  */
-export const THEMES = ['base', 'plain', 'eva', 'simple'] as const;
+export const THEMES = ['base', 'plain', 'eva', 'simple', 'grover'] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 /** The themes that take a mode and an accent (F-025-T01: every theme supports light and dark). */
-export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva'] as const;
+export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva', 'grover'] as const;
 export type VariantTheme = (typeof VARIANT_THEMES)[number];
 
 export const MODES = ['dark', 'light'] as const;
@@ -20,12 +20,16 @@ export const ACCENTS = ['orange', 'blue', 'green', 'violet', 'ochre', 'mono'] as
 export type Accent = (typeof ACCENTS)[number];
 
 const HUES = ['orange', 'blue', 'green', 'violet', 'ochre'] as const;
-/** The accents each theme takes (F-038-T01): mono, black, white and greys only, is for simple and eva. */
+/**
+ * The accents each theme takes (F-038-T01): mono, black, white and greys only, is for simple and eva; grover keeps its
+ * own green (F-008-T02).
+ */
 export const THEME_ACCENTS: Readonly<Record<VariantTheme, readonly Accent[]>> = {
   base: HUES,
   plain: HUES,
   simple: ACCENTS,
   eva: ACCENTS,
+  grover: ['green'],
 };
 
 /** The attribute a theme's CSS is scoped to: `<body data-bx-theme="eva">`. */
@@ -47,11 +51,12 @@ export const VARIANT_DEFAULTS: Readonly<Record<VariantTheme, { mode: Mode; accen
   plain: { mode: 'dark', accent: 'blue' },
   simple: { mode: 'dark', accent: 'orange' },
   eva: { mode: 'dark', accent: 'orange' },
+  grover: { mode: 'light', accent: 'green' },
 };
 
 /**
- * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva = 44 (the catalogue and the
- * browser suite check each).
+ * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus grover's 2 modes in green
+ * = 46 (the catalogue and the browser suite check each).
  */
 export const THEME_COMBINATIONS: readonly { theme: VariantTheme; mode: Mode; accent: Accent }[] =
   VARIANT_THEMES.flatMap((theme) =>

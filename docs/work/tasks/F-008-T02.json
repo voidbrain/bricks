@@ -4,11 +4,12 @@
   "parent": "F-008",
   "title": "Migration note for Grover and the release that carries it",
   "goal": "Grover can switch with one documented change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/adoption/grover.md",
     "Released in a published version named here",
-    "Owner 2026-12-09 in chat (\"questions ok both\"): Grover's look ships as a theme in Bricks, as NERV's Eva theme does (projects/bricks/styles/themes/eva.css); Grover selects it"
+    "Owner 2026-12-09 in chat (\"questions ok both\"): Grover's look ships as a theme in Bricks, as NERV's Eva theme does (projects/bricks/styles/themes/eva.css); Grover selects it",
+    "2026-12-15, implemented on branch queue/bx-1215 (Queue BX, no PR yet: PR freeze, the coordinator opens it): the grover theme (projects/bricks/styles/themes/grover.css, Grover's grover-theme.css colours, font and radii, light by default and dark under data-bx-mode; green accent only) in bricks.css, THEMES, VARIANT_THEMES and THEME_COMBINATIONS (46), unit tests, the catalogue's grover section and the browser suite's axe and contrast checks in both modes; docs/adoption/grover.md (the one change: import the theme, applyThemeChoice on <html> in place of grover-theme.css). Assumption, cheap to undo: dark follows data-bx-mode (applyThemeChoice mode auto) rather than a prefers-color-scheme rule in the theme file, so no bricks theme carries a second mechanism. Released in the next published version, named here when published: the release is the owner's"
   ],
   "dependsOn": [
     "F-008-T01",

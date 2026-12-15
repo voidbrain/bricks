@@ -1,0 +1,52 @@
+/*
+ * Theme "grover": Grover's green look (Grover's own grover-theme.css, its F-020, moved here by F-008-T02 as the owner
+ * decided on 2026-12-09). Light by default, dark under data-bx-mode="dark"; one fixed green palette, so it takes the
+ * green accent only (THEME_ACCENTS) and reads no accent shades. Inter is used only when installed locally: no remote fonts.
+ */
+[data-bx-theme='grover'] {
+  color-scheme: light;
+  --bx-surface: #f4f6f3;
+  --bx-surface-raised: #ffffff;
+  --bx-surface-sunken: #f8faf7;
+  --bx-border: #d9e0d6;
+  --bx-text: #17201a;
+  --bx-text-muted: #56635a;
+  --bx-accent: #2f7d4f;
+  --bx-on-accent: #ffffff;
+  --bx-focus: #2f7d4f;
+  --bx-ok: #2f7d4f;
+  --bx-warn: #a86400;
+  --bx-danger: #b3261e;
+  --bx-info: #1f6391;
+  --bx-on-status: #ffffff;
+  --bx-brand-bg: var(--bx-accent);
+  --bx-brand-fg: var(--bx-on-accent);
+  --bx-series-green: #166534;
+  --bx-series-orange: #9a4708;
+  --bx-series-blue: #1d4ed8;
+  --bx-series-violet: #6d28d9;
+  --bx-font: 'Inter', var(--bx-font-sans);
+  --bx-radius: 10px;
+  --bx-radius-badge: 999px;
+}
+[data-bx-theme='grover'][data-bx-mode='dark'] {
+  color-scheme: dark;
+  --bx-surface: #0f1411;
+  --bx-surface-raised: #161d18;
+  --bx-surface-sunken: #1b241e;
+  --bx-border: #2a352d;
+  --bx-text: #e6ede7;
+  --bx-text-muted: #9aa89e;
+  --bx-accent: #5cc285;
+  --bx-on-accent: #0b1a10;
+  --bx-focus: #5cc285;
+  --bx-ok: #5cc285;
+  --bx-warn: #e3a44a;
+  --bx-danger: #f2867d;
+  --bx-info: #7cc0ea;
+  --bx-on-status: #0b1a10;
+  --bx-series-green: #4ade80;
+  --bx-series-orange: #f59e0b;
+  --bx-series-blue: #60a5fa;
+  --bx-series-violet: #a78bfa;
+}

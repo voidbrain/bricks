@@ -241,7 +241,7 @@ const SPRITE =
       <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
         <h2 id="theme-variants">Theme · Mode · Accent</h2>
         <p class="flush">
-          Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
+          Every theme takes a mode and an accent, simple and eva also take mono (greys only), and grover keeps its own green: 46 combinations. Pick one to see every component in it.
         </p>
         <div class="controls" data-testid="theme-switcher">
           <div class="field">
