@@ -21,6 +21,11 @@
                 "glob": "**/*.css",
                 "input": "projects/bricks/styles",
                 "output": "styles"
+              },
+              {
+                "glob": "ui-roles.json",
+                "input": "projects/bricks",
+                "output": "."
               }
             ]
           },
@@ -57,6 +62,11 @@
               {
                 "glob": "**/*",
                 "input": "projects/catalogue/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/monaco-editor/min/vs",
+                "output": "monaco/vs"
               }
             ],
             "styles": [

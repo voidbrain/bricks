@@ -290,3 +290,65 @@ describe('bx-surface board (F-021-T07)', () => {
     ]);
   });
 });
+
+// F-043-T03: an invented wiring diagram on board format version 2.
+const wiring = {
+  version: 2,
+  component: 'nerv-board-card',
+  props: {
+    title: 'Wiring',
+    readOnly: false,
+    items: [
+      {
+        id: 'fc',
+        kind: 'box',
+        x: 0,
+        y: 0,
+        w: 120,
+        h: 80,
+        label: 'Controller',
+        pads: [{ id: 'tx', label: 'TX', side: 'right', tone: 'ok' }],
+      },
+      {
+        id: 'rx',
+        kind: 'box',
+        x: 300,
+        y: 0,
+        w: 120,
+        h: 80,
+        label: 'Receiver',
+        tone: 'danger',
+        pads: [{ id: 'in', label: 'IN', side: 'left' }],
+      },
+    ],
+    links: [{ id: 'w1', from: 'fc', to: 'rx', fromPad: 'tx', toPad: 'in', tone: 'warn' }],
+  },
+};
+
+describe('bx-board-card wiring, board version 2 (F-043-T03)', () => {
+  it('draws labelled pads, a wire from pad to pad and a tone per box, pad and wire, named for screen readers', async () => {
+    const { el, node, host, fixture } = await render();
+    host.surface.set(wiring);
+    await fixture.whenStable();
+    const pads = [...el.querySelectorAll('.pad')];
+    expect(pads.map((p) => p.textContent?.trim())).toEqual(['TX', 'IN']);
+    expect(pads[0].getAttribute('data-tone')).toBe('ok');
+    expect(node('rx').getAttribute('data-tone')).toBe('danger');
+    expect(node('rx').getAttribute('aria-label')).toBe('Box: Receiver, danger, pads IN');
+    const wire = el.querySelector('line.link')!;
+    expect(wire.getAttribute('data-tone')).toBe('warn');
+    expect([wire.getAttribute('x1'), wire.getAttribute('y1')]).toEqual(['120', '40']);
+    expect([wire.getAttribute('x2'), wire.getAttribute('y2')]).toEqual(['300', '40']);
+    expect(el.querySelector('.connections')?.textContent).toContain('Controller TX → Receiver IN');
+  });
+
+  it('keeps the wire on its pads when a box moves', async () => {
+    const { el, node, key, host, fixture } = await render();
+    host.surface.set(wiring);
+    await fixture.whenStable();
+    await key(node('rx'), 'ArrowDown');
+    const wire = el.querySelector('line.link')!;
+    expect([wire.getAttribute('x2'), wire.getAttribute('y2')]).toEqual(['300', '50']);
+    expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'rx', x: 300, y: 10 }]);
+  });
+});

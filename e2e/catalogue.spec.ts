@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
@@ -292,6 +293,24 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('a block bx-button fills its container and passes axe in every theme (F-009-T03)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="block-button"]`);
+      const box = await demo.boundingBox();
+      for (const name of ['Start camera', 'Describe the scene']) {
+        const button = await demo.getByRole('button', { name }).boundingBox();
+        expect(Math.round(button!.width), `${theme} ${name}`).toBe(Math.round(box!.width));
+      }
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="block-button"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {
@@ -352,6 +371,109 @@ test.describe('catalogue', () => {
       ).toEqual([]);
       await page.keyboard.press('ArrowLeft');
       await expect(src).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
+
+  test('bx-model-viewer loads three.js only when shown, draws a part, turns by keys and resets, shows an alert for a broken file and is axe clean in every theme (F-043-T02)', async ({
+    page,
+  }) => {
+    // three.js is in a lazy chunk: the catalogue's first scripts do not carry it.
+    const dist = 'dist/catalogue/browser';
+    const main = readdirSync(dist).filter((f) => /^main-.*\.js$/.test(f));
+    expect(main.length).toBeGreaterThan(0);
+    for (const f of main)
+      expect(readFileSync(`${dist}/${f}`, 'utf8')).not.toContain('THREE.WebGLRenderer');
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="model-viewer-demo"]`,
+      );
+      await demo.scrollIntoViewIfNeeded();
+      const view = demo.getByRole('img', { name: `Block, 3D preview (${theme})` });
+      await expect(view).not.toHaveAttribute('aria-busy', 'true');
+      await expect(demo.getByRole('alert')).toContainText('The model cannot be shown.');
+      // The part is drawn: the canvas holds pixels that are not the background.
+      const before = await view.locator('canvas').screenshot();
+      await view.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('+');
+      const turned = await view.locator('canvas').screenshot();
+      expect(turned.equals(before)).toBe(false);
+      await demo.getByRole('button', { name: 'Reset view' }).first().click();
+      const reset = await view.locator('canvas').screenshot();
+      expect(reset.equals(before)).toBe(true);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="model-viewer-demo"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('bx-code-view loads Monaco on use, colours code and diffs from the theme tokens, lets Tab leave a read-only view and is axe clean in every theme (F-006-T11)', async ({
+    page,
+  }) => {
+    // Monaco comes from the copied AMD build only, never from the catalogue's own bundle.
+    const scripts = await page.evaluate(() =>
+      [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src),
+    );
+    expect(scripts.some((src) => src.endsWith('/monaco/vs/loader.js'))).toBe(true);
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="code-view-demo"]`);
+      await demo.scrollIntoViewIfNeeded();
+      const view = demo.getByRole('region', { name: `main.ts (${theme})` });
+      const editor = view.locator('.monaco-editor');
+      await expect(editor).toBeVisible();
+      await expect(view.locator('pre')).toHaveCount(0);
+      await expect(view.locator('.view-lines')).toContainText('Greets the reader by name.');
+      // A keyword is drawn in the theme's blue series token, the background is the sunken surface.
+      const colours = await view.evaluate((el) => {
+        const keyword = [...el.querySelectorAll('.view-line span span')].find(
+          (s) => s.textContent === 'const',
+        )!;
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--bx-series-blue)';
+        probe.style.backgroundColor = 'var(--bx-surface-sunken)';
+        el.appendChild(probe);
+        const probeStyle = getComputedStyle(probe);
+        const want = { color: probeStyle.color, backgroundColor: probeStyle.backgroundColor };
+        const got = {
+          keyword: getComputedStyle(keyword).color,
+          background: getComputedStyle(el.querySelector('.monaco-editor-background')!)
+            .backgroundColor,
+        };
+        probe.remove();
+        return { got, want: { keyword: want.color, background: want.backgroundColor } };
+      });
+      expect(colours.got, theme).toEqual(colours.want);
+      // The diff names both sides and marks the inserted and removed lines.
+      const diff = demo.getByRole('region', { name: `main.ts changes (${theme})` });
+      await expect(diff.locator('.monaco-diff-editor')).toBeVisible();
+      await expect(diff.locator('.line-insert').first()).toBeAttached();
+      await expect(diff.locator('.line-delete').first()).toBeAttached();
+      // Read-only: Tab leaves the editor instead of typing a tab.
+      await view.locator('.view-lines').click();
+      await expect(view.locator('textarea, .native-edit-context').first()).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(view.locator('textarea, .native-edit-context').first()).not.toBeFocused();
+      await expect(view.locator('.view-lines')).toContainText('Greets the reader by name.');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="code-view-demo"]`)
+        // Monaco 0.58 leaves its diff sides' edit fields unnamed (aria-label=""), whatever label they are given:
+        // scoped out here and recorded as a follow-up in F-006; the single view and the rest of the diff are checked.
+        .exclude(`section[data-bx-theme="${theme}"] .monaco-diff-editor .native-edit-context`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
     }
   });
 
@@ -4169,11 +4291,52 @@ test.describe('catalogue', () => {
       }
   });
 
+  test('board version 2 (F-043-T03): pads, wires that follow a moved box, tones from the tokens, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`, {
+        hasText: 'Receiver wiring',
+      });
+      await card.scrollIntoViewIfNeeded();
+      const rx = card.locator('[data-board-id="rx"]');
+      await expect(rx).toHaveAttribute('aria-label', 'Box: Receiver, danger, pads IN, GND');
+      await expect(card.locator('.pad')).toHaveCount(4);
+      const wire = card.locator('line.link[data-tone="warn"]');
+      const stroke = await wire.evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--bx-warn)';
+        el.closest('bx-board-card')!.appendChild(probe);
+        const want = getComputedStyle(probe).color;
+        probe.remove();
+        return { got: getComputedStyle(el).stroke, want };
+      });
+      expect(stroke.got, theme).toBe(stroke.want);
+      const y2 = await wire.getAttribute('y2');
+      await rx.focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(wire).toHaveAttribute('y2', String(Number(y2) + 10));
+      await expect(card.locator('.connections')).toContainText('Controller TX → Receiver IN');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
     page,
   }) => {
     for (const theme of THEMES) {
-      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`);
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`, {
+        hasText: 'Release plan',
+      });
       await card.scrollIntoViewIfNeeded();
       const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
       const x = (id: string) => item(id).locator('rect').getAttribute('x');

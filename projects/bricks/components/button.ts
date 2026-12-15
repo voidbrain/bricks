@@ -9,6 +9,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
 /** Action button on semantic and component tokens, in two sizes (`md`, compact `sm`). */
 @Component({
   selector: 'bx-button',
+  host: { '[attr.data-block]': 'block() || null' },
   template: `
     <button
       class="button"
@@ -27,6 +28,12 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
   styles: `
     :host {
       display: inline-block;
+    }
+    :host([data-block]) {
+      display: block;
+    }
+    :host([data-block]) .button {
+      width: 100%;
     }
     .button {
       display: inline-flex;
@@ -80,6 +87,8 @@ export class BxButton {
   /** `sm` is the compact size for dense rows and table cells; it keeps a 24 px target. */
   readonly size = input<ButtonSize>('md');
   readonly disabled = input(false);
+  /** F-009-T03: the host and its button take the container's width (a full-width primary action). */
+  readonly block = input(false);
   readonly ariaLabel = input<string>('');
   /** F-006-T13: for a button that shows or hides a panel: its state as aria-expanded (unset: not rendered). */
   readonly expanded = input<boolean | undefined>(undefined);

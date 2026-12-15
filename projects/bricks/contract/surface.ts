@@ -247,6 +247,60 @@ export interface BoardSurface {
   };
 }
 
+/** F-043-T03: board format version 2 adds pads, wires from pad to pad and a tone per item, pad or wire. */
+export const BOARD_TONES = ['neutral', 'info', 'ok', 'warn', 'danger'] as const;
+export type BoardTone = (typeof BOARD_TONES)[number];
+export const BOARD_PAD_SIDES = ['left', 'right', 'top', 'bottom'] as const;
+export type BoardPadSide = (typeof BOARD_PAD_SIDES)[number];
+
+/** A labelled connection point on a side of a box; pads on one side are spread evenly along it. */
+export interface BoardPad {
+  id: string;
+  label: string;
+  side: BoardPadSide;
+  tone?: BoardTone;
+}
+
+export interface BoardItemV2 extends BoardItem {
+  pads?: BoardPad[];
+  tone?: BoardTone;
+}
+
+/** A link; with `fromPad` and `toPad` a wire between those pads of its two items. */
+export interface BoardLinkV2 extends BoardLink {
+  fromPad?: string;
+  toPad?: string;
+  tone?: BoardTone;
+}
+
+export interface BoardSurfaceV2 {
+  version: 2;
+  component: 'nerv-board-card';
+  props: {
+    title: string;
+    readOnly: boolean;
+    items: BoardItemV2[];
+    links: BoardLinkV2[];
+  };
+}
+
+/** A version-1 board opened as version 2: the same items and links (version 2 only adds optional fields). */
+export function upgradeBoard(surface: BoardSurface | BoardSurfaceV2): BoardSurfaceV2 {
+  return surface.version === 2 ? surface : { ...surface, version: 2 };
+}
+
+/** Where a pad sits on the board: on its item's side, the n-th of the side's pads spread evenly; undefined if none. */
+export function padPoint(item: BoardItemV2, padId: string): { x: number; y: number } | undefined {
+  const pad = item.pads?.find((p) => p.id === padId);
+  if (!pad) return undefined;
+  const same = item.pads!.filter((p) => p.side === pad.side);
+  const at = (length: number) => (length * (same.indexOf(pad) + 1)) / (same.length + 1);
+  if (pad.side === 'left') return { x: item.x, y: item.y + at(item.h) };
+  if (pad.side === 'right') return { x: item.x + item.w, y: item.y + at(item.h) };
+  if (pad.side === 'top') return { x: item.x + at(item.w), y: item.y };
+  return { x: item.x + at(item.w), y: item.y + item.h };
+}
+
 /** Board limits: items, links, coordinates and sizes. */
 export const BOARD_LIMITS = {
   items: 200,
@@ -268,7 +322,8 @@ export type Surface =
   | OrderSurface
   | ChoiceSurface
   | FormSurface
-  | BoardSurface;
+  | BoardSurface
+  | BoardSurfaceV2;
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
@@ -745,6 +800,63 @@ export const boardSurfaceSchema = {
   },
 } as const;
 
+const tone = { enum: ['neutral', 'info', 'ok', 'warn', 'danger'] } as const;
+const boardItemsV1 = boardSurfaceSchema.properties.props.properties.items;
+const boardLinksV1 = boardSurfaceSchema.properties.props.properties.links;
+
+/** F-043-T03: version 2 of the board, version 1's fields plus pads, pad-to-pad wires and tones. Also checked in code:
+ * pad ids unique on their item, a wire's pads on its two items. Version 1's schema stays as it was. */
+export const boardSurfaceSchemaV2 = {
+  ...boardSurfaceSchema,
+  properties: {
+    ...boardSurfaceSchema.properties,
+    version: { const: 2 },
+    props: {
+      ...boardSurfaceSchema.properties.props,
+      properties: {
+        ...boardSurfaceSchema.properties.props.properties,
+        items: {
+          ...boardItemsV1,
+          items: {
+            ...boardItemsV1.items,
+            properties: {
+              ...boardItemsV1.items.properties,
+              tone,
+              pads: {
+                type: 'array',
+                maxItems: 32,
+                items: {
+                  type: 'object',
+                  required: ['id', 'label', 'side'],
+                  additionalProperties: false,
+                  properties: {
+                    id: boardId,
+                    label: { type: 'string', maxLength: 40 },
+                    side: { enum: ['left', 'right', 'top', 'bottom'] },
+                    tone,
+                  },
+                },
+              },
+            },
+          },
+        },
+        links: {
+          ...boardLinksV1,
+          items: {
+            ...boardLinksV1.items,
+            properties: {
+              ...boardLinksV1.items.properties,
+              fromPad: boardId,
+              toPad: boardId,
+              tone,
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -1048,9 +1160,31 @@ function boardNumber(v: unknown, what: string, min: number, max: number): number
   return v;
 }
 
-function boardItem(raw: unknown): BoardItem {
-  const f = fields(raw, 'board item', ['id', 'kind', 'x', 'y', 'w', 'h', 'label'], ['group', 'by']);
+function boardPad(raw: unknown): BoardPad {
+  const f = fields(raw, 'pad', ['id', 'label', 'side'], ['tone']);
+  return {
+    id: text(f['id'], 'pad id', 1, 120),
+    label: text(f['label'], 'pad label', 0, 40),
+    side: oneOf(f['side'], 'pad side', BOARD_PAD_SIDES),
+    ...('tone' in f ? { tone: oneOf(f['tone'], 'tone', BOARD_TONES) } : {}),
+  };
+}
+
+/** A board item; `v2` also takes version 2's pads and tone. */
+function boardItem(raw: unknown, v2 = false): BoardItemV2 {
+  const f = fields(
+    raw,
+    'board item',
+    ['id', 'kind', 'x', 'y', 'w', 'h', 'label'],
+    v2 ? ['group', 'by', 'pads', 'tone'] : ['group', 'by'],
+  );
   const { place, minSize, maxSize } = BOARD_LIMITS;
+  const pads = 'pads' in f ? list(f['pads'], 'pads', 0, 32).map(boardPad) : undefined;
+  if (pads)
+    unique(
+      pads.map((p) => p.id),
+      'pad id',
+    );
   return {
     id: text(f['id'], 'item id', 1, 120),
     kind: oneOf(f['kind'], 'item kind', BOARD_ITEM_KINDS),
@@ -1061,35 +1195,64 @@ function boardItem(raw: unknown): BoardItem {
     label: text(f['label'], 'item label', 0, 200),
     ...('group' in f ? { group: text(f['group'], 'item group', 1, 120) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
+    ...(pads ? { pads } : {}),
+    ...('tone' in f ? { tone: oneOf(f['tone'], 'tone', BOARD_TONES) } : {}),
   };
 }
 
-function boardLink(raw: unknown): BoardLink {
-  const f = fields(raw, 'board link', ['id', 'from', 'to'], ['label', 'by']);
+/** A board link; `v2` also takes version 2's pads and tone. */
+function boardLink(raw: unknown, v2 = false): BoardLinkV2 {
+  const f = fields(
+    raw,
+    'board link',
+    ['id', 'from', 'to'],
+    v2 ? ['label', 'by', 'fromPad', 'toPad', 'tone'] : ['label', 'by'],
+  );
   return {
     id: text(f['id'], 'link id', 1, 120),
     from: text(f['from'], 'link from', 1, 120),
     to: text(f['to'], 'link to', 1, 120),
     ...('label' in f ? { label: text(f['label'], 'link label', 0, 80) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
+    ...('fromPad' in f ? { fromPad: text(f['fromPad'], 'link fromPad', 1, 120) } : {}),
+    ...('toPad' in f ? { toPad: text(f['toPad'], 'link toPad', 1, 120) } : {}),
+    ...('tone' in f ? { tone: oneOf(f['tone'], 'tone', BOARD_TONES) } : {}),
   };
 }
 
 /** A board's props, checked: limits, unique ids, links between existing items, groups one level deep. */
 export function boardProps(p: unknown): BoardSurface['props'] {
+  return checkBoard(p, false);
+}
+
+/** F-043-T03: a version-2 board's props, checked as version 1's and each wire's pads on its two items. */
+export function boardPropsV2(p: unknown): BoardSurfaceV2['props'] {
+  return checkBoard(p, true);
+}
+
+function checkBoard(p: unknown, v2: boolean): BoardSurfaceV2['props'] {
   const props = fields(p, 'board', ['title', 'readOnly', 'items', 'links']);
-  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map(boardItem);
-  const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map(boardLink);
+  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) => boardItem(i, v2));
+  const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map((l) => boardLink(l, v2));
   unique([...items.map((i) => i.id), ...links.map((l) => l.id)], 'item or link id');
-  const kinds = new Map(items.map((i) => [i.id, i.kind]));
+  const byId = new Map(items.map((i) => [i.id, i]));
   for (const i of items)
-    if (i.group !== undefined && (i.kind === 'group' || kinds.get(i.group) !== 'group'))
+    if (i.group !== undefined && (i.kind === 'group' || byId.get(i.group)?.kind !== 'group'))
       throw new PropsError(
         'Invalid surface props: an item sits only in a group item, and a group in none.',
       );
-  for (const l of links)
-    if (!kinds.has(l.from) || !kinds.has(l.to) || l.from === l.to)
+  for (const l of links) {
+    if (!byId.has(l.from) || !byId.has(l.to) || l.from === l.to)
       throw new PropsError('Invalid surface props: a link joins two different items of the board.');
+    for (const [pad, item] of [
+      [l.fromPad, l.from],
+      [l.toPad, l.to],
+    ] as const)
+      if (pad !== undefined && !byId.get(item)!.pads?.some((x) => x.id === pad))
+        throw new PropsError(
+          `Invalid surface props: a wire's pad '${pad}' is not on item '${item}'.`,
+        );
+  }
   return {
     title: text(props['title'], 'title', 1, 120),
     readOnly: flag(props['readOnly'], 'readOnly'),
@@ -1109,16 +1272,28 @@ export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as co
 /** At most this many operations in one call. */
 export const BOARD_OPS_MAX = 100;
 
-function boardOp(raw: unknown): BoardOp {
+/** F-043-T03: version 2's changes: version 1's (items and links may carry pads and tones), plus adding and removing a
+ * pad, removing a link, and setting or clearing (`null`) the tone of an item, its pad (`pad`) or a link. */
+export type BoardOpV2 =
+  | { op: 'add'; by: string; item: BoardItemV2 }
+  | { op: 'connect'; by: string; link: BoardLinkV2 }
+  | Exclude<BoardOp, { op: 'add' } | { op: 'connect' }>
+  | { op: 'pad'; by: string; id: string; pad: BoardPad }
+  | { op: 'unpad'; by: string; id: string; pad: string }
+  | { op: 'disconnect'; by: string; id: string }
+  | { op: 'tone'; by: string; id: string; pad?: string; tone: BoardTone | null };
+export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'pad', 'unpad', 'disconnect', 'tone'] as const;
+
+function boardOp(raw: unknown, v2: boolean): BoardOpV2 {
   const op = oneOf(
     fields(
       raw,
       'operation',
       ['op', 'by'],
-      ['item', 'link', 'id', 'x', 'y', 'ids', 'group', 'label'],
+      ['item', 'link', 'id', 'x', 'y', 'ids', 'group', 'label', ...(v2 ? ['pad', 'tone'] : [])],
     )['op'],
     'op',
-    BOARD_OP_KINDS,
+    v2 ? BOARD_OP_KINDS_V2 : BOARD_OP_KINDS,
   );
   const need = {
     add: ['item'],
@@ -1126,16 +1301,20 @@ function boardOp(raw: unknown): BoardOp {
     move: ['id', 'x', 'y'],
     group: ['ids', 'group'],
     label: ['id', 'label'],
+    pad: ['id', 'pad'],
+    unpad: ['id', 'pad'],
+    disconnect: ['id'],
+    tone: ['id', 'tone'],
   }[op];
-  const f = fields(raw, `${op} operation`, ['op', 'by', ...need]);
+  const f = fields(raw, `${op} operation`, ['op', 'by', ...need], op === 'tone' ? ['pad'] : []);
   const by = text(f['by'], 'by', 1, 60);
   const id = () => text(f['id'], 'id', 1, 120);
   const { place } = BOARD_LIMITS;
   switch (op) {
     case 'add':
-      return { op, by, item: { ...boardItem(f['item']), by } };
+      return { op, by, item: { ...boardItem(f['item'], v2), by } };
     case 'connect':
-      return { op, by, link: { ...boardLink(f['link']), by } };
+      return { op, by, link: { ...boardLink(f['link'], v2), by } };
     case 'move':
       return {
         op,
@@ -1153,6 +1332,20 @@ function boardOp(raw: unknown): BoardOp {
       };
     case 'label':
       return { op, by, id: id(), label: text(f['label'], 'label', 0, 200) };
+    case 'pad':
+      return { op, by, id: id(), pad: boardPad(f['pad']) };
+    case 'unpad':
+      return { op, by, id: id(), pad: text(f['pad'], 'pad', 1, 120) };
+    case 'disconnect':
+      return { op, by, id: id() };
+    case 'tone':
+      return {
+        op,
+        by,
+        id: id(),
+        ...('pad' in f ? { pad: text(f['pad'], 'pad', 1, 120) } : {}),
+        tone: f['tone'] === null ? null : oneOf(f['tone'], 'tone', BOARD_TONES),
+      };
   }
 }
 
@@ -1164,10 +1357,29 @@ export function applyBoardOps(
   props: BoardSurface['props'],
   ops: readonly unknown[],
 ): { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string } {
+  return applyOps(props, ops, false);
+}
+
+/** F-043-T03: `applyBoardOps` for a version-2 board, with version 2's operations too. */
+export function applyBoardOpsV2(
+  props: BoardSurfaceV2['props'],
+  ops: readonly unknown[],
+): { ok: true; props: BoardSurfaceV2['props'] } | { ok: false; reason: string } {
+  return applyOps(props, ops, true);
+}
+
+function applyOps(
+  props: BoardSurfaceV2['props'],
+  ops: readonly unknown[],
+  v2: boolean,
+): { ok: true; props: BoardSurfaceV2['props'] } | { ok: false; reason: string } {
   try {
-    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map(boardOp);
-    const items = props.items.map((i) => ({ ...i }));
-    const links = props.links.map((l) => ({ ...l }));
+    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) => boardOp(o, v2));
+    const items = props.items.map((i) => ({
+      ...i,
+      ...(i.pads ? { pads: i.pads.map((p) => ({ ...p })) } : {}),
+    }));
+    let links = props.links.map((l) => ({ ...l }));
     const find = <T extends { id: string }>(xs: T[], id: string): T => {
       const x = xs.find((v) => v.id === id);
       if (!x) throw new PropsError(`Invalid operation: no item or link '${id}'.`);
@@ -1183,14 +1395,33 @@ export function applyBoardOps(
           if (o.group === null) delete item.group;
           else item.group = o.group;
         }
-      else {
+      else if (o.op === 'label') {
         const target = items.find((i) => i.id === o.id) ?? find(links, o.id);
         if (o.label.length > ('from' in target ? 80 : 200))
           throw new PropsError('Invalid operation: a link label holds at most 80 characters.');
         target.label = o.label;
+      } else if (o.op === 'pad') {
+        const item = find(items, o.id);
+        item.pads = [...(item.pads ?? []), o.pad];
+      } else if (o.op === 'unpad') {
+        const item = find(items, o.id);
+        find(item.pads ?? [], o.pad);
+        item.pads = item.pads!.filter((p) => p.id !== o.pad);
+        links = links.filter(
+          (l) => !(l.from === o.id && l.fromPad === o.pad) && !(l.to === o.id && l.toPad === o.pad),
+        );
+      } else if (o.op === 'disconnect') {
+        find(links, o.id);
+        links = links.filter((l) => l.id !== o.id);
+      } else {
+        const item = items.find((i) => i.id === o.id);
+        const target =
+          o.pad !== undefined ? find(item?.pads ?? [], o.pad) : (item ?? find(links, o.id));
+        if (o.tone === null) delete target.tone;
+        else target.tone = o.tone;
       }
     }
-    return { ok: true, props: boardProps({ ...props, items, links }) };
+    return { ok: true, props: checkBoard({ ...props, items, links }, v2) };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;
@@ -1227,6 +1458,21 @@ export function validateSurfaceResult(
 
   if (topKeys.length !== 3 || topKeys.some((k) => !['version', 'component', 'props'].includes(k))) {
     return { ok: false, reason: 'Surface must contain exactly [version, component, props] keys.' };
+  }
+
+  // F-043-T03: version 2 exists for the board only.
+  if (value['version'] === 2 && value['component'] === 'nerv-board-card') {
+    if (!record(value['props']))
+      return { ok: false, reason: 'Surface props must be a plain object.' };
+    try {
+      return {
+        ok: true,
+        surface: { version: 2, component: 'nerv-board-card', props: boardPropsV2(value['props']) },
+      };
+    } catch (e) {
+      if (e instanceof PropsError) return { ok: false, reason: e.message };
+      throw e;
+    }
   }
 
   if (value['version'] !== 1) {

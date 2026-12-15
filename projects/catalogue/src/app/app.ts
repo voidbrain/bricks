@@ -48,6 +48,7 @@ import {
   BxMockCompare,
   type MockPicture,
   BxFileTree,
+  BxCodeView,
   type FileTreeEntry,
   BxMenu,
   type MenuItem,
@@ -98,6 +99,7 @@ import {
   type WorkGraphTreemapSizeBy,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
+import { BxModelViewer } from '@voidbrain/bricks/model-viewer';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -156,6 +158,8 @@ const SPRITE =
   imports: [
     BxAlert,
     BxFileTree,
+    BxCodeView,
+    BxModelViewer,
     BxMenu,
     BxApprovalCard,
     BxAvatar,
@@ -295,6 +299,11 @@ const SPRITE =
         }
       </div>
 
+      <div class="block-button-demo" data-testid="block-button">
+        <bx-button variant="primary" [block]="true">Start camera</bx-button>
+        <bx-button [block]="true">Describe the scene</bx-button>
+      </div>
+
       <h3>File tree</h3>
       <div class="row" data-testid="file-tree-demo">
         <bx-file-tree
@@ -307,6 +316,27 @@ const SPRITE =
           (opened)="loadFolder($event)"
         />
         <span class="hint" data-testid="file-tree-selected">selected: {{ fileTreeSelected() || 'none' }}</span>
+      </div>
+
+      <h3>Model viewer</h3>
+      <div class="model-viewer-demo" data-testid="model-viewer-demo">
+        @defer (on viewport) {
+          <bx-model-viewer [label]="'Block, 3D preview (' + key + ')'" src="models/block.stl" />
+          <bx-model-viewer [label]="'Broken file (' + key + ')'" src="models/broken.stl" />
+        } @placeholder {
+          <p class="hint">The 3D preview loads when it scrolls into view.</p>
+        }
+      </div>
+
+      <h3>Code view</h3>
+      <div class="stack code-view-demo" data-testid="code-view-demo">
+        <bx-code-view [label]="'main.ts (' + key + ')'" fileName="src/main.ts" [value]="codeAfter" />
+        <bx-code-view
+          [label]="'main.ts changes (' + key + ')'"
+          fileName="src/main.ts"
+          [original]="codeBefore"
+          [value]="codeAfter"
+        />
       </div>
 
       <h3>Menu</h3>
@@ -1602,6 +1632,29 @@ const SPRITE =
     .planner-panel {
       max-inline-size: 25rem;
     }
+    /* F-009-T03: block buttons fill this narrow panel, as in a phone's side panel. */
+    .block-button-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 20rem;
+    }
+    /* F-043-T02: a part preview and a file that does not parse. */
+    .model-viewer-demo {
+      display: grid;
+      gap: var(--bx-space-3);
+      max-inline-size: 32rem;
+    }
+    .model-viewer-demo bx-model-viewer {
+      block-size: 16rem;
+    }
+    /* F-006-T11: a short code view and its diff, as wide as the section. */
+    .code-view-demo {
+      display: grid;
+      gap: var(--bx-space-3);
+    }
+    .code-view-demo bx-code-view {
+      block-size: 9rem;
+    }
     .group-panel-demo {
       max-block-size: 220px;
       max-inline-size: 480px;
@@ -2854,6 +2907,11 @@ export class App {
         (!channel || row.cells['channel'] === channel),
     );
   });
+  /** F-006-T11: invented code for the code view and its diff. */
+  protected readonly codeBefore =
+    "// Greets the reader.\nconst name = 'reader';\nconsole.log('Hello, ' + name);\n";
+  protected readonly codeAfter =
+    "// Greets the reader by name.\nconst name: string = 'reader';\nconst times = 2;\nconsole.log(`Hello, ${name}`.repeat(times));\n";
   /** F-006-T10: the file tree demo; src loads its children when first opened, as a host would. */
   protected readonly fileTree = signal<readonly FileTreeEntry[]>([
     { path: 'src', name: 'src', kind: 'folder' },
