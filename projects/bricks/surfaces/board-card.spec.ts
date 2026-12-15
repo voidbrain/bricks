@@ -324,7 +324,15 @@ describe('board surface version 2 (F-054-T01, T02)', () => {
   it('has a version 2 schema with the new kinds and fields', () => {
     expect(boardSurfaceSchemaV2.properties.version).toEqual({ const: 2 });
     const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
-    expect(item.properties.kind.enum).toEqual(['box', 'note', 'group', 'text', 'project']);
+    expect(item.properties.kind.enum).toEqual([
+      'box',
+      'note',
+      'group',
+      'text',
+      'project',
+      'ellipse',
+      'line',
+    ]);
     expect(Object.keys(item.properties)).toEqual(expect.arrayContaining(['icon', 'description']));
   });
 
@@ -511,5 +519,130 @@ describe('board arrows (F-054-T03)', () => {
     ]);
     expect(line.getAttribute('x1')).toBe('140');
     expect(line.getAttribute('y1')).toBe('70');
+  });
+});
+
+describe('board ellipses, lines and lasso (F-054-T05)', () => {
+  const withShapes = () => {
+    const b = boardV2();
+    return {
+      ...b,
+      props: {
+        ...b.props,
+        items: [
+          ...b.props.items,
+          { id: 'o', kind: 'ellipse', x: 460, y: 40, w: 120, h: 80, label: 'Cloud' },
+          { id: 'r', kind: 'line', x: 460, y: 200, w: -100, h: 0, label: '', style: 'dashed' },
+        ],
+      },
+    };
+  };
+  const shapeProps = () =>
+    (validateSurfaceResult(withShapes()) as { surface: BoardSurface }).surface.props;
+
+  it('accepts an ellipse and a line drawn either way, with a style, on a version 2 board only', () => {
+    const r = validateSurfaceResult(withShapes());
+    expect(r.ok && r.surface).toEqual(withShapes());
+    expect(validateSurfaceResult({ ...withShapes(), version: 1 }).ok).toBe(false);
+    const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
+    expect(item.properties.style.enum).toEqual(['solid', 'dashed', 'dotted']);
+  });
+
+  it.each([
+    ['a line shorter than 20', { id: 'x', kind: 'line', x: 0, y: 0, w: 10, h: -10, label: '' }],
+    ['a negative size on a box', { id: 'x', kind: 'box', x: 0, y: 0, w: -40, h: 40, label: '' }],
+    [
+      'a style on an ellipse',
+      { id: 'x', kind: 'ellipse', x: 0, y: 0, w: 40, h: 40, label: '', style: 'solid' },
+    ],
+    [
+      'an unknown line style',
+      { id: 'x', kind: 'line', x: 0, y: 0, w: 40, h: 0, label: '', style: 'wavy' },
+    ],
+  ])('rejects %s', (_, item) => {
+    const b = withShapes();
+    b.props.items.push(item as never);
+    expect(validateSurfaceResult(b).ok).toBe(false);
+  });
+
+  it('refuses a link to a line', () => {
+    const b = withShapes();
+    expect(
+      validateSurfaceResult({
+        ...b,
+        props: { ...b.props, links: [{ id: 'k', from: 'a', to: 'r' }] },
+      }).ok,
+    ).toBe(false);
+    expect(
+      applyBoardOps(
+        shapeProps(),
+        [{ op: 'connect', by: 'owner', link: { id: 'k', from: 'o', to: 'r' } }],
+        2,
+      ).ok,
+    ).toBe(false);
+  });
+
+  it('moves a line, moves its end either way by resize and sets its style by the arrow operation', () => {
+    const r = applyBoardOps(
+      shapeProps(),
+      [
+        { op: 'move', by: 'owner', id: 'r', x: 500, y: 220 },
+        { op: 'resize', by: 'owner', id: 'r', w: -60, h: -80 },
+        { op: 'arrow', by: 'agent', id: 'r', style: 'dotted' },
+        { op: 'resize', by: 'owner', id: 'o', w: 150, h: 90 },
+      ],
+      2,
+    );
+    expect(r.ok && r.props.items.find((i) => i.id === 'r')).toMatchObject({
+      x: 500,
+      y: 220,
+      w: -60,
+      h: -80,
+      style: 'dotted',
+    });
+    expect(r.ok && r.props.items.find((i) => i.id === 'o')).toMatchObject({ w: 150, h: 90 });
+  });
+
+  it.each([
+    ['a line end too near its start', { op: 'resize', by: 'owner', id: 'r', w: 5, h: 5 }],
+    ['a negative size on an ellipse', { op: 'resize', by: 'owner', id: 'o', w: -40, h: 40 }],
+    ['a side on a line', { op: 'arrow', by: 'owner', id: 'r', style: 'solid', toSide: 'n' }],
+    ['a line without a style', { op: 'arrow', by: 'owner', id: 'r', fromSide: 'e' }],
+  ])('refuses %s', (_, op) => {
+    expect(applyBoardOps(shapeProps(), [op], 2).ok).toBe(false);
+  });
+
+  it('draws an ellipse and a styled line named in words; adds both, moves a line end by Alt with arrows, S steps its style', async () => {
+    const { el, node, key, button, host, fixture } = await render();
+    host.surface.set(withShapes());
+    await fixture.whenStable();
+    expect(node('o').getAttribute('aria-label')).toBe('Ellipse: Cloud');
+    expect(node('o').querySelector('ellipse')!.getAttribute('rx')).toBe('60');
+    expect(node('r').getAttribute('aria-label')).toBe('Line, dashed');
+    const stroke = node('r').querySelector('line.stroke')!;
+    expect(stroke.getAttribute('stroke-dasharray')).toBe('8 5');
+    expect(stroke.getAttribute('x2')).toBe('360');
+    await key(node('r'), 'ArrowUp', { altKey: true });
+    await key(node('r'), 's');
+    expect(host.ops).toEqual([
+      { op: 'resize', by: 'owner', id: 'r', w: -100, h: -10 },
+      { op: 'arrow', by: 'owner', id: 'r', style: 'dotted' },
+    ]);
+    expect(node('r').getAttribute('aria-label')).toBe('Line, dotted');
+    await key(node('r'), 'ArrowRight');
+    expect(host.ops.at(-1)).toEqual({ op: 'move', by: 'owner', id: 'r', x: 470, y: 200 });
+    button('Add ellipse').click();
+    button('Add line').click();
+    await fixture.whenStable();
+    expect(host.ops.slice(-2).map((o) => o.op === 'add' && o.item.kind)).toEqual([
+      'ellipse',
+      'line',
+    ]);
+    const lasso = el.querySelector<HTMLButtonElement>('bx-icon-button button')!;
+    expect(lasso.getAttribute('aria-label') ?? lasso.textContent).toContain('Lasso');
+    expect(lasso.getAttribute('aria-pressed')).toBe('false');
+    lasso.click();
+    await fixture.whenStable();
+    expect(lasso.getAttribute('aria-pressed')).toBe('true');
   });
 });
