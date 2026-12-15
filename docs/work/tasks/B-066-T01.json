@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-066-T01",
+  "parent": "B-066",
+  "title": "Port from BRICKS_E2E_PORT, no reuse of another worktree's server, docs note, test",
+  "goal": "Port from BRICKS_E2E_PORT, no reuse of another worktree's server, docs note, test",
+  "status": "planned",
+  "acceptance": [
+    "Two worktrees run the browser suite at the same time, each against its own build; a test fails if the config reuses a server that serves another worktree."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

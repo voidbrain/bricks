@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-067-T01",
+  "parent": "B-067",
+  "title": "Reproduce under load (20 full runs), find the timing cause, fix failing-first or close as not reproducible with the run counts",
+  "goal": "Reproduce under load (20 full runs), find the timing cause, fix failing-first or close as not reproducible with the run counts",
+  "status": "planned",
+  "acceptance": [
+    "river-lines.spec passes 20 full-suite runs, or under load, or the timing cause is fixed with a test that failed first."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
