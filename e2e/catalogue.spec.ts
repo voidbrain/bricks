@@ -4081,6 +4081,28 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('B-026-T01: a primary button reads at full opacity the moment it is enabled, in every theme', async ({
+    page,
+  }) => {
+    // Axe once read the eva Send button mid-fade from its disabled 0.5 opacity on a loaded machine.
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
+      const send = card.locator('bx-button.send button');
+      await card.locator('input[type=radio][value="postpone"]').check();
+      await card.locator('input[type=date]').fill('');
+      await expect(send).toBeDisabled();
+      await card.locator('input[type=date]').fill('2026-12-20');
+      await expect(send).toBeEnabled();
+      expect(
+        await send.evaluate((el) => ({
+          opacity: getComputedStyle(el).opacity,
+          running: el.getAnimations().length,
+        })),
+        theme,
+      ).toEqual({ opacity: '1', running: 0 });
+    }
+  });
+
   test('proposal surface (F-021-T04): keyboard and axe in every theme', async ({ page }) => {
     for (const theme of THEMES) {
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
