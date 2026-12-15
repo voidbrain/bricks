@@ -9,6 +9,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { BxIcon } from './icon';
+import { BxPopover } from './popover';
 
 const CONTROLS = 'button, select, input, textarea, a[href]';
 /** Controls that keep the arrow, Home and End keys for themselves. */
@@ -154,16 +155,12 @@ let nextOverflow = 0;
 /**
  * F-006-T22 (for 𖣂 NERV F-181-T35): the controls a narrow toolbar row cannot fit, behind a ⋯ button named by `label`
  * (`aria-expanded`). It opens a popover under the button at the inline end holding the projected controls; Escape
- * or a click outside closes it, and focus inside it goes back to the button. In a `bx-toolbar` its button is one
+ * or a click outside closes it, and focus inside it goes back to the button (a `bx-popover`, F-061-T02). In a `bx-toolbar` its button is one
  * more control on the arrow keys; its controls join them while it is open.
  */
 @Component({
   selector: 'bx-toolbar-overflow',
-  imports: [BxIcon],
-  host: {
-    '(keydown.escape)': 'close()',
-    '(document:click)': 'outside($event)',
-  },
+  imports: [BxIcon, BxPopover],
   template: `
     <button
       type="button"
@@ -176,9 +173,9 @@ let nextOverflow = 0;
     >
       <bx-icon name="more" />
     </button>
-    <div class="bx-tb-pop" role="group" [id]="id" [attr.aria-label]="label()" [hidden]="!open()">
+    <bx-popover class="bx-tb-pop" [id]="id" [label]="label()" [end]="true" [(open)]="open">
       <ng-content />
-    </div>
+    </bx-popover>
   `,
   styles: `
     :host {
@@ -205,22 +202,7 @@ let nextOverflow = 0;
       outline-offset: 2px;
     }
     .bx-tb-pop {
-      position: absolute;
-      z-index: 10;
-      inset-block-start: calc(100% + var(--bx-space-1));
-      inset-inline-end: 0;
-      display: grid;
-      justify-items: start;
       gap: var(--bx-space-2);
-      min-inline-size: max-content;
-      padding: var(--bx-space-2);
-      border: var(--bx-line-width) solid var(--bx-border);
-      border-radius: var(--bx-radius);
-      background: var(--bx-surface-raised);
-      color: var(--bx-text);
-    }
-    .bx-tb-pop[hidden] {
-      display: none;
     }
   `,
 })
@@ -229,16 +211,4 @@ export class BxToolbarOverflow {
   readonly label = input.required<string>();
   protected readonly open = signal(false);
   protected readonly id = `bx-tb-pop-${nextOverflow++}`;
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-
-  protected close(): void {
-    if (!this.open()) return;
-    const inside = this.host.contains(document.activeElement);
-    this.open.set(false);
-    if (inside) this.host.querySelector<HTMLElement>('.bx-tb-more')?.focus();
-  }
-
-  protected outside(event: MouseEvent): void {
-    if (this.open() && !this.host.contains(event.target as Node)) this.open.set(false);
-  }
 }

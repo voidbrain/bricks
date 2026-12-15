@@ -64,6 +64,7 @@ import {
   BxRiver,
   BxSearchPopover,
   BxFilterChip,
+  BxPopover,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -219,6 +220,7 @@ const SPRITE =
     BxGroupPanel,
     BxSearchPopover,
     BxFilterChip,
+    BxPopover,
     BxRiver,
     BxWorkGraph,
     ChatDemo,
@@ -847,6 +849,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
+      <h3>Popover</h3>
+      <!-- F-061-T02: the panel under bx-toolbar-overflow and bx-filter-chip. -->
+      <span class="popover-demo" data-testid="popover">
+        <bx-button size="sm" variant="ghost" controls="popover-demo" [expanded]="popoverOpen()" (pressed)="popoverOpen.set(!popoverOpen())">
+          Sort
+        </bx-button>
+        <bx-popover id="popover-demo" label="Sort by" [(open)]="popoverOpen">
+          <bx-button size="sm" variant="ghost">Newest first</bx-button>
+          <bx-button size="sm" variant="ghost">Oldest first</bx-button>
+        </bx-popover>
+      </span>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1656,6 +1669,10 @@ const SPRITE =
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
     }
+    .popover-demo {
+      position: relative;
+      display: inline-block;
+    }
     .hint {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-text-muted);
@@ -1977,6 +1994,7 @@ export class App {
   ];
   protected readonly filterOn = signal<readonly string[]>(['a', 'b']);
   protected readonly filterOnIt = signal<readonly string[]>(['a']);
+  protected readonly popoverOpen = signal(false);
   protected readonly searchKinds = [
     { id: 'record', label: 'Records' },
     { id: 'step', label: 'Steps' },

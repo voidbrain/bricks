@@ -1,0 +1,91 @@
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  model,
+} from '@angular/core';
+
+/**
+ * F-061-T02: a panel under its anchor, the opener beside it in the same parent (`bx-toolbar-overflow`,
+ * `bx-filter-chip`). It opens from the parent's start edge, or its end edge with `end`; a group named by `label`,
+ * hidden while `open` is false, on `--bx-combobox-popover-z`. Escape anywhere in the parent closes it and goes no
+ * further; a click outside the parent closes it; focus inside it goes back to the opener, the parent's element whose
+ * `aria-controls` is this panel's `id`. The parent sets the `id` and keeps `[(open)]`.
+ */
+@Component({
+  selector: 'bx-popover',
+  host: {
+    role: 'group',
+    '[attr.aria-label]': 'label()',
+    '[attr.data-end]': "end() ? '' : null",
+    '[hidden]': '!open()',
+    '(document:click)': 'outside($event)',
+  },
+  template: `<ng-content />`,
+  styles: `
+    :host {
+      position: absolute;
+      z-index: var(--bx-combobox-popover-z);
+      inset-block-start: calc(100% + var(--bx-space-1));
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      display: grid;
+      justify-items: start;
+      gap: var(--bx-space-1);
+      inline-size: max-content;
+      max-inline-size: calc(100vw - 2 * var(--bx-space-2));
+      max-block-size: 70vh;
+      overflow-y: auto;
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+    }
+    :host([data-end]) {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+    :host([hidden]) {
+      display: none;
+    }
+  `,
+})
+export class BxPopover {
+  readonly open = model(false);
+  /** Names the panel. */
+  readonly label = input('');
+  /** Opens from the parent's end edge instead of its start edge. */
+  readonly end = input(false);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const parent = this.host.parentElement!;
+      const key = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') this.close(event);
+      };
+      parent.addEventListener('keydown', key);
+      destroyRef.onDestroy(() => parent.removeEventListener('keydown', key));
+    });
+  }
+
+  private close(event: Event): void {
+    if (!this.open()) return;
+    event.stopPropagation();
+    const parent = this.host.parentElement!;
+    const inside = this.host.contains(document.activeElement);
+    this.open.set(false);
+    if (inside) parent.querySelector<HTMLElement>(`[aria-controls="${this.host.id}"]`)?.focus();
+  }
+
+  protected outside(event: MouseEvent): void {
+    if (this.open() && !this.host.parentElement!.contains(event.target as Node)) {
+      this.open.set(false);
+    }
+  }
+}

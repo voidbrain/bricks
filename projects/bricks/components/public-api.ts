@@ -49,6 +49,7 @@ export * from './batch-band';
 export * from './group-panel';
 export * from './search-popover';
 export * from './filter-chip';
+export * from './popover';
 export * from './river';
 export type { RiverPoolView } from './river-pool';
 export * from './toast';

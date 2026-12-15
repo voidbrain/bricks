@@ -4,7 +4,7 @@
   "parent": "F-061",
   "title": "bx-popover: one popover part for bx-toolbar-overflow and bx-filter-chip",
   "goal": "One popover part instead of two copies of the same panel, Escape and outside-click code",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found by F-061-T01 (#345, design review 2026-12-14): bx-filter-chip copies bx-toolbar-overflow's popover panel and its close() and outside() code; two copies now. Searched Bricks' records, steps and open PRs 2026-12-14: no popover or overlay step fits (B-002-T01 is the combobox popup, B-015-T01 search-popover axe)",
     "bx-popover in projects/bricks/components: a panel under its anchor (start or end edge), role group named by a label input, hidden when closed, on --bx-combobox-popover-z; Escape (stopped there) or a click outside closes it, focus inside returns to the opener",
