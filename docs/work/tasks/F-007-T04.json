@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-007-T04",
+  "parent": "F-007",
+  "title": "bx-sortable-list: a trailing actions slot on each item (inventory gap H3)",
+  "goal": "Hobo's trip-day stops carry their own Remove and Move-to-day buttons inside the sortable row (demand: 🗺️ Hobo:F-027-T02; the Hobo inventory's gap H3, per-item actions)",
+  "status": "planned",
+  "acceptance": [
+    "bx-sortable-list takes an optional `ng-template bxSortableActions let-item` whose content renders at the trailing end of every row, after the move buttons, with the item (and its index) as context; the actions are the consumer's own buttons, outside the drag handle, so a click on them never grabs or drags the row, and the keyboard grab stays on the handle; without the template the list is unchanged; cross-list moves stay the consumer's (a Move-to-day action), no cross-list contract",
+    "Catalogue sample (a list with Remove actions) in every theme; unit tests; browser test: axe in every theme, keyboard (Tab reaches each action, Enter runs it, the grab still works), 320 px no overflow; style guide component line; changelog fragment"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md",
+    "projects/bricks/components/sortable-list.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed: a content template on an existing component, a catalogue sample and tests. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}
