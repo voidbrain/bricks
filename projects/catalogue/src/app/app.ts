@@ -30,6 +30,7 @@ import {
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
+  BxFileDrop,
   BxTabPanel,
   BxLanguageSwitch,
   BxTabs,
@@ -186,6 +187,7 @@ const SPRITE =
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
+    BxFileDrop,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -485,6 +487,18 @@ const SPRITE =
         />
         <p class="hint" aria-live="polite">Confirmations: {{ swipeConfirmed() }}</p>
         <bx-swipe-confirm label="Land #13" hint="Swipe to land" [disabled]="true" />
+      </div>
+
+      <h3>File drop</h3>
+      <div class="file-drop-demo" data-testid="file-drop">
+        <bx-file-drop
+          accept=".stl,.3mf,.glb"
+          [maxBytes]="1048576"
+          [labels]="fileDropLabels"
+          (filesChosen)="filesTaken.set(namesOf($event))"
+        />
+        <p class="hint" aria-live="polite">Taken: {{ filesTaken() || 'none' }}</p>
+        <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -1579,7 +1593,8 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
-    .swipe-demo {
+    .swipe-demo,
+    .file-drop-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
@@ -1657,6 +1672,12 @@ const SPRITE =
 export class App {
   protected readonly themes = THEMES;
   protected readonly swipeConfirmed = signal(0);
+  protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
+  /** The names of the files the file drop took last, comma separated. */
+  protected readonly filesTaken = signal('');
+  protected namesOf(files: File[]): string {
+    return files.map((f) => f.name).join(', ');
+  }
   /** An invented 8 × 8 pixel-art sprite, inline: the catalogue loads nothing from another origin. */
   protected readonly sprite = SPRITE;
   protected readonly tones = BADGE_TONES;
