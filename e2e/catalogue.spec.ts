@@ -5408,6 +5408,59 @@ test.describe('catalogue', () => {
     await expect(list.locator('.item').first()).toHaveAttribute('data-item-id', 'mount');
   });
 
+  test('F-064-T02: bx-app-header puts the brand left and the links right, Tab and Enter select a link, wraps at 320 px; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const header = page.locator(`section[data-bx-theme="${theme}"] [data-testid="app-header"]`);
+      await header.scrollIntoViewIfNeeded();
+      const nav = header.getByRole('navigation', { name: `Main navigation (${theme})` });
+      const brand = header.getByRole('link', { name: 'Atlas' });
+      const places = nav.getByRole('link', { name: 'Places' });
+      const trips = nav.getByRole('link', { name: 'Trips' });
+      // Brand at the start, the links at the end, a gap between them.
+      const b = (await brand.boundingBox())!;
+      const p = (await places.boundingBox())!;
+      const t = (await trips.boundingBox())!;
+      const box = (await header.boundingBox())!;
+      expect(b.x - box.x).toBeLessThan(40);
+      expect(box.x + box.width - (t.x + t.width)).toBeLessThan(40);
+      expect(t.x).toBeGreaterThan(p.x + p.width);
+      await expect(places).toHaveAttribute('aria-current', 'page');
+      // Tab goes brand, then the links; Enter selects without leaving the page.
+      await brand.focus();
+      await page.keyboard.press('Tab');
+      await expect(places).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(trips).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(trips).toHaveAttribute('aria-current', 'page');
+      await expect(places).not.toHaveAttribute('aria-current', 'page');
+      expect(new URL(page.url()).hash).toBe('');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="app-header"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await places.click();
+    }
+    // At 320 px brand and links stay inside the header and the page does not widen.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const header = page.locator('section[data-bx-theme="base"] [data-testid="app-header"]');
+    await header.scrollIntoViewIfNeeded();
+    const box = (await header.boundingBox())!;
+    for (const a of await header.getByRole('link').all()) {
+      const r = (await a.boundingBox())!;
+      expect(r.x + r.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  });
+
   test('F-007-T04: bx-sortable-list trailing actions sit after the move buttons, take Tab and Enter, never grab the row, fit 320 px; axe in every theme', async ({
     page,
   }) => {

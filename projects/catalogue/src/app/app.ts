@@ -28,6 +28,7 @@ import {
   BxSkeleton,
   BxSortableActions,
   BxSortableList,
+  BxAppHeader,
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
@@ -91,6 +92,7 @@ import {
   type StackedBarSeries,
   type SelectOption,
   type SortableItem,
+  type AppHeaderLink,
   type TabItem,
   type WorkGraphEdge,
   type WorkGraphHighlight,
@@ -187,6 +189,7 @@ const SPRITE =
     BxSkeleton,
     BxSortableActions,
     BxSortableList,
+    BxAppHeader,
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
@@ -375,6 +378,18 @@ const SPRITE =
           <bx-icon-button [icon]="view.icon" [label]="view.label" kind="toggle" [on]="view.icon === 'graph'" />
         }
       </div>
+
+      <h3>App header</h3>
+      <!-- F-064-T02: brand left, links right; a plain click emits linkSelect and the host routes. -->
+      <bx-app-header
+        [brand]="appHeaderBrand"
+        [links]="appHeaderLinks"
+        [current]="appHeaderCurrent()"
+        [label]="'Main navigation (' + key + ')'"
+        (linkSelect)="appHeaderCurrent.set($event.id)"
+        data-testid="app-header"
+      />
+      <p class="hint" data-testid="app-header-current">linkSelect: {{ appHeaderCurrent() }}</p>
 
       <h3>Toolbar</h3>
       <!-- F-051-T01: groups on one row apart by a separator; a group moves whole to the next line when out of room. -->
@@ -2593,6 +2608,13 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-064-T02: the app header sample's brand and links; the selected one becomes current. */
+  protected readonly appHeaderBrand: AppHeaderLink = { id: 'home', label: 'Atlas', href: '#home' };
+  protected readonly appHeaderLinks: readonly AppHeaderLink[] = [
+    { id: 'places', label: 'Places', href: '#places' },
+    { id: 'trips', label: 'Trips', href: '#trips' },
+  ];
+  protected readonly appHeaderCurrent = signal('places');
   /** F-007-T04: a day's stops with a Remove action on each row (Hobo's trip days). */
   protected readonly tripStops = signal<readonly SortableItem[]>([
     { id: 'harbour', label: 'Old harbour', detail: '09:00' },
