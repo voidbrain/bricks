@@ -2718,7 +2718,8 @@ test.describe('catalogue', () => {
         const zone = river.locator('[data-zone="landing"]');
         const label = (await zone.locator('.bx-rv-zone-label').boundingBox())!;
         const count = zone.locator('.bx-rv-landing-count');
-        await expect(count).toHaveText('Train #1478 · 1 of 3 merged');
+        // F-033-T32 (deliberate change): lowercase, as the mock.
+        await expect(count).toHaveText('train #1478 · 1 of 3 merged');
         const right = (await count.boundingBox())!;
         const box = (await zone.boundingBox())!;
         expect(Math.abs(right.y + right.height / 2 - (label.y + label.height / 2))).toBeLessThan(4);
@@ -2739,6 +2740,13 @@ test.describe('catalogue', () => {
         expect(chips.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
         expect((await train.boundingBox())!.height).toBeLessThan(head.height + chips.height + 32);
         await expect(train).toHaveCSS('border-top-style', 'solid');
+        // F-033-T32: the name in plain bold, no border or badge, then a muted '· started'.
+        const open = train.locator('.bx-rv-train-open');
+        await expect(open).toHaveCSS('border-top-style', 'none');
+        await expect(open.locator('bx-badge')).toHaveCount(0);
+        await expect(train.locator('.bx-rv-train-head')).toHaveText(
+          /^Train #1478\s*running\s*·\s*started 22:10 · about 22:40$/,
+        );
         // A host keeps the meter by default (owner 2026-12-11).
         const queues = page.locator(
           `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
