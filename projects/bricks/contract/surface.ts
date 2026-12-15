@@ -261,9 +261,18 @@ export interface BoardPad {
   tone?: BoardTone;
 }
 
-export interface BoardItemV2 extends BoardItem {
+/** F-080-T01: version 2's item kinds, version 1's and an image. */
+export const BOARD_ITEM_KINDS_V2 = [...BOARD_ITEM_KINDS, 'image'] as const;
+export type BoardItemKindV2 = (typeof BOARD_ITEM_KINDS_V2)[number];
+
+export interface BoardItemV2 extends Omit<BoardItem, 'kind'> {
+  kind: BoardItemKindV2;
   pads?: BoardPad[];
   tone?: BoardTone;
+  /** F-080-T01: an image item's picture (the image-choice pattern, relative paths by default) and its alt text;
+   * an image item needs both, any other item has neither. */
+  imageUrl?: string;
+  alt?: string;
 }
 
 /** A link; with `fromPad` and `toPad` a wire between those pads of its two items. */
@@ -804,8 +813,9 @@ const tone = { enum: ['neutral', 'info', 'ok', 'warn', 'danger'] } as const;
 const boardItemsV1 = boardSurfaceSchema.properties.props.properties.items;
 const boardLinksV1 = boardSurfaceSchema.properties.props.properties.links;
 
-/** F-043-T03: version 2 of the board, version 1's fields plus pads, pad-to-pad wires and tones. Also checked in code:
- * pad ids unique on their item, a wire's pads on its two items. Version 1's schema stays as it was. */
+/** F-043-T03: version 2 of the board, version 1's fields plus pads, pad-to-pad wires and tones; F-080-T01: and the
+ * image item. Also checked in code: pad ids unique on their item, a wire's pads on its two items, `imageUrl` and `alt`
+ * on an image item and on no other (the consumer's image pattern). Version 1's schema stays as it was. */
 export const boardSurfaceSchemaV2 = {
   ...boardSurfaceSchema,
   properties: {
@@ -821,6 +831,11 @@ export const boardSurfaceSchemaV2 = {
             ...boardItemsV1.items,
             properties: {
               ...boardItemsV1.items.properties,
+              kind: { enum: ['box', 'note', 'group', 'image'] },
+              imageUrl:
+                imageChoiceSurfaceSchema.properties.props.properties.candidates.items.properties
+                  .imageUrl,
+              alt: { type: 'string', minLength: 1, maxLength: 500 },
               tone,
               pads: {
                 type: 'array',
@@ -1170,14 +1185,26 @@ function boardPad(raw: unknown): BoardPad {
   };
 }
 
-/** A board item; `v2` also takes version 2's pads and tone. */
-function boardItem(raw: unknown, v2 = false): BoardItemV2 {
+/** A board item; `v2` also takes version 2's pads, tone and image item (its source checked by `imageUrlPattern`). */
+function boardItem(
+  raw: unknown,
+  v2 = false,
+  imageUrlPattern = DEFAULT_IMAGE_URL_PATTERN,
+): BoardItemV2 {
+  const kind = oneOf(
+    record(raw) ? raw['kind'] : undefined,
+    'item kind',
+    v2 ? BOARD_ITEM_KINDS_V2 : BOARD_ITEM_KINDS,
+  );
+  const image = kind === 'image';
   const f = fields(
     raw,
     'board item',
-    ['id', 'kind', 'x', 'y', 'w', 'h', 'label'],
+    ['id', 'kind', 'x', 'y', 'w', 'h', 'label', ...(image ? ['imageUrl', 'alt'] : [])],
     v2 ? ['group', 'by', 'pads', 'tone'] : ['group', 'by'],
   );
+  if (image && !imageUrlPattern.test(text(f['imageUrl'], 'imageUrl', 1, 2000)))
+    throw new PropsError('Invalid surface props: imageUrl does not match the allowed pattern.');
   const { place, minSize, maxSize } = BOARD_LIMITS;
   const pads = 'pads' in f ? list(f['pads'], 'pads', 0, 32).map(boardPad) : undefined;
   if (pads)
@@ -1187,7 +1214,7 @@ function boardItem(raw: unknown, v2 = false): BoardItemV2 {
     );
   return {
     id: text(f['id'], 'item id', 1, 120),
-    kind: oneOf(f['kind'], 'item kind', BOARD_ITEM_KINDS),
+    kind,
     x: boardNumber(f['x'], 'x', -place, place),
     y: boardNumber(f['y'], 'y', -place, place),
     w: boardNumber(f['w'], 'w', minSize, maxSize),
@@ -1197,6 +1224,7 @@ function boardItem(raw: unknown, v2 = false): BoardItemV2 {
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
     ...(pads ? { pads } : {}),
     ...('tone' in f ? { tone: oneOf(f['tone'], 'tone', BOARD_TONES) } : {}),
+    ...(image ? { imageUrl: f['imageUrl'] as string, alt: text(f['alt'], 'alt', 1, 500) } : {}),
   };
 }
 
@@ -1222,17 +1250,23 @@ function boardLink(raw: unknown, v2 = false): BoardLinkV2 {
 
 /** A board's props, checked: limits, unique ids, links between existing items, groups one level deep. */
 export function boardProps(p: unknown): BoardSurface['props'] {
-  return checkBoard(p, false);
+  // version 1 takes only version 1's item kinds
+  return checkBoard(p, false) as BoardSurface['props'];
 }
 
 /** F-043-T03: a version-2 board's props, checked as version 1's and each wire's pads on its two items. */
-export function boardPropsV2(p: unknown): BoardSurfaceV2['props'] {
-  return checkBoard(p, true);
+export function boardPropsV2(
+  p: unknown,
+  options?: SurfaceValidationOptions,
+): BoardSurfaceV2['props'] {
+  return checkBoard(p, true, options?.imageUrlPattern);
 }
 
-function checkBoard(p: unknown, v2: boolean): BoardSurfaceV2['props'] {
+function checkBoard(p: unknown, v2: boolean, imageUrlPattern?: RegExp): BoardSurfaceV2['props'] {
   const props = fields(p, 'board', ['title', 'readOnly', 'items', 'links']);
-  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) => boardItem(i, v2));
+  const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) =>
+    boardItem(i, v2, imageUrlPattern),
+  );
   const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map((l) => boardLink(l, v2));
   unique([...items.map((i) => i.id), ...links.map((l) => l.id)], 'item or link id');
   const byId = new Map(items.map((i) => [i.id, i]));
@@ -1281,10 +1315,19 @@ export type BoardOpV2 =
   | { op: 'pad'; by: string; id: string; pad: BoardPad }
   | { op: 'unpad'; by: string; id: string; pad: string }
   | { op: 'disconnect'; by: string; id: string }
-  | { op: 'tone'; by: string; id: string; pad?: string; tone: BoardTone | null };
-export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'pad', 'unpad', 'disconnect', 'tone'] as const;
+  | { op: 'tone'; by: string; id: string; pad?: string; tone: BoardTone | null }
+  | { op: 'remove'; by: string; id: string };
+/** F-080-T01: `remove` takes an item off the board with its links; the items in a removed group stay, ungrouped. */
+export const BOARD_OP_KINDS_V2 = [
+  ...BOARD_OP_KINDS,
+  'pad',
+  'unpad',
+  'disconnect',
+  'tone',
+  'remove',
+] as const;
 
-function boardOp(raw: unknown, v2: boolean): BoardOpV2 {
+function boardOp(raw: unknown, v2: boolean, imageUrlPattern?: RegExp): BoardOpV2 {
   const op = oneOf(
     fields(
       raw,
@@ -1305,6 +1348,7 @@ function boardOp(raw: unknown, v2: boolean): BoardOpV2 {
     unpad: ['id', 'pad'],
     disconnect: ['id'],
     tone: ['id', 'tone'],
+    remove: ['id'],
   }[op];
   const f = fields(raw, `${op} operation`, ['op', 'by', ...need], op === 'tone' ? ['pad'] : []);
   const by = text(f['by'], 'by', 1, 60);
@@ -1312,7 +1356,7 @@ function boardOp(raw: unknown, v2: boolean): BoardOpV2 {
   const { place } = BOARD_LIMITS;
   switch (op) {
     case 'add':
-      return { op, by, item: { ...boardItem(f['item'], v2), by } };
+      return { op, by, item: { ...boardItem(f['item'], v2, imageUrlPattern), by } };
     case 'connect':
       return { op, by, link: { ...boardLink(f['link'], v2), by } };
     case 'move':
@@ -1337,6 +1381,7 @@ function boardOp(raw: unknown, v2: boolean): BoardOpV2 {
     case 'unpad':
       return { op, by, id: id(), pad: text(f['pad'], 'pad', 1, 120) };
     case 'disconnect':
+    case 'remove':
       return { op, by, id: id() };
     case 'tone':
       return {
@@ -1357,25 +1402,32 @@ export function applyBoardOps(
   props: BoardSurface['props'],
   ops: readonly unknown[],
 ): { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string } {
-  return applyOps(props, ops, false);
+  // version 1's operations add only version 1's item kinds
+  return applyOps(props, ops, false) as
+    { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string };
 }
 
-/** F-043-T03: `applyBoardOps` for a version-2 board, with version 2's operations too. */
+/** F-043-T03: `applyBoardOps` for a version-2 board, with version 2's operations too; F-080-T01: an added image's
+ * source is checked by the consumer's `imageUrlPattern` (relative paths by default). */
 export function applyBoardOpsV2(
   props: BoardSurfaceV2['props'],
   ops: readonly unknown[],
+  options?: SurfaceValidationOptions,
 ): { ok: true; props: BoardSurfaceV2['props'] } | { ok: false; reason: string } {
-  return applyOps(props, ops, true);
+  return applyOps(props, ops, true, options?.imageUrlPattern);
 }
 
 function applyOps(
   props: BoardSurfaceV2['props'],
   ops: readonly unknown[],
   v2: boolean,
+  imageUrlPattern?: RegExp,
 ): { ok: true; props: BoardSurfaceV2['props'] } | { ok: false; reason: string } {
   try {
-    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) => boardOp(o, v2));
-    const items = props.items.map((i) => ({
+    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) =>
+      boardOp(o, v2, imageUrlPattern),
+    );
+    let items = props.items.map((i) => ({
       ...i,
       ...(i.pads ? { pads: i.pads.map((p) => ({ ...p })) } : {}),
     }));
@@ -1413,6 +1465,11 @@ function applyOps(
       } else if (o.op === 'disconnect') {
         find(links, o.id);
         links = links.filter((l) => l.id !== o.id);
+      } else if (o.op === 'remove') {
+        find(items, o.id);
+        items = items.filter((i) => i.id !== o.id);
+        for (const i of items) if (i.group === o.id) delete i.group;
+        links = links.filter((l) => l.from !== o.id && l.to !== o.id);
       } else {
         const item = items.find((i) => i.id === o.id);
         const target =
@@ -1421,7 +1478,7 @@ function applyOps(
         else target.tone = o.tone;
       }
     }
-    return { ok: true, props: checkBoard({ ...props, items, links }, v2) };
+    return { ok: true, props: checkBoard({ ...props, items, links }, v2, imageUrlPattern) };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;
@@ -1467,7 +1524,11 @@ export function validateSurfaceResult(
     try {
       return {
         ok: true,
-        surface: { version: 2, component: 'nerv-board-card', props: boardPropsV2(value['props']) },
+        surface: {
+          version: 2,
+          component: 'nerv-board-card',
+          props: boardPropsV2(value['props'], options),
+        },
       };
     } catch (e) {
       if (e instanceof PropsError) return { ok: false, reason: e.message };

@@ -5,6 +5,7 @@
 import {
   PROPOSAL_DECISIONS,
   applyBoardOps,
+  applyBoardOpsV2,
   isFormDate,
   type BoardOp,
   type FormField,
@@ -169,7 +170,11 @@ function answerFor(surface: Surface, value: unknown, options: SurfaceAnswerOptio
     }
     case 'nerv-board-card': {
       if (surface.props.readOnly) fail('A read-only board takes no change.');
-      const applied = applyBoardOps(surface.props, [value]);
+      // a version-2 board takes version 2's changes too (F-080-T01)
+      const applied =
+        surface.version === 2
+          ? applyBoardOpsV2(surface.props, [value])
+          : applyBoardOps(surface.props, [value]);
       if (!applied.ok) fail(applied.reason);
       return { component: surface.component, answer: value as BoardOp };
     }

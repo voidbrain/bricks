@@ -4,9 +4,10 @@
   "parent": "F-080",
   "title": "Image item on the board, in the version-2 board contract",
   "goal": "Image item on the board, in the version-2 board contract",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "An image item (source, alt text, position and size) in the version-2 board schema written by F-043-T03, validated, added and removed by the board operations, drawn with its alt text and moved by keyboard; version 1 unchanged; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog"
+    "An image item (source, alt text, position and size) in the version-2 board schema written by F-043-T03, validated, added and removed by the board operations, drawn with its alt text and moved by keyboard; version 1 unchanged; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog",
+    "2026-12-15, implemented on branch queue/by-1215 (Queue BY, no PR yet; PR freeze), on F-043-T03's version 2 (queue/ba-1215 merged in): image item (imageUrl, alt, position, size) in boardSurfaceSchemaV2 and its code checks, source by the image-choice rule and the consumer's imageUrlPattern; added by add, removed by the new version-2 op remove (its links go, a removed group's items stay ungrouped); bx-board-card draws it named by its alt text, keyboard moves; version 1 unchanged; validateSurfaceAnswer now applies version-2 changes to a version-2 board. Unit tests; Playwright: picture drawn, named, moved by arrow keys, axe clean in every theme; catalogue Mood board sample. Not yet released."
   ],
   "dependsOn": [
     "F-043-T03"
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],

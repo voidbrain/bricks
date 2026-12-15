@@ -204,6 +204,33 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      // F-080-T01: an image item on a version-2 board, with its alt text and a caption.
+      name: 'Mood board',
+      surface: {
+        version: 2,
+        component: 'nerv-board-card',
+        props: {
+          title: `Trip mood (${theme})`,
+          readOnly: false,
+          items: [
+            {
+              id: 'ridge',
+              kind: 'image',
+              x: 0,
+              y: 0,
+              w: 160,
+              h: 120,
+              label: 'Morning light',
+              imageUrl: placeholder('#3a7d44'),
+              alt: 'A green ridge under a pale sun',
+            },
+            { id: 'plan', kind: 'note', x: 220, y: 20, w: 160, h: 80, label: 'Start before dawn' },
+          ],
+          links: [{ id: 'why', from: 'ridge', to: 'plan' }],
+        },
+      },
+    },
+    {
       name: 'Form',
       surface: {
         version: 1,

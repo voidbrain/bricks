@@ -40,6 +40,8 @@ export interface BoardLabels {
   /** F-043-T03: the word before a box's pad names, and each tone's word. */
   pads: string;
   tones: Record<BoardTone, string>;
+  /** F-080-T01: the word for an image item, before its alt text. */
+  image: string;
 }
 
 const ENGLISH: BoardLabels = {
@@ -59,6 +61,7 @@ const ENGLISH: BoardLabels = {
   invalid: 'Invalid surface',
   pads: 'pads',
   tones: { neutral: 'neutral', info: 'info', ok: 'ok', warn: 'warning', danger: 'danger' },
+  image: 'Image',
 };
 
 type Props = BoardSurfaceV2['props'];
@@ -100,7 +103,8 @@ let nextBoardId = 0;
  * edit. The owner edits by pointer (drag an item; drag the board to pan) or by keys (arrows move, Space selects, C
  * connects, Enter labels; arrows on the board pan); every change is a validated `BoardOp` emitted as `changed`, made
  * by `author`. A model changes a board only through `applyBoardOps` in the consumer. `readOnly` (a generated view
- * such as a code graph) keeps pan and zoom only.
+ * such as a code graph) keeps pan and zoom only. F-080-T01: a version-2 image item draws its picture in its box, named
+ * by its alt text, and moves like any item.
  */
 @Component({
   selector: 'bx-board-card',
@@ -200,9 +204,23 @@ let nextBoardId = 0;
               (pointerdown)="onItemDown($event, i)"
             >
               <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
-              <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
-                <div class="text">{{ i.label }}</div>
-              </foreignObject>
+              @if (i.kind === 'image') {
+                <!-- F-080-T01: the picture fits its box; its alt text is the item's name -->
+                <image
+                  class="picture"
+                  [attr.href]="i.imageUrl"
+                  [attr.x]="i.x + 2"
+                  [attr.y]="i.y + 2"
+                  [attr.width]="i.w - 4"
+                  [attr.height]="i.h - 4"
+                  preserveAspectRatio="xMidYMid meet"
+                  aria-hidden="true"
+                />
+              } @else {
+                <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
+                  <div class="text">{{ i.label }}</div>
+                </foreignObject>
+              }
               @for (p of i.pads ?? []; track p.id) {
                 @let at = padAt(i, p.id);
                 <g class="pad" [attr.data-tone]="p.tone ?? null" aria-hidden="true">
@@ -362,6 +380,8 @@ let nextBoardId = 0;
 export class BxBoardCard {
   readonly surface = input<unknown>();
   readonly labels = input<Partial<BoardLabels>>({});
+  /** F-080-T01: the consumer's pattern for an image item's source; the default accepts relative paths only. */
+  readonly imageUrlPattern = input<RegExp | undefined>(undefined);
   /** Who the owner's edits are attributed to. */
   readonly author = input('owner');
   /** Each edit, validated and already applied here; the consumer saves it. */
@@ -375,7 +395,7 @@ export class BxBoardCard {
   protected readonly words = computed<BoardLabels>(() => ({ ...ENGLISH, ...this.labels() }));
 
   private readonly valid = computed(() => {
-    const r = validateSurfaceResult(this.surface());
+    const r = validateSurfaceResult(this.surface(), { imageUrlPattern: this.imageUrlPattern() });
     return r.ok && r.surface.component === 'nerv-board-card' ? upgradeBoard(r.surface).props : null;
   });
   protected readonly title = computed(() => this.valid()?.title ?? 'Board');
@@ -469,6 +489,7 @@ export class BxBoardCard {
 
   protected name(i: BoardItem): string {
     const l = this.words();
+    if (i.kind === 'image') return `${l.image}: ${i.alt}${i.label ? `, ${i.label}` : ''}`;
     const kind = i.kind === 'box' ? l.box : i.kind === 'note' ? l.note : l.group;
     const group = i.group ? this.board()?.items.find((g) => g.id === i.group) : undefined;
     const tone = i.tone ? `, ${l.tones[i.tone]}` : '';
@@ -490,7 +511,7 @@ export class BxBoardCard {
   private edit(op: BoardOp): boolean {
     const b = this.board();
     if (!b || b.readOnly) return false;
-    const r = applyBoardOpsV2(b, [op]);
+    const r = applyBoardOpsV2(b, [op], { imageUrlPattern: this.imageUrlPattern() });
     if (!r.ok) return false;
     this.board.set(r.props);
     this.changed.emit(op);

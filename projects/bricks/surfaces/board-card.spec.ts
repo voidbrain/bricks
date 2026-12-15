@@ -352,3 +352,59 @@ describe('bx-board-card wiring, board version 2 (F-043-T03)', () => {
     expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'rx', x: 300, y: 10 }]);
   });
 });
+
+// F-080-T01: an invented mood board with one picture.
+const mood = {
+  version: 2,
+  component: 'nerv-board-card',
+  props: {
+    title: 'Mood',
+    readOnly: false,
+    items: [
+      {
+        id: 'pic',
+        kind: 'image',
+        x: 0,
+        y: 0,
+        w: 160,
+        h: 120,
+        label: 'Morning light',
+        imageUrl: '/media/ridge.jpg',
+        alt: 'A ridge at dawn',
+      },
+    ],
+    links: [],
+  },
+};
+
+describe('bx-board-card image item, board version 2 (F-080-T01)', () => {
+  it('draws the picture in its box, named by its alt text and caption', async () => {
+    const { node, host, fixture } = await render();
+    host.surface.set(mood);
+    await fixture.whenStable();
+    const picture = node('pic').querySelector('image.picture')!;
+    expect(picture.getAttribute('href')).toBe('/media/ridge.jpg');
+    expect([picture.getAttribute('width'), picture.getAttribute('height')]).toEqual(['156', '116']);
+    expect(node('pic').getAttribute('aria-label')).toBe('Image: A ridge at dawn, Morning light');
+    expect(node('pic').querySelector('foreignObject')).toBeNull();
+  });
+
+  it('moves the image by arrow keys and emits the move', async () => {
+    const { node, key, host, fixture } = await render();
+    host.surface.set(mood);
+    await fixture.whenStable();
+    await key(node('pic'), 'ArrowRight');
+    expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'pic', x: 10, y: 0 }]);
+    expect(node('pic').querySelector('image')!.getAttribute('x')).toBe('12');
+  });
+
+  it('shows the fallback for an image whose source is not allowed', async () => {
+    const { el, host, fixture } = await render();
+    const bad = structuredClone(mood);
+    bad.props.items[0]!.imageUrl = 'https://x.example/a.jpg';
+    host.surface.set(bad);
+    await fixture.whenStable();
+    expect(el.querySelector('image')).toBeNull();
+    expect(el.textContent).toContain('Invalid surface');
+  });
+});
