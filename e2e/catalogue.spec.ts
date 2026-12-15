@@ -505,6 +505,44 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`);
+      const target = demo.locator('.nested');
+      await expect(target).toHaveAttribute('data-bx-theme', 'base');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('eva');
+      await expect(target).toHaveAttribute('data-bx-theme', 'eva');
+      await demo.getByRole('combobox', { name: 'Accent' }).selectOption('mono');
+      await expect(target).toHaveAttribute('data-bx-accent', 'mono');
+      await demo.getByRole('combobox', { name: 'Theme' }).selectOption('plain');
+      await expect(target).toHaveAttribute('data-bx-accent', 'blue');
+      await expect(demo.getByRole('combobox', { name: 'Accent' }).locator('option')).toHaveText([
+        'orange',
+        'blue',
+        'green',
+        'violet',
+        'ochre',
+      ]);
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('light');
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await demo.getByRole('combobox', { name: 'Mode' }).selectOption('auto');
+      await expect(target).toHaveAttribute('data-bx-mode', 'dark');
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(target).toHaveAttribute('data-bx-mode', 'light');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
     const axeIn = async (page: Page, selectors: string[], theme: string) => {
@@ -3191,49 +3229,51 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged', async ({
-    page,
-  }) => {
-    for (const width of [320, 1200]) {
-      await page.setViewportSize({ width, height: 800 });
-      for (const theme of THEMES) {
-        const sel = `section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`;
-        const cal = page.locator(sel);
-        await expect(cal).toBeVisible();
-        for (const id of ['[data-cal-session="P-S3"]', '[data-cal-night="P-N3"]']) {
-          const chip = cal.locator(id);
-          const time = chip.locator('.bx-cal-chip-time');
-          if (width > 320) await expect(time).toBeVisible();
-          const out = await chip.evaluate((el) => {
-            const box = el.getBoundingClientRect();
-            const t = el.querySelector('.bx-cal-chip-time')!;
-            if (getComputedStyle(t).display === 'none') return [];
-            const r = t.getBoundingClientRect();
-            return [
-              ...(r.left < box.left || r.right > box.right || r.bottom > box.bottom
-                ? ['its time leaves the chip']
-                : []),
-              ...(t.scrollWidth > t.clientWidth ? ['its time is cut'] : []),
-            ];
-          });
-          expect(out, `${theme} ${id} at ${width}`).toEqual([]);
+  // F-053-T01: one test per theme, as the search popover: in one test, ten axe runs over five themes
+  // passed the 30 s limit on CI (run 49496265957).
+  test.describe('calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        for (const width of [320, 1200]) {
+          await page.setViewportSize({ width, height: 800 });
+          const sel = `section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`;
+          const cal = page.locator(sel);
+          await expect(cal).toBeVisible();
+          for (const id of ['[data-cal-session="P-S3"]', '[data-cal-night="P-N3"]']) {
+            const chip = cal.locator(id);
+            const time = chip.locator('.bx-cal-chip-time');
+            if (width > 320) await expect(time).toBeVisible();
+            const out = await chip.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              const t = el.querySelector('.bx-cal-chip-time')!;
+              if (getComputedStyle(t).display === 'none') return [];
+              const r = t.getBoundingClientRect();
+              return [
+                ...(r.left < box.left || r.right > box.right || r.bottom > box.bottom
+                  ? ['its time leaves the chip']
+                  : []),
+                ...(t.scrollWidth > t.clientWidth ? ['its time is cut'] : []),
+              ];
+            });
+            expect(out, `${theme} ${id} at ${width}`).toEqual([]);
+          }
+          const results = await new AxeBuilder({ page })
+            .include(sel)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+          expect(
+            results.incomplete
+              .filter((v) => v.id === 'color-contrast')
+              .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
+            `${theme} at ${width}`,
+          ).toEqual([]);
         }
-        const results = await new AxeBuilder({ page })
-          .include(sel)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-          .analyze();
-        expect(
-          results.violations.map((v) => v.id),
-          `${theme} at ${width}`,
-        ).toEqual([]);
-        expect(
-          results.incomplete
-            .filter((v) => v.id === 'color-contrast')
-            .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
-          `${theme} at ${width}`,
-        ).toEqual([]);
-      }
-    }
+      });
   });
 
   test('bx-calendar (F-033-T13): Enter or a click on a session or a night emits it, in the week and the planner; axe in every theme', async ({
