@@ -31,6 +31,7 @@ import {
   BxStat,
   BxSwipeConfirm,
   BxTabPanel,
+  BxLanguageSwitch,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -42,6 +43,9 @@ import {
   BxToggle,
   BxIconButton,
   BxCopyBlock,
+  BxThemeSwitch,
+  BxMockCompare,
+  type MockPicture,
   BxFileTree,
   type FileTreeEntry,
   BxMenu,
@@ -104,23 +108,13 @@ import {
   type TableRow,
 } from '@voidbrain/bricks/patterns';
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
-import {
-  MODES,
-  THEMES,
-  THEME_ACCENTS,
-  VARIANT_THEMES,
-  themeChoice,
-} from '@voidbrain/bricks/themes';
+import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
 import { BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
 import { samples } from './samples';
-
-function options(values: readonly string[]): readonly SelectOption[] {
-  return values.map((value) => ({ value, label: value }));
-}
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -129,6 +123,18 @@ const TABLE_ROWS: readonly TableRow[] = [
   { id: 'east', cells: { name: 'Relay east', channel: 'ch-1', queue: '9' } },
   { id: 'west', cells: { name: 'Relay west', channel: 'ch-2', queue: '2' } },
 ];
+
+/** F-052: a small invented page drawing (a header bar and three cards) as an SVG data URL. */
+function page(sheet: string, ink: string): string {
+  return (
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="${sheet}"/>` +
+        `<rect x="8" y="8" width="144" height="12" fill="${ink}"/><rect x="8" y="30" width="44" height="60" fill="none" stroke="${ink}"/>` +
+        `<rect x="58" y="30" width="44" height="60" fill="none" stroke="${ink}"/><rect x="108" y="30" width="44" height="60" fill="none" stroke="${ink}"/></svg>`,
+    )
+  );
+}
 
 const SPRITE =
   'data:image/svg+xml,' +
@@ -183,6 +189,7 @@ const SPRITE =
     BxStatusRow,
     BxSurface,
     BxTabPanel,
+    BxLanguageSwitch,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -194,6 +201,8 @@ const SPRITE =
     BxToggle,
     BxIconButton,
     BxCopyBlock,
+    BxThemeSwitch,
+    BxMockCompare,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -226,26 +235,17 @@ const SPRITE =
         <p class="flush">
           Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
         </p>
-        <div class="controls" data-testid="theme-switcher">
-          <div class="field">
-            <label for="variant-theme">Theme</label>
-            <bx-select selectId="variant-theme" [options]="variantThemeOptions" [(value)]="variantTheme" />
-          </div>
-          <div class="field">
-            <label for="variant-mode">Mode</label>
-            <bx-select selectId="variant-mode" [options]="modeOptions" [(value)]="variantMode" />
-          </div>
-          <div class="field">
-            <label for="variant-accent">Accent</label>
-            <bx-select selectId="variant-accent" [options]="accentOptions()" [(value)]="variantAccent" />
-          </div>
-        </div>
+        <bx-theme-switch
+          class="controls"
+          data-testid="theme-switcher"
+          idPrefix="variant"
+          [(choice)]="variant"
+          [target]="previewEl"
+        />
         <div
           class="variant"
           data-testid="variant-preview"
-          [attr.data-bx-theme]="preview().theme"
-          [attr.data-bx-mode]="preview().mode"
-          [attr.data-bx-accent]="preview().accent"
+          #previewEl
         >
           <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
         </div>
@@ -329,6 +329,19 @@ const SPRITE =
           (chosen)="menuChosen.set($event)"
         />
         <span class="hint" data-testid="menu-chosen">chosen: {{ menuChosen() || 'none' }}</span>
+      </div>
+
+      <h3>Mock compare</h3>
+      <div data-testid="mock-compare">
+        <bx-mock-compare
+          [pictures]="mockPictures"
+          [built]="mockBuilt"
+          state="Not yet: waits for the owner's acceptance"
+          [(mode)]="mockCompareMode"
+        />
+      </div>
+      <div data-testid="mock-compare-empty">
+        <bx-mock-compare [pictures]="[mockPictures[0]]" state="Not yet: no screenshot of the build" />
       </div>
 
       <h3>Copy block</h3>
@@ -1050,10 +1063,12 @@ const SPRITE =
         [sessions]="[
           { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept', time: { start: '19:00', end: '20:30' } },
           { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+          { id: 'P-S3', date: '2026-12-11', label: 'Sync', items: [], state: 'kept', time: { start: '18:00', end: '19:00' } },
         ]"
         [nightSlots]="[
           { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
           { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned', time: { start: '23:30', end: '03:30' } },
+          { id: 'P-N3', date: '2026-12-11', items: [], hours: 5, model: 'night', state: 'planned', time: { start: '22:00', end: '03:00' } },
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
         (daySelect)="calendarEvent.set('day: ' + ($event ?? 'none'))"
@@ -1150,6 +1165,16 @@ const SPRITE =
           <p class="flush">The log tab is disabled in this sample.</p>
         </ng-template>
       </bx-tabs>
+
+      <h3>Language switch</h3>
+      <bx-language-switch
+        [label]="demoLanguage() === 'it' ? 'Lingua' : 'Language'"
+        [(value)]="demoLanguage"
+        data-testid="language-switch"
+      />
+      <p class="hint" data-testid="language-switch-value">
+        {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
+      </p>
 
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
@@ -1393,6 +1418,14 @@ const SPRITE =
           <bx-badge tone="ok">ok</bx-badge>
         </div>
       }
+
+      <h3>Theme switch</h3>
+      <div data-testid="theme-switch">
+        <bx-theme-switch [idPrefix]="'switch-' + key" [target]="switchTarget" />
+        <div class="nested" #switchTarget>
+          <bx-card><p class="flush">A card in the chosen theme ({{ key }}).</p></bx-card>
+        </div>
+      </div>
 
       <h3>Surfaces</h3>
       <div class="grid">
@@ -1851,6 +1884,31 @@ export class App {
   protected readonly riverEvent = signal('');
   protected readonly riverWhatIfEvent = signal('');
   protected readonly riverMockEvent = signal('');
+  /** F-052: invented mock pictures and a built screenshot, drawn as small SVG pages. */
+  protected readonly mockPictures: readonly MockPicture[] = [
+    {
+      src: page('#dfe7f2', '#1d5fd1'),
+      alt: 'Mock of the relay page at 1440 px: a header and three cards',
+      caption: 'relay-1440.png',
+      date: '13 Dec',
+      datetime: '2026-12-13',
+    },
+    {
+      src: page('#f2ece0', '#9a4708'),
+      alt: 'Mock of the relay page at 390 px: the cards stacked',
+      caption: 'relay-390.png',
+      date: '13 Dec',
+      datetime: '2026-12-13',
+    },
+  ];
+  protected readonly mockBuilt: MockPicture = {
+    src: page('#e4efe4', '#166534'),
+    alt: 'Screenshot of the built relay page at 1440 px',
+    caption: 'Built · F-9-T3',
+    date: '14 Dec',
+    datetime: '2026-12-14',
+  };
+  protected readonly mockCompareMode = signal<'beside' | 'overlay'>('beside');
   protected readonly mockPoolView = signal<'flow' | 'list'>('flow');
   protected readonly riverBlockers: readonly RiverBlocker[] = [
     { id: 'S-24', title: 'Sync the night run', text: 'waits for 15 Dec' },
@@ -2679,6 +2737,7 @@ export class App {
   }
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
+  protected readonly demoLanguage = signal('en');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
@@ -2941,22 +3000,9 @@ export class App {
     this.sortableOrder.set(ids);
   }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
-  protected readonly variantThemeOptions = options(VARIANT_THEMES);
-  protected readonly modeOptions = options(MODES);
-  /** The switcher's choice, checked part by part, on the preview's data-bx-theme, -mode and -accent. */
-  protected readonly variantTheme = signal<string>('simple');
-  /** The accents the chosen theme takes: mono only for simple and eva (F-038-T01). */
-  protected readonly accentOptions = computed(() =>
-    options(THEME_ACCENTS[themeChoice({ theme: this.variantTheme() }).theme]),
-  );
-  protected readonly variantMode = signal<string>('dark');
-  protected readonly variantAccent = signal<string>('orange');
-  protected readonly preview = computed(() =>
-    themeChoice({
-      theme: this.variantTheme(),
-      mode: this.variantMode(),
-      accent: this.variantAccent(),
-    }),
+  /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */
+  protected readonly variant = signal(
+    themeChoice({ theme: 'simple', mode: 'dark', accent: 'orange' }),
   );
   private readonly byKey = new Map([...THEMES, 'variant'].map((k) => [k, samples(k)]));
   protected samplesFor(key: string) {

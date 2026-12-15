@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-061",
+  "kind": "feature",
+  "title": "bx-filter-chip: a chip that shows \"N of M\" and opens a toggle list",
+  "priority": "P2",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
