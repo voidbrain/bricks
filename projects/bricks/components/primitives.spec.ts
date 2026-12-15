@@ -164,3 +164,24 @@ describe('bx-button show/hide (F-006-T13)', () => {
     expect(plain.hasAttribute('aria-controls')).toBe(false);
   });
 });
+
+@Component({
+  imports: [BxButton],
+  template: `
+    <bx-button variant="primary" [block]="true">Start camera</bx-button>
+    <bx-button>Plain</bx-button>
+  `,
+})
+class BlockHost {}
+
+describe('bx-button block (F-009-T03)', () => {
+  it('takes its container’s width with block, and keeps its own size when unset', async () => {
+    const fixture = TestBed.createComponent(BlockHost);
+    await fixture.whenStable();
+    const [block, plain]: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('bx-button')];
+    expect(getComputedStyle(block).display).toBe('block');
+    expect(getComputedStyle(block.querySelector('button')!).width).toBe('100%');
+    expect(getComputedStyle(plain).display).toBe('inline-block');
+    expect(getComputedStyle(plain.querySelector('button')!).width).not.toBe('100%');
+  });
+});
