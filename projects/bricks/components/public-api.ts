@@ -55,6 +55,5 @@ export * from './theme-switch';
 export * from './file-drop';
 export * from './mock-compare';
 export * from './sparkline';
-export * from './terminal';
 export * from './window-layout';
 export * from './git-graph';

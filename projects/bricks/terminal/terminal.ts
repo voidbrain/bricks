@@ -98,18 +98,18 @@ export class BxTerminal {
   readonly resized = output<TerminalSize>();
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  /** The emulator, loaded on first render (its code is a lazy chunk, out of the host's first bundle). */
-  private readonly ready: Promise<{ term: Terminal; fit: FitAddon }>;
+  /**
+   * The emulator, loaded on first render (its code is a lazy chunk, out of the host's first bundle); null when the
+   * terminal is destroyed first.
+   */
+  private readonly ready: Promise<{ term: Terminal; fit: FitAddon } | null>;
   private term: Terminal | null = null;
 
   constructor() {
     let observer: ResizeObserver | undefined;
     let themeWatch: MutationObserver | undefined;
-    let done = (_: { term: Terminal; fit: FitAddon }) => {};
-    let fail = (_: Error) => {};
-    this.ready = new Promise((resolve, reject) => ((done = resolve), (fail = reject)));
-    // Nobody may be waiting when it is destroyed early: that rejection is not an unhandled error.
-    this.ready.catch(() => undefined);
+    let done = (_: { term: Terminal; fit: FitAddon } | null) => {};
+    this.ready = new Promise((resolve) => (done = resolve));
     afterNextRender(async () => {
       const [{ Terminal }, { FitAddon }] = await Promise.all([
         import('@xterm/xterm'),
@@ -163,7 +163,7 @@ export class BxTerminal {
     let destroyed = false;
     inject(DestroyRef).onDestroy(() => {
       destroyed = true;
-      fail(new Error('bx-terminal was destroyed before its emulator loaded'));
+      done(null);
       observer?.disconnect();
       themeWatch?.disconnect();
       this.term?.dispose();
@@ -171,17 +171,18 @@ export class BxTerminal {
   }
 
   /**
-   * Writes output (text or bytes) to the screen; resolves once it is drawn into the buffer, rejects when the terminal
-   * is destroyed before its emulator loads.
+   * Writes output (text or bytes) to the screen; resolves once it is drawn into the buffer, or without writing when
+   * the terminal is destroyed before its emulator loads (never rejects, so a fire-and-forget write is safe).
    */
   async write(data: string | Uint8Array): Promise<void> {
-    const { term } = await this.ready;
-    return new Promise((resolve) => term.write(data, resolve));
+    const loaded = await this.ready;
+    if (!loaded) return;
+    return new Promise((resolve) => loaded.term.write(data, resolve));
   }
 
   /** Sets the size in cells (a host that knows the pty's size); a refit on the next resize takes over again. */
   async resize(cols: number, rows: number): Promise<void> {
-    (await this.ready).term.resize(cols, rows);
+    (await this.ready)?.term.resize(cols, rows);
   }
 
   /** The buffer's lines as text, trailing spaces trimmed (for tests and a host's copy). */

@@ -47,7 +47,6 @@ import {
   BxThemeSwitch,
   BxMockCompare,
   BxSparkline,
-  BxTerminal,
   BxGitGraph,
   type GitCommit,
   BxTimelineDetail,
@@ -108,6 +107,7 @@ import {
   type WorkGraphTreemapSizeBy,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
+import { BxTerminal } from '@voidbrain/bricks/terminal';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -366,7 +366,8 @@ const SPRITE =
       <h3>Terminal</h3>
       <p class="hint">
         Typed keys and pastes come back as the host's echo; no shell behind it. An app using it installs
-        <code>&#64;xterm/xterm</code> and <code>&#64;xterm/addon-fit</code> and imports
+        <code>&#64;xterm/xterm</code> and <code>&#64;xterm/addon-fit</code>, imports it from
+        <code>&#64;voidbrain/bricks/terminal</code> and its styles from
         <code>&#64;voidbrain/bricks/styles/terminal.css</code>.
       </p>
       <div data-testid="terminal">

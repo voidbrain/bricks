@@ -31,6 +31,7 @@
     "./foundations": "./foundations/public-api.ts",
     "./live": "./live/public-api.ts",
     "./components": "./components/public-api.ts",
+    "./terminal": "./terminal/public-api.ts",
     "./contract": "./contract/public-api.ts",
     "./surfaces": "./surfaces/public-api.ts",
     "./patterns": "./patterns/public-api.ts",
