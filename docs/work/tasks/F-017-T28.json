@@ -32,7 +32,12 @@
     "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 436,
+      "note": "implemented; adopted from queue/by-1215 alone"
+    }
+  ],
   "areas": [
     "library"
   ]
