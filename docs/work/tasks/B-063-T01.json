@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "B-062-T01",
-  "parent": "B-062",
+  "id": "B-063-T01",
+  "parent": "B-063",
   "title": "Re-place an open bx-menu when its items change",
   "goal": "Re-place an open bx-menu when its items change",
   "status": "planned",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "B-062",
+  "id": "B-063",
   "kind": "bug",
   "title": "bx-menu does not re-place itself when its items change while it is open",
   "priority": "P3",
