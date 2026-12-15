@@ -45,5 +45,11 @@
   },
   "areas": [
     "library"
+  ],
+  "prs": [
+    {
+      "pr": 425,
+      "note": "queue BO, awaiting CI"
+    }
   ]
 }
