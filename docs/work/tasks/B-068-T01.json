@@ -35,6 +35,10 @@
     {
       "pr": 403,
       "note": "merged"
+    },
+    {
+      "pr": 422,
+      "note": "closure"
     }
   ],
   "areas": [
