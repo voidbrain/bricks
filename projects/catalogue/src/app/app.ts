@@ -290,6 +290,14 @@ const SPRITE =
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
       </div>
+      <div class="row" data-testid="pressed-buttons">
+        <bx-button size="sm" variant="ghost" [on]="true"
+          ><span aria-hidden="true">🛰</span> Telemetry</bx-button
+        >
+        <bx-button size="sm" variant="ghost" [on]="false"
+          ><span aria-hidden="true">📍</span> Waypoints</bx-button
+        >
+      </div>
       <div class="row" data-testid="expand-button">
         <bx-button
           size="sm"
