@@ -1370,7 +1370,8 @@ test.describe('catalogue', () => {
       await page.selectOption('#variant-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-mode', 'dark');
-      expect(await preview.evaluate(lightControls), theme).toEqual([]);
+      // Polled: a tab's background transitions from the last theme's accent, and a mid-way colour is not the theme's.
+      await expect.poll(() => preview.evaluate(lightControls), theme).toEqual([]);
     }
     // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light
     // section in plain's dark values, marked with the documented host hook and no data-bx-theme.
@@ -2900,86 +2901,91 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test("river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe in every theme, 1440 and 320 px", async ({
-    page,
-  }) => {
-    // The line's last point and the head's box, in the river's own coordinates.
-    const end = (river: Locator, line: string, group: string) =>
-      river.evaluate(
-        (root, [line, group]) => {
-          const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
-          const edge = root.querySelector<SVGPathElement>(
-            `.bx-wg-line[data-line="${line}"] .bx-wg-edge`,
-          );
-          const head = root
-            .querySelector(`[data-pool-group="${group}"] .bx-rv-pool-label`)!
-            .getBoundingClientRect();
-          const p = edge ? edge.getPointAtLength(edge.getTotalLength()) : null;
-          return {
-            point: p && { x: p.x, y: p.y },
-            head: {
-              left: head.left - origin.left,
-              right: head.right - origin.left,
-              top: head.top - origin.top,
-              bottom: head.bottom - origin.top,
-            },
-          };
-        },
-        [line, group] as const,
-      );
-    for (const width of [1440, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const theme of width === 1440 ? THEMES : [THEMES[0]]) {
-        const section = page.locator(`section[data-bx-theme="${theme}"]`);
-        const river = section.locator('[data-testid="river"]');
-        const events = section.locator('[data-testid="river-events"]');
-        const flow = river.getByRole('group', { name: 'Not in a batch yet' });
-        await river.scrollIntoViewIfNeeded();
-        const today = flow.getByRole('button', { name: '~22:00 today · 2 steps · 3 h' });
-        await expect(today).toHaveAttribute('aria-expanded', 'true');
-        await today.click();
-        await expect(today).toHaveAttribute('aria-expanded', 'false');
-        await expect(events).toHaveText('open: g-2');
-        await expect(flow.locator('[data-pool-step="S-51"]')).toHaveCount(0);
-        if (width === 1440) {
-          await expect
-            .poll(async () => {
-              const { point, head } = await end(river, 'r-4->S-51', 'g-1');
-              return (
-                !!point &&
-                point.x >= head.left - 2 &&
-                point.x <= head.right + 2 &&
-                point.y >= head.top - 2 &&
-                point.y <= head.bottom + 2
-              );
-            })
-            .toBe(true);
+  // F-053-T01: one test per theme and width (the fifth theme took the single test past CI's 30 s).
+  for (const [width, theme] of [
+    ...THEMES.map((t) => [1440, t] as const),
+    [320, THEMES[0]] as const,
+  ])
+    test(`river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe, ${theme} at ${width} px`, async ({
+      page,
+    }) => {
+      // The line's last point and the head's box, in the river's own coordinates.
+      const end = (river: Locator, line: string, group: string) =>
+        river.evaluate(
+          (root, [line, group]) => {
+            const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+            const edge = root.querySelector<SVGPathElement>(
+              `.bx-wg-line[data-line="${line}"] .bx-wg-edge`,
+            );
+            const head = root
+              .querySelector(`[data-pool-group="${group}"] .bx-rv-pool-label`)!
+              .getBoundingClientRect();
+            const p = edge ? edge.getPointAtLength(edge.getTotalLength()) : null;
+            return {
+              point: p && { x: p.x, y: p.y },
+              head: {
+                left: head.left - origin.left,
+                right: head.right - origin.left,
+                top: head.top - origin.top,
+                bottom: head.bottom - origin.top,
+              },
+            };
+          },
+          [line, group] as const,
+        );
+      {
+        await page.setViewportSize({ width, height: 900 });
+        {
+          const section = page.locator(`section[data-bx-theme="${theme}"]`);
+          const river = section.locator('[data-testid="river"]');
+          const events = section.locator('[data-testid="river-events"]');
+          const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+          await river.scrollIntoViewIfNeeded();
+          const today = flow.getByRole('button', { name: '~22:00 today · 2 steps · 3 h' });
+          await expect(today).toHaveAttribute('aria-expanded', 'true');
+          await today.click();
+          await expect(today).toHaveAttribute('aria-expanded', 'false');
+          await expect(events).toHaveText('open: g-2');
+          await expect(flow.locator('[data-pool-step="S-51"]')).toHaveCount(0);
+          if (width === 1440) {
+            await expect
+              .poll(async () => {
+                const { point, head } = await end(river, 'r-4->S-51', 'g-1');
+                return (
+                  !!point &&
+                  point.x >= head.left - 2 &&
+                  point.x <= head.right + 2 &&
+                  point.y >= head.top - 2 &&
+                  point.y <= head.bottom + 2
+                );
+              })
+              .toBe(true);
+          }
+          const milestone = flow.getByRole('button', {
+            name: 'Milestone: ~12 Dec · Docs complete · 2 steps · 5 h',
+          });
+          await expect(milestone).toHaveAttribute('aria-expanded', 'false');
+          await milestone.click();
+          await expect(milestone).toHaveAttribute('aria-expanded', 'true');
+          await expect(flow.locator('[data-milestone="m-1"] .bx-rv-chip-id')).toHaveText([
+            'S-51',
+            'S-53',
+          ]);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+          await milestone.click();
+          await today.click();
+          await expect(today).toHaveAttribute('aria-expanded', 'true');
         }
-        const milestone = flow.getByRole('button', {
-          name: 'Milestone: ~12 Dec · Docs complete · 2 steps · 5 h',
-        });
-        await expect(milestone).toHaveAttribute('aria-expanded', 'false');
-        await milestone.click();
-        await expect(milestone).toHaveAttribute('aria-expanded', 'true');
-        await expect(flow.locator('[data-milestone="m-1"] .bx-rv-chip-id')).toHaveText([
-          'S-51',
-          'S-53',
-        ]);
-        const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-          .analyze();
-        expect(results.violations.map((v) => v.id)).toEqual([]);
-        await milestone.click();
-        await today.click();
-        await expect(today).toHaveAttribute('aria-expanded', 'true');
       }
-    }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme, 320 px', async ({
     page,
@@ -3576,6 +3582,57 @@ test.describe('catalogue', () => {
     await page.selectOption('#variant-theme', 'eva');
     await expect(preview).toHaveAttribute('data-bx-theme', 'eva');
     expect((await read()).radius).toBe('0px');
+  });
+
+  test('blueprint theme (F-053-T01): typewriter type self-hosted, square corners, a grid on a bx-sheet, paper light by default and blueprint blue in dark; axe in both modes', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="blueprint"]');
+    const read = () =>
+      section.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          font: s.fontFamily,
+          scheme: s.colorScheme,
+          grid: (() => {
+            const sheet = el.appendChild(document.createElement('div'));
+            sheet.className = 'bx-sheet';
+            const image = getComputedStyle(sheet).backgroundImage;
+            sheet.remove();
+            return image;
+          })(),
+          surface: s.getPropertyValue('--bx-surface').trim(),
+          radius: getComputedStyle(el.querySelector('bx-card .card')!).borderTopLeftRadius,
+        };
+      });
+    const light = await read();
+    expect(light.font).toMatch(/^"?Special Elite"?, .*monospace/);
+    expect(light.scheme).toBe('light');
+    expect(light.grid).toContain('linear-gradient');
+    expect(light.radius).toBe('0px');
+    expect(
+      await page.evaluate(() => document.fonts.load('16px "Special Elite"').then((f) => f.length)),
+    ).toBe(1);
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-theme', 'blueprint');
+    await expect(page.locator('#variant-accent option')).toHaveText(['blue']);
+    for (const mode of ['light', 'dark']) {
+      await page.selectOption('#variant-mode', mode);
+      await expect(preview).toHaveAttribute('data-bx-mode', mode);
+      expect(await preview.evaluate((el) => getComputedStyle(el).colorScheme)).toBe(mode);
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="variant-preview"] bx-card')
+        .include('[data-testid="variant-preview"] bx-button')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        mode,
+      ).toEqual([]);
+    }
+    expect(
+      await preview.evaluate((el) => getComputedStyle(el).getPropertyValue('--bx-surface').trim()),
+    ).not.toBe(light.surface);
   });
 
   test('chart text is readable: labels and values at 14 px, ticks and legends at 12 px or more, in every theme (B-005)', async ({
