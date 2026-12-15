@@ -4,7 +4,7 @@
   "parent": "F-054",
   "title": "Board: a project card item (icon, title, description field)",
   "goal": "A schema of projects is drawn from ready-made cards",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
     "A 'project' item kind: icon (an emoji or Bricks icon), title, and an editable description field; validated by the board schema (lengths within BOARD_LIMITS) and added through the add operation; movable and resizable like a box; named for screen readers by title",
@@ -38,6 +38,10 @@
     {
       "pr": 317,
       "note": "recorded"
+    },
+    {
+      "pr": 327,
+      "note": "Bricks queue batch 2"
     }
   ],
   "areas": [
