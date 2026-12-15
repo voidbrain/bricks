@@ -18,6 +18,7 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 - `bx-calendar` planner cells as NERV's approved mock (F-033-T25, for 𖣂 NERV:F-181-T33): the night first and the session beside it in one row of icons down to a cell about two icons wide (it stacked them below 6em before), every cell of a row as tall as the tallest, the session as the `face` icon, and a chip too narrow for its time shows its icon alone (the time stays in its name and title).
 
 ### Fixed
+- `bx-calendar`: one arrow key on a week session card moves the session one step (B-031-T01, found by 🧱 Bricks:F-033-T13): the card's key and drag start were bound on its host and re-emitted by the card, so a key emitted `sessionMove` twice. Nothing breaks.
 - `bx-button` fades only into its disabled state (B-026-T01, found by 𖣂 NERV Queue C batch 1): an enabled button showed at its disabled 0.5 opacity for up to 120 ms, so axe once read the eva primary Send button below contrast on a loaded machine. Nothing breaks.
 
 ## [0.33.0] - 2026-12-13
