@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-068",
+  "kind": "bug",
+  "title": "Search popover axe test (B-015-T01) runs past its 30 s timeout on CI",
+  "priority": "P1",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
