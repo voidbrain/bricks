@@ -4,10 +4,11 @@
   "parent": "F-036",
   "title": "AGENTS.md and the documentation rule name the contract's new path, with a maintenance review",
   "goal": "The rule files point at projects/bricks/contract/ and the contract entry point",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by F-036-T01 (Queue A batch 19): the contract moved from projects/bricks/surfaces/surface.ts to projects/bricks/contract/surface.ts (PR #239); AGENTS.md (Architecture: the entry point list, the framework-free folders, the contract line) and docs/backlog/documentation.md still name the old path. The batch left them unchanged: they are maintenance-review inputs, and recording the review needs a timed workflow sample from the last 7 days (requireMeasurement), which a worktree agent cannot add without writing the primary checkout's .harness/friction.jsonl",
-    "AGENTS.md lists the contract entry point and contract/ as framework-free; the contract line and documentation.md name contract/surface.ts; node tools/maintenance.mjs check passes with a recorded review; the PR says Kind of change: wording fix"
+    "AGENTS.md lists the contract entry point and contract/ as framework-free; the contract line and documentation.md name contract/surface.ts; node tools/maintenance.mjs check passes with a recorded review; the PR says Kind of change: wording fix",
+    "2026-12-15: F-036-T02 implemented on branch queue/ba-1215 (Queue BA, no PR yet): docs/backlog/documentation.md names projects/bricks/contract/surface.ts and its entry point; AGENTS.md already named contract/ (B-018, B-019, #379); maintenance review recorded (node tools/maintenance.mjs check passes, 3 timed samples, latest 2026-12-11). Kind of change: wording fix."
   ],
   "dependsOn": [
     "F-036-T01"
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "areas": [
     "library"

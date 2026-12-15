@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T18:03:29.850Z",
+  "reviewed": "2026-12-15T06:48:55.608Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "09dbf32d466a289e0a96bd261e26b72dd8b26800174c58e4a27e218f2cda5674",
@@ -24,7 +24,7 @@
     "docs/agents/work-usage-launch.md": "3225858b8b840322d2bb073f30659c376826eea3d1f772df8582fb37eef74465",
     "docs/agents/work-usage.md": "9a4c574e6cd2b0af3ddd1cb5a70560dc84c962c991d42567b7829b9a25cae3be",
     "docs/backlog/closure.md": "621d7de170f1cf91b1fdbcbe5024f298a1c72f8fb754af8bae3a1c282d5a3ce1",
-    "docs/backlog/documentation.md": "c4057b81c92f30ed00a8792fdab15aefed8d97a582bd0e81079a9c943a127924",
+    "docs/backlog/documentation.md": "2ff74f834572bebc1c0ea5821a85731b22158b18c1a32b5116f5effde53ead2b",
     "docs/backlog/estimates.md": "464a51ccad0db3958a2afa36caa2ffd79e780c49fe66cab01d1a7d0793411912",
     "docs/backlog/evaluations.md": "7540bf69b6b5d40dc09dc9ce82138218525733c5f602945bdaa58d5c3a743f37",
     "docs/backlog/feature-plans.md": "1de8df9ba6d0e736aa7abd0ae59c41d6a81c631215824f0d80398294a8b6e1a0",
@@ -97,8 +97,8 @@
     {
       "kind": "rule",
       "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "2026-12-14 (B-018, B-019, #379): AGENTS.md and docs/agents/areas.md name the four themes (simple added), the contract/ and surfaces/ entry points, and the root manifest kept private at 0.0.0 (npm sbom needs a version); facts only, no rule added or removed; tools/root-manifest.test.mjs and tools/docs-index.test.mjs cover them"
+      "target": "docs/backlog/documentation.md",
+      "evidence": "2026-12-15 (F-036-T02, branch queue/ba-1215): docs/backlog/documentation.md names the contract's path projects/bricks/contract/surface.ts and its entry point @voidbrain/bricks/contract (moved from surfaces/ in #239); AGENTS.md already lists contract as an entry point and framework-free folder and names contract/surface.ts (B-018, B-019, #379); wording fix, no rule added or removed"
     }
   ]
 }
