@@ -1,0 +1,380 @@
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { BxButton } from './button';
+
+/** What one `bx-edit-table` column holds: free text, a number, an http(s) link or a yes/no box. */
+export type EditColumnType = 'text' | 'number' | 'link' | 'yes-no';
+
+/** One column of a `bx-edit-table`: the row field it edits (`key`), its header and its type. */
+export interface EditColumn {
+  key: string;
+  label: string;
+  type: EditColumnType;
+}
+
+/** A cell value: text and links are strings, numbers a number or null when empty, yes/no a boolean. */
+export type EditCell = string | number | boolean | null;
+/** One row of a `bx-edit-table`, keyed by column `key`. */
+export type EditRow = Readonly<Record<string, EditCell>>;
+
+/** Every word `bx-edit-table` shows, in the host's words; English by default. */
+export interface EditTableLabels {
+  /** The Add row button. */
+  add: string;
+  /** Each row's Remove button; its name is this word then `row` and the row number ("Remove row 2"). */
+  remove: string;
+  /** The word before a row number in cell names and errors ("Quantity, row 2"; "Row 3, Quantity: …"). */
+  row: string;
+  /** Said after a paste ("3 rows pasted"). */
+  pasted: string;
+  notNumber: string;
+  notLink: string;
+  notYesNo: string;
+  /** A pasted row with more cells than the table has columns ("Row 2: too many cells"). */
+  tooManyCells: string;
+  /** Pasted words read as yes and as no, besides yes, no, true, false, 1 and 0. */
+  yes: string;
+  no: string;
+}
+
+const LABELS: EditTableLabels = {
+  add: 'Add row',
+  remove: 'Remove',
+  row: 'row',
+  pasted: 'rows pasted',
+  notNumber: 'not a number',
+  notLink: 'not an http or https link',
+  notYesNo: 'not yes or no',
+  tooManyCells: 'too many cells',
+  yes: 'yes',
+  no: 'no',
+};
+
+/** The value a new row's cell starts with. */
+function emptyCell(type: EditColumnType): EditCell {
+  return type === 'number' ? null : type === 'yes-no' ? false : '';
+}
+
+/** An http or https URL; anything else (javascript:, a bare word) is not a link. */
+function isLink(text: string): boolean {
+  try {
+    return ['http:', 'https:'].includes(new URL(text).protocol);
+  } catch {
+    return false;
+  }
+}
+
+function capital(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/**
+ * Tab-separated rows (as a spreadsheet copies them) read against `columns`, in order. A first line equal to the
+ * column headers is skipped; a missing cell is empty; a number takes a decimal comma ("1,5"). Each bad cell is named
+ * with its pasted line number and its column ("Row 3, Quantity: not a number"); with any error no row is returned.
+ */
+export function parsePastedRows(
+  text: string,
+  columns: readonly EditColumn[],
+  labels: Partial<EditTableLabels> = {},
+): { rows: EditRow[]; errors: string[] } {
+  const words = { ...LABELS, ...labels };
+  const yes = new Set(['yes', 'true', '1', words.yes.toLowerCase()]);
+  const no = new Set(['no', 'false', '0', '', words.no.toLowerCase()]);
+  const lines = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
+  const headers = columns.map((c) => c.label.toLowerCase()).join('\t');
+  const rows: EditRow[] = [];
+  const errors: string[] = [];
+  lines.forEach((line, i) => {
+    const cells = line.split('\t').map((c) => c.trim());
+    if (i === 0 && cells.join('\t').toLowerCase() === headers) return;
+    const where = `${capital(words.row)} ${i + 1}`;
+    if (cells.length > columns.length) {
+      errors.push(`${where}: ${words.tooManyCells}`);
+      return;
+    }
+    const row: Record<string, EditCell> = {};
+    columns.forEach((col, j) => {
+      const cell = cells[j] ?? '';
+      const bad = (reason: string) => errors.push(`${where}, ${col.label}: ${reason}`);
+      if (col.type === 'number') {
+        const n = Number(/^-?\d+,\d+$/.test(cell) ? cell.replace(',', '.') : cell);
+        if (cell === '') row[col.key] = null;
+        else if (Number.isFinite(n)) row[col.key] = n;
+        else bad(words.notNumber);
+      } else if (col.type === 'yes-no') {
+        const w = cell.toLowerCase();
+        if (yes.has(w)) row[col.key] = true;
+        else if (no.has(w)) row[col.key] = false;
+        else bad(words.notYesNo);
+      } else if (col.type === 'link' && cell !== '' && !isLink(cell)) bad(words.notLink);
+      else row[col.key] = cell;
+    });
+    rows.push(row);
+  });
+  return errors.length ? { rows: [], errors } : { rows, errors };
+}
+
+/**
+ * F-067-T01 (for 🏗️ Blueprints:F-004-T01, the BOM page): rows edited in place like a small spreadsheet, bound with
+ * `[(rows)]`. Typed columns (`text`, `number`, `link`, `yes-no`), each cell a native control named with its column
+ * and row ("Quantity, row 2"); Add row appends an empty row and focuses its first cell; Remove takes a row out and
+ * moves focus to the next Remove button, the previous at the end, or Add row. Tab moves through the cells; the up and
+ * down arrows and Enter move to the same column in the row above or below. Tab-separated rows pasted into any cell
+ * (from a spreadsheet) are added at the end; a bad cell is named in an alert and nothing is added.
+ */
+@Component({
+  selector: 'bx-edit-table',
+  imports: [BxButton],
+  template: `
+    <div class="bx-edit-table-scroll">
+      <table (paste)="onPaste($event)" (keydown)="onKey($event)">
+        <caption>
+          {{
+            caption()
+          }}
+        </caption>
+        <thead>
+          <tr>
+            @for (col of columns(); track col.key) {
+              <th scope="col">{{ col.label }}</th>
+            }
+            <th scope="col"><span class="bx-sr-only">{{ words().remove }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track $index; let r = $index) {
+            <tr>
+              @for (col of columns(); track col.key; let c = $index) {
+                <td [attr.data-type]="col.type">
+                  @switch (col.type) {
+                    @case ('yes-no') {
+                      <input
+                        type="checkbox"
+                        [attr.data-row]="r"
+                        [attr.data-col]="c"
+                        [checked]="row[col.key] === true"
+                        [attr.aria-label]="cellName(col, r)"
+                        (change)="setCell(r, col, $any($event.target).checked)"
+                      />
+                    }
+                    @case ('number') {
+                      <input
+                        type="number"
+                        [attr.data-row]="r"
+                        [attr.data-col]="c"
+                        [value]="row[col.key] ?? ''"
+                        [attr.aria-label]="cellName(col, r)"
+                        (input)="setNumber(r, col, $any($event.target))"
+                      />
+                    }
+                    @default {
+                      <input
+                        [type]="col.type === 'link' ? 'url' : 'text'"
+                        [attr.data-row]="r"
+                        [attr.data-col]="c"
+                        [value]="row[col.key] ?? ''"
+                        [attr.aria-label]="cellName(col, r)"
+                        [attr.aria-invalid]="badLink(col, row[col.key]) || null"
+                        (input)="setCell(r, col, $any($event.target).value)"
+                      />
+                    }
+                  }
+                </td>
+              }
+              <td>
+                <bx-button
+                  size="sm"
+                  variant="ghost"
+                  [attr.data-remove]="r"
+                  [ariaLabel]="words().remove + ' ' + words().row + ' ' + (r + 1)"
+                  (pressed)="removeRow(r)"
+                >
+                  {{ words().remove }}
+                </bx-button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <span class="bx-sr-only" role="status">{{ pastedNote() }}</span>
+    <div role="alert">
+      @if (errors().length) {
+        <ul class="bx-edit-table-errors">
+          @for (e of errors(); track $index) {
+            <li>{{ e }}</li>
+          }
+        </ul>
+      }
+    </div>
+    <bx-button class="bx-edit-table-add" (pressed)="addRow()">{{ words().add }}</bx-button>
+  `,
+  styles: `
+    :host {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--bx-space-2);
+      justify-items: start;
+      min-inline-size: 0;
+    }
+    .bx-edit-table-scroll {
+      /* Holds the hidden Remove header inside the scroll box, or it widens the page. */
+      position: relative;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      background: var(--bx-data-table-bg);
+      color: var(--bx-data-table-fg);
+      font-size: var(--bx-font-size-sm);
+    }
+    caption {
+      padding-block-end: var(--bx-space-1);
+      font-weight: var(--bx-font-weight-medium);
+      text-align: start;
+    }
+    th {
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border-block-end: var(--bx-line-width) solid var(--bx-data-table-border);
+      color: var(--bx-data-table-header-fg);
+      font-weight: var(--bx-font-weight-medium);
+      text-align: start;
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--bx-space-1);
+      border-block-end: var(--bx-line-width) solid var(--bx-data-table-border);
+    }
+    td[data-type='yes-no'] {
+      text-align: center;
+    }
+    input:not([type='checkbox']) {
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-inline-size: 6rem;
+      min-block-size: 32px;
+      padding: var(--bx-control-padding-sm);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-control-bg);
+      color: var(--bx-control-fg);
+      font: inherit;
+    }
+    input[type='number'] {
+      min-inline-size: 4rem;
+      text-align: end;
+    }
+    input[aria-invalid='true'] {
+      border-color: var(--bx-danger);
+    }
+    input[type='checkbox'] {
+      inline-size: 20px;
+      block-size: 20px;
+      margin: 0;
+      accent-color: var(--bx-accent);
+    }
+    .bx-edit-table-errors {
+      margin: 0;
+      padding-inline-start: var(--bx-space-4);
+      font-size: var(--bx-font-size-sm);
+      color: var(--bx-danger);
+    }
+  `,
+})
+export class BxEditTable {
+  readonly columns = input.required<readonly EditColumn[]>();
+  readonly rows = model.required<readonly EditRow[]>();
+  /** The table's name, shown as its caption. */
+  readonly caption = input.required<string>();
+  readonly labels = input<Partial<EditTableLabels>>({});
+
+  protected readonly words = computed(() => ({ ...LABELS, ...this.labels() }));
+  protected readonly errors = signal<string[]>([]);
+  protected readonly pastedNote = signal('');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  protected cellName(col: EditColumn, r: number): string {
+    return `${col.label}, ${this.words().row} ${r + 1}`;
+  }
+
+  protected badLink(col: EditColumn, value: EditCell): boolean {
+    return col.type === 'link' && typeof value === 'string' && value !== '' && !isLink(value);
+  }
+
+  protected setCell(r: number, col: EditColumn, value: EditCell): void {
+    this.rows.update((rows) =>
+      rows.map((row, i) => (i === r ? { ...row, [col.key]: value } : row)),
+    );
+  }
+
+  protected setNumber(r: number, col: EditColumn, el: HTMLInputElement): void {
+    // Half-typed ("1.", "-"): keep the last number, or writing it back would clear what is being typed.
+    if (el.validity.badInput) return;
+    this.setCell(r, col, el.value === '' ? null : el.valueAsNumber);
+  }
+
+  protected addRow(): void {
+    const row = Object.fromEntries(this.columns().map((c) => [c.key, emptyCell(c.type)]));
+    this.rows.update((rows) => [...rows, row]);
+    const r = this.rows().length - 1;
+    this.focusAfterRender(`[data-row="${r}"][data-col="0"]`);
+  }
+
+  protected removeRow(r: number): void {
+    this.rows.update((rows) => rows.filter((_, i) => i !== r));
+    const left = this.rows().length;
+    this.focusAfterRender(
+      left ? `[data-remove="${Math.min(r, left - 1)}"] button` : '.bx-edit-table-add button',
+    );
+  }
+
+  protected onKey(event: KeyboardEvent): void {
+    const el = event.target as HTMLElement;
+    const r = el.dataset['row'];
+    if (r === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    const step =
+      event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey)
+        ? -1
+        : event.key === 'ArrowDown' || event.key === 'Enter'
+          ? 1
+          : 0;
+    if (!step) return;
+    event.preventDefault();
+    this.host
+      .querySelector<HTMLElement>(`[data-row="${+r + step}"][data-col="${el.dataset['col']}"]`)
+      ?.focus();
+  }
+
+  protected onPaste(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain') ?? '';
+    if (!/[\t\n]/.test(text.replace(/\r?\n$/, ''))) return;
+    event.preventDefault();
+    const { rows, errors } = parsePastedRows(text, this.columns(), this.labels());
+    this.errors.set(errors);
+    if (errors.length) {
+      this.pastedNote.set('');
+      return;
+    }
+    this.rows.update((old) => [...old, ...rows]);
+    this.pastedNote.set(`${rows.length} ${this.words().pasted}`);
+  }
+
+  private focusAfterRender(selector: string): void {
+    afterNextRender(() => this.host.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
+  }
+}

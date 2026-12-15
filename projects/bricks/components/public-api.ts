@@ -61,3 +61,4 @@ export * from './theme-switch';
 export * from './file-drop';
 export * from './photo-strip';
 export * from './mock-compare';
+export * from './edit-table';

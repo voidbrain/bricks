@@ -1,0 +1,188 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import {
+  BxEditTable,
+  parsePastedRows,
+  type EditColumn,
+  type EditRow,
+  type EditTableLabels,
+} from './edit-table';
+
+const COLUMNS: EditColumn[] = [
+  { key: 'part', label: 'Part', type: 'text' },
+  { key: 'qty', label: 'Quantity', type: 'number' },
+  { key: 'url', label: 'Link', type: 'link' },
+  { key: 'printed', label: 'Printed', type: 'yes-no' },
+];
+
+const ROWS: EditRow[] = [
+  { part: 'Hinge', qty: 2, url: 'https://parts.example/hinge', printed: true },
+  { part: 'Bolt M3', qty: 8, url: '', printed: false },
+];
+
+@Component({
+  imports: [BxEditTable],
+  template: `<bx-edit-table caption="Parts" [columns]="columns" [(rows)]="rows" [labels]="labels()" />`,
+})
+class Host {
+  readonly columns = COLUMNS;
+  readonly rows = signal<readonly EditRow[]>(ROWS);
+  readonly labels = signal<Partial<EditTableLabels>>({});
+}
+
+async function render() {
+  const fixture = TestBed.createComponent(Host);
+  await fixture.whenStable();
+  const el = fixture.nativeElement as HTMLElement;
+  const cell = (r: number, c: number) =>
+    el.querySelector<HTMLInputElement>(`[data-row="${r}"][data-col="${c}"]`)!;
+  return { fixture, el, host: fixture.componentInstance, cell };
+}
+
+function paste(target: HTMLElement, text: string): ClipboardEvent {
+  const event = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+  Object.defineProperty(event, 'clipboardData', { value: { getData: () => text } });
+  target.dispatchEvent(event);
+  return event;
+}
+
+describe('parsePastedRows (F-067-T01)', () => {
+  it('reads tab-separated rows by column type, skips a header line, takes a decimal comma', () => {
+    const text =
+      'Part\tQuantity\tLink\tPrinted\r\nHinge\t2\thttps://parts.example/h\tyes\r\nNut\t1,5\t\tFALSE\r\nPin\r\n';
+    expect(parsePastedRows(text, COLUMNS)).toEqual({
+      rows: [
+        { part: 'Hinge', qty: 2, url: 'https://parts.example/h', printed: true },
+        { part: 'Nut', qty: 1.5, url: '', printed: false },
+        { part: 'Pin', qty: null, url: '', printed: false },
+      ],
+      errors: [],
+    });
+  });
+
+  it('names every bad cell with its row and column and returns no row', () => {
+    const text = 'Hinge\ttwo\tjavascript:alert(1)\tmaybe\nOk\t1\nToo\t1\t\tno\textra';
+    expect(parsePastedRows(text, COLUMNS)).toEqual({
+      rows: [],
+      errors: [
+        'Row 1, Quantity: not a number',
+        'Row 1, Link: not an http or https link',
+        'Row 1, Printed: not yes or no',
+        'Row 3: too many cells',
+      ],
+    });
+  });
+
+  it('speaks the host language and takes its yes and no words', () => {
+    const it_: Partial<EditTableLabels> = {
+      row: 'riga',
+      notNumber: 'non è un numero',
+      yes: 'sì',
+      no: 'no',
+    };
+    expect(parsePastedRows('A\t1\t\tSì', COLUMNS, it_).rows[0]!['printed']).toBe(true);
+    expect(parsePastedRows('A\tx', COLUMNS, it_).errors).toEqual([
+      'Riga 1, Quantity: non è un numero',
+    ]);
+  });
+});
+
+describe('bx-edit-table (F-067-T01)', () => {
+  it('draws a captioned table with a typed, named control per cell', async () => {
+    const { el, cell } = await render();
+    expect(el.querySelector('caption')?.textContent?.trim()).toBe('Parts');
+    expect([...el.querySelectorAll('th')].map((t) => t.textContent?.trim())).toEqual([
+      'Part',
+      'Quantity',
+      'Link',
+      'Printed',
+      'Remove',
+    ]);
+    expect(cell(0, 0).value).toBe('Hinge');
+    expect(cell(0, 1).type).toBe('number');
+    expect(cell(0, 2).type).toBe('url');
+    expect(cell(0, 3).checked).toBe(true);
+    expect(cell(1, 1).getAttribute('aria-label')).toBe('Quantity, row 2');
+    expect(el.querySelector('[data-remove="1"] button')?.getAttribute('aria-label')).toBe(
+      'Remove row 2',
+    );
+  });
+
+  it('edits cells in place into the bound rows; a half-typed number keeps the last one', async () => {
+    const { fixture, host, cell } = await render();
+    cell(1, 0).value = 'Bolt M4';
+    cell(1, 0).dispatchEvent(new Event('input'));
+    cell(0, 1).value = '5';
+    cell(0, 1).dispatchEvent(new Event('input'));
+    cell(1, 3).click();
+    cell(1, 2).value = 'not a link';
+    cell(1, 2).dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(host.rows()[1]).toEqual({ part: 'Bolt M4', qty: 8, url: 'not a link', printed: true });
+    expect(host.rows()[0]!['qty']).toBe(5);
+    expect(cell(1, 2).getAttribute('aria-invalid')).toBe('true');
+    expect(cell(0, 2).getAttribute('aria-invalid')).toBeNull();
+    cell(0, 1).value = '';
+    cell(0, 1).dispatchEvent(new Event('input'));
+    expect(host.rows()[0]!['qty']).toBeNull();
+  });
+
+  it('adds an empty row and focuses its first cell; removes one and moves focus to the next Remove', async () => {
+    const { fixture, el, host, cell } = await render();
+    el.querySelector<HTMLButtonElement>('.bx-edit-table-add button')!.click();
+    await fixture.whenStable();
+    expect(host.rows()[2]).toEqual({ part: '', qty: null, url: '', printed: false });
+    expect(document.activeElement).toBe(cell(2, 0));
+    el.querySelector<HTMLButtonElement>('[data-remove="0"] button')!.click();
+    await fixture.whenStable();
+    expect(host.rows().map((r) => r['part'])).toEqual(['Bolt M3', '']);
+    expect(document.activeElement).toBe(el.querySelector('[data-remove="0"] button'));
+    for (const _ of [1, 2]) {
+      el.querySelector<HTMLButtonElement>('[data-remove="0"] button')!.click();
+      await fixture.whenStable();
+    }
+    expect(host.rows()).toEqual([]);
+    expect(document.activeElement).toBe(el.querySelector('.bx-edit-table-add button'));
+  });
+
+  it('moves between rows with the arrows and Enter, in the same column', async () => {
+    const { cell } = await render();
+    const key = (target: HTMLElement, key: string, shiftKey = false) => {
+      const e = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true });
+      target.dispatchEvent(e);
+      return e;
+    };
+    cell(0, 1).focus();
+    expect(key(cell(0, 1), 'ArrowDown').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(cell(1, 1));
+    key(cell(1, 1), 'ArrowDown');
+    expect(document.activeElement).toBe(cell(1, 1));
+    key(cell(1, 1), 'Enter', true);
+    expect(document.activeElement).toBe(cell(0, 1));
+    key(cell(0, 1), 'Enter');
+    expect(document.activeElement).toBe(cell(1, 1));
+    expect(key(cell(1, 1), 'ArrowLeft').defaultPrevented).toBe(false);
+  });
+
+  it('adds pasted spreadsheet rows at the end and says how many', async () => {
+    const { fixture, el, host, cell } = await render();
+    const event = paste(cell(0, 0), 'Spring\t4\t\tno\nWasher\t12\t\t1\n');
+    await fixture.whenStable();
+    expect(event.defaultPrevented).toBe(true);
+    expect(host.rows().map((r) => r['part'])).toEqual(['Hinge', 'Bolt M3', 'Spring', 'Washer']);
+    expect(el.querySelector('[role="status"]')?.textContent).toBe('2 rows pasted');
+    expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe('');
+  });
+
+  it('refuses a paste with a bad cell, naming it in an alert, and leaves one-cell pastes to the cell', async () => {
+    const { fixture, el, host, cell } = await render();
+    paste(cell(0, 0), 'Spring\tfour\nWasher\t12');
+    await fixture.whenStable();
+    expect(host.rows()).toEqual(ROWS);
+    expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'Row 1, Quantity: not a number',
+    );
+    expect(paste(cell(0, 0), 'just text\n').defaultPrevented).toBe(false);
+  });
+});
