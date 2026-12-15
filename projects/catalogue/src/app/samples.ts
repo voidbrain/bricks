@@ -308,7 +308,7 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
 }
 
 /** An invented inline SVG placeholder; the catalogue loads nothing from another origin. */
-function placeholder(fill: string): string {
+export function placeholder(fill: string): string {
   return (
     'data:image/svg+xml,' +
     encodeURIComponent(
