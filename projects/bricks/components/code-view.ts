@@ -29,8 +29,26 @@ export interface MonacoEditor {
   dispose(): void;
 }
 
+/** One side of a diff: Monaco's own editor inside the diff editor. */
+export interface MonacoDiffSide {
+  getRawOptions(): { ariaLabel?: string };
+  updateOptions(options: Record<string, unknown>): void;
+  onDidChangeConfiguration(listener: () => void): { dispose(): void };
+}
+
 export interface MonacoDiffEditor extends MonacoEditor {
   setModel(pair: { original: MonacoModel; modified: MonacoModel }): void;
+  getOriginalEditor(): MonacoDiffSide;
+  getModifiedEditor(): MonacoDiffSide;
+}
+
+/** Names a diff side and keeps it named: Monaco's diff editor clears a side's ariaLabel on its own option passes. */
+function keepNamed(side: MonacoDiffSide, name: string): void {
+  const rename = () => {
+    if (side.getRawOptions().ariaLabel !== name) side.updateOptions({ ariaLabel: name });
+  };
+  side.onDidChangeConfiguration(rename);
+  rename();
 }
 
 /** The part of the `monaco` namespace `bx-code-view` uses; Bricks imports no Monaco code or type. */
@@ -205,9 +223,13 @@ function useBricksTheme(monaco: MonacoApi): void {
     </div>
   `,
   styles: `
+    /* Monaco sets pixel widths inside: without containment those widths become the host's own minimum, so a grid
+       or flex parent never lets it shrink (a 936 px page scroll at 320 px). The host takes its width from outside. */
     bx-code-view {
       display: block;
       block-size: 20rem;
+      min-inline-size: 0;
+      contain: inline-size;
     }
     bx-code-view .bx-cv {
       display: flex;
@@ -361,6 +383,8 @@ export class BxCodeView {
         modifiedAriaLabel: `${this.label()}, ${this.afterLabel()}`,
       });
       editor.setModel({ original: this.before, modified: this.modified });
+      keepNamed(editor.getOriginalEditor(), `${this.label()}, ${this.beforeLabel()}`);
+      keepNamed(editor.getModifiedEditor(), `${this.label()}, ${this.afterLabel()}`);
       this.editor = editor;
     } else {
       this.editor = monaco.editor.create(this.host().nativeElement, {
