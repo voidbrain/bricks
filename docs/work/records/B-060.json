@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-060",
+  "kind": "bug",
+  "title": "bx-river component styles are over the 8 kB style budget",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}

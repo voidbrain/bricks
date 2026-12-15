@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Found 2026-12-13 by the coordinator: records-only PRs #310 and #311 failed CI on main code (#311 passed on a rerun): failPastHalfBudget trips on bx-work-graph F-017-T23 (\"a matrix head shows host content …\", 1280 and 320 px, over half of 30 000 ms) and F-017-T27 (\"a host card body wraps its title …\", 1440 px). Split per theme or width as B-051-T02, never a bigger budget; every assertion kept; CI green",
-    "2026-12-13 (Queue A river mock 2, #314): implemented: both tests split per width and theme (16 tests, about 2 s each locally), each assertion run in every part, axe on the part's theme. Closure needs 3 green CI runs."
+    "2026-12-13 (Queue A river mock 2, #314): implemented: both tests split per width and theme (16 tests, about 2 s each locally), each assertion run in every part, axe on the part's theme. Closure needs 3 green CI runs.",
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
   ],
   "dependsOn": [
     "B-051-T02"

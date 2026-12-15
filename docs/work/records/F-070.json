@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-070",
+  "kind": "feature",
+  "title": "bx-language-switch: an en/it language switch for every app",
+  "priority": "P3",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
