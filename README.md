@@ -18,6 +18,8 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
 | `@voidbrain/bricks/model-viewer` | `bx-model-viewer`, a 3D preview of STL, 3MF and GLB files with three.js (an optional peer dependency); load it in a `@defer` block or a lazy route |
 
+The package root also holds `ui-roles.json` (F-062-T01): the roles bricks builds (`tablist` → `bx-tabs`, `dialog` → `bx-dialog`, …), each with the tag or ARIA role a project's convention check matches, so a project uses the part instead of building the role itself.
+
 Using it in a project (once published on npm, F-004):
 
 ```css

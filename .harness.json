@@ -322,7 +322,8 @@
     ],
     "sourceDirs": [
       "projects"
-    ]
+    ],
+    "uiRoles": "projects/bricks/ui-roles.json"
   },
   "coverage": {
     "summary": "coverage/bricks/coverage-summary.json",

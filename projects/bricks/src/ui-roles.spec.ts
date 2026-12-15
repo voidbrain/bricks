@@ -8,7 +8,11 @@ import uiRoles from '../ui-roles.json';
 /** Every selector bricks exports, from its components, patterns and surfaces. */
 function exportedSelectors(): Set<string> {
   const selectors = new Set<string>();
-  for (const value of [...Object.values(components), ...Object.values(patterns), ...Object.values(surfaces)]) {
+  for (const value of [
+    ...Object.values(components),
+    ...Object.values(patterns),
+    ...Object.values(surfaces),
+  ]) {
     if (typeof value !== 'function') continue;
     const mirror = reflectComponentType(value as Type<unknown>);
     if (mirror) selectors.add(mirror.selector);

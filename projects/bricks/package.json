@@ -26,7 +26,8 @@
     "./surfaces": "./surfaces/public-api.ts",
     "./patterns": "./patterns/public-api.ts",
     "./model-viewer": "./model-viewer/public-api.ts",
-    "./styles/*": "./styles/*"
+    "./styles/*": "./styles/*",
+    "./ui-roles.json": "./ui-roles.json"
   },
   "peerDependenciesMeta": {
     "three": {

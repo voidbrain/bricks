@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "roles": [
+    { "role": "tablist", "part": "bx-tabs", "match": "[role=tablist]" },
+    { "role": "switch", "part": "bx-toggle", "match": "[role=switch]" },
+    { "role": "dialog", "part": "bx-dialog", "match": "dialog" },
+    { "role": "disclosure", "part": "bx-disclosure", "match": "details" },
+    { "role": "tree", "part": "bx-file-tree", "match": "[role=tree]" },
+    { "role": "menu", "part": "bx-menu", "match": "[role=menu]" },
+    { "role": "listbox", "part": "bx-listbox", "match": "[role=listbox]" },
+    { "role": "toolbar", "part": "bx-toolbar", "match": "[role=toolbar]" },
+    { "role": "radiogroup", "part": "bx-language-switch", "match": "[role=radiogroup]" },
+    { "role": "log", "part": "bx-message-log", "match": "[role=log]" }
+  ]
+}
