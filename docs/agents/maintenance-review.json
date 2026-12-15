@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T06:48:55.608Z",
+  "reviewed": "2026-12-15T07:06:38.238Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
-    "AGENTS.md": "09dbf32d466a289e0a96bd261e26b72dd8b26800174c58e4a27e218f2cda5674",
+    "AGENTS.md": "2cdf0f2f39a999b7a80eac933be3a4d5189d43118d49a0bb4fdaf3ac61da1e86",
     "docs/BACKLOG-RULES.md": "a79e3abb378e2ef9bf55ec73a885c8a91a21e91f05b3c21299f4fb5dd8bba196",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "88573908a703f4e88ab164376a7ca6be0295f455d1b4bfc92638d86bf48063ef",
@@ -99,6 +99,12 @@
       "disposition": "implemented",
       "target": "docs/backlog/documentation.md",
       "evidence": "2026-12-15 (F-036-T02, branch queue/ba-1215): docs/backlog/documentation.md names the contract's path projects/bricks/contract/surface.ts and its entry point @voidbrain/bricks/contract (moved from surfaces/ in #239); AGENTS.md already lists contract as an entry point and framework-free folder and names contract/surface.ts (B-018, B-019, #379); wording fix, no rule added or removed"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "2026-12-15 (F-043-T02, branch queue/ba-1215): AGENTS.md's entry point list names model-viewer (the three.js preview, its own entry point); a fact, no rule added or removed"
     }
   ]
 }
