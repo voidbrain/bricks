@@ -35,7 +35,6 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       display: inline-block;
     }
     .button {
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -76,6 +75,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       color: var(--bx-text);
     }
     .button[data-on] {
+      position: relative;
       background: var(--bx-accent);
       border-color: var(--bx-accent);
       color: var(--bx-on-accent);

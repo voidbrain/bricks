@@ -106,9 +106,15 @@ describe('list card (F-066-T01)', () => {
     ]);
   });
 
-  it('takes Italian status words, shows hostile text as text and a fallback for another payload', async () => {
+  it('takes Italian status words, shows hostile text as text and a named fallback for another payload', async () => {
     const { fixture, el, host, rows } = await card();
-    host.labels.set({ ok: 'carica', waiting: 'in carica', error: 'guasta', invalid: 'Non valido' });
+    host.labels.set({
+      ok: 'carica',
+      waiting: 'in carica',
+      error: 'guasta',
+      fallbackTitle: 'Elenco',
+      invalid: 'Non valido',
+    });
     host.surface.set(list({ title: '<img src=x onerror=alert(1)>' }));
     await fixture.whenStable();
     expect(rows().map((li) => li.querySelector('bx-badge')?.textContent?.trim())).toEqual([
@@ -126,6 +132,8 @@ describe('list card (F-066-T01)', () => {
     await fixture.whenStable();
     expect(rows().length).toBe(0);
     expect(el.textContent).toContain('Non valido');
+    expect(el.querySelector('h3.title')?.textContent).toBe('Elenco');
+    expect(el.querySelector('section')?.getAttribute('aria-label')).toBe('Elenco');
   });
 });
 

@@ -7,8 +7,10 @@ import {
 } from '@voidbrain/bricks/contract';
 import { BxStatusRow } from '@voidbrain/bricks/patterns';
 
-/** The list card's words: each status as the badge says it, and the fallback; English defaults. */
+/** The list card's words: each status as the badge says it, and the fallback's name and text; English defaults. */
 export interface ListLabels extends Record<ListRowStatus, string> {
+  /** The card's name when the payload is not a valid list. */
+  fallbackTitle: string;
   invalid: string;
 }
 
@@ -16,6 +18,7 @@ const ENGLISH: ListLabels = {
   ok: 'ok',
   waiting: 'waiting',
   error: 'error',
+  fallbackTitle: 'List',
   invalid: 'Invalid surface',
 };
 
@@ -83,6 +86,6 @@ export class BxListCard {
     const r = validateSurfaceResult(this.surface());
     return r.ok && r.surface.component === 'nerv-list-card'
       ? { title: r.surface.props.title, props: r.surface.props }
-      : { title: 'List', props: null };
+      : { title: this.words().fallbackTitle, props: null };
   });
 }
