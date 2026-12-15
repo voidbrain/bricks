@@ -4,7 +4,7 @@
   "parent": "F-007",
   "title": "bx-sortable-list: a trailing actions slot on each item (inventory gap H3)",
   "goal": "Hobo's trip-day stops carry their own Remove and Move-to-day buttons inside the sortable row (demand: 🗺️ Hobo:F-027-T02; the Hobo inventory's gap H3, per-item actions)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-sortable-list takes an optional `ng-template bxSortableActions let-item` whose content renders at the trailing end of every row, after the move buttons, with the item (and its index) as context; the actions are the consumer's own buttons, outside the drag handle, so a click on them never grabs or drags the row, and the keyboard grab stays on the handle; without the template the list is unchanged; cross-list moves stay the consumer's (a Move-to-day action), no cross-list contract",
     "Catalogue sample (a list with Remove actions) in every theme; unit tests; browser test: axe in every theme, keyboard (Tab reaches each action, Enter runs it, the grab still works), 320 px no overflow; style guide component line; changelog fragment"
@@ -36,6 +36,12 @@
     "agentHours": 1
   },
   "category": "code",
+  "prs": [
+    {
+      "pr": 423,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "library"
   ]

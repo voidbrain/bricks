@@ -4,7 +4,7 @@
   "parent": "F-064",
   "title": "bx-app-header: the app's header nav, brand on the left, links on the right",
   "goal": "An app header a project puts at the top of its shell instead of a hand-rolled bar (demand: 🗺️ Hobo:F-027-T02, Hobo's header bar; the Hobo inventory's ➖ header row)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "bx-app-header in components: a banner header (`--bx-surface-raised`, a `--bx-border` line under it) with the brand link on the left and the links on the right in a nav named by `label` (English default \"Main navigation\"), a token gap between them; links are `AppHeaderLink` (`id`, `label`, `href`), the current one (`current`) carries aria-current=\"page\"; a plain left click on the brand or a link emits `linkSelect` with the link and prevents the browser's navigation (the host routes), a modified click (Ctrl, Meta, Shift, Alt, middle button) keeps the browser's; at 320 px brand and links wrap without page overflow; Bricks does no routing",
     "Catalogue sample in every theme; unit tests; browser test: axe in every theme, keyboard (Tab reaches brand then links, Enter emits), 320 px no overflow; style guide component line and tokens; changelog fragment"
@@ -36,6 +36,12 @@
     "agentHours": 1
   },
   "category": "code",
+  "prs": [
+    {
+      "pr": 423,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "library"
   ]
