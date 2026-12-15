@@ -4,6 +4,8 @@ import {
   AREA_COLOR_TOKEN,
   BxIcon,
   BxMeter,
+  chartToneColor,
+  type ChartTone,
   type WorkGraphAreaColor,
 } from '@voidbrain/bricks/components';
 
@@ -15,6 +17,8 @@ export interface TableIconCell {
   readonly kind: 'icon';
   readonly icon: string;
   readonly name: string;
+  /** F-042-T02: an optional chart tone, drawn as a small swatch before the icon (a project's fixed colour). */
+  readonly tone?: ChartTone;
 }
 
 export interface TableMarkCell {
@@ -230,11 +234,25 @@ function tokenColor(token: string | undefined): string | null {
                             [attr.aria-expanded]="isPanelOpen(row.id, null)"
                             (click)="togglePanel(row.id, null, $event)"
                           >
+                            @if (cell.tone) {
+                              <span
+                                class="icon-tone"
+                                aria-hidden="true"
+                                [style.background]="toneColor(cell.tone)"
+                              ></span>
+                            }
                             <span aria-hidden="true">{{ cell.icon }}</span>
                             <span class="sr-only">{{ cell.name }}</span>
                           </button>
                         } @else {
                           <span class="icon-cell" [attr.title]="cell.name">
+                            @if (cell.tone) {
+                              <span
+                                class="icon-tone"
+                                aria-hidden="true"
+                                [style.background]="toneColor(cell.tone)"
+                              ></span>
+                            }
                             <span aria-hidden="true">{{ cell.icon }}</span>
                             <span class="sr-only">{{ cell.name }}</span>
                           </span>
@@ -453,7 +471,16 @@ function tokenColor(token: string | undefined): string | null {
     .icon-cell {
       display: inline-flex;
       align-items: center;
+      gap: var(--bx-space-1);
       white-space: nowrap;
+    }
+    /* F-042-T02: a tone swatch before the icon, bordered as the area square so it keeps 3:1 on the surface. */
+    .icon-tone {
+      flex: none;
+      inline-size: 0.5rem;
+      block-size: 0.75rem;
+      border: 1px solid var(--bx-text-muted);
+      border-radius: 2px;
     }
     .area-cell {
       display: inline-flex;
@@ -654,6 +681,10 @@ export class BxDataTable {
   }
 
   /** The square's colour: the slot's token, or `var(colorToken)` when it names a custom property; else none. */
+  protected toneColor(tone: ChartTone): string {
+    return chartToneColor(tone);
+  }
+
   protected areaColor(cell: TableAreaCell): string | null {
     return cell.colorSlot ? AREA_COLOR_TOKEN[cell.colorSlot] : tokenColor(cell.colorToken);
   }
