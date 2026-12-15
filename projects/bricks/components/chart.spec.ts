@@ -12,6 +12,7 @@ import {
   CHART_PATTERNS,
   seriesPattern,
   chartToneColor,
+  type ChartTone,
   formatChartNumber,
   formatChartTime,
   linearDomain,
@@ -111,6 +112,12 @@ describe('chart-base helpers', () => {
     expect(seriesDash(1, 1)).toBe('');
     expect(seriesDash(1, 3)).toBe('6 3');
     expect([0, 1, 2, 3].map(seriesShape)).toEqual(['circle', 'square', 'diamond', 'triangle']);
+  });
+
+  it('has a neutral ninth tone that never follows the accent (F-042-T01)', () => {
+    expect(CHART_TONES).toContain('neutral');
+    expect(chartToneColor('neutral' as ChartTone)).toBe('var(--bx-series-neutral)');
+    expect(new Set(CHART_TONES.map((t) => chartToneColor(t))).size).toBe(CHART_TONES.length);
   });
 
   it('computes domains, scales, ticks, formatters and roving index steps', () => {
