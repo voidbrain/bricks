@@ -3538,36 +3538,38 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('number input and select (F-077-T01): numbers and empty values, a decimal keypad; axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const values = section.locator('[data-testid="number-values"]');
-      const dose = section.getByLabel(/^Dose in mg/);
-      const interval = section.getByLabel(/^Interval/);
-      await expect(dose).toHaveAttribute('inputmode', 'decimal');
-      await expect(dose).toHaveValue('2.5');
-      await expect(values).toHaveText(/dose 2\.5 · interval\s+6/);
-      await dose.fill('3.75');
-      await expect(values).toHaveText(/dose 3\.75 /);
-      await dose.fill('');
-      await expect(values).toHaveText(/dose empty /);
-      await interval.selectOption({ label: 'None' });
-      await expect(values).toHaveText(/interval\s+none/);
-      await interval.selectOption({ label: 'Every 12 h' });
-      await expect(values).toHaveText(/interval\s+12/);
-      for (const id of ['number-input', 'number-select']) {
-        const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] [data-testid="${id}"]`)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        expect(
-          results.violations.map((v) => v.id),
-          `${theme} ${id}`,
-        ).toEqual([]);
-      }
-    }
+  // One test per theme: the demo's values are one state for every section, so a theme after the first began
+  // with the values the one before left (CI run 49627900409: "2.5" expected, "" received).
+  test.describe('number input and select (F-077-T01): numbers and empty values, a decimal keypad; axe in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const values = section.locator('[data-testid="number-values"]');
+        const dose = section.getByLabel(/^Dose in mg/);
+        const interval = section.getByLabel(/^Interval/);
+        await expect(dose).toHaveAttribute('inputmode', 'decimal');
+        await expect(dose).toHaveValue('2.5');
+        await expect(values).toHaveText(/dose 2\.5 · interval\s+6/);
+        await dose.fill('3.75');
+        await expect(values).toHaveText(/dose 3\.75 /);
+        await dose.fill('');
+        await expect(values).toHaveText(/dose empty /);
+        await interval.selectOption({ label: 'None' });
+        await expect(values).toHaveText(/interval\s+none/);
+        await interval.selectOption({ label: 'Every 12 h' });
+        await expect(values).toHaveText(/interval\s+12/);
+        for (const id of ['number-input', 'number-select']) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="${id}"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} ${id}`,
+          ).toEqual([]);
+        }
+      });
   });
 
   test('river on a phone (B-014): one queue at a time behind tabs named by queue, axe in every theme at 390 px', async ({
