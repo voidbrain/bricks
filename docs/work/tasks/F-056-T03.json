@@ -40,6 +40,10 @@
     {
       "pr": 330,
       "note": "Bricks queue batch 4"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
     }
   ],
   "areas": [
