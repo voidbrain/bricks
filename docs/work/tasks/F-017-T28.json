@@ -4,9 +4,10 @@
   "parent": "F-017",
   "title": "bx-work-graph: fold and open an area of the graph, with Collapse all and Expand all over every area",
   "goal": "bx-work-graph: fold and open an area of the graph, with Collapse all and Expand all over every area",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Asked by 𖣂 NERV:F-205-T01 (owner 2026-12-11: Collapse all / Expand all fold groups, never hide results): the graph view folds an area into one head that keeps its steps counted, opens it again, and takes a consumer's fold-all / open-all; keyboard; Italian and English labels from the consumer; axe; a browser test committed failing first"
+    "Asked by 𖣂 NERV:F-205-T01 (owner 2026-12-11: Collapse all / Expand all fold groups, never hide results): the graph view folds an area into one head that keeps its steps counted, opens it again, and takes a consumer's fold-all / open-all; keyboard; Italian and English labels from the consumer; axe; a browser test committed failing first",
+    "2026-12-15, implemented on branch queue/by-1215 (Queue BY, no PR yet; PR freeze): bx-work-graph graph view (queue and situation layouts) folds an area into one counted head (foldWorkGraphAreas: lines to the head once, none inside), [(foldedAreas)], an areaFolding bar of fold buttons, foldAll()/openAll() for a host's Collapse all / Expand all, words areas/step/steps from labels (Italian in the unit test). Browser test committed failing first (6bb55bf0), now passing: click and Enter, Collapse all and Expand all count every step, axe in every theme. Not yet released."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
