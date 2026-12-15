@@ -26,6 +26,7 @@ import {
   BxRingMeter,
   BxSelect,
   BxSkeleton,
+  BxNavLinks,
   BxSortableActions,
   BxSortableList,
   BxSpinner,
@@ -90,6 +91,7 @@ import {
   type LineChartSeries,
   type StackedBarSeries,
   type SelectOption,
+  type NavLink,
   type SortableItem,
   type TabItem,
   type WorkGraphEdge,
@@ -188,6 +190,7 @@ const SPRITE =
     BxRingMeter,
     BxSelect,
     BxSkeleton,
+    BxNavLinks,
     BxSortableActions,
     BxSortableList,
     BxSpinner,
@@ -1208,6 +1211,17 @@ const SPRITE =
           </ng-template>
         </bx-sortable-list>
       </div>
+
+      <h3>App header links</h3>
+      <header class="bx-cluster" data-testid="nav-links">
+        <strong>Field notes</strong>
+        <bx-nav-links
+          [label]="'Sections (' + key + ')'"
+          [links]="navLinks"
+          [current]="navCurrent()"
+          (linkSelect)="$event.event.preventDefault(); navCurrent.set($event.link.href)"
+        />
+      </header>
 
       <h3>List row</h3>
       <div class="bx-stack bx-gap-2" data-testid="list-rows">
@@ -2660,6 +2674,14 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-079-T01: the app header's section links; a click marks its link current instead of leaving the page. */
+  protected readonly navLinks: readonly NavLink[] = [
+    { label: 'Trips', href: '#trips' },
+    { label: 'Spots', href: '#spots' },
+    { label: 'Gear', href: '#gear' },
+    { label: 'Settings', href: '#settings' },
+  ];
+  protected readonly navCurrent = signal('#trips');
   /** F-078-T01: a sortable list whose rows carry the host's own Remove action. */
   protected readonly packingItems = signal<readonly SortableItem[]>([
     { id: 'tent', label: 'Tent' },

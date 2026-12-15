@@ -43,6 +43,7 @@ The app's own styles use the semantic tokens only, never a literal colour: `--bx
 | `bx-stack` | class | the page column: header, main, one gap apart |
 | `bx-cluster`, `bx-grid`, `bx-columns` | classes | rows of controls, card grids, two columns from 768 px |
 | `bx-toolbar`, `bx-toolbar-group` | `@voidbrain/bricks/components` | the header's controls, one tab stop, arrow keys between them |
+| `bx-nav-links` | `@voidbrain/bricks/components` | the header's section links (F-079, in the first release after 0.33.0: raise the range then): the current one marked with `aria-current="page"`; a router takes a click over through `linkSelect` |
 | `bx-card` | `@voidbrain/bricks/components` | a panel on the page |
 | `bx-sr-only` | class | a heading or label for screen readers only |
 
@@ -83,16 +84,24 @@ body {
 
 ```ts
 import { Component, ElementRef, inject } from '@angular/core';
-import { BxButton, BxCard, BxToolbar, BxToolbarGroup } from '@voidbrain/bricks/components';
+import {
+  BxButton,
+  BxCard,
+  BxNavLinks,
+  BxToolbar,
+  BxToolbarGroup,
+  type NavLink,
+} from '@voidbrain/bricks/components';
 import { applyThemeChoice } from '@voidbrain/bricks/themes';
 
 @Component({
   selector: 'app-root',
-  imports: [BxButton, BxCard, BxToolbar, BxToolbarGroup],
+  imports: [BxButton, BxCard, BxNavLinks, BxToolbar, BxToolbarGroup],
   template: `
     <div class="shell bx-safe-area bx-stack bx-gap-4">
       <header class="bx-cluster">
         <h1 class="title">My project</h1>
+        <bx-nav-links label="Sections" [links]="links" current="/" />
         <bx-toolbar label="Actions">
           <bx-toolbar-group label="Page">
             <bx-button variant="primary">New</bx-button>
@@ -120,11 +129,17 @@ import { applyThemeChoice } from '@voidbrain/bricks/themes';
   `,
 })
 export class App {
+  protected readonly links: readonly NavLink[] = [
+    { label: 'Home', href: '/' },
+    { label: 'About', href: '/about' },
+  ];
   constructor() {
     applyThemeChoice(inject(ElementRef).nativeElement, { theme: 'simple', mode: 'auto', accent: 'blue' });
   }
 }
 ```
+
+With a router, bind `current` to the router's URL and take each click over: `(linkSelect)="$event.event.preventDefault(); router.navigateByUrl($event.link.href)"`.
 
 The theme root is the app element, so a stored choice (a settings page, a theme switch) calls `applyThemeChoice` on the same element again. A project that keeps the user's choice reads it with `themeChoice()`, which falls back to the defaults for an unknown value.
 
