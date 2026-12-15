@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T11:46:56.652Z",
+  "reviewed": "2026-12-15T17:14:24.709Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
     "AGENTS.md": "09dbf32d466a289e0a96bd261e26b72dd8b26800174c58e4a27e218f2cda5674",
     "docs/BACKLOG-RULES.md": "a79e3abb378e2ef9bf55ec73a885c8a91a21e91f05b3c21299f4fb5dd8bba196",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
-    "docs/agents/areas.md": "7f29517a778acb64c55549b05d7d3fce43dd576a3eb815983a3eb82287d3fbdc",
+    "docs/agents/areas.md": "51c097ce0ce7ebbca217359e20c1b49778a9c0cd5bac4254b4fb2367df7b0322",
     "docs/agents/audit.md": "ac47fa8263c12ff7c741c13b50100ee54bff43696a432fc48c98d501428fdfeb",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
@@ -105,6 +105,12 @@
       "disposition": "implemented",
       "target": "docs/agents/areas.md",
       "evidence": "2026-12-15 (B-064-T01, #399): docs/agents/areas.md release step and a new Changelog entries line name changelog fragments in changelog/unreleased/ and npm run changelog:release; the release procedure keeps every step (owner approval, landing queue, tag, approved publish); tools/changelog-fragments.test.mjs and check:changelog cover it"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/areas.md",
+      "evidence": "2026-12-15 (B-066, #404): docs/agents/areas.md (Frontend) adds one line: parallel lanes set BRICKS_E2E_PORT (default 4300) before npm run test:browser, and the suite never reuses a running server; it documents the new playwright.config.ts and e2e/serve.mjs behaviour, covered by tools/e2e-port.test.mjs; no rule removed"
     }
   ]
 }

@@ -9,7 +9,8 @@
     "Found 2026-12-09 by 𖣂 NERV B-291 (bx-tabs' class=\"panel\" took NERV's global .panel frame)",
     "Every component's internal class names carry its bx- prefix (bx-tabs-panel, bx-tabs-tab, bx-tabs-tablist and the like across components); component styles updated with them",
     "A browser test with a hostile page rule (.panel, .tab, .row, .head with a border) fails first and passes after, across the catalogue",
-    "No public selector, input or token changes: a patch release; CHANGELOG says so"
+    "No public selector, input or token changes: a patch release; CHANGELOG says so",
+    "Owner 2026-12-15 in chat: \"ok anyway\" = approved, all components"
   ],
   "dependsOn": [],
   "resources": [
@@ -49,6 +50,10 @@
     {
       "pr": 205,
       "note": "recorded"
+    },
+    {
+      "pr": 415,
+      "note": "owner approval recorded"
     }
   ]
 }

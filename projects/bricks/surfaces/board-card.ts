@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { BxButton, BxCard, BxIcon } from '@voidbrain/bricks/components';
+import { BxButton, BxCard, BxIcon, BxIconButton } from '@voidbrain/bricks/components';
 import { isIconName } from '@voidbrain/bricks/foundations';
 import {
   applyBoardOps,
@@ -25,7 +25,8 @@ import {
   BOARD_LINK_STYLES,
   BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
-import { linkEnds, nearestSide } from './board-lines';
+import { linkEnds, nearestSide, type Point } from './board-lines';
+import { itemBox, lassoed } from './board-shapes';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface BoardLabels {
@@ -34,10 +35,16 @@ export interface BoardLabels {
   group: string;
   text: string;
   project: string;
+  ellipse: string;
+  line: string;
   addBox: string;
   addNote: string;
   addText: string;
   addProject: string;
+  addEllipse: string;
+  addLine: string;
+  /** The freehand lasso tool's name (F-054-T05). */
+  lasso: string;
   descriptionField: string;
   zoomIn: string;
   zoomOut: string;
@@ -68,10 +75,15 @@ const ENGLISH: BoardLabels = {
   group: 'Group',
   text: 'Text',
   project: 'Project',
+  ellipse: 'Ellipse',
+  line: 'Line',
   addBox: 'Add box',
   addNote: 'Add note',
   addText: 'Add text',
   addProject: 'Add project',
+  addEllipse: 'Add ellipse',
+  addLine: 'Add line',
+  lasso: 'Lasso',
   descriptionField: 'Description',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -92,7 +104,7 @@ const ENGLISH: BoardLabels = {
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   instructionsV2:
-    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, Escape clears the selection. On the board itself, arrow keys pan. The Connections list under the board sets each arrow's style and the sides it meets.",
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style and the sides it meets.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -107,6 +119,9 @@ const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> =
   note: { w: 160, h: 80 },
   text: { w: 160, h: 40 },
   project: { w: 200, h: 100 },
+  ellipse: { w: 140, h: 80 },
+  /** A line from its start to 120 units right (F-054-T05). */
+  line: { w: 120, h: 0 },
 };
 /** The resize handle's side, in board units. */
 const HANDLE = 12;
@@ -121,6 +136,12 @@ function freeId(props: Props, prefix: string): string {
 
 let nextBoardId = 0;
 
+/** A size within the board's limits: from the least size up, or for a line's end either way (F-054-T05). */
+function clampSize(i: BoardItem, v: number): number {
+  const { minSize, maxSize } = BOARD_LIMITS;
+  return Math.min(maxSize, Math.max(i.kind === 'line' ? -maxSize : minSize, v));
+}
+
 /**
  * `nerv-board-card` (F-021-T07): boxes, sticky notes, group frames and arrows on a board both the owner and a model
  * edit. The owner edits by pointer (drag an item; drag the board to pan) or by keys (arrows move, Space selects, C
@@ -130,7 +151,7 @@ let nextBoardId = 0;
  */
 @Component({
   selector: 'bx-board-card',
-  imports: [BxCard, BxButton, BxIcon],
+  imports: [BxCard, BxButton, BxIcon, BxIconButton],
   template: `
     @let l = words();
     <bx-card [label]="title()">
@@ -143,6 +164,9 @@ let nextBoardId = 0;
             @if (version() === 2) {
               <bx-button size="sm" (pressed)="add('text')">{{ l.addText }}</bx-button>
               <bx-button size="sm" (pressed)="add('project')">{{ l.addProject }}</bx-button>
+              <bx-button size="sm" (pressed)="add('ellipse')">{{ l.addEllipse }}</bx-button>
+              <bx-button size="sm" (pressed)="add('line')">{{ l.addLine }}</bx-button>
+              <bx-icon-button size="sm" kind="toggle" icon="lasso" [label]="l.lasso" [(on)]="lassoOn" />
             }
             <bx-button size="sm" [disabled]="!selected().length" (pressed)="groupSelected()">
               {{ l.group }}
@@ -218,12 +242,41 @@ let nextBoardId = 0;
               </text>
             }
           }
+          @for (i of shapeLines(); track i.id) {
+            <g
+              class="item shape-line"
+              [attr.data-board-id]="i.id"
+              [attr.role]="b.readOnly ? 'img' : 'button'"
+              [attr.tabindex]="b.readOnly ? null : 0"
+              [attr.aria-label]="name(i)"
+              [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
+              (keydown)="onItemKey($event, i)"
+              (pointerdown)="onItemDown($event, i)"
+            >
+              <line class="hit" [attr.x1]="i.x" [attr.y1]="i.y" [attr.x2]="i.x + i.w" [attr.y2]="i.y + i.h" />
+              <line
+                class="stroke"
+                [attr.data-style]="i.style ?? 'solid'"
+                [attr.stroke-dasharray]="dashes[i.style ?? 'solid']"
+                [attr.x1]="i.x"
+                [attr.y1]="i.y"
+                [attr.x2]="i.x + i.w"
+                [attr.y2]="i.y + i.h"
+              />
+              @if (i.label) {
+                <text class="link-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 - 6" text-anchor="middle" aria-hidden="true">
+                  {{ i.label }}
+                </text>
+              }
+            </g>
+          }
           @for (i of cards(); track i.id) {
             <g
               class="item"
               [class.note]="i.kind === 'note'"
               [class.free]="i.kind === 'text'"
               [class.project]="i.kind === 'project'"
+              [class.ellipse]="i.kind === 'ellipse'"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -233,7 +286,11 @@ let nextBoardId = 0;
               (keydown)="onItemKey($event, i)"
               (pointerdown)="onItemDown($event, i)"
             >
-              <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
+              @if (i.kind === 'ellipse') {
+                <ellipse [attr.cx]="i.x + i.w / 2" [attr.cy]="i.y + i.h / 2" [attr.rx]="i.w / 2" [attr.ry]="i.h / 2" />
+              } @else {
+                <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
+              }
               <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
                 @if (i.kind === 'project') {
                   <div class="text">
@@ -256,6 +313,9 @@ let nextBoardId = 0;
                 }
               </foreignObject>
             </g>
+          }
+          @if (lassoPath(); as path) {
+            <polygon class="lasso" [attr.points]="path" aria-hidden="true" />
           }
           @if (version() === 2 && !b.readOnly) {
             @for (k of lines(); track k.id) {
@@ -391,10 +451,37 @@ let nextBoardId = 0;
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: 2px;
     }
-    .item rect {
+    .item rect,
+    .item ellipse {
       fill: var(--bx-surface-raised);
       stroke: var(--bx-border);
       stroke-width: 1;
+    }
+    .item.ellipse .text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .shape-line .stroke {
+      stroke: var(--bx-text);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .shape-line .hit {
+      stroke: transparent;
+      stroke-width: 12;
+    }
+    .shape-line[aria-pressed='true'] .stroke {
+      stroke: var(--bx-accent);
+      stroke-width: 3;
+    }
+    .lasso {
+      fill: color-mix(in srgb, var(--bx-accent) 10%, transparent);
+      stroke: var(--bx-accent);
+      stroke-width: 1.5;
+      stroke-dasharray: 6 4;
+      pointer-events: none;
     }
     .item.note rect {
       fill: color-mix(in srgb, var(--bx-warn) 18%, var(--bx-surface-raised));
@@ -472,6 +559,7 @@ let nextBoardId = 0;
       stroke-dasharray: 6 4;
     }
     .item[aria-pressed='true'] rect,
+    .item[aria-pressed='true'] ellipse,
     .item.free[aria-pressed='true'] rect {
       stroke: var(--bx-accent);
       stroke-width: 3;
@@ -569,10 +657,11 @@ export class BxBoardCard {
   /** The board's extent when it arrived, so editing does not move the view. */
   private readonly extent = computed(() => {
     const items = this.valid()?.items ?? [];
-    const x0 = Math.min(0, ...items.map((i) => i.x)) - PAD;
-    const y0 = Math.min(0, ...items.map((i) => i.y)) - PAD;
-    const x1 = Math.max(400, ...items.map((i) => i.x + i.w)) + PAD;
-    const y1 = Math.max(240, ...items.map((i) => i.y + i.h)) + PAD;
+    const boxes = items.map(itemBox);
+    const x0 = Math.min(0, ...boxes.map((i) => i.x)) - PAD;
+    const y0 = Math.min(0, ...boxes.map((i) => i.y)) - PAD;
+    const x1 = Math.max(400, ...boxes.map((i) => i.x + i.w)) + PAD;
+    const y1 = Math.max(240, ...boxes.map((i) => i.y + i.h)) + PAD;
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   });
   protected readonly viewBox = computed(() => {
@@ -589,7 +678,21 @@ export class BxBoardCard {
     () => this.board()?.items.filter((i) => i.kind === 'group') ?? [],
   );
   protected readonly cards = computed(
-    () => this.board()?.items.filter((i) => i.kind !== 'group') ?? [],
+    () => this.board()?.items.filter((i) => i.kind !== 'group' && i.kind !== 'line') ?? [],
+  );
+  /** F-054-T05: line items, drawn over the arrows and under the cards. */
+  protected readonly shapeLines = computed(
+    () => this.board()?.items.filter((i) => i.kind === 'line') ?? [],
+  );
+  /** F-054-T05: the lasso tool is on: a press on the board draws a freehand selection instead of panning. */
+  protected readonly lassoOn = signal(false);
+  /** The lasso being drawn, in board units. */
+  private readonly lassoPoints = signal<Point[] | null>(null);
+  protected readonly lassoPath = computed(
+    () =>
+      this.lassoPoints()
+        ?.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)
+        .join(' ') ?? null,
   );
   protected readonly lines = computed(() => {
     const b = this.board();
@@ -627,6 +730,8 @@ export class BxBoardCard {
     resize?: boolean;
     /** Dragging an arrow end: the link and which end. */
     end?: { link: string; which: 'from' | 'to' };
+    /** Drawing a lasso (F-054-T05). */
+    lasso?: boolean;
     x: number;
     y: number;
     ox: number;
@@ -644,11 +749,21 @@ export class BxBoardCard {
 
   protected name(i: BoardItem): string {
     const l = this.words();
-    const kind = { box: l.box, note: l.note, group: l.group, text: l.text, project: l.project }[
-      i.kind
-    ];
+    const kind = {
+      box: l.box,
+      note: l.note,
+      group: l.group,
+      text: l.text,
+      project: l.project,
+      ellipse: l.ellipse,
+      line: l.line,
+    }[i.kind];
     const group = i.group ? this.board()?.items.find((g) => g.id === i.group) : undefined;
-    return `${kind}: ${i.label}${group ? `, in ${group.label}` : ''}`;
+    const where = group ? `, in ${group.label}` : '';
+    // A line says its style in words, as an arrow does.
+    if (i.kind === 'line')
+      return `${kind}${i.label ? `: ${i.label}` : ''}, ${l[i.style ?? 'solid']}${where}`;
+    return `${kind}: ${i.label}${where}`;
   }
 
   protected isSelected(id: string): boolean {
@@ -693,10 +808,11 @@ export class BxBoardCard {
     const b = this.board();
     const members = b?.items.filter((i) => this.isSelected(i.id) && i.kind !== 'group') ?? [];
     if (!b || !members.length) return;
-    const x = Math.min(...members.map((i) => i.x)) - 20;
-    const y = Math.min(...members.map((i) => i.y)) - 30;
-    const w = Math.max(...members.map((i) => i.x + i.w)) + 20 - x;
-    const h = Math.max(...members.map((i) => i.y + i.h)) + 20 - y;
+    const boxes = members.map(itemBox);
+    const x = Math.min(...boxes.map((i) => i.x)) - 20;
+    const y = Math.min(...boxes.map((i) => i.y)) - 30;
+    const w = Math.max(...boxes.map((i) => i.x + i.w)) + 20 - x;
+    const h = Math.max(...boxes.map((i) => i.y + i.h)) + 20 - y;
     const group = {
       id: freeId(b, 'group'),
       kind: 'group' as const,
@@ -762,14 +878,20 @@ export class BxBoardCard {
     } else if ((event.key === 'd' || event.key === 'D') && i.kind === 'project') {
       event.preventDefault();
       this.editing.set({ id: i.id, field: 'description', text: i.description ?? '' });
+    } else if ((event.key === 's' || event.key === 'S') && i.kind === 'line') {
+      // F-054-T05: S steps a line through solid, dashed and dotted.
+      event.preventDefault();
+      const at = BOARD_LINK_STYLES.indexOf(i.style ?? 'solid');
+      const style = BOARD_LINK_STYLES[(at + 1) % BOARD_LINK_STYLES.length]!;
+      this.edit({ op: 'arrow', by: this.author(), id: i.id, style });
     } else if (event.key === 'Escape') {
       this.selected.set([]);
     }
   }
 
-  /** Resizes an item within the board's size limits, as one validated edit. */
+  /** Resizes an item within the board's size limits, as one validated edit; a line's end moves either way. */
   private resize(i: BoardItem, w: number, h: number): void {
-    const clamp = (v: number) => Math.min(BOARD_LIMITS.maxSize, Math.max(BOARD_LIMITS.minSize, v));
+    const clamp = (v: number) => clampSize(i, v);
     const [cw, ch] = [clamp(w), clamp(h)];
     if (cw !== i.w || ch !== i.h)
       this.edit({ op: 'resize', by: this.author(), id: i.id, w: cw, h: ch });
@@ -799,7 +921,8 @@ export class BxBoardCard {
   }
 
   protected onItemDown(event: PointerEvent, i: BoardItem): void {
-    if (this.board()?.readOnly || event.button !== 0) return;
+    // With the lasso on, a press on an item starts the lasso on the board instead.
+    if (this.board()?.readOnly || event.button !== 0 || this.lassoOn()) return;
     const p = this.point(event);
     if (!p) return;
     event.stopPropagation();
@@ -855,6 +978,11 @@ export class BxBoardCard {
     const p = this.point(event);
     if (!p) return;
     (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    if (this.lassoOn() && this.version() === 2 && !this.board()?.readOnly) {
+      this.drag = { pointer: event.pointerId, id: null, lasso: true, x: p.x, y: p.y, ox: 0, oy: 0 };
+      this.lassoPoints.set([p]);
+      return;
+    }
     const pan = this.pan();
     this.drag = {
       pointer: event.pointerId,
@@ -869,6 +997,11 @@ export class BxBoardCard {
   protected onPointerMove(event: PointerEvent): void {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer || d.end) return;
+    if (d.lasso) {
+      const p = this.point(event);
+      if (p) this.lassoPoints.update((ps) => [...(ps ?? []), p]);
+      return;
+    }
     if (d.id === null) {
       // Pan: the board follows the pointer, in board units at the current zoom.
       const svg = this.host.querySelector<SVGSVGElement>('svg.board')!;
@@ -884,10 +1017,9 @@ export class BxBoardCard {
     if (!p || !b) return;
     const x = Math.round(d.ox + p.x - d.x);
     const y = Math.round(d.oy + p.y - d.y);
-    const { minSize, maxSize } = BOARD_LIMITS;
-    const patch = d.resize
-      ? { w: Math.min(maxSize, Math.max(minSize, x)), h: Math.min(maxSize, Math.max(minSize, y)) }
-      : { x, y };
+    const item = b.items.find((i) => i.id === d.id);
+    if (!item) return;
+    const patch = d.resize ? { w: clampSize(item, x), h: clampSize(item, y) } : { x, y };
     this.board.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, ...patch } : i)) });
   }
 
@@ -895,6 +1027,13 @@ export class BxBoardCard {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     this.drag = null;
+    if (d.lasso) {
+      // The items the closed path encloses become the selection; Shift adds them to it.
+      const ids = lassoed(this.board()?.items ?? [], this.lassoPoints() ?? []);
+      this.lassoPoints.set(null);
+      this.selected.update((s) => (event.shiftKey ? [...new Set([...s, ...ids])] : ids));
+      return;
+    }
     if (d.end) {
       // The end snaps to the side of its item nearest where it was dropped.
       const p = this.point(event);
