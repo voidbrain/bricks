@@ -4,7 +4,7 @@
   "parent": "F-081",
   "title": "bx-line-chart: a null point breaks the line, has no marker and reads \"no data\" (en, it)",
   "goal": "bx-line-chart: a null point breaks the line, has no marker and reads \"no data\" (en, it)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A point with value null breaks the line (no segment across it) and has no marker; the accessible table or summary says \"no data\" for it, in en and it; a unit test and a browser axe test hold."
   ],
@@ -30,7 +30,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 402,
+      "note": "implementation: null points break the line, table says emptyText; unit and browser axe tests"
+    }
+  ],
   "areas": [
     "library"
   ]

@@ -30,7 +30,8 @@ import {
 
 export interface LineChartPoint {
   readonly x: number;
-  readonly y: number;
+  /** `null` is a missing value: the line breaks there, no marker, and the data table says `emptyText`. */
+  readonly y: number | null;
   readonly label?: string;
 }
 
@@ -61,6 +62,11 @@ export interface LineChartSelection {
   readonly y: number;
 }
 
+/** A point with a value; a gap (`y: null`) is never drawn. */
+type ValuePoint = LineChartPoint & { readonly y: number };
+
+const hasValue = (p: LineChartPoint): p is ValuePoint => p.y !== null;
+
 interface RenderedPoint {
   readonly flatIndex: number;
   readonly seriesName: string;
@@ -86,7 +92,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
  * Plain-SVG line chart (`bx-line-chart`, F-014-T03): one or more series over a number or time axis
  * (UTC by default, `timeZone="local"` for the viewer's zone, F-016-T01), optional target bands and vertical
  * markers, non-colour series dashes and point shapes, roving keyboard focus across points, `<title>` + `<desc>`,
- * and a `<bx-disclosure>` data-table fallback.
+ * and a `<bx-disclosure>` data-table fallback. A point with `y: null` is a gap: the line breaks there (F-081-T01).
  */
 @Component({
   selector: 'bx-line-chart',
@@ -329,6 +335,7 @@ export class BxLineChart {
   readonly domainX = input<readonly [number, number] | null>(null);
   readonly domainY = input<readonly [number, number] | null>(null);
   readonly height = input(200, { transform: (v: unknown) => numberAttribute(v, 200) });
+  /** Said when nothing can be drawn, and in the data table for a missing point (`y: null`). */
   readonly emptyText = input('No data');
   readonly tableLabel = input('Data table');
   readonly legendLabel = input('Series');
@@ -370,16 +377,18 @@ export class BxLineChart {
     const raw = this.series()
       .map((s) => ({
         ...s,
-        points: s.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
+        points: s.points.filter(
+          (p) => Number.isFinite(p.x) && (p.y === null || Number.isFinite(p.y)),
+        ),
       }))
-      .filter((s) => s.points.length > 0);
+      .filter((s) => s.points.some(hasValue));
     return raw.map((s, idx) => ({
       ...s,
       key: s.id ?? `${idx}-${s.name}`,
       tone: seriesTone(idx, s.tone),
       dash: seriesDash(idx, raw.length),
       shape: seriesShape(idx),
-      last: s.points.at(-1)!,
+      last: s.points.filter(hasValue).at(-1)!,
     }));
   });
 
@@ -409,7 +418,7 @@ export class BxLineChart {
       );
     });
     const allY = [
-      ...cleaned.flatMap((s) => s.points.map((p) => p.y)),
+      ...cleaned.flatMap((s) => s.points.filter(hasValue).map((p) => p.y)),
       ...visibleBands.flatMap((b) => [b.min, b.max]),
     ];
     const yAxis = niceLinearTicks(validDomain(this.domainY()) ?? linearDomain(allY), 4, {
@@ -424,13 +433,22 @@ export class BxLineChart {
     let flatIndex = 0;
     const lines = cleaned.map((s) => {
       const color = chartToneColor(s.tone);
-      const path =
-        s.points.length >= 2
-          ? s.points
-              .map((p, i) => `${i ? 'L' : 'M'}${scaleX(p.x).toFixed(1)},${scaleY(p.y).toFixed(1)}`)
-              .join('')
-          : '';
+      // A null point ends a run; each run of two or more points is one subpath.
+      const runs: ValuePoint[][] = [[]];
       for (const p of s.points) {
+        if (hasValue(p)) runs.at(-1)!.push(p);
+        else runs.push([]);
+      }
+      const path = runs
+        .filter((run) => run.length >= 2)
+        .map((run) =>
+          run
+            .map((p, i) => `${i ? 'L' : 'M'}${scaleX(p.x).toFixed(1)},${scaleY(p.y).toFixed(1)}`)
+            .join(''),
+        )
+        .join('');
+      const valued = s.points.filter(hasValue);
+      for (const p of valued) {
         const xLabel = p.label ?? this.formatX(p.x, xSpan);
         const yLabel = this.formatY(p.y);
         points.push({
@@ -449,7 +467,7 @@ export class BxLineChart {
         key: s.key,
         name: s.name,
         points: s.points,
-        count: s.points.length,
+        count: valued.length,
         tone: s.tone,
         color,
         dash: s.dash,
@@ -564,7 +582,7 @@ export class BxLineChart {
     const rows = m.lines.flatMap((l) =>
       l.points.map((p) => {
         const xText = p.label ?? this.formatX(p.x, m.xSpan);
-        const yText = formatChartNumber(p.y);
+        const yText = p.y === null ? this.emptyText() : formatChartNumber(p.y);
         return multi ? [l.name, xText, yText] : [xText, yText];
       }),
     );
