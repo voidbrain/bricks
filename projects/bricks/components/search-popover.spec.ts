@@ -44,6 +44,21 @@ describe('BxSearchPopover', () => {
     expect(el.querySelector('[role="listbox"]')).toBeNull();
   });
 
+  it('open with no result, aria-controls names the popup that holds the empty text (B-015-T01)', () => {
+    const { el, box, type } = make({ results: [] });
+    type('zzzz');
+    expect(box.getAttribute('aria-expanded')).toBe('true');
+    const id = box.getAttribute('aria-controls');
+    expect(id).toBeTruthy();
+    expect(el.querySelector(`#${id}`)?.textContent).toContain('No results');
+  });
+
+  it('open with results, aria-controls names the listbox (B-015-T01)', () => {
+    const { el, box, type } = make();
+    type('river');
+    expect(box.getAttribute('aria-controls')).toBe(el.querySelector('[role="listbox"]')?.id);
+  });
+
   it('typing opens one group per kind with its count, skipping a kind without matches', () => {
     const { el, box, type, fixture } = make();
     type('river');

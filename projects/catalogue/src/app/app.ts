@@ -31,6 +31,7 @@ import {
   BxStat,
   BxSwipeConfirm,
   BxTabPanel,
+  BxLanguageSwitch,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -188,6 +189,7 @@ const SPRITE =
     BxStatusRow,
     BxSurface,
     BxTabPanel,
+    BxLanguageSwitch,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -1061,10 +1063,12 @@ const SPRITE =
         [sessions]="[
           { id: 'P-S1', date: '2026-12-08', label: 'Review', items: [], state: 'kept', time: { start: '19:00', end: '20:30' } },
           { id: 'P-S2', date: '2026-12-10', label: 'Check', items: [], state: 'planned' },
+          { id: 'P-S3', date: '2026-12-11', label: 'Sync', items: [], state: 'kept', time: { start: '18:00', end: '19:00' } },
         ]"
         [nightSlots]="[
           { id: 'P-N1', date: '2026-12-08', items: [], hours: 6, model: 'night', state: 'planned' },
           { id: 'P-N2', date: '2026-12-09', items: [], hours: 4, model: 'night', state: 'unplanned', time: { start: '23:30', end: '03:30' } },
+          { id: 'P-N3', date: '2026-12-11', items: [], hours: 5, model: 'night', state: 'planned', time: { start: '22:00', end: '03:00' } },
         ]"
         (stepDrop)="calendarEvent.set('drop: ' + $event.stepId + ' ' + $event.date + ($event.slot ? ' ' + $event.slot : ''))"
         (daySelect)="calendarEvent.set('day: ' + ($event ?? 'none'))"
@@ -1161,6 +1165,16 @@ const SPRITE =
           <p class="flush">The log tab is disabled in this sample.</p>
         </ng-template>
       </bx-tabs>
+
+      <h3>Language switch</h3>
+      <bx-language-switch
+        [label]="demoLanguage() === 'it' ? 'Lingua' : 'Language'"
+        [(value)]="demoLanguage"
+        data-testid="language-switch"
+      />
+      <p class="hint" data-testid="language-switch-value">
+        {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
+      </p>
 
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
@@ -2723,6 +2737,7 @@ export class App {
   }
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
+  protected readonly demoLanguage = signal('en');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);

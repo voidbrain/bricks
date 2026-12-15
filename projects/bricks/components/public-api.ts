@@ -7,6 +7,7 @@ export * from './select';
 export * from './combobox';
 export * from './tag';
 export * from './toggle';
+export * from './language-switch';
 export * from './icon';
 export * from './icon-button';
 export * from './copy-block';
