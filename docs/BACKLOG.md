@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 221.25 h agent + 0.25 h owner across 125 open steps of 38 features and 28 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 220.25 h agent + 0.25 h owner across 124 open steps of 38 features and 27 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -600,55 +600,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-043-T01: [PR #277](https://github.com/voidbrain/bricks/pull/277) Queue B batch 17; [PR #279](https://github.com/voidbrain/bricks/pull/279) release 0.26.0. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-12 |
-| Verification | Pending |
-| Reviewed | 2026-12-12 |
-
-</details>
-
----
-
-### <a id="b-044"></a>[🐞 B-044](#top)
-
-**bx-calendar: a planner chip's start time overflows its 37 px chip**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-044-T02 — A planner night chip's time fits its chip in NERV's 320 px plan column (Planned).
-
-| | |
-|---|---|
-| **Issue** | Found 2026-12-12 by NERV Queue A batch 37 (NERV#1535, nerv:B-326-T01 notes on branch queue-a/batch-37): with slot start times passed (B-039's time display), a night chip's time overflows its 37 px chip by about 1 px in the 320 px planner column, so axe cannot judge its contrast (partially obscured). Blocks nerv:B-326-T01. |
-| **Reproduce** | catalogue calendar, planner look in a 320 px column, a night slot with start and end: the chip's time runs about 1 px past the chip |
-| **Check** | B-044-T01: a spec or e2e test committed failing first |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-044-t02"></a>B-044-T02 — A planner night chip's time fits its chip in NERV's 320 px plan column | — | 0 h | 1 h | Planned | library | [PR #288](https://github.com/voidbrain/bricks/pull/288) Queue A batch 44, recorded; [PR #375](https://github.com/voidbrain/bricks/pull/375) candidate fix from NERV API job; the browser test passes on main too, so it is unproven until NERV:B-326-T01 runs on a release with it; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0 |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-044-t01"></a>B-044-T01 — bx-calendar: a planner chip's icon and time fit a 37 px chip (or the time alone when narrower) | — | 0 h | Completed | [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-044.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-044-T01: [PR #278](https://github.com/voidbrain/bricks/pull/278) recorded; [PR #280](https://github.com/voidbrain/bricks/pull/280) Queue B batch 18; [PR #284](https://github.com/voidbrain/bricks/pull/284) release 0.27.0 · B-044-T02: [PR #288](https://github.com/voidbrain/bricks/pull/288) Queue A batch 44, recorded; [PR #375](https://github.com/voidbrain/bricks/pull/375) candidate fix from NERV API job; the browser test passes on main too, so it is unproven until NERV:B-326-T01 runs on a release with it; [PR #401](https://github.com/voidbrain/bricks/pull/401) release 0.34.0. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-12 |
