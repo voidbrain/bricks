@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-075",
+  "kind": "feature",
+  "title": "bx-topology-map: nodes and links with live state, keyboard and every theme",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

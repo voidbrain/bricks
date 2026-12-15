@@ -41,6 +41,8 @@ npm install @xterm/xterm @xterm/addon-fit
 </body>
 ```
 
+A new Angular project starts from the [app shell](docs/adoption/app-shell.md): the version to install, the styles to load, the theme root, the layout parts and a start example to copy.
+
 ## Run it
 
 ```bash

@@ -129,6 +129,11 @@ export const ICONS = {
     'M7 3c0 5 10 5 10 9s-10 4-10 9',
     'M17 3c0 5-10 5-10 9s10 4 10 9',
   ],
+  // F-054-T05: the board's freehand lasso tool (🗿 Clay's tool palette): a loop of rope with its tail.
+  lasso: [
+    'M12 4c4.4 0 8 2.2 8 5s-3.6 5-8 5s-8-2.2-8-5s3.6-5 8-5z',
+    'M8 13.5c-1.5 1.5-1 3 .5 4s1 2.5-.5 3.5',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICONS;

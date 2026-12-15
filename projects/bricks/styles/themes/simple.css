@@ -26,6 +26,7 @@
   --bx-series-orange: #f59e0b;
   --bx-series-blue: #3b82f6;
   --bx-series-violet: #a78bfa;
+  --bx-series-neutral: #a1a1aa;
   --bx-font: var(--bx-font-mono);
   --bx-radius: var(--bx-radius-md);
   --bx-radius-badge: var(--bx-radius-sm);
@@ -50,4 +51,5 @@
   --bx-series-orange: #9a4708;
   --bx-series-blue: #1d4ed8;
   --bx-series-violet: #6d28d9;
+  --bx-series-neutral: #52525b;
 }

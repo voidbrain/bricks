@@ -4,7 +4,7 @@
   "parent": "B-054",
   "title": "Let a host draw bx-river's Zoom and Now in its own toolbar",
   "goal": "Let a host draw bx-river's Zoom and Now in its own toolbar",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A spec committed failing first: an input (tools: false) leaves the tools row out while [(zoom)] still drives the river, and the river says whether the now line is out of view (an output or model) and scrolls to it on a call, so a host can draw both in its own toolbar; the default river keeps its row; axe"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 304,
       "note": "recorded"
+    },
+    {
+      "pr": 376,
+      "note": "implemented; started by a NERV API job, stewarded"
     }
   ],
   "areas": [

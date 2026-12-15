@@ -31,6 +31,12 @@ export * from './sunburst-chart';
 export * from './work-graph';
 export * from './step-card';
 export * from './gantt';
+export {
+  moveGanttGroup,
+  moveGanttItem,
+  type GanttGroupMove,
+  type GanttItemMove,
+} from './gantt-move';
 export * from './calendar';
 export * from './sortable-list';
 export * from './form-field';
@@ -53,6 +59,7 @@ export * from './spinner';
 export * from './swipe-confirm';
 export * from './theme-switch';
 export * from './file-drop';
+export * from './photo-strip';
 export * from './mock-compare';
 export * from './sparkline';
 export * from './window-layout';
