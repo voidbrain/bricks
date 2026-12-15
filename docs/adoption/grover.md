@@ -6,7 +6,7 @@ The note was written on 2026-12-15. It describes bricks `main` at 0.33.0 plus Un
 
 ## 1. The one change: select the `grover` theme
 
-The owner decided on 2026-12-09 that Grover's look ships as a theme in bricks, as NERV's Eva theme does. bricks now has `styles/themes/grover.css`: the same colours, font and radii as Grover's `grover-theme.css`, light and dark.
+The owner decided on 2026-12-09 that Grover's look ships as a theme in bricks, as NERV's Eva theme does. bricks now has `styles/themes/grover.css`: the same colours, font and radii as Grover's `grover-theme.css`, light and dark, with one change: light `--bx-warn` is `#a15c07` (base's), not `#a86400`, because `#a86400` is 4.31:1 on `--bx-surface`, under AA for text, and the bricks browser suite fails it.
 
 | Grover today | With the bricks theme |
 |---|---|

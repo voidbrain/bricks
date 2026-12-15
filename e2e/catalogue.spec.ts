@@ -1370,6 +1370,15 @@ test.describe('catalogue', () => {
       await page.selectOption('#variant-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-mode', 'dark');
+      // Switching to grover also changes the accent (green only): wait out the colour transitions it starts.
+      await preview.evaluate((el) =>
+        Promise.all(
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a instanceof CSSTransition)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      );
       expect(await preview.evaluate(lightControls), theme).toEqual([]);
     }
     // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light
