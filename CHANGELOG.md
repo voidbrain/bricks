@@ -6,6 +6,9 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- `bx-sunburst-chart` readout (B-017-T01): a pointer zoom (a click on an arc or the centre) moves focus to the centre, not to the first arc, so the readout no longer holds that arc's path after the click; leaving the drawing clears the hover. Keyboard zoom (Enter, Escape) still focuses an arc. A long chart legend label wraps left-aligned and its value ("10.7 h · 3 %") never breaks inside itself.
+
 ## [0.34.0] - 2026-12-15
 
 ### Added
