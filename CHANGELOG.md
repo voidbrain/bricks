@@ -4,10 +4,15 @@ All notable changes to `@voidbrain/bricks` are listed here. The format follows [
 
 `npm run check:changelog` fails when the version in `projects/bricks/package.json` has no `## [X.Y.Z] - YYYY-MM-DD` heading here. The release that publishes a version sets its date to the release day.
 
+A change adds its entry as its own file in `changelog/unreleased/`, never as a line here, so open PRs do not conflict (B-064): the file is named by its record ID and a short slug (`F-001-T01-widget.md`) and holds one or more `### Added`, `### Changed`, `### Removed`, `### Fixed` or `### Breaking` headings, each with `- ` lines; `npm run check:changelog` checks it. One fragment per record and PR: a second PR for the same record uses a distinct slug; only `.md` files are fragments (dotfiles are ignored). The release PR runs `npm run changelog:release -- X.Y.Z`, which puts the lines under `## [Unreleased]` and then every fragment, by file name, under `## [X.Y.Z] - YYYY-MM-DD` and deletes the fragments; the release PR then adds its one-line summary. A step whose acceptance asks for "CHANGELOG under Unreleased" (or a CHANGELOG line) meets it with a fragment.
+
 ## [Unreleased]
 
-### Added
-- Board shapes and lasso (F-054-T05, version 2 boards, for 🗿 Clay's tool palette): an `ellipse` item and a `line` item (from `x`, `y` to `x + w`, `y + h`, either way, at least 20 long; a `style` solid, dashed or dotted, no head; no link joins it), added by Add ellipse and Add line; the `resize` operation moves a line's end and the `arrow` operation sets a line's style (S by keyboard). A Lasso toggle draws a freehand loop on the board that selects the items it encloses (Shift adds). `boardSurfaceSchemaV2` takes the new kinds, a line's `style` and negative sizes for a line. New `lasso` icon.
+## [0.34.1] - 2026-12-15
+
+### Fixed
+- `bx-sunburst-chart` readout (B-017-T01): a pointer zoom (a click on an arc or the centre) moves focus to the centre, not to the first arc, so the readout no longer holds that arc's path after the click; leaving the drawing clears the hover. Keyboard zoom (Enter, Escape) still focuses an arc. A long chart legend label wraps left-aligned and its value ("10.7 h · 3 %") never breaks inside itself.
+- `bx-bar-chart` bar names (B-065-T01, for 🚁 FPVBuddy#125): each bar's category text now comes before its value in the DOM, so its name ("2026-12-07: 3") contains its drawn text in order and axe's label-content-name-mismatch (WCAG 2.5.3) passes; the chart looks the same. A bar whose category is cut is named by the drawn text and value, then the full category in parentheses. Nothing breaks.
 
 ## [0.34.0] - 2026-12-15
 
