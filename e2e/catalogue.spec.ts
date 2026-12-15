@@ -1408,6 +1408,15 @@ test.describe('catalogue', () => {
       await page.selectOption('#variant-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-mode', 'dark');
+      // F-007-T03: hobo's teal is the first accent change in this loop; let the tabs' colour transition end first.
+      await preview.evaluate((el) =>
+        Promise.all(
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a instanceof CSSTransition)
+            .map((a) => a.finished),
+        ),
+      );
       expect(await preview.evaluate(lightControls), theme).toEqual([]);
     }
     // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light

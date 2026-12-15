@@ -2,7 +2,8 @@
  * Theme "hobo": 🗺️ Hobo's look (F-007-T03, owner's choice B on 2026-12-04): warm paper, one teal accent, sans, 8 px
  * corners, light by default and dark under data-bx-mode="dark"; applyThemeChoice's auto mode follows the device.
  * Surface, text, accent and danger values are Hobo's own (docs/inventories/2026-12-02-hobo-ui.md, §1); Hobo has no
- * ok, warn, info or series colours, so those are base's.
+ * ok, warn, info or series colours, so those are base's (dark series blue lighter, #60a5fa, for AA on Hobo's raised
+ * ground).
  */
 [data-bx-theme='hobo'] {
   color-scheme: light;
@@ -48,6 +49,6 @@
   --bx-on-status: #000000;
   --bx-series-green: #22c55e;
   --bx-series-orange: #f59e0b;
-  --bx-series-blue: #3b82f6;
+  --bx-series-blue: #60a5fa;
   --bx-series-violet: #a78bfa;
 }
