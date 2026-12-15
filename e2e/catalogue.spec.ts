@@ -2764,6 +2764,10 @@ test.describe('catalogue', () => {
               ),
             );
           expect(order).toEqual(['Tue 9 Dec', 't-1', 'Tue 9 Dec']);
+          // Its own heading and separator, so it does not read as the train row's content.
+          const loose = past.locator('.bx-rv-past-day .bx-rv-past-loose');
+          await expect(loose).toHaveText('Not in a train');
+          await expect(loose).toHaveCSS('border-top-style', 'dashed');
           const band = past
             .getByRole('group', { name: 'Tue 9 Dec' })
             .locator('[data-batch-id="r-8"]');

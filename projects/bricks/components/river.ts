@@ -272,6 +272,8 @@ export interface RiverLabels {
   readonly landing: string;
   /** F-033-T19: the right end of the past's head ("by train"); `past` is its left end. */
   readonly pastBy: string;
+  /** F-033-T28: the heading of a day's past batches that no train carried. */
+  readonly pastLoose: string;
   /** F-033-T19: a landed train's row: its PR count's word (`pr` for one) and its checks, `{state}` filled in. */
   readonly prs: string;
   readonly pr: string;
@@ -346,6 +348,7 @@ const DEFAULT_LABELS: RiverLabels = {
   hoursLeft: 'h left',
   landing: 'Landing',
   pastBy: 'by train',
+  pastLoose: 'Not in a train',
   prs: 'PRs',
   pr: 'PR',
   trainChecks: 'checks {state}',
@@ -659,6 +662,7 @@ export function riverAllLinks(
                 }
                 @if (!g.train) {
                   <div class="bx-rv-past-day" role="group" [attr.data-past-day]="g.day" [attr.aria-label]="g.day">
+                    <p class="bx-rv-past-loose">{{ words().pastLoose }}</p>
                     <div class="bx-rv-cols">
                       @for (q of columns(); track q) {
                         <div class="bx-rv-col">
@@ -1128,6 +1132,14 @@ export function riverAllLinks(
       justify-content: space-between;
       gap: var(--bx-space-2);
       margin: 0;
+    }
+    .bx-rv-past-loose {
+      margin: 0;
+      padding-block-start: var(--bx-space-1);
+      border-block-start: var(--bx-line-width) dashed var(--bx-border);
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-past-row {
       inline-size: 100%;

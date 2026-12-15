@@ -508,6 +508,13 @@ describe('BxRiver', () => {
     const day = past.querySelector('.bx-rv-past-day')!;
     expect(day.getAttribute('role')).toBe('group');
     expect(day.getAttribute('aria-label')).toBe('Mon 8 Dec');
+    // Coordinator's visual check of #430: its own heading, so it never reads as the train row above's content.
+    expect(flat(day.querySelector('.bx-rv-past-loose'))).toBe('Not in a train');
+    const it = make({
+      batches: [{ ...batch('q9', 'Queue A', 'past'), day: 'Mon 8 Dec' }],
+      labels: { pastLoose: 'Fuori dai treni' },
+    }).el;
+    expect(flat(it.querySelector('.bx-rv-past-loose'))).toBe('Fuori dai treni');
     // q2 and q3 sit in their queues' columns; a batch with no day stays in the zone's own columns.
     const tue = past.querySelectorAll('.bx-rv-past-day')[1]!;
     expect(ids(tue.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['q2']);
