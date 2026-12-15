@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxGitGraph, type GitCommit, layoutGitGraph } from './git-graph';
+import { BxGitGraph, type GitCommit, type GitGraphLabels, layoutGitGraph } from './git-graph';
 
 const c = (hash: string, parents: string[], extra: Partial<GitCommit> = {}): GitCommit => ({
   hash,
@@ -62,6 +62,7 @@ describe('layoutGitGraph (F-006-T12)', () => {
         [commits]="commits()"
         [(selected)]="selected"
         [rowHeight]="28"
+        [labels]="labels()"
       />
     </div>
   `,
@@ -69,6 +70,7 @@ describe('layoutGitGraph (F-006-T12)', () => {
 class Host {
   readonly commits = signal<readonly GitCommit[]>(HISTORY);
   readonly selected = signal<string | null>(null);
+  readonly labels = signal<Partial<GitGraphLabels>>({});
 }
 
 describe('BxGitGraph (F-006-T12)', () => {
@@ -98,6 +100,17 @@ describe('BxGitGraph (F-006-T12)', () => {
     expect(first.getAttribute('aria-setsize')).toBe('6');
     expect(first.getAttribute('aria-posinset')).toBe('1');
     expect(first.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('takes the chip words from labels (Italian), English by default', () => {
+    const { f, el } = setup();
+    f.componentInstance.labels.set({ branch: 'ramo', tag: 'etichetta', head: 'testa' });
+    f.detectChanges();
+    const first = el.querySelector<HTMLElement>('[role="option"]')!;
+    const chips = [...first.querySelectorAll('.bx-gg-chip')].map((x) =>
+      x.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(chips).toEqual(['ramo main', 'etichetta v1.0']);
   });
 
   it('selects a commit by click and by keyboard (arrows, Home, End, Enter)', () => {

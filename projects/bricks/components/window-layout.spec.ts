@@ -135,8 +135,22 @@ describe('BxWindowLayout (F-037-T02)', () => {
       }),
     );
     expect(f.componentInstance.layout()[0]!.height).toBeCloseTo(0.5 + 16 / 600);
-    a.dispatchEvent(new KeyboardEvent('keydown', { key: '2', altKey: true, bubbles: true }));
+    a.dispatchEvent(
+      new KeyboardEvent('keydown', { key: '2', code: 'Digit2', altKey: true, bubbles: true }),
+    );
     expect(f.componentInstance.layout()).toEqual([{ id: 'a', x: 0, y: 0, width: 1, height: 1 }]);
+    f.nativeElement.remove();
+  });
+
+  it('Alt+1…3 apply the presets by physical key, so macOS Option+1 ("¡", "«" on Italian) works', () => {
+    const { f, el } = setup();
+    f.componentInstance.layout.set([{ id: 'a', x: 0.1, y: 0.1, width: 0.4, height: 0.5 }]);
+    f.detectChanges();
+    const a = el.querySelector<HTMLElement>('.bx-wl-window')!;
+    a.dispatchEvent(
+      new KeyboardEvent('keydown', { key: '¡', code: 'Digit1', altKey: true, bubbles: true }),
+    );
+    expect(f.componentInstance.layout()[0]).toEqual({ id: 'a', x: 0, y: 0, width: 1, height: 1 });
     f.nativeElement.remove();
   });
 

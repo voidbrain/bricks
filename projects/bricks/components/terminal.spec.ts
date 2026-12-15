@@ -1,6 +1,7 @@
 import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import type { Terminal } from '@xterm/xterm';
 import { BxTerminal, type TerminalSize } from './terminal';
 
 @Component({
@@ -76,6 +77,25 @@ describe('BxTerminal (F-037-T01)', () => {
     const { f, host } = await setup();
     await host.terminal().resize(100, 30);
     expect(host.sizes.at(-1)).toEqual({ cols: 100, rows: 30 });
+    f.nativeElement.remove();
+  });
+
+  it('re-reads its colours when the theme or mode changes', async () => {
+    const style = document.createElement('style');
+    style.textContent = `
+      [data-bx-mode='light'] { --bx-terminal-bg: rgb(250, 250, 250); }
+      [data-bx-mode='dark'] { --bx-terminal-bg: rgb(5, 5, 5); }
+    `;
+    document.head.append(style);
+    document.body.setAttribute('data-bx-mode', 'light');
+    const { f, host } = await setup();
+    const theme = () => (host.terminal() as unknown as { term: Terminal }).term.options.theme;
+    expect(theme()?.background).toBe('rgb(250, 250, 250)');
+    document.body.setAttribute('data-bx-mode', 'dark');
+    await new Promise((r) => setTimeout(r));
+    expect(theme()?.background).toBe('rgb(5, 5, 5)');
+    document.body.removeAttribute('data-bx-mode');
+    style.remove();
     f.nativeElement.remove();
   });
 });
