@@ -121,7 +121,8 @@ export const CATALOGUE_STYLES = `
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
-    .swipe-demo {
+    .swipe-demo,
+    .file-drop-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;

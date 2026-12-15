@@ -1,14 +1,8 @@
 import { CATALOGUE_STYLES } from './catalogue-styles';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
-import { BxSelect, type SelectOption } from '@voidbrain/bricks/components';
-import {
-  THEMES,
-  THEME_ACCENTS,
-  VARIANT_THEMES,
-  MODES,
-  themeChoice,
-} from '@voidbrain/bricks/themes';
+import { Component, signal } from '@angular/core';
+import { BxThemeSwitch } from '@voidbrain/bricks/components';
+import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { CatSemanticTokensSection } from './sections/semantic-tokens';
 import { CatBrandAndSeriesSection } from './sections/brand-and-series';
 import { CatButtonSection } from './sections/button';
@@ -61,15 +55,15 @@ import { CatSideSheetSection } from './sections/side-sheet';
 import { CatToastSection } from './sections/toast';
 import { CatChartsSection } from './sections/charts';
 import { CatSurfacesSection } from './sections/surfaces';
-
-function options(values: readonly string[]): readonly SelectOption[] {
-  return values.map((value) => ({ value, label: value }));
-}
+import { CatFileDropSection } from './sections/file-drop';
+import { CatFilterChipSection } from './sections/filter-chip';
+import { CatLanguageSwitchSection } from './sections/language-switch';
+import { CatThemeSwitchSection } from './sections/theme-switch';
 
 @Component({
   selector: 'cat-root',
   imports: [
-    BxSelect,
+    BxThemeSwitch,
     NgTemplateOutlet,
     CatSemanticTokensSection,
     CatBrandAndSeriesSection,
@@ -123,6 +117,10 @@ function options(values: readonly string[]): readonly SelectOption[] {
     CatToastSection,
     CatChartsSection,
     CatSurfacesSection,
+    CatFileDropSection,
+    CatFilterChipSection,
+    CatLanguageSwitchSection,
+    CatThemeSwitchSection,
   ],
   template: `
     <header class="page-head">
@@ -142,26 +140,17 @@ function options(values: readonly string[]): readonly SelectOption[] {
         <p class="flush">
           Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
         </p>
-        <div class="controls" data-testid="theme-switcher">
-          <div class="field">
-            <label for="variant-theme">Theme</label>
-            <bx-select selectId="variant-theme" [options]="variantThemeOptions" [(value)]="variantTheme" />
-          </div>
-          <div class="field">
-            <label for="variant-mode">Mode</label>
-            <bx-select selectId="variant-mode" [options]="modeOptions" [(value)]="variantMode" />
-          </div>
-          <div class="field">
-            <label for="variant-accent">Accent</label>
-            <bx-select selectId="variant-accent" [options]="accentOptions()" [(value)]="variantAccent" />
-          </div>
-        </div>
+        <bx-theme-switch
+          class="controls"
+          data-testid="theme-switcher"
+          idPrefix="variant"
+          [(choice)]="variant"
+          [target]="previewEl"
+        />
         <div
           class="variant"
           data-testid="variant-preview"
-          [attr.data-bx-theme]="preview().theme"
-          [attr.data-bx-mode]="preview().mode"
-          [attr.data-bx-accent]="preview().accent"
+          #previewEl
         >
           <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
         </div>
@@ -207,6 +196,9 @@ function options(values: readonly string[]): readonly SelectOption[] {
       }
       @defer (on immediate) {
         <cat-swipe-to-confirm-section />
+      }
+      @defer (on immediate) {
+        <cat-file-drop-section />
       }
       @defer (on immediate) {
         <cat-date-time-and-checkbox-section />
@@ -269,6 +261,9 @@ function options(values: readonly string[]): readonly SelectOption[] {
         <cat-search-popover-section />
       }
       @defer (on immediate) {
+        <cat-filter-chip-section />
+      }
+      @defer (on immediate) {
         <cat-river-section />
       }
       @defer (on immediate) {
@@ -299,6 +294,9 @@ function options(values: readonly string[]): readonly SelectOption[] {
         <cat-tabs-section [key]="key" />
       }
       @defer (on immediate) {
+        <cat-language-switch-section />
+      }
+      @defer (on immediate) {
         <cat-status-row-section />
       }
       @defer (on immediate) {
@@ -323,6 +321,9 @@ function options(values: readonly string[]): readonly SelectOption[] {
         <cat-charts-section [key]="key" />
       }
       @defer (on immediate) {
+        <cat-theme-switch-section [key]="key" />
+      }
+      @defer (on immediate) {
         <cat-surfaces-section [key]="key" />
       }
     </ng-template>
@@ -331,21 +332,8 @@ function options(values: readonly string[]): readonly SelectOption[] {
 })
 export class App {
   protected readonly themes = THEMES;
-  protected readonly variantThemeOptions = options(VARIANT_THEMES);
-  protected readonly modeOptions = options(MODES);
-  /** The switcher's choice, checked part by part, on the preview's data-bx-theme, -mode and -accent. */
-  protected readonly variantTheme = signal<string>('simple');
-  /** The accents the chosen theme takes: mono only for simple and eva (F-038-T01). */
-  protected readonly accentOptions = computed(() =>
-    options(THEME_ACCENTS[themeChoice({ theme: this.variantTheme() }).theme]),
-  );
-  protected readonly variantMode = signal<string>('dark');
-  protected readonly variantAccent = signal<string>('orange');
-  protected readonly preview = computed(() =>
-    themeChoice({
-      theme: this.variantTheme(),
-      mode: this.variantMode(),
-      accent: this.variantAccent(),
-    }),
+  /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */
+  protected readonly variant = signal(
+    themeChoice({ theme: 'simple', mode: 'dark', accent: 'orange' }),
   );
 }

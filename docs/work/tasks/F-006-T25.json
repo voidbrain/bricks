@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-006-T25",
+  "parent": "F-006",
+  "title": "bx-icon-button: a tap opens and closes its tooltip on touch devices",
+  "goal": "On an iPhone a tap on an info button shows its tooltip, and another tap (or a tap outside, or Escape) hides it",
+  "status": "planned",
+  "acceptance": [
+    "Found by 𖣂 NERV:F-166-T31 in nerv#1681 (2026-12-14): NERV's Summary puts the Areas basis in a bx-icon-button info tooltip, which shows only on hover or focus, so an iPhone tap may not open it. A tap (pointerType touch) on a bx-icon-button with a tooltip toggles it; a tap outside or Escape closes it; hover and focus keep working; the button's click output is unchanged. Failing tests first; catalogue; Playwright with a touch tap at 390 px and axe in every theme; CHANGELOG"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 374,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

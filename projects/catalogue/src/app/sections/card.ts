@@ -1,10 +1,10 @@
 import { Component, input } from '@angular/core';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
-import { BxCard, BxStat } from '@voidbrain/bricks/components';
+import { BxButton, BxCard, BxStat } from '@voidbrain/bricks/components';
 
 @Component({
   selector: 'cat-card-section',
-  imports: [BxCard, BxStat],
+  imports: [BxButton, BxCard, BxStat],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
   <h3>Card</h3>
@@ -16,6 +16,17 @@ import { BxCard, BxStat } from '@voidbrain/bricks/components';
       <bx-stat label="Queue depth" value="12" detail="peak 40 at noon" />
       <bx-stat label="Uptime" value="99.2 %" detail="last 30 days" />
       <bx-stat label="Open alerts" value="0" />
+    </div>
+    <div class="bx-grid bx-gap-2 stats" data-testid="stats-tone">
+      <bx-stat label="Relays online" value="12" tone="ok" />
+      <bx-stat label="Disk" value="81 %" detail="of 2 TB" tone="warn" />
+      <bx-stat label="Backups" value="2 failed" tone="bad">
+        <bx-button bx-stat-action size="sm" variant="ghost">Retry</bx-button>
+      </bx-stat>
+      <bx-stat lang="it" label="Sensori" value="7 di 9" tone="warn" toneWord="attenzione" />
+      <bx-stat lang="it" label="Pompa" value="ferma" tone="bad" toneWord="guasto">
+        <bx-button bx-stat-action size="sm" variant="ghost">Riavvia</bx-button>
+      </bx-stat>
     </div>
   </bx-card>
 
