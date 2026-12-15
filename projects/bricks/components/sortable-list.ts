@@ -1,20 +1,45 @@
 import {
   Component,
+  Directive,
   ElementRef,
+  TemplateRef,
   afterRenderEffect,
   computed,
+  contentChild,
   inject,
   input,
   linkedSignal,
   output,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { BxIcon } from './icon';
 
 export interface SortableItem {
   readonly id: string;
   readonly label: string;
   readonly detail?: string;
+}
+
+/** What a row's trailing actions template gets: the row's item and its place in the list (F-078-T01). */
+export interface SortableActionsContext {
+  readonly $implicit: SortableItem;
+  readonly index: number;
+}
+
+/**
+ * Marks an `ng-template` as each row's trailing actions (F-078-T01): the host's own controls, drawn at the end of
+ * the row outside the drag handle: `<ng-template bxSortableActions let-item>…</ng-template>`.
+ */
+@Directive({ selector: 'ng-template[bxSortableActions]' })
+export class BxSortableActions {
+  readonly template = inject<TemplateRef<SortableActionsContext>>(TemplateRef);
+  static ngTemplateContextGuard(
+    _dir: BxSortableActions,
+    _ctx: unknown,
+  ): _ctx is SortableActionsContext {
+    return true;
+  }
 }
 
 /** The ids with the item at `from` moved to `to` (clamped); the same array when nothing moves. */
@@ -94,6 +119,8 @@ export interface SortableLabels {
   moved: string;
   dropped: string;
   cancelled: string;
+  /** Names the group of a row's trailing actions (F-078-T01). */
+  actions: string;
 }
 
 const ENGLISH: SortableLabels = {
@@ -105,6 +132,7 @@ const ENGLISH: SortableLabels = {
   moved: '{item} moved to position {position} of {count}.',
   dropped: '{item} dropped at position {position} of {count}.',
   cancelled: 'Reorder cancelled. {item} returned to position {position} of {count}.',
+  actions: 'Actions for {item}',
 };
 
 let nextSortableId = 0;
@@ -115,11 +143,12 @@ let nextSortableId = 0;
  * the others, the rows it passes slide to open the gap, and a dashed placeholder marks where it will land; the order
  * changes on the drop (F-022-T01, ported from 𖣂 NERV's list). Every move is announced in a polite live region;
  * `orderChange` carries the ids in the new order and `reorderCancel` reports a cancelled grab. Nothing is persisted:
- * the consumer decides what a reorder does.
+ * the consumer decides what a reorder does. F-078-T01: a `bxSortableActions` template adds the host's own controls at
+ * the end of each row, in a group named for the row, outside the handle, so Tab reaches them without moving the row.
  */
 @Component({
   selector: 'bx-sortable-list',
-  imports: [BxIcon],
+  imports: [BxIcon, NgTemplateOutlet],
   template: `
     <ul class="list" [attr.aria-label]="label()">
       @for (item of rows(); track item.id; let i = $index) {
@@ -171,6 +200,18 @@ let nextSortableId = 0;
           >
             <bx-icon name="chevron-down" />
           </button>
+          @if (actions(); as a) {
+            <span
+              class="actions"
+              part="actions"
+              role="group"
+              [attr.aria-label]="say('actions', item.id)"
+            >
+              <ng-container
+                *ngTemplateOutlet="a.template; context: { $implicit: item, index: i }"
+              />
+            </span>
+          }
         </li>
       }
     </ul>
@@ -278,6 +319,12 @@ let nextSortableId = 0;
       color: var(--bx-control-fg);
       cursor: pointer;
     }
+    .actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
     .move:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -294,6 +341,8 @@ export class BxSortableList {
   readonly items = input.required<readonly SortableItem[]>();
   readonly label = input.required<string>();
   readonly labels = input<Partial<SortableLabels>>({});
+  /** The host's trailing actions for each row, if it gives a `bxSortableActions` template (F-078-T01). */
+  protected readonly actions = contentChild(BxSortableActions);
   /** The ids in the new order, on a committed move; the consumer decides what to do with them. */
   readonly orderChange = output<readonly string[]>();
   /** A grab (keyboard) or drag (pointer) was cancelled and the order returned to what it was. */

@@ -5288,6 +5288,8 @@ test.describe('catalogue', () => {
     await expect(emitted).toHaveText('orderChange: mount, survey, cable, test');
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"]')
+      // bx-code-view's Monaco diff leaves its edit fields unnamed (F-006, see the code view test): not this list's
+      .exclude('section[data-bx-theme="base"] .monaco-diff-editor .native-edit-context')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);

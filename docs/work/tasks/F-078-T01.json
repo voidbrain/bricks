@@ -4,9 +4,10 @@
   "parent": "F-078",
   "title": "Trailing-actions slot on bx-sortable-list rows",
   "goal": "Trailing-actions slot on bx-sortable-list rows",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Each row can carry the host's trailing actions (a projected template with the row's item), outside the drag handle, keyboard reachable without moving the row, named for screen readers; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog"
+    "Each row can carry the host's trailing actions (a projected template with the row's item), outside the drag handle, keyboard reachable without moving the row, named for screen readers; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog",
+    "2026-12-15, implemented on branch queue/by-1215 (Queue BY, no PR yet; PR freeze): BxSortableActions template puts the host's controls at the end of each row in a group named for the row (new word actions); unit tests; Playwright: Tab from the handle reaches the action without moving the row, Enter runs it, axe clean in every theme; catalogue packing-list demo. Not yet released."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],

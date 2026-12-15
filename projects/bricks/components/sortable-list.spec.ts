@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxSortableList, moveItem, type SortableItem, type SortableLabels } from './sortable-list';
+import {
+  BxSortableActions,
+  BxSortableList,
+  moveItem,
+  type SortableItem,
+  type SortableLabels,
+} from './sortable-list';
 
 const ITEMS: readonly SortableItem[] = [
   { id: 'a', label: 'Alpha', detail: 'first step' },
@@ -311,5 +317,71 @@ describe('BxSortableList words (F-021-T03)', () => {
     key('Escape');
     fixture.detectChanges();
     expect(status()).toContain('Annullato. Alpha torna in posizione 1 di 3.');
+  });
+});
+
+@Component({
+  imports: [BxSortableList, BxSortableActions],
+  template: `
+    <bx-sortable-list
+      label="Build order"
+      [items]="items()"
+      [labels]="labels()"
+      (orderChange)="emitted.set($event)"
+    >
+      <ng-template bxSortableActions let-item let-i="index">
+        <button type="button" class="remove" (click)="removed.set(item.id + '@' + i)">
+          Remove {{ item.label }}
+        </button>
+      </ng-template>
+    </bx-sortable-list>
+  `,
+})
+class ActionsHost {
+  readonly items = signal<readonly SortableItem[]>(ITEMS);
+  readonly labels = signal<Partial<SortableLabels>>({});
+  readonly emitted = signal<readonly string[] | null>(null);
+  readonly removed = signal('');
+}
+
+describe('BxSortableList trailing actions (F-078-T01)', () => {
+  function actionsSetup() {
+    const fixture = TestBed.createComponent(ActionsHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    return { fixture, el };
+  }
+
+  it('draws the host template at the end of each row, outside the handle, in a group named for the row', () => {
+    const { el } = actionsSetup();
+    const row = el.querySelector('.item[data-item-id="b"]')!;
+    const group = row.querySelector('.actions')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('Actions for Beta');
+    expect(row.lastElementChild).toBe(group);
+    expect(row.querySelector('.handle .remove')).toBeNull();
+    expect(group.querySelector('.remove')?.textContent).toContain('Remove Beta');
+  });
+
+  it('gives the template the row item and index, and a click on an action never reorders', () => {
+    const { fixture, el } = actionsSetup();
+    el.querySelector<HTMLButtonElement>('.item[data-item-id="c"] .remove')!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.removed()).toBe('c@2');
+    expect(fixture.componentInstance.emitted()).toBeNull();
+  });
+
+  it("names the group in the host's words", () => {
+    const { fixture, el } = actionsSetup();
+    fixture.componentInstance.labels.set({ actions: 'Azioni per {item}' });
+    fixture.detectChanges();
+    expect(el.querySelector('.item[data-item-id="a"] .actions')?.getAttribute('aria-label')).toBe(
+      'Azioni per Alpha',
+    );
+  });
+
+  it('draws no actions group without a template', () => {
+    const { el } = setup();
+    expect(el.querySelector('.actions')).toBeNull();
   });
 });

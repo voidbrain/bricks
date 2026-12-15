@@ -26,6 +26,7 @@ import {
   BxRingMeter,
   BxSelect,
   BxSkeleton,
+  BxSortableActions,
   BxSortableList,
   BxSpinner,
   BxStat,
@@ -187,6 +188,7 @@ const SPRITE =
     BxRingMeter,
     BxSelect,
     BxSkeleton,
+    BxSortableActions,
     BxSortableList,
     BxSpinner,
     BxStat,
@@ -1193,6 +1195,19 @@ const SPRITE =
         (orderChange)="applySortableOrder($event)"
       />
       <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+      <div data-testid="sortable-actions">
+        <bx-sortable-list
+          [label]="'Packing list (' + key + ')'"
+          [items]="packingItems()"
+          (orderChange)="applyPackingOrder($event)"
+        >
+          <ng-template bxSortableActions let-item>
+            <bx-button size="sm" variant="ghost" (pressed)="removePacking(item.id)">
+              Remove {{ item.label }}
+            </bx-button>
+          </ng-template>
+        </bx-sortable-list>
+      </div>
 
       <h3>List row</h3>
       <div class="bx-stack bx-gap-2" data-testid="list-rows">
@@ -2645,6 +2660,12 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-078-T01: a sortable list whose rows carry the host's own Remove action. */
+  protected readonly packingItems = signal<readonly SortableItem[]>([
+    { id: 'tent', label: 'Tent' },
+    { id: 'stove', label: 'Stove', detail: 'gas, one cartridge' },
+    { id: 'map', label: 'Map' },
+  ]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
   protected readonly ganttSelected = signal('');
@@ -3125,6 +3146,13 @@ export class App {
     { id: 'queue', label: 'Queue' },
     { id: 'log', label: 'Log', disabled: true },
   ];
+  protected applyPackingOrder(ids: readonly string[]): void {
+    const byId = new Map(this.packingItems().map((item) => [item.id, item]));
+    this.packingItems.set(ids.map((id) => byId.get(id)!));
+  }
+  protected removePacking(id: string): void {
+    this.packingItems.update((items) => items.filter((item) => item.id !== id));
+  }
   protected applySortableOrder(ids: readonly string[]): void {
     const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
     this.sortableItems.set(ids.map((id) => byId.get(id)!));
