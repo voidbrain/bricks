@@ -1,4 +1,7 @@
+import { Component, signal, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { BxWorkGraph, type WorkGraphLabels } from './work-graph';
 import { foldWorkGraphAreas, workGraphFoldId, type WorkGraphNode } from './work-graph-layout';
 
 const node = (id: string, area: string, rank: number, patch: Partial<WorkGraphNode> = {}) =>
@@ -62,5 +65,76 @@ describe('foldWorkGraphAreas (F-017-T28)', () => {
 
   it('ignores an area the graph does not have', () => {
     expect(foldWorkGraphAreas(nodes, edges, ['Nowhere']).nodes).toEqual(nodes);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      label="Lavori"
+      [nodes]="nodes"
+      [edges]="edges"
+      [areaFolding]="true"
+      [labels]="labels()"
+      [(foldedAreas)]="folded"
+    />
+  `,
+})
+class FoldHost {
+  readonly nodes = nodes;
+  readonly edges = edges;
+  readonly labels = signal<Partial<WorkGraphLabels>>({});
+  readonly folded = signal<readonly string[]>([]);
+  readonly graph = viewChild.required(BxWorkGraph);
+}
+
+describe('bx-work-graph area folds (F-017-T28)', () => {
+  async function render() {
+    const fixture = TestBed.createComponent(FoldHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const bar = () => [...el.querySelectorAll<HTMLButtonElement>('.bx-wg-area-folds button')];
+    const cards = () => [...el.querySelectorAll('.bx-wg-stage bx-step-card')];
+    const heads = () => [...el.querySelectorAll<HTMLButtonElement>('.bx-wg-fold-head')];
+    return { fixture, el, bar, cards, heads, host: fixture.componentInstance };
+  }
+
+  it('lists each area with its count, open, and folds one into a head by click', async () => {
+    const { fixture, el, bar, cards, heads, host } = await render();
+    expect(el.querySelector('.bx-wg-area-folds')?.getAttribute('aria-label')).toBe('Areas');
+    expect(bar().map((b) => b.textContent?.trim())).toEqual([
+      'Docs · 1 step',
+      'Library · 2 steps',
+      'Tools · 1 step',
+    ]);
+    expect(bar().every((b) => b.getAttribute('aria-expanded') === 'true')).toBe(true);
+    bar()[1]!.click();
+    await fixture.whenStable();
+    expect(host.folded()).toEqual(['Library']);
+    expect(cards()).toHaveLength(2);
+    expect(heads().map((h) => [h.textContent?.trim(), h.dataset['count']])).toEqual([
+      ['Library · 2 steps', '2'],
+    ]);
+    heads()[0]!.click();
+    await fixture.whenStable();
+    expect(host.folded()).toEqual([]);
+    expect(cards()).toHaveLength(4);
+  });
+
+  it("takes a host's fold-all and open-all, and its words", async () => {
+    const { fixture, cards, heads, bar, host } = await render();
+    host.labels.set({ areas: 'Aree', steps: 'passi' });
+    host.graph().foldAll();
+    await fixture.whenStable();
+    expect(cards()).toHaveLength(0);
+    expect(heads().reduce((s, h) => s + Number(h.dataset['count']), 0)).toBe(4);
+    expect(bar()[1]!.textContent?.trim()).toBe('Library · 2 passi');
+    host.graph().openAll();
+    await fixture.whenStable();
+    expect(heads()).toHaveLength(0);
+    host.folded.set(['Tools']);
+    await fixture.whenStable();
+    expect(heads().map((h) => h.dataset['count'])).toEqual(['1']);
   });
 });

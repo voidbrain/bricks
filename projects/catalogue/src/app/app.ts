@@ -1100,6 +1100,24 @@ const SPRITE =
         <span class="wg-host-title">{{ n.label }}</span>
       </ng-template>
 
+      <p class="hint">Graph by area: fold an area to one head with its step count; the host folds and opens them all.</p>
+      <div data-testid="work-graph-areas">
+        <p>
+          <bx-button size="sm" (pressed)="areaGraph.foldAll()">Collapse all</bx-button>
+          <bx-button size="sm" (pressed)="areaGraph.openAll()">Expand all</bx-button>
+        </p>
+        <bx-work-graph
+          #areaGraph
+          data-testid="work-graph-area-graph"
+          [label]="'Work by area (' + key + ')'"
+          [nodes]="workGraphAreaNodes"
+          [edges]="workGraphAreaEdges"
+          [areaFolding]="true"
+          [selectable]="false"
+          [menu]="false"
+        />
+      </div>
+
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
@@ -2584,6 +2602,32 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-017-T28: five invented steps in three areas, lines across them. */
+  protected readonly workGraphAreaNodes: readonly WorkGraphNode[] = (
+    [
+      ['A-01', 'Library', 'Draft the parts list'],
+      ['B-01', 'Docs', 'Write the guide'],
+      ['A-02', 'Library', 'Order the parts'],
+      ['C-01', 'Tools', 'Check the build'],
+      ['B-02', 'Docs', 'Review the guide'],
+    ] as const
+  ).map(([id, area, label], i) => ({
+    id,
+    label,
+    area,
+    rank: i + 1,
+    remainingHours: 1,
+    actualHours: null,
+    slack: 0,
+    state: 'available',
+    critical: false,
+  }));
+  protected readonly workGraphAreaEdges: readonly WorkGraphEdge[] = [
+    { from: 'A-01', to: 'A-02' },
+    { from: 'A-01', to: 'B-01' },
+    { from: 'B-01', to: 'B-02' },
+    { from: 'A-02', to: 'C-01' },
+  ];
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
       id: 'S-01',
