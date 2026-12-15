@@ -10,6 +10,7 @@
     "test:browser": "playwright test",
     "typecheck": "tsc -p projects/bricks/tsconfig.lib.json --noEmit --noUnusedLocals --noUnusedParameters && tsc -p projects/bricks/tsconfig.spec.json --noEmit && tsc -p projects/catalogue/tsconfig.app.json --noEmit && tsc -p projects/catalogue/tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "deps:install": "node tools/install-deps.mjs",
+    "worktree:sweep": "node tools/worktree-sweep.mjs",
     "deps:audit": "node tools/dependency-audit.mjs",
     "check:backlog": "node tools/check-backlog.mjs",
     "check:source-sizes": "node tools/check-source-sizes.mjs",

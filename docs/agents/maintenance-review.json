@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T08:36:34.252Z",
+  "reviewed": "2026-12-15T09:36:09.208Z",
   "policy": "b875db29a970197caf4e5664420c50e31ffa6e50d2c8fa64ad652fd1286a7a80",
   "inputs": {
     "AGENTS.md": "27ae8f32b7034a8d86639b1fa8c8cd15b177894cc450530d7182b06738d78ebe",
@@ -16,7 +16,7 @@
     "docs/agents/parallel-work-landing.md": "a896e6653e8b311576aafeda50a4f4cd94c5ab87b5e973bab6544872fa43f4fd",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "81ea54d09382d9efd68af429e021a6ba0019527100fa69bb8570c3b3826f4fed",
-    "docs/agents/parallel-work.md": "d220a9b4ed6362a5b05962d8bef3f703cc04be7988d0eb53d44060d46e2180d8",
+    "docs/agents/parallel-work.md": "576a9067719a44ffbeccfc6a2df07d4cc63ea2819328987b1db49c817c2ad013",
     "docs/agents/procedures.md": "b368b36afa6302ca2ed48ff16cfa884a0a260e9804ef5f0dd5577ab4d7d06c92",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
@@ -127,6 +127,12 @@
       "disposition": "implemented",
       "target": "AGENTS.md",
       "evidence": "Harness 14.2.2 -> 14.4.0 (14.3.0 included): copied tools/guard.mjs, new.mjs, check-freshness.mjs, ci-status.mjs, merge-when-green.mjs and check-conventions.mjs byte for byte; AGENTS.md push-guard line and docs/agents/angular.md public-API sentence take the template wording; no project rule added or removed. No .claude/settings.json runs guard.mjs claude, so no hook matcher change."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/parallel-work.md",
+      "evidence": "Harness 14.4.0 -> 14.5.0 (F-147): copied tools/worktree-sweep.mjs (new, in copied, worktree:sweep script), check-freshness.mjs, new.mjs and docs/agents/parallel-work.md (\"Free the lane's disk\") byte for byte, and tools/install-deps.mjs; disk.minFreeGB left at its default (10 GB)."
     }
   ]
 }
