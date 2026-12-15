@@ -5292,7 +5292,8 @@ test.describe('catalogue', () => {
         const section = page.locator(`section[data-bx-theme="${theme}"]`);
         const graph = section.locator('[data-testid="work-graph-tones"]');
         await graph.scrollIntoViewIfNeeded();
-        const edge = (tone: string) => graph.locator(`.bx-wg-line[data-tone="${tone}"] .bx-wg-edge`);
+        const edge = (tone: string) =>
+          graph.locator(`.bx-wg-line[data-tone="${tone}"] .bx-wg-edge`);
         const plain = graph.locator('.bx-wg-line:not([data-tone]) .bx-wg-edge');
         await expect(graph.locator('.bx-wg-line[data-tone="decision"]')).toHaveAttribute(
           'aria-label',

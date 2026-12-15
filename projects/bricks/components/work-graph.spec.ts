@@ -671,7 +671,10 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(line('D->E').getAttribute('aria-label')).toBe('Line from D to E, not taken');
     // A toned line's arrowhead is in its tone, never the critical accent.
     const marker = (id: string) =>
-      line(id).querySelector('.bx-wg-edge')!.getAttribute('marker-end')!.replace(/^url\(#|\)$/g, '');
+      line(id)
+        .querySelector('.bx-wg-edge')!
+        .getAttribute('marker-end')!
+        .replace(/^url\(#|\)$/g, '');
     expect(el.querySelector(`[id="${marker('B->C')}"] path`)?.getAttribute('class')).toBe(
       'bx-wg-arrow-decision',
     );
