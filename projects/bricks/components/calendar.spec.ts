@@ -596,6 +596,28 @@ describe('BxCalendar planner (F-033-T10)', () => {
     expect(night.getAttribute('data-state')).toBe('planned');
   });
 
+  it('keeps a timed night chip: its time, then its state words, inside the chip (B-044-T02)', () => {
+    const { el } = planner({
+      nightSlots: [
+        {
+          id: 'N-T',
+          date: '2026-12-08',
+          items: [],
+          hours: 4,
+          model: 'night',
+          state: 'planned',
+          time: { start: '23:30', end: '03:30' },
+        },
+      ],
+    });
+    const night = day(el).querySelector('[data-cal-night="N-T"]')!;
+    const kids = [...night.children].map((c) => c.className.toString());
+    expect(night.querySelector('.bx-cal-chip-time')?.textContent).toBe('23:30');
+    expect(kids.findIndex((c) => c.includes('bx-cal-chip-time'))).toBeLessThan(
+      kids.findIndex((c) => c.includes('bx-sr-only')),
+    );
+  });
+
   it('hides either layer', () => {
     const { el } = planner({ showNights: false });
     expect(el.querySelector('[data-cal-night]')).toBeNull();

@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-gantt: compact rows, a placeholder in each bar, details on hover and click",
   "goal": "Rows take little room: a short label with an icon on the left, the bar carries a placeholder, the full text shows on hover, focus or click",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-07 on NERV's Timeline (screenshot): \"full titles on left takes space, items on right has id\"; \"in other views will have space for text, just put the placeholder, infos on hover / click\"",
     "GanttItem gains optional `icon` (a Bricks icon name or a short emoji), `short` (the left label, for example an id) and `detail` (the full text); the left column shows icon + short when given, one line, no wrap",
@@ -16,7 +16,8 @@
     "2026-12-11, not started (NERV Queue A batch 13, agent context): left whole for a fresh context. Notes for whoever builds it: since F-029-T03 a bar's place is `from`/`to` in days (gantt.ts groups()); whether a label fits needs a measure (the bar's width against the label's text width), since CSS alone cannot tell a cut label from a whole one, and the bar is bx-step-card's `bar` size, so the placeholder and the popover belong in bx-step-card or around its host",
     "2026-12-11, not started (Queue A batch 19, agent context): the batch spent its context on bx-dialog side, the menu tests and the contract entry, and kept enough for its Coordinator and Clay steps; left whole for a fresh context (the notes above still hold)",
     "2026-12-11 (Queue A batch 21), implemented: unit specs committed failing first (gantt.spec.ts: compact left labels, the collapsed model, details on focus and hover, Escape). GanttItem gains icon, short and detail; the left column shows icon + short on one line (the label in its title); bx-step-card gains barPlaceholder (bx-gantt passes '…': a title that does not fit, measured after each render and on resize, stays in place hidden and the placeholder sits on it) and describedBy (aria-describedby on the bar's button); hover, focus or click (a click focuses the bar) opens a tooltip with detail (else label) and the dates as written, Escape or leaving closes it, focus stays on the bar; click still emits itemSelect. collapsed is a model (ReadonlySet of group keys). Catalogue: G-01 and G-02 compact, G-02's long title shows the placeholder. Playwright: pointer and keyboard, placeholder, axe in every theme with the details open. Not built on a separate popover component: the tooltip is non-interactive, so no focus moves into it. No release.",
-    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)"
+    "2026-12-11 (Queue A batch 22 reconcile): stays implemented: merged on green CI after v0.21.0, not in a release yet; it closes with the release that carries it (the owner's OK)",
+    "2026-12-14, closed (closing sweep, supersedes the keep for no release): #229, #232, #239, #240 and #241 merged with green PR checks; the change is in the CHANGELOG under [0.22.0] and tag v0.22.0 is on GitHub; gantt.spec.ts and the catalogue e2e run in the CI browser suite; the three main CI failures of 2026-12-14 are time-budget flakes in other specs (F-052-T02, F-033-T25), none in a Gantt or Dialog spec, and the latest main CI run passed"
   ],
   "dependsOn": [
     "F-029-T01",
@@ -50,10 +51,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-07",
-    "agentHours": 3,
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "ownerHours": 0
@@ -81,6 +82,10 @@
     {
       "pr": 241,
       "note": "Queue A batch 22 reconcile"
+    },
+    {
+      "pr": 390,
+      "note": "closing sweep"
     },
     {
       "pr": 359,
