@@ -43,9 +43,7 @@ describe('parseMarkdown (F-067-T02)', () => {
         { kind: 'code', text: 'M3' },
         { kind: 'text', text: ' ' },
         { kind: 'link', text: 'shop', href: 'https://parts.example' },
-        { kind: 'text', text: ' ' },
-        { kind: 'text', text: '[x](javascript:alert(1)' },
-        { kind: 'text', text: ')' },
+        { kind: 'text', text: ' [x](javascript:alert(1))' },
       ],
     });
     expect(parseMarkdown('')).toEqual([]);

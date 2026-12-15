@@ -120,7 +120,8 @@ describe('bx-edit-table (F-067-T01)', () => {
     cell(1, 2).value = 'not a link';
     cell(1, 2).dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(host.rows()[1]).toEqual({ part: 'Bolt M4', qty: 8, url: 'not a link', printed: true });
+    // #432 review: a typed value that is not an http or https link never reaches the rows.
+    expect(host.rows()[1]).toEqual({ part: 'Bolt M4', qty: 8, url: '', printed: true });
     expect(host.rows()[0]!['qty']).toBe(5);
     expect(cell(1, 2).getAttribute('aria-invalid')).toBe('true');
     expect(cell(0, 2).getAttribute('aria-invalid')).toBeNull();
@@ -154,11 +155,13 @@ describe('bx-edit-table (F-067-T01)', () => {
       target.dispatchEvent(e);
       return e;
     };
-    cell(0, 1).focus();
-    expect(key(cell(0, 1), 'ArrowDown').defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(cell(1, 1));
-    key(cell(1, 1), 'ArrowDown');
-    expect(document.activeElement).toBe(cell(1, 1));
+    // #432 review: arrows move from text cells; a number cell keeps them for stepping (tested below).
+    cell(0, 0).focus();
+    expect(key(cell(0, 0), 'ArrowDown').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(cell(1, 0));
+    key(cell(1, 0), 'ArrowDown');
+    expect(document.activeElement).toBe(cell(1, 0));
+    cell(1, 1).focus();
     key(cell(1, 1), 'Enter', true);
     expect(document.activeElement).toBe(cell(0, 1));
     key(cell(0, 1), 'Enter');

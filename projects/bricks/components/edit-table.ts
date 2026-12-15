@@ -36,6 +36,9 @@ export interface EditTableLabels {
   row: string;
   /** Said after a paste ("3 rows pasted"). */
   pasted: string;
+  /** Said after a paste over the limit ("1000 rows pasted, 3 left out (1000 at most per paste)"). */
+  leftOut: string;
+  perPaste: string;
   notNumber: string;
   notLink: string;
   notYesNo: string;
@@ -51,6 +54,8 @@ const LABELS: EditTableLabels = {
   remove: 'Remove',
   row: 'row',
   pasted: 'rows pasted',
+  leftOut: 'left out',
+  perPaste: 'at most per paste',
   notNumber: 'not a number',
   notLink: 'not an http or https link',
   notYesNo: 'not yes or no',
@@ -64,8 +69,11 @@ function emptyCell(type: EditColumnType): EditCell {
   return type === 'number' ? null : type === 'yes-no' ? false : '';
 }
 
-/** An http or https URL; anything else (javascript:, a bare word) is not a link. */
-function isLink(text: string): boolean {
+/** The most rows one paste adds; the rest are left out and said so. */
+const MAX_PASTED_ROWS = 1000;
+
+/** An http or https URL; anything else (javascript:, a bare word) is not a link. A host checks a link with it too. */
+export function isLink(text: string): boolean {
   try {
     return ['http:', 'https:'].includes(new URL(text).protocol);
   } catch {
@@ -96,6 +104,7 @@ export function parsePastedRows(
   const errors: string[] = [];
   lines.forEach((line, i) => {
     const cells = line.split('\t').map((c) => c.trim());
+    if (cells.every((c) => c === '')) return;
     if (i === 0 && cells.join('\t').toLowerCase() === headers) return;
     const where = `${capital(words.row)} ${i + 1}`;
     if (cells.length > columns.length) {
@@ -107,9 +116,9 @@ export function parsePastedRows(
       const cell = cells[j] ?? '';
       const bad = (reason: string) => errors.push(`${where}, ${col.label}: ${reason}`);
       if (col.type === 'number') {
-        const n = Number(/^-?\d+,\d+$/.test(cell) ? cell.replace(',', '.') : cell);
+        // Plain decimals only: 0x10, 1e3 and Infinity are not numbers here.
         if (cell === '') row[col.key] = null;
-        else if (Number.isFinite(n)) row[col.key] = n;
+        else if (/^-?\d+([.,]\d+)?$/.test(cell)) row[col.key] = Number(cell.replace(',', '.'));
         else bad(words.notNumber);
       } else if (col.type === 'yes-no') {
         const w = cell.toLowerCase();
@@ -129,8 +138,10 @@ export function parsePastedRows(
  * `[(rows)]`. Typed columns (`text`, `number`, `link`, `yes-no`), each cell a native control named with its column
  * and row ("Quantity, row 2"); Add row appends an empty row and focuses its first cell; Remove takes a row out and
  * moves focus to the next Remove button, the previous at the end, or Add row. Tab moves through the cells; the up and
- * down arrows and Enter move to the same column in the row above or below. Tab-separated rows pasted into any cell
- * (from a spreadsheet) are added at the end; a bad cell is named in an alert and nothing is added.
+ * down arrows (not in a number cell, which steps) and Enter move to the same column in the row above or below. A typed
+ * link that is not http or https stays in its cell, marked invalid, and never reaches `rows`. Tab-separated rows pasted
+ * into any cell (from a spreadsheet) are added at the end, at most 1,000 per paste; a bad cell is named in an alert
+ * and nothing is added.
  */
 @Component({
   selector: 'bx-edit-table',
@@ -184,8 +195,14 @@ export function parsePastedRows(
                         [attr.data-col]="c"
                         [value]="row[col.key] ?? ''"
                         [attr.aria-label]="cellName(col, r)"
-                        [attr.aria-invalid]="badLink(col, row[col.key]) || null"
-                        (input)="setCell(r, col, $any($event.target).value)"
+                        [attr.aria-invalid]="
+                          col.type === 'link' &&
+                            (typedBadLinks().has(r + ' ' + col.key) || badLink(row[col.key]))
+                            ? true
+                            : null
+                        "
+                        (input)="setText(r, col, $any($event.target).value)"
+                        (change)="namedBadLink(r, col)"
                       />
                     }
                   }
@@ -310,8 +327,31 @@ export class BxEditTable {
     return `${col.label}, ${this.words().row} ${r + 1}`;
   }
 
-  protected badLink(col: EditColumn, value: EditCell): boolean {
-    return col.type === 'link' && typeof value === 'string' && value !== '' && !isLink(value);
+  /** Link cells typed with a value that is not an http or https link, by `row key`; never sent to `rows`. */
+  protected readonly typedBadLinks = signal<ReadonlySet<string>>(new Set());
+
+  protected badLink(value: EditCell): boolean {
+    return typeof value === 'string' && value !== '' && !isLink(value);
+  }
+
+  protected setText(r: number, col: EditColumn, value: string): void {
+    const id = `${r} ${col.key}`;
+    const bad = col.type === 'link' && this.badLink(value);
+    this.typedBadLinks.update((set) => {
+      const next = new Set(set);
+      if (bad) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    if (!bad) this.setCell(r, col, value);
+  }
+
+  /** On change, a typed link that is not http or https is named in the alert, as a pasted one is. */
+  protected namedBadLink(r: number, col: EditColumn): void {
+    if (this.typedBadLinks().has(`${r} ${col.key}`))
+      this.errors.set([
+        `${capital(this.words().row)} ${r + 1}, ${col.label}: ${this.words().notLink}`,
+      ]);
   }
 
   protected setCell(r: number, col: EditColumn, value: EditCell): void {
@@ -334,6 +374,8 @@ export class BxEditTable {
   }
 
   protected removeRow(r: number): void {
+    // Rows shift up, so a kept bad link would mark the wrong cell; the inputs show the bound values again.
+    this.typedBadLinks.set(new Set());
     this.rows.update((rows) => rows.filter((_, i) => i !== r));
     const left = this.rows().length;
     this.focusAfterRender(
@@ -345,6 +387,8 @@ export class BxEditTable {
     const el = event.target as HTMLElement;
     const r = el.dataset['row'];
     if (r === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    // A number cell keeps Up and Down for the browser's own stepping; Enter still moves.
+    if ((el as HTMLInputElement).type === 'number' && event.key.startsWith('Arrow')) return;
     const step =
       event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey)
         ? -1
@@ -368,8 +412,14 @@ export class BxEditTable {
       this.pastedNote.set('');
       return;
     }
-    this.rows.update((old) => [...old, ...rows]);
-    this.pastedNote.set(`${rows.length} ${this.words().pasted}`);
+    const taken = rows.slice(0, MAX_PASTED_ROWS);
+    const left = rows.length - taken.length;
+    const w = this.words();
+    this.rows.update((old) => [...old, ...taken]);
+    this.pastedNote.set(
+      `${taken.length} ${w.pasted}` +
+        (left ? `, ${left} ${w.leftOut} (${MAX_PASTED_ROWS} ${w.perPaste})` : ''),
+    );
   }
 
   private focusAfterRender(selector: string): void {
