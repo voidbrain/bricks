@@ -4177,6 +4177,61 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const line = (id: string) => card.locator(`line[data-link-id="${id}"]`);
+      const at = async (id: string) =>
+        Promise.all(
+          ['x1', 'y1', 'x2', 'y2'].map(async (a) => Number(await line(id).getAttribute(a))),
+        );
+      await expect(line('feeds')).toHaveAttribute('stroke-dasharray', '8 5');
+      await expect(line('backup')).toHaveAttribute('data-style', 'dotted');
+      await expect(line('reads')).not.toHaveAttribute('stroke-dasharray');
+      // Two ends on the hub's south side, 12 apart around its midpoint (x 100), the left card's on the left
+      const [, , backupX, backupY] = await at('backup');
+      const [, , readsX, readsY] = await at('reads');
+      expect([backupX, readsX, backupY, readsY]).toEqual([94, 106, 150, 150]);
+      // The list says each style and sets style and sides by keyboard
+      await card.locator('summary').click();
+      const reads = card.getByRole('group', { name: 'Soil probe → Hub, solid' });
+      await reads.getByRole('combobox', { name: 'Style' }).selectOption('dashed');
+      await expect(line('reads')).toHaveAttribute('stroke-dasharray', '8 5');
+      await card
+        .getByRole('group', { name: 'Soil probe → Hub, dashed' })
+        .getByRole('combobox', { name: 'End side' })
+        .selectOption('e');
+      // It now shares the hub's east side with the start of feeds (whose other end is higher): spread apart
+      await expect.poll(async () => (await at('reads')).slice(2)).toEqual([200, 106]);
+      expect((await at('feeds')).slice(0, 2)).toEqual([200, 94]);
+      await expect.poll(async () => (await at('backup'))[2]).toBe(100);
+      // Dragging the end back near the south side snaps it there
+      const end = card.locator('[data-end-for="reads to"]');
+      const e = (await end.boundingBox())!;
+      const hub = (await card.locator('[data-board-id="hub"] rect').boundingBox())!;
+      await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(hub.x + hub.width / 2 + 4, hub.y + hub.height + 6, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(async () => (await at('reads'))[3]).toBe(150);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({
     page,
   }) => {

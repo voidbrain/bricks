@@ -237,12 +237,24 @@ export interface BoardItem {
   by?: string;
 }
 
-/** An arrow from one item to another. */
+export const BOARD_LINK_STYLES = ['solid', 'dashed', 'dotted'] as const;
+export type BoardLinkStyle = (typeof BOARD_LINK_STYLES)[number];
+export const BOARD_SIDES = ['n', 's', 'e', 'w'] as const;
+/** A card's north, south, east or west side. */
+export type BoardSide = (typeof BOARD_SIDES)[number];
+
+/**
+ * An arrow from one item to another. Version 2 (F-054-T03) adds a line `style` (solid when missing) and ends fixed
+ * to a side of each item (`fromSide`, `toSide`); an end with no side aims at the item's centre.
+ */
 export interface BoardLink {
   id: string;
   from: string;
   to: string;
   label?: string;
+  style?: BoardLinkStyle;
+  fromSide?: BoardSide;
+  toSide?: BoardSide;
   by?: string;
 }
 
@@ -761,6 +773,7 @@ export const boardSurfaceSchema = {
 
 const boardSchemaProps = boardSurfaceSchema.properties.props;
 const boardSchemaItem = boardSchemaProps.properties.items.items;
+const boardSchemaLink = boardSchemaProps.properties.links.items;
 
 /** F-054: board version 2 adds the text and project kinds and a project card's icon and description. */
 export const boardSurfaceSchemaV2 = {
@@ -781,6 +794,18 @@ export const boardSurfaceSchemaV2 = {
               kind: { enum: [...BOARD_ITEM_KINDS_V2] },
               icon: { type: 'string', minLength: 1, maxLength: 16 },
               description: { type: 'string', maxLength: 500 },
+            },
+          },
+        },
+        links: {
+          ...boardSchemaProps.properties.links,
+          items: {
+            ...boardSchemaLink,
+            properties: {
+              ...boardSchemaLink.properties,
+              style: { enum: [...BOARD_LINK_STYLES] },
+              fromSide: { enum: [...BOARD_SIDES] },
+              toSide: { enum: [...BOARD_SIDES] },
             },
           },
         },
@@ -1126,13 +1151,21 @@ function boardItem(raw: unknown, version: BoardVersion): BoardItem {
   };
 }
 
-function boardLink(raw: unknown): BoardLink {
-  const f = fields(raw, 'board link', ['id', 'from', 'to'], ['label', 'by']);
+function boardLink(raw: unknown, version: BoardVersion): BoardLink {
+  const f = fields(
+    raw,
+    'board link',
+    ['id', 'from', 'to'],
+    version === 1 ? ['label', 'by'] : ['label', 'style', 'fromSide', 'toSide', 'by'],
+  );
   return {
     id: text(f['id'], 'link id', 1, 120),
     from: text(f['from'], 'link from', 1, 120),
     to: text(f['to'], 'link to', 1, 120),
     ...('label' in f ? { label: text(f['label'], 'link label', 0, 80) } : {}),
+    ...('style' in f ? { style: oneOf(f['style'], 'link style', BOARD_LINK_STYLES) } : {}),
+    ...('fromSide' in f ? { fromSide: oneOf(f['fromSide'], 'link fromSide', BOARD_SIDES) } : {}),
+    ...('toSide' in f ? { toSide: oneOf(f['toSide'], 'link toSide', BOARD_SIDES) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
@@ -1146,7 +1179,9 @@ export function boardProps(p: unknown, version: BoardVersion = 1): BoardSurface[
   const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) =>
     boardItem(i, version),
   );
-  const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map(boardLink);
+  const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map((l) =>
+    boardLink(l, version),
+  );
   unique([...items.map((i) => i.id), ...links.map((l) => l.id)], 'item or link id');
   const kinds = new Map(items.map((i) => [i.id, i.kind]));
   for (const i of items)
@@ -1173,10 +1208,19 @@ export type BoardOp =
   | { op: 'group'; by: string; ids: string[]; group: string | null }
   | { op: 'label'; by: string; id: string; label: string }
   | { op: 'resize'; by: string; id: string; w: number; h: number }
-  | { op: 'describe'; by: string; id: string; description: string };
+  | { op: 'describe'; by: string; id: string; description: string }
+  /** F-054-T03: a link's style and the sides its ends meet; a side set to null aims at the centre again. */
+  | {
+      op: 'arrow';
+      by: string;
+      id: string;
+      style?: BoardLinkStyle;
+      fromSide?: BoardSide | null;
+      toSide?: BoardSide | null;
+    };
 export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
-/** F-054: a version 2 board also takes resize (any item) and describe (a project card). */
-export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'resize', 'describe'] as const;
+/** F-054: a version 2 board also takes resize (any item), describe (a project card) and arrow (a link). */
+export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'resize', 'describe', 'arrow'] as const;
 /** At most this many operations in one call. */
 export const BOARD_OPS_MAX = 100;
 
@@ -1186,7 +1230,22 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
       raw,
       'operation',
       ['op', 'by'],
-      ['item', 'link', 'id', 'x', 'y', 'w', 'h', 'ids', 'group', 'label', 'description'],
+      [
+        'item',
+        'link',
+        'id',
+        'x',
+        'y',
+        'w',
+        'h',
+        'ids',
+        'group',
+        'label',
+        'description',
+        'style',
+        'fromSide',
+        'toSide',
+      ],
     )['op'],
     'op',
     version === 1 ? BOARD_OP_KINDS : BOARD_OP_KINDS_V2,
@@ -1199,8 +1258,14 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
     label: ['id', 'label'],
     resize: ['id', 'w', 'h'],
     describe: ['id', 'description'],
+    arrow: ['id'],
   }[op];
-  const f = fields(raw, `${op} operation`, ['op', 'by', ...need]);
+  const f = fields(
+    raw,
+    `${op} operation`,
+    ['op', 'by', ...need],
+    op === 'arrow' ? ['style', 'fromSide', 'toSide'] : [],
+  );
   const by = text(f['by'], 'by', 1, 60);
   const id = () => text(f['id'], 'id', 1, 120);
   const { place } = BOARD_LIMITS;
@@ -1208,7 +1273,7 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
     case 'add':
       return { op, by, item: { ...boardItem(f['item'], version), by } };
     case 'connect':
-      return { op, by, link: { ...boardLink(f['link']), by } };
+      return { op, by, link: { ...boardLink(f['link'], version), by } };
     case 'move':
       return {
         op,
@@ -1241,6 +1306,20 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
         id: id(),
         description: text(f['description'], 'description', 0, BOARD_LIMITS.description),
       };
+    case 'arrow': {
+      const side = (k: 'fromSide' | 'toSide') =>
+        k in f ? { [k]: f[k] === null ? null : oneOf(f[k], k, BOARD_SIDES) } : {};
+      if (!('style' in f) && !('fromSide' in f) && !('toSide' in f))
+        throw new PropsError('Invalid operation: an arrow operation changes a style or a side.');
+      return {
+        op,
+        by,
+        id: id(),
+        ...('style' in f ? { style: oneOf(f['style'], 'style', BOARD_LINK_STYLES) } : {}),
+        ...side('fromSide'),
+        ...side('toSide'),
+      };
+    }
   }
 }
 
@@ -1273,6 +1352,12 @@ export function applyBoardOps(
         if (item.kind !== 'project')
           throw new PropsError('Invalid operation: only a project card has a description.');
         item.description = o.description;
+      } else if (o.op === 'arrow') {
+        const link = find(links, o.id);
+        if (o.style) link.style = o.style;
+        for (const k of ['fromSide', 'toSide'] as const)
+          if (o[k] === null) delete link[k];
+          else if (o[k]) link[k] = o[k];
       } else if (o.op === 'group')
         for (const id of o.ids) {
           const item = find(items, id);
