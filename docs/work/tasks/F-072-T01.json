@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "Each item can carry its own actions menu (bx-menu), keyboard reachable, named for screen readers, emitting the item and action; catalogue demo; unit and e2e tests with axe in every theme",
-    "2026-12-15, implemented on branch queue/bl-1215 (Queue BL): spec committed failing first; bx-group-panel itemActions (by step id) gives a step a ⋯ bx-icon-button named 'Actions for <id> <title>' (labels.itemActions, Italian in the spec) that opens a bx-menu of the same name; a choice emits itemAction {stepId, action}; Escape in the menu closes only the menu (the panel now ignores an Escape a menu already handled); catalogue demo 'Batch A·3, item actions'; e2e: Enter opens, arrows and Enter choose, a disabled item stays announced, Escape closes the menu only, axe clean with the menu open in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:F-185-T18 waits on the release."
+    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; bx-group-panel itemActions (by step id) gives a step a ⋯ bx-icon-button named 'Actions for <id> <title>' (labels.itemActions, Italian in the spec) that opens a bx-menu of the same name; a choice emits itemAction {stepId, action}; Escape in the menu closes only the menu (the panel now ignores an Escape a menu already handled); catalogue demo 'Batch A·3, item actions'; e2e: Enter opens, arrows and Enter choose, a disabled item stays announced, Escape closes the menu only, axe clean with the menu open in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:F-185-T18 waits on the release."
   ],
   "dependsOn": [],
   "resources": [
@@ -31,7 +31,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 414,
+      "note": "implementation"
+    }
+  ],
   "areas": [
     "library"
   ]

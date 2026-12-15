@@ -10,7 +10,7 @@
     "An input (for example `bottomInset`, in px, default 0) or a documented custom property raises the floating button and the open panel by that much at every width, the phone bottom sheet included; the panel's max height shrinks by the same amount so it never runs off the top of the window",
     "Unit spec written failing first; the catalogue shows the popover above a demo bottom panel; e2e at 1440, 1024 and 390 px: with the inset set, the button and the open panel never overlap the demo panel (bounding boxes), the button stays clickable (elementFromPoint), axe clean in every theme, Italian and English labels",
     "CHANGELOG and the STYLE-GUIDE line for bx-chat-popover updated",
-    "2026-12-15, implemented on branch queue/bl-1215 (Queue BL): spec committed failing first; bx-chat-popover gains bottomInset (px, default 0) via --bx-chat-bottom-inset, raising the button, the panel and the phone bottom sheet and shrinking the panel's max height; catalogue box with a 120 px demo bottom panel (Italian labels); e2e at 1440, 1024 and 390 px checks no overlap by bounding boxes, the button clickable by elementFromPoint (fails with the inset at 0), axe clean in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:B-321-T01 waits on the release."
+    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; bx-chat-popover gains bottomInset (px, default 0) via --bx-chat-bottom-inset, raising the button, the panel and the phone bottom sheet and shrinking the panel's max height; catalogue box with a 120 px demo bottom panel (Italian labels); e2e at 1440, 1024 and 390 px checks no overlap by bounding boxes, the button clickable by elementFromPoint (fails with the inset at 0), axe clean in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:B-321-T01 waits on the release."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +38,10 @@
     {
       "pr": 360,
       "note": "recorded"
+    },
+    {
+      "pr": 414,
+      "note": "implementation"
     }
   ],
   "areas": [

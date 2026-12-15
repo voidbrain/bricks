@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "The build shows no budget warning for river.ts (the styles split by part, shared rules moved to the theme, or unused rules removed), with the river browser tests unchanged and green.",
-    "2026-12-15, implemented on branch queue/bl-1215 (Queue BL): bx-river's styles are two sheets in their original order (layout, lanes and controls; then past rows, trains, PRs and jobs), each under the 8 kB anyComponentStyle budget; the build no longer warns for river.ts (it was 9.41 kB); no rule changed, and every river browser test passes unchanged in every theme."
+    "2026-12-15, implemented in #414 (Queue BL): bx-river's styles are two sheets in their original order (layout, lanes and controls; then past rows, trains, PRs and jobs), each under the 8 kB anyComponentStyle budget; the build no longer warns for river.ts (it was 9.41 kB); no rule changed, and every river browser test passes unchanged in every theme."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,6 +35,10 @@
     {
       "pr": 381,
       "note": "recorded"
+    },
+    {
+      "pr": 414,
+      "note": "implementation"
     }
   ],
   "areas": [
