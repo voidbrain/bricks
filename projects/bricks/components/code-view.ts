@@ -253,12 +253,13 @@ function useBricksTheme(monaco: MonacoApi): void {
       --vscode-editor-inactiveSelectionBackground: color-mix(in srgb, var(--bx-accent) 18%, transparent);
       --vscode-editor-lineHighlightBorder: var(--bx-border);
       --vscode-focusBorder: var(--bx-focus);
-      --vscode-diffEditor-insertedTextBackground: color-mix(in srgb, var(--bx-ok) 22%, transparent);
-      --vscode-diffEditor-removedTextBackground: color-mix(in srgb, var(--bx-danger) 22%, transparent);
-      --vscode-diffEditor-insertedLineBackground: color-mix(in srgb, var(--bx-ok) 10%, transparent);
-      --vscode-diffEditor-removedLineBackground: color-mix(in srgb, var(--bx-danger) 10%, transparent);
-      --vscode-diffEditorGutter-insertedLineBackground: color-mix(in srgb, var(--bx-ok) 10%, transparent);
-      --vscode-diffEditorGutter-removedLineBackground: color-mix(in srgb, var(--bx-danger) 10%, transparent);
+      /* Changed words keep no tint of their own: on a tinted line it cost the syntax colours their contrast. */
+      --vscode-diffEditor-insertedTextBackground: transparent;
+      --vscode-diffEditor-removedTextBackground: transparent;
+      --vscode-diffEditor-insertedLineBackground: color-mix(in srgb, var(--bx-ok) 6%, transparent);
+      --vscode-diffEditor-removedLineBackground: color-mix(in srgb, var(--bx-danger) 6%, transparent);
+      --vscode-diffEditorGutter-insertedLineBackground: color-mix(in srgb, var(--bx-ok) 6%, transparent);
+      --vscode-diffEditorGutter-removedLineBackground: color-mix(in srgb, var(--bx-danger) 6%, transparent);
       --vscode-diffEditor-border: var(--bx-border);
     }
   `,

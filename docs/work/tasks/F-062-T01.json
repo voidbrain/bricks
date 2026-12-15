@@ -4,9 +4,10 @@
   "parent": "F-062",
   "title": "Write ui-roles.json, ship it in the package, test its parts, and point bricks' own conventions.uiRoles at it",
   "goal": "Write ui-roles.json, ship it in the package, test its parts, and point bricks' own conventions.uiRoles at it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "ui-roles.json at the package root: { version: 1, roles: [{ role, part, match }] }, match a tag (\"dialog\") or an ARIA role (\"[role=tablist]\"), one entry per role bricks provides (tablist, switch, dialog, disclosure, sortable list, chart, step card, panel shell, as far as each has markup to match), each part an exported selector; a test checks every part exists; in the tarball of the next release; bricks sets conventions.uiRoles to its own file so only the part itself may build its role"
+    "ui-roles.json at the package root: { version: 1, roles: [{ role, part, match }] }, match a tag (\"dialog\") or an ARIA role (\"[role=tablist]\"), one entry per role bricks provides (tablist, switch, dialog, disclosure, sortable list, chart, step card, panel shell, as far as each has markup to match), each part an exported selector; a test checks every part exists; in the tarball of the next release; bricks sets conventions.uiRoles to its own file so only the part itself may build its role",
+    "2026-12-15, implemented on branch queue/ba-1215 (Queue BA, no PR yet): projects/bricks/ui-roles.json (version 1, 10 roles), copied to the package root by the library build and exported as ./ui-roles.json; a spec checks every part is an exported selector; e2e/package.spec checks the built package holds it; .harness.json conventions.uiRoles points at it (the convention check reads it once Harness F-139-T02 reaches this repository). In the tarball of the next release."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

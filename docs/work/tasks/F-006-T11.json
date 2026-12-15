@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-code-view: highlighted code and diffs, editable on request",
   "goal": "NERV's Coding page shows files and diffs with code styles",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
     "Built on Monaco (the VS Code editor) loaded lazily: read-only by default, an editable input with a change event, a side-by-side or inline diff of two texts, language from the file name, colours from the theme tokens; the bundle stays out of pages that do not use it",
-    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first"
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first",
+    "2026-12-15, implemented on branch queue/ba-1215 (Queue BA, no PR yet): bx-code-view on Monaco 0.58 (devDependency; the app copies monaco-editor/min/vs to monaco/vs or provides BX_MONACO), loaded on first use; read-only (Tab leaves), editable [(value)], side-by-side or inline diff; language from the file name; colours from the theme tokens. Spec committed failing first (6 tests); catalogue sample; Playwright: Monaco loads from the copied build, keyword and background colours equal the tokens, diff marks, Tab leaves, axe clean in every theme. Changed words carry no tint (it failed contrast in dark themes); Monaco leaves the diff sides' edit fields unnamed, scoped out of axe (follow-up in F-006). Not yet released."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-04 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 2,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 2
