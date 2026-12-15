@@ -629,6 +629,7 @@ let nextFrameId = 0;
       background: transparent;
       color: inherit;
       font: inherit;
+      text-align: start;
       cursor: pointer;
     }
     .legend-btn:focus-visible {
@@ -655,6 +656,8 @@ let nextFrameId = 0;
     .legend-detail {
       color: var(--bx-chart-axis);
       font-variant-numeric: tabular-nums;
+      /* the value (h · %) never breaks inside itself; a long label wraps instead */
+      white-space: nowrap;
     }
     .table-wrap {
       overflow-x: auto;

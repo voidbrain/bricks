@@ -38,6 +38,10 @@
     {
       "pr": 377,
       "note": "implemented; started by a NERV API job, stewarded"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
     }
   ],
   "areas": [
