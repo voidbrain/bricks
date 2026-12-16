@@ -5,6 +5,8 @@ import {
   AREA_COLOR_TOKEN,
   BxIcon,
   BxMeter,
+  chartToneColor,
+  type ChartTone,
   type WorkGraphAreaColor,
 } from '@voidbrain/bricks/components';
 
@@ -16,6 +18,8 @@ export interface TableIconCell {
   readonly kind: 'icon';
   readonly icon: string;
   readonly name: string;
+  /** F-042-T02: an optional chart tone, drawn as a small swatch before the icon (a project's fixed colour). */
+  readonly tone?: ChartTone;
 }
 
 export interface TableMarkCell {
@@ -121,13 +125,14 @@ export interface TableColumn {
   readonly icon?: string;
 }
 
-/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with. */
+/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with; `groupLabel` (B-071-T01) names a group row's fold button. */
 export interface TableRow {
   readonly id: string;
   readonly cells: Readonly<Record<string, TableCell>>;
   readonly sort?: Readonly<Record<string, string | number>>;
   readonly expandable?: boolean;
   readonly group?: string;
+  readonly groupLabel?: string;
 }
 
 /** The active sort: a column id and a direction. */
@@ -253,7 +258,7 @@ function tokenColor(token: string | undefined): string | null {
                     <button
                       type="button"
                       class="fold"
-                      [attr.aria-label]="cellText(cell)"
+                      [attr.aria-label]="foldName(row)"
                       [attr.aria-expanded]="!isFolded(row.id)"
                       (click)="toggleFold(row.id)"
                     >
@@ -287,11 +292,25 @@ function tokenColor(token: string | undefined): string | null {
                             [attr.aria-expanded]="isPanelOpen(row.id, null)"
                             (click)="togglePanel(row.id, null, $event)"
                           >
+                            @if (cell.tone) {
+                              <span
+                                class="icon-tone"
+                                aria-hidden="true"
+                                [style.background]="toneColor(cell.tone)"
+                              ></span>
+                            }
                             <span aria-hidden="true">{{ cell.icon }}</span>
                             <span class="sr-only">{{ cell.name }}</span>
                           </button>
                         } @else {
                           <span class="icon-cell" [attr.title]="cell.name">
+                            @if (cell.tone) {
+                              <span
+                                class="icon-tone"
+                                aria-hidden="true"
+                                [style.background]="toneColor(cell.tone)"
+                              ></span>
+                            }
                             <span aria-hidden="true">{{ cell.icon }}</span>
                             <span class="sr-only">{{ cell.name }}</span>
                           </span>
@@ -588,6 +607,7 @@ function tokenColor(token: string | undefined): string | null {
     .icon-cell {
       display: inline-flex;
       align-items: center;
+      gap: var(--bx-space-1);
       white-space: nowrap;
     }
     .text-cell {
@@ -597,6 +617,14 @@ function tokenColor(token: string | undefined): string | null {
     }
     .text-mark {
       flex: none;
+    }
+    /* F-042-T02: a tone swatch before the icon, bordered as the area square so it keeps 3:1 on the surface. */
+    .icon-tone {
+      flex: none;
+      inline-size: 0.5rem;
+      block-size: 0.75rem;
+      border: 1px solid var(--bx-text-muted);
+      border-radius: 2px;
     }
     .area-cell {
       display: inline-flex;
@@ -728,6 +756,8 @@ export class BxDataTable {
   readonly panelOpen = model<{ rowId: string; columnId: string | null } | null>(null);
   /** F-003-T09: ids of the group rows whose rows are folded away; bind two-way to keep them. */
   readonly folded = model<readonly string[]>([]);
+  /** B-071-T01: the column whose text names a group row's fold button; a row's `groupLabel` wins, the first cell is the fallback. */
+  readonly groupLabelColumn = input<string | null>(null);
   /** F-044-T07: the id of the row the host has selected, marked aria-current (a plain table has no selection pattern) and drawn selected; none by default. */
   readonly selectedRow = input<string | null>(null);
   readonly rowSelect = output<string>();
@@ -810,6 +840,18 @@ export class BxDataTable {
     return plainText(cell);
   }
 
+  /** B-071-T01: never unnamed: groupLabel, the configured column, the first cell, then the row id. */
+  protected foldName(row: TableRow): string {
+    const column = this.groupLabelColumn();
+    const first = this.columns()[0]?.id;
+    return (
+      row.groupLabel ||
+      (column === null ? '' : this.cellText(row.cells[column])) ||
+      (first === undefined ? '' : this.cellText(row.cells[first])) ||
+      row.id
+    );
+  }
+
   protected isFolded(rowId: string): boolean {
     return this.folded().includes(rowId);
   }
@@ -821,6 +863,10 @@ export class BxDataTable {
   }
 
   /** The square's colour: the slot's token, or `var(colorToken)` when it names a custom property; else none. */
+  protected toneColor(tone: ChartTone): string {
+    return chartToneColor(tone);
+  }
+
   protected areaColor(cell: TableAreaCell): string | null {
     return cell.colorSlot ? AREA_COLOR_TOKEN[cell.colorSlot] : tokenColor(cell.colorToken);
   }

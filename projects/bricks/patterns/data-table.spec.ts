@@ -576,6 +576,55 @@ describe('BxDataTable group rows that fold (F-003-T09)', () => {
   });
 });
 
+@Component({
+  imports: [BxDataTable],
+  template: `
+    <bx-data-table
+      label="Subtotals"
+      [columns]="columns"
+      [rows]="rows()"
+      [groupLabelColumn]="labelColumn()"
+    />
+  `,
+})
+class GroupLabelHost {
+  readonly columns = COLUMNS;
+  readonly labelColumn = signal<string | null>('channel');
+  readonly rows = signal<readonly TableRow[]>([
+    { id: 'g:north', cells: { name: '', channel: 'North', queue: '7' } },
+    { id: 'pine', group: 'g:north', cells: { name: 'Pine', channel: 'A', queue: '7' } },
+    { id: 'g:south', groupLabel: 'South total', cells: { name: '', channel: 'South' } },
+    { id: 'reed', group: 'g:south', cells: { name: 'Reed', channel: 'B', queue: '2' } },
+    { id: 'g:west', cells: { name: 'West', channel: '' } },
+    { id: 'oak', group: 'g:west', cells: { name: 'Oak' } },
+    { id: 'g:east', cells: {} },
+    { id: 'elm', group: 'g:east', cells: { name: 'Elm' } },
+  ]);
+}
+
+describe('BxDataTable group row fold names (B-071-T01)', () => {
+  function folds() {
+    const fixture = TestBed.createComponent(GroupLabelHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const names = () =>
+      [...el.querySelectorAll('tbody button.fold')].map((b) => b.getAttribute('aria-label'));
+    return { fixture, names };
+  }
+
+  it('a group row with an empty first cell is named from groupLabel, else the configured column, else the first cell, never unnamed', () => {
+    const { names } = folds();
+    expect(names()).toEqual(['North', 'South total', 'West', 'g:east']);
+  });
+
+  it('without a configured column the first cell names it, groupLabel still wins, and the row id is the last resort', () => {
+    const { fixture, names } = folds();
+    fixture.componentInstance.labelColumn.set(null);
+    fixture.detectChanges();
+    expect(names()).toEqual(['g:north', 'South total', 'West', 'g:east']);
+  });
+});
+
 describe('BxDataTable area cell colour token (F-044-T02)', () => {
   it('an area cell may name any CSS colour token instead of a slot; a name that is not a custom property draws no colour', () => {
     const { fixture, el, headerButton, names } = setup();
@@ -885,6 +934,28 @@ describe('BxDataTable text cell with a hint and marks (F-044-T05)', () => {
     fixture.detectChanges();
     // The hidden hint follows the label in the cell's text.
     expect(names()).toEqual(['late Dec', 'early Jan', 'mid Dec 14 Dec']);
+  });
+});
+
+describe('BxDataTable icon cell tone (F-042-T02)', () => {
+  it('an icon cell with a chart tone draws a hidden swatch before the icon; the name stays its words', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'neutral' }, queue: '1' },
+      },
+      { id: 'b', cells: { name: { kind: 'icon', icon: '📡', name: 'Antenna' }, queue: '2' } },
+    ]);
+    fixture.detectChanges();
+    const [toned, plain] = [...el.querySelectorAll('tbody tr td:first-child .icon-cell')];
+    const swatch = toned!.querySelector<HTMLElement>('.icon-tone')!;
+    expect(swatch).not.toBeNull();
+    expect(swatch.getAttribute('aria-hidden')).toBe('true');
+    expect(swatch.style.background).toBe('var(--bx-series-neutral)');
+    expect(toned!.firstElementChild).toBe(swatch);
+    expect(toned!.textContent!.replace('🛰', '').trim()).toBe('Relay');
+    expect(plain!.querySelector('.icon-tone')).toBeNull();
   });
 });
 
