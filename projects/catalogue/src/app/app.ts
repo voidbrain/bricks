@@ -39,6 +39,8 @@ import {
   type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
+  BxNavBar,
+  type NavBarItem,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -204,6 +206,7 @@ const SPRITE =
     BxSurface,
     BxTabPanel,
     BxLanguageSwitch,
+    BxNavBar,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -919,6 +922,29 @@ const SPRITE =
         [stacked]="riverStacked()"
         (stackToggle)="toggleRiverStack($event)"
       />
+      <h3>River owner kinds</h3>
+      <!-- F-074-T01: owner steps by kind on a queue's step icons and the pool's chips: 🧑‍🔧 to do, 🤔 to decide. -->
+      <div class="bx-stack bx-gap-2" data-testid="river-owner-kinds">
+        <bx-river
+          [queues]="['Queue A']"
+          [batches]="ownerKindBatches"
+          nowLabel="now 16:40"
+          [pool]="ownerKindPool"
+        />
+        <bx-river
+          lang="it"
+          [queues]="['Coda A']"
+          [batches]="ownerKindBatchesIt"
+          nowLabel="ora 16:40"
+          [pool]="ownerKindPoolIt"
+          [labels]="{
+            owner: 'tuo',
+            ownerDo: 'tuo da fare',
+            ownerDecide: 'tuo da decidere',
+            band: { steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+          }"
+        />
+      </div>
       <h3>River as the approved mock</h3>
       <bx-river
         data-testid="river-mock"
@@ -1320,6 +1346,17 @@ const SPRITE =
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
 
+      <h3>Nav bar</h3>
+      <!-- F-009-T04: a bottom route bar for phone apps; its words follow the language switch above. -->
+      <bx-nav-bar
+        class="nav-bar-demo"
+        data-testid="nav-bar"
+        [label]="demoLanguage() === 'it' ? 'Principale' : 'Main'"
+        [items]="navItems()"
+        [current]="navCurrent()"
+        (navigate)="$event.event.preventDefault(); navCurrent.set($event.item.href)"
+      />
+
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
         <bx-status-row label="Relay north" status="ok" tone="ok" detail="online · 12 ms">
@@ -1394,6 +1431,15 @@ const SPRITE =
           [rows]="groupRows"
           [folded]="groupFolds()[key] ?? []"
           (foldedChange)="setGroupFolds(key, $event)"
+        />
+      </div>
+      <!-- B-071-T01: subtotal rows with an empty first cell name their fold from a column or groupLabel. -->
+      <div data-testid="table-group-label-demo">
+        <bx-data-table
+          [label]="'Subtotals (' + key + ')'"
+          [columns]="subtotalColumns"
+          [rows]="subtotalRows"
+          groupLabelColumn="area"
         />
       </div>
       <!-- F-044-T06: icon heads with a tooltip, centred mark columns; F-044-T07: the selected row. -->
@@ -1758,6 +1804,9 @@ const SPRITE =
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
+    }
+    .nav-bar-demo {
+      max-inline-size: 390px;
     }
     .hint {
       font-size: var(--bx-font-size-sm);
@@ -2259,6 +2308,52 @@ export class App {
       },
     })),
   };
+  /** F-074-T01: owner steps by kind, in a queue's step icons and in the pool. */
+  protected readonly ownerKindBatches: readonly RiverBatch[] = [
+    {
+      id: 'ok-1',
+      label: 'A·9',
+      queue: 'Queue A',
+      zone: 'queued',
+      done: 1,
+      total: 4,
+      hoursLeft: 3,
+      status: 'waiting',
+      steps: [
+        { id: 'S-71', state: 'done' },
+        { id: 'S-72', state: 'todo', owner: 'do' },
+        { id: 'S-73', state: 'todo', owner: 'decide' },
+        { id: 'S-74', state: 'todo', owner: true },
+      ],
+    },
+  ];
+  protected readonly ownerKindBatchesIt: readonly RiverBatch[] = this.ownerKindBatches.map((b) => ({
+    ...b,
+    id: 'ok-it-1',
+    queue: 'Coda A',
+  }));
+  protected readonly ownerKindPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'ok-g',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-75', title: 'Flash the relay', meta: '1 h', owner: 'do' },
+        { id: 'S-76', title: 'Pick the relay name', meta: '0.5 h', owner: 'decide' },
+        { id: 'S-77', title: 'Check the colours', meta: '1 h', owner: true },
+      ],
+    },
+  ];
+  protected readonly ownerKindPoolIt: readonly RiverPoolGroup[] = [
+    {
+      id: 'ok-g',
+      label: '~22:00 oggi',
+      steps: [
+        { id: 'S-75', title: 'Aggiorna il relè', meta: '1 h', owner: 'do' },
+        { id: 'S-76', title: 'Scegli il nome del relè', meta: '0.5 h', owner: 'decide' },
+        { id: 'S-77', title: 'Controlla i colori', meta: '1 h', owner: true },
+      ],
+    },
+  ];
   protected readonly riverQueueBatches: readonly RiverBatch[] = [
     {
       ...this.batchBands[1]!,
@@ -3069,6 +3164,21 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-009-T04: the nav bar sample's routes, in English or Italian. */
+  protected readonly navItems = computed<readonly NavBarItem[]>(() =>
+    this.demoLanguage() === 'it'
+      ? [
+          { href: '#flights', icon: 'list', label: 'Voli' },
+          { href: '#calendar', icon: 'calendar', label: 'Calendario' },
+          { href: '#chat', icon: 'chat', label: 'Messaggi' },
+        ]
+      : [
+          { href: '#flights', icon: 'list', label: 'Flights' },
+          { href: '#calendar', icon: 'calendar', label: 'Calendar' },
+          { href: '#chat', icon: 'chat', label: 'Messages' },
+        ],
+  );
+  protected readonly navCurrent = signal('#flights');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
@@ -3360,6 +3470,20 @@ export class App {
     },
   ];
   protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];
+  /** B-071-T01: subtotal rows leave their first cell empty; the fold is named from the area column or `groupLabel`. */
+  protected readonly subtotalColumns: readonly TableColumn[] = [
+    { id: 'step', label: 'Step' },
+    { id: 'area', label: 'Area' },
+    { id: 'hours', label: 'Hours', align: 'end' },
+  ];
+  protected readonly subtotalRows: readonly TableRow[] = [
+    { id: 'sub:build', cells: { step: '', area: 'Build', hours: '5' } },
+    { id: 's-1', group: 'sub:build', cells: { step: 'S-1', area: 'Build', hours: '3' } },
+    { id: 's-2', group: 'sub:build', cells: { step: 'S-2', area: 'Build', hours: '2' } },
+    { id: 'sub:run', groupLabel: 'Run subtotal', cells: { step: '', area: '', hours: '1' } },
+    { id: 's-3', group: 'sub:run', cells: { step: 'S-3', area: 'Run', hours: '1' } },
+  ];
+
   protected readonly groupFolds = signal<Readonly<Record<string, readonly string[]>>>({});
   protected setGroupFolds(key: string, folded: readonly string[]): void {
     this.groupFolds.update((all) => ({ ...all, [key]: folded }));

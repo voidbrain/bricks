@@ -124,6 +124,7 @@ let nextDialogId = 0;
     }
     .heading {
       margin: 0;
+      font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-lg);
       line-height: var(--bx-line-height-tight);
     }
