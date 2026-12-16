@@ -11,6 +11,7 @@ import { BxOrderCard, type OrderLabels } from './order-card';
 import { BxChoiceCard, type ChoiceLabels } from './choice-card';
 import { BxFormCard, type FormLabels } from './form-card';
 import { BxBoardCard, type BoardLabels } from './board-card';
+import { BxListCard, type ListLabels } from './list-card';
 import { BxStatusCard } from './status-card';
 import { validateSurfaceResult, type SurfaceAnswer } from '@voidbrain/bricks/contract';
 
@@ -23,6 +24,7 @@ export interface SurfaceLabels {
   choice?: Partial<ChoiceLabels>;
   form?: Partial<FormLabels>;
   board?: Partial<BoardLabels>;
+  list?: Partial<ListLabels>;
 }
 
 /**
@@ -44,6 +46,7 @@ export interface SurfaceLabels {
     BxChoiceCard,
     BxFormCard,
     BxBoardCard,
+    BxListCard,
     BxBadge,
   ],
   template: `
@@ -55,6 +58,9 @@ export interface SurfaceLabels {
         }
         @case ('nerv-notice-card') {
           <bx-notice-card [surface]="r.surface" />
+        }
+        @case ('nerv-list-card') {
+          <bx-list-card [surface]="r.surface" [labels]="labels().list ?? {}" />
         }
         @case ('nerv-checklist-card') {
           <bx-checklist-card [surface]="r.surface" (itemToggle)="checklistToggle.emit($event)" />
