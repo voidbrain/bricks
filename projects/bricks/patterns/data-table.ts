@@ -99,13 +99,14 @@ export interface TableColumn {
   readonly icon?: string;
 }
 
-/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with. */
+/** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with; `groupLabel` (B-071-T01) names a group row's fold button. */
 export interface TableRow {
   readonly id: string;
   readonly cells: Readonly<Record<string, TableCell>>;
   readonly sort?: Readonly<Record<string, string | number>>;
   readonly expandable?: boolean;
   readonly group?: string;
+  readonly groupLabel?: string;
 }
 
 /** The active sort: a column id and a direction. */
@@ -224,7 +225,7 @@ function tokenColor(token: string | undefined): string | null {
                     <button
                       type="button"
                       class="fold"
-                      [attr.aria-label]="cellText(cell)"
+                      [attr.aria-label]="foldName(row)"
                       [attr.aria-expanded]="!isFolded(row.id)"
                       (click)="toggleFold(row.id)"
                     >
@@ -675,6 +676,8 @@ export class BxDataTable {
   readonly panelOpen = model<{ rowId: string; columnId: string | null } | null>(null);
   /** F-003-T09: ids of the group rows whose rows are folded away; bind two-way to keep them. */
   readonly folded = model<readonly string[]>([]);
+  /** B-071-T01: the column whose text names a group row's fold button; a row's `groupLabel` wins, the first cell is the fallback. */
+  readonly groupLabelColumn = input<string | null>(null);
   /** F-044-T07: the id of the row the host has selected, marked aria-current (a plain table has no selection pattern) and drawn selected; none by default. */
   readonly selectedRow = input<string | null>(null);
   readonly rowSelect = output<string>();
@@ -751,6 +754,18 @@ export class BxDataTable {
 
   protected cellText(cell: TableCell | undefined): string {
     return cellSortText(cell);
+  }
+
+  /** B-071-T01: never unnamed: groupLabel, the configured column, the first cell, then the row id. */
+  protected foldName(row: TableRow): string {
+    const column = this.groupLabelColumn();
+    const first = this.columns()[0]?.id;
+    return (
+      row.groupLabel ||
+      (column === null ? '' : this.cellText(row.cells[column])) ||
+      (first === undefined ? '' : this.cellText(row.cells[first])) ||
+      row.id
+    );
   }
 
   protected isFolded(rowId: string): boolean {

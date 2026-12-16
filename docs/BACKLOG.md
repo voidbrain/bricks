@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 231 h agent + 0.25 h owner across 133 open steps of 42 features and 28 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 243 h agent + 0.25 h owner across 141 open steps of 42 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1167,6 +1167,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-071"></a>[🐞 B-071](#top)
+
+**bx-data-table group row's fold button has no accessible name when the row's first cell is empty**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-071-T01 — Name a data-table group row's fold button from a configurable column or groupLabel, for 𖣂 NERV:F-198-T07 (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | In projects/bricks/patterns/data-table.ts (F-003-T09) the group row's fold button takes its aria-label from the row's first cell text (cellText(cell), line ~227). When that cell is empty, as in a subtotal row that leaves its first column blank, the button has no accessible name and axe fails (button-name). NERV F-198-T07 (Summary areas table: macro-area rows fold) needs the fold named even when the first cell is empty. Found 2026-12-16 while recording follow-ups; not yet seen failing in a NERV page. |
+| **Reproduce** | In the catalogue's data-table sample, give a group row an empty first cell (text '') and run axe on the table: the .fold button has no name. |
+| **Check** | A group row's fold button is named from a configurable column or a new TableRow groupLabel (the consumer chooses; groupLabel wins when set), falls back to the first cell, and is never unnamed; a spec committed failing first, a browser test with axe in every theme with an empty first cell, the style guide and catalogue sample updated; the release that carries it is named for 𖣂 NERV:F-198-T07. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-071-t01"></a>B-071-T01 — Name a data-table group row's fold button from a configurable column or groupLabel, for 𖣂 NERV:F-198-T07 | — | 0 h | 2 h | Implemented; verification pending | library | [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-071.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-071-T01: [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
 ### <a id="f-040"></a>[✨ F-040](#top)
 
 **Reconcile Bricks with project-harness v12.4.0, and bring the backlog ledger up to main**
@@ -1708,7 +1749,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h | — | [F-063-T01](#f-063-t01) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6.5 h | — | [F-063-T01](#f-063-t01) | 🤖 | — | — |
 
 💻 **→** Next: F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe (Implemented; verification pending).
 
@@ -1716,7 +1757,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|
 | **Issue** | Owner 2026-12-10 in chat: "blueprints all yes", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator `docs/ideas/blueprints.md`, "Evaluation (F-027-T05, 2026-12-10)"). Every UI part of the blueprint page is built in bricks first: a drop zone, a 3D viewer for STL, 3MF and GLB, and pads, pad-to-pad wires and a tone per item on the board surface. bricks 0.20.0 has no file or 3D viewer, and its board surface (F-021-T07) has boxes, notes, groups and arrows but no pads or tones. This record owns bricks' side only. |
 | **Reproduce** | In the catalogue there is no file drop zone, no 3D model viewer, and a board surface box has no pads, no wire from pad to pad and no per-item tone. |
-| **Check** | `F-043-T01` `bx-file-drop`, `F-043-T02` `bx-model-viewer` (three.js, lazily loaded entry point) and `F-043-T03` board surface pads, wires and tones, each with tests and axe, in a released version. |
+| **Check** | `F-043-T01` `bx-file-drop`, `F-043-T02` `bx-model-viewer` (three.js, lazily loaded entry point) and the Wiring board `bx-wiring-board` (`F-043-T03` pads and pad-to-pad wires, `F-043-T04` tones), its own board on the F-054 board engine, each with tests and axe, in a released version. |
 
 **Feature steps**
 
@@ -1724,8 +1765,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-063-T01](#f-063-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented |
 | 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 2 h | 0 h | 2 h | Planned | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
-| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Board surface: pads on a box, wires pad to pad, a tone per item | 1.5 h | 0 h | 1.5 h | Planned | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
-| 🔴 Large | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 4.5 h | 0 of 3 completed | | | | |
+| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Wiring board: pads and pad-to-pad wires | 2 h | 0 h | 2 h | Planned | — | [F-043-T04](#f-043-t04) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
+| 🟢 Small | <a id="f-043-t05"></a>F-043-T05 — Split queue/ba-1215: its parts other than the board go out in their own PRs from main | — | 0 h | 1 h | Planned | — | — | adoption | [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
+| 🟢 Small | <a id="f-043-t04"></a>F-043-T04 — Wiring board: a tone per part, pad or wire | — | 0 h | 0.5 h | Planned | [F-043-T03](#f-043-t03) | — | adoption | [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
+| 🔴 Large | **Total** | 5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 6.5 h | 0 of 5 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1734,12 +1777,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned. — |
+| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T04: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T05: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
 | Verification | Pending |
-| Reviewed | 2026-12-10 |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -2784,6 +2827,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-069"></a>[🐞 B-069](#top)
+
+**Flaky browser test: board shapes (F-054-T05) times out at its axe call in a merge train**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-069-T01 — Find why board shapes (F-054-T05) times out at axe in a train run and make it stable (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The catalogue browser test 'board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme' (e2e/catalogue.spec.ts:4539) failed once in the train run 49684925749 (merge train #446, PR #437 + #438, 2026-12-16 ~01:28 UTC) with 'Test timeout of 30000ms exceeded' and 'page.evaluate: Test timeout of 30000ms exceeded' at the AxeBuilder.analyze() call (spec line 4583), right after the lasso assertions; the run's browser suite took 1.2 h and 472 of 474 tests passed. The same train's PR run (refs/pull/446/head, run 49684919889) passed. The trains #445 (run 49684157431) and #447 (run 49698515017) did not fail in this test: both stopped earlier on check:conventions (five hand-built dialog/disclosure/combobox/toolbar findings), so the 'on and off in #445-#447' reading is only #446 on the logs. |
+| **Reproduce** | gh run view 49684925749 -R voidbrain/bricks --log-failed: failure 2) board shapes (F-054-T05), Test timeout of 30000ms exceeded at e2e/catalogue.spec.ts:4583. Not reproduced locally. |
+| **Check** | The test passes in 20 consecutive CI runs of the browser suite on main or trains, or its timeout cause (a slow runner, an axe call on a page left busy by the lasso, a shared worker) is found and fixed; no test is skipped or its assertion loosened. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-069-t01"></a>B-069-T01 — Find why board shapes (F-054-T05) times out at axe in a train run and make it stable | — | 0 h | 2 h | Implemented; verification pending | library | [PR #448](https://github.com/voidbrain/bricks/pull/448) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-069.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-069-T01: [PR #448](https://github.com/voidbrain/bricks/pull/448) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="b-070"></a>[🐞 B-070](#top)
+
+**Flaky browser test: calendar planner night chips (B-044-T02) at 320 px times out at its axe call in a merge train**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-070-T01 — Find why the calendar planner night chips test (B-044-T02) times out at axe in a train run and make it stable (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The catalogue browser test 'calendar planner night chips (B-044-T02): at 320 px a session and a night on one day keep their time inside the chip; axe decides its contrast; wider cells are unchanged' (e2e/catalogue.spec.ts:3530) failed once in the train run 49684925749 (merge train #446, 2026-12-16 ~01:13 UTC) with 'Test timeout of 30000ms exceeded' and 'browserContext.newPage: Target page, context or browser has been closed' at the AxeBuilder call (spec line 3557); the same run lost the board shapes test (B-069) 15 minutes later, in a browser suite that took 1.2 h. The same train's PR run (run 49684919889) passed. B-044-T02 itself is closed as decided (the overlap is accepted), but this test stays in the suite and flakes. Trains #445 and #447 did not fail in it (both stopped on check:conventions). |
+| **Reproduce** | gh run view 49684925749 -R voidbrain/bricks --log-failed: failure 1) calendar planner night chips (B-044-T02), Test timeout of 30000ms exceeded at e2e/catalogue.spec.ts:3557. Not reproduced locally. |
+| **Check** | The test passes in 20 consecutive CI runs of the browser suite, or its timeout cause is found and fixed (compare B-068-T01's 90 s timeout for the every-theme axe groups); no test is skipped or its assertion loosened. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-070-t01"></a>B-070-T01 — Find why the calendar planner night chips test (B-044-T02) times out at axe in a train run and make it stable | — | 0 h | 2 h | Implemented; verification pending | library | [PR #448](https://github.com/voidbrain/bricks/pull/448) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-070.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-070-T01: [PR #448](https://github.com/voidbrain/bricks/pull/448) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
 ### <a id="f-003"></a>[✨ F-003](#top)
 
 **Components, patterns and the live-view helper, on demand**
@@ -2935,56 +3060,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-12-06 |
-
-</details>
-
----
-
-### <a id="f-009"></a>[✨ F-009](#top)
-
-**FPVBuddy adoption: what bricks ships for FPVBuddy**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it (Planned).
-
-| | |
-|---|---|
-| **Issue** | FPVBuddy is on Angular 21; bricks' peer range is Angular ^22.3.0, so FPVBuddy installs bricks only after its own Angular 21 → 22 upgrade (FPVBuddy's backlog). bricks does not wait on it: the inventory and the note can be ready first. This record owns bricks' side only. |
-| **Reproduce** | FPVBuddy has its own styles and components on Angular 21. |
-| **Check** | An inventory of FPVBuddy's UI mapped to bricks; a migration note stating the Angular 22 prerequisite, in a released version. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | — |
-| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — bx-button fills its container's width when asked (a block button) | 1 h | 0 h | 1 h | Planned | adoption | [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded |
-| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h | 1 of 3 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-009-t01"></a>F-009-T01 — Inventory FPVBuddy's UI against bricks | 2 h | 0 h | Completed | [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-009.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-009-T01: [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented · F-009-T03: [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
 
 </details>
 
@@ -3287,7 +3362,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet (Implemented; verification pending).
 
@@ -3303,7 +3378,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-067-t01"></a>F-067-T01 — Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet | 1 h | 0 h | 1 h | Implemented; verification pending | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0 |
 | 🟢 Small | <a id="f-067-t02"></a>F-067-T02 — Markdown editor: write notes in Markdown with a preview | 1 h | 0 h | 1 h | Implemented; verification pending | adoption | [PR #370](https://github.com/voidbrain/bricks/pull/370) planned; [PR #432](https://github.com/voidbrain/bricks/pull/432) implemented, branch queue/bu-1215; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0 |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | |
+| 🟢 Small | <a id="f-067-t03"></a>F-067-T03 — Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01 | — | 0 h | 1 h | Planned | library | — |
+| 🟡 Medium | **Total** | 2 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -3452,9 +3528,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-074-T01 — Owner kind on folded queue icons and pool marks (Planned).
+💻 **→** Next: F-074-T01 — Owner kind on folded queue icons and pool marks (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3464,10 +3540,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-074-t01"></a>F-074-T01 — Owner kind on folded queue icons and pool marks | — | 0 h | 1.5 h | Planned | library |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-074-t01"></a>F-074-T01 — Owner kind on folded queue icons and pool marks | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -3476,7 +3552,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-074-T01: [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
@@ -3523,6 +3599,58 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-009"></a>[✨ F-009](#top)
+
+**FPVBuddy adoption: what bricks ships for FPVBuddy**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it (Planned).
+
+| | |
+|---|---|
+| **Issue** | FPVBuddy is on Angular 21; bricks' peer range is Angular ^22.3.0, so FPVBuddy installs bricks only after its own Angular 21 → 22 upgrade (FPVBuddy's backlog). bricks does not wait on it: the inventory and the note can be ready first. This record owns bricks' side only. |
+| **Reproduce** | FPVBuddy has its own styles and components on Angular 21. |
+| **Check** | An inventory of FPVBuddy's UI mapped to bricks; a migration note stating the Angular 22 prerequisite, in a released version. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-009-t02"></a>F-009-T02 — Migration note for FPVBuddy (after its Angular 22 upgrade) and the release that carries it | 2 h | 0 h | 2 h | Planned | adoption | — |
+| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — bx-button fills its container's width when asked (a block button) | 1 h | 0 h | 1 h | Planned | adoption | [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded |
+| 🟡 Medium | <a id="f-009-t04"></a>F-009-T04 — bx-nav-bar: a bottom route bar for phone apps | — | 0 h | 2 h | Implemented; verification pending | adoption | [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded |
+| 🟢 Small | <a id="f-009-t05"></a>F-009-T05 — A display (headline) font token | — | 0 h | 1 h | Implemented; verification pending | adoption | [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded |
+| 🔴 Large | **Total** | 5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 6 h | 1 of 5 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-009-t01"></a>F-009-T01 — Inventory FPVBuddy's UI against bricks | 2 h | 0 h | Completed | [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-009.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-009-T01: [PR #136](https://github.com/voidbrain/bricks/pull/136) implemented · F-009-T03: [PR #366](https://github.com/voidbrain/bricks/pull/366) recorded · F-009-T04: [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded · F-009-T05: [PR #450](https://github.com/voidbrain/bricks/pull/450) recorded; [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
 
 </details>
 
