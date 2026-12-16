@@ -60,6 +60,24 @@ const TABLE_ROWS: readonly TableRow[] = [
       (foldedChange)="setGroupFolds(key(), $event)"
     />
   </div>
+  <!-- F-044-T06: icon heads with a tooltip, centred mark columns; F-044-T07: the selected row. -->
+  <div class="bx-stack bx-gap-2" data-testid="table-icon-demo">
+    <bx-data-table
+      [label]="'Project health (' + key() + ')'"
+      [columns]="healthColumns"
+      [rows]="healthRows"
+      [selectable]="true"
+      [selectedRow]="healthSelected()[key()] ?? null"
+      (rowSelect)="selectHealth(key(), $event)"
+    />
+    <bx-data-table
+      lang="it"
+      [label]="'Salute dei progetti (' + key() + ')'"
+      [columns]="healthColumnsIt"
+      [rows]="healthRowsIt"
+      selectedRow="antenna"
+    />
+  </div>
   <div data-testid="table-records-demo">
     <bx-data-table
       [label]="'Records (' + key() + ')'"
@@ -108,6 +126,72 @@ export class CatFilterBarAndDataTableSection {
         (!channel || row.cells['channel'] === channel),
     );
   });
+  /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
+  protected readonly healthColumns: readonly TableColumn[] = [
+    { id: 'project', label: 'Project', sortable: true },
+    {
+      id: 'rules',
+      label: 'Keep the rules working',
+      hint: "Whether the project's rules and checks still catch what they should",
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: 'The last run on main', icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthColumnsIt: readonly TableColumn[] = [
+    { id: 'project', label: 'Progetto', sortable: true },
+    {
+      id: 'rules',
+      label: 'Regole funzionanti',
+      hint: 'Se le regole e i controlli del progetto colgono ancora ciò che devono',
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: "L'ultima esecuzione su main", icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthRows: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Green' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Yes' },
+        ci: { kind: 'mark', state: 'due', label: 'Running' },
+      },
+    },
+  ];
+  protected readonly healthRowsIt: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Verde' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Sì' },
+        ci: { kind: 'mark', state: 'due', label: 'In corso' },
+      },
+    },
+  ];
+  /** F-044-T07: the selected health row per theme section, chosen by a click on its first cell. */
+  protected readonly healthSelected = signal<Readonly<Record<string, string>>>({});
+  protected selectHealth(key: string, id: string): void {
+    this.healthSelected.update((all) => ({ ...all, [key]: id }));
+  }
   /**
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
    * from a slot (Radio) or, F-044-T02, any colour token (Mast).

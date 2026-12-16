@@ -30,6 +30,18 @@ import {
     (nightSelect)="calendarEvent.set('night: ' + $event.id)"
   />
   <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+  <h4>Draft steps in a night, in Italian (F-029-T14)</h4>
+  <bx-calendar
+    data-testid="calendar-drafts-it"
+    lang="it"
+    [label]="'Notti (' + key() + ')'"
+    anchorDate="2026-12-07"
+    [weekdayNames]="['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']"
+    [dayMarks]="false"
+    draftLabel="Bozza"
+    moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
+    [nightSlots]="calendarDraftsIt"
+  />
   <h4>Planner (week and month, the same cells)</h4>
   <bx-calendar
     data-testid="calendar-planner"
@@ -125,10 +137,28 @@ export class CatCalendarSection {
     {
       id: 'N-2',
       date: '2026-12-13',
-      items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
+      items: [
+        'F-07 · Rebuild the search index',
+        { id: 'I-2', title: 'Sort the parts list' },
+        // F-029-T14: a draft waiting for Confirm, dashed and said in words.
+        { id: 'I-3', title: 'Tidy the logs', duration: '1 h', draft: true },
+      ],
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+    },
+  ];
+  /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
+  protected readonly calendarDraftsIt: CalendarNightSlot[] = [
+    {
+      id: 'IT-N1',
+      date: '2026-12-09',
+      items: [
+        { id: 'IT-1', title: 'Riordina i log', duration: '1 h', draft: true },
+        { id: 'IT-2', title: "Ricostruisci l'indice" },
+      ],
+      hours: 4,
+      model: 'locale',
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
