@@ -30,7 +30,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 451,
+      "note": "PR (queue QB2)"
+    }
+  ],
   "areas": [
     "library"
   ]
