@@ -313,6 +313,26 @@ test.describe('catalogue', () => {
     }
   });
 
+  test("F-084-T01: bx-status-card says its status in the page's words, the prefix in the badge's accessible name; axe in every theme", async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="status-labels"]`);
+      await expect(demo.getByRole('status')).toHaveText([
+        'Stato: ok',
+        'Stato: in attesa',
+        'Status: error',
+      ]);
+      // A status role takes no name from its content: the accessibility tree reads the live region's text, prefix included.
+      expect(await demo.getByRole('status').first().ariaSnapshot()).toBe('- status: "Stato: ok"');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="status-labels"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('F-061-T03: a pressed bx-button with an icon and a name carries aria-pressed, flips by keyboard and passes axe in every theme', async ({
     page,
   }) => {
@@ -1156,6 +1176,27 @@ test.describe('catalogue', () => {
       expect(await chart.locator('svg defs pattern').count()).toBeGreaterThanOrEqual(10);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="stacked-eleven"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('F-081-T01: a line chart with a missing point breaks its line there, draws no marker and says No data in the table; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const selector = `section[data-bx-theme="${theme}"] [data-testid="line-chart-gap"]`;
+      const chart = page.locator(selector);
+      const d = await chart.locator('path.line').getAttribute('d');
+      expect(d?.match(/M/g)?.length, theme).toBe(2);
+      await expect(chart.locator('g.datum')).toHaveCount(4);
+      const cells = await chart
+        .locator('table.data-table tbody td')
+        .evaluateAll((list) => list.map((c) => c.textContent?.trim()));
+      expect(cells, theme).toContain('No data');
+      const results = await new AxeBuilder({ page })
+        .include(selector)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);

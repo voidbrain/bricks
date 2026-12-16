@@ -122,11 +122,11 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { placeholder, samples } from './samples';
+import { placeholder, samples, status as statusSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -204,6 +204,7 @@ const SPRITE =
     BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
+    BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
     BxNavBar,
@@ -1544,6 +1545,15 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <bx-line-chart
+          data-testid="line-chart-gap"
+          [label]="'Probe readings with a missing reading (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          [series]="lineGapSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
         <bx-line-chart
           data-testid="line-chart-week"
@@ -1660,6 +1670,13 @@ const SPRITE =
         }
       </div>
       <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
+
+      <h3>Status card in the page's words</h3>
+      <div class="grid" data-testid="status-labels">
+        <bx-status-card [surface]="statusLabelSamples.ok" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.waiting" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.error" [labels]="{ status: 'Status' }" />
+      </div>
     </ng-template>
   `,
   styles: `
@@ -2034,6 +2051,21 @@ export class App {
         { x: Date.UTC(2026, 10, 27, 9, 0), y: 20.4 },
         { x: Date.UTC(2026, 10, 27, 12, 0), y: 21.2 },
         { x: Date.UTC(2026, 10, 27, 15, 0), y: 20.7 },
+      ],
+    },
+  ];
+  /** F-081-T01: the 09:00 reading is missing, so the line breaks there. */
+  protected readonly lineGapSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-gap',
+      name: 'Canopy',
+      tone: 'accent',
+      points: [
+        { x: Date.UTC(2026, 10, 27, 6, 0), y: 21.4 },
+        { x: Date.UTC(2026, 10, 27, 7, 30), y: 22.0 },
+        { x: Date.UTC(2026, 10, 27, 9, 0), y: null },
+        { x: Date.UTC(2026, 10, 27, 12, 0), y: 24.6 },
+        { x: Date.UTC(2026, 10, 27, 15, 0), y: 22.8 },
       ],
     },
   ];
@@ -3260,7 +3292,7 @@ export class App {
   }
   /**
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
-   * from a slot (Radio) or, F-044-T02, any colour token (Mast).
+   * from a slot (Radio) or, F-044-T02, any colour token (Mast). F-042-T02: Relay's icon cell takes a chart tone.
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
   /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
@@ -3340,7 +3372,7 @@ export class App {
       id: 'relay',
       expandable: true,
       cells: {
-        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        project: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'violet' },
         area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
         steps: '3',
         checked: '1 Jan',
@@ -3509,6 +3541,20 @@ export class App {
   protected readonly tableSort = signal('none');
   /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
   protected readonly imagePattern = /^data:image\/svg\+xml,/;
+  /** F-084-T01: bx-status-card in Italian, as 𖣂 NERV's chat says it ("Stato: ok"); the third card in English. */
+  protected readonly statusItalian = {
+    status: 'Stato',
+    ok: 'ok',
+    waiting: 'in attesa',
+    error: 'errore',
+    fallbackTitle: 'Stato',
+    invalid: 'Superficie non valida',
+  };
+  protected readonly statusLabelSamples = {
+    ok: statusSample('Nodo', 'Ultimo battito 12 s fa.', 'ok'),
+    waiting: statusSample('Backup', 'In coda dopo la sincronizzazione notturna.', 'waiting'),
+    error: statusSample('Printer', 'No answer on the local network.', 'error'),
+  };
   protected readonly imageChoice = signal('');
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
