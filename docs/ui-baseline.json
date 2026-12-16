@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "total": 447,
+  "files": {
+    "projects/bricks/components/calendar.ts": {
+      "tokens": 2
+    },
+    "projects/bricks/components/chat.ts": {
+      "dialog": 1,
+      "tokens": 2
+    },
+    "projects/bricks/components/icon-button.ts": {
+      "switch": 2,
+      "tokens": 1
+    },
+    "projects/bricks/components/river.ts": {
+      "tokens": 1
+    },
+    "projects/bricks/components/search-popover.ts": {
+      "combobox": 1
+    },
+    "projects/bricks/components/step-card.ts": {
+      "tokens": 2
+    },
+    "projects/bricks/components/work-graph.ts": {
+      "tokens": 1
+    },
+    "projects/bricks/styles/foundations.css": {
+      "tokens": 7
+    },
+    "projects/bricks/styles/themes/accents.css": {
+      "tokens": 62
+    },
+    "projects/bricks/styles/themes/base.css": {
+      "tokens": 43
+    },
+    "projects/bricks/styles/themes/eva.css": {
+      "tokens": 49
+    },
+    "projects/bricks/styles/themes/plain.css": {
+      "tokens": 43
+    },
+    "projects/bricks/styles/themes/simple.css": {
+      "tokens": 43
+    },
+    "projects/bricks/styles/tokens.css": {
+      "tokens": 180
+    },
+    "projects/bricks/surfaces/board-card.ts": {
+      "disclosure": 1,
+      "toolbar": 1
+    },
+    "projects/catalogue/src/app/app.ts": {
+      "tokens": 4,
+      "toolbar": 1
+    }
+  }
+}
