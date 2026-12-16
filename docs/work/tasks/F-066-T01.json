@@ -4,7 +4,7 @@
   "parent": "F-066",
   "title": "nerv-list-card surface and component, failing spec first",
   "goal": "nerv-list-card surface and component, failing spec first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A nerv-list-card surface (title plus rows of label, detail and status) in the contract schemas and validateSurfaceResult, rendered by a bx- component; catalogue, axe, every theme; style-guide line"
   ],
@@ -34,6 +34,14 @@
     {
       "pr": 368,
       "note": "recorded"
+    },
+    {
+      "pr": 429,
+      "note": "implemented, queue BV"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
     }
   ],
   "areas": [

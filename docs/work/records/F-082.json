@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-082",
+  "kind": "feature",
+  "title": "Board: a freehand pen layer (pointer and pen strokes, undo, erase)",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

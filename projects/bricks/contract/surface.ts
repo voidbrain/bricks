@@ -17,6 +17,7 @@ export const REGISTERED_COMPONENTS = [
   'nerv-owner-check-card',
   'nerv-form-card',
   'nerv-board-card',
+  'nerv-list-card',
 ] as const;
 export type RegisteredComponent = (typeof REGISTERED_COMPONENTS)[number];
 
@@ -24,6 +25,20 @@ export interface StatusSurface {
   version: 1;
   component: 'nerv-status-card';
   props: { title: string; detail: string; status: 'ok' | 'waiting' | 'error' };
+}
+
+/** F-066-T01: a list row's status, the same words as `nerv-status-card`'s. */
+export const LIST_ROW_STATUSES = ['ok', 'waiting', 'error'] as const;
+export type ListRowStatus = (typeof LIST_ROW_STATUSES)[number];
+
+/** F-066-T01 (for 🚁 FPVBuddy:F-009-T03's battery packs): a title and rows that each carry their own status. */
+export interface ListSurface {
+  version: 1;
+  component: 'nerv-list-card';
+  props: {
+    title: string;
+    rows: { id: string; label: string; detail?: string; status: ListRowStatus }[];
+  };
 }
 
 export interface NoticeSurface {
@@ -327,7 +342,8 @@ export type Surface =
   | OrderSurface
   | ChoiceSurface
   | FormSurface
-  | BoardSurface;
+  | BoardSurface
+  | ListSurface;
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
@@ -904,6 +920,41 @@ export const wiringBoardSchema = {
   },
 } as const;
 
+/** Also checked in code: unique row ids. */
+export const listSurfaceSchema = {
+  type: 'object',
+  required: ['version', 'component', 'props'],
+  additionalProperties: false,
+  properties: {
+    version: { const: 1 },
+    component: { const: 'nerv-list-card' },
+    props: {
+      type: 'object',
+      required: ['title', 'rows'],
+      additionalProperties: false,
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 120 },
+        rows: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 50,
+          items: {
+            type: 'object',
+            required: ['id', 'label', 'status'],
+            additionalProperties: false,
+            properties: {
+              id: { type: 'string', minLength: 1, maxLength: 120 },
+              label: { type: 'string', minLength: 1, maxLength: 200 },
+              detail: { type: 'string', maxLength: 300 },
+              status: { enum: LIST_ROW_STATUSES },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 /** Every surface schema, by component id. */
 export const SURFACE_SCHEMAS = {
   'nerv-status-card': statusSurfaceSchema,
@@ -918,6 +969,7 @@ export const SURFACE_SCHEMAS = {
   'nerv-owner-check-card': ownerCheckSurfaceSchema,
   'nerv-form-card': formSurfaceSchema,
   'nerv-board-card': boardSurfaceSchema,
+  'nerv-list-card': listSurfaceSchema,
 } as const satisfies Record<RegisteredComponent, unknown>;
 
 export const FORBIDDEN_SURFACE_KEYS = [
@@ -1105,6 +1157,24 @@ function proposalProps(p: unknown): ProposalSurface['props'] {
       : {}),
     ...('preview' in props ? { preview: text(props['preview'], 'preview', 1, 4000) } : {}),
   };
+}
+
+function listProps(p: unknown): ListSurface['props'] {
+  const props = fields(p, 'list', ['title', 'rows']);
+  const rows = list(props['rows'], 'rows', 1, 50).map((raw) => {
+    const row = fields(raw, 'row', ['id', 'label', 'status'], ['detail']);
+    return {
+      id: text(row['id'], 'row id', 1, 120),
+      label: text(row['label'], 'row label', 1, 200),
+      ...('detail' in row ? { detail: text(row['detail'], 'row detail', 0, 300) } : {}),
+      status: oneOf(row['status'], 'row status', LIST_ROW_STATUSES),
+    };
+  });
+  unique(
+    rows.map((r) => r.id),
+    'row id',
+  );
+  return { title: text(props['title'], 'title', 1, 120), rows };
 }
 
 function ownerCheckProps(p: unknown): OwnerCheckSurface['props'] {
@@ -2100,6 +2170,8 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: ownerCheckProps(p) } };
     if (comp === 'nerv-form-card')
       return { ok: true, surface: { version: 1, component: comp, props: formProps(p) } };
+    if (comp === 'nerv-list-card')
+      return { ok: true, surface: { version: 1, component: comp, props: listProps(p) } };
     if (comp === 'nerv-board-card') {
       const version = value['version'] as BoardVersion;
       return { ok: true, surface: { version, component: comp, props: boardProps(p, version) } };
