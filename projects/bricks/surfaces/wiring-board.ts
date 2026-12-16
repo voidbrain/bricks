@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { BxButton, BxCard, BxIconButton } from '@voidbrain/bricks/components';
+import { BxButton, BxCard, BxIconButton, BxToolbar } from '@voidbrain/bricks/components';
 import {
   applyBoardOps,
   boardProps,
@@ -120,13 +120,13 @@ let nextWiringId = 0;
  */
 @Component({
   selector: 'bx-wiring-board',
-  imports: [BxCard, BxButton, BxIconButton],
+  imports: [BxCard, BxButton, BxIconButton, BxToolbar],
   template: `
     @let l = words();
     <bx-card [label]="title()">
       <h3 class="title">{{ title() }}</h3>
       @if (state(); as b) {
-        <div class="toolbar" role="toolbar" [attr.aria-label]="title()">
+        <bx-toolbar class="toolbar" [label]="title()">
           @if (!b.readOnly) {
             <bx-button size="sm" (pressed)="addPart()">{{ l.addPart }}</bx-button>
           }
@@ -135,7 +135,7 @@ let nextWiringId = 0;
           </bx-button>
           <bx-button size="sm" [disabled]="zoomAt() === 0" (pressed)="zoomBy(-1)">{{ l.zoomOut }}</bx-button>
           <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
-        </div>
+        </bx-toolbar>
         @if (editing(); as e) {
           <label class="label-edit">
             <span>{{ l.labelField }}</span>
