@@ -262,7 +262,9 @@
       "docs/backlog/step-fields.md",
       "docs/agents/audit-outputs.md",
       "docs/agents/parallel-work-queues.md",
-      "docs/agents/parallel-work-landing.md"
+      "docs/agents/parallel-work-landing.md",
+      "docs/backlog/records-json.md",
+      "docs/agents/parallel-work-tasks.md"
     ]
   },
   "audit": {
