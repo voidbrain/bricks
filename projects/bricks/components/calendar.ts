@@ -80,6 +80,14 @@ export interface CalendarMarkLabels {
 }
 
 const MARK_LABELS: CalendarMarkLabels = { off: 'Day off', holiday: 'Holiday', mark: 'Mark days' };
+
+/** F-029-T15: the view buttons' words; English by default, the host passes its own. */
+export interface CalendarViewLabels {
+  readonly week: string;
+  readonly month: string;
+  /** The name of the view buttons' group; by default the calendar's `label` and " view". */
+  readonly group?: string;
+}
 const MARK_ICONS: Record<CalendarMarkKind, string> = { off: 'day-off', holiday: 'holiday' };
 const MARK_KINDS: readonly CalendarMarkKind[] = ['off', 'holiday'];
 
@@ -203,7 +211,7 @@ function mondayOf(day: number): number {
           <span class="bx-cal-title">{{ label() }}</span>
         }
         <div class="bx-cal-tools">
-          <div class="bx-cal-group" role="group" [attr.aria-label]="label() + ' view'">
+          <div class="bx-cal-group" role="group" [attr.aria-label]="viewWords().group ?? label() + ' view'">
             <button
               type="button"
               class="bx-cal-btn"
@@ -212,7 +220,7 @@ function mondayOf(day: number): number {
               data-cal-view="week"
               (click)="view.set('week')"
             >
-              Week
+              {{ viewWords().week }}
             </button>
             <button
               type="button"
@@ -222,7 +230,7 @@ function mondayOf(day: number): number {
               data-cal-view="month"
               (click)="view.set('month')"
             >
-              Month
+              {{ viewWords().month }}
             </button>
           </div>
           @if (dayMarks()) {
@@ -861,6 +869,12 @@ export class BxCalendar {
   protected readonly markKinds = MARK_KINDS;
   protected readonly markIcon = MARK_ICONS;
   protected readonly words = computed(() => ({ ...MARK_LABELS, ...this.markLabels() }));
+  readonly viewLabels = input<Partial<CalendarViewLabels>>({});
+  protected readonly viewWords = computed(() => ({
+    week: 'Week',
+    month: 'Month',
+    ...this.viewLabels(),
+  }));
 
   /** B-010-T01: the weekday names, Monday first (English by default). */
   readonly weekdayNames = input<readonly string[]>(WEEKDAYS);

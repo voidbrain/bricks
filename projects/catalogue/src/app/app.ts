@@ -1195,6 +1195,7 @@ const SPRITE =
         [weekdayNames]="['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']"
         [dayMarks]="false"
         draftLabel="Bozza"
+        [viewLabels]="{ week: 'Settimana', month: 'Mese', group: 'Vista delle notti' }"
         moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
         [nightSlots]="calendarDraftsIt"
       />
