@@ -21,6 +21,10 @@ describe('tokens', () => {
     );
   });
 
+  it('lists a display (headline) font as a semantic token (F-009-T05; the browser suite checks every theme declares it)', () => {
+    expect(SEMANTIC_TOKENS).toContain('--bx-font-display');
+  });
+
   it('wraps a token in var()', () => {
     expect(cssVar('--bx-accent')).toBe('var(--bx-accent)');
   });

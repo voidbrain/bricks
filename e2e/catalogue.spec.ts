@@ -254,6 +254,26 @@ test.describe('catalogue', () => {
     });
   }
 
+  test('F-009-T05: card titles and dialog headings take --bx-font-display, which keeps the theme font until a theme sets it', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const font = (el: Element) => getComputedStyle(el).fontFamily;
+      const display = [
+        section.locator('bx-card .title').first(),
+        section.locator('bx-dialog .heading').first(),
+      ];
+      for (const el of display)
+        expect(await el.evaluate(font), theme).toBe(await section.evaluate(font));
+      await section.evaluate((el: HTMLElement) =>
+        el.style.setProperty('--bx-font-display', 'Georgia, serif'),
+      );
+      for (const el of display) expect(await el.evaluate(font), theme).toBe('Georgia, serif');
+      await section.evaluate((el: HTMLElement) => el.style.removeProperty('--bx-font-display'));
+    }
+  });
+
   test('a theme changes colours, not components', async ({ page }) => {
     const bg = (theme: string) =>
       page
