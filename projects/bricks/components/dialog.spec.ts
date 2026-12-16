@@ -285,6 +285,17 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     expect(widths).toEqual([start, start + 16, Number(handle().getAttribute('aria-valuemin'))]);
   });
 
+  it('F-006-T26: opening again tells the width again, even unchanged', () => {
+    const { fixture, open } = setupSide();
+    const widths = fixture.componentInstance.widths;
+    open();
+    fixture.componentInstance.open.set(false);
+    fixture.detectChanges();
+    open();
+    expect(widths.length).toBe(2);
+    expect(widths[1]).toBe(widths[0]);
+  });
+
   it('F-006-T26: a modal dialog does not tell a width', () => {
     const { fixture } = setup();
     const dialog = fixture.debugElement.query(By.directive(BxDialog)).componentInstance as BxDialog;

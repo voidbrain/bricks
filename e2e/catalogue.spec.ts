@@ -6070,6 +6070,23 @@ test.describe('catalogue', () => {
     await expect(sheet.getByRole('separator')).toHaveCount(0);
   });
 
+  test('F-006-T26: a side sheet tells its host its width when it opens and when it is resized', async ({
+    page,
+  }) => {
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="side-sheet-demo"]');
+    await demo.getByRole('button', { name: 'Relay north (base)' }).click();
+    const sheet = demo.getByRole('dialog');
+    const handle = sheet.getByRole('separator');
+    const width = sheet.getByTestId('side-sheet-width');
+    const start = Number(await handle.getAttribute('aria-valuenow'));
+    await expect(width).toHaveText(`Width ${start} px`);
+    expect(Math.abs((await sheet.boundingBox())!.width - start)).toBeLessThanOrEqual(1);
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(width).toHaveText(`Width ${start + 16} px`);
+    expect(Math.abs((await sheet.boundingBox())!.width - (start + 16))).toBeLessThanOrEqual(1);
+  });
+
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({
     page,
   }) => {

@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "bx-dialog: the side sheet tells its host its width",
   "goal": "A host makes room beside the side sheet without measuring the dialog itself",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For 𖣂 NERV:F-178-T04 (PR #1797, web/src/work-graph.ts --wg-sheet-room, owner 2026-12-16 'room'): the open sheet never covers the Workshop, so NERV measures the sheet's dialog with a ResizeObserver because Bricks keeps the width inside bx-dialog",
     "A side bx-dialog emits its width in px (an output) when it opens and whenever the handle (pointer or keys) changes it, once a change; a modal dialog emits nothing; spec failing first; catalogue demo shows the width; CHANGELOG under Unreleased; style guide row"
@@ -25,7 +25,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
     "agentHours": 0.5
