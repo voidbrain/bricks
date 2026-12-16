@@ -691,8 +691,9 @@ describe('BxRiver', () => {
       x.landed ? x : { ...x, label: 'Train #9', started: '22:10', expectedMerge: 'about 22:40' },
     );
     const { el } = make({ batches: trainBatches, trains: t, trainMeter: false });
+    // F-033-T32 (deliberate change): the zone head writes the train lowercase, as the mock.
     expect(el.querySelector('.bx-rv-landing-count')?.textContent?.trim()).toBe(
-      'Train #9 · 1 of 3 merged',
+      'train #9 · 1 of 3 merged',
     );
     const head = el.querySelector('.bx-rv-train-head')!;
     expect(head.querySelector('.bx-rv-train-eta')?.textContent?.trim()).toBe(
@@ -704,6 +705,38 @@ describe('BxRiver', () => {
       'partito 22:10 · about 22:40',
     );
     expect(it.querySelector('[data-zone="landing"] bx-meter')).not.toBeNull();
+  });
+  // F-033-T32 (𖣂 NERV:F-181-T42): the train head as mock2-1440.png, the zone head's train words lowercase.
+  it('heads a landing train with its plain bold name, no badge, then muted "· started", the zone head lowercase', () => {
+    const t = trains.map((x) =>
+      x.landed ? x : { ...x, label: 'Train #9', started: '22:10', expectedMerge: 'about 22:40' },
+    );
+    const { fixture, el } = make({ batches: trainBatches, trains: t });
+    const head = el.querySelector('[data-zone="landing"] .bx-rv-train-head')!;
+    const open = head.querySelector<HTMLButtonElement>('button.bx-rv-train-open')!;
+    expect(open.querySelector('bx-badge')).toBeNull();
+    expect(open.querySelector('.bx-rv-train-label')?.textContent?.trim()).toBe('Train #9');
+    // Still one button that emits trainOpen, its checks in its accessible name.
+    expect(flat(open)).toBe('Train #9 running');
+    const opened: string[] = [];
+    fixture.componentInstance.trainOpen.subscribe((x) => opened.push(x.id));
+    open.click();
+    expect(opened).toEqual(['t4']);
+    expect(flat(head)).toBe('Train #9 running · started 22:10 · about 22:40');
+    expect(head.querySelector('.bx-rv-train-sep')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('[data-zone="landing"] bx-meter')).not.toBeNull();
+    expect(el.querySelector('.bx-rv-landing-count')?.textContent?.trim()).toBe(
+      'train #9 · 1 of 3 merged',
+    );
+    // The host's own words for the zone head (Italian).
+    const it = make({
+      batches: trainBatches,
+      trains: t.map((x) => (x.landed ? x : { ...x, zoneLabel: 'treno #9' })),
+      labels: { merged: '{merged} di {total} uniti' },
+    }).el;
+    expect(it.querySelector('.bx-rv-landing-count')?.textContent?.trim()).toBe(
+      'treno #9 · 1 di 3 uniti',
+    );
   });
 });
 
@@ -1334,8 +1367,9 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     ]);
     const { el } = make({ trains: [detailedTrain] });
     const train = el.querySelector('[data-zone="landing"] [data-train-id="t-ci"]')!;
+    // F-033-T32 (deliberate change): a muted '·' before the reruns and the times, as NERV's mock.
     expect(flat(train.querySelector('.bx-rv-train-head'))).toBe(
-      'Train 11 running 2 reruns expected ~17:05',
+      'Train 11 running · 2 reruns · expected ~17:05',
     );
     const prs = [...train.querySelectorAll('.bx-rv-pr')];
     expect(prs.map((p) => flat(p))).toEqual([
@@ -1375,7 +1409,7 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
       flat(
         make({ trains: [{ ...detailedTrain, reruns: 0 }] }).el.querySelector('.bx-rv-train-head'),
       ),
-    ).toBe('Train 11 running 0 reruns expected ~17:05');
+    ).toBe('Train 11 running · 0 reruns · expected ~17:05'); // F-033-T32: the '·' separators
     const { el } = make({
       trains: [{ ...detailedTrain, reruns: 1 }],
       labels: {
@@ -1393,7 +1427,7 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     });
     const train = el.querySelector('[data-zone="landing"] [data-train-id="t-ci"]')!;
     expect(flat(train.querySelector('.bx-rv-train-head'))).toBe(
-      'Train 11 running 1 riesecuzione expected ~17:05',
+      'Train 11 running · 1 riesecuzione · expected ~17:05', // F-033-T32: the '·' separators
     );
     expect([...train.querySelectorAll('.bx-rv-job')].map((j) => flat(j))).toEqual([
       'Linux passato',
