@@ -15,6 +15,8 @@ export interface CalendarItem {
   readonly duration?: string;
   /** One line, cut with an ellipsis when it does not fit. */
   readonly description?: string;
+  /** F-029-T14: a draft step waiting for Confirm: its card is dashed and says so in `draftLabel`'s words. */
+  readonly draft?: boolean;
 }
 
 /** F-029-T08: the headings of a day's two lanes, the owner's sessions and the night runs. */
@@ -155,13 +157,14 @@ export function calendarItemCards(items: readonly (string | CalendarItem)[]): Ca
 }
 
 /** F-029-T08: maps a CalendarItem to a block step card: icon and title, then duration, then one line of description. */
-export function calendarItemToStepCard(item: CalendarItem): StepCardItem {
+export function calendarItemToStepCard(item: CalendarItem, draftLabel = 'Draft'): StepCardItem {
   return {
     id: item.id,
     title: item.title,
     projectMark: item.icon,
     subtitle: item.duration,
     meta: item.description,
+    draft: item.draft ? draftLabel : undefined,
   };
 }
 
@@ -544,7 +547,7 @@ function mondayOf(day: number): number {
         <bx-step-card
           class="bx-cal-item"
           size="block"
-          [item]="itemCard(it)"
+          [item]="itemCard(it, draftLabel())"
           [attr.data-cal-item]="it.id"
           (open)="itemSelect.emit($event)"
         />
@@ -990,6 +993,8 @@ export class BxCalendar {
   protected readonly nightCard = calendarNightToStepCard;
   /** F-029-T10: the words after a night's free hours ("2 h free"); English by default. */
   readonly freeLabel = input('h free');
+  /** F-029-T14: the word a draft item card shows and is named by; English by default. */
+  readonly draftLabel = input('Draft');
   /** F-029-T10: a click or Enter on a night's free hours gives the night, so the host can put a step there. */
   readonly slotSelect = output<CalendarNightSlot>();
   /**
