@@ -4,7 +4,7 @@
   "parent": "F-009",
   "title": "A display (headline) font token",
   "goal": "Themes set a headline font through a Bricks token instead of a project-only alias",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-16 by FPVBuddy:F-008-T06 (listed since FPVBuddy:F-008-T01): Bricks 0.34.1 has --bx-font-sans and --bx-font-mono but no display or headline font, so FPVBuddy keeps its own --fb-font-headline alias for Space Grotesk",
     "A semantic --bx-font-display token that falls back to the theme's sans font, set in every theme, listed in the token docs, and used by the headings that are display text (page titles, card titles) where the library has them; unset in a theme keeps today's look",

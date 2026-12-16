@@ -43,6 +43,7 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-brand-bg` / `--bx-brand-fg` | a project's mark or brand chip / text on it: the accent and text on accent, except eva light, where it is the bright accent shade with black text (NERV `--brand-bg`, `--brand-fg`); eva's card header bar reads it |
 | `--bx-series-green`, `--bx-series-orange`, `--bx-series-blue`, `--bx-series-violet`, `--bx-series-neutral` | fixed series and sub-label colours that do not follow the accent (NERV `--green`, `--orange`, `--blue`; violet for a consumer that gives one category purple, F-027; neutral, a grey, the `neutral` chart tone for a ninth series, F-042); text at 4.5:1 on every surface. A hint only: the text says what the series is |
 | `--bx-font`, `--bx-radius`, `--bx-radius-badge` | the theme's type family and corner radii |
+| `--bx-font-display` | the display (headline) family for card titles and dialog headings (F-009-T05, for FPVBuddy:F-008-T06); every theme sets it to its own `--bx-font`, so the look stays the same until a theme sets another family (such as a project's headline face) |
 
 ### Component tokens
 
