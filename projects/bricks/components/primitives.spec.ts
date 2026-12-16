@@ -164,3 +164,48 @@ describe('bx-button show/hide (F-006-T13)', () => {
     expect(plain.hasAttribute('aria-controls')).toBe(false);
   });
 });
+
+@Component({
+  imports: [BxButton],
+  template: `
+    <bx-button [(on)]="lines" (pressed)="clicks.set(clicks() + 1)"
+      ><span class="icon" aria-hidden="true">≡</span> Lines</bx-button
+    >
+    <bx-button [on]="true" [disabled]="true">Locked</bx-button>
+    <bx-button>Plain</bx-button>
+  `,
+})
+class PressedHost {
+  readonly lines = signal(false);
+  readonly clicks = signal(0);
+}
+
+describe('bx-button pressed toggle (F-061-T03)', () => {
+  it('reports aria-pressed, flips [(on)] on a click, still emits pressed, and is named by its text', async () => {
+    const fixture = TestBed.createComponent(PressedHost);
+    await fixture.whenStable();
+    const [lines, locked, plain]: HTMLButtonElement[] = [
+      ...fixture.nativeElement.querySelectorAll('bx-button button'),
+    ];
+    expect(lines.getAttribute('aria-pressed')).toBe('false');
+    expect(lines.hasAttribute('data-on')).toBe(false);
+    expect(lines.getAttribute('aria-label')).toBeNull();
+    expect(lines.querySelector('[aria-hidden="true"]')!.textContent).toBe('≡');
+    lines.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.lines()).toBe(true);
+    expect(fixture.componentInstance.clicks()).toBe(1);
+    expect(lines.getAttribute('aria-pressed')).toBe('true');
+    expect(lines.hasAttribute('data-on')).toBe(true);
+    lines.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.lines()).toBe(false);
+    expect(lines.getAttribute('aria-pressed')).toBe('false');
+    expect(locked.getAttribute('aria-pressed')).toBe('true');
+    locked.click();
+    await fixture.whenStable();
+    expect(locked.getAttribute('aria-pressed')).toBe('true');
+    expect(plain.hasAttribute('aria-pressed')).toBe(false);
+    expect(plain.hasAttribute('data-on')).toBe(false);
+  });
+});
