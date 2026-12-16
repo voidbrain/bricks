@@ -89,6 +89,11 @@ export interface WorkGraphLabels {
   areas: string;
   step: string;
   steps: string;
+  /** F-017-T29: the word after a toned line's name, per edge tone. */
+  toneOk: string;
+  toneDecision: string;
+  toneDim: string;
+  toneFaded: string;
 }
 
 const ENGLISH: WorkGraphLabels = {
@@ -121,6 +126,10 @@ const ENGLISH: WorkGraphLabels = {
   areas: 'Areas',
   step: 'step',
   steps: 'steps',
+  toneOk: 'taken',
+  toneDecision: 'decision',
+  toneDim: 'conditional',
+  toneFaded: 'not taken',
 };
 
 /** A card's or line's place in the focused card's chain. */
@@ -617,6 +626,7 @@ const HOVER_GRACE_MS = 150;
           [lines]="lines"
           [lineFrom]="words().lineFrom"
           [lineTo]="words().lineTo"
+          [toneWords]="toneWords()"
           (lineSelect)="lineSelect.emit($event)"
         />
       </svg>
@@ -1046,6 +1056,10 @@ export class BxWorkGraph {
   readonly foldedAreas = model<readonly string[]>([]);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
+  protected readonly toneWords = computed(() => {
+    const w = this.words();
+    return { ok: w.toneOk, decision: w.toneDecision, dim: w.toneDim, faded: w.toneFaded };
+  });
 
   protected readonly display = signal<'draw' | 'text'>('draw');
 
@@ -1559,6 +1573,7 @@ export class BxWorkGraph {
       lit: this.isLit(e.edge),
       critical: e.critical,
       kind: e.edge.kind ?? null,
+      tone: e.edge.tone ?? null,
     };
   }
   protected stepCard(node: WorkGraphNode, index: number): StepCardItem {

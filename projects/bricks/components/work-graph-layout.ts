@@ -52,7 +52,12 @@ export interface WorkGraphEdge {
   /** F-017-T10: caller-defined edge kind (for example 'dependency', 'order', 'route', 'arrow') and optional label. */
   kind?: string;
   label?: string;
+  /** F-017-T29: what the line did, drawn apart in weight or dash and said in its name; none draws the plain line. */
+  tone?: WorkGraphEdgeTone;
 }
+
+/** F-017-T29: `ok` (taken), `decision` (the decision colour), `dim` (conditional) or `faded` (not taken). */
+export type WorkGraphEdgeTone = 'ok' | 'decision' | 'dim' | 'faded';
 
 export interface WorkGraphProblem {
   kind: string;
