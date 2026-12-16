@@ -20,6 +20,7 @@ let nextId = 0;
 
 /**
  * An icon-only button whose `label` is its accessible name and its tooltip on hover and focus (Escape hides it).
+ * On a touch screen a tap toggles the tooltip, and a tap outside hides it (F-006-T25); the click is unchanged.
  * `kind` `toggle` reports `aria-pressed`, `switch` reports `role="switch"` with `aria-checked`; both bind `[(on)]`,
  * and the on state shows as a filled box with a bar under the icon, not by colour alone. Disabled stays in place
  * and focusable (`aria-disabled`), so its name can still be read. The tooltip starts at the button's start, or at
@@ -30,10 +31,12 @@ let nextId = 0;
   selector: 'bx-icon-button',
   imports: [BxIcon],
   host: {
-    '(mouseenter)': 'show()',
+    '(mouseenter)': 'hover()',
     '(mouseleave)': 'hide()',
-    '(focusin)': 'show()',
+    '(focusin)': 'hover()',
     '(focusout)': 'hide()',
+    '(pointerdown)': 'tapping = $event.pointerType === "touch"',
+    '(document:pointerdown)': 'outside($event)',
   },
   template: `
     <button
@@ -180,8 +183,16 @@ export class BxIconButton {
     this.tipLeft.set(Math.min(Math.max(want, start), end - width) - host.left);
   }
 
-  protected show(): void {
-    this.tipShown.set(true);
+  /** A tap began on this button: the mouse and focus events a browser sends after it do not open the tooltip. */
+  protected tapping = false;
+
+  /** Hover or focus opens the tooltip, unless it comes from a tap (the click toggles it then). */
+  protected hover(): void {
+    if (!this.tapping) this.tipShown.set(true);
+  }
+
+  protected outside(event: PointerEvent): void {
+    if (this.tipShown() && !this.host.contains(event.target as Node)) this.hide();
   }
 
   protected hide(): void {
@@ -189,6 +200,10 @@ export class BxIconButton {
   }
 
   protected onClick(event: MouseEvent): void {
+    if (this.tapping) {
+      this.tapping = false;
+      this.tipShown.update((shown) => !shown);
+    }
     if (this.disabled()) return;
     if (this.kind() !== 'button') this.on.update((on) => !on);
     this.pressed.emit(event);
