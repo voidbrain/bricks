@@ -922,6 +922,29 @@ const SPRITE =
         [stacked]="riverStacked()"
         (stackToggle)="toggleRiverStack($event)"
       />
+      <h3>River owner kinds</h3>
+      <!-- F-074-T01: owner steps by kind on a queue's step icons and the pool's chips: 🧑‍🔧 to do, 🤔 to decide. -->
+      <div class="bx-stack bx-gap-2" data-testid="river-owner-kinds">
+        <bx-river
+          [queues]="['Queue A']"
+          [batches]="ownerKindBatches"
+          nowLabel="now 16:40"
+          [pool]="ownerKindPool"
+        />
+        <bx-river
+          lang="it"
+          [queues]="['Coda A']"
+          [batches]="ownerKindBatchesIt"
+          nowLabel="ora 16:40"
+          [pool]="ownerKindPoolIt"
+          [labels]="{
+            owner: 'tuo',
+            ownerDo: 'tuo da fare',
+            ownerDecide: 'tuo da decidere',
+            band: { steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+          }"
+        />
+      </div>
       <h3>River as the approved mock</h3>
       <bx-river
         data-testid="river-mock"
@@ -2285,6 +2308,52 @@ export class App {
       },
     })),
   };
+  /** F-074-T01: owner steps by kind, in a queue's step icons and in the pool. */
+  protected readonly ownerKindBatches: readonly RiverBatch[] = [
+    {
+      id: 'ok-1',
+      label: 'A·9',
+      queue: 'Queue A',
+      zone: 'queued',
+      done: 1,
+      total: 4,
+      hoursLeft: 3,
+      status: 'waiting',
+      steps: [
+        { id: 'S-71', state: 'done' },
+        { id: 'S-72', state: 'todo', owner: 'do' },
+        { id: 'S-73', state: 'todo', owner: 'decide' },
+        { id: 'S-74', state: 'todo', owner: true },
+      ],
+    },
+  ];
+  protected readonly ownerKindBatchesIt: readonly RiverBatch[] = this.ownerKindBatches.map((b) => ({
+    ...b,
+    id: 'ok-it-1',
+    queue: 'Coda A',
+  }));
+  protected readonly ownerKindPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'ok-g',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-75', title: 'Flash the relay', meta: '1 h', owner: 'do' },
+        { id: 'S-76', title: 'Pick the relay name', meta: '0.5 h', owner: 'decide' },
+        { id: 'S-77', title: 'Check the colours', meta: '1 h', owner: true },
+      ],
+    },
+  ];
+  protected readonly ownerKindPoolIt: readonly RiverPoolGroup[] = [
+    {
+      id: 'ok-g',
+      label: '~22:00 oggi',
+      steps: [
+        { id: 'S-75', title: 'Aggiorna il relè', meta: '1 h', owner: 'do' },
+        { id: 'S-76', title: 'Scegli il nome del relè', meta: '0.5 h', owner: 'decide' },
+        { id: 'S-77', title: 'Controlla i colori', meta: '1 h', owner: true },
+      ],
+    },
+  ];
   protected readonly riverQueueBatches: readonly RiverBatch[] = [
     {
       ...this.batchBands[1]!,

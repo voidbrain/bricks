@@ -1932,6 +1932,57 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-074-T01: owner steps by kind on queue step icons and pool chips, 🧑‍🔧 to do and 🤔 to decide, in English and Italian; axe in every theme and at 320 px', async ({
+    page,
+  }) => {
+    const axe = (selector: string) =>
+      new AxeBuilder({ page })
+        .include(selector)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+    for (const theme of THEMES) {
+      const selector = `section[data-bx-theme="${theme}"] [data-testid="river-owner-kinds"]`;
+      const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
+      const ticks = (river: typeof en) =>
+        river
+          .locator('ul.bx-bb-steps li')
+          .evaluateAll((lis) =>
+            lis.map((li) => [
+              li.querySelector('.bx-bb-glyph')?.textContent?.trim() ?? null,
+              li.textContent!.replace(/\s+/g, ' ').trim(),
+            ]),
+          );
+      expect(await ticks(en), theme).toEqual([
+        [null, ''],
+        ['🧑‍🔧', '🧑‍🔧S-72: to do, yours to do'],
+        ['🤔', '🤔S-73: to do, yours to decide'],
+        [null, ''],
+      ]);
+      await expect(en.locator('ul.bx-bb-steps li').nth(3).getByRole('img')).toHaveAccessibleName(
+        'S-74: to do, yours',
+      );
+      await expect(en.getByRole('button', { name: /^S-75 .*yours to do$/ })).toContainText('🧑‍🔧');
+      await expect(en.getByRole('button', { name: /^S-76 .*yours to decide$/ })).toContainText(
+        '🤔',
+      );
+      await expect(en.getByRole('button', { name: /^S-77 .*yours$/ })).toContainText('🧑');
+      expect((await ticks(it))[2]![1]).toBe('🤔S-73: da fare, tuo da decidere');
+      await expect(it.getByRole('button', { name: /^S-75 .*tuo da fare$/ })).toBeVisible();
+      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+    expect(
+      (await axe('section[data-bx-theme="base"] [data-testid="river-owner-kinds"]')).violations.map(
+        (v) => v.id,
+      ),
+    ).toEqual([]);
+  });
+
   test('batch band (F-033-T01): a click or Enter emits the batch; the status is a word; genes hatch a waiting step', async ({
     page,
   }) => {
