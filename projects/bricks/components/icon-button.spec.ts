@@ -73,6 +73,51 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(true);
   });
 
+  it('a tap toggles the tooltip; a tap outside or Escape closes it; the click still emits (F-006-T25)', async () => {
+    const { fixture, el, button, tip } = await render();
+    const host = el.querySelector('#plain') as HTMLElement;
+    const b = button('plain');
+    const tap = async (target: HTMLElement) => {
+      target.dispatchEvent(
+        new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
+      );
+      // The compatibility mouse events a browser sends after a tap.
+      host.dispatchEvent(new MouseEvent('mouseenter'));
+      target.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      target.click();
+      await fixture.whenStable();
+    };
+    await tap(b);
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    expect(fixture.componentInstance.clicks()).toBe(1);
+    await tap(b);
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+    expect(fixture.componentInstance.clicks()).toBe(2);
+    await tap(b);
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    document.body.dispatchEvent(
+      new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }),
+    );
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+    await tap(b);
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+  });
+
+  it('a mouse click leaves the hover tooltip open', async () => {
+    const { fixture, el, button, tip } = await render();
+    const host = el.querySelector('#plain') as HTMLElement;
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    button('plain').dispatchEvent(
+      new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true }),
+    );
+    button('plain').click();
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+  });
+
   it('marks the size for its target: 24 px in sm', async () => {
     const { button } = await render();
     expect(button('sm').getAttribute('data-size')).toBe('sm');
