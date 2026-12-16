@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
+import { iconPaths } from '@voidbrain/bricks/foundations';
 import { BxBatchBand } from './batch-band';
 import { GANTT_ZOOMS } from './gantt';
 import {
@@ -1768,5 +1769,92 @@ describe('BxRiver pool flow (F-033-T22)', () => {
         (c) => c.classList.contains('bx-rv-blocked') || c.classList.contains('bx-rv-parked'),
       ),
     ).toEqual([true, true]);
+  });
+});
+
+// F-033-T36 (for 𖣂 NERV:F-181-T46, NERV's Landing PR chips against mock2-1440.png): a state icon first, the project
+// icon, the PR as a plain link opening a new tab, its title, then a middle dot and the state word; a running PR with job
+// counts says its checks done of total.
+describe('BxRiver PR cell as the mock (F-033-T36)', () => {
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const paths = (n: Element | null | undefined) =>
+    [...(n?.querySelectorAll('path') ?? [])].map((p) => p.getAttribute('d'));
+  const mockTrain: RiverTrain = {
+    id: 't-mock',
+    label: 'Train #1478',
+    state: 'running',
+    prs: [
+      {
+        projectMark: '𖣂',
+        label: '#1473',
+        title: 'Queue B batch 6',
+        state: 'passed',
+        href: 'https://example.test/pr/1473',
+      },
+      {
+        projectMark: '𖣂',
+        label: '#1476',
+        title: 'Records',
+        state: 'running',
+        checksDone: 4,
+        checksTotal: 6,
+      },
+      { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
+      { label: '#1479', state: 'running' },
+      { label: '#1480', state: 'failed' },
+    ],
+  };
+
+  it('starts each cell with its state icon, then the project icon, the link, the title, a middle dot and the state word', () => {
+    const { el } = make({ trains: [mockTrain] });
+    const cells = [...el.querySelectorAll('[data-zone="landing"] .bx-rv-pr')];
+    expect(cells.map((c) => flat(c))).toEqual([
+      '𖣂 #1473 opens in a new tab Queue B batch 6 · passed',
+      '𖣂 #1476 Records · checks 4 of 6',
+      '𖣂 #1477 Queue A batch 13 · waiting',
+      '#1479 · running',
+      '#1480 · failed',
+    ]);
+    const icons = cells.map((c) => c.firstElementChild);
+    expect(icons.every((i) => i?.matches('bx-icon.bx-rv-pr-state'))).toBe(true);
+    // Each state its own shape, so a failed PR is never told by colour alone.
+    expect(icons.map((i) => paths(i))).toEqual([
+      iconPaths('check'),
+      iconPaths('circle'),
+      iconPaths('clock'),
+      iconPaths('circle'),
+      iconPaths('error'),
+    ]);
+    expect(icons[0]!.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    // The middle dot is decoration; the state word stays in words.
+    expect(cells[0]!.querySelector('.bx-rv-pr-sep')?.getAttribute('aria-hidden')).toBe('true');
+    const link = cells[0]!.querySelector('a')!;
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+  });
+
+  it("takes the checks count's words from labels, in Italian too", () => {
+    const { el } = make({
+      trains: [mockTrain],
+      labels: {
+        checksOf: 'controlli {done} di {total}',
+        checks: {
+          passed: 'superati',
+          waiting: 'in attesa',
+          running: 'in corso',
+          failed: 'falliti',
+        },
+        newTab: 'si apre in una nuova scheda',
+      },
+    });
+    const cells = [...el.querySelectorAll('[data-zone="landing"] .bx-rv-pr')];
+    expect(cells.map((c) => flat(c))).toEqual([
+      '𖣂 #1473 si apre in una nuova scheda Queue B batch 6 · superati',
+      '𖣂 #1476 Records · controlli 4 di 6',
+      '𖣂 #1477 Queue A batch 13 · in attesa',
+      '#1479 · in corso',
+      '#1480 · falliti',
+    ]);
+    expect(cells[1]!.getAttribute('title')).toBe('#1476 · Records · controlli 4 di 6');
   });
 });

@@ -40,6 +40,10 @@ describe('icon foundations', () => {
     }
   });
 
+  it('has the clock, a waiting PR cell on the river (F-033-T36)', () => {
+    expect(isIconName('clock')).toBe(true);
+  });
+
   it('has the band tick icons: a filled dot and an empty circle (F-033-T24)', () => {
     expect(isIconName('dot')).toBe(true);
     expect(isIconName('circle')).toBe(true);

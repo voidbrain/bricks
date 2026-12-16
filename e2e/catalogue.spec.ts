@@ -1956,6 +1956,42 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test.describe('river PR cell as the mock (F-033-T36)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`a state icon first, a plain link, a middle dot before the state, checks N of M; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`);
+        await river.scrollIntoViewIfNeeded();
+        const cells = river.locator('[data-zone="landing"] .bx-rv-pr');
+        await expect(cells).toHaveText([
+          /^𖣂\s+#1473 opens in a new tab\s+Queue B batch 6\s+·\s+passed$/,
+          /^𖣂\s+#1476\s+Records\s+·\s+checks 4 of 6$/,
+          /^𖣂\s+#1477\s+Queue A batch 13\s+·\s+waiting$/,
+        ]);
+        await expect(cells.locator('bx-icon.bx-rv-pr-state svg')).toHaveCount(3);
+        const link = cells.first().locator('a');
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveCSS('text-decoration-line', 'none');
+        const italian = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+        await expect(italian.locator('[data-zone="landing"] .bx-rv-pr').nth(1)).toHaveText(
+          /^#42\s+·\s+controlli 2 di 5$/,
+        );
+        for (const box of ['river-mock', 'river']) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="${box}"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} ${box}`,
+          ).toEqual([]);
+        }
+      });
+  });
+
   test.describe('stacked batch band as the mock (F-033-T26)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
