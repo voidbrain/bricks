@@ -37,7 +37,7 @@ function setup() {
   const el: HTMLElement = fixture.nativeElement;
   const chip = () => el.querySelector<HTMLButtonElement>('bx-filter-chip .bx-fc-chip button')!;
   const panel = () => el.querySelector<HTMLElement>('bx-filter-chip .bx-fc-panel')!;
-  const toggles = () => [...panel().querySelectorAll<HTMLButtonElement>('bx-toggle button')];
+  const toggles = () => [...panel().querySelectorAll<HTMLButtonElement>('.bx-fc-option button')];
   const reset = () => panel().querySelector<HTMLButtonElement>('.bx-fc-reset button')!;
   const open = () => {
     chip().click();
@@ -90,17 +90,18 @@ describe('BxFilterChip (F-061-T01)', () => {
     expect(panel().getAttribute('aria-label')).toBe('projects');
   });
 
-  it('lists one bx-toggle per option, named by its label, the icon hidden from the name (B-024)', () => {
+  it('lists one pressed bx-button per option (F-061-T03), named by its label, the icon hidden from the name (B-024)', () => {
     const { toggles, open } = setup();
     open();
     const t = toggles();
     expect(t.length).toBe(3);
-    expect(t.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false']);
+    expect(t.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'false']);
+    expect(t.map((b) => b.getAttribute('role'))).toEqual([null, null, null]);
     expect(t[0]!.getAttribute('aria-label')).toBeNull();
     expect(t[0]!.querySelector('[aria-hidden="true"].bx-fc-icon')!.textContent).toBe('🅰');
     expect(t[0]!.querySelector('.bx-fc-name')!.textContent).toBe('Project A');
     expect(t[2]!.querySelector('.bx-fc-icon')).toBeNull();
-    expect(t[0]!.closest('bx-toggle')!.getAttribute('title')).toBe('Project A');
+    expect(t[0]!.closest('bx-button')!.getAttribute('title')).toBe('Project A');
   });
 
   it('a toggle flips its option in [(on)], keeping the options order', () => {
