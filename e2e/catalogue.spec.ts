@@ -5440,6 +5440,28 @@ test.describe('catalogue', () => {
         });
   });
 
+  // B-072: bx-work-graph draws only the lines near the part of it on screen, measured on a scroll or a resize. A graph
+  // that moves into view with no scroll (content above it shrinks) kept its old window and drew no line, as on CI.
+  test('bx-work-graph (B-072): a graph that moves into view without a scroll draws its lines', async ({
+    page,
+  }) => {
+    const graph = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-tones"]');
+    const decision = graph.locator('.bx-wg-line[data-tone="decision"]');
+    await graph.scrollIntoViewIfNeeded();
+    await expect(decision).toHaveCount(1);
+    // 3000 px above the graph puts it far below the screen, measured there; taking them away brings it back, no scroll.
+    await graph.evaluate((g) => {
+      const spacer = document.createElement('div');
+      spacer.id = 'b072-spacer';
+      spacer.style.height = '3000px';
+      g.before(spacer);
+    });
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    await expect(decision).toHaveCount(0);
+    await page.evaluate(() => document.getElementById('b072-spacer')!.remove());
+    await expect(decision).toHaveCount(1);
+  });
+
   // F-017-T29 (for 𖣂 NERV:F-130-T07, the Sephirot routes): one test per theme, light and dark, axe on each.
   test.describe('bx-work-graph edge tones (F-017-T29)', () => {
     failPastHalfBudget();

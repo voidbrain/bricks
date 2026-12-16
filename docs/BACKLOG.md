@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 230 h agent + 0.25 h owner across 132 open steps of 42 features and 27 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 231 h agent + 0.25 h owner across 133 open steps of 42 features and 28 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -737,6 +737,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-072"></a>[🐞 B-072](#top)
+
+**bx-work-graph edge tones browser test (F-017-T29) finds no decision line on a CI run**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-072-T01 — Draw bx-work-graph lines where the graph is after it moves with no scroll (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | On main CI run 49734115397 (bc6ca81c, the 0.35.0 release commit, 2026-12-16) the browser test 'bx-work-graph edge tones (F-017-T29)' failed in base and plain: no .bx-wg-line[data-tone=decision] within 5 s after scrollIntoViewIfNeeded (element not found); eva and simple passed, it passes locally and passed on the previous main run 49707277554. Candidate cause: bx-work-graph draws only the lines inside the measured on-screen window (onScreen, VIEW_MARGIN 400), measured on scroll and resize in a frame; a stale or late measure on a busy runner leaves the line out |
+| **Reproduce** | gh run view 49734115397 -R voidbrain/bricks --log-failed: catalogue.spec.ts:5447 edge tones, base and plain. Not reproduced locally |
+| **Check** | The test passes in 20 consecutive CI runs, or the cause is found and fixed with a test that fails first; nothing skipped or loosened |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-072-t01"></a>B-072-T01 — Draw bx-work-graph lines where the graph is after it moves with no scroll | — | 0 h | 1 h | Implemented; verification pending | library | [PR #455](https://github.com/voidbrain/bricks/pull/455) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-072.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-072-T01: [PR #455](https://github.com/voidbrain/bricks/pull/455) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 
