@@ -67,6 +67,7 @@ import {
   type GroupPanelAction,
   BxRiver,
   BxTrainPanel,
+  BxTopologyMap,
   BxSearchPopover,
   BxFilterChip,
   BxWorkGraph,
@@ -77,6 +78,9 @@ import {
   type RiverPoolGroup,
   type RiverPoolStep,
   type RiverTrain,
+  type TopologyLink,
+  type TopologyNode,
+  type TopologyPacket,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -228,6 +232,7 @@ const SPRITE =
     BxFilterChip,
     BxRiver,
     BxTrainPanel,
+    BxTopologyMap,
     BxWorkGraph,
     ChatDemo,
     CommsDemo,
@@ -995,6 +1000,19 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="train-panel-it-events">{{ trainItEvent() || 'no event yet' }}</p>
+      <h3>Topology map</h3>
+      <div data-testid="topology-map">
+        <bx-topology-map
+          label="Bases (invented)"
+          [nodes]="topologyNodes"
+          [links]="topologyLinks"
+          [packets]="topologyPackets"
+          [(selected)]="topologySelected"
+        />
+      </div>
+      <p class="hint" data-testid="topology-events">
+        {{ topologySelected() ? 'selected: ' + topologySelected() : 'no event yet' }}
+      </p>
       <h3>River what-if</h3>
       <bx-river
         data-testid="river-whatif"
@@ -2195,6 +2213,23 @@ export class App {
   /** F-033-T37: the train opened from the mock river's head, shown in bx-train-panel. */
   protected readonly mockOpenTrain = signal<RiverTrain | null>(null);
   protected readonly trainItEvent = signal('');
+  /** F-075-T01: an invented network for bx-topology-map. */
+  protected readonly topologyNodes: readonly TopologyNode[] = [
+    { id: 'hub', label: 'Hub', x: 50, y: 50, state: 'online', tone: 'ok' },
+    { id: 'north', label: 'North', x: 45, y: 12, state: 'standby', tone: 'warn' },
+    { id: 'east', label: 'East', x: 85, y: 60, state: 'offline', tone: 'neutral' },
+    { id: 'west', label: 'West', x: 15, y: 40, state: 'online', tone: 'ok' },
+  ];
+  protected readonly topologyLinks: readonly TopologyLink[] = [
+    { from: 'north', to: 'hub', state: 'up', tone: 'ok' },
+    { from: 'east', to: 'hub', state: 'down', tone: 'danger' },
+    { from: 'west', to: 'hub', state: 'up', tone: 'ok' },
+    { from: 'west', to: 'north', state: 'slow', tone: 'warn' },
+  ];
+  protected readonly topologyPackets: readonly TopologyPacket[] = [
+    { id: 'p-1', from: 'west', to: 'hub' },
+  ];
+  protected readonly topologySelected = signal<string | null>(null);
   protected closeMockTrain(river: BxRiver, id: string): void {
     this.mockOpenTrain.set(null);
     river.focusTrain(id);
