@@ -40,6 +40,10 @@
     {
       "pr": 373,
       "note": "built and landed in train #444; status set on queue/qb-1216"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
     }
   ],
   "areas": [
