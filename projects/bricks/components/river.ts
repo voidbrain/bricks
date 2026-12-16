@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   ElementRef,
+  afterEveryRender,
   afterRenderEffect,
   computed,
   effect,
@@ -567,7 +569,6 @@ export function riverAllLinks(
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
-        (scroll)="checkNow()"
         (pointerdown)="panStart($event)"
         (pointermove)="panMove($event)"
         (pointerup)="panEnd($event)"
@@ -1755,7 +1756,12 @@ export class BxRiver {
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
 
+  /** B-056-T02: counts the pool groups the browser starts or stops drawing, so the lines route again. */
+  private readonly woken = signal(0);
+
   constructor() {
+    const wake = () => this.woken.update((n) => n + 1);
+    this.host.addEventListener('contentvisibilityautostatechange', wake, { capture: true });
     effect((onCleanup) => {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(([entry]) =>
@@ -1781,18 +1787,35 @@ export class BxRiver {
         this.parked();
         this.lanes();
         this.split();
+        // B-056-T02: a pool group drawn as it scrolls near (or put to sleep as it leaves) moves what the lines avoid.
+        this.woken();
         // B-053: no route before the width is known: the width's first report would route again at once.
         if (!this.width() && typeof ResizeObserver !== 'undefined') return [];
         return this.measure(this.drawn());
       },
       write: (paths) => this.paths.set(paths()),
     });
-    // F-033-T11: new content or width may move the now line out of view (or back).
-    afterRenderEffect(() => {
-      this.batches();
-      this.width();
-      this.checkNow();
+    // F-033-T11: new content or width may move the now line out of view (or back). B-056-T02: an IntersectionObserver
+    // on the now line tells, so opening the river reads no layout for it (NERV's profile: about 95 ms forced); each
+    // render only checks, without layout, that it watches the now line drawn (a tab or split draws a new one).
+    let watched: Element | null = null;
+    let observer: IntersectionObserver | null = null;
+    afterEveryRender(() => {
+      const area = this.host.querySelector('.bx-rv-scroll');
+      const now = this.host.querySelector('.bx-rv-now');
+      if (now === watched) return;
+      observer?.disconnect();
+      observer = null;
+      watched = now;
+      this.nowAway.set(false);
+      if (!area || !now || typeof IntersectionObserver === 'undefined') return;
+      observer = new IntersectionObserver(
+        (entries) => this.nowAway.set(!entries.at(-1)!.isIntersecting),
+        { root: area },
+      );
+      observer.observe(now);
     });
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
     let shown: RiverZoom | null = null;
     afterRenderEffect(() => {
       const zoom = this.zoom();
@@ -1801,16 +1824,8 @@ export class BxRiver {
     });
   }
 
-  /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
+  /** F-033-T11: whether the now line is out of the river's view (B-056-T02: as its IntersectionObserver tells). */
   readonly nowAway = model(false);
-  protected checkNow(): void {
-    const area = this.host.querySelector('.bx-rv-scroll');
-    const now = this.host.querySelector('.bx-rv-now');
-    if (!area || !now) return;
-    const a = area.getBoundingClientRect();
-    const n = now.getBoundingClientRect();
-    this.nowAway.set(n.bottom < a.top || n.top > a.bottom);
-  }
   /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
   toNow(): void {
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
@@ -1903,17 +1918,28 @@ export class BxRiver {
       right: r.right - origin.left,
       bottom: r.bottom - origin.top,
     });
+    // B-056-T02: a pool group or flow row out of view is not drawn (content-visibility); reading a box inside it would
+    // draw it, so its chips take its box and its words are no obstacle until it scrolls near and the lines route again.
+    const asleep = new Set(
+      [...this.host.querySelectorAll(RIVER_SLEEPERS)].filter(
+        (g) => g.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false,
+      ),
+    );
+    const sleeper = (e: Element) => {
+      const g = asleep.size ? e.closest(RIVER_SLEEPERS) : null;
+      return g && asleep.has(g) ? g : null;
+    };
     const boxes = new Map<string, LineBox>();
     for (const card of this.host.querySelectorAll('[data-batch-id], [data-pool-step]')) {
       const id = card.getAttribute('data-batch-id') ?? card.getAttribute('data-pool-step')!;
-      boxes.set(id, local(card.getBoundingClientRect()));
+      boxes.set(id, local((sleeper(card) ?? card).getBoundingClientRect()));
     }
     // F-033-T15: a folded group's lines end at its head: its hidden chips take the head's box.
     const foldOf = new Map<string, string>();
     // F-033-T22: a flow row's hidden chips take its "+ N more" chip's box.
     for (const head of this.host.querySelectorAll('[data-pool-fold], [data-pool-more]')) {
       const id = head.getAttribute('data-pool-fold') ?? head.getAttribute('data-pool-more')!;
-      const box = local(head.getBoundingClientRect());
+      const box = local((sleeper(head) ?? head).getBoundingClientRect());
       for (const step of this.pool().find((g) => g.id === id)?.steps ?? []) {
         if (boxes.has(step.id)) continue;
         boxes.set(step.id, box);
@@ -1925,7 +1951,10 @@ export class BxRiver {
       (l) => !foldOf.has(l.from) || foldOf.get(l.from) !== foldOf.get(l.to),
     );
     const texts = [...this.host.querySelectorAll(RIVER_TEXTS)]
-      .filter((t) => !t.hasAttribute('data-pool-fold') && !t.hasAttribute('data-pool-more'))
+      .filter(
+        (t) =>
+          !t.hasAttribute('data-pool-fold') && !t.hasAttribute('data-pool-more') && !sleeper(t),
+      )
       .map((t) => local(t.getBoundingClientRect()));
     // The pool's time axis down its left edge, with the dots of its labels on it.
     const axes = [...this.host.querySelectorAll('.bx-rv-pool')].map((p) => {
@@ -1969,6 +1998,9 @@ export class BxRiver {
   /** B-056: the last lines routed and what they were routed on. */
   private routed: { readonly key: string; readonly lines: DependencyLine[] } | null = null;
 }
+
+/** B-056-T02: the pool's list groups and flow rows, which the browser draws only near the view. */
+const RIVER_SLEEPERS = '.bx-rv-pool-group, .bx-rv-flow-row';
 
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
