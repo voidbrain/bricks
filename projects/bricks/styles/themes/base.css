@@ -24,6 +24,7 @@
   --bx-series-violet: #6d28d9;
   --bx-series-neutral: #52525b;
   --bx-font: var(--bx-font-sans);
+  --bx-font-display: var(--bx-font);
   --bx-radius: var(--bx-radius-lg);
   --bx-radius-badge: var(--bx-radius-sm);
 }

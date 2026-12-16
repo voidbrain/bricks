@@ -25,6 +25,7 @@ export const SEMANTIC_TOKENS = [
   '--bx-series-violet',
   '--bx-series-neutral',
   '--bx-font',
+  '--bx-font-display',
   '--bx-radius',
   '--bx-radius-badge',
 ] as const;

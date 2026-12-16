@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-067-T03",
+  "parent": "F-067",
+  "title": "Release the version that carries F-067 (bx-edit-table, bx-markdown-editor) for 🏗️ Blueprints:F-004-T01",
+  "goal": "F-067-T01 and F-067-T02 are in a released @voidbrain/bricks version",
+  "status": "planned",
+  "acceptance": [
+    "F-067 is in a published version: 0.35.0 (release PR #439, open 2026-12-16) carries bx-edit-table (F-067-T01) and bx-markdown-editor (F-067-T02) in its CHANGELOG; this step closes when that version is published on npm (release run success) and its number is written here, so Blueprints F-004-T01 can depend on it. Found 2026-12-16: no F-067 step carried the release."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

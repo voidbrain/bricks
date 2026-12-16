@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-073-T01",
+  "parent": "B-073",
+  "title": "Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue",
+  "goal": "Browser tests that run axe in every theme time out at Playwright's default 30 s on busy CI runners",
+  "status": "implemented",
+  "acceptance": [
+    "The browser suite passes in 10 consecutive CI runs with no timeout in an axe test; no assertion skipped or loosened",
+    "2026-12-16: playwright.config.ts sets the per-test timeout to 90 s when CI is set (30 s locally, unchanged); the expect timeouts and every assertion stay as they were"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0.5
+  },
+  "prs": [
+    {
+      "pr": 462,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
