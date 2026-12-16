@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-009-T05",
+  "parent": "F-009",
+  "title": "A display (headline) font token",
+  "goal": "Themes set a headline font through a Bricks token instead of a project-only alias",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-16 by FPVBuddy:F-008-T06 (listed since FPVBuddy:F-008-T01): Bricks 0.34.1 has --bx-font-sans and --bx-font-mono but no display or headline font, so FPVBuddy keeps its own --fb-font-headline alias for Space Grotesk",
+    "A semantic --bx-font-display token that falls back to the theme's sans font, set in every theme, listed in the token docs, and used by the headings that are display text (page titles, card titles) where the library has them; unset in a theme keeps today's look",
+    "A spec or token check committed failing first; CHANGELOG under Unreleased; released only with the owner's OK"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "adoption"
+  ]
+}
