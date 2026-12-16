@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-075-T01",
+  "parent": "B-075",
+  "title": "Failing layout spec, then the carry link sits outside the tick",
+  "goal": "Failing layout spec, then the carry link sits outside the tick",
+  "status": "planned",
+  "acceptance": [
+    "A carried step shows its tick unobscured and its 'from' link beside or under the row (or in the tick's tooltip and an accessible name), on one line, in en and it, at 390 px and 1440 px; a visual or layout spec covers six carried steps"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 467,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
