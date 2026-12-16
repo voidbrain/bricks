@@ -24,6 +24,7 @@ import {
   BxStackedBarChart,
   BxMeter,
   BxRingMeter,
+  BxHeartbeatTrace,
   BxSelect,
   BxSkeleton,
   BxSortableList,
@@ -190,6 +191,7 @@ const SPRITE =
     BxStackedBarChart,
     BxMeter,
     BxRingMeter,
+    BxHeartbeatTrace,
     BxSelect,
     BxSkeleton,
     BxSortableList,
@@ -608,6 +610,13 @@ const SPRITE =
         />
         <bx-ring-meter label="Month 91% used" text="M" [value]="91" tone="danger" size="sm" />
         <bx-ring-meter label="Opus week usage unknown" text="O" [value]="null" size="sm" />
+      </div>
+
+      <h3>Heartbeat trace</h3>
+      <div class="bx-stack bx-gap-2" data-testid="heartbeat-traces">
+        <bx-heartbeat-trace label="Relay A heartbeat" [beats]="[0, 900, 1850, 2800, 3700, 4650, 5600, 6500, 7450]" />
+        <bx-heartbeat-trace label="Relay B heartbeat" state="late" [rate]="24" />
+        <bx-heartbeat-trace label="Relay C heartbeat" state="stopped" [rate]="60" />
       </div>
 
       <h3>Disclosure</h3>
