@@ -33,6 +33,10 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 - `bx-work-graph` keeps a card's hover highlight for 150 ms after the pointer leaves it (B-022-T01, reported by 𖣂 NERV): moving to the next card no longer flashes the normal state in the gap, and `nodeFocus` emits `null` after the same delay; focus moves still switch at once. Nothing breaks.
 - `bx-filter-chip` (F-061-T03): its options are pressed `bx-button`s (`aria-pressed`) in place of `bx-toggle` switches (`role="switch"`, `aria-checked`), as F-061's Check asks; `[(on)]` and every input are unchanged. A consumer test that finds an option by the switch role now finds it as a button.
 
+### Fixed
+
+- `bx-work-graph` draws its lines where it is after it moves with no scroll (B-072, found on the 0.35.0 release commit's CI): it draws only the lines near the part of it on screen, measured on a scroll or a resize, so a graph that content above it moved into view kept its old window and showed no line; it now measures again when it crosses the screen's edge. Nothing breaks.
+
 ## [0.34.1] - 2026-12-15
 
 ### Fixed
@@ -42,6 +46,7 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 ## [0.34.0] - 2026-12-15
 
 ### Added
+- `bx-line-chart` gaps (F-081-T01, for 𖣂 NERV:F-199-T01): a `LineChartPoint` with `y: null` is a missing value; the line breaks there (no segment across it), the point has no marker, and the data table says `emptyText` ("No data", or the host's words, such as "Nessun dato"). `LineChartPoint.y` is now `number | null`; a host that reads `y` back narrows it. A lone value between gaps keeps its marker.
 - `bx-language-switch` (F-070-T01, for FPVBuddy:F-108-T02): a named radio group of language codes (`EN | IT` by default; `options` for others) on native radios, so Tab and the arrow keys are the browser's; `[(value)]` carries the code, `label` names the group in the host's language, `disabled`; each option is named by its language in its own words. Nothing breaks.
 - `bx-file-drop` (F-043-T01, for 🏗️ Blueprints:F-004-T02): drop files on a zone or choose them with the native picker from a real button (keyboard and screen readers); `accept` and `maxBytes` refuse a file with its name and a visible, announced reason, and the rest come out as `filesChosen`; the picker is cleared after each choice; the hint describes the button; `multiple` (off refuses the extra files with a reason), `disabled` (`aria-disabled`, focus kept) and `labels` (`FileDropLabels`, English by default). Nothing breaks.
 - `bx-mock-compare` (F-052-T01 and T02, for 𖣂 NERV:F-181-T34 and 🗿 Clay:F-001-T04): approved mock pictures (`MockPicture`: `src`, `alt`, `caption`, an optional `date` with its ISO `datetime`) beside the latest built screenshot, or an empty slot that says `emptyLabel`, in a grid that wraps at 320 px; a match line in the host's words (`state`), coloured by `matches` and never by colour alone. With a screenshot, a Beside | Over switch (`[(mode)]`): Over lays the screenshot on the chosen mock picture (`[(chosen)]`, a Mock select when there are several) with a labelled fade slider 0 to 100 % (`[(fade)]`, keyboard and pointer).

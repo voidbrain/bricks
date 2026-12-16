@@ -1907,3 +1907,43 @@ describe('BxRiver PR cell as the mock (F-033-T36)', () => {
     expect(cells[1]!.getAttribute('title')).toBe('#1476 · Records · controlli 4 di 6');
   });
 });
+
+// F-074-T01 (for 𖣂 NERV:F-178-T12): a pool chip's owner mark by kind: 🧑‍🔧 to do, 🤔 to decide, 🧑 for `true`.
+describe('BxRiver pool owner kinds (F-074-T01)', () => {
+  const kindPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g1',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-1', title: 'Flash the relay', owner: 'do' },
+        { id: 'S-2', title: 'Pick a name', owner: 'decide' },
+        { id: 'S-3', title: 'Check the colours', owner: true },
+        { id: 'S-4', title: 'Write the guide' },
+      ],
+    },
+  ];
+  const marks = (el: HTMLElement) =>
+    [...el.querySelectorAll('.bx-rv-chip')].map((c) => ({
+      mark: c.querySelector('.bx-rv-chip-owner')?.textContent?.trim() ?? null,
+      words: c.querySelector('.bx-sr-only')?.textContent?.trim() ?? null,
+      owner: c.hasAttribute('data-owner'),
+    }));
+
+  it('draws the face of the kind with its words for screen readers; true keeps 🧑 and "yours"', () => {
+    const { el } = make({ pool: kindPool });
+    expect(marks(el)).toEqual([
+      { mark: '🧑‍🔧', words: 'yours to do', owner: true },
+      { mark: '🤔', words: 'yours to decide', owner: true },
+      { mark: '🧑', words: 'yours', owner: true },
+      { mark: null, words: null, owner: false },
+    ]);
+  });
+
+  it('takes the words of the kinds in Italian through its labels input', () => {
+    const { el } = make({
+      pool: kindPool,
+      labels: { owner: 'tuo', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+    });
+    expect(marks(el).map((m) => m.words)).toEqual(['tuo da fare', 'tuo da decidere', 'tuo', null]);
+  });
+});
