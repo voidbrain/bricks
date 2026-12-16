@@ -25,7 +25,10 @@ export interface BatchBandStep {
   readonly waitsOnOwner?: boolean;
   /** The step as a full card, for the stacked look. */
   readonly card?: StepCardItem;
-  /** F-033-T14: why a skipped step was skipped, in its tooltip and its name. */
+  /**
+   * F-033-T14: why a skipped step was skipped, in its tooltip and its name; F-033-T35: on a carried step, why it was
+   * skipped in the batch it came from, in its name and on its "from" link's tooltip.
+   */
   readonly reason?: string;
   /** F-033-T14: the earlier batch a carried step came from. */
   readonly carriedFrom?: BatchBandLink;
@@ -202,6 +205,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
               <button
                 type="button"
                 class="bx-bb-carry"
+                [attr.title]="i.link.why"
                 (click)="itemSelect.emit({ step: i.id, batch: i.link.id })"
               >
                 {{ i.link.text }}
@@ -476,21 +480,24 @@ export class BxBatchBand {
   readonly itemSelect = output<BatchBandItemSelect>();
 
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
-  /** One icon per step once a step carries a state; none zoomed out to genes. */
+  /**
+   * One icon per step once a step carries a state; none zoomed out to genes, nor stacked with step cards (F-033-T34:
+   * a stacked band whose steps have no cards, such as a past band, still draws them).
+   */
   protected readonly icons = computed(() => {
     const steps = this.batch().steps;
-    if (this.genes() || this.stacked() || !steps.some((s) => s.state)) return [];
+    if (this.genes() || (this.stacked() && this.cards().length) || !steps.some((s) => s.state))
+      return [];
     const w = this.words();
     return steps.map((s) => {
       const state = s.state ?? 'todo';
+      // F-033-T35: a carried step's reason is the earlier skip's, said as such.
+      const why =
+        s.carriedFrom && s.reason && state !== 'skipped' ? `${w.skipped}: ${s.reason}` : null;
       const extra =
         state === 'skipped'
           ? (s.reason ?? null)
-          : s.owner
-            ? w.owner
-            : s.waitsOnOwner
-              ? w.waitsOnOwner
-              : null;
+          : (why ?? (s.owner ? w.owner : s.waitsOnOwner ? w.waitsOnOwner : null));
       const other = s.carriedFrom ?? s.carriedTo;
       return {
         id: s.id,
@@ -505,7 +512,7 @@ export class BxBatchBand {
               : STEP_ICON[state],
         name: `${s.id}: ${w[state]}${extra ? `, ${extra}` : ''}`,
         link: other
-          ? { id: other.id, text: `${s.carriedFrom ? w.from : w.to} ${other.label}` }
+          ? { id: other.id, text: `${s.carriedFrom ? w.from : w.to} ${other.label}`, why }
           : null,
       };
     });
