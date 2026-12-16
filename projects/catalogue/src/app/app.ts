@@ -122,11 +122,11 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { placeholder, samples } from './samples';
+import { placeholder, samples, status as statusSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -204,6 +204,7 @@ const SPRITE =
     BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
+    BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
     BxNavBar,
@@ -1660,6 +1661,13 @@ const SPRITE =
         }
       </div>
       <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
+
+      <h3>Status card in the page's words</h3>
+      <div class="grid" data-testid="status-labels">
+        <bx-status-card [surface]="statusLabelSamples.ok" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.waiting" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.error" [labels]="{ status: 'Status' }" />
+      </div>
     </ng-template>
   `,
   styles: `
@@ -3509,6 +3517,20 @@ export class App {
   protected readonly tableSort = signal('none');
   /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
   protected readonly imagePattern = /^data:image\/svg\+xml,/;
+  /** F-084-T01: bx-status-card in Italian, as 𖣂 NERV's chat says it ("Stato: ok"); the third card in English. */
+  protected readonly statusItalian = {
+    status: 'Stato',
+    ok: 'ok',
+    waiting: 'in attesa',
+    error: 'errore',
+    fallbackTitle: 'Stato',
+    invalid: 'Superficie non valida',
+  };
+  protected readonly statusLabelSamples = {
+    ok: statusSample('Nodo', 'Ultimo battito 12 s fa.', 'ok'),
+    waiting: statusSample('Backup', 'In coda dopo la sincronizzazione notturna.', 'waiting'),
+    error: statusSample('Printer', 'No answer on the local network.', 'error'),
+  };
   protected readonly imageChoice = signal('');
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
