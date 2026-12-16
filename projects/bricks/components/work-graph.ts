@@ -1307,6 +1307,13 @@ export class BxWorkGraph {
         schedule();
       };
       fit();
+      // B-072: the graph can move with no scroll (content above it grows or shrinks); seeing it cross the screen's
+      // edge measures again, so its lines are drawn where it now is.
+      if (typeof IntersectionObserver !== 'undefined') {
+        const seen = new IntersectionObserver(schedule, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+        seen.observe(host);
+        destroyRef.onDestroy(() => seen.disconnect());
+      }
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(fit);
       observer.observe(host);
