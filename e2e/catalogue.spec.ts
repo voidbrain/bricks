@@ -293,6 +293,35 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-061-T03: a pressed bx-button with an icon and a name carries aria-pressed, flips by keyboard and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const scope = `section[data-bx-theme="${theme}"] [data-testid="pressed-buttons"]`;
+      const demo = page.locator(scope);
+      const on = demo.getByRole('button', { name: 'Telemetry', exact: true });
+      const off = demo.getByRole('button', { name: 'Waypoints', exact: true });
+      await expect(on).toHaveAttribute('aria-pressed', 'true');
+      await expect(off).toHaveAttribute('aria-pressed', 'false');
+      // On is shown by more than colour: a bar under the text.
+      const bar = await on.evaluate((el) => getComputedStyle(el, '::after').content);
+      expect(bar).not.toBe('none');
+      const results = await new AxeBuilder({ page })
+        .include(scope)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await off.focus();
+      await page.keyboard.press('Space');
+      await expect(off).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Enter');
+      await expect(off).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {
@@ -2155,7 +2184,7 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test.describe('bx-filter-chip (F-061-T01): "N of M" opens its toggles by keyboard, Escape returns to the chip, English and Italian, axe with it open in every theme', () => {
+  test.describe('bx-filter-chip (F-061-T01, T03): "N of M" opens its pressed toggles by keyboard, Escape returns to the chip, English and Italian, axe with it open in every theme', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
       test(`in ${theme}`, async ({ page }) => {
@@ -2176,8 +2205,8 @@ test.describe('catalogue', () => {
           results.violations.map((v) => v.id),
           theme,
         ).toEqual([]);
-        const c = panel.getByRole('switch', { name: 'Project C' });
-        await expect(c).toHaveAttribute('aria-checked', 'false');
+        const c = panel.getByRole('button', { name: 'Project C', exact: true });
+        await expect(c).toHaveAttribute('aria-pressed', 'false');
         await c.focus();
         await page.keyboard.press('Space');
         await expect(demo.getByRole('button', { name: 'All projects' })).toBeVisible();
@@ -2187,7 +2216,7 @@ test.describe('catalogue', () => {
         await expect(all).toBeFocused();
         // The themes share the catalogue's state: put Project C back off for the next one.
         await page.keyboard.press('Space');
-        await panel.getByRole('switch', { name: 'Project C' }).click();
+        await panel.getByRole('button', { name: 'Project C', exact: true }).click();
         await page.mouse.click(2, 2);
         await expect(panel).toBeHidden();
         await expect(chip).toBeVisible();
@@ -4629,6 +4658,30 @@ test.describe('catalogue', () => {
       await expect(card.locator('bx-button.send button')).toBeEnabled();
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] bx-proposal-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('list surface (F-066-T01): rows with their own status in words, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const scope = `section[data-bx-theme="${theme}"] bx-list-card`;
+      const card = page.locator(scope);
+      await expect(
+        card.getByRole('region', { name: `Pack for Saturday (${theme})` }),
+      ).toBeVisible();
+      await expect(card.locator('ul.rows > li')).toHaveCount(3);
+      await expect(card.locator('bx-badge')).toHaveText(['ok', 'waiting', 'error']);
+      const results = await new AxeBuilder({ page })
+        .include(scope)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(

@@ -50,6 +50,10 @@
   ],
   "prs": [
     {
+      "pr": 429,
+      "note": "recorded"
+    },
+    {
       "pr": 430,
       "note": "implemented (Queue BT2)"
     }

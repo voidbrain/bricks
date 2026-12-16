@@ -3,21 +3,21 @@ import { BxButton } from './button';
 import { BxIcon } from './icon';
 import { BxPopover } from './popover';
 import type { SearchToggle } from './search-popover';
-import { BxToggle } from './toggle';
 
 let nextPanel = 0;
 
 /**
  * F-061-T01 (for 𖣂 NERV's panel-head project filter, F-217): a chip that shows a filter's state, "3 of 11 projects"
  * or "All projects", as a `bx-button` (`aria-expanded`). A click, Enter or Space opens a panel under it with one
- * `bx-toggle` per option (its icon hidden from the name, B-024) and a reset that switches every option on; Escape or
- * a click outside closes it, and focus inside it goes back to the chip (a `bx-popover`, F-061-T02). The panel opens
- * from the chip's end edge when the chip sits in the inline-end half of the screen. `[(on)]` holds the ids switched on, in the
+ * pressed `bx-button` per option (`aria-pressed`, F-061-T03, its icon hidden from the name, B-024) and a reset that
+ * switches every option on; Escape or a click outside closes it, and focus inside it goes back to the chip (a
+ * `bx-popover`, F-061-T02). The panel opens from the chip's end edge when the chip sits in the inline-end half of the
+ * screen. `[(on)]` holds the ids switched on, in the
  * options' order; the app filters. Every word is an input.
  */
 @Component({
   selector: 'bx-filter-chip',
-  imports: [BxButton, BxIcon, BxPopover, BxToggle],
+  imports: [BxButton, BxIcon, BxPopover],
   template: `
     <bx-button
       class="bx-fc-chip"
@@ -32,16 +32,19 @@ let nextPanel = 0;
     </bx-button>
     <bx-popover #pop class="bx-fc-panel" [id]="id" [label]="noun()" [end]="atEnd()">
       @for (o of options(); track o.id) {
-        <bx-toggle
+        <bx-button
+          class="bx-fc-option"
+          size="sm"
+          variant="ghost"
           [attr.title]="o.label"
-          [checked]="on().includes(o.id)"
-          (checkedChange)="flip(o.id, $event)"
+          [on]="on().includes(o.id)"
+          (onChange)="flip(o.id, $event === true)"
         >
           @if (o.icon) {
             <span class="bx-fc-icon" aria-hidden="true">{{ o.icon }}</span>
           }
           <span class="bx-fc-name">{{ o.label }}</span>
-        </bx-toggle>
+        </bx-button>
       }
       <bx-button class="bx-fc-reset" size="sm" variant="ghost" (pressed)="on.set(ids())">
         {{ resetLabel() }}
