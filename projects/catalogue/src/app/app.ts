@@ -39,6 +39,8 @@ import {
   type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
+  BxNavBar,
+  type NavBarItem,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -204,6 +206,7 @@ const SPRITE =
     BxSurface,
     BxTabPanel,
     BxLanguageSwitch,
+    BxNavBar,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -1320,6 +1323,17 @@ const SPRITE =
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
 
+      <h3>Nav bar</h3>
+      <!-- F-009-T04: a bottom route bar for phone apps; its words follow the language switch above. -->
+      <bx-nav-bar
+        class="nav-bar-demo"
+        data-testid="nav-bar"
+        [label]="demoLanguage() === 'it' ? 'Principale' : 'Main'"
+        [items]="navItems()"
+        [current]="navCurrent()"
+        (navigate)="$event.event.preventDefault(); navCurrent.set($event.item.href)"
+      />
+
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
         <bx-status-row label="Relay north" status="ok" tone="ok" detail="online · 12 ms">
@@ -1767,6 +1781,9 @@ const SPRITE =
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
+    }
+    .nav-bar-demo {
+      max-inline-size: 390px;
     }
     .hint {
       font-size: var(--bx-font-size-sm);
@@ -3078,6 +3095,21 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-009-T04: the nav bar sample's routes, in English or Italian. */
+  protected readonly navItems = computed<readonly NavBarItem[]>(() =>
+    this.demoLanguage() === 'it'
+      ? [
+          { href: '#flights', icon: 'list', label: 'Voli' },
+          { href: '#calendar', icon: 'calendar', label: 'Calendario' },
+          { href: '#chat', icon: 'chat', label: 'Messaggi' },
+        ]
+      : [
+          { href: '#flights', icon: 'list', label: 'Flights' },
+          { href: '#calendar', icon: 'calendar', label: 'Calendar' },
+          { href: '#chat', icon: 'chat', label: 'Messages' },
+        ],
+  );
+  protected readonly navCurrent = signal('#flights');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);

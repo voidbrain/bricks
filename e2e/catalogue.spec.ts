@@ -5951,6 +5951,50 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('F-009-T04: bx-nav-bar is a named nav of route links, marks the current one, takes Italian words; axe in every theme and at 320 px', async ({
+    page,
+  }) => {
+    const axe = (selector: string) =>
+      new AxeBuilder({ page })
+        .include(selector)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+    for (const theme of THEMES) {
+      const selector = `section[data-bx-theme="${theme}"] [data-testid="nav-bar"]`;
+      const nav = page.locator(selector).getByRole('navigation', { name: 'Main' });
+      await expect(nav.getByRole('link')).toHaveCount(3);
+      await expect(nav.getByRole('link', { name: 'Flights' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await nav.getByRole('link', { name: 'Calendar' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(nav.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+      await nav.getByRole('link', { name: 'Flights' }).click();
+    }
+    const section = page.locator('section[data-bx-theme="base"]');
+    await section.getByTestId('language-switch').getByRole('radio', { name: 'Italiano' }).check();
+    const nav = section.getByRole('navigation', { name: 'Principale' });
+    await expect(nav.getByRole('link', { name: 'Voli' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Calendario' })).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+    // One section: the catalogue draws a nav per theme, and an app has one (landmark-unique).
+    expect(
+      (await axe('section[data-bx-theme="base"] [data-testid="nav-bar"]')).violations.map(
+        (v) => v.id,
+      ),
+    ).toEqual([]);
+  });
+
   test('bx-tabs and bx-list-row stop transitions under reduced motion and still work (F-003)', async ({
     page,
   }) => {

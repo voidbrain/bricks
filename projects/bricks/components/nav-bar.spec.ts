@@ -40,7 +40,11 @@ describe('bx-nav-bar (F-009-T04)', () => {
     const { el, links } = setup();
     expect(el.querySelector('nav')!.getAttribute('aria-label')).toBe('Main');
     expect(links().map((a) => a.getAttribute('href'))).toEqual(['/flights', '/calendar', '/spots']);
-    expect(links().map((a) => a.textContent!.trim())).toEqual(['Flights', 'Calendar', '⌖ Spots']);
+    expect(links().map((a) => a.querySelector('.label')!.textContent!.trim())).toEqual([
+      'Flights',
+      'Calendar',
+      'Spots',
+    ]);
     expect(links()[0]!.querySelector('bx-icon')!.getAttribute('aria-hidden')).toBe('true');
     expect(links()[2]!.querySelector('bx-icon')).toBeNull();
     expect(links()[2]!.querySelector('.symbol')!.getAttribute('aria-hidden')).toBe('true');

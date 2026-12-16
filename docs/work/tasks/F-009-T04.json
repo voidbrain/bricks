@@ -4,7 +4,7 @@
   "parent": "F-009",
   "title": "bx-nav-bar: a bottom route bar for phone apps",
   "goal": "Phone apps get a bottom navigation bar of route links from Bricks instead of a local nav",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-16 by FPVBuddy:F-008-T06 (listed since FPVBuddy:F-008-T01): FPVBuddy's bottom nav (three route links, icon and label) stays local because bx-tabs is an in-page ARIA tablist, not a route bar; checked in @voidbrain/bricks 0.34.1, which has no route bar",
     "A <nav> bar with a name the host gives (in its language), items of route link, icon name and label, the current route marked with aria-current=page, a visible focus ring, the --bx-safe-bottom inset, token colours only; the host passes the links (router-agnostic, or RouterLink if the library already depends on @angular/router)",
