@@ -1,3 +1,0 @@
-### Added
-
-- Board shapes and lasso (F-054-T05, version 2 boards, for 🗿 Clay's tool palette): an `ellipse` item and a `line` item (from `x`, `y` to `x + w`, `y + h`, either way, at least 20 long; a `style` solid, dashed or dotted, no head; no link joins it), added by Add ellipse and Add line; the `resize` operation moves a line's end and the `arrow` operation sets a line's style (S by keyboard). A Lasso toggle draws a freehand loop on the board that selects the items it encloses (Shift adds). `boardSurfaceSchemaV2` takes the new kinds, a line's `style` and negative sizes for a line. New `lasso` icon.

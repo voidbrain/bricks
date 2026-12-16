@@ -11,11 +11,13 @@ import { BxOrderCard, type OrderLabels } from './order-card';
 import { BxChoiceCard, type ChoiceLabels } from './choice-card';
 import { BxFormCard, type FormLabels } from './form-card';
 import { BxBoardCard, type BoardLabels } from './board-card';
-import { BxStatusCard } from './status-card';
+import { BxListCard, type ListLabels } from './list-card';
+import { BxStatusCard, type StatusLabels } from './status-card';
 import { validateSurfaceResult, type SurfaceAnswer } from '@voidbrain/bricks/contract';
 
-/** The words of the cards added from F-021 on, per card; English defaults, the consumer passes its own. */
+/** The words of the cards that take them, per card; English defaults, the consumer passes its own. */
 export interface SurfaceLabels {
+  status?: Partial<StatusLabels>;
   runway?: Partial<RunwayLabels>;
   ownerCheck?: Partial<OwnerCheckLabels>;
   proposal?: Partial<ProposalLabels>;
@@ -23,6 +25,7 @@ export interface SurfaceLabels {
   choice?: Partial<ChoiceLabels>;
   form?: Partial<FormLabels>;
   board?: Partial<BoardLabels>;
+  list?: Partial<ListLabels>;
 }
 
 /**
@@ -44,6 +47,7 @@ export interface SurfaceLabels {
     BxChoiceCard,
     BxFormCard,
     BxBoardCard,
+    BxListCard,
     BxBadge,
   ],
   template: `
@@ -51,10 +55,13 @@ export interface SurfaceLabels {
     @if (r.ok) {
       @switch (r.surface.component) {
         @case ('nerv-status-card') {
-          <bx-status-card [surface]="r.surface" />
+          <bx-status-card [surface]="r.surface" [labels]="labels().status ?? {}" />
         }
         @case ('nerv-notice-card') {
           <bx-notice-card [surface]="r.surface" />
+        }
+        @case ('nerv-list-card') {
+          <bx-list-card [surface]="r.surface" [labels]="labels().list ?? {}" />
         }
         @case ('nerv-checklist-card') {
           <bx-checklist-card [surface]="r.surface" (itemToggle)="checklistToggle.emit($event)" />
@@ -150,7 +157,7 @@ export class BxSurface {
   readonly imageUrlPattern = input<RegExp | undefined>(undefined);
   /** The image-choice "none of these" label; English default, the consumer passes its own. */
   readonly noneLabel = input('None of these');
-  /** The words of the newer cards (runway and on), per card. */
+  /** The words of the cards that take them (status, runway and on), per card. */
   readonly labels = input<SurfaceLabels>({});
   readonly rejected = output<string>();
   readonly checklistToggle = output<ChecklistToggle>();
