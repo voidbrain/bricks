@@ -1992,6 +1992,67 @@ test.describe('catalogue', () => {
       });
   });
 
+  test.describe('train panel (F-033-T37)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`a train head opens its panel, PR links open a new tab, Close and Escape return focus to the head; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river-mock"]');
+        await river.scrollIntoViewIfNeeded();
+        const head = river.locator('[data-zone="landing"] button.bx-rv-train-open');
+        const demo = section.locator('[data-testid="train-panel"]');
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await head.click();
+        const panel = demo.getByRole('region', { name: 'Train #1478' });
+        await expect(panel).toBeVisible();
+        await expect(panel.locator('.bx-tp-facts > div')).toHaveText([
+          /Checks\s*running/,
+          /Started\s*22:10/,
+          /Merge\s*about 22:40/,
+        ]);
+        const link = panel.getByRole('link', { name: '#1473 opens in a new tab' });
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(panel.locator('.bx-tp-batch')).toHaveCount(2);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="train-panel"]`)
+          .include(`section[data-bx-theme="${theme}"] [data-testid="train-panel-it"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await panel.getByRole('button', { name: 'Close' }).click();
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await expect(head).toBeFocused();
+        await head.press('Enter');
+        await expect(panel).toBeVisible();
+        await link.focus();
+        await page.keyboard.press('Escape');
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await expect(head).toBeFocused();
+        const italian = section.locator('[data-testid="train-panel-it"]');
+        await expect(italian.getByRole('button', { name: 'Chiudi' })).toBeVisible();
+        await expect(
+          italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
+        ).toHaveAttribute('target', '_blank');
+      });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const italian = page.locator('section[data-bx-theme="base"] [data-testid="train-panel-it"]');
+      await italian.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="train-panel-it"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+
   test.describe('stacked batch band as the mock (F-033-T26)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)

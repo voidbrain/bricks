@@ -421,6 +421,20 @@ describe('BxRiver', () => {
     expect(row.getAttribute('aria-expanded')).toBe('true');
   });
 
+  // F-033-T37 (for 𖣂 NERV:B-356-T01): when the host's train panel closes, focus goes back to the train's head.
+  it('focusTrain puts focus back on a train head, landing or landed', () => {
+    const { fixture, el } = make({ batches: trainBatches, trains });
+    const river = fixture.componentInstance;
+    river.focusTrain('t4');
+    expect(document.activeElement).toBe(
+      el.querySelector('[data-train-id="t4"] button.bx-rv-train-open'),
+    );
+    river.focusTrain('t3');
+    expect(document.activeElement).toBe(
+      el.querySelector('[data-train-id="t3"] button.bx-rv-past-row'),
+    );
+  });
+
   it('opens every PR link in a new tab, and says so to screen readers', () => {
     const { fixture, el } = make({ batches: trainBatches, trains });
     for (const row of el.querySelectorAll<HTMLButtonElement>('button.bx-rv-past-row')) row.click();
