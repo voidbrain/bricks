@@ -822,6 +822,12 @@ const SPRITE =
           [batch]="movedBand"
           (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
         />
+        <!-- F-033-T34: a stacked band whose steps have no cards (a past band) still draws each step's state. -->
+        <bx-batch-band
+          [batch]="movedBand"
+          [stacked]="true"
+          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+        />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
@@ -2356,7 +2362,13 @@ export class App {
         reason: 'waits on a design review',
         carriedTo: { id: 'q2-5', label: 'Q2·5' },
       },
-      { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      // F-033-T35: a carried step says why it was skipped in the batch it came from.
+      {
+        id: 'S-38',
+        state: 'todo',
+        reason: 'context ran out',
+        carriedFrom: { id: 'q2-3', label: 'Q2·3' },
+      },
     ],
   };
   protected readonly steppedBand: BatchBandItem = {
@@ -2390,7 +2402,11 @@ export class App {
         categoryLabel: owner ? 'Owner check' : 'Code',
         state: state === 'done' ? ('done' as const) : ('available' as const),
         stateWord: state === 'todo' ? 'to do' : state,
-        meta: '2 h · 18:00',
+        // F-033-T33: the running step's long meta is cut with an ellipsis, its whole text in its tooltip.
+        meta:
+          state === 'running'
+            ? 'code · from A·0 · skipped: waits on a design review by the owner · 2 h · 18:00'
+            : '2 h · 18:00',
       },
     })),
   };

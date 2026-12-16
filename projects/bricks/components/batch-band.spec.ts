@@ -348,6 +348,42 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     ]);
   });
 
+  // F-033-T34 (found by 𖣂 NERV:F-185-T19): a stacked band whose steps have no cards (a past band) still draws
+  // each step's state, so a skipped step's ↷, its reason and its link show in a stacked queue too.
+  it('stacked with no step cards, draws the step icons and links', () => {
+    const { el } = make({ batch: moved, stacked: true });
+    const items = el.querySelectorAll('ul.bx-bb-steps li');
+    expect(items.length).toBe(7);
+    expect(items[4]!.getAttribute('title')).toBe('S-5: skipped, needs an owner decision');
+    const links = [...el.querySelectorAll('button.bx-bb-carry')].map((b) => b.textContent!.trim());
+    expect(links).toEqual(['to Q1·8', 'from Q1·6']);
+    expect(el.querySelector('.bx-bb-stack')).toBeNull();
+  });
+
+  // F-033-T35 (found by 𖣂 NERV:F-185-T19): a carried step says why it was skipped in the batch it came from.
+  it('a carried step with a reason says it in its name and on its link', () => {
+    const carried: BatchBandItem = {
+      ...moved,
+      steps: [
+        ...moved.steps.slice(0, 6),
+        {
+          id: 'S-7',
+          state: 'todo',
+          reason: 'context ran out',
+          carriedFrom: { id: 'q1-6', label: 'Q1·6' },
+        },
+      ],
+    };
+    const { el } = make({ batch: carried });
+    const item = el.querySelectorAll('ul.bx-bb-steps li')[6]!;
+    expect(item.querySelector('bx-icon [aria-label]')?.getAttribute('aria-label')).toBe(
+      'S-7: to do, skipped: context ran out',
+    );
+    expect(item.querySelector('button.bx-bb-carry')?.getAttribute('title')).toBe(
+      'skipped: context ran out',
+    );
+  });
+
   it('takes the words through its labels input', () => {
     const { el } = make({
       batch: moved,
