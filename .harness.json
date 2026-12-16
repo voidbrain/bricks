@@ -331,7 +331,11 @@
     "sourceDirs": [
       "projects"
     ],
-    "uiRoles": "projects/bricks/ui-roles.json"
+    "uiRoles": "projects/bricks/ui-roles.json",
+    "uiReconciled": {
+      "version": "14.2.2",
+      "total": 447
+    }
   },
   "coverage": {
     "summary": "coverage/bricks/coverage-summary.json",
