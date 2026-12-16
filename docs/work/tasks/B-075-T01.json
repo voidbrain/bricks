@@ -2,11 +2,11 @@
   "version": 1,
   "id": "B-075-T01",
   "parent": "B-075",
-  "title": "Failing layout spec, then the carry link sits outside the tick",
+  "title": "Failing layout spec, then a carried step's link is an icon button, not text",
   "goal": "Failing layout spec, then the carry link sits outside the tick",
   "status": "planned",
   "acceptance": [
-    "A carried step shows its tick unobscured and its 'from' link beside or under the row (or in the tick's tooltip and an accessible name), on one line, in en and it, at 390 px and 1440 px; a visual or layout spec covers six carried steps"
+    "Owner 2026-12-17: 'use button for link so we can avoid the text'. A carried step's 'to'/'from' link is a small icon button (bx-icon-button, arrow icon) beside its tick, never overlapping it; the target batch ('to A·21', 'from B·17') and why ('skipped, carried to the next batch') are its hover title and accessible name, en and it; one row at 390 px and 1440 px with six carried steps; a visual or layout spec covers it"
   ],
   "dependsOn": [],
   "resources": [
