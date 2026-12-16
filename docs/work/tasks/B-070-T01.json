@@ -40,5 +40,12 @@
   ],
   "areas": [
     "library"
+  ],
+  "relates": [
+    {
+      "step": "B-069-T01",
+      "kind": "overlaps",
+      "why": "Same cause (one whole-page axe cost per pass, several passes per test) and one fix in #448, in a different test: board shapes, not night chips"
+    }
   ]
 }
