@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-069",
+  "kind": "bug",
+  "title": "Flaky browser test: board shapes (F-054-T05) times out at its axe call in a merge train",
+  "priority": "P3",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}
