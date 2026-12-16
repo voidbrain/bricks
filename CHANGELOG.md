@@ -33,6 +33,10 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 - `bx-work-graph` keeps a card's hover highlight for 150 ms after the pointer leaves it (B-022-T01, reported by 𖣂 NERV): moving to the next card no longer flashes the normal state in the gap, and `nodeFocus` emits `null` after the same delay; focus moves still switch at once. Nothing breaks.
 - `bx-filter-chip` (F-061-T03): its options are pressed `bx-button`s (`aria-pressed`) in place of `bx-toggle` switches (`role="switch"`, `aria-checked`), as F-061's Check asks; `[(on)]` and every input are unchanged. A consumer test that finds an option by the switch role now finds it as a button.
 
+### Fixed
+
+- `bx-work-graph` draws its lines where it is after it moves with no scroll (B-072, found on the 0.35.0 release commit's CI): it draws only the lines near the part of it on screen, measured on a scroll or a resize, so a graph that content above it moved into view kept its old window and showed no line; it now measures again when it crosses the screen's edge. Nothing breaks.
+
 ## [0.34.1] - 2026-12-15
 
 ### Fixed
