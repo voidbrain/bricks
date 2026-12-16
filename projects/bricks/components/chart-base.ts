@@ -24,6 +24,7 @@ export const CHART_TONES = [
   'ok',
   'warn',
   'danger',
+  'neutral',
 ] as const;
 export type ChartTone = (typeof CHART_TONES)[number];
 
@@ -76,6 +77,8 @@ export function chartToneColor(tone: ChartTone): string {
       return cssVar('--bx-series-blue');
     case 'violet':
       return cssVar('--bx-series-violet');
+    case 'neutral':
+      return cssVar('--bx-series-neutral');
     case 'info':
       return cssVar('--bx-info');
     case 'ok':
@@ -317,6 +320,23 @@ export function formatChartTime(ms: number, spanMs: number, zone: ChartTimeZone 
   const month = local ? d.getMonth() : d.getUTCMonth();
   const day = local ? d.getDate() : d.getUTCDate();
   return `${pad(month + 1)}-${pad(day)}`;
+}
+
+/**
+ * F-069-T01: a point's full date and time, `YYYY-MM-DD HH:mm`, in `zone` (UTC by default) whatever the span, read
+ * with the same getters as `formatChartTime`.
+ */
+export function formatChartStamp(ms: number, zone: ChartTimeZone = 'utc'): string {
+  if (!Number.isFinite(ms)) return '—';
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const local = zone === 'local';
+  const year = local ? d.getFullYear() : d.getUTCFullYear();
+  const month = local ? d.getMonth() : d.getUTCMonth();
+  const day = local ? d.getDate() : d.getUTCDate();
+  const hours = local ? d.getHours() : d.getUTCHours();
+  const minutes = local ? d.getMinutes() : d.getUTCMinutes();
+  return `${year}-${pad(month + 1)}-${pad(day)} ${pad(hours)}:${pad(minutes)}`;
 }
 
 /** Roving-tabindex keyboard step across `count` focusable chart items; returns the next index or `null`. */
@@ -629,6 +649,7 @@ let nextFrameId = 0;
       background: transparent;
       color: inherit;
       font: inherit;
+      text-align: start;
       cursor: pointer;
     }
     .legend-btn:focus-visible {
@@ -655,6 +676,8 @@ let nextFrameId = 0;
     .legend-detail {
       color: var(--bx-chart-axis);
       font-variant-numeric: tabular-nums;
+      /* the value (h · %) never breaks inside itself; a long label wraps instead */
+      white-space: nowrap;
     }
     .table-wrap {
       overflow-x: auto;

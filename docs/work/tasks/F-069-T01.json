@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-069-T01",
+  "parent": "F-069",
+  "title": "Offer a full date and time point label on a chart range over 48 h",
+  "goal": "Offer a full date and time point label on a chart range over 48 h",
+  "status": "implemented",
+  "acceptance": [
+    "A chart (bx-line-chart first) can label a point with the full date and time on a range over 48 h, in UTC or the viewer's local zone (F-016), opt-in so today's labels stay; unit tests in chart-base and a catalogue example; Grover told the version so Grover:F-029-T05 can drop localStamp.",
+    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; bx-line-chart fullPointTime (opt-in, off by default) names each point, the readout and the data table with formatChartStamp (new in chart-base: YYYY-MM-DD HH:mm in UTC or the viewer's zone) on any span, ticks unchanged; unit tests in chart.spec (UTC, local, NaN, the component on and off); catalogue example 'Probe readings over a week'; the line chart browser tests pass; CHANGELOG and STYLE-GUIDE. Not yet released: Grover is told the version at release so Grover:F-029-T05 can drop localStamp."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 381,
+      "note": "recorded"
+    },
+    {
+      "pr": 414,
+      "note": "implementation"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

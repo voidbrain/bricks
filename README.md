@@ -12,10 +12,10 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
 | `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
-| `@voidbrain/bricks/components` | `bx-button`, `bx-input`, `bx-select`, `bx-toggle`, `bx-tag`, `bx-icon`, `bx-card`, `bx-badge` |
+| `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
-| `@voidbrain/bricks/surfaces` | the contract above, re-exported, and `bx-status-card`, `bx-notice-card`, `bx-checklist-card`, `bx-recipe-card`, `bx-surface` |
-| `@voidbrain/bricks/patterns` | `bx-status-row`, `bx-approval-card`, `bx-empty-state`, `bx-data-table`, `bx-filter-bar` (`PATTERNS`) |
+| `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
+| `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
 
 Using it in a project (once published on npm, F-004):
 
@@ -29,6 +29,8 @@ Using it in a project (once published on npm, F-004):
   <bx-surface [surface]="payload" (rejected)="log($event)" (checklistToggle)="save($event)" />
 </body>
 ```
+
+A new Angular project starts from the [app shell](docs/adoption/app-shell.md): the version to install, the styles to load, the theme root, the layout parts and a start example to copy.
 
 ## Run it
 

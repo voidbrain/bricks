@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-067-T02",
+  "parent": "F-067",
+  "title": "Markdown editor: write notes in Markdown with a preview",
+  "goal": "A page takes notes in Markdown and shows them rendered, safely",
+  "status": "implemented",
+  "acceptance": [
+    "Serves blueprints:F-004-T01 (BOM edited row by row or pasted from a spreadsheet; notes in Markdown); Bricks first (owner rule): the blueprint page uses Bricks parts, not page-local ones",
+    "A text area with a rendered preview (raw HTML in the input is not rendered); labelled, keyboard reachable; a browser test and axe in every theme pass",
+    "A new npm dependency for Markdown rendering, if any, is named in the PR with its licence and size"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "CHANGELOG.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented data only; no personal data, tokens or private files in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 from new-component steps (F-043-T01 re-estimate, 2026-12-13). Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "areas": [
+    "adoption"
+  ],
+  "category": "code",
+  "prs": [
+    {
+      "pr": 370,
+      "note": "planned"
+    },
+    {
+      "pr": 432,
+      "note": "implemented, branch queue/bu-1215"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    }
+  ]
+}

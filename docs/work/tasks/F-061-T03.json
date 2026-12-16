@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "F-061-T03",
+  "parent": "F-061",
+  "title": "A pressed toggle with an icon and a name (aria-pressed)",
+  "goal": "A Bricks toggle button that shows an icon and its name and reports aria-pressed, so a toggle list is not a list of switches",
+  "status": "implemented",
+  "acceptance": [
+    "Found by F-061-T01 (#345): its record's Check asks for aria-pressed toggles with icon and name; Bricks has none (bx-icon-button toggle takes a set icon only, bx-toggle is a switch, bx-search-popover's toggles are private markup), so F-061-T01 chose bx-toggle switches (aria-checked). Searched Bricks' records, steps and open PRs 2026-12-14: no toggle step fits",
+    "A pressed toggle (bx-button gains a pressed state, or a new part; decided in the step): a text icon aria-hidden, the name as text (B-024), aria-pressed, [(on)], on shown by more than colour",
+    "bx-filter-chip's list moves to it, as the record's Check said; bx-search-popover's private toggles may follow under B-024-T01",
+    "Unit tests failing first; axe in every theme; catalogue, style-guide line, CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "e2e/**",
+    "docs/STYLE-GUIDE.md",
+    "CHANGELOG.md",
+    "docs/work/records/F-061.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no consuming project's real data, secrets or tokens in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed, against F-061-T01 (2 h). Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "ownerHours": 0
+  },
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 429,
+      "note": "implemented, queue BV"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    }
+  ]
+}

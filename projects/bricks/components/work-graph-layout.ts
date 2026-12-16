@@ -52,7 +52,12 @@ export interface WorkGraphEdge {
   /** F-017-T10: caller-defined edge kind (for example 'dependency', 'order', 'route', 'arrow') and optional label. */
   kind?: string;
   label?: string;
+  /** F-017-T29: what the line did, drawn apart in weight or dash and said in its name; none draws the plain line. */
+  tone?: WorkGraphEdgeTone;
 }
+
+/** F-017-T29: `ok` (taken), `decision` (the decision colour), `dim` (conditional) or `faded` (not taken). */
+export type WorkGraphEdgeTone = 'ok' | 'decision' | 'dim' | 'faded';
 
 export interface WorkGraphProblem {
   kind: string;
@@ -667,6 +672,8 @@ export interface WorkGraphAreaStyle {
   area: string;
   colorSlot: WorkGraphAreaColor;
   pattern: WorkGraphAreaPattern;
+  /** F-029-T16: a CSS custom property (such as `--app-area-2`) drawn instead of `colorSlot` by bx-step-card and bx-gantt (other parts still draw the slot). */
+  colorToken?: string;
 }
 
 export interface WorkGraphAreaLegendItem extends WorkGraphAreaStyle {

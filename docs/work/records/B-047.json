@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-047",
-  "kind": "bug",
-  "title": "bx-data-table: once sorted by a column, no way back to the host's own order",
-  "priority": "P1",
-  "opened": "2026-12-12",
-  "reviewed": "2026-12-12"
-}

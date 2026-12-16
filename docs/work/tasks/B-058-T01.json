@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load",
-    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, test only (a flaky test, not a product bug, so no failing-first spec: the failure did not reproduce in 22 runs of the old test on a machine at load 28 to 31). The B-056 test now runs one warm-up, then nine back-to-back pairs (without the head, with it) and asserts the median ratio under 1.5, not the fastest of five each way. Under load 28 to 45 single ratios ranged 0.60 to over 1.3 while the medians read 0.95 to 1.03; ten runs in a row passed at load about 45; against river-lines.ts from before the B-056 fix (bb26840e^) it still fails with a median ratio of 2.66."
+    "2026-12-15, implemented: a test committed failing first (the same check with performance.now running 3 times as fast in the second measure, as on a loaded machine: it failed); then the check's measure counts how often the routing reads the texts' edges (a Proxy on each obstacle) instead of timing it, with the same 1.5x bound and the same inputs. It still proves B-056: with the B-056 estimate the routing makes 1.16 times the reads without the head; with the estimate removed (0.32.0's search) 2.69 times, and both tests fail. Runs under /private/tmp/bricks-heavy-test.lock: 20 of 20 passed, and 1 of 1 with 4 cores busy (yes > /dev/null)."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,15 +25,21 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 0.5
+    "reviewed": "2026-12-15",
+    "agentHours": 0,
+    "actualAgentHours": 0.75,
+    "actualSource": "stated"
   },
   "category": "code",
   "prs": [
     {
       "pr": 351,
+      "note": "recorded"
+    },
+    {
+      "pr": 404,
       "note": "recorded"
     }
   ],

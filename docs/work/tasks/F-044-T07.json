@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-044-T07",
+  "parent": "F-044",
+  "title": "bx-data-table: a selected-row state, accessible and themed",
+  "goal": "bx-data-table: a selected-row state, accessible and themed",
+  "status": "planned",
+  "acceptance": [
+    "𖣂 NERV:F-166-T43, owner 2026-12-14 in chat: \"ask Bricks selected-row state\". NERV's Projects panel lost its highlight of the review it was opened from (NERV:F-166-T24, #1673) because bx-data-table has no row state",
+    "A host names the selected row (an input such as selectedRow, a row id); that row is marked for assistive technology (aria-selected, or aria-current where selection is not the pattern) and drawn on theme tokens with 3:1 against the table surface in every theme, never colour alone; no row selected by default; sorting and folding keep it",
+    "Failing tests first; catalogue; axe in every theme; CHANGELOG"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 369,
+      "note": "recorded"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

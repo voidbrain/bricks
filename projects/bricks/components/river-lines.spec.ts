@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { routeLines, type LineBox } from './river-lines';
 
 // B-040 (𖣂 NERV owner 2026-12-11 on the river: "overlapping, weid start end point, no arrows"): each line starts on
@@ -293,23 +293,38 @@ describe('routeLines past a full-width text (B-056)', () => {
     ...Array.from({ length: 7 }, (_, i) => ({ from: `b${i}`, to: `b${i + 1}`, kind: 'queue' })),
     ...Array.from({ length: 16 }, (_, i) => ({ from: `b${(i * 3) % 8}`, to: `S-${i}` })),
   ];
-  /** One routing, in ms. */
-  const once = (obstacles: readonly LineBox[]) => {
-    const start = performance.now();
-    const routed = routeLines(wideLinks, river, wideGutters, bounds, obstacles);
+  /**
+   * The cost of a routing: how often it reads the texts' edges. B-058: a count, not the wall clock, so a busy machine
+   * cannot change the verdict; it tracks the search, since every run the search tries reads the texts near it.
+   * Measured: with the B-056 estimate 1.16 times the reads without the head, without it (0.32.0's search) 2.69 times.
+   */
+  const cost = (obstacles: readonly LineBox[]) => {
+    let reads = 0;
+    const counted = obstacles.map(
+      (o) => new Proxy(o, { get: (box, edge: keyof LineBox) => (reads++, box[edge]) }),
+    );
+    const routed = routeLines(wideLinks, river, wideGutters, bounds, counted);
     expect(routed.every((d) => d !== null)).toBe(true);
-    return performance.now() - start;
+    return reads;
   };
 
   it('routes across the text about as fast as without it', () => {
-    // B-058: each pair runs back to back and the median of nine ratios decides, so machine load that slows a few runs
-    // cannot tip it (the fastest of five each way once read 59.9 ms against a 56.4 ms limit under load).
-    once(texts);
-    const ratios = Array.from({ length: 9 }, () => {
-      const without = once(texts);
-      return once([...texts, head]) / without;
-    }).sort((a, b) => a - b);
+    const without = cost(texts);
+    const across = cost([...texts, head]);
     // 0.32.0: about 2.5 times as long (105 ms against 41); a route that must cross the text searches near its way.
-    expect(ratios[4]).toBeLessThan(1.5);
+    expect(across).toBeLessThan(1.5 * without);
+  });
+
+  // B-058: under a loaded machine the wall clock ran slow in one measure (59.9 ms against a 56.4 ms limit); the
+  // verdict must come from the routing's own work, not from how busy the machine is.
+  it('keeps its verdict when the machine slows down between the two measures', () => {
+    const without = cost(texts);
+    const real = performance.now.bind(performance);
+    const slow = vi.spyOn(performance, 'now').mockImplementation(() => 3 * real());
+    try {
+      expect(cost([...texts, head])).toBeLessThan(1.5 * without);
+    } finally {
+      slow.mockRestore();
+    }
   });
 });

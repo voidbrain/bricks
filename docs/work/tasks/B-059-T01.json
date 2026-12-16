@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-059-T01",
+  "parent": "B-059",
+  "title": "README entry-point table: name every family and link the catalogue and the style guide",
+  "goal": "README entry-point table: name every family and link the catalogue and the style guide",
+  "status": "implemented",
+  "acceptance": [
+    "B-059-T01: the README table names the component families and points at the catalogue and STYLE-GUIDE for the full list, with a check that fails when an exported component is missing from the style guide's index; check:fast passes",
+    "2026-12-15, implemented (checked on branch queue/bl-1215, Queue BL): the work is already on main in 81b2b8e2 (2026-12-14): README's components row names the families and points at the style guide's Components table and the catalogue; tools/docs-index.test.mjs (npm run test:tools, inside check:fast) fails when a component selector has no row in the style guide (checked by renaming bx-chat-popover in the guide: 1 fail) or when the README lists components of its own. check:fast passes."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.5
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 378,
+      "note": "recorded by the 2026-12-14 full audit"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

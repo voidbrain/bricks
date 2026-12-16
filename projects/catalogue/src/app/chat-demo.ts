@@ -27,6 +27,21 @@ import { BxChat, BxChatPopover, type ChatMessage } from '@voidbrain/bricks/compo
         />
       </bx-chat-popover>
     </div>
+    <div class="chat-pop-box" lang="it" [attr.data-testid]="'chat-inset-' + theme()">
+      <bx-chat-popover buttonLabel="Chatta con l'assistente" [bottomInset]="120" [(open)]="insetOpen">
+        <bx-chat
+          [label]="'Chat sopra un pannello (' + theme() + ')'"
+          [messages]="messages()"
+          placeholder="Chiedi di un passo"
+          sendLabel="Invia"
+          composerLabel="Messaggio"
+          (send)="send($event)"
+        />
+      </bx-chat-popover>
+      <div class="chat-bottom-panel" data-testid="chat-bottom-panel">
+        Pannello in basso della pagina, alto 120 px
+      </div>
+    </div>
   `,
   styles: `
     :host {
@@ -41,11 +56,24 @@ import { BxChat, BxChatPopover, type ChatMessage } from '@voidbrain/bricks/compo
       border: var(--bx-line-width) dashed var(--bx-border);
       border-radius: var(--bx-radius);
     }
+    /* F-006-T24: the page's own bottom panel; the popover's bottomInset keeps it clear. */
+    .chat-bottom-panel {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      block-size: 120px;
+      box-sizing: border-box;
+      padding: var(--bx-space-3);
+      border-block-start: var(--bx-line-width) solid var(--bx-border);
+      background: var(--bx-surface-sunken);
+      color: var(--bx-text);
+    }
   `,
 })
 export class ChatDemo {
   readonly theme = input.required<string>();
   protected readonly open = signal(false);
+  protected readonly insetOpen = signal(false);
   protected readonly context = signal('S-12');
   protected readonly messages = signal<readonly ChatMessage[]>([
     { id: 'm1', who: 'You', text: 'Which step is the counter panel?', own: true, time: '09:12' },

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "F-006-T24",
+  "parent": "F-006",
+  "title": "bx-chat-popover keeps clear of the page's own bottom panel",
+  "goal": "A page that opens its own panel along the bottom of the window (a bottom sheet, a docked detail panel) can tell bx-chat-popover how much room that panel takes, and the floating button and the chat panel (and the phone's bottom sheet) sit above it instead of on it",
+  "status": "implemented",
+  "acceptance": [
+    "Found by 𖣂 NERV:B-321-T01 (owner 2026-12-11): with a Workshop step selected, NERV's step panel (a fixed bottom panel the owner resizes, full width) and the chat popover open in the same bottom-right corner, so one covers the other. bx-chat-popover's host is fixed at the bottom end and its phone bottom sheet (.bx-chat-panel under 480 px) is fixed at the bottom inside the component, so the page cannot move it without reaching into the component. Searched Bricks' records, steps and open PRs 2026-12-14: no step covers it (F-006-T09 built the popover)",
+    "An input (for example `bottomInset`, in px, default 0) or a documented custom property raises the floating button and the open panel by that much at every width, the phone bottom sheet included; the panel's max height shrinks by the same amount so it never runs off the top of the window",
+    "Unit spec written failing first; the catalogue shows the popover above a demo bottom panel; e2e at 1440, 1024 and 390 px: with the inset set, the button and the open panel never overlap the demo panel (bounding boxes), the button stays clickable (elementFromPoint), axe clean in every theme, Italian and English labels",
+    "CHANGELOG and the STYLE-GUIDE line for bx-chat-popover updated",
+    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; bx-chat-popover gains bottomInset (px, default 0) via --bx-chat-bottom-inset, raising the button, the panel and the phone bottom sheet and shrinking the panel's max height; catalogue box with a 120 px demo bottom panel (Italian labels); e2e at 1440, 1024 and 390 px checks no overlap by bounding boxes, the button clickable by elementFromPoint (fails with the inset at 0), axe clean in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:B-321-T01 waits on the release."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 360,
+      "note": "recorded"
+    },
+    {
+      "pr": 414,
+      "note": "implementation"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

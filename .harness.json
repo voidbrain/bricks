@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.0.0",
+  "version": "14.2.2",
   "stacks": [
     "core",
     "angular"
@@ -79,7 +79,10 @@
     "tools/new.mjs": "core/tools/new.mjs",
     "tools/overlap.mjs": "core/tools/overlap.mjs",
     ".github/dependabot.yml": "core/.github/dependabot.yml",
-    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml"
+    ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
+    "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
+    "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
+    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md"
   },
   "forked": {},
   "freshness": {
@@ -107,7 +110,7 @@
       "when": [
         "projects/bricks/contract/surface.ts"
       ],
-      "then": "The genUI contract changed: version 1 stays identical to NERV's shared/surface.ts; a change is a new version with its tests, a changelog entry and a note in each consumer's adoption record.",
+      "then": "The genUI contract changed: version 1 stays identical to NERV's shared/surface.ts; a change is a new version with its tests, a changelog fragment (changelog/unreleased/) and a note in each consumer's adoption record.",
       "run": "npm test",
       "checked": "Validator unit tests in CI",
       "after": [
@@ -133,7 +136,7 @@
       "when": [
         "projects/bricks/package.json"
       ],
-      "then": "The public package changed (exports, version, peers): a changelog entry under the right semantic version (F-005), and the consumers' adoption records name the version they need.",
+      "then": "The public package changed (exports, version, peers): a changelog fragment (changelog/unreleased/), released under the right semantic version (F-005), and the consumers' adoption records name the version they need.",
       "run": "npm run build",
       "checked": "Library build in CI; changelog by review",
       "after": []
@@ -203,7 +206,8 @@
     ".prettierignore": "core/prettierignore.txt",
     ".prettierrc": "angular/.prettierrc",
     ".vscode/extensions.json": "angular/.vscode/extensions.json",
-    "docs/decisions/README.md": "core/docs/decisions/README.md"
+    "docs/decisions/README.md": "core/docs/decisions/README.md",
+    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -251,7 +255,11 @@
       "docs/agents/work-usage.md",
       "docs/agents/work-usage-launch.md",
       "tools/work-usage.mjs",
-      "tools/usage-launch.mjs"
+      "tools/usage-launch.mjs",
+      "docs/backlog/step-fields.md",
+      "docs/agents/audit-outputs.md",
+      "docs/agents/parallel-work-queues.md",
+      "docs/agents/parallel-work-landing.md"
     ]
   },
   "audit": {

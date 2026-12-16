@@ -4,9 +4,10 @@
   "parent": "B-050",
   "title": "F-048's scrollbars under data-bx-host too",
   "goal": "F-048's scrollbars under data-bx-host too",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so"
+    "A spec committed failing first: a scroll area inside [data-bx-host] (no data-bx-theme) gets scrollbar-width thin and a transparent colour until hovered or focused, then --bx-scrollbar-thumb; nothing else of the foundations changes there; the style guide says so",
+    "2026-12-14, closed (closing sweep): #282, #286, #287 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (4 test and 8 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06; released in Bricks v0.28.0 (tag on GitHub)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-12",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
