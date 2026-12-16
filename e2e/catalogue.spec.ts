@@ -63,6 +63,7 @@ function contrastFailures(root: Element): string[] {
     '--bx-series-orange',
     '--bx-series-blue',
     '--bx-series-violet',
+    '--bx-series-neutral',
   ];
   for (const fg of text)
     for (const bg of ['--bx-surface', '--bx-surface-raised', '--bx-surface-sunken']) need(fg, bg);
@@ -289,6 +290,35 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('F-061-T03: a pressed bx-button with an icon and a name carries aria-pressed, flips by keyboard and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const scope = `section[data-bx-theme="${theme}"] [data-testid="pressed-buttons"]`;
+      const demo = page.locator(scope);
+      const on = demo.getByRole('button', { name: 'Telemetry', exact: true });
+      const off = demo.getByRole('button', { name: 'Waypoints', exact: true });
+      await expect(on).toHaveAttribute('aria-pressed', 'true');
+      await expect(off).toHaveAttribute('aria-pressed', 'false');
+      // On is shown by more than colour: a bar under the text.
+      const bar = await on.evaluate((el) => getComputedStyle(el, '::after').content);
+      expect(bar).not.toBe('none');
+      const results = await new AxeBuilder({ page })
+        .include(scope)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await off.focus();
+      await page.keyboard.press('Space');
+      await expect(off).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Enter');
+      await expect(off).toHaveAttribute('aria-pressed', 'false');
     }
   });
 
@@ -1584,6 +1614,60 @@ test.describe('catalogue', () => {
     expect(columns).toBe(1);
   });
 
+  test.describe('bx-stat tone and action (F-006-T23): ok, warn and bad say their word beside the value, the action is in the tile, English and Italian, axe in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const scope = `section[data-bx-theme="${theme}"] [data-testid="stats-tone"]`;
+        const tiles = page.locator(scope);
+        for (const [name, word, tone] of [
+          ['Relays online', 'ok', 'ok'],
+          ['Disk', 'warn', 'warn'],
+          ['Backups', 'bad', 'bad'],
+          ['Sensori', 'attenzione', 'warn'],
+          ['Pompa', 'guasto', 'bad'],
+        ]) {
+          const tile = tiles.getByRole('group', { name });
+          await expect(tile, `${theme} ${name}`).toHaveAttribute('data-tone', tone!);
+          await expect(tile.locator('bx-badge.tone')).toHaveText(word!);
+        }
+        const backups = tiles.getByRole('group', { name: 'Backups' });
+        await expect(backups.getByRole('button', { name: 'Retry' })).toBeVisible();
+        const pompa = tiles.getByRole('group', { name: 'Pompa' });
+        await expect(pompa.getByRole('button', { name: 'Riavvia' })).toBeVisible();
+        // The tile's border takes the tone's colour; the word, not the colour, says the tone.
+        const colours = await backups.evaluate((el) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--bx-danger)';
+          el.append(probe);
+          const danger = getComputedStyle(probe).color;
+          probe.remove();
+          return [getComputedStyle(el).borderInlineStartColor, danger];
+        });
+        expect(colours[0], theme).toBe(colours[1]);
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+      });
+  });
+
+  test('bx-stat tone and action (F-006-T23): at 320 px the toned tiles fit the phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const tiles = page.locator('section[data-bx-theme="base"] [data-testid="stats-tone"]');
+    await expect(tiles.getByRole('button', { name: 'Retry' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('compact buttons keep a 24 px target and are smaller than the default', async ({ page }) => {
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -1942,6 +2026,52 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('group panel item actions (F-072-T01): each step ⋯ opens its own menu by keyboard, a choice emits the step and the action, Escape closes only the menu; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`,
+      );
+      const events = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="group-item-events"]`,
+      );
+      await expect(demo.getByRole('button', { name: /^Actions for S-1[12] / })).toHaveCount(0);
+      const opener = demo.getByRole('button', { name: 'Actions for S-13 Write the release notes' });
+      await opener.focus();
+      await page.keyboard.press('Enter');
+      const menu = page.getByRole('menu', { name: 'Actions for S-13 Write the release notes' });
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Park' })).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(events).toHaveText('item: S-13 move-2');
+      await expect(menu).toHaveCount(0);
+      await expect(opener).toBeFocused();
+
+      const other = demo.getByRole('button', { name: 'Actions for S-14 Check the phone layout' });
+      // Focus moves on by keyboard: the S-13 button's tooltip, shown while it has focus, hides.
+      await other.focus();
+      await page.keyboard.press('Enter');
+      const second = page.getByRole('menu', { name: 'Actions for S-14 Check the phone layout' });
+      await expect(second.getByRole('menuitem', { name: 'Move to queue 2' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      await page.keyboard.press('Escape');
+      await expect(second).toHaveCount(0);
+      await expect(events).toHaveText('item: S-13 move-2');
+    }
+  });
+
   test('group panel (F-045-T01): at 320 px it takes the full width without sideways scroll', async ({
     page,
   }) => {
@@ -2073,6 +2203,83 @@ test.describe('catalogue', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test.describe('bx-filter-chip (F-061-T01, T03): "N of M" opens its pressed toggles by keyboard, Escape returns to the chip, English and Italian, axe with it open in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const scope = `section[data-bx-theme="${theme}"] [data-testid="filter-chip"]`;
+        const demo = page.locator(scope);
+        const chip = demo.getByRole('button', { name: '2 of 3 projects' });
+        await expect(chip).toHaveAttribute('aria-expanded', 'false');
+        await chip.focus();
+        await page.keyboard.press('Enter');
+        await expect(chip).toHaveAttribute('aria-expanded', 'true');
+        const panel = demo.getByRole('group', { name: 'projects' });
+        await expect(panel).toBeVisible();
+        const results = await new AxeBuilder({ page })
+          .include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+        const c = panel.getByRole('button', { name: 'Project C', exact: true });
+        await expect(c).toHaveAttribute('aria-pressed', 'false');
+        await c.focus();
+        await page.keyboard.press('Space');
+        await expect(demo.getByRole('button', { name: 'All projects' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        const all = demo.getByRole('button', { name: 'All projects' });
+        await expect(all).toBeFocused();
+        // The themes share the catalogue's state: put Project C back off for the next one.
+        await page.keyboard.press('Space');
+        await panel.getByRole('button', { name: 'Project C', exact: true }).click();
+        await page.mouse.click(2, 2);
+        await expect(panel).toBeHidden();
+        await expect(chip).toBeVisible();
+
+        const it = page.locator(`section[data-bx-theme="${theme}"] [data-testid="filter-chip-it"]`);
+        const chipIt = it.getByRole('button', { name: '1 di 3 progetti' });
+        await chipIt.click();
+        const panelIt = it.getByRole('group', { name: 'progetti' });
+        await expect(panelIt.getByRole('button', { name: 'Tutti' })).toBeVisible();
+        const resultsIt = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="filter-chip-it"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          resultsIt.violations.map((v) => v.id),
+          theme,
+        ).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(panelIt).toBeHidden();
+      });
+  });
+
+  test('bx-filter-chip (F-061-T01): at 320 px the open panel fits the phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const demo = page.locator('[data-testid="filter-chip"]').first();
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const panel = demo.getByRole('group', { name: 'projects' });
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    // At the screen's end edge, as in a panel head, the panel opens from the chip's end and stays on screen.
+    await page.mouse.click(2, 2);
+    await demo.evaluate((el) => (el.style.marginInlineStart = '180px'));
+    await demo.getByRole('button', { name: '2 of 3 projects' }).click();
+    const end = (await panel.boundingBox())!;
+    expect(end.x).toBeGreaterThanOrEqual(0);
+    expect(end.x + end.width).toBeLessThanOrEqual(320);
   });
 
   test('step card row (B-025-T01): its name contains the text it shows, axe in every theme', async ({
@@ -4098,7 +4305,9 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const card = page.locator(`section[data-bx-theme="${theme}"] bx-board-card`);
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Release plan' });
       await card.scrollIntoViewIfNeeded();
       const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
       const x = (id: string) => item(id).locator('rect').getAttribute('x');
@@ -4134,6 +4343,167 @@ test.describe('catalogue', () => {
       await board.focus();
       await page.keyboard.press('ArrowLeft');
       await expect(board).not.toHaveAttribute('viewBox', view!);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      const width = (id: string) => item(id).locator('rect').getAttribute('width');
+      await expect(item('heading')).toHaveAttribute('aria-label', 'Text: Relay network');
+      await expect(item('hub')).toHaveAttribute('aria-label', 'Project: Hub');
+      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects the readings');
+      await expect(item('garden').locator('bx-icon')).toHaveCount(1);
+      // Resize by keys
+      await item('spare').focus();
+      await page.keyboard.press('Alt+ArrowRight');
+      await expect.poll(() => width('spare')).toBe('150');
+      // Resize by the handle of a selected item
+      await page.keyboard.press('Space');
+      const handle = card.locator('[data-handle-for="spare"]');
+      const h = (await handle.boundingBox())!;
+      await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(h.x + 60, h.y + 30, { steps: 5 });
+      await page.mouse.up();
+      expect(Number(await width('spare'))).toBeGreaterThan(150);
+      // Describe a project card by D
+      await item('hub').focus();
+      await page.keyboard.press('d');
+      const field = card.getByRole('textbox', { name: 'Description' });
+      await expect(field).toHaveValue('Collects the readings');
+      await field.fill('Collects every reading');
+      await page.keyboard.press('Enter');
+      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects every reading');
+      await expect(item('hub')).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const line = (id: string) => card.locator(`line[data-link-id="${id}"]`);
+      const at = async (id: string) =>
+        Promise.all(
+          ['x1', 'y1', 'x2', 'y2'].map(async (a) => Number(await line(id).getAttribute(a))),
+        );
+      await expect(line('feeds')).toHaveAttribute('stroke-dasharray', '8 5');
+      await expect(line('backup')).toHaveAttribute('data-style', 'dotted');
+      await expect(line('reads')).not.toHaveAttribute('stroke-dasharray');
+      // Two ends on the hub's south side, 12 apart around its midpoint (x 100), the left card's on the left
+      const [, , backupX, backupY] = await at('backup');
+      const [, , readsX, readsY] = await at('reads');
+      expect([backupX, readsX, backupY, readsY]).toEqual([94, 106, 150, 150]);
+      // The list says each style and sets style and sides by keyboard
+      await card.locator('summary').click();
+      const reads = card.getByRole('group', { name: 'Soil probe → Hub, solid' });
+      await reads.getByRole('combobox', { name: 'Style' }).selectOption('dashed');
+      await expect(line('reads')).toHaveAttribute('stroke-dasharray', '8 5');
+      await card
+        .getByRole('group', { name: 'Soil probe → Hub, dashed' })
+        .getByRole('combobox', { name: 'End side' })
+        .selectOption('e');
+      // It now shares the hub's east side with the start of feeds (whose other end is higher): spread apart
+      await expect.poll(async () => (await at('reads')).slice(2)).toEqual([200, 106]);
+      expect((await at('feeds')).slice(0, 2)).toEqual([200, 94]);
+      await expect.poll(async () => (await at('backup'))[2]).toBe(100);
+      // Dragging the end back near the south side snaps it there
+      const end = card.locator('[data-end-for="reads to"]');
+      const e = (await end.boundingBox())!;
+      const hub = (await card.locator('[data-board-id="hub"] rect').boundingBox())!;
+      await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(hub.x + hub.width / 2 + 4, hub.y + hub.height + 6, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(async () => (await at('reads'))[3]).toBe(150);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Relay network' });
+      await card.scrollIntoViewIfNeeded();
+      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+      await expect(item('weather')).toHaveAttribute('aria-label', 'Ellipse: Weather');
+      await expect(item('weather').locator('ellipse')).toHaveCount(1);
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dashed');
+      // S steps the style; Alt with arrow keys moves the line's end
+      await item('phase').focus();
+      await page.keyboard.press('s');
+      await expect(item('phase')).toHaveAttribute('aria-label', 'Line: Phase 2 below, dotted');
+      await page.keyboard.press('Alt+ArrowUp');
+      await expect(item('phase').locator('line.stroke')).toHaveAttribute('y2', '280');
+      // The lasso: a loop drawn around the spare relay and the soil probe selects both, not the hub
+      await card.getByRole('button', { name: 'Lasso' }).click();
+      await expect(card.getByRole('button', { name: 'Lasso' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const a = (await item('spare').locator('rect').boundingBox())!;
+      const b = (await item('probe').locator('rect').boundingBox())!;
+      const [x0, y0, x1, y1] = [a.x - 12, a.y - 12, b.x + b.width + 12, b.y + b.height + 12];
+      await page.mouse.move(x0, y0);
+      await page.mouse.down();
+      for (const [x, y] of [
+        [(x0 + x1) / 2, y0 - 4],
+        [x1, y0],
+        [x1 + 4, (y0 + y1) / 2],
+        [x1, y1],
+        [(x0 + x1) / 2, y1 + 4],
+        [x0, y1],
+        [x0 - 4, (y0 + y1) / 2],
+      ])
+        await page.mouse.move(x!, y!, { steps: 3 });
+      await page.mouse.up();
+      await expect(item('spare')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('probe')).toHaveAttribute('aria-pressed', 'true');
+      await expect(item('hub')).toHaveAttribute('aria-pressed', 'false');
+      await expect(card.locator('polygon.lasso')).toHaveCount(0);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] bx-board-card`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
@@ -4224,6 +4594,30 @@ test.describe('catalogue', () => {
       await expect(card.locator('bx-button.send button')).toBeEnabled();
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] bx-proposal-card`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('list surface (F-066-T01): rows with their own status in words, axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const scope = `section[data-bx-theme="${theme}"] bx-list-card`;
+      const card = page.locator(scope);
+      await expect(
+        card.getByRole('region', { name: `Pack for Saturday (${theme})` }),
+      ).toBeVisible();
+      await expect(card.locator('ul.rows > li')).toHaveCount(3);
+      await expect(card.locator('bx-badge')).toHaveText(['ok', 'waiting', 'error']);
+      const results = await new AxeBuilder({ page })
+        .include(scope)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(
@@ -4528,6 +4922,48 @@ test.describe('catalogue', () => {
     // Inside the box's 1 px dashed border.
     expect(Math.abs(p!.width - b!.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
+  });
+
+  test('bx-chat-popover bottomInset (F-006-T24): the button and the panel keep clear of the page bottom panel at 1440, 1024 and 390 px; axe in every theme', async ({
+    page,
+  }) => {
+    const box = page.locator('[data-testid="chat-inset-base"]');
+    const fab = box.getByRole('button', { name: "Chatta con l'assistente" });
+    const panel = box.getByRole('dialog', { name: "Chatta con l'assistente" });
+    const bottom = box.getByTestId('chat-bottom-panel');
+    const overlaps = (a: { y: number; height: number }, b: { y: number; height: number }) =>
+      a.y + a.height > b.y + 0.5 && b.y + b.height > a.y + 0.5;
+    for (const width of [1440, 1024, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await box.scrollIntoViewIfNeeded();
+      const strip = (await bottom.boundingBox())!;
+      const f = (await fab.boundingBox())!;
+      expect(overlaps(f, strip), `button at ${width}`).toBe(false);
+      const hit = await fab.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+      expect(hit, `button clickable at ${width}`).toBe(true);
+      await fab.click();
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole('textbox', { name: 'Messaggio' })).toBeFocused();
+      expect(overlaps((await panel.boundingBox())!, strip), `panel at ${width}`).toBe(false);
+      await panel.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const theme of THEMES) {
+      const themed = page.locator(`[data-testid="chat-inset-${theme}"] .bx-chat-fab`);
+      if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
+      const results = await new AxeBuilder({ page })
+        .include(`[data-testid="chat-inset-${theme}"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
   });
 
   test('bx-work-graph (F-017-T16): Matrix rows by lane, and a queue mark with a runner icon on cards and rows, axe clean in every theme', async ({
@@ -6136,6 +6572,141 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
       await gantt.locator('[data-gantt-zoom="all"]').click();
     }
+  });
+
+  test.describe('bx-gantt: drag a bar or a group row, a keyboard path, a draft the host confirms (F-029-T05)', () => {
+    failPastHalfBudget();
+    const order = (gantt: Locator) =>
+      gantt
+        .locator('[data-gantt-row]')
+        .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-gantt-row')));
+    const START = ['group:Library', 'G-01', 'G-02', 'group:Docs', 'G-03'];
+    /** Drags from the middle of `from` to the upper part of `to`, in steps, with the mouse. */
+    const drag = async (page: Page, from: Locator, to: Locator) => {
+      await from.scrollIntoViewIfNeeded();
+      const a = (await from.boundingBox())!;
+      const b = (await to.boundingBox())!;
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(a.x + a.width / 2, b.y + b.height / 3, { steps: 8 });
+      await page.mouse.up();
+    };
+
+    test('a pointer drag moves a bar and a group row into a draft; Discard and Confirm', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const section = page.locator('section[data-bx-theme="base"]');
+      const gantt = section.locator('bx-gantt');
+      await expect.poll(() => order(gantt)).toEqual(START);
+      // G-02's bar over G-01's row: it lands before G-01, marked as a draft in words; the drop opens nothing.
+      await drag(
+        page,
+        gantt.locator('[data-gantt-row="G-02"] [data-testid="bx-gantt-bar"]'),
+        gantt.locator('[data-gantt-row="G-01"]'),
+      );
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Library', 'G-02', 'G-01', 'group:Docs', 'G-03']);
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveAttribute('data-gantt-row', 'G-02');
+      await expect(gantt.locator('[data-gantt-row="G-02"] .bx-gantt-draft-word')).toHaveText(
+        'Draft',
+      );
+      await expect(section.getByTestId('gantt-selected')).toHaveText('itemSelect: none');
+      await section.getByTestId('gantt-discard').click();
+      await expect.poll(() => order(gantt)).toEqual(START);
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveCount(0);
+      // The Docs row over Library's: Docs goes first with its bar, and stays open.
+      await drag(
+        page,
+        gantt.locator('[data-gantt-group="Docs"]'),
+        gantt.locator('[data-gantt-row="group:Library"]'),
+      );
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Docs', 'G-03', 'group:Library', 'G-01', 'G-02']);
+      await expect(gantt.locator('[data-gantt-group="Docs"]')).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+      await section.getByTestId('gantt-confirm').click();
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveCount(0);
+      await expect
+        .poll(() => order(gantt))
+        .toEqual(['group:Docs', 'G-03', 'group:Library', 'G-01', 'G-02']);
+      // A press without travel is still a click: the bar opens.
+      await gantt.locator('[data-gantt-row="G-01"] [data-testid="bx-gantt-bar"]').click();
+      await expect(section.getByTestId('gantt-selected')).toHaveText('itemSelect: G-01');
+    });
+
+    const keyboardMove = async (page: Page, gantt: Locator, where: string) => {
+      const handle = gantt.locator('[data-gantt-handle="G-03"]');
+      await expect(handle).toHaveAccessibleName('Move Guide review');
+      await handle.focus();
+      await page.keyboard.press('Space');
+      await expect(handle).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('ArrowUp');
+      await expect
+        .poll(() => order(gantt), { message: where })
+        .toEqual(['group:Library', 'G-01', 'G-03', 'G-02', 'group:Docs']);
+      await expect(gantt.getByTestId('bx-gantt-live')).toHaveText(
+        'Guide review before Weekend build: the catalogue, the package and the release notes for every theme.',
+      );
+      // Escape puts it back; picked up again and dropped, it goes into the draft and keeps the focus.
+      await page.keyboard.press('Escape');
+      await expect.poll(() => order(gantt), { message: where }).toEqual(START);
+      await page.keyboard.press('Space');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('Space');
+      await expect(gantt.locator('.bx-gantt-draft')).toHaveAttribute('data-gantt-row', 'G-03');
+      await expect
+        .poll(() => order(gantt), { message: where })
+        .toEqual(['group:Library', 'G-01', 'G-02', 'G-03']);
+      // Docs, left with no bar in the host's draft, is gone; the handle keeps the focus.
+      await expect(gantt.locator('[data-gantt-handle="G-03"]')).toBeFocused();
+      const results = await new AxeBuilder({ page })
+        .include(`${where} bx-gantt`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        where,
+      ).toEqual([]);
+    };
+
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`the keyboard path and a draft pass axe in theme ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const where = `section[data-bx-theme="${theme}"]`;
+          await keyboardMove(page, page.locator(`${where} bx-gantt`), where);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBeLessThanOrEqual(0);
+        });
+
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'])
+        test(`the keyboard path and a draft pass axe in ${theme} ${mode}`, async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          const preview = page.locator('[data-testid="variant-preview"]');
+          await page.selectOption('#variant-theme', theme);
+          await page.selectOption('#variant-mode', mode);
+          await expect(preview).toHaveAttribute('data-bx-mode', mode);
+          await preview.evaluate((el) =>
+            Promise.all(
+              el
+                .getAnimations({ subtree: true })
+                .filter((a) => a instanceof CSSTransition)
+                .map((a) => a.finished.catch(() => undefined)),
+            ),
+          );
+          await keyboardMove(page, preview.locator('bx-gantt'), '[data-testid="variant-preview"]');
+        });
   });
 
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01)', async ({

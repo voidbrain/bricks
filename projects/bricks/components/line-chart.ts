@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  booleanAttribute,
   computed,
   input,
   linkedSignal,
@@ -17,6 +18,7 @@ import {
   type ChartTone,
   chartToneColor,
   formatChartNumber,
+  formatChartStamp,
   formatChartTime,
   linearDomain,
   linearScale,
@@ -329,6 +331,11 @@ export class BxLineChart {
   readonly axisMode = input<'number' | 'time'>('number');
   /** The zone a time axis reads: UTC (default) or the viewer's local zone; the data is never shifted. */
   readonly timeZone = input<ChartTimeZone>('utc');
+  /**
+   * F-069-T01: on a time axis, label each point (its name, the readout and the data table) with the full date and
+   * time, `YYYY-MM-DD HH:mm` in `timeZone`, whatever the span; the axis ticks keep their short labels. Off by default.
+   */
+  readonly fullPointTime = input(false, { transform: booleanAttribute });
   readonly series = input<readonly LineChartSeries[]>([]);
   readonly bands = input<readonly LineChartBand[]>([]);
   readonly markers = input<readonly LineChartMarker[]>([]);
@@ -355,6 +362,13 @@ export class BxLineChart {
     return this.axisMode() === 'time'
       ? formatChartTime(x, span, this.timeZone())
       : formatChartNumber(x);
+  }
+
+  /** A point's own x label: the full date and time when `fullPointTime` is on a time axis. */
+  private formatPointX(x: number, span: number): string {
+    return this.axisMode() === 'time' && this.fullPointTime()
+      ? formatChartStamp(x, this.timeZone())
+      : this.formatX(x, span);
   }
 
   private formatY(y: number): string {
@@ -449,7 +463,7 @@ export class BxLineChart {
         .join('');
       const valued = s.points.filter(hasValue);
       for (const p of valued) {
-        const xLabel = p.label ?? this.formatX(p.x, xSpan);
+        const xLabel = p.label ?? this.formatPointX(p.x, xSpan);
         const yLabel = this.formatY(p.y);
         points.push({
           flatIndex: flatIndex++,
@@ -581,7 +595,7 @@ export class BxLineChart {
     const headers = multi ? [this.legendLabel(), this.xHeader(), yHead] : [this.xHeader(), yHead];
     const rows = m.lines.flatMap((l) =>
       l.points.map((p) => {
-        const xText = p.label ?? this.formatX(p.x, m.xSpan);
+        const xText = p.label ?? this.formatPointX(p.x, m.xSpan);
         const yText = p.y === null ? this.emptyText() : formatChartNumber(p.y);
         return multi ? [l.name, xText, yText] : [xText, yText];
       }),

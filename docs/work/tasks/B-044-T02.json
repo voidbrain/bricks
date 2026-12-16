@@ -4,9 +4,10 @@
   "parent": "B-044",
   "title": "A planner night chip's time fits its chip in NERV's 320 px plan column",
   "goal": "A planner night chip's time fits its chip in NERV's 320 px plan column",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Found by 𖣂 NERV:B-326-T01 (Queue A batch 44, 2026-12-12) on Bricks 0.27.0: with NERV passing each session's and night's time, in the River's 320 px plan column (week, planner look, dark workspace tokens) axe leaves the night chips' .bx-cal-chip-time undecided ('partially obscured by another element'), as B-326 saw on 0.25.0; B-044-T01's time-alone rule (under 4em) does not reach this chip. Check: a spec and a browser test at a 320 px host column with a session and a night on one day: every chip's time sits inside its chip and axe decides its contrast; nothing breaks for wider cells"
+    "Found by 𖣂 NERV:B-326-T01 (Queue A batch 44, 2026-12-12) on Bricks 0.27.0: with NERV passing each session's and night's time, in the River's 320 px plan column (week, planner look, dark workspace tokens) axe leaves the night chips' .bx-cal-chip-time undecided ('partially obscured by another element'), as B-326 saw on 0.25.0; B-044-T01's time-alone rule (under 4em) does not reach this chip. Check: a spec and a browser test at a 320 px host column with a session and a night on one day: every chip's time sits inside its chip and axe decides its contrast; nothing breaks for wider cells",
+    "2026-12-15, closed as decided, not fixed (accepted with reason): owner decision in chat (briefed as 2026-12-16 ~00:05; machine clock 2026-12-15), \"b\" = keep the session and night chips side by side under 24 px; the overlap when the planner sits in a ~320 px column (day cells ~36-55 px) is accepted; the approved mock at 390 px (F-033-T25) stays as is. Reason: the stacking fix tried on queue/bm-1215 (#426; calendar.ts container query '(max-width: 2.75em) or (width < 52px)', reverted) did not stack the chips (a planner cell has aspect-ratio 1 and is a size container, so the cell widened instead) and broke the 390 px mock; seen side by side in the queue's screenshots (narrow column vs 390 px mock, not committed). Accepted axe exception: target-size (wcag22aa) and the undecided contrast of an overlapped chip time in a planner cell narrower than two 24 px chips; the catalogue's axe checks keep no exception list (no disableRules) and no catalogue test renders that column, so nothing is added there. No test: not fixed by owner decision"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-12",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-15 as decided, not fixed (owner \"b\"). No actual: a decision, not delivered work.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,18 @@
     {
       "pr": 375,
       "note": "candidate fix from NERV API job; the browser test passes on main too, so it is unproven until NERV:B-326-T01 runs on a release with it"
+    },
+    {
+      "pr": 401,
+      "note": "release 0.34.0"
+    },
+    {
+      "pr": 426,
+      "note": "Queue BM: reproduced, stacking fix tried and reverted, owner question"
+    },
+    {
+      "pr": 428,
+      "note": "owner decision b recorded; closed as decided, not fixed"
     }
   ],
   "areas": [

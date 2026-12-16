@@ -31,6 +31,12 @@ import {
   BxStat,
   BxSwipeConfirm,
   BxFileDrop,
+  BxPhotoStrip,
+  type PhotoStripPhoto,
+  BxEditTable,
+  BxMarkdownEditor,
+  type EditColumn,
+  type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
   BxTabs,
@@ -61,6 +67,7 @@ import {
   type GroupPanelAction,
   BxRiver,
   BxSearchPopover,
+  BxFilterChip,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -77,6 +84,8 @@ import {
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
+  moveGanttGroup,
+  moveGanttItem,
   type GanttMarker,
   type StepCardItem,
   type ComboboxOption,
@@ -115,7 +124,7 @@ import { BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { samples } from './samples';
+import { placeholder, samples } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -188,6 +197,9 @@ const SPRITE =
     BxStat,
     BxSwipeConfirm,
     BxFileDrop,
+    BxPhotoStrip,
+    BxEditTable,
+    BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -212,6 +224,7 @@ const SPRITE =
     BxBatchBand,
     BxGroupPanel,
     BxSearchPopover,
+    BxFilterChip,
     BxRiver,
     BxWorkGraph,
     ChatDemo,
@@ -268,6 +281,7 @@ const SPRITE =
         <span class="series-green">uplink 12</span>
         <span class="series-orange">queue 4</span>
         <span class="series-blue">downlink 9</span>
+        <span class="series-neutral">shared 3</span>
       </div>
 
       <h3>Button</h3>
@@ -281,6 +295,14 @@ const SPRITE =
         <bx-button size="sm">compact</bx-button>
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
+      </div>
+      <div class="row" data-testid="pressed-buttons">
+        <bx-button size="sm" variant="ghost" [on]="true"
+          ><span aria-hidden="true">🛰</span> Telemetry</bx-button
+        >
+        <bx-button size="sm" variant="ghost" [on]="false"
+          ><span aria-hidden="true">📍</span> Waypoints</bx-button
+        >
       </div>
       <div class="row" data-testid="expand-button">
         <bx-button
@@ -501,6 +523,34 @@ const SPRITE =
         <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
       </div>
 
+      <h3>Photo strip</h3>
+      <div class="photo-strip-demo" data-testid="photo-strip">
+        <bx-photo-strip
+          [photos]="photos()"
+          [maxBytes]="5242880"
+          [labels]="photoStripLabels"
+          (filesChosen)="addPhotos($event)"
+          (photoRemoved)="removePhoto($event)"
+        />
+        <bx-photo-strip
+          [photos]="firstPhoto()"
+          [busy]="true"
+          error="Could not remove the photo. Try again."
+          [labels]="{ choose: 'Add photos (busy)' }"
+        />
+      </div>
+
+      <h3>Editable table</h3>
+      <div class="edit-table-demo" data-testid="edit-table">
+        <bx-edit-table caption="Bill of materials" [columns]="bomColumns" [(rows)]="bomRows" />
+        <p class="hint" aria-live="polite">Rows: {{ bomRows().length }}</p>
+      </div>
+
+      <h3>Markdown editor</h3>
+      <div class="markdown-editor-demo" data-testid="markdown-editor">
+        <bx-markdown-editor label="Build notes" hint="Markdown: # heading, **bold**, - list" [(value)]="notes" />
+      </div>
+
       <h3>Date, time and checkbox</h3>
       <div class="controls" data-testid="date-time-checkbox">
         <bx-form-field label="Cycle date">
@@ -653,6 +703,17 @@ const SPRITE =
           <bx-stat label="Uptime" value="99.2 %" detail="last 30 days" />
           <bx-stat label="Open alerts" value="0" />
         </div>
+        <div class="bx-grid bx-gap-2 stats" data-testid="stats-tone">
+          <bx-stat label="Relays online" value="12" tone="ok" />
+          <bx-stat label="Disk" value="81 %" detail="of 2 TB" tone="warn" />
+          <bx-stat label="Backups" value="2 failed" tone="bad">
+            <bx-button bx-stat-action size="sm" variant="ghost">Retry</bx-button>
+          </bx-stat>
+          <bx-stat lang="it" label="Sensori" value="7 di 9" tone="warn" toneWord="attenzione" />
+          <bx-stat lang="it" label="Pompa" value="ferma" tone="bad" toneWord="guasto">
+            <bx-button bx-stat-action size="sm" variant="ghost">Riavvia</bx-button>
+          </bx-stat>
+        </div>
       </bx-card>
 
       <div class="card-room" data-testid="card-fill-room">
@@ -774,6 +835,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="group-events">{{ groupEvent() || 'no event yet' }}</p>
+      <div class="group-panel-demo" data-testid="group-panel-items">
+        <bx-group-panel
+          [heading]="'Batch A·3, item actions (' + key + ')'"
+          kind="Batch"
+          [steps]="groupSteps"
+          [itemActions]="groupItemActions"
+          (itemAction)="groupItemEvent.set('item: ' + $event.stepId + ' ' + $event.action)"
+          (closed)="groupItemEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="group-item-events">{{ groupItemEvent() || 'no event yet' }}</p>
 
       <h3>Search popover</h3>
       <bx-search-popover
@@ -796,6 +868,22 @@ const SPRITE =
         (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
       />
       <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+
+      <h3>Filter chip</h3>
+      <div class="bx-cluster bx-gap-2">
+        <bx-filter-chip data-testid="filter-chip" [options]="filterOptions" [(on)]="filterOn" noun="projects" />
+        <bx-filter-chip
+          data-testid="filter-chip-it"
+          lang="it"
+          [options]="filterOptions"
+          [(on)]="filterOnIt"
+          noun="progetti"
+          ofWord="di"
+          allText="Tutti i progetti"
+          resetLabel="Tutti"
+        />
+      </div>
+      <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1040,17 +1128,33 @@ const SPRITE =
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
-        [items]="ganttItems"
+        [items]="ganttDraft() ?? ganttConfirmed()"
         [areaOrder]="ganttAreas"
         [markers]="ganttMarkers"
         today="2026-12-07"
+        [movable]="true"
+        [draft]="ganttMoved()"
         (itemSelect)="ganttSelected.set($event)"
+        (itemMove)="ganttMove(moveGanttItem, $event, $event.id)"
+        (groupMove)="ganttMove(moveGanttGroup, $event, $event.group)"
       >
         <bx-button bx-gantt-actions size="sm" (pressed)="ganttSelected.set('host filter')">
           Filter
         </bx-button>
       </bx-gantt>
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
+      <!-- F-029-T05: a move is a draft the host confirms or discards, as on the work graph's reorder. -->
+      <bx-draft-bar
+        [compact]="true"
+        [hasDraft]="!!ganttDraft()"
+        draftText="Timeline draft"
+        commitLabel="Confirm"
+        dropLabel="Discard"
+        commitTestId="gantt-confirm"
+        dropTestId="gantt-discard"
+        (commit)="ganttConfirm()"
+        (dropDraft)="ganttDiscard()"
+      />
 
       <h3>Calendar</h3>
       <bx-calendar
@@ -1359,6 +1463,17 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
+        <bx-line-chart
+          data-testid="line-chart-week"
+          [label]="'Probe readings over a week (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          fullPointTime
+          [series]="weekSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <bx-bar-chart
           [label]="'Flights per month (' + key + ')'"
           unit="flights"
@@ -1543,6 +1658,9 @@ const SPRITE =
     .series-blue {
       color: var(--bx-series-blue);
     }
+    .series-neutral {
+      color: var(--bx-series-neutral);
+    }
     /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
     .side-sheet-box {
       position: relative;
@@ -1591,8 +1709,17 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .markdown-editor-demo {
+      max-inline-size: 48rem;
+    }
+    .edit-table-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 100%;
+    }
     .swipe-demo,
-    .file-drop-demo {
+    .file-drop-demo,
+    .photo-strip-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
@@ -1673,6 +1800,45 @@ export class App {
   protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
   /** The names of the files the file drop took last, comma separated. */
   protected readonly filesTaken = signal('');
+  protected readonly photoStripLabels = { hint: 'JPEG, PNG or WebP, up to 5 MB' };
+  /** Invented photos; added ones are shown from the browser's memory, nothing is uploaded. */
+  protected readonly photos = signal<readonly PhotoStripPhoto[]>(
+    ['#3a7d44', '#b5651d', '#2c5d8a'].map((fill, i) => ({
+      id: `photo-${i + 1}`,
+      src: placeholder(fill),
+      alt: `Lantern Hill photo ${i + 1}`,
+    })),
+  );
+  protected readonly bomColumns: EditColumn[] = [
+    { key: 'part', label: 'Part', type: 'text' },
+    { key: 'qty', label: 'Quantity', type: 'number' },
+    { key: 'source', label: 'Source', type: 'link' },
+    { key: 'printed', label: 'Printed', type: 'yes-no' },
+  ];
+  /** Invented parts for a small enclosure. */
+  protected readonly bomRows = signal<readonly EditRow[]>([
+    { part: 'Lid hinge', qty: 2, source: 'https://parts.example/hinge', printed: true },
+    { part: 'Bolt M3 × 8', qty: 8, source: '', printed: false },
+  ]);
+  /** Invented build notes. */
+  protected readonly notes = signal(
+    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\nSee the [hinge sheet](https://parts.example/hinge).',
+  );
+  protected readonly firstPhoto = computed(() => this.photos().slice(0, 1));
+  private addedPhotos = 0;
+  protected addPhotos(files: File[]): void {
+    this.photos.update((photos) => [
+      ...photos,
+      ...files.map((file) => ({
+        id: `added-${++this.addedPhotos}`,
+        src: URL.createObjectURL(file),
+        alt: file.name,
+      })),
+    ]);
+  }
+  protected removePhoto(id: string): void {
+    this.photos.update((photos) => photos.filter((p) => p.id !== id));
+  }
   protected namesOf(files: File[]): string {
     return files.map((f) => f.name).join(', ');
   }
@@ -1748,6 +1914,19 @@ export class App {
       group: 'Vision',
       rank: 76,
       hint: 'Reads screenshots · 8B · 76%',
+    },
+  ];
+  /** F-069-T01: invented readings across a week. */
+  protected readonly weekSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-week',
+      name: 'Canopy',
+      points: [
+        { x: Date.UTC(2026, 10, 20, 9, 5), y: 21.4 },
+        { x: Date.UTC(2026, 10, 22, 14, 30), y: 23.1 },
+        { x: Date.UTC(2026, 10, 25, 7, 45), y: 22.2 },
+        { x: Date.UTC(2026, 10, 27, 18, 30), y: 24.6 },
+      ],
     },
   ];
   protected readonly lineSeries: readonly LineChartSeries[] = [
@@ -1863,11 +2042,23 @@ export class App {
   protected readonly draftEvent = signal('');
   protected readonly batchEvent = signal('');
   protected readonly groupEvent = signal('');
+  protected readonly groupItemEvent = signal('');
   protected readonly groupActions: readonly GroupPanelAction[] = [
     { id: 'pause', label: 'Pause' },
     { id: 'move', label: 'Move' },
     { id: 'stop', label: 'Stop', tone: 'danger' },
   ];
+  /** F-072-T01: two steps with their own actions menu; S-14's Move is off (invented). */
+  protected readonly groupItemActions: Readonly<Record<string, readonly MenuItem[]>> = {
+    'S-13': [
+      { value: 'park', label: 'Park' },
+      { value: 'move-2', label: 'Move to queue 2' },
+    ],
+    'S-14': [
+      { value: 'park', label: 'Park' },
+      { value: 'move-2', label: 'Move to queue 2', disabled: true },
+    ],
+  };
   protected readonly groupSteps: readonly StepCardItem[] = [
     {
       id: 'S-11',
@@ -1902,6 +2093,13 @@ export class App {
   protected readonly searchQuery = signal('');
   protected readonly searchFields = signal<readonly string[]>(['id', 'title']);
   protected readonly searchProjects = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOptions = [
+    { id: 'a', label: 'Project A', icon: '🅰' },
+    { id: 'b', label: 'Project B', icon: '🅱' },
+    { id: 'c', label: 'Project C', icon: '𖣂' },
+  ];
+  protected readonly filterOn = signal<readonly string[]>(['a', 'b']);
+  protected readonly filterOnIt = signal<readonly string[]>(['a']);
   protected readonly searchKinds = [
     { id: 'record', label: 'Records' },
     { id: 'step', label: 'Steps' },
@@ -2594,6 +2792,28 @@ export class App {
     },
     { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
   ];
+  // F-029-T05: the confirmed order, the draft a move makes, and what the draft moved.
+  protected readonly ganttConfirmed = signal<readonly GanttItem[]>(this.ganttItems);
+  protected readonly ganttDraft = signal<readonly GanttItem[] | null>(null);
+  protected readonly ganttMoved = signal<readonly string[]>([]);
+  protected readonly moveGanttItem = moveGanttItem;
+  protected readonly moveGanttGroup = moveGanttGroup;
+  protected ganttMove<M>(
+    apply: (items: readonly GanttItem[], move: M) => GanttItem[],
+    move: M,
+    key: string,
+  ): void {
+    this.ganttDraft.set(apply(this.ganttDraft() ?? this.ganttConfirmed(), move));
+    this.ganttMoved.update((keys) => (keys.includes(key) ? keys : [...keys, key]));
+  }
+  protected ganttConfirm(): void {
+    this.ganttConfirmed.set(this.ganttDraft() ?? this.ganttConfirmed());
+    this.ganttDiscard();
+  }
+  protected ganttDiscard(): void {
+    this.ganttDraft.set(null);
+    this.ganttMoved.set([]);
+  }
   // F-029-T04: the work graph's area order: Library takes the second colour, Docs the first colour striped.
   protected readonly ganttAreas = [
     'Tokens',

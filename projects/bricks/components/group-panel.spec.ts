@@ -95,3 +95,60 @@ describe('BxGroupPanel', () => {
     expect(el.querySelector('bx-icon-button button')?.getAttribute('aria-label')).toBe('Close');
   });
 });
+
+describe('BxGroupPanel item actions (F-072-T01)', () => {
+  const itemActions = {
+    'S-2': [
+      { value: 'park', label: 'Parcheggia' },
+      { value: 'move-2', label: 'Sposta nella coda 2' },
+    ],
+  };
+
+  it('gives an item with actions a named menu button; a chosen action emits the item and the action', async () => {
+    const { fixture, el } = make({
+      itemActions,
+      labels: { close: 'Chiudi', itemActions: 'Azioni per' },
+    });
+    document.body.append(el);
+    const picked: { stepId: string; action: string }[] = [];
+    fixture.componentInstance.itemAction.subscribe((e) => picked.push(e));
+    const rows = el.querySelectorAll('ul.bx-gp-steps > li');
+    expect(rows[0]!.querySelector('.bx-gp-item-menu')).toBeNull();
+    const opener = rows[1]!.querySelector('.bx-gp-item-menu button') as HTMLButtonElement;
+    expect(opener.getAttribute('aria-label')).toBe('Azioni per S-2 Check the phone');
+    opener.focus();
+    opener.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const menu = el.querySelector('[role="menu"]')!;
+    expect(menu.getAttribute('aria-label')).toBe('Azioni per S-2 Check the phone');
+    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(items.map((i) => i.textContent?.trim())).toEqual(['Parcheggia', 'Sposta nella coda 2']);
+    items[1]!.click();
+    fixture.detectChanges();
+    expect(picked).toEqual([{ stepId: 'S-2', action: 'move-2' }]);
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+    el.remove();
+  });
+
+  it('Escape in an item menu closes the menu, not the panel; English names by default', async () => {
+    const { fixture, el, events } = make({ itemActions });
+    document.body.append(el);
+    const opener = el.querySelector('.bx-gp-item-menu button') as HTMLButtonElement;
+    expect(opener.getAttribute('aria-label')).toBe('Actions for S-2 Check the phone');
+    opener.focus();
+    opener.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const item = el.querySelector<HTMLElement>('[role="menuitem"]')!;
+    item.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+    expect(events).toEqual([]);
+    expect(document.activeElement).toBe(opener);
+    el.remove();
+  });
+});

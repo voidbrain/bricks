@@ -159,6 +159,68 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'Diagram board',
+      surface: {
+        version: 2,
+        component: 'nerv-board-card',
+        props: {
+          title: `Relay network (${theme})`,
+          readOnly: false,
+          items: [
+            { id: 'heading', kind: 'text', x: 0, y: 0, w: 220, h: 32, label: 'Relay network' },
+            {
+              id: 'hub',
+              kind: 'project',
+              x: 0,
+              y: 50,
+              w: 200,
+              h: 100,
+              label: 'Hub',
+              icon: '📡',
+              description: 'Collects the readings',
+            },
+            {
+              id: 'garden',
+              kind: 'project',
+              x: 260,
+              y: 50,
+              w: 200,
+              h: 100,
+              label: 'Garden',
+              icon: 'folder',
+              description: 'Waters the beds',
+            },
+            { id: 'spare', kind: 'box', x: 0, y: 190, w: 140, h: 60, label: 'Spare relay' },
+            { id: 'probe', kind: 'box', x: 200, y: 190, w: 140, h: 60, label: 'Soil probe' },
+            { id: 'weather', kind: 'ellipse', x: 400, y: 190, w: 120, h: 60, label: 'Weather' },
+            {
+              id: 'phase',
+              kind: 'line',
+              x: 0,
+              y: 290,
+              w: 520,
+              h: 0,
+              label: 'Phase 2 below',
+              style: 'dashed',
+            },
+          ],
+          links: [
+            {
+              id: 'feeds',
+              from: 'hub',
+              to: 'garden',
+              label: 'feeds',
+              style: 'dashed',
+              fromSide: 'e',
+              toSide: 'w',
+            },
+            { id: 'backup', from: 'spare', to: 'hub', style: 'dotted', toSide: 's' },
+            { id: 'reads', from: 'probe', to: 'hub', toSide: 's' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Form',
       surface: {
         version: 1,
@@ -250,6 +312,21 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'List',
+      surface: {
+        version: 1,
+        component: 'nerv-list-card',
+        props: {
+          title: `Pack for Saturday (${theme})`,
+          rows: [
+            { id: 'b1', label: 'Battery 1', detail: '4S 1500 mAh, 16.8 V', status: 'ok' },
+            { id: 'b2', label: 'Battery 2', detail: 'Charging, 15.9 V', status: 'waiting' },
+            { id: 'b3', label: 'Battery 3', detail: 'Puffed: do not fly', status: 'error' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },
@@ -257,7 +334,7 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
 }
 
 /** An invented inline SVG placeholder; the catalogue loads nothing from another origin. */
-function placeholder(fill: string): string {
+export function placeholder(fill: string): string {
   return (
     'data:image/svg+xml,' +
     encodeURIComponent(
