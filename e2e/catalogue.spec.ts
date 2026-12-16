@@ -3562,21 +3562,26 @@ test.describe('catalogue', () => {
           });
           expect(out, `${theme} ${id} at ${width}`).toEqual([]);
         }
-        const results = await new AxeBuilder({ page })
-          .include(sel)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-          .analyze();
-        expect(
-          results.violations.map((v) => v.id),
-          `${theme} at ${width}`,
-        ).toEqual([]);
-        expect(
-          results.incomplete
-            .filter((v) => v.id === 'color-contrast')
-            .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
-          `${theme} at ${width}`,
-        ).toEqual([]);
       }
+      // B-070: one axe pass over the four planners. Each pass costs about the same whatever it includes (axe reads the
+      // whole 40,000-element catalogue first: 1.35 s for one planner, 1.57 s for four, locally), so one pass per theme
+      // and width (eight) ran this test past its 30 s on a busy CI runner.
+      const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa']);
+      for (const theme of THEMES)
+        axe.include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`);
+      const results = await axe.analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        `at ${width}`,
+      ).toEqual([]);
+      expect(
+        results.incomplete
+          .filter((v) => v.id === 'color-contrast')
+          .flatMap((v) => v.nodes.map((n) => n.target.join(' '))),
+        `at ${width}`,
+      ).toEqual([]);
     }
   });
 
@@ -4588,17 +4593,18 @@ test.describe('catalogue', () => {
       await expect(item('probe')).toHaveAttribute('aria-pressed', 'true');
       await expect(item('hub')).toHaveAttribute('aria-pressed', 'false');
       await expect(card.locator('polygon.lasso')).toHaveCount(0);
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-      expect(
-        results.violations.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-        ),
-        theme,
-      ).toEqual([]);
     }
+    // B-069: one axe pass over the board cards of every theme, after the keys and the lasso in each: a pass costs about
+    // the same whatever it includes (axe reads the whole catalogue first), so one per theme ran past 30 s on CI.
+    const results = await new AxeBuilder({ page })
+      .include('section.theme bx-board-card')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(
+      results.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+      ),
+    ).toEqual([]);
   });
 
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme', async ({

@@ -4,10 +4,11 @@
   "parent": "B-069",
   "title": "Find why board shapes (F-054-T05) times out at axe in a train run and make it stable",
   "goal": "Find why board shapes (F-054-T05) times out at axe in a train run and make it stable",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The test passes in 20 consecutive CI runs of the browser suite on main or trains, or its timeout cause (a slow runner, an axe call on a page left busy by the lasso, a shared worker) is found and fixed; no test is skipped or its assertion loosened.",
-    "2026-12-16: seen with B-070 in the same train run (49684925749); compare B-068-T01's 90 s budget for every-theme axe groups first."
+    "2026-12-16: seen with B-070 in the same train run (49684925749); compare B-068-T01's 90 s budget for every-theme axe groups first.",
+    "2026-12-16 cause: each axe pass costs about the same whatever it includes, because axe reads the whole catalogue page (about 40,000 elements) before it checks the included part: 1.35 s for one calendar planner, 1.57 s for the four, measured locally; board shapes ran one axe pass per theme (four), so on a busy CI runner (browser suite 55 to 73 min) the test ran past 30 s. Fix: one axe pass over every theme's part, with the same rules and assertions; locally 12.4 s to 8.5 s. Closes on the acceptance's 20 green CI runs."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,7 +26,7 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
     "agentHours": 2
