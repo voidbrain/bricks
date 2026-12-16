@@ -490,3 +490,53 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
     expect(el.querySelectorAll('li')[3]!.querySelector(':scope > .bx-bb-you')).not.toBeNull();
   });
 });
+
+// F-074-T01 (for 𖣂 NERV:F-178-T12): an owner step's kind: 🧑‍🔧 to do, 🤔 to decide; `owner: true` keeps the face icon.
+describe('BxBatchBand owner kinds (F-074-T01)', () => {
+  const kinds: BatchBandItem = {
+    ...batch,
+    steps: [
+      { id: 'S-1', state: 'todo', owner: 'do' },
+      { id: 'S-2', state: 'todo', owner: 'decide' },
+      { id: 'S-3', state: 'todo', owner: true },
+      { id: 'S-4', state: 'done', owner: 'decide' },
+    ],
+  };
+  const glyphs = (el: HTMLElement) =>
+    [...el.querySelectorAll('ul.bx-bb-steps li')].map((li) => ({
+      glyph: li.querySelector('.bx-bb-glyph')?.textContent?.trim() ?? null,
+      hidden: li.querySelector('.bx-bb-glyph')?.getAttribute('aria-hidden') ?? null,
+      name:
+        li.querySelector('bx-icon svg')?.getAttribute('aria-label') ??
+        li.querySelector('.bx-bb-sr')?.textContent?.trim(),
+      owner: li.hasAttribute('data-owner'),
+    }));
+
+  it('draws 🧑‍🔧 for a step to do and 🤔 for one to decide, each named in words; true keeps the face icon', () => {
+    const { el } = make({ batch: kinds });
+    expect(glyphs(el)).toEqual([
+      { glyph: '🧑‍🔧', hidden: 'true', name: 'S-1: to do, yours to do', owner: true },
+      { glyph: '🤔', hidden: 'true', name: 'S-2: to do, yours to decide', owner: true },
+      { glyph: null, hidden: null, name: 'S-3: to do, yours', owner: true },
+      { glyph: null, hidden: null, name: 'S-4: done, yours to decide', owner: true },
+    ]);
+    const paths = (li: Element) =>
+      [...li.querySelectorAll('bx-icon svg path')].map((p) => p.getAttribute('d'));
+    const items = el.querySelectorAll('ul.bx-bb-steps li');
+    expect(paths(items[2]!)).toEqual(iconPaths('owner-check'));
+    expect(paths(items[3]!)).toEqual(iconPaths('check'));
+  });
+
+  it('takes the kinds in Italian through its labels input', () => {
+    const { el } = make({
+      batch: kinds,
+      labels: { todo: 'da fare', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+    });
+    expect(glyphs(el).map((g) => g.name)).toEqual([
+      'S-1: da fare, tuo da fare',
+      'S-2: da fare, tuo da decidere',
+      'S-3: da fare, yours',
+      'S-4: done, tuo da decidere',
+    ]);
+  });
+});

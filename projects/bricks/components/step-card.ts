@@ -51,6 +51,11 @@ export interface StepCardItem {
    * verified); the full card draws diagonal stripes and a muted id and title, and shows these words.
    */
   readonly waiting?: string;
+  /**
+   * F-029-T14: the host's words for a draft (a step waiting for Confirm); the block card draws a dashed border and
+   * shows these words before the title, so the dash is never the only cue.
+   */
+  readonly draft?: string;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -97,6 +102,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       [attr.data-role]="role()"
       [attr.data-step-id]="item().id"
       [attr.data-waiting]="size() === 'full' && item().waiting ? '' : null"
+      [attr.data-draft]="size() === 'block' && item().draft ? '' : null"
       [class.selected]="selected()"
       [class.critical]="item().critical === true"
       [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
@@ -183,6 +189,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           (dragstart)="cardDragStart.emit($event)"
         >
           <span class="bx-sc-block-head">
+            @if (item().draft) {
+              <span class="bx-sc-draft">{{ item().draft }}</span>&ngsp;
+            }
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
             }
@@ -416,6 +425,15 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc[data-size='block'] {
       padding: var(--bx-space-1) var(--bx-space-2);
       border-inline-start: 3px solid var(--bx-sc-tone, var(--bx-accent));
+    }
+    /* F-029-T14: a draft block is dashed all round; its words say it too. */
+    .bx-sc[data-draft] {
+      border-style: dashed;
+    }
+    .bx-sc-draft {
+      flex: none;
+      color: var(--bx-text-muted);
+      font-weight: var(--bx-font-weight-medium);
     }
     .bx-sc[data-size='bar'] {
       padding: 0;
@@ -865,7 +883,9 @@ export class BxStepCard {
   protected readonly blockAriaLabel = computed(() => {
     const it = this.item();
     // B-010-T01: the words the block shows, in their order, then its date, so the name holds the visible text.
-    return [it.title, it.categoryLabel, it.subtitle, it.meta, it.start].filter(Boolean).join(', ');
+    return [it.draft, it.title, it.categoryLabel, it.subtitle, it.meta, it.start]
+      .filter(Boolean)
+      .join(', ');
   });
 
   protected readonly boxAriaLabel = computed(() => {
