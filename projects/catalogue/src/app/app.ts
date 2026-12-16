@@ -3260,7 +3260,7 @@ export class App {
   }
   /**
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
-   * from a slot (Radio) or, F-044-T02, any colour token (Mast).
+   * from a slot (Radio) or, F-044-T02, any colour token (Mast). F-042-T02: Relay's icon cell takes a chart tone.
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
   /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
@@ -3340,7 +3340,7 @@ export class App {
       id: 'relay',
       expandable: true,
       cells: {
-        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        project: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'violet' },
         area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
         steps: '3',
         checked: '1 Jan',
