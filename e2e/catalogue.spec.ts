@@ -1182,6 +1182,27 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-081-T01: a line chart with a missing point breaks its line there, draws no marker and says No data in the table; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const selector = `section[data-bx-theme="${theme}"] [data-testid="line-chart-gap"]`;
+      const chart = page.locator(selector);
+      const d = await chart.locator('path.line').getAttribute('d');
+      expect(d?.match(/M/g)?.length, theme).toBe(2);
+      await expect(chart.locator('g.datum')).toHaveCount(4);
+      const cells = await chart
+        .locator('table.data-table tbody td')
+        .evaluateAll((list) => list.map((c) => c.textContent?.trim()));
+      expect(cells, theme).toContain('No data');
+      const results = await new AxeBuilder({ page })
+        .include(selector)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe in every theme', async ({
     page,
   }) => {

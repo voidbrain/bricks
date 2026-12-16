@@ -1545,6 +1545,15 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <bx-line-chart
+          data-testid="line-chart-gap"
+          [label]="'Probe readings with a missing reading (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          [series]="lineGapSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
         <bx-line-chart
           data-testid="line-chart-week"
@@ -2042,6 +2051,21 @@ export class App {
         { x: Date.UTC(2026, 10, 27, 9, 0), y: 20.4 },
         { x: Date.UTC(2026, 10, 27, 12, 0), y: 21.2 },
         { x: Date.UTC(2026, 10, 27, 15, 0), y: 20.7 },
+      ],
+    },
+  ];
+  /** F-081-T01: the 09:00 reading is missing, so the line breaks there. */
+  protected readonly lineGapSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-gap',
+      name: 'Canopy',
+      tone: 'accent',
+      points: [
+        { x: Date.UTC(2026, 10, 27, 6, 0), y: 21.4 },
+        { x: Date.UTC(2026, 10, 27, 7, 30), y: 22.0 },
+        { x: Date.UTC(2026, 10, 27, 9, 0), y: null },
+        { x: Date.UTC(2026, 10, 27, 12, 0), y: 24.6 },
+        { x: Date.UTC(2026, 10, 27, 15, 0), y: 22.8 },
       ],
     },
   ];
