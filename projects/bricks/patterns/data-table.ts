@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
+import { isIconName } from '@voidbrain/bricks/foundations';
 import {
   AREA_COLOR_TOKEN,
   BxIcon,
@@ -7,7 +8,7 @@ import {
   type WorkGraphAreaColor,
 } from '@voidbrain/bricks/components';
 
-export type TableAlignment = 'start' | 'end';
+export type TableAlignment = 'start' | 'center' | 'end';
 export type SortDirection = 'ascending' | 'descending';
 export type TableMarkState = 'fine' | 'due' | 'overdue' | 'unknown';
 
@@ -113,6 +114,11 @@ export interface TableColumn {
   readonly wrap?: boolean;
   /** B-047-T01: the column holding the host's own order (a rank number): shown, sortable, and the default sort, ascending before any click and after a header's third click. */
   readonly order?: boolean;
+  /**
+   * F-044-T06: the head draws this icon alone (a bx-icon name, or a short symbol such as ✓); `label` and `hint` show in a
+   * tooltip on hover and focus, and `label` stays the head's accessible name.
+   */
+  readonly icon?: string;
 }
 
 /** One row, keyed by `id`; `cells` holds a string or structured cell per column id; `sort` (F-003-T08) gives a column a value to sort by instead of its cell's text, such as a day for a date written in words; `group` (F-003-T09) names the id of the group row it draws under and folds with. */
@@ -176,6 +182,7 @@ function tokenColor(token: string | undefined): string | null {
  */
 @Component({
   selector: 'bx-data-table',
+  host: { '(document:keydown.escape)': 'hideTip($event)' },
   imports: [BxIcon, BxMeter, NgTemplateOutlet],
   template: `
     <!-- B-009: focusable so a keyboard user can scroll a table wider than its box -->
@@ -188,17 +195,22 @@ function tokenColor(token: string | undefined): string | null {
                 scope="col"
                 [attr.aria-sort]="ariaSort(column)"
                 [attr.data-wrap]="column.wrap ? '' : null"
+                [attr.data-tip-hidden]="tipHidden() === column.id ? '' : null"
                 [style.text-align]="column.align ?? 'start'"
+                (mouseenter)="tipOpen.set(column.icon ? column.id : null)"
+                (focusin)="tipOpen.set(column.icon ? column.id : null)"
+                (focusout)="closeTip()"
+                (mouseleave)="closeTip()"
               >
                 @if (column.sortable || column.order) {
                   <button
                     type="button"
                     class="sort"
-                    [attr.title]="column.hint ?? null"
+                    [attr.title]="column.icon ? null : (column.hint ?? null)"
                     [attr.aria-describedby]="column.hint ? hintId(column.id) : null"
                     (click)="cycleSort(column)"
                   >
-                    {{ column.label }}
+                    <ng-container *ngTemplateOutlet="headLabel; context: { $implicit: column }" />
                     @if (shownSort()?.column === column.id) {
                       <bx-icon
                         [name]="
@@ -207,17 +219,18 @@ function tokenColor(token: string | undefined): string | null {
                       />
                     }
                   </button>
-                } @else if (column.hint) {
+                } @else if (column.hint || column.icon) {
+                  <!-- F-044-T06: an icon head takes focus, so its tooltip shows from the keyboard too. -->
                   <span
                     class="hint-head"
                     tabindex="0"
-                    [attr.title]="column.hint"
-                    [attr.aria-describedby]="hintId(column.id)"
+                    [attr.title]="column.icon ? null : column.hint"
+                    [attr.aria-describedby]="column.hint ? hintId(column.id) : null"
                   >
-                    {{ column.label }}
+                    <ng-container *ngTemplateOutlet="headLabel; context: { $implicit: column }" />
                   </span>
                 } @else {
-                  {{ column.label }}
+                  <ng-container *ngTemplateOutlet="headLabel; context: { $implicit: column }" />
                 }
                 @if (column.hint) {
                   <span class="sr-only" [id]="hintId(column.id)">{{ column.hint }}</span>
@@ -228,7 +241,7 @@ function tokenColor(token: string | undefined): string | null {
         </thead>
         <tbody>
           @for (row of sortedRows(); track row.id) {
-            <tr>
+            <tr [attr.aria-current]="selectedRow() === row.id ? 'true' : null">
               @for (column of columns(); track column.id) {
                 <td
                   [attr.data-wrap]="column.wrap ? '' : null"
@@ -404,6 +417,25 @@ function tokenColor(token: string | undefined): string | null {
         </tbody>
       </table>
     </div>
+    <!-- F-044-T06: an icon head shows the icon alone; its label is read, and label and hint show in a tooltip. -->
+    <ng-template #headLabel let-column>
+      @if (column.icon) {
+        @if (isIcon(column.icon)) {
+          <bx-icon class="head-icon" [name]="column.icon" />
+        } @else {
+          <span class="head-icon" aria-hidden="true">{{ column.icon }}</span>
+        }
+        <span class="sr-only">{{ column.label }}</span>
+        <span class="head-tip" aria-hidden="true">
+          <strong>{{ column.label }}</strong>
+          @if (column.hint) {
+            <span>{{ column.hint }}</span>
+          }
+        </span>
+      } @else {
+        {{ column.label }}
+      }
+    </ng-template>
   `,
   styles: `
     :host {
@@ -445,6 +477,64 @@ function tokenColor(token: string | undefined): string | null {
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
       white-space: nowrap;
+    }
+    /* F-044-T06: the tooltip of an icon head, under it, on hover and focus; Escape hides it (WCAG 1.4.13). */
+    th {
+      position: relative;
+    }
+    .head-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+    }
+    /* A symbol head as large as an icon head. */
+    span.head-icon {
+      font-size: var(--bx-icon-size);
+    }
+    .head-tip {
+      display: none;
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      z-index: 1;
+      inline-size: max-content;
+      max-inline-size: 16rem;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-weight: var(--bx-font-weight-regular);
+      text-align: start;
+      white-space: normal;
+    }
+    .head-tip strong {
+      display: block;
+      font-weight: var(--bx-font-weight-medium);
+    }
+    th:hover .head-tip,
+    th:focus-within .head-tip {
+      display: block;
+    }
+    th[data-tip-hidden] .head-tip {
+      display: none;
+    }
+    /* F-044-T07: the selected row: a tinted surface and an accent bar at its start, so colour is never the only cue. */
+    tr[aria-current='true'] > td {
+      background: var(--bx-surface-sunken);
+    }
+    tr[aria-current='true'] > td:first-child {
+      box-shadow: inset 4px 0 0 var(--bx-accent);
+    }
+    tr[aria-current='true'] > td:first-child:dir(rtl) {
+      box-shadow: inset -4px 0 0 var(--bx-accent);
+    }
+    /* The last column's tooltip opens towards the start, so it stays inside the table. */
+    th:last-child .head-tip {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
     }
     .hint-head {
       text-decoration: underline dotted;
@@ -638,6 +728,8 @@ export class BxDataTable {
   readonly panelOpen = model<{ rowId: string; columnId: string | null } | null>(null);
   /** F-003-T09: ids of the group rows whose rows are folded away; bind two-way to keep them. */
   readonly folded = model<readonly string[]>([]);
+  /** F-044-T07: the id of the row the host has selected, marked aria-current (a plain table has no selection pattern) and drawn selected; none by default. */
+  readonly selectedRow = input<string | null>(null);
   readonly rowSelect = output<string>();
   /** The new sort after a header cycle, or null when the sort clears. */
   readonly sortChange = output<TableSort | null>();
@@ -645,6 +737,24 @@ export class BxDataTable {
   readonly cellAction = output<TableCellActionEvent>();
 
   protected readonly sort = signal<TableSort | null>(null);
+  /** F-044-T06: the column whose head tooltip Escape hid, until focus or the pointer leaves the head. */
+  protected readonly tipHidden = signal<string | null>(null);
+  /** F-044-T06: the icon head under the pointer or focus, whose tooltip shows. */
+  protected readonly tipOpen = signal<string | null>(null);
+
+  protected closeTip(): void {
+    this.tipOpen.set(null);
+    this.tipHidden.set(null);
+  }
+
+  /** WCAG 1.4.13: Escape anywhere hides a shown tooltip without moving the pointer or focus; nothing else hears it. */
+  protected hideTip(event: Event): void {
+    const open = this.tipOpen();
+    if (open === null || this.tipHidden() === open) return;
+    this.tipHidden.set(open);
+    event.stopPropagation();
+  }
+  protected readonly isIcon = isIconName;
   private readonly tableUid = `bx-dt-${++nextTableId}`;
   private panelTrigger: HTMLElement | null = null;
 
