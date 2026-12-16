@@ -4,7 +4,7 @@
   "parent": "F-044",
   "title": "bx-data-table: a selected-row state, accessible and themed",
   "goal": "bx-data-table: a selected-row state, accessible and themed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:F-166-T43, owner 2026-12-14 in chat: \"ask Bricks selected-row state\". NERV's Projects panel lost its highlight of the review it was opened from (NERV:F-166-T24, #1673) because bx-data-table has no row state",
     "A host names the selected row (an input such as selectedRow, a row id); that row is marked for assistive technology (aria-selected, or aria-current where selection is not the pattern) and drawn on theme tokens with 3:1 against the table surface in every theme, never colour alone; no row selected by default; sorting and folding keep it",
@@ -26,7 +26,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
     "agentHours": 1
@@ -36,6 +36,10 @@
     {
       "pr": 369,
       "note": "recorded"
+    },
+    {
+      "pr": 373,
+      "note": "built and landed in train #444; status set on queue/qb-1216"
     }
   ],
   "areas": [

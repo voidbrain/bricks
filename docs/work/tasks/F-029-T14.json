@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-calendar: a draft step in a night, drawn dashed and said in words",
   "goal": "The owner sees which steps of a night are drafts waiting for Confirm and which are confirmed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For 𖣂 NERV:F-170-T33 (night drafts, owner 2026-12-13: \"Run at night adds the step to the night queue's next batch as a dashed draft, shown in the River and on that night in the calendar\")",
     "CalendarItem takes an optional draft flag: the item's card draws a dashed border and says it in the host's words (a `draftLabel` input, English by default), so the dash is never the only cue",
@@ -38,7 +38,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
     "agentHours": 1.5,
@@ -52,6 +52,10 @@
     {
       "pr": 363,
       "note": "recorded"
+    },
+    {
+      "pr": 373,
+      "note": "built and landed in train #444; status set on queue/qb-1216"
     }
   ]
 }
