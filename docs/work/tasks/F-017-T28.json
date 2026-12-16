@@ -36,6 +36,10 @@
     {
       "pr": 436,
       "note": "implemented; adopted from queue/by-1215 alone; review 2026-12-17 asked for changes, code not landed"
+    },
+    {
+      "pr": 468,
+      "note": "step recorded on main without its code"
     }
   ],
   "areas": [
