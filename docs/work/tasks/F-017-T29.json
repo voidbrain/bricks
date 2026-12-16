@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-017-T29",
+  "parent": "F-017",
+  "title": "bx-work-graph: an edge tone (ok, decision, dim, faded) so a host colours or dims one line, for the Sephirot routes",
+  "goal": "𖣂 NERV's Sephirot sortie flow (nerv:F-130-T07) draws the owner's 2026-12-10 routes with bx-work-graph: the apartment → Debrief route in the decision colour, taken routes ok, conditional routes dashed and dimmed, routes not taken faded",
+  "status": "implemented",
+  "acceptance": [
+    "Found by 𖣂 NERV Queue R6 (2026-12-15, nerv:F-130-T07 skipped, NERV#1794): bx-work-graph (0.34.0) has typed edges and dotted kinds but no per-edge tone or dim, so the owner's 2026-12-10 routes need local CSS into Bricks' encapsulated lines",
+    "WorkGraphEdge takes an optional `tone`: `ok` (--bx-ok), `decision` (--bx-warn), `dim` (--bx-text-muted) or `faded` (--bx-border), theme tokens only, with its arrowhead in the same token",
+    "Not colour alone: each tone has its own line weight or dash pattern, apart from the base line and each other, and its word in the line's accessible name (\"Line from A to B, decision\"), from labels (toneOk, toneDecision, toneDim, toneFaded; English: taken, decision, conditional, not taken)",
+    "The existing kinds still apply (dashedKinds dotted); an edge without a tone draws and reads exactly as before",
+    "A unit spec and a browser test committed failing first; the browser test checks the four tones and runs axe in light and dark of every theme; a catalogue demo shows the four tones; style-guide row; changelog fragment",
+    "2026-12-15, implemented in #433: tone on WorkGraphEdge and the shared dependency lines; unit and browser tests (axe in light and dark of every theme) committed failing first; catalogue Route map demo; no release"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/work-graph.ts",
+    "projects/catalogue/**",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular",
+    "accessibility"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 433,
+      "note": "implemented"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    }
+  ]
+}
