@@ -1337,6 +1337,39 @@ const SPRITE =
         </ng-template>
       </bx-tabs>
 
+      <h3>Tabs on a title line</h3>
+      <p class="hint">
+        F-003-T10, for NERV's Workshop: the tablist alone (tablistOnly), title left and tabs right; the host draws the
+        views and names them in each tab's aria-controls.
+      </p>
+      @for (line of titleLineTabs.get(key)!; track line.lang) {
+        <div class="title-line-panel" [attr.lang]="line.lang" [attr.data-testid]="'title-line-' + line.lang">
+          <div class="title-line">
+            <h4 class="title-line-title">{{ line.title }}</h4>
+            <bx-tabs
+              #lineTabs
+              [label]="line.label + ' (' + key + ')'"
+              [tabs]="line.tabs"
+              [tablistOnly]="true"
+              [selected]="titleLineTab()"
+              (selectedChange)="titleLineTab.set($event)"
+            />
+          </div>
+          @for (tab of line.tabs; track tab.id) {
+            <div
+              role="tabpanel"
+              class="title-line-view"
+              [id]="tab.controls"
+              [attr.aria-labelledby]="lineTabs.tabId(tab.id)"
+              [hidden]="tab.id !== titleLineTab()"
+              tabindex="0"
+            >
+              {{ line.views[tab.id] }}
+            </div>
+          }
+        </div>
+      }
+
       <h3>Language switch</h3>
       <bx-language-switch
         [label]="demoLanguage() === 'it' ? 'Lingua' : 'Language'"
@@ -1821,6 +1854,27 @@ const SPRITE =
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
+    }
+    .title-line-panel {
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-md);
+    }
+    .title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bx-space-2) var(--bx-space-4);
+      padding: var(--bx-space-2) var(--bx-space-3);
+      border-block-end: var(--bx-line-width) solid var(--bx-border);
+    }
+    h4.title-line-title {
+      margin: 0;
+      font-size: var(--bx-font-size-md);
+      color: var(--bx-text);
+    }
+    .title-line-view {
+      padding: var(--bx-space-3);
     }
     .nav-bar-demo {
       max-inline-size: 390px;
@@ -3556,6 +3610,45 @@ export class App {
     error: statusSample('Printer', 'No answer on the local network.', 'error'),
   };
   protected readonly imageChoice = signal('');
+  protected readonly titleLineTab = signal('river');
+  /** F-003-T10: the tablist-only sample in English and Italian, with host panel ids unique per theme section. */
+  protected readonly titleLineTabs = new Map(
+    [...THEMES, 'variant'].map((key) => [
+      key,
+      [
+        {
+          lang: 'en',
+          title: 'Workshop',
+          label: 'Workshop views',
+          names: ['River', 'Board', 'List'],
+          views: {
+            river: 'The river: batches by queue, the present as a line.',
+            board: 'The board: steps by state.',
+            list: 'The list: every step, one row each.',
+          } as Record<string, string>,
+        },
+        {
+          lang: 'it',
+          title: 'Officina',
+          label: "Viste dell'officina",
+          names: ['Fiume', 'Bacheca', 'Elenco'],
+          views: {
+            river: 'Il fiume: i lotti per coda, il presente come una linea.',
+            board: 'La bacheca: i passi per stato.',
+            list: "L'elenco: ogni passo, una riga ciascuno.",
+          } as Record<string, string>,
+        },
+      ].map(({ names, ...line }) => ({
+        ...line,
+        tabs: ['river', 'board', 'list'].map((id, i): TabItem => ({
+          id,
+          label: names[i]!,
+          controls: `title-line-${key}-${line.lang}-${id}`,
+          testId: `title-line-${line.lang}-tab-${id}`,
+        })),
+      })),
+    ]),
+  );
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },
