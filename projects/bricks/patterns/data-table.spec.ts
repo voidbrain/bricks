@@ -795,6 +795,28 @@ describe('BxDataTable order column and the default order (B-047-T01)', () => {
   });
 });
 
+describe('BxDataTable icon cell tone (F-042-T02)', () => {
+  it('an icon cell with a chart tone draws a hidden swatch before the icon; the name stays its words', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'neutral' }, queue: '1' },
+      },
+      { id: 'b', cells: { name: { kind: 'icon', icon: '📡', name: 'Antenna' }, queue: '2' } },
+    ]);
+    fixture.detectChanges();
+    const [toned, plain] = [...el.querySelectorAll('tbody tr td:first-child .icon-cell')];
+    const swatch = toned!.querySelector<HTMLElement>('.icon-tone')!;
+    expect(swatch).not.toBeNull();
+    expect(swatch.getAttribute('aria-hidden')).toBe('true');
+    expect(swatch.style.background).toBe('var(--bx-series-neutral)');
+    expect(toned!.firstElementChild).toBe(swatch);
+    expect(toned!.textContent!.replace('🛰', '').trim()).toBe('Relay');
+    expect(plain!.querySelector('.icon-tone')).toBeNull();
+  });
+});
+
 const ICON_COLUMNS: readonly TableColumn[] = [
   { id: 'name', label: 'Project', sortable: true },
   {
