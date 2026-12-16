@@ -1956,6 +1956,58 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test.describe('topology map (F-075-T01)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`nodes and links in words, arrows move between nodes, Enter selects, packets move; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const demo = section.locator('[data-testid="topology-map"]');
+        await demo.scrollIntoViewIfNeeded();
+        const map = demo.getByRole('group', { name: 'Bases (invented)' });
+        await expect(map.locator('button.bx-tm-node')).toHaveCount(4);
+        await expect(demo.locator('bx-topology-map')).toHaveAttribute('data-moving', 'true');
+        await expect(demo.locator('.bx-tm-packet')).not.toHaveCount(0);
+        const hub = map.getByRole('button', { name: 'Hub online' });
+        await hub.focus();
+        await page.keyboard.press('ArrowUp');
+        const north = map.getByRole('button', { name: 'North standby' });
+        await expect(north).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(north).toHaveAttribute('aria-pressed', 'true');
+        await expect(section.locator('[data-testid="topology-events"]')).toHaveText(
+          'selected: north',
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="topology-map"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
+    test('reduced motion draws it still', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload();
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="topology-map"]');
+      await expect(demo.locator('bx-topology-map')).toHaveAttribute('data-moving', 'false');
+      await expect(demo.locator('.bx-tm-packet')).toHaveCount(0);
+    });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="topology-map"]');
+      await demo.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="topology-map"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+
   test.describe('river PR cell as the mock (F-033-T36)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
