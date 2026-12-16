@@ -1396,6 +1396,15 @@ const SPRITE =
           (foldedChange)="setGroupFolds(key, $event)"
         />
       </div>
+      <!-- B-071-T01: subtotal rows with an empty first cell name their fold from a column or groupLabel. -->
+      <div data-testid="table-group-label-demo">
+        <bx-data-table
+          [label]="'Subtotals (' + key + ')'"
+          [columns]="subtotalColumns"
+          [rows]="subtotalRows"
+          groupLabelColumn="area"
+        />
+      </div>
       <!-- F-044-T06: icon heads with a tooltip, centred mark columns; F-044-T07: the selected row. -->
       <div class="bx-stack bx-gap-2" data-testid="table-icon-demo">
         <bx-data-table
@@ -3360,6 +3369,20 @@ export class App {
     },
   ];
   protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];
+  /** B-071-T01: subtotal rows leave their first cell empty; the fold is named from the area column or `groupLabel`. */
+  protected readonly subtotalColumns: readonly TableColumn[] = [
+    { id: 'step', label: 'Step' },
+    { id: 'area', label: 'Area' },
+    { id: 'hours', label: 'Hours', align: 'end' },
+  ];
+  protected readonly subtotalRows: readonly TableRow[] = [
+    { id: 'sub:build', cells: { step: '', area: 'Build', hours: '5' } },
+    { id: 's-1', group: 'sub:build', cells: { step: 'S-1', area: 'Build', hours: '3' } },
+    { id: 's-2', group: 'sub:build', cells: { step: 'S-2', area: 'Build', hours: '2' } },
+    { id: 'sub:run', groupLabel: 'Run subtotal', cells: { step: '', area: '', hours: '1' } },
+    { id: 's-3', group: 'sub:run', cells: { step: 'S-3', area: 'Run', hours: '1' } },
+  ];
+
   protected readonly groupFolds = signal<Readonly<Record<string, readonly string[]>>>({});
   protected setGroupFolds(key: string, folded: readonly string[]): void {
     this.groupFolds.update((all) => ({ ...all, [key]: folded }));
