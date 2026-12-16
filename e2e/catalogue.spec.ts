@@ -6021,6 +6021,78 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('bx-tool-palette: one tool active, arrow keys and shortcuts choose, tooltip with name and key, axe (F-056-T02)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const strip = section.getByRole('radiogroup', { name: 'Tools', exact: true });
+    const select = strip.getByRole('radio', { name: 'Select' });
+    const line = strip.getByRole('radio', { name: 'Line' });
+    await expect(strip).toHaveAttribute('aria-orientation', 'vertical');
+    await expect(select).toBeChecked();
+    // The strip is a column: its second tool sits under the first.
+    const first = (await select.boundingBox())!;
+    const second = (await line.boundingBox())!;
+    expect(second.y).toBeGreaterThan(first.y);
+    expect(Math.abs(second.x - first.x)).toBeLessThan(1);
+    await select.focus();
+    await expect(section.getByRole('tooltip').filter({ hasText: 'Select' })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(line).toBeFocused();
+    await expect(line).toBeChecked();
+    await expect(section.getByTestId('tool-palette-value')).toHaveText('Active tool: line');
+    await page.keyboard.press('r');
+    await expect(strip.getByRole('radio', { name: 'Rectangle' })).toBeChecked();
+    // A letter typed in a text field stays a letter.
+    const field = section.locator('input[type="text"]').first();
+    await field.focus();
+    await page.keyboard.press('z');
+    await expect(section.getByTestId('tool-palette-value')).toHaveText('Active tool: rectangle');
+    await strip.getByRole('radio', { name: 'Zoom' }).hover();
+    await expect(section.getByRole('tooltip').filter({ hasText: 'Zoom' }).first()).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-tool-palette tooltip: a vertical strip at the end of a clipping container shows it inside, at the strip start (F-056-T02)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const palette = section.getByTestId('tool-palette');
+    // The strip sits at the inline end of a 400 px box that clips, as on a drawing board's right edge.
+    await palette.evaluate((el) => {
+      const box = el.parentElement!;
+      box.style.cssText = 'display:flex;justify-content:flex-end;overflow:hidden;inline-size:400px';
+      for (const sibling of Array.from(box.children)) {
+        if (sibling !== el) (sibling as HTMLElement).style.display = 'none';
+      }
+    });
+    await palette.getByRole('radio', { name: 'Rectangle' }).focus();
+    const tip = palette.getByRole('tooltip').filter({ hasText: 'Rectangle' });
+    await expect(tip).toBeVisible();
+    const [box, strip, rect] = await Promise.all([
+      palette.evaluate((el) => el.parentElement!.getBoundingClientRect().toJSON()),
+      palette.locator('[role="radiogroup"]').evaluate((el) => el.getBoundingClientRect().toJSON()),
+      tip.evaluate((el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    expect(rect.left).toBeGreaterThanOrEqual(box.left);
+    expect(rect.right).toBeLessThanOrEqual(box.right);
+    expect(rect.right).toBeLessThanOrEqual(strip.left);
+    // In open room it stays beside the strip at the inline end.
+    await palette.evaluate((el) => (el.parentElement!.style.cssText = ''));
+    await palette.getByRole('radio', { name: 'Select' }).focus();
+    const open = palette.getByRole('tooltip').filter({ hasText: 'Select' });
+    await expect(open).toBeVisible();
+    const [strip2, rect2] = await Promise.all([
+      palette.locator('[role="radiogroup"]').evaluate((el) => el.getBoundingClientRect().toJSON()),
+      open.evaluate((el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    expect(rect2.left).toBeGreaterThanOrEqual(strip2.right);
+  });
+
   test('bx-tabs and bx-list-row stop transitions under reduced motion and still work (F-003)', async ({
     page,
   }) => {

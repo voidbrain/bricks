@@ -4,9 +4,10 @@
   "parent": "B-068",
   "title": "Give the search popover axe test a 90 s timeout, as the other every-theme axe groups have",
   "goal": "Give the search popover axe test a 90 s timeout, as the other every-theme axe groups have",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The test gets the same 90 s budget as the other every-theme axe groups, and the Browser suite passes on CI for main."
+    "The test gets the same 90 s budget as the other every-theme axe groups, and the Browser suite passes on CI for main.",
+    "2026-12-15, implemented in #403 (merged bd4b2b8e): the B-015-T01 search popover axe test has test.setTimeout(90_000) like the other every-theme axe groups; CI on main d1579bec (run 49571523248) passed with the Browser suite. Closed by queue/bn2-1215."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +25,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. No actual: the fix landed in another session (#403); this lane only closes the record. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 403,
-      "note": "recorded"
+      "note": "merged"
+    },
+    {
+      "pr": 422,
+      "note": "closure"
     }
   ],
   "areas": [

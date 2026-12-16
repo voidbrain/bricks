@@ -43,6 +43,7 @@ export * from './form-field';
 export * from './list-row';
 export * from './tabs';
 export * from './toolbar';
+export * from './tool-palette';
 export * from './dialog';
 export * from './draft-bar';
 export * from './batch-band';
