@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 245.5 h agent + 0.25 h owner across 143 open steps of 44 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 247.5 h agent + 0.25 h owner across 145 open steps of 44 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -145,6 +145,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-073"></a>[🐞 B-073](#top)
+
+**Browser tests that run axe in every theme time out at Playwright's default 30 s on busy CI runners**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | On 2026-12-16 most open PRs and merge train #460 failed the browser suite on one or two tests that run axe in every theme, each a different test from run to run: group panel item actions (F-072-T01), board version 2 (F-054-T01), board shapes (F-054-T05), night chips (B-044-T02), B-048-T01 chart series, F-006-T25 tooltip, every Theme · Mode · Accent, bx-gantt (F-029-T05). Each failed with "Test timeout of 30000ms exceeded" inside an axe pass or the key press after it; all pass locally and on rerun. Cause (measured for B-069 and B-070): every AxeBuilder.analyze() reads the whole catalogue, about 40,000 elements, whatever it includes, so a test with one pass per theme spends most of its 30 s in axe on a busy runner (suite 1.1 h) |
+| **Reproduce** | gh run view 49790423919 -R voidbrain/bricks --log-failed (train #460): catalogue.spec.ts:2208 and :4551. Not reproduced locally |
+| **Check** | The browser suite passes in 10 consecutive CI runs with no timeout in an axe test; no assertion skipped or loosened |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-073-t01"></a>B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-073.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 
@@ -2997,7 +3038,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-003-T09 — bx-data-table: group rows that fold, with a chevron button (aria-expanded), and the folds bound by the consumer (Implemented; verification pending).
 
@@ -3012,7 +3053,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-003-t09"></a>F-003-T09 — bx-data-table: group rows that fold, with a chevron button (aria-expanded), and the folds bound by the consumer | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | library | [PR #254](https://github.com/voidbrain/bricks/pull/254) recorded, NERV Queue B batch 9; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 |
-| 🟡 Medium | **Total** | 37.5 h | 0 h (0 of 9 steps recorded) | 1.5 h | 8 of 9 completed | | |
+| 🟡 Medium | <a id="f-003-t10"></a>F-003-T10 — bx-tabs: a tablist-only variant (tabs without panels), for 𖣂 NERV:F-178-T03 | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #438](https://github.com/voidbrain/bricks/pull/438) recorded; [PR #441](https://github.com/voidbrain/bricks/pull/441) implemented |
+| 🟡 Medium | **Total** | 37.5 h (9 of 10 steps) | 0 h (0 of 10 steps recorded) | 3 h | 8 of 10 completed | | |
 
 <details><summary>Done steps (8)</summary>
 
@@ -3036,7 +3078,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #7](https://github.com/voidbrain/bricks/pull/7) button, input, select, toggle and tag primitives (first consumer: NERV F-130 dashboard); [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T02: [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 · F-003-T03: [PR #9](https://github.com/voidbrain/bricks/pull/9) framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views); [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T04: [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 · F-003-T05: [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 · F-003-T06: [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 · F-003-T07: [PR #8](https://github.com/voidbrain/bricks/pull/8) layout classes, breakpoints, safe-area tokens and the icon set; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T08: [PR #224](https://github.com/voidbrain/bricks/pull/224) recorded; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T09: [PR #254](https://github.com/voidbrain/bricks/pull/254) recorded, NERV Queue B batch 9; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10. — |
+| PR / evidence | Steps: F-003-T01: [PR #7](https://github.com/voidbrain/bricks/pull/7) button, input, select, toggle and tag primitives (first consumer: NERV F-130 dashboard); [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T02: [PR #47](https://github.com/voidbrain/bricks/pull/47) T02 · F-003-T03: [PR #9](https://github.com/voidbrain/bricks/pull/9) framework-free live-view helper and catalogue demo (demand: NERV B-145 non-Angular live views); [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T04: [PR #48](https://github.com/voidbrain/bricks/pull/48) T04 · F-003-T05: [PR #50](https://github.com/voidbrain/bricks/pull/50) T05 · F-003-T06: [PR #52](https://github.com/voidbrain/bricks/pull/52) T06 · F-003-T07: [PR #8](https://github.com/voidbrain/bricks/pull/8) layout classes, breakpoints, safe-area tokens and the icon set; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T08: [PR #224](https://github.com/voidbrain/bricks/pull/224) recorded; [PR #234](https://github.com/voidbrain/bricks/pull/234) batch 14; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-003-T09: [PR #254](https://github.com/voidbrain/bricks/pull/254) recorded, NERV Queue B batch 9; [PR #255](https://github.com/voidbrain/bricks/pull/255) NERV Queue B batch 10 · F-003-T10: [PR #438](https://github.com/voidbrain/bricks/pull/438) recorded; [PR #441](https://github.com/voidbrain/bricks/pull/441) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
