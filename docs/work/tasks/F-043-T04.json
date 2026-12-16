@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-043-T04",
+  "parent": "F-043",
+  "title": "Wiring board: a tone per part, pad or wire",
+  "goal": "bx-wiring-board marks a part, a pad or a wire in a tone from the theme tokens, such as red for a damaged part",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-15 ~22:00 in chat: \"add pads and wires to main's version as a feature... but are they related? shouldn't be different boards? rename the wiring one\": the tones of the old F-043-T03 move to this step on the Wiring board (bx-wiring-board)",
+    "A tone per part, pad or wire from the theme tokens (never a literal colour), validated by the wiring board's schema and set by its operations (same ops family as the sketch board); tone is never the only cue (a label or pattern says it too); unit tests, a browser test with axe in every theme in light and dark, catalogue sample, style guide line, changelog fragment"
+  ],
+  "dependsOn": [
+    "F-043-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 437,
+      "note": "owner answer 2026-12-15"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

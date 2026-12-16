@@ -8,7 +8,8 @@
   "acceptance": [
     "Serves blueprints:F-004-T01 (BOM edited row by row or pasted from a spreadsheet; notes in Markdown); Bricks first (owner rule): the blueprint page uses Bricks parts, not page-local ones",
     "A text area with a rendered preview (raw HTML in the input is not rendered); labelled, keyboard reachable; a browser test and axe in every theme pass",
-    "A new npm dependency for Markdown rendering, if any, is named in the PR with its licence and size"
+    "A new npm dependency for Markdown rendering, if any, is named in the PR with its licence and size",
+    "2026-12-16: no step carried the release of F-067; F-067-T03 added. 0.35.0 (PR #439, open) carries both components."
   ],
   "dependsOn": [],
   "resources": [
@@ -49,6 +50,10 @@
     {
       "pr": 432,
       "note": "implemented, branch queue/bu-1215"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
     }
   ]
 }
