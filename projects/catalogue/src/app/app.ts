@@ -33,6 +33,10 @@ import {
   BxFileDrop,
   BxPhotoStrip,
   type PhotoStripPhoto,
+  BxEditTable,
+  BxMarkdownEditor,
+  type EditColumn,
+  type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
   BxTabs,
@@ -196,6 +200,8 @@ const SPRITE =
     BxSwipeConfirm,
     BxFileDrop,
     BxPhotoStrip,
+    BxEditTable,
+    BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -291,6 +297,14 @@ const SPRITE =
         <bx-button size="sm">compact</bx-button>
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
+      </div>
+      <div class="row" data-testid="pressed-buttons">
+        <bx-button size="sm" variant="ghost" [on]="true"
+          ><span aria-hidden="true">🛰</span> Telemetry</bx-button
+        >
+        <bx-button size="sm" variant="ghost" [on]="false"
+          ><span aria-hidden="true">📍</span> Waypoints</bx-button
+        >
       </div>
       <div class="row" data-testid="expand-button">
         <bx-button
@@ -526,6 +540,17 @@ const SPRITE =
           error="Could not remove the photo. Try again."
           [labels]="{ choose: 'Add photos (busy)' }"
         />
+      </div>
+
+      <h3>Editable table</h3>
+      <div class="edit-table-demo" data-testid="edit-table">
+        <bx-edit-table caption="Bill of materials" [columns]="bomColumns" [(rows)]="bomRows" />
+        <p class="hint" aria-live="polite">Rows: {{ bomRows().length }}</p>
+      </div>
+
+      <h3>Markdown editor</h3>
+      <div class="markdown-editor-demo" data-testid="markdown-editor">
+        <bx-markdown-editor label="Build notes" hint="Markdown: # heading, **bold**, - list" [(value)]="notes" />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -1101,6 +1126,20 @@ const SPRITE =
         <span class="wg-host-id">{{ n.shortName }}</span>
         <span class="wg-host-title">{{ n.label }}</span>
       </ng-template>
+      <p class="hint">
+        Edge tones on a fixed map (F-017-T29): a taken route ok, the decision route in the warn colour, a conditional
+        route dimmed and dashed, routes not taken faded and dotted; the last line has no tone. Each tone also has its own
+        weight or dash and says its word in the line's name.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-tones"
+        [label]="'Route map (' + key + ')'"
+        layoutMode="fixed"
+        [nodes]="workGraphToneNodes"
+        [edges]="workGraphToneEdges"
+        [selectable]="false"
+        [menu]="false"
+      />
 
       <h3>Gantt timeline</h3>
       <bx-gantt
@@ -1166,6 +1205,18 @@ const SPRITE =
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Draft steps in a night, in Italian (F-029-T14)</h4>
+      <bx-calendar
+        data-testid="calendar-drafts-it"
+        lang="it"
+        [label]="'Notti (' + key + ')'"
+        anchorDate="2026-12-07"
+        [weekdayNames]="['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']"
+        [dayMarks]="false"
+        draftLabel="Bozza"
+        moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
+        [nightSlots]="calendarDraftsIt"
+      />
       <h4>Planner (week and month, the same cells)</h4>
       <bx-calendar
         data-testid="calendar-planner"
@@ -1362,6 +1413,24 @@ const SPRITE =
           [rows]="groupRows"
           [folded]="groupFolds()[key] ?? []"
           (foldedChange)="setGroupFolds(key, $event)"
+        />
+      </div>
+      <!-- F-044-T06: icon heads with a tooltip, centred mark columns; F-044-T07: the selected row. -->
+      <div class="bx-stack bx-gap-2" data-testid="table-icon-demo">
+        <bx-data-table
+          [label]="'Project health (' + key + ')'"
+          [columns]="healthColumns"
+          [rows]="healthRows"
+          [selectable]="true"
+          [selectedRow]="healthSelected()[key] ?? null"
+          (rowSelect)="selectHealth(key, $event)"
+        />
+        <bx-data-table
+          lang="it"
+          [label]="'Salute dei progetti (' + key + ')'"
+          [columns]="healthColumnsIt"
+          [rows]="healthRowsIt"
+          selectedRow="antenna"
         />
       </div>
       <div data-testid="table-records-demo">
@@ -1694,6 +1763,14 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .markdown-editor-demo {
+      max-inline-size: 48rem;
+    }
+    .edit-table-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 100%;
+    }
     .swipe-demo,
     .file-drop-demo,
     .photo-strip-demo {
@@ -1785,6 +1862,21 @@ export class App {
       src: placeholder(fill),
       alt: `Lantern Hill photo ${i + 1}`,
     })),
+  );
+  protected readonly bomColumns: EditColumn[] = [
+    { key: 'part', label: 'Part', type: 'text' },
+    { key: 'qty', label: 'Quantity', type: 'number' },
+    { key: 'source', label: 'Source', type: 'link' },
+    { key: 'printed', label: 'Printed', type: 'yes-no' },
+  ];
+  /** Invented parts for a small enclosure. */
+  protected readonly bomRows = signal<readonly EditRow[]>([
+    { part: 'Lid hinge', qty: 2, source: 'https://parts.example/hinge', printed: true },
+    { part: 'Bolt M3 × 8', qty: 8, source: '', printed: false },
+  ]);
+  /** Invented build notes. */
+  protected readonly notes = signal(
+    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\nSee the [hinge sheet](https://parts.example/hinge).',
   );
   protected readonly firstPhoto = computed(() => this.photos().slice(0, 1));
   private addedPhotos = 0;
@@ -2859,10 +2951,28 @@ export class App {
     {
       id: 'N-2',
       date: '2026-12-13',
-      items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
+      items: [
+        'F-07 · Rebuild the search index',
+        { id: 'I-2', title: 'Sort the parts list' },
+        // F-029-T14: a draft waiting for Confirm, dashed and said in words.
+        { id: 'I-3', title: 'Tidy the logs', duration: '1 h', draft: true },
+      ],
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+    },
+  ];
+  /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
+  protected readonly calendarDraftsIt: CalendarNightSlot[] = [
+    {
+      id: 'IT-N1',
+      date: '2026-12-09',
+      items: [
+        { id: 'IT-1', title: 'Riordina i log', duration: '1 h', draft: true },
+        { id: 'IT-2', title: "Ricostruisci l'indice" },
+      ],
+      hours: 4,
+      model: 'locale',
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
@@ -2913,6 +3023,34 @@ export class App {
   protected readonly workGraphSittingEdges: readonly WorkGraphEdge[] = [
     { from: 'alpha:F-001-T01', to: 'alpha:F-001-T02', kind: 'flow' },
     { from: 'alpha:F-001-T02', to: 'alpha:F-001-T03' },
+  ];
+  protected readonly workGraphToneNodes: readonly WorkGraphNode[] = [
+    ['start', 'Start', 'Leave the hangar', 12, 12, 'done'],
+    ['apartment', 'Apartment', 'Stop at the apartment', 276, 12, 'done'],
+    ['debrief', 'Debrief', 'Write the debrief', 540, 12, 'available'],
+    ['plug', 'Entry plug', 'Board the entry plug', 12, 156, 'locked'],
+    ['cages', 'Cages', 'Open the cages', 276, 156, 'locked'],
+    ['archive', 'Archive', 'File the report', 540, 156, 'locked'],
+  ].map(([id, shortName, label, x, y, state], i) => ({
+    id: id as string,
+    shortName: shortName as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: null,
+    actualHours: null,
+    slack: null,
+    state: state as WorkGraphNode['state'],
+    critical: false,
+    x: x as number,
+    y: y as number,
+  }));
+  protected readonly workGraphToneEdges: readonly WorkGraphEdge[] = [
+    { from: 'start', to: 'apartment', tone: 'ok' },
+    { from: 'apartment', to: 'debrief', tone: 'decision' },
+    { from: 'start', to: 'plug', tone: 'dim' },
+    { from: 'plug', to: 'cages', tone: 'faded' },
+    { from: 'cages', to: 'debrief', tone: 'faded' },
+    { from: 'debrief', to: 'archive' },
   ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
@@ -3079,6 +3217,72 @@ export class App {
    * from a slot (Radio) or, F-044-T02, any colour token (Mast).
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
+  /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
+  protected readonly healthColumns: readonly TableColumn[] = [
+    { id: 'project', label: 'Project', sortable: true },
+    {
+      id: 'rules',
+      label: 'Keep the rules working',
+      hint: "Whether the project's rules and checks still catch what they should",
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: 'The last run on main', icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthColumnsIt: readonly TableColumn[] = [
+    { id: 'project', label: 'Progetto', sortable: true },
+    {
+      id: 'rules',
+      label: 'Regole funzionanti',
+      hint: 'Se le regole e i controlli del progetto colgono ancora ciò che devono',
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: "L'ultima esecuzione su main", icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthRows: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Green' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Yes' },
+        ci: { kind: 'mark', state: 'due', label: 'Running' },
+      },
+    },
+  ];
+  protected readonly healthRowsIt: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Verde' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Sì' },
+        ci: { kind: 'mark', state: 'due', label: 'In corso' },
+      },
+    },
+  ];
+  /** F-044-T07: the selected health row per theme section, chosen by a click on its first cell. */
+  protected readonly healthSelected = signal<Readonly<Record<string, string>>>({});
+  protected selectHealth(key: string, id: string): void {
+    this.healthSelected.update((all) => ({ ...all, [key]: id }));
+  }
   protected readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },
     { id: 'area', label: 'Area' },
