@@ -33,6 +33,10 @@ import {
   BxFileDrop,
   BxPhotoStrip,
   type PhotoStripPhoto,
+  BxEditTable,
+  BxMarkdownEditor,
+  type EditColumn,
+  type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
   BxTabs,
@@ -194,6 +198,8 @@ const SPRITE =
     BxSwipeConfirm,
     BxFileDrop,
     BxPhotoStrip,
+    BxEditTable,
+    BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
     BxTabPanel,
@@ -289,6 +295,14 @@ const SPRITE =
         <bx-button size="sm">compact</bx-button>
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
+      </div>
+      <div class="row" data-testid="pressed-buttons">
+        <bx-button size="sm" variant="ghost" [on]="true"
+          ><span aria-hidden="true">🛰</span> Telemetry</bx-button
+        >
+        <bx-button size="sm" variant="ghost" [on]="false"
+          ><span aria-hidden="true">📍</span> Waypoints</bx-button
+        >
       </div>
       <div class="row" data-testid="expand-button">
         <bx-button
@@ -543,6 +557,17 @@ const SPRITE =
           error="Could not remove the photo. Try again."
           [labels]="{ choose: 'Add photos (busy)' }"
         />
+      </div>
+
+      <h3>Editable table</h3>
+      <div class="edit-table-demo" data-testid="edit-table">
+        <bx-edit-table caption="Bill of materials" [columns]="bomColumns" [(rows)]="bomRows" />
+        <p class="hint" aria-live="polite">Rows: {{ bomRows().length }}</p>
+      </div>
+
+      <h3>Markdown editor</h3>
+      <div class="markdown-editor-demo" data-testid="markdown-editor">
+        <bx-markdown-editor label="Build notes" hint="Markdown: # heading, **bold**, - list" [(value)]="notes" />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -1702,6 +1727,14 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .markdown-editor-demo {
+      max-inline-size: 48rem;
+    }
+    .edit-table-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 100%;
+    }
     .swipe-demo,
     .file-drop-demo,
     .photo-strip-demo {
@@ -1793,6 +1826,21 @@ export class App {
       src: placeholder(fill),
       alt: `Lantern Hill photo ${i + 1}`,
     })),
+  );
+  protected readonly bomColumns: EditColumn[] = [
+    { key: 'part', label: 'Part', type: 'text' },
+    { key: 'qty', label: 'Quantity', type: 'number' },
+    { key: 'source', label: 'Source', type: 'link' },
+    { key: 'printed', label: 'Printed', type: 'yes-no' },
+  ];
+  /** Invented parts for a small enclosure. */
+  protected readonly bomRows = signal<readonly EditRow[]>([
+    { part: 'Lid hinge', qty: 2, source: 'https://parts.example/hinge', printed: true },
+    { part: 'Bolt M3 × 8', qty: 8, source: '', printed: false },
+  ]);
+  /** Invented build notes. */
+  protected readonly notes = signal(
+    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\nSee the [hinge sheet](https://parts.example/hinge).',
   );
   protected readonly firstPhoto = computed(() => this.photos().slice(0, 1));
   private addedPhotos = 0;
