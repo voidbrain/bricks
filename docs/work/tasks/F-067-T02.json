@@ -50,6 +50,10 @@
     {
       "pr": 432,
       "note": "implemented, branch queue/bu-1215"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
     }
   ]
 }
