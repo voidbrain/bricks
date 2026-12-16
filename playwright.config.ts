@@ -8,8 +8,10 @@ const url = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env['CI'],
-  reporter: process.env['CI'] ? 'line' : 'list',
-  use: { baseURL: url },
+  // B-072-T02: CI keeps an HTML report with a trace of each failed test, which the workflow uploads on failure; a
+  // failure seen only on CI then shows the page as it was.
+  reporter: process.env['CI'] ? [['line'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: url, trace: process.env['CI'] ? 'retain-on-failure' : 'off' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node e2e/serve.mjs',
