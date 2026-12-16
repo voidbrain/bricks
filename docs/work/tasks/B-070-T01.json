@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-070-T01",
+  "parent": "B-070",
+  "title": "Find why the calendar planner night chips test (B-044-T02) times out at axe in a train run and make it stable",
+  "goal": "Find why the calendar planner night chips test (B-044-T02) times out at axe in a train run and make it stable",
+  "status": "planned",
+  "acceptance": [
+    "The test passes in 20 consecutive CI runs of the browser suite, or its timeout cause is found and fixed (compare B-068-T01's 90 s timeout for the every-theme axe groups); no test is skipped or its assertion loosened.",
+    "2026-12-16: seen with B-069 in the same train run (49684925749); compare B-068-T01's 90 s budget for every-theme axe groups first."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-071-T01",
+  "parent": "B-071",
+  "title": "Name a data-table group row's fold button from a configurable column or groupLabel, for 𖣂 NERV:F-198-T07",
+  "goal": "Name a data-table group row's fold button from a configurable column or groupLabel, for 𖣂 NERV:F-198-T07",
+  "status": "planned",
+  "acceptance": [
+    "A group row's fold button is named from a configurable column or a new TableRow groupLabel (the consumer chooses; groupLabel wins when set), falls back to the first cell, and is never unnamed; a spec committed failing first, a browser test with axe in every theme with an empty first cell, the style guide and catalogue sample updated; the release that carries it is named for 𖣂 NERV:F-198-T07."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

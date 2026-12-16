@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-070",
+  "kind": "bug",
+  "title": "Flaky browser test: calendar planner night chips (B-044-T02) at 320 px times out at its axe call in a merge train",
+  "priority": "P3",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}
