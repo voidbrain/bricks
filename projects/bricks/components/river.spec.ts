@@ -1805,41 +1805,42 @@ describe('BxRiver pool flow (F-033-T22)', () => {
   });
 });
 
-// F-074-T01 (for 𖣂 NERV:F-178-T12): a pool step's owner kind, to do 🧑‍🔧 or to decide 🤔, drawn and said so.
-describe('BxRiver pool owner kind (F-074-T01)', () => {
-  const pool: readonly RiverPoolGroup[] = [
+// F-074-T01 (for 𖣂 NERV:F-178-T12): a pool chip's owner mark by kind: 🧑‍🔧 to do, 🤔 to decide, 🧑 for `true`.
+describe('BxRiver pool owner kinds (F-074-T01)', () => {
+  const kindPool: readonly RiverPoolGroup[] = [
     {
       id: 'g1',
-      label: 'today',
+      label: '~22:00 today',
       steps: [
-        { id: 'S-1', title: 'Flash the board', ownerKind: 'do' },
-        { id: 'S-2', title: 'Pick a model', ownerKind: 'decide' },
+        { id: 'S-1', title: 'Flash the relay', owner: 'do' },
+        { id: 'S-2', title: 'Pick a name', owner: 'decide' },
         { id: 'S-3', title: 'Check the colours', owner: true },
+        { id: 'S-4', title: 'Write the guide' },
       ],
     },
   ];
+  const marks = (el: HTMLElement) =>
+    [...el.querySelectorAll('.bx-rv-chip')].map((c) => ({
+      mark: c.querySelector('.bx-rv-chip-owner')?.textContent?.trim() ?? null,
+      words: c.querySelector('.bx-sr-only')?.textContent?.trim() ?? null,
+      owner: c.hasAttribute('data-owner'),
+    }));
 
-  it('draws 🧑‍🔧 or 🤔 with matching words; the boolean keeps 🧑', () => {
-    const { el } = make({ pool, openGroups: ['g1'] });
-    const chips = [...el.querySelectorAll('.bx-rv-chip[data-pool-step]')];
-    expect(chips.map((c) => c.hasAttribute('data-owner'))).toEqual([true, true, true]);
-    const mark = (c: Element) => c.querySelector('.bx-rv-chip-owner')?.textContent?.trim();
-    const said = (c: Element) =>
-      c.querySelector('.bx-rv-chip-owner + .bx-sr-only')?.textContent?.trim();
-    expect(chips.map(mark)).toEqual(['🧑‍🔧', '🤔', '🧑']);
-    expect(chips.map(said)).toEqual(['yours to do', 'yours to decide', 'yours']);
-    expect(chips[0]!.querySelector('.bx-rv-chip-owner')?.getAttribute('aria-hidden')).toBe('true');
+  it('draws the face of the kind with its words for screen readers; true keeps 🧑 and "yours"', () => {
+    const { el } = make({ pool: kindPool });
+    expect(marks(el)).toEqual([
+      { mark: '🧑‍🔧', words: 'yours to do', owner: true },
+      { mark: '🤔', words: 'yours to decide', owner: true },
+      { mark: '🧑', words: 'yours', owner: true },
+      { mark: null, words: null, owner: false },
+    ]);
   });
 
-  it('takes the kind words through its labels', () => {
+  it('takes the words of the kinds in Italian through its labels input', () => {
     const { el } = make({
-      pool,
-      openGroups: ['g1'],
-      labels: { ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+      pool: kindPool,
+      labels: { owner: 'tuo', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
     });
-    const said = [...el.querySelectorAll('.bx-rv-chip-owner + .bx-sr-only')].map((n) =>
-      n.textContent?.trim(),
-    );
-    expect(said).toEqual(['tuo da fare', 'tuo da decidere', 'yours']);
+    expect(marks(el).map((m) => m.words)).toEqual(['tuo da fare', 'tuo da decidere', 'tuo', null]);
   });
 });

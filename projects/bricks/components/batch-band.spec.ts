@@ -455,45 +455,52 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
   });
 });
 
-// F-074-T01 (for 𖣂 NERV:F-178-T12): an owner step's kind, to do 🧑‍🔧 or to decide 🤔, drawn and said so.
-describe('BxBatchBand owner kind (F-074-T01)', () => {
-  const paths = (n: Element) => [...n.querySelectorAll('path')].map((p) => p.getAttribute('d'));
+// F-074-T01 (for 𖣂 NERV:F-178-T12): an owner step's kind: 🧑‍🔧 to do, 🤔 to decide; `owner: true` keeps the face icon.
+describe('BxBatchBand owner kinds (F-074-T01)', () => {
   const kinds: BatchBandItem = {
     ...batch,
     steps: [
-      { id: 'S-1', state: 'todo', ownerKind: 'do' },
-      { id: 'S-2', state: 'running', ownerKind: 'decide' },
+      { id: 'S-1', state: 'todo', owner: 'do' },
+      { id: 'S-2', state: 'todo', owner: 'decide' },
       { id: 'S-3', state: 'todo', owner: true },
-      { id: 'S-4', state: 'done', ownerKind: 'do' },
+      { id: 'S-4', state: 'done', owner: 'decide' },
     ],
   };
+  const glyphs = (el: HTMLElement) =>
+    [...el.querySelectorAll('ul.bx-bb-steps li')].map((li) => ({
+      glyph: li.querySelector('.bx-bb-glyph')?.textContent?.trim() ?? null,
+      hidden: li.querySelector('.bx-bb-glyph')?.getAttribute('aria-hidden') ?? null,
+      name:
+        li.querySelector('bx-icon svg')?.getAttribute('aria-label') ??
+        li.querySelector('.bx-bb-sr')?.textContent?.trim(),
+      owner: li.hasAttribute('data-owner'),
+    }));
 
-  it('draws 🧑‍🔧 or 🤔 with matching words; the boolean keeps the owner icon', () => {
+  it('draws 🧑‍🔧 for a step to do and 🤔 for one to decide, each named in words; true keeps the face icon', () => {
     const { el } = make({ batch: kinds });
-    const items = [...el.querySelectorAll('ul.bx-bb-steps li')];
-    expect(items.map((i) => i.hasAttribute('data-owner'))).toEqual([true, true, true, true]);
-    expect(items[0]!.querySelector('[aria-hidden="true"]')?.textContent).toBe('🧑‍🔧');
-    expect(items[0]!.querySelector('.bx-bb-sr')?.textContent).toBe('S-1: to do, yours to do');
-    expect(items[0]!.getAttribute('title')).toBe('S-1: to do, yours to do');
-    expect(items[1]!.querySelector('[aria-hidden="true"]')?.textContent).toBe('🤔');
-    expect(items[1]!.querySelector('.bx-bb-sr')?.textContent).toBe('S-2: running, yours to decide');
+    expect(glyphs(el)).toEqual([
+      { glyph: '🧑‍🔧', hidden: 'true', name: 'S-1: to do, yours to do', owner: true },
+      { glyph: '🤔', hidden: 'true', name: 'S-2: to do, yours to decide', owner: true },
+      { glyph: null, hidden: null, name: 'S-3: to do, yours', owner: true },
+      { glyph: null, hidden: null, name: 'S-4: done, yours to decide', owner: true },
+    ]);
+    const paths = (li: Element) =>
+      [...li.querySelectorAll('bx-icon svg path')].map((p) => p.getAttribute('d'));
+    const items = el.querySelectorAll('ul.bx-bb-steps li');
     expect(paths(items[2]!)).toEqual(iconPaths('owner-check'));
-    expect(items[2]!.querySelector('bx-icon svg')?.getAttribute('aria-label')).toBe(
-      'S-3: to do, yours',
-    );
-    // A done owner step is ✓ like any other, its kind still in its name.
     expect(paths(items[3]!)).toEqual(iconPaths('check'));
-    expect(items[3]!.querySelector('bx-icon svg')?.getAttribute('aria-label')).toBe(
-      'S-4: done, yours to do',
-    );
   });
 
-  it('takes the kind words through its labels', () => {
+  it('takes the kinds in Italian through its labels input', () => {
     const { el } = make({
       batch: kinds,
-      labels: { ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+      labels: { todo: 'da fare', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
     });
-    const names = [...el.querySelectorAll('ul.bx-bb-steps .bx-bb-sr')].map((n) => n.textContent);
-    expect(names).toEqual(['S-1: to do, tuo da fare', 'S-2: running, tuo da decidere']);
+    expect(glyphs(el).map((g) => g.name)).toEqual([
+      'S-1: da fare, tuo da fare',
+      'S-2: da fare, tuo da decidere',
+      'S-3: da fare, yours',
+      'S-4: done, tuo da decidere',
+    ]);
   });
 });
