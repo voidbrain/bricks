@@ -50,6 +50,7 @@ export * from './group-panel';
 export * from './search-popover';
 export * from './filter-chip';
 export * from './river';
+export * from './train-panel';
 export type { RiverPoolView } from './river-pool';
 export * from './toast';
 export * from './file-tree';

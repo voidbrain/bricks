@@ -32,8 +32,28 @@ const train: RiverTrain = {
   ],
 };
 const carried: readonly RiverBatch[] = [
-  { id: 'b6', label: 'B·6', queue: 'Queue B', zone: 'past', done: 4, total: 4, status: 'done' },
-  { id: 'a12', label: 'A·12', queue: 'Queue A', zone: 'past', done: 3, total: 3, status: 'done' },
+  {
+    id: 'b6',
+    label: 'B·6',
+    queue: 'Queue B',
+    zone: 'past',
+    done: 4,
+    total: 4,
+    status: 'done',
+    hoursLeft: 0,
+    steps: [],
+  },
+  {
+    id: 'a12',
+    label: 'A·12',
+    queue: 'Queue A',
+    zone: 'past',
+    done: 3,
+    total: 3,
+    status: 'done',
+    hoursLeft: 0,
+    steps: [],
+  },
 ];
 
 function make(inputs: Record<string, unknown> = {}) {

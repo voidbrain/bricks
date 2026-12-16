@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-train-panel: a train's detail beside the river, its PRs as links opening a new tab, Close and Escape emit closed",
   "goal": "bx-train-panel: a train's detail beside the river, its PRs as links opening a new tab, Close and Escape emit closed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For 𖣂 NERV:B-356-T01 (bx-group-panel rows are step cards with no new-tab links, and no part draws a train's detail): a bx-train-panel shows a RiverTrain's project and number, its checks in words, its merge time, each PR as a link opening a new tab with the newTab words, and the batches it carried; the close button and Escape emit closed so the host returns focus to the train head (bx-river's trainOpen); spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian"
   ],

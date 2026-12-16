@@ -140,6 +140,27 @@ const PR_ICON: Record<RiverCheckState, IconName> = {
   failed: 'error',
 };
 
+/** F-033-T36: a PR cell's state icon: check, circle, clock, or a crossed circle when failed (bx-river, bx-train-panel). */
+export function riverPrIcon(state: RiverCheckState): IconName {
+  return PR_ICON[state];
+}
+
+/**
+ * F-033-T36: a PR cell's state in words, from the host's `states` words; a running PR with its job counts says
+ * `checksOf` with `{done}` and `{total}` filled in ("checks 4 of 6").
+ */
+export function riverPrWord(
+  pr: RiverPrCell,
+  states: Partial<Record<RiverCheckState, string>>,
+  checksOf: string,
+): string {
+  if (pr.state !== 'running' || pr.checksDone === undefined || pr.checksTotal === undefined)
+    return states[pr.state] ?? pr.state;
+  return checksOf
+    .replace('{done}', String(pr.checksDone))
+    .replace('{total}', String(pr.checksTotal));
+}
+
 /** A job state's default word (F-033-T17): a cancelled job had no runner. */
 const JOB_WORD: Record<RiverJobState, string> = {
   queued: 'queued',
@@ -1601,17 +1622,20 @@ export class BxRiver {
   protected rerunText(reruns: number): string {
     return `${reruns} ${reruns === 1 ? this.words().rerun : this.words().reruns}`;
   }
-  /** F-033-T36: a PR cell's state icon: check, circle, clock, or a crossed circle when failed. */
-  protected prIcon(state: RiverCheckState): IconName {
-    return PR_ICON[state];
-  }
-  /** F-033-T36: the state word, or "checks 4 of 6" for a running PR with its job counts. */
+  protected readonly prIcon = riverPrIcon;
   protected prWord(pr: RiverPrCell): string {
-    if (pr.state !== 'running' || pr.checksDone === undefined || pr.checksTotal === undefined)
-      return this.checkWord(pr.state);
-    return this.words()
-      .checksOf.replace('{done}', String(pr.checksDone))
-      .replace('{total}', String(pr.checksTotal));
+    return riverPrWord(pr, this.words().checks, this.words().checksOf);
+  }
+  /**
+   * F-033-T37: puts focus back on a train's head (a landing train's button, a landed train's row), as the host's
+   * train panel closes.
+   */
+  focusTrain(id: string): void {
+    this.host
+      .querySelector<HTMLElement>(
+        `[data-train-id="${CSS.escape(id)}"] :is(button.bx-rv-train-open, button.bx-rv-past-row)`,
+      )
+      ?.focus();
   }
   protected prTitle(pr: RiverPrCell): string | null {
     if (!pr.projectLabel && !pr.title) return null;
