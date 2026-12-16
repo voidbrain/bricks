@@ -2,11 +2,12 @@
   "version": 1,
   "id": "B-072-T01",
   "parent": "B-072",
-  "title": "bx-work-graph edge tones browser test (F-017-T29) finds no decision line on a CI run",
+  "title": "Draw bx-work-graph lines where the graph is after it moves with no scroll",
   "goal": "bx-work-graph edge tones browser test (F-017-T29) finds no decision line on a CI run",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The test passes in 20 consecutive CI runs, or the cause is found and fixed with a test that fails first; nothing skipped or loosened"
+    "The test passes in 20 consecutive CI runs, or the cause is found and fixed with a test that fails first; nothing skipped or loosened",
+    "2026-12-16, cause found: bx-work-graph draws only the lines near its measured on-screen window (onScreen, measured on scroll and resize); a graph that moves with no scroll (content above it shrinks or grows) kept a stale window and drew no line. Reproduced deterministically by a browser test (3000 px spacer above the tones graph, removed without a scroll), committed failing first; fixed by an IntersectionObserver on the host that measures again when the graph crosses the screen's edge. In 0.35.0 (its CHANGELOG section), so the release commit's CI can pass"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,7 +25,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
     "agentHours": 1
