@@ -7125,6 +7125,11 @@ test.describe('catalogue', () => {
           );
           await expect(it.locator('.bx-sc-draft')).toHaveText('Bozza');
           await expect(it.getByRole('button')).toHaveAccessibleName(/^Bozza, Riordina i log/);
+          // F-029-T15: the view buttons and their group in Italian.
+          const itCal = section.locator('[data-testid="calendar-drafts-it"]');
+          await expect(itCal.getByRole('group', { name: 'Vista delle notti' })).toBeVisible();
+          await expect(itCal.getByRole('button', { name: 'Settimana' })).toBeVisible();
+          await expect(itCal.getByRole('button', { name: 'Mese' })).toBeVisible();
           for (const cal of [
             'bx-calendar:not([data-testid])',
             '[data-testid="calendar-drafts-it"]',
