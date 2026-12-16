@@ -124,6 +124,14 @@ export const CATALOGUE_STYLES = `
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .markdown-editor-demo {
+      max-inline-size: 48rem;
+    }
+    .edit-table-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 100%;
+    }
     .swipe-demo,
     .file-drop-demo,
     .photo-strip-demo {

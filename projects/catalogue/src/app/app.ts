@@ -57,6 +57,8 @@ import { CatChartsSection } from './sections/charts';
 import { CatSurfacesSection } from './sections/surfaces';
 import { CatFileDropSection } from './sections/file-drop';
 import { CatPhotoStripSection } from './sections/photo-strip';
+import { CatEditableTableSection } from './sections/editable-table';
+import { CatMarkdownEditorSection } from './sections/markdown-editor';
 import { CatFilterChipSection } from './sections/filter-chip';
 import { CatLanguageSwitchSection } from './sections/language-switch';
 import { CatThemeSwitchSection } from './sections/theme-switch';
@@ -120,6 +122,8 @@ import { CatThemeSwitchSection } from './sections/theme-switch';
     CatSurfacesSection,
     CatFileDropSection,
     CatPhotoStripSection,
+    CatEditableTableSection,
+    CatMarkdownEditorSection,
     CatFilterChipSection,
     CatLanguageSwitchSection,
     CatThemeSwitchSection,
@@ -204,6 +208,12 @@ import { CatThemeSwitchSection } from './sections/theme-switch';
       }
       @defer (on immediate) {
         <cat-photo-strip-section />
+      }
+      @defer (on immediate) {
+        <cat-editable-table-section />
+      }
+      @defer (on immediate) {
+        <cat-markdown-editor-section />
       }
       @defer (on immediate) {
         <cat-date-time-and-checkbox-section />
