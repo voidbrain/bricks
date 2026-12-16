@@ -905,7 +905,12 @@ const SPRITE =
         (stepMenu)="riverEvent.set('menu: ' + $event.id)"
         (groupExpand)="riverEvent.set('expand: ' + $event)"
         [trains]="riverTrains"
-        [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
+        [labels]="{
+          status: { waiting: 'in attesa' },
+          done: 'fatti',
+          hoursLeft: 'h rimaste',
+          checksOf: 'controlli {done} di {total}',
+        }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
       <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
@@ -2354,7 +2359,7 @@ export class App {
       state: 'running',
       prs: [
         { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
-        { label: '#42', state: 'running' },
+        { label: '#42', state: 'running', checksDone: 2, checksTotal: 5 },
         { label: '#43', state: 'failed' },
         { label: '#44', state: 'waiting' },
       ],
@@ -2427,8 +2432,16 @@ export class App {
           title: 'Queue B batch 6',
           state: 'passed',
           merged: true,
+          href: '#river-pr-1473',
         },
-        { projectMark: '𖣂', label: '#1476', title: 'Records', state: 'running' },
+        {
+          projectMark: '𖣂',
+          label: '#1476',
+          title: 'Records',
+          state: 'running',
+          checksDone: 4,
+          checksTotal: 6,
+        },
         { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
       ],
     },

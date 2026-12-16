@@ -1967,9 +1967,9 @@ test.describe('catalogue', () => {
         await river.scrollIntoViewIfNeeded();
         const cells = river.locator('[data-zone="landing"] .bx-rv-pr');
         await expect(cells).toHaveText([
-          /^𖣂\s+#1473 opens in a new tab\s+Queue B batch 6\s+·\s+passed$/,
-          /^𖣂\s+#1476\s+Records\s+·\s+checks 4 of 6$/,
-          /^𖣂\s+#1477\s+Queue A batch 13\s+·\s+waiting$/,
+          /^\s*𖣂\s+#1473 opens in a new tab\s+Queue B batch 6\s+·\s+passed$/,
+          /^\s*𖣂\s+#1476\s+Records\s+·\s+checks 4 of 6$/,
+          /^\s*𖣂\s+#1477\s+Queue A batch 13\s+·\s+waiting$/,
         ]);
         await expect(cells.locator('bx-icon.bx-rv-pr-state svg')).toHaveCount(3);
         const link = cells.first().locator('a');
@@ -1977,7 +1977,7 @@ test.describe('catalogue', () => {
         await expect(link).toHaveCSS('text-decoration-line', 'none');
         const italian = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await expect(italian.locator('[data-zone="landing"] .bx-rv-pr').nth(1)).toHaveText(
-          /^#42\s+·\s+controlli 2 di 5$/,
+          /^\s*#42\s+·\s+controlli 2 di 5$/,
         );
         for (const box of ['river-mock', 'river']) {
           const results = await new AxeBuilder({ page })
@@ -2740,10 +2740,11 @@ test.describe('catalogue', () => {
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
       await expect(landing.locator('.bx-rv-pr')).toHaveText([
-        /#41\s*opens in a new tab\s*passed/,
-        /#42\s*running/,
-        /#43\s*failed/,
-        /#44\s*waiting/,
+        // F-033-T36 (deliberate change): a middle dot before the state; #42 counts its checks.
+        /#41\s*opens in a new tab\s*·\s*passed/,
+        /#42\s*·\s*controlli 2 di 5/,
+        /#43\s*·\s*failed/,
+        /#44\s*·\s*waiting/,
       ]);
       await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
       // Owner 2026-12-11: the train's progress bar, PRs merged out of its PRs, in words.
@@ -2792,8 +2793,9 @@ test.describe('catalogue', () => {
           await expect(landing.locator('.bx-rv-train-head')).toContainText('1 rerun');
           await expect(landing.locator('.bx-rv-train-head')).toContainText('expected ~16:55');
           await expect(landing.locator('.bx-rv-pr')).toHaveText([
-            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*passed/,
-            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*running/,
+            // F-033-T36 (deliberate change): a middle dot before the state.
+            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*·\s*passed/,
+            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*·\s*running/,
           ]);
           await expect(landing.getByRole('link', { name: '#51' })).toHaveAttribute(
             'href',

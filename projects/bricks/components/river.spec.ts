@@ -381,11 +381,12 @@ describe('BxRiver', () => {
     expect(rows.map((r) => r.getAttribute('data-train-id'))).toEqual(['t4']);
     expect(flat(rows[0]!.querySelector('.bx-rv-train-head'))).toBe('Train 4 running');
     const cells = [...rows[0]!.querySelectorAll('.bx-rv-pr')];
+    // F-033-T36 (deliberate change): a middle dot before the state word, as NERV's mock.
     // B-055-T01 (deliberate change): a PR link also says, to screen readers, that it opens in a new tab.
     expect(cells.map((c) => flat(c))).toEqual([
-      '#14 opens in a new tab passed',
-      '#15 failed',
-      '#16 waiting',
+      '#14 opens in a new tab · passed',
+      '#15 · failed',
+      '#16 · waiting',
     ]);
     expect(cells.map((c) => c.getAttribute('data-state'))).toEqual(['passed', 'failed', 'waiting']);
     expect(cells[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/14');
@@ -482,9 +483,9 @@ describe('BxRiver', () => {
     expect(landing.getAttribute('aria-label')).toBe('Atterraggio');
     expect(flat(landing.querySelector('.bx-rv-zone-label'))).toBe('Atterraggio');
     expect([...landing.querySelectorAll('.bx-rv-pr')].map((c) => flat(c))).toEqual([
-      '#14 opens in a new tab passed',
-      '#15 fallito',
-      '#16 in attesa',
+      '#14 opens in a new tab · passed',
+      '#15 · fallito',
+      '#16 · in attesa',
     ]);
   });
 
@@ -1340,8 +1341,8 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     );
     const prs = [...train.querySelectorAll('.bx-rv-pr')];
     expect(prs.map((p) => flat(p))).toEqual([
-      '📡 Relay #144 opens in a new tab Wire the packet parser passed',
-      '🛰 Beacon #88 Calibrate the sweep running',
+      '📡 Relay #144 opens in a new tab Wire the packet parser · passed',
+      '🛰 Beacon #88 Calibrate the sweep · running',
     ]);
     expect(prs[0]!.querySelector('.bx-rv-pr-mark')?.getAttribute('aria-hidden')).toBe('true');
     expect(prs[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/144');
@@ -1503,8 +1504,8 @@ describe('BxRiver past by train (F-033-T19)', () => {
     expect(row.getAttribute('aria-expanded')).toBe('true');
     const group = el.querySelector('[data-zone="past"] [data-train-id="l2"]')!;
     expect([...group.querySelectorAll('.bx-rv-pr')].map((c) => flat(c))).toEqual([
-      '#1469 passed',
-      '#1470 Queue heads passed',
+      '#1469 · passed',
+      '#1470 Queue heads · passed',
     ]);
     expect(ids(group)).toEqual(['p1']);
     row.click();

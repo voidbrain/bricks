@@ -12,6 +12,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
@@ -105,6 +106,9 @@ export interface RiverPrCell {
   readonly projectLabel?: string;
   /** PR title (F-033-T17). */
   readonly title?: string;
+  /** F-033-T36: a running PR's checks done and in all; with both it says `labels.checksOf` in place of "running". */
+  readonly checksDone?: number;
+  readonly checksTotal?: number;
 }
 
 /**
@@ -127,6 +131,14 @@ export interface RiverTrain {
   /** F-033-T27: when the train started, in the host's words ("22:10"), after `labels.started`. */
   readonly started?: string;
 }
+
+/** F-033-T36: each PR state's icon, a shape of its own. */
+const PR_ICON: Record<RiverCheckState, IconName> = {
+  passed: 'check',
+  running: 'circle',
+  waiting: 'clock',
+  failed: 'error',
+};
 
 /** A job state's default word (F-033-T17): a cancelled job had no runner. */
 const JOB_WORD: Record<RiverJobState, string> = {
@@ -276,6 +288,8 @@ export interface RiverLabels {
   readonly trainChecks: string;
   /** B-055-T01: said after a PR link, which opens in a new tab. */
   readonly newTab: string;
+  /** F-033-T36: a running PR cell's checks, `{done}` and `{total}` filled in ("checks 4 of 6"). */
+  readonly checksOf: string;
   /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
   readonly merged: string;
   /** F-033-T27: before a landing train's `started` time, "started 22:10". */
@@ -348,6 +362,7 @@ const DEFAULT_LABELS: RiverLabels = {
   pr: 'PR',
   trainChecks: 'checks {state}',
   newTab: 'opens in a new tab',
+  checksOf: 'checks {done} of {total}',
   merged: '{merged} of {total} merged',
   started: 'started',
   pool: 'Not in a batch yet',
@@ -826,6 +841,8 @@ export function riverAllLinks(
       <ul class="bx-rv-prs">
         @for (pr of t.prs; track $index) {
           <li class="bx-rv-pr" [attr.data-state]="pr.state" [attr.title]="prTitle(pr)">
+            <!-- F-033-T36: the state icon first, each state its own shape (a failed PR never by colour alone). -->
+            <bx-icon class="bx-rv-pr-state" [name]="prIcon(pr.state)" />&ngsp;
             @if (pr.projectMark) {
               <span class="bx-rv-pr-mark" aria-hidden="true">{{ pr.projectMark }}</span>&ngsp;
             }
@@ -842,7 +859,9 @@ export function riverAllLinks(
             @if (pr.title) {
               <span class="bx-rv-pr-title">{{ pr.title }}</span>&ngsp;
             }
-            <span class="bx-rv-pr-word">{{ checkWord(pr.state) }}</span>
+            <span class="bx-rv-pr-sep" aria-hidden="true">·</span>&ngsp;<span class="bx-rv-pr-word">{{
+              prWord(pr)
+            }}</span>
           </li>
         }
       </ul>
@@ -1192,6 +1211,21 @@ export function riverAllLinks(
     }
     .bx-rv-pr a {
       color: var(--bx-link, var(--bx-accent));
+      font-weight: var(--bx-font-weight-bold);
+      text-decoration: none;
+    }
+    .bx-rv-pr a:hover,
+    .bx-rv-pr a:focus-visible {
+      text-decoration: underline;
+    }
+    .bx-rv-pr-state {
+      --bx-icon-size: 1em;
+    }
+    .bx-rv-pr[data-state='passed'] .bx-rv-pr-state {
+      color: var(--bx-ok);
+    }
+    .bx-rv-pr[data-state='failed'] .bx-rv-pr-state {
+      color: var(--bx-danger);
     }
     .bx-rv-pr,
     .bx-rv-job {
@@ -1567,9 +1601,21 @@ export class BxRiver {
   protected rerunText(reruns: number): string {
     return `${reruns} ${reruns === 1 ? this.words().rerun : this.words().reruns}`;
   }
+  /** F-033-T36: a PR cell's state icon: check, circle, clock, or a crossed circle when failed. */
+  protected prIcon(state: RiverCheckState): IconName {
+    return PR_ICON[state];
+  }
+  /** F-033-T36: the state word, or "checks 4 of 6" for a running PR with its job counts. */
+  protected prWord(pr: RiverPrCell): string {
+    if (pr.state !== 'running' || pr.checksDone === undefined || pr.checksTotal === undefined)
+      return this.checkWord(pr.state);
+    return this.words()
+      .checksOf.replace('{done}', String(pr.checksDone))
+      .replace('{total}', String(pr.checksTotal));
+  }
   protected prTitle(pr: RiverPrCell): string | null {
     if (!pr.projectLabel && !pr.title) return null;
-    return [pr.projectLabel, pr.label, pr.title, this.checkWord(pr.state)]
+    return [pr.projectLabel, pr.label, pr.title, this.prWord(pr)]
       .filter((part) => part)
       .join(' · ');
   }
