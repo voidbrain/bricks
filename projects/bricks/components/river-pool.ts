@@ -154,7 +154,11 @@ export interface RiverPoolRow {
               <bx-icon name="calendar" /><span>{{ g.group.day }}</span>
             </p>
           }
-          <div class="bx-rv-pool-group" [attr.data-pool-group]="g.group.id">
+          <div
+            class="bx-rv-pool-group"
+            [attr.data-pool-group]="g.group.id"
+            [style.contain-intrinsic-block-size]="'auto ' + estimate(g)"
+          >
             @if (far()) {
               <p class="bx-rv-pool-label" [attr.data-pool-fold]="g.group.id">
                 {{ g.name }}
@@ -293,6 +297,24 @@ export interface RiverPoolRow {
       display: grid;
       gap: var(--bx-space-1);
       min-inline-size: 0;
+    }
+    /* B-056-T02: a list group or flow row out of view (with the browser's margin) is not drawn until it scrolls near:
+       its words and chips stay in the page, for a screen reader and a find, and keep their place by an estimate of
+       its height. Its padding, given back by its margins, holds what its paint containment would clip: focus rings
+       and the list label's dot. */
+    .bx-rv-pool-group,
+    .bx-rv-flow-row {
+      --bx-rv-ink: calc(var(--bx-focus-width) + var(--bx-focus-offset));
+      content-visibility: auto;
+      margin: calc(-1 * var(--bx-rv-ink));
+      padding: var(--bx-rv-ink);
+    }
+    .bx-rv-flow-row {
+      contain-intrinsic-block-size: auto 24px;
+    }
+    .bx-rv-pool-group {
+      margin-inline-start: calc(-1 * var(--bx-space-3) - 6px);
+      padding-inline-start: calc(var(--bx-space-3) + 6px);
     }
     .bx-rv-pool-label,
     .bx-rv-flow-label {
@@ -435,6 +457,13 @@ export class BxRiverPool {
     const steps = group.steps ?? [];
     const limit = this.limit();
     return limit > 0 && !this.all().has(group.id) ? steps.slice(0, limit) : steps;
+  }
+  /** B-056-T02: a list group's height before it is first drawn: its label, its open chips' row and its milestones. */
+  protected estimate(row: RiverPoolRow): string {
+    const chips = !this.far() && row.open && row.group.steps?.length ? 1 : 0;
+    const lines =
+      1 + chips + row.milestones.reduce((n, m) => n + 1 + (m.open && m.chips ? 1 : 0), 0);
+    return `calc(${lines} * 24px + ${lines - 1} * var(--bx-space-1))`;
   }
   protected hidden(group: RiverPoolGroup): number {
     return (group.steps?.length ?? 0) - this.shown(group).length;

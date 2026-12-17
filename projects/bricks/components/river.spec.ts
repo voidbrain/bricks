@@ -810,29 +810,51 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     expect(opened).toEqual(['S-4']);
   });
 
+  // B-056-T02 (deliberate change of mechanism, same requirement): the now line's IntersectionObserver, not a scroll
+  // handler reading boxes, tells whether it is out of view.
   it('a Now button shows while the now line is out of view and scrolls it back', () => {
     const spy = vi.fn();
     const real = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = spy;
+    const watch: {
+      report?: (entries: { isIntersecting: boolean }[]) => void;
+      target?: Element;
+      root?: unknown;
+    } = {};
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(
+          report: (entries: { isIntersecting: boolean }[]) => void,
+          init: { root: unknown },
+        ) {
+          watch.report = report;
+          watch.root = init.root;
+        }
+        observe(target: Element) {
+          watch.target = target;
+        }
+        disconnect() {}
+      },
+    );
     try {
       const { fixture, el } = make({ labels: { now: 'Adesso' } });
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
-      const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
-      area.getBoundingClientRect = () => ({ top: 0, bottom: 300 }) as DOMRect;
-      now.getBoundingClientRect = () => ({ top: 500, bottom: 520 }) as DOMRect;
-      area.dispatchEvent(new Event('scroll'));
+      expect(watch.target).toBe(now);
+      expect(watch.root).toBe(el.querySelector('.bx-rv-scroll'));
+      watch.report!([{ isIntersecting: false }]);
       fixture.detectChanges();
       const btn = el.querySelector('.bx-rv-nowbtn') as HTMLButtonElement;
       expect(btn.textContent).toContain('Adesso');
       btn.click();
       expect(spy.mock.contexts.at(-1)).toBe(now);
-      now.getBoundingClientRect = () => ({ top: 100, bottom: 120 }) as DOMRect;
-      area.dispatchEvent(new Event('scroll'));
+      watch.report!([{ isIntersecting: true }]);
       fixture.detectChanges();
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
     } finally {
       Element.prototype.scrollIntoView = real;
+      vi.unstubAllGlobals();
     }
   });
 
@@ -841,6 +863,18 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     const spy = vi.fn();
     const real = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = spy;
+    // B-056-T02: the now line's place in view comes from an IntersectionObserver, not a scroll and a layout read.
+    let report: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(r: (entries: { isIntersecting: boolean }[]) => void) {
+          report = r;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
     try {
       const { fixture, el } = make({ tools: false });
       expect(el.querySelector('.bx-rv-tools')).toBeNull();
@@ -849,11 +883,8 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
       fixture.detectChanges();
       expect(el.querySelector('.bx-rv')!.getAttribute('data-zoom')).toBe('week');
       expect(fixture.componentInstance.nowAway()).toBe(false);
-      const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
-      area.getBoundingClientRect = () => ({ top: 0, bottom: 300 }) as DOMRect;
-      now.getBoundingClientRect = () => ({ top: 500, bottom: 520 }) as DOMRect;
-      area.dispatchEvent(new Event('scroll'));
+      report!([{ isIntersecting: false }]);
       fixture.detectChanges();
       expect(fixture.componentInstance.nowAway()).toBe(true);
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
@@ -861,6 +892,7 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
       expect(spy.mock.contexts.at(-1)).toBe(now);
     } finally {
       Element.prototype.scrollIntoView = real;
+      vi.unstubAllGlobals();
     }
   });
 
@@ -1824,6 +1856,31 @@ describe('BxRiver pool flow (F-033-T22)', () => {
         (c) => c.classList.contains('bx-rv-blocked') || c.classList.contains('bx-rv-parked'),
       ),
     ).toEqual([true, true]);
+  });
+});
+
+// B-056-T02 (for 𖣂 NERV:B-346): NERV's profile of a large river spent about 95 ms of each open in one forced layout,
+// checkNow's getBoundingClientRect in an afterRenderEffect. The now line's place in view comes from an
+// IntersectionObserver instead: opening the river reads no layout for it.
+describe("BxRiver opens without reading the now line's layout (B-056-T02)", () => {
+  it('reads neither the scroll area nor the now line box on open, after a scroll or a new width', () => {
+    const read: Element[] = [];
+    const real = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      read.push(this);
+      return real.call(this);
+    });
+    try {
+      const { fixture, el } = make();
+      el.querySelector('.bx-rv-scroll')!.dispatchEvent(new Event('scroll'));
+      fixture.componentRef.setInput('batches', batches.slice(1));
+      fixture.detectChanges();
+      expect(read.filter((e) => e.matches('.bx-rv-scroll, .bx-rv-now'))).toEqual([]);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });
 

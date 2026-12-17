@@ -3155,6 +3155,49 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  // B-056-T02 (for 𖣂 NERV:B-346): a large river draws only the pool rows near the view; the rest stay in the page, for a
+  // screen reader, and are drawn as they scroll in, where the lines route again.
+  test('river pool rows out of view are not drawn until they scroll near, in the flow and the list (B-056-T02)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1400, height: 200 });
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-mock"]');
+    await river.evaluate((el) =>
+      (el as HTMLElement).style.setProperty('--bx-river-max-height', '60px'),
+    );
+    const area = river.locator('.bx-rv-scroll');
+    const state = () =>
+      river.evaluate((el) => {
+        const rows = [...el.querySelectorAll('.bx-rv-flow-row, .bx-rv-pool-group')];
+        return {
+          rows: rows.length,
+          drawn: rows.filter((r) =>
+            r.firstElementChild!.checkVisibility({ contentVisibilityAuto: true }),
+          ).length,
+          last: !!rows.at(-1)?.firstElementChild!.checkVisibility({ contentVisibilityAuto: true }),
+          lines: el.querySelectorAll('svg path').length,
+        };
+      });
+    for (const view of ['Flow', 'List']) {
+      await river.locator('.bx-rv-views').getByRole('button', { name: view }).click();
+      await area.evaluate((a) => (a.scrollTop = 0));
+      await river.scrollIntoViewIfNeeded();
+      const rows = river.locator('.bx-rv-flow-row, .bx-rv-pool-group');
+      await expect.poll(async () => (await state()).drawn, view).toBe(0);
+      const top = await state();
+      expect(top.rows, view).toBeGreaterThan(2);
+      // Not drawn is not gone: the rows' buttons keep their roles and names.
+      const sleeping = rows.filter({ has: page.locator('button') }).first();
+      expect(await sleeping.getByRole('button').count(), view).toBe(
+        await sleeping.locator('button').count(),
+      );
+      await area.evaluate((a) => (a.scrollTop = a.scrollHeight));
+      // The rows near the end are drawn; the lines keep their count, routed again on the drawn rows.
+      await expect.poll(async () => (await state()).last, view).toBe(true);
+      await expect.poll(async () => (await state()).lines, view).toBe(top.lines);
+    }
+  });
+
   test.describe('river trains (F-033-T17)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
