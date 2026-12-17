@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-086-T01",
+  "parent": "F-086",
+  "title": "The batch band shows a second line the host fills, with an optional link",
+  "goal": "The batch band shows a second line the host fills, with an optional link",
+  "status": "planned",
+  "acceptance": [
+    "A failing spec first: an optional second line of host words that wraps (no ellipsis) and an optional link (label, href or an emitted event, new-tab notice for screen readers), en and it, at 390 and 1440 px, axe clean; the one-line note is unchanged when the second line is absent"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
