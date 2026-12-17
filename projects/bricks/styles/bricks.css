@@ -1,4 +1,5 @@
 /* Everything at once: tokens, the four themes with their accent shades, and the foundations. A project may import the files one by one instead. */
+@import '@xterm/xterm/css/xterm.css';
 @import './tokens.css';
 @import './themes/base.css';
 @import './themes/plain.css';

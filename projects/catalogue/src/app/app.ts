@@ -138,6 +138,7 @@ import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
+import { TerminalDemo } from './terminal-demo';
 import { placeholder, samples, status as statusSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
@@ -253,6 +254,7 @@ const SPRITE =
     ChatDemo,
     CommsDemo,
     LiveDemo,
+    TerminalDemo,
     NgTemplateOutlet,
   ],
   template: `
@@ -297,6 +299,10 @@ const SPRITE =
           <li><span class="swatch" [style.background]="'var(' + token + ')'"></span><code>{{ token }}</code></li>
         }
       </ul>
+
+      <h3>Terminal</h3>
+      <cat-terminal-demo [label]="'Terminal (' + key + ')'" />
+      <p class="hint">Invented output, written once; keys and pastes are not sent anywhere.</p>
 
       <h3>Brand and series</h3>
       <div class="row" data-testid="brand-series">

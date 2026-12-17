@@ -4,13 +4,14 @@
   "parent": "F-037",
   "title": "bx-terminal: a themed terminal view",
   "goal": "NERV shows a real terminal in its own look",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Demand: 𖣂 NERV F-174-T02 and F-174-T03 (web terminals design, docs/decisions/web-terminals.md in NERV, proposed 2026-12-09); owner 2026-12-03: \"part of the porting of herdr, with windows with magnetic borders\"",
     "bx-terminal wraps a terminal emulator (xterm.js, a new dependency named in CHANGELOG): output bytes come in through an input or a write method; typed keys, pastes and the size in columns and rows go out as outputs; no socket, HTTP or storage inside",
     "Colours, font and cursor from semantic tokens in every theme (the ANSI palette as component tokens); it refits on resize; it has an accessible name and the screen-reader mode of the emulator",
     "A failing spec first: bytes written appear, a key and a paste are emitted, a resize emits the new size",
-    "In the catalogue in every theme; axe clean; usable at 320 px"
+    "In the catalogue in every theme; axe clean; usable at 320 px",
+    "2026-12-17, implemented on queue/q3-b2 (a NERV job branch; NERV pushes it and opens the PR, whose number is added here then): bx-terminal (projects/bricks/components/terminal.ts) with a spec committed first (bytes written appear, a key, a paste and a resize are emitted, name and screen-reader mode), 24 --bx-terminal-* component tokens in styles/tokens.css (the ANSI palette from semantic tokens), the emulator's stylesheet imported in styles/bricks.css, a catalogue sample in every theme (terminal-demo.ts), STYLE-GUIDE rows, changelog fragment. Not run in the job sandbox: npm test (the Angular CLI could not read its config), npm run build and the browser tests (axe, 320 px): CI runs them; no Playwright check of its own yet. Not yet released."
   ],
   "dependsOn": [],
   "resources": [

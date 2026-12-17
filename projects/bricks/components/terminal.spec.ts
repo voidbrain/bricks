@@ -23,7 +23,12 @@ async function render() {
   const fixture = TestBed.createComponent(Host);
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
-  return { fixture, el, host: fixture.componentInstance, terminal: fixture.componentInstance.terminal() };
+  return {
+    fixture,
+    el,
+    host: fixture.componentInstance,
+    terminal: fixture.componentInstance.terminal(),
+  };
 }
 
 function paste(el: HTMLElement, text: string): void {
@@ -50,7 +55,13 @@ describe('bx-terminal', () => {
 
   it('emits a typed key', async () => {
     const { el, host } = await render();
-    const key = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true });
+    const key = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      code: 'Enter',
+      keyCode: 13,
+      bubbles: true,
+      cancelable: true,
+    });
     el.querySelector('textarea')?.dispatchEvent(key);
     expect(host.typed).toEqual(['\r']);
     expect(host.pasted).toEqual([]);
