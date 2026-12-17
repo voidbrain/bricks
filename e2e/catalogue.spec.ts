@@ -1984,30 +1984,32 @@ test.describe('catalogue', () => {
     for (const theme of THEMES) {
       const selector = `section[data-bx-theme="${theme}"] [data-testid="river-owner-kinds"]`;
       const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
+      // B-074-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): every tick is a button named
+      // with its step; the glyph inside is hidden.
       const ticks = (river: typeof en) =>
         river
           .locator('ul.bx-bb-steps li')
           .evaluateAll((lis) =>
             lis.map((li) => [
               li.querySelector('.bx-bb-glyph')?.textContent?.trim() ?? null,
-              li.textContent!.replace(/\s+/g, ' ').trim(),
+              li.querySelector('.bx-bb-tick')!.getAttribute('aria-label'),
             ]),
           );
       expect(await ticks(en), theme).toEqual([
-        [null, ''],
-        ['🧑‍🔧', '🧑‍🔧S-72: to do, yours to do'],
-        ['🤔', '🤔S-73: to do, yours to decide'],
-        [null, ''],
+        [null, 'S-71: done'],
+        ['🧑‍🔧', 'S-72: to do, yours to do'],
+        ['🤔', 'S-73: to do, yours to decide'],
+        [null, 'S-74: to do, yours'],
       ]);
-      await expect(en.locator('ul.bx-bb-steps li').nth(3).getByRole('img')).toHaveAccessibleName(
-        'S-74: to do, yours',
-      );
+      await expect(
+        en.locator('ul.bx-bb-steps').getByRole('button', { name: 'S-74: to do, yours' }),
+      ).toHaveAttribute('title', 'S-74: to do, yours');
       await expect(en.getByRole('button', { name: /^S-75 .*yours to do$/ })).toContainText('🧑‍🔧');
       await expect(en.getByRole('button', { name: /^S-76 .*yours to decide$/ })).toContainText(
         '🤔',
       );
       await expect(en.getByRole('button', { name: /^S-77 .*yours$/ })).toContainText('🧑');
-      expect((await ticks(it))[2]![1]).toBe('🤔S-73: da fare, tuo da decidere');
+      expect((await ticks(it))[2]).toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
       await expect(it.getByRole('button', { name: /^S-75 .*tuo da fare$/ })).toBeVisible();
       expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
     }
@@ -2071,9 +2073,10 @@ test.describe('catalogue', () => {
       const stacked = box.locator('bx-batch-band').first();
       // F-033-T26 (deliberate change): a stacked band shows no step icons, and at most `openCards` open cards.
       const ticks = box.locator('bx-batch-band[data-queued]');
-      await expect(ticks.getByRole('list', { name: 'Passi' }).getByRole('img')).toHaveCount(5);
-      await expect(ticks.getByRole('img', { name: 'S-44: da fare, tuo' })).toBeVisible();
-      await expect(ticks.getByRole('img', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
+      // B-074-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): each tick is a button named with its step.
+      await expect(ticks.getByRole('list', { name: 'Passi' }).getByRole('button')).toHaveCount(5);
+      await expect(ticks.getByRole('button', { name: 'S-44: da fare, tuo' })).toBeVisible();
+      await expect(ticks.getByRole('button', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
       await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
       await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
       // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
@@ -2181,9 +2184,22 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('batch band (F-033-T14): a skipped step shows ↷ with its reason, a carried one where it came from, each a link to the other batch; axe in every theme, 320 px', async ({
+  // B-074-T01, B-075-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): no "to"/"from" text
+  // link and no itemSelect; every tick is a button whose title and name say the step, its state and its carry, and it
+  // emits stepOpen.
+  test('batch band (F-033-T14, B-074-T01, B-075-T01): a skipped step shows ↷ with its reason; every tick is a link titled with its step and carry, emitting stepOpen; six carried ticks on one row; axe in every theme, 320 px', async ({
     page,
   }) => {
+    const names = [
+      'S-51: done',
+      'S-52: skipped, waits on a design review, carried to Q2·5',
+      'S-38: to do, carried from Q2·3',
+      'S-33: done, carried from Q2·3',
+      'S-34: running, carried from Q2·3',
+      'S-35: to do, carried from Q2·2',
+      'S-36: to do, yours to decide, carried from Q2·2',
+      'S-37: to do',
+    ];
     for (const theme of THEMES) {
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
@@ -2192,27 +2208,57 @@ test.describe('catalogue', () => {
       const band = box.locator('bx-batch-band').nth(2);
       const skipped = band.locator('li[data-state="skipped"]');
       await expect(skipped.locator('.bx-bb-skip')).toHaveText('↷');
-      await expect(skipped).toHaveAttribute('title', 'S-52: skipped, waits on a design review');
-      await expect(band.getByRole('button', { name: /1 done, 1 skipped of 3/ })).toBeVisible();
-      await band.getByRole('button', { name: 'to Q2·5' }).click();
-      await expect(events).toHaveText('item: S-52 in q2-5');
-      await band.getByRole('button', { name: 'from Q2·3' }).focus();
+      await expect(band.getByRole('button', { name: /2 done, 1 skipped of 8/ })).toBeVisible();
+      const ticks = band.locator('ul.bx-bb-steps').getByRole('button');
+      await expect(ticks).toHaveCount(8);
+      for (const [i, name] of names.entries()) {
+        await expect(ticks.nth(i)).toHaveAccessibleName(name);
+        await expect(ticks.nth(i)).toHaveAttribute('title', name);
+      }
+      await expect(band.locator('.bx-bb-carry')).toHaveCount(0);
+      await expect(band.locator('ul.bx-bb-steps')).not.toContainText('Q2·');
+      await ticks.nth(1).click();
+      await expect(events).toHaveText('step: S-52');
+      await ticks.nth(2).focus();
       await page.keyboard.press('Enter');
-      await expect(events).toHaveText('item: S-38 in q2-3');
+      await expect(events).toHaveText('step: S-38');
+      await ticks.nth(5).focus();
+      await page.keyboard.press('Space');
+      await expect(events).toHaveText('step: S-35');
+      // The tick is the focus target: the ring is drawn on it.
+      await expect(ticks.nth(5)).toHaveCSS('outline-style', 'solid');
+      const it = box.locator('bx-batch-band').nth(3);
+      await expect(it.getByRole('button', { name: /2 fatti, 1 saltati su 8/ })).toBeVisible();
+      await expect(
+        it.getByRole('button', { name: 'S-52: saltato, waits on a design review, portato a Q2·5' }),
+      ).toHaveAttribute('title', 'S-52: saltato, waits on a design review, portato a Q2·5');
+      await it.getByRole('button', { name: 'S-38: da fare, portato da Q2·3' }).click();
+      await expect(events).toHaveText('passo: S-38');
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect(
-      page.locator('[data-testid="batch-bands-steps"] .bx-bb-carry').first(),
-    ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+    for (const width of [390, 1440, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const band = page.locator('[data-testid="batch-bands-steps"] bx-batch-band').nth(2);
+      await band.scrollIntoViewIfNeeded();
+      const boxes = await band
+        .locator('ul.bx-bb-steps .bx-bb-tick')
+        .evaluateAll((all) => all.map((t) => t.getBoundingClientRect().toJSON() as DOMRect));
+      expect(boxes.length).toBe(8);
+      // The six carried ticks and the rest on one row, each at least 24 px (WCAG 2.5.8).
+      for (const b of boxes) {
+        expect(Math.abs(b.top - boxes[0]!.top), `${width} px`).toBeLessThan(1);
+        expect(b.width).toBeGreaterThanOrEqual(24);
+        expect(b.height).toBeGreaterThanOrEqual(24);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
   });
 
   test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme', async ({
@@ -3138,18 +3184,24 @@ test.describe('catalogue', () => {
             `section[data-bx-theme="${theme}"] [data-testid="river-mock"]`,
           );
           await river.scrollIntoViewIfNeeded();
-          const ticks = river.locator('bx-batch-band[data-batch-id="m-a14"] .bx-bb-tick');
+          // B-074-T01 (deliberate change, owner 2026-12-17, "tick as link"): the tick is a 24 px button; the box it
+          // draws is .bx-bb-box.
+          const ticks = river.locator('bx-batch-band[data-batch-id="m-a14"] .bx-bb-box');
           await expect(ticks).toHaveCount(10);
           const boxes = await ticks.evaluateAll((all) =>
             all.map((t) => {
               const r = t.getBoundingClientRect();
               const s = getComputedStyle(t);
-              return { y: r.y, w: r.width, h: r.height, border: s.borderTopStyle };
+              return { x: r.x, y: r.y, w: r.width, h: r.height, border: s.borderTopStyle };
             }),
           );
-          // One row of equal bordered boxes.
-          for (const b of boxes) {
-            expect(Math.abs(b.y - boxes[0]!.y), `${theme} at ${width}`).toBeLessThan(1);
+          // One row of equal bordered boxes. B-075-T01 (deliberate change, owner 2026-12-17, "tick as link"): ten
+          // 24 px targets need 264 px; at 320 px the column is 216 px, so they take two rows, never overlapping.
+          const rows = [...new Set(boxes.map((b) => Math.round(b.y)))];
+          expect(rows.length, `${theme} at ${width}`).toBe(width === 1440 ? 1 : 2);
+          for (const [i, b] of boxes.entries()) {
+            const next = boxes[i + 1];
+            if (next && Math.abs(next.y - b.y) < 1) expect(next.x - (b.x + b.w)).toBeGreaterThan(0);
             expect(Math.abs(b.w - b.h)).toBeLessThan(1);
             expect(b.h).toBeGreaterThanOrEqual(16);
             expect(b.border).toBe('solid');
@@ -3925,7 +3977,8 @@ test.describe('catalogue', () => {
       const rem = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.documentElement).fontSize),
       );
-      expect(first.width).toBeLessThanOrEqual(15 * rem + 1);
+      // B-075-T01 (deliberate change, owner 2026-12-17, "tick as link"): 16.5 rem, room for ten 24 px ticks.
+      expect(first.width).toBeLessThanOrEqual(16.5 * rem + 1);
       // The columns leave the river free width.
       const last = (await cols.last().boundingBox())!;
       expect(rv.x + rv.width - (last.x + last.width)).toBeGreaterThan(100);

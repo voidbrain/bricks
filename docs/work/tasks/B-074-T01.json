@@ -4,7 +4,7 @@
   "parent": "B-074",
   "title": "Failing spec, then every tick carries its name and state as its tooltip",
   "goal": "Failing spec, then every tick carries its name and state as its tooltip",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Every tick shows its step's name and state (and a skipped step its reason) on hover and on keyboard focus, in en and it; a spec covers each state"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 467,
       "note": "recorded"
+    },
+    {
+      "pr": 469,
+      "note": "implemented"
     }
   ],
   "areas": [
