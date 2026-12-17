@@ -106,6 +106,23 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(true);
   });
 
+  // F-006-T25 review (2026-12-17): a touch that becomes a scroll or a long press ends in pointercancel and no click;
+  // the button must not stay deaf to focus, nor toggle its tooltip on the next keyboard press.
+  it('a cancelled tap leaves focus opening the tooltip, and a key press after it does not toggle it', async () => {
+    const { fixture, button, tip } = await render();
+    const b = button('plain');
+    b.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    b.dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }));
+    b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    b.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    b.click();
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+  });
+
   it('a mouse click leaves the hover tooltip open', async () => {
     const { fixture, el, button, tip } = await render();
     const host = el.querySelector('#plain') as HTMLElement;
