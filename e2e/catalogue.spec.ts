@@ -3911,7 +3911,8 @@ test.describe('catalogue', () => {
       const rem = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.documentElement).fontSize),
       );
-      expect(first.width).toBeLessThanOrEqual(15 * rem + 1);
+      // B-075-T01 (deliberate change, owner 2026-12-17, "tick as link"): 16.5 rem, room for ten 24 px ticks.
+      expect(first.width).toBeLessThanOrEqual(16.5 * rem + 1);
       // The columns leave the river free width.
       const last = (await cols.last().boundingBox())!;
       expect(rv.x + rv.width - (last.x + last.width)).toBeGreaterThan(100);
