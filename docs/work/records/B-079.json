@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-079",
+  "kind": "bug",
+  "title": "The browser suite can hang for hours: CI has no time limit, so a stuck run blocks the landing lane",
+  "priority": "P1",
+  "opened": "2026-12-17",
+  "reviewed": "2026-12-17"
+}
