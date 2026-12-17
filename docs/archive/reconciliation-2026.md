@@ -182,3 +182,7 @@ Derived step closing #453 (coordinator F-034-T02, opened 2026-12-16): B-018-T01,
 ## 2026-12-17 — merge train #473
 
 Merge train #473: #451, #435, #449, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-17 — merge train #479
+
+Merge train #479: #474, #478, #453, #452, #466, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
