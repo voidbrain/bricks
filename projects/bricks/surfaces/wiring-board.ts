@@ -306,6 +306,8 @@ let nextWiringId = 0;
   styles: `
     .title {
       margin: 0;
+      /* F-009-T05: a card title takes the display font. */
+      font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
