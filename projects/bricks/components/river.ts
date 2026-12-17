@@ -21,9 +21,10 @@ import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
   BxBatchBand,
   type BatchBandItem,
-  type BatchBandItemSelect,
   type BatchBandLabels,
   type BatchBandStatus,
+  type OwnerKind,
+  OWNER_KIND_FACE,
 } from './batch-band';
 import { GANTT_ZOOMS, type GanttZoom } from './gantt';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
@@ -154,8 +155,8 @@ export interface RiverPoolStep {
   readonly areaStyle?: WorkGraphAreaStyle | null;
   /** The hours, in the host's words ("2 h"). */
   readonly meta?: string;
-  /** The owner's step: drawn 🧑, and said in words. */
-  readonly owner?: boolean;
+  /** The owner's step: drawn 🧑, and said in words. F-074-T01: a kind draws 🧑‍🔧 to do or 🤔 to decide. */
+  readonly owner?: boolean | OwnerKind;
   /** Batches or pool steps it needs: a line to it ends at its chip. */
   readonly dependsOn?: readonly string[];
 }
@@ -299,6 +300,9 @@ export interface RiverLabels {
   readonly hours: string;
   /** Said for an owner step's 🧑. */
   readonly owner: string;
+  /** F-074-T01: said for an owner step's 🧑‍🔧 (to do) and 🤔 (to decide). */
+  readonly ownerDo: string;
+  readonly ownerDecide: string;
   readonly milestone: string;
   /** Each check state's word, for trains and their PR cells. */
   readonly checks: Partial<Record<RiverCheckState, string>>;
@@ -360,6 +364,8 @@ const DEFAULT_LABELS: RiverLabels = {
   step: 'step',
   hours: 'h',
   owner: 'yours',
+  ownerDo: 'yours to do',
+  ownerDecide: 'yours to decide',
   milestone: 'Milestone',
   checks: {},
   jobs: {},
@@ -868,7 +874,6 @@ export function riverAllLinks(
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
-        (itemSelect)="itemSelect.emit($event)"
         (stepOpen)="stepOpen.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
@@ -901,9 +906,9 @@ export function riverAllLinks(
         @if (s.meta) {
           &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
         }
-        @if (s.owner) {
-          &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">🧑</span>
-          <span class="bx-sr-only">{{ words().owner }}</span>
+        @if (ownerMark(s); as mark) {
+          &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">{{ mark.face }}</span>
+          <span class="bx-sr-only">{{ mark.words }}</span>
         }
       </button>
       @if (pooled) {
@@ -1460,8 +1465,6 @@ export class BxRiver {
   readonly queueMenus = input(false);
   /** F-033-T21: a queue head's ⋯: the queue's name and the point to open the host's menu at. */
   readonly queueMenu = output<RiverStepMenu>();
-  /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
-  readonly itemSelect = output<BatchBandItemSelect>();
   /** B-040: a dependency line clicked, or Enter or Space on it: its two ends. */
   readonly lineSelect = output<{ from: string; to: string }>();
 
@@ -1470,6 +1473,13 @@ export class BxRiver {
   /** From Month out the pool folds each group to its label and count. */
   protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  /** F-074-T01: an owner chip's face and words: 🧑‍🔧 to do, 🤔 to decide, 🧑 for `true`; none for another step. */
+  protected ownerMark(step: RiverPoolStep): { face: string; words: string } | null {
+    const w = this.words();
+    if (step.owner === 'do') return { face: OWNER_KIND_FACE.do, words: w.ownerDo };
+    if (step.owner === 'decide') return { face: OWNER_KIND_FACE.decide, words: w.ownerDecide };
+    return step.owner ? { face: '🧑', words: w.owner } : null;
+  }
   protected readonly zoomOptions = computed(() =>
     GANTT_ZOOMS.map((z) => ({ value: z.id, label: this.words().zoomLevels[z.id] ?? z.label })),
   );

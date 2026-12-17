@@ -25,6 +25,7 @@ export const SEMANTIC_TOKENS = [
   '--bx-series-violet',
   '--bx-series-neutral',
   '--bx-font',
+  '--bx-font-display',
   '--bx-radius',
   '--bx-radius-badge',
 ] as const;
@@ -106,6 +107,10 @@ export const COMPONENT_TOKENS = [
   '--bx-form-field-hint',
   '--bx-form-field-error',
   '--bx-form-field-required',
+  '--bx-app-header-bg',
+  '--bx-app-header-border',
+  '--bx-app-header-padding',
+  '--bx-app-header-gap',
   '--bx-list-row-bg',
   '--bx-list-row-border',
   '--bx-list-row-radius',

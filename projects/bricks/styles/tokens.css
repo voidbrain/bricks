@@ -134,6 +134,10 @@
   --bx-form-field-hint: var(--bx-text-muted);
   --bx-form-field-error: var(--bx-danger);
   --bx-form-field-required: var(--bx-danger);
+  --bx-app-header-bg: var(--bx-surface-raised);
+  --bx-app-header-border: var(--bx-border);
+  --bx-app-header-padding: var(--bx-space-3) var(--bx-space-4);
+  --bx-app-header-gap: var(--bx-space-3);
   --bx-list-row-bg: var(--bx-surface-raised);
   --bx-list-row-border: var(--bx-border);
   --bx-list-row-radius: var(--bx-radius);
@@ -197,6 +201,6 @@
   --bx-data-table-sort: var(--bx-accent);
   --bx-filter-bar-gap: var(--bx-space-3);
   --bx-river-max-height: 70vh;
-  --bx-river-column: 15rem;
+  --bx-river-column: 16.5rem;
   --bx-river-gap: 2.5rem;
 }
