@@ -982,3 +982,39 @@ describe('BxCalendar draft steps in a night (F-029-T14)', () => {
     expect(draft.querySelector('button')!.getAttribute('aria-label')).toMatch(/^Bozza, /);
   });
 });
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar id="en" label="Sessions" anchorDate="2026-12-07" />
+    <bx-calendar
+      id="it"
+      label="Sessioni"
+      anchorDate="2026-12-07"
+      [viewLabels]="{ week: 'Settimana', month: 'Mese', group: 'Vista delle sessioni' }"
+    />
+  `,
+})
+class ViewWordsHost {}
+
+describe('BxCalendar view buttons in the host words (F-029-T15)', () => {
+  it('says Week, Month and "<label> view" by default, and the host words when given', () => {
+    const f = TestBed.createComponent(ViewWordsHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const words = (id: string) => ({
+      week: el.querySelector(`#${id} [data-cal-view="week"]`)!.textContent!.trim(),
+      month: el.querySelector(`#${id} [data-cal-view="month"]`)!.textContent!.trim(),
+      group: el
+        .querySelector(`#${id} [data-cal-view="week"]`)!
+        .closest('[role="group"]')!
+        .getAttribute('aria-label'),
+    });
+    expect(words('en')).toEqual({ week: 'Week', month: 'Month', group: 'Sessions view' });
+    expect(words('it')).toEqual({
+      week: 'Settimana',
+      month: 'Mese',
+      group: 'Vista delle sessioni',
+    });
+  });
+});

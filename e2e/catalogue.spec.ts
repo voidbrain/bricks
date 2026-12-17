@@ -743,6 +743,44 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('an icon button tooltip opens and closes on a tap at 390 px; a tap outside closes it; axe in every theme (F-006-T25)', async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    await page.goto(baseURL ?? 'http://127.0.0.1:4300');
+    // The page settles before the first tap: a tap on a page still loading can land elsewhere (review, 2026-12-17).
+    await page.waitForLoadState('networkidle');
+    for (const theme of THEMES) {
+      const bar = page.locator(`section[data-bx-theme="${theme}"] [data-testid="icon-buttons"]`);
+      const first = bar.locator('bx-icon-button button').first();
+      const tip = bar.locator('bx-icon-button [role="tooltip"]').first();
+      await first.scrollIntoViewIfNeeded();
+      await expect(first).toBeVisible();
+      await first.tap();
+      await expect(tip, theme).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="icon-buttons"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await first.tap();
+      await expect(tip, theme).toBeHidden();
+      await first.tap();
+      await expect(tip, theme).toBeVisible();
+      await page.locator(`section[data-bx-theme="${theme}"] h2`).first().tap();
+      await expect(tip, theme).toBeHidden();
+    }
+    await context.close();
+  });
+
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14)', async ({
     page,
   }) => {
@@ -7594,6 +7632,11 @@ test.describe('catalogue', () => {
           );
           await expect(it.locator('.bx-sc-draft')).toHaveText('Bozza');
           await expect(it.getByRole('button')).toHaveAccessibleName(/^Bozza, Riordina i log/);
+          // F-029-T15: the view buttons and their group in Italian.
+          const itCal = section.locator('[data-testid="calendar-drafts-it"]');
+          await expect(itCal.getByRole('group', { name: 'Vista delle notti' })).toBeVisible();
+          await expect(itCal.getByRole('button', { name: 'Settimana' })).toBeVisible();
+          await expect(itCal.getByRole('button', { name: 'Mese' })).toBeVisible();
           for (const cal of [
             'bx-calendar:not([data-testid])',
             '[data-testid="calendar-drafts-it"]',
