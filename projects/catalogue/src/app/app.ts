@@ -871,6 +871,12 @@ const SPRITE =
           doneLabel="fatti"
           (stepOpen)="batchEvent.set('passo: ' + $event)"
         />
+        <!-- F-033-T34: a stacked band whose steps have no cards (a past band) still draws each step's state. -->
+        <bx-batch-band
+          [batch]="pastBand"
+          [stacked]="true"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
+        />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
@@ -2526,6 +2532,13 @@ export class App {
       { id: 'S-37', state: 'todo' },
     ],
   };
+  // F-033-T34, F-033-T35: a past band, stacked with no step cards; its carried step says why it was skipped before.
+  protected readonly pastBand: BatchBandItem = {
+    ...this.movedBand,
+    steps: this.movedBand.steps.map((s) =>
+      s.id === 'S-38' ? { ...s, reason: 'context ran out' } : s,
+    ),
+  };
   protected readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
@@ -2557,7 +2570,11 @@ export class App {
         categoryLabel: owner ? 'Owner check' : 'Code',
         state: state === 'done' ? ('done' as const) : ('available' as const),
         stateWord: state === 'todo' ? 'to do' : state,
-        meta: '2 h · 18:00',
+        // F-033-T33: the running step's long meta is cut with an ellipsis, its whole text in its tooltip.
+        meta:
+          state === 'running'
+            ? 'code · from A·0 · skipped: waits on a design review by the owner · 2 h · 18:00'
+            : '2 h · 18:00',
       },
     })),
   };

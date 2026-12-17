@@ -2410,6 +2410,54 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('batch band (F-033-T33, F-033-T34, F-033-T35): a long card meta is cut inside its card, its text in the tooltip; a stacked band with no step cards draws its steps; a carried step says why it was skipped; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 2 h · 18:00';
+    for (const theme of THEMES) {
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
+      const past = box.locator('bx-batch-band').nth(4);
+      const ticks = past.locator('ul.bx-bb-steps').getByRole('button');
+      await expect(ticks.nth(1)).toHaveAttribute(
+        'title',
+        'S-52: skipped, waits on a design review, carried to Q2·5',
+      );
+      const carried = past.getByRole('button', {
+        name: 'S-38: to do, skipped: context ran out, carried from Q2·3',
+      });
+      await expect(carried).toHaveAttribute(
+        'title',
+        'S-38: to do, skipped: context ran out, carried from Q2·3',
+      );
+      await carried.click();
+      await expect(events).toHaveText('step: S-38');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const card = page
+        .locator('[data-testid="batch-bands-steps"] bx-batch-band')
+        .first()
+        .locator('.bx-bb-stack > bx-step-card')
+        .first();
+      const text = card.locator('.bx-sc-meta-text');
+      await expect(text).toHaveAttribute('title', meta);
+      const [c, t] = await Promise.all([card.boundingBox(), text.boundingBox()]);
+      expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x + c!.width);
+      // At 320 px the meta does not fit: it is cut, not drawn past the card.
+      if (width === 320)
+        expect(await text.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+      await expect(text).toHaveCSS('text-overflow', 'ellipsis');
+    }
+  });
+
   test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme', async ({
     page,
   }) => {
