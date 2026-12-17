@@ -42,6 +42,8 @@ import {
   type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
+  BxToolPalette,
+  type PaletteTool,
   BxNavBar,
   type NavBarItem,
   BxTabs,
@@ -219,6 +221,7 @@ const SPRITE =
     BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
+    BxToolPalette,
     BxNavBar,
     BxTabs,
     BxToolbar,
@@ -1518,6 +1521,23 @@ const SPRITE =
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
 
+      <h3>Tool palette</h3>
+      <div class="bx-cluster bx-gap-4">
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti' : 'Tools'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          data-testid="tool-palette"
+        />
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti in riga' : 'Tools in a row'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          orientation="horizontal"
+          data-testid="tool-palette-row"
+        />
+      </div>
+      <p class="hint" data-testid="tool-palette-value">Active tool: {{ demoTool() }}</p>
       <h3>Nav bar</h3>
       <!-- F-009-T04: a bottom route bar for phone apps; its words follow the language switch above. -->
       <bx-nav-bar
@@ -3468,6 +3488,22 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-056-T02: 🗿 Clay's drawing tools, named in the language the switch above picks. */
+  protected readonly demoTools = computed<readonly PaletteTool[]>(() => {
+    const it = this.demoLanguage() === 'it';
+    return [
+      { id: 'select', icon: 'pointer', label: it ? 'Seleziona' : 'Select', shortcut: 'V' },
+      { id: 'line', icon: 'line', label: it ? 'Linea' : 'Line', shortcut: 'L' },
+      { id: 'arrow', icon: 'arrow', label: it ? 'Freccia' : 'Arrow', shortcut: 'A' },
+      { id: 'rectangle', icon: 'rectangle', label: it ? 'Rettangolo' : 'Rectangle', shortcut: 'R' },
+      { id: 'ellipse', icon: 'ellipse', label: it ? 'Ellisse' : 'Ellipse', shortcut: 'O' },
+      { id: 'text', icon: 'text', label: it ? 'Testo' : 'Text', shortcut: 'T' },
+      { id: 'lasso', icon: 'lasso', label: 'Lasso', shortcut: 'Q' },
+      { id: 'pan', icon: 'pan', label: it ? 'Sposta la vista' : 'Pan', shortcut: 'H' },
+      { id: 'zoom', icon: 'zoom', label: 'Zoom', shortcut: 'Z' },
+    ];
+  });
+  protected readonly demoTool = signal('select');
   /** F-009-T04: the nav bar sample's routes, in English or Italian. */
   protected readonly navItems = computed<readonly NavBarItem[]>(() =>
     this.demoLanguage() === 'it'
