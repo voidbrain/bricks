@@ -84,6 +84,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
     .title {
       margin: 0;
       color: var(--bx-card-title);
+      font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-bold);
       letter-spacing: 0.08em;

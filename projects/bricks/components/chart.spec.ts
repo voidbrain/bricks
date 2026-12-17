@@ -366,6 +366,96 @@ describe('bx-line-chart', () => {
     expect(el.querySelector('.empty')?.textContent?.trim()).toBe('Nessun dato');
   });
 
+  it('breaks the line at a null point, draws no marker for it and says no data in the table, in en and it (F-081-T01)', async () => {
+    const segments = (el: Element) =>
+      (el.querySelector('path.line')?.getAttribute('d') ?? '')
+        .split('M')
+        .filter(Boolean)
+        .map((s) => s.split('L').length);
+    const rows = (el: Element) =>
+      [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+        [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
+      );
+
+    const { fixture, host, el } = await renderLine();
+    const line = el.querySelector('#line')!;
+    host.series.set([
+      {
+        id: 'c1',
+        name: 'Cell 1',
+        points: [
+          { x: 1, y: 10 },
+          { x: 2, y: 12 },
+          { x: 3, y: null },
+          { x: 4, y: 14 },
+          { x: 5, y: 15 },
+        ],
+      },
+    ]);
+    await fixture.whenStable();
+    // Two runs of two points, no segment from x 2 to x 4.
+    expect(segments(line)).toEqual([2, 2]);
+    expect(line.querySelectorAll('g.datum')).toHaveLength(4);
+    expect(
+      [...line.querySelectorAll('g.datum')].some((g) =>
+        /null|NaN/.test(g.getAttribute('aria-label')!),
+      ),
+    ).toBe(false);
+    expect(rows(line)).toEqual([
+      ['1', '10'],
+      ['2', '12'],
+      ['3', 'Nessun dato'],
+      ['4', '14'],
+      ['5', '15'],
+    ]);
+    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('15 mΩ');
+
+    // A lone point between gaps keeps its marker but draws no line; a trailing gap keeps the last value as latest.
+    host.series.set([
+      {
+        name: 'Cell 1',
+        points: [
+          { x: 1, y: null },
+          { x: 2, y: 12 },
+          { x: 3, y: null },
+          { x: 4, y: 14 },
+          { x: 5, y: 15 },
+          { x: 6, y: null },
+        ],
+      },
+    ]);
+    await fixture.whenStable();
+    expect(segments(line)).toEqual([2]);
+    expect(line.querySelectorAll('g.datum')).toHaveLength(3);
+    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('15 mΩ');
+    expect(rows(line).filter((r) => r[1] === 'Nessun dato')).toHaveLength(3);
+
+    // Only gaps: nothing to draw.
+    host.series.set([{ name: 'Cell 1', points: [{ x: 1, y: null }] }]);
+    await fixture.whenStable();
+    expect(el.querySelector('svg')).toBeNull();
+
+    const counts = TestBed.createComponent(CountAxisHost);
+    counts.componentInstance.line.set([
+      {
+        name: 'Sessions',
+        points: [
+          { x: 0, y: 3 },
+          { x: 1, y: null },
+          { x: 2, y: 5 },
+        ],
+      },
+    ]);
+    await counts.whenStable();
+    const en = (counts.nativeElement as HTMLElement).querySelector('#counts-line')!;
+    expect(segments(en)).toEqual([]);
+    expect(rows(en)).toEqual([
+      ['0', '3'],
+      ['1', 'No data'],
+      ['2', '5'],
+    ]);
+  });
+
   it('differentiates four series with dashes and marker shapes, and separates focus, blur and hover states', async () => {
     const { fixture, host, el } = await renderLine();
     const t0 = Date.UTC(2026, 10, 27, 6, 0);

@@ -14,6 +14,10 @@ export interface TabItem {
   readonly id: string;
   readonly label: string;
   readonly disabled?: boolean;
+  /** Tablist only: the id of the host's own panel for this tab, named by the tab's `aria-controls`. */
+  readonly controls?: string;
+  /** A host test id, set as the tab's `data-testid`. */
+  readonly testId?: string;
 }
 
 /** Marks an `ng-template` as the panel of the `bx-tabs` tab with this id: `<ng-template bxTabPanel="list">`. */
@@ -30,6 +34,9 @@ let nextTabsId = 0;
  * unless selected. Roving tabindex with automatic activation: ArrowLeft and ArrowRight (wrapping, past disabled
  * tabs), Home and End move focus and select; a click selects. `[(selected)]` carries the selected tab id and emits
  * `selectedChange`; panels come from `bxTabPanel` templates. The consumer decides what a selection does.
+ * `tablistOnly` (F-003-T10) draws the tablist alone, so a host places it on a title line and draws the views
+ * itself: each tab's `aria-controls` names the host panel id in `controls`, and the host labels its panels with
+ * `tabId(id)`.
  */
 @Component({
   selector: 'bx-tabs',
@@ -43,7 +50,8 @@ let nextTabsId = 0;
           class="tab"
           [id]="tabId(tab.id)"
           [attr.aria-selected]="tab.id === selected()"
-          [attr.aria-controls]="panelId(tab.id)"
+          [attr.aria-controls]="tablistOnly() ? (tab.controls ?? null) : panelId(tab.id)"
+          [attr.data-testid]="tab.testId ?? null"
           [tabindex]="tab.id === selected() ? 0 : -1"
           [disabled]="tab.disabled ?? false"
           (click)="choose(tab.id)"
@@ -53,17 +61,19 @@ let nextTabsId = 0;
         </button>
       }
     </div>
-    @for (tab of tabs(); track tab.id) {
-      <div
-        role="tabpanel"
-        class="panel"
-        [id]="panelId(tab.id)"
-        [attr.aria-labelledby]="tabId(tab.id)"
-        [hidden]="tab.id !== selected()"
-        tabindex="0"
-      >
-        <ng-container *ngTemplateOutlet="panelFor(tab.id)" />
-      </div>
+    @if (!tablistOnly()) {
+      @for (tab of tabs(); track tab.id) {
+        <div
+          role="tabpanel"
+          class="panel"
+          [id]="panelId(tab.id)"
+          [attr.aria-labelledby]="tabId(tab.id)"
+          [hidden]="tab.id !== selected()"
+          tabindex="0"
+        >
+          <ng-container *ngTemplateOutlet="panelFor(tab.id)" />
+        </div>
+      }
     }
   `,
   styles: `
@@ -114,13 +124,16 @@ export class BxTabs {
   /** Names the tablist. */
   readonly label = input.required<string>();
   readonly selected = model.required<string>();
+  /** Draws the tablist without panels; the host draws the views (F-003-T10). */
+  readonly tablistOnly = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly uid = nextTabsId++;
   private readonly panels = contentChildren(BxTabPanel);
 
   // B-014: encoded, so an id with a space ("Queue 1") stays one valid IDREF; distinct ids stay distinct.
-  protected tabId(id: string): string {
+  /** The DOM id of the tab with this id, for a host panel's `aria-labelledby`. */
+  tabId(id: string): string {
     return `bx-tabs-${this.uid}-tab-${encodeURIComponent(id)}`;
   }
 

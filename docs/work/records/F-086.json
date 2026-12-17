@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-086",
+  "kind": "feature",
+  "title": "The batch band shows a second line the host fills, with an optional link",
+  "priority": "P2",
+  "opened": "2026-12-17",
+  "reviewed": "2026-12-17"
+}

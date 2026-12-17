@@ -114,3 +114,65 @@ describe('BxMenu (F-030-T01)', () => {
     }
   });
 });
+
+@Component({
+  imports: [BxMenu],
+  template: `
+    <button type="button" class="opener" (click)="open.set(true)">Suggest</button>
+    <bx-menu label="Runner" [items]="items()" [point]="{ x: 20, y: 500 }" [(open)]="open" />
+  `,
+})
+class GrowingHost {
+  readonly open = signal(false);
+  readonly items = signal<MenuItem[]>([
+    { label: 'Local', value: 'local' },
+    { label: 'Cloud', value: 'cloud' },
+  ]);
+}
+
+describe('BxMenu items change while open (B-063-T01)', () => {
+  it('re-places an open menu inside the viewport when its items change and keeps focus', async () => {
+    const f = TestBed.createComponent(GrowingHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    document.body.append(el);
+    // Each item is 100 px tall; the viewport's height is the test window's.
+    const rect = function (this: HTMLElement) {
+      const rows = this.querySelectorAll('[role="menuitem"]').length;
+      return new DOMRect(0, 0, 160, rows * 100);
+    };
+    const opener = el.querySelector<HTMLButtonElement>('.opener')!;
+    opener.focus();
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return this.getAttribute('role') === 'menu' ? rect.call(this) : original.call(this);
+    };
+    try {
+      opener.click();
+      f.detectChanges();
+      await f.whenStable();
+      const open = () => el.querySelector<HTMLElement>('[role="menu"]')!;
+      const limit = window.innerHeight - 8;
+      expect(parseFloat(open().style.top)).toBe(Math.min(500, limit - 200));
+      const second = el.querySelectorAll<HTMLElement>('[role="menuitem"]')[1]!;
+      second.focus();
+
+      f.componentInstance.items.set([
+        { label: 'Local', value: 'local' },
+        { label: 'Cloud', value: 'cloud' },
+        { label: 'Night', value: 'night' },
+        { label: 'Laptop', value: 'laptop' },
+        { label: 'Server', value: 'server' },
+      ]);
+      f.detectChanges();
+      await f.whenStable();
+      f.detectChanges();
+
+      expect(parseFloat(open().style.top) + 500).toBeLessThanOrEqual(limit);
+      expect(document.activeElement?.textContent?.trim()).toBe('Cloud');
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = original;
+      el.remove();
+    }
+  });
+});
