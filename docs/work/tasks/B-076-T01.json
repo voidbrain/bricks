@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-076-T01",
+  "parent": "B-076",
+  "title": "bx-river-pool draws a collapsed group's milestones and cuts long time labels",
+  "goal": "bx-river-pool draws a collapsed group's milestones and cuts long time labels",
+  "status": "planned",
+  "acceptance": [
+    "A failing spec first: a collapsed group draws no milestone row; the time column and its line size to the longest label, uncut, en and it, at 390 and 1440 px"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 470,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,2 @@
+### Added
+- `bx-app-header` (F-064-T02, for 🗺️ Hobo:F-027-T02): the app's header, the `brand` link on the left and the `links` (`AppHeaderLink`: `id`, `label`, `href`) on the right in a nav named by `label` ("Main navigation" by default), the `current` one marked `aria-current="page"`; a plain left click emits `linkSelect` and leaves routing to the host, a modified or middle click keeps the browser's. New component tokens `--bx-app-header-bg`, `--bx-app-header-border`, `--bx-app-header-padding`, `--bx-app-header-gap`. Nothing breaks.

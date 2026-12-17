@@ -10,7 +10,8 @@
     "A row may name its group row (for example `group: 'macro:build'`); a group row gets a chevron button in its first cell with aria-expanded, named with the row; the folded group ids bind two-way (a model), so the consumer keeps them across reloads and offers Expand all and Collapse all; a sort keeps each row under its group row; rows without a group draw as now",
     "Unit tests committed failing first; a catalogue sample in every theme; Playwright with axe, keyboard and 320 px; CHANGELOG under Unreleased; a style-guide line",
     "2026-12-11 (NERV Queue B batch 10): implemented, spec committed failing first: `TableRow.group`, a chevron button on the group row (named with the row, aria-expanded), `[(folded)]`, a sort keeps rows under their group row; catalogue sample with Expand all and Collapse all; Playwright keyboard, axe in every theme, 320 px. Assumption: one level of groups (a group row is never itself in a group). Closes with the release that carries it (the owner's OK)",
-    "2026-12-14, kept implemented (closing sweep): CI needed a rerun or had a failed run on #255 (flake history, not proof)"
+    "2026-12-14, kept implemented (closing sweep): CI needed a rerun or had a failed run on #255 (flake history, not proof)",
+    "2026-12-16: the fold button is named from the row's first cell and has no name when that cell is empty; tracked in B-071 (needed by NERV F-198-T07)."
   ],
   "dependsOn": [],
   "resources": [

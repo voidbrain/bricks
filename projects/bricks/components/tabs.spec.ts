@@ -65,6 +65,40 @@ class SpacedHost {
   ];
 }
 
+// F-003-T10 (for NERV:F-178-T03): the tablist alone on a title line; the host draws the views and names their ids.
+@Component({
+  imports: [BxTabs],
+  template: `
+    <h2>Workshop</h2>
+    <bx-tabs
+      #views
+      label="Workshop views"
+      [tabs]="tabs"
+      [tablistOnly]="true"
+      [selected]="selected()"
+      (selectedChange)="selected.set($event)"
+    />
+    @for (tab of tabs; track tab.id) {
+      <section
+        role="tabpanel"
+        [id]="tab.controls"
+        [attr.aria-labelledby]="views.tabId(tab.id)"
+        [hidden]="tab.id !== selected()"
+      >
+        {{ tab.label }} view
+      </section>
+    }
+  `,
+})
+class TablistOnlyHost {
+  readonly tabs: readonly TabItem[] = [
+    { id: 'river', label: 'River', controls: 'view-river', testId: 'workshop-tab-river' },
+    { id: 'board', label: 'Board', controls: 'view-board', testId: 'workshop-tab-board' },
+    { id: 'list', label: 'List', controls: 'view-list', testId: 'workshop-tab-list' },
+  ];
+  readonly selected = signal('river');
+}
+
 function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
@@ -226,5 +260,84 @@ describe('BxTabs (F-003-T02)', () => {
     }
     expect(new Set(tabs.map((t) => t.id)).size).toBe(2);
     el.remove();
+  });
+  describe('tablist only (F-003-T10)', () => {
+    function only() {
+      const fixture = TestBed.createComponent(TablistOnlyHost);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      document.body.appendChild(el);
+      const tab = (testId: string) =>
+        el.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)!;
+      return { fixture, el, tab };
+    }
+
+    it('draws the named tablist and no panel of its own', () => {
+      const { el } = only();
+      const bx = el.querySelector('bx-tabs')!;
+      expect(bx.querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe(
+        'Workshop views',
+      );
+      expect(bx.querySelectorAll('[role="tab"]')).toHaveLength(3);
+      expect(bx.querySelectorAll('[role="tabpanel"]')).toHaveLength(0);
+      el.remove();
+    });
+
+    it('gives each tab its host test id and points aria-controls at the host panel', () => {
+      const { el, tab } = only();
+      const river = tab('workshop-tab-river');
+      expect(river.getAttribute('role')).toBe('tab');
+      expect(river.getAttribute('aria-controls')).toBe('view-river');
+      const panel = document.getElementById(river.getAttribute('aria-controls')!)!;
+      expect(panel.getAttribute('aria-labelledby')).toBe(river.id);
+      expect(tab('workshop-tab-board').getAttribute('aria-controls')).toBe('view-board');
+      el.remove();
+    });
+
+    it('keeps the roving tabindex, arrows, Home and End, and emits the selection', () => {
+      const { fixture, el, tab } = only();
+      const river = tab('workshop-tab-river');
+      expect(river.getAttribute('aria-selected')).toBe('true');
+      expect(river.tabIndex).toBe(0);
+      expect(tab('workshop-tab-board').tabIndex).toBe(-1);
+      river.focus();
+      river.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.selected()).toBe('board');
+      expect(document.activeElement).toBe(tab('workshop-tab-board'));
+      expect(tab('workshop-tab-board').tabIndex).toBe(0);
+      tab('workshop-tab-board').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(fixture.componentInstance.selected()).toBe('list');
+      tab('workshop-tab-list').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(fixture.componentInstance.selected()).toBe('river');
+      tab('workshop-tab-list').click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.selected()).toBe('list');
+      expect(el.querySelector('#view-list')?.hasAttribute('hidden')).toBe(false);
+      expect(el.querySelector('#view-river')?.hasAttribute('hidden')).toBe(true);
+      el.remove();
+    });
+
+    it('leaves aria-controls out for a tab with no host panel id', () => {
+      const fixture = TestBed.createComponent(TablistOnlyHost);
+      Object.assign(fixture.componentInstance, { tabs: [{ id: 'bare', label: 'Bare' }] });
+      fixture.componentInstance.selected.set('bare');
+      fixture.detectChanges();
+      const tab = (fixture.nativeElement as HTMLElement).querySelector('[role="tab"]')!;
+      expect(tab.hasAttribute('aria-controls')).toBe(false);
+      expect(tab.hasAttribute('data-testid')).toBe(false);
+    });
+  });
+
+  it('the default form keeps its own panels and no test id', () => {
+    const { tab } = setup();
+    expect(tab('status').getAttribute('aria-controls')).toMatch(/-panel-status$/);
+    expect(tab('status').hasAttribute('data-testid')).toBe(false);
   });
 });
