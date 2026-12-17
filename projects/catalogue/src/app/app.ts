@@ -77,6 +77,7 @@ import {
   BxTopologyMap,
   BxSearchPopover,
   BxFilterChip,
+  BxPopover,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -244,6 +245,7 @@ const SPRITE =
     BxGroupPanel,
     BxSearchPopover,
     BxFilterChip,
+    BxPopover,
     BxRiver,
     BxTrainPanel,
     BxTopologyMap,
@@ -955,6 +957,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
+      <h3>Popover</h3>
+      <!-- F-061-T02: the panel under bx-toolbar-overflow and bx-filter-chip. -->
+      <span class="popover-demo" data-testid="popover">
+        <bx-button size="sm" variant="ghost" [controls]="'popover-' + key" [expanded]="pop.open()" (pressed)="pop.open.set(!pop.open())">
+          Sort
+        </bx-button>
+        <bx-popover [id]="'popover-' + key" label="Sort by" #pop>
+          <bx-button size="sm" variant="ghost">Newest first</bx-button>
+          <bx-button size="sm" variant="ghost">Oldest first</bx-button>
+        </bx-popover>
+      </span>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -2019,6 +2032,10 @@ const SPRITE =
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
     }
+    .popover-demo {
+      position: relative;
+      display: inline-block;
+    }
     .title-line-panel {
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-md);
@@ -2709,6 +2726,15 @@ export class App {
   }
   protected readonly riverBatches: readonly RiverBatch[] = [
     { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
+    // F-033-T28: a past batch in no train, under its day line after that day's train.
+    {
+      ...this.batchBands[0]!,
+      id: 'r-8',
+      label: 'A·0',
+      queue: 'Queue A',
+      zone: 'past',
+      day: 'Tue 9 Dec',
+    },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },

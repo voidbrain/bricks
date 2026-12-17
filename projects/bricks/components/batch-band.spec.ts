@@ -52,6 +52,14 @@ describe('BxBatchBand', () => {
     );
   });
 
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a finished batch has nothing left, so its band says no hours left.
+  it('leaves hours left out of a done batch, in its words and its name', () => {
+    const { el } = make({ batch: { ...batch, status: 'done', done: 10, hoursLeft: 0 } });
+    expect(button(el).textContent).toContain('10/10 done');
+    expect(button(el).textContent).not.toContain('h left');
+    expect(button(el).getAttribute('aria-label')).toBe('Q1·7, Queue 1, done, 10/10 done');
+  });
+
   it('draws progress as a decorative meter of steps done', () => {
     const { el } = make({});
     const meter = el.querySelector('bx-meter')!;

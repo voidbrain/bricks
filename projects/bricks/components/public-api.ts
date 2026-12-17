@@ -53,6 +53,7 @@ export * from './batch-band';
 export * from './group-panel';
 export * from './search-popover';
 export * from './filter-chip';
+export * from './popover';
 export * from './river';
 export * from './train-panel';
 export * from './topology-map';

@@ -2750,6 +2750,39 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('bx-popover (F-061-T02): opens under its opener, Escape returns focus, a click outside closes it; axe open in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="popover"]`);
+      await demo.scrollIntoViewIfNeeded();
+      const opener = demo.getByRole('button', { name: 'Sort' });
+      const pop = demo.getByRole('group', { name: 'Sort by' });
+      await expect(pop).toBeHidden();
+      await opener.click();
+      await expect(opener).toHaveAttribute('aria-expanded', 'true');
+      await expect(pop).toBeVisible();
+      const o = (await opener.boundingBox())!;
+      const p = (await pop.boundingBox())!;
+      expect(p.y).toBeGreaterThanOrEqual(o.y + o.height - 1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="popover"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await pop.getByRole('button', { name: 'Oldest first' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(pop).toBeHidden();
+      await expect(opener).toBeFocused();
+      await opener.click();
+      await page.mouse.click(2, 2);
+      await expect(pop).toBeHidden();
+    }
+  });
+
   test('bx-filter-chip (F-061-T01): at 320 px the open panel fits the phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const demo = page.locator('[data-testid="filter-chip"]').first();
@@ -3286,6 +3319,56 @@ test.describe('catalogue', () => {
           expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
           const results = await new AxeBuilder({ page })
             .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a past batch in no train under a day line for its day, after the train
+  // of that day; a past band leaves out hours left.
+  test.describe('river past batch with no train (F-033-T28)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`under its day line in time order, no hours left, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+          await river.scrollIntoViewIfNeeded();
+          const past = river.locator('[data-zone="past"]');
+          await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
+          const order = await past
+            .locator('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')
+            .evaluateAll((nodes) =>
+              nodes.map(
+                (n) =>
+                  n.getAttribute('data-train-id') ??
+                  n.getAttribute('data-past-day') ??
+                  n.textContent?.trim(),
+              ),
+            );
+          expect(order).toEqual(['Tue 9 Dec', 't-1', 'Tue 9 Dec']);
+          // Its own heading and separator, so it does not read as the train row's content.
+          const loose = past.locator('.bx-rv-past-day .bx-rv-past-loose');
+          await expect(loose).toHaveText('Not in a train');
+          await expect(loose).toHaveCSS('border-top-style', 'dashed');
+          const band = past
+            .getByRole('group', { name: 'Tue 9 Dec' })
+            .locator('[data-batch-id="r-8"]');
+          await expect(band).toBeVisible();
+          await expect(band).toContainText('10/10 fatti');
+          await expect(band).not.toContainText('h rimaste');
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
             .analyze();
           expect(
@@ -4248,7 +4331,9 @@ test.describe('catalogue', () => {
     const tabs = river.getByRole('tablist', { name: 'Queues' });
     await expect(tabs).toBeVisible();
     // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
-    await expect(river.locator('bx-batch-band')).toHaveCount(3);
+    // F-033-T28 (deliberate change): Queue A's train-less past batch r-8 shows under its day line.
+    await expect(river.locator('bx-batch-band')).toHaveCount(4);
+    await expect(river.locator('[data-batch-id="r-8"]')).toBeVisible();
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
     await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
     await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);
