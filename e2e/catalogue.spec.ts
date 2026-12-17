@@ -362,6 +362,33 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-076-T01: bx-heartbeat-trace says its state in words, stills its sweep under reduced motion, fits 320 px and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const scope = `section[data-bx-theme="${theme}"] [data-testid="heartbeat-traces"]`;
+      const demo = page.locator(scope);
+      await expect(demo.getByRole('img', { name: 'Relay A heartbeat: Alive' })).toBeVisible();
+      await expect(demo.getByRole('img', { name: 'Relay B heartbeat: Late' })).toBeVisible();
+      await expect(demo.getByRole('img', { name: 'Relay C heartbeat: Stopped' })).toBeVisible();
+      await expect(demo.locator('.sweep')).toHaveCount(2);
+      const results = await new AxeBuilder({ page })
+        .include(scope)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    const first = page.locator('[data-testid="heartbeat-traces"]').first();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(first.locator('.sweep').first()).toBeHidden();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await first.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {
@@ -2103,6 +2130,155 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test.describe('topology map (F-075-T01)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`nodes and links in words, arrows move between nodes, Enter selects, packets move; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const demo = section.locator('[data-testid="topology-map"]');
+        await demo.scrollIntoViewIfNeeded();
+        const map = demo.getByRole('group', { name: 'Bases (invented)' });
+        await expect(map.locator('button.bx-tm-node')).toHaveCount(4);
+        await expect(demo.locator('bx-topology-map')).toHaveAttribute('data-moving', 'true');
+        await expect(demo.locator('.bx-tm-packet')).not.toHaveCount(0);
+        const hub = map.getByRole('button', { name: 'Hub online' });
+        await hub.focus();
+        await page.keyboard.press('ArrowUp');
+        const north = map.getByRole('button', { name: 'North standby' });
+        await expect(north).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(north).toHaveAttribute('aria-pressed', 'true');
+        await expect(section.locator('[data-testid="topology-events"]')).toHaveText(
+          'selected: north',
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="topology-map"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
+    test('reduced motion draws it still', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload();
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="topology-map"]');
+      await expect(demo.locator('bx-topology-map')).toHaveAttribute('data-moving', 'false');
+      await expect(demo.locator('.bx-tm-packet')).toHaveCount(0);
+    });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="topology-map"]');
+      await demo.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="topology-map"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+
+  test.describe('river PR cell as the mock (F-033-T36)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`a state icon first, a plain link, a middle dot before the state, checks N of M; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`);
+        await river.scrollIntoViewIfNeeded();
+        const cells = river.locator('[data-zone="landing"] .bx-rv-pr');
+        await expect(cells).toHaveText([
+          /^\s*𖣂\s+#1473 opens in a new tab\s+Queue B batch 6\s+·\s+passed$/,
+          /^\s*𖣂\s+#1476\s+Records\s+·\s+checks 4 of 6$/,
+          /^\s*𖣂\s+#1477\s+Queue A batch 13\s+·\s+waiting$/,
+        ]);
+        await expect(cells.locator('bx-icon.bx-rv-pr-state svg')).toHaveCount(3);
+        const link = cells.first().locator('a');
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveCSS('text-decoration-line', 'none');
+        const italian = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+        await expect(italian.locator('[data-zone="landing"] .bx-rv-pr').nth(1)).toHaveText(
+          /^\s*#42\s+·\s+controlli 2 di 5$/,
+        );
+        for (const box of ['river-mock', 'river']) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="${box}"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} ${box}`,
+          ).toEqual([]);
+        }
+      });
+  });
+
+  test.describe('train panel (F-033-T37)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`a train head opens its panel, PR links open a new tab, Close and Escape return focus to the head; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river-mock"]');
+        await river.scrollIntoViewIfNeeded();
+        const head = river.locator('[data-zone="landing"] button.bx-rv-train-open');
+        const demo = section.locator('[data-testid="train-panel"]');
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await head.click();
+        const panel = demo.getByRole('region', { name: 'Train #1478' });
+        await expect(panel).toBeVisible();
+        await expect(panel.locator('.bx-tp-facts > div')).toHaveText([
+          /Checks\s*running/,
+          /Started\s*22:10/,
+          /Merge\s*about 22:40/,
+        ]);
+        const link = panel.getByRole('link', { name: '#1473 opens in a new tab' });
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(panel.locator('.bx-tp-batch')).toHaveCount(2);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="train-panel"]`)
+          .include(`section[data-bx-theme="${theme}"] [data-testid="train-panel-it"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await panel.getByRole('button', { name: 'Close' }).click();
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await expect(head).toBeFocused();
+        await head.press('Enter');
+        await expect(panel).toBeVisible();
+        await link.focus();
+        await page.keyboard.press('Escape');
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await expect(head).toBeFocused();
+        const italian = section.locator('[data-testid="train-panel-it"]');
+        await expect(italian.getByRole('button', { name: 'Chiudi' })).toBeVisible();
+        await expect(
+          italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
+        ).toHaveAttribute('target', '_blank');
+      });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const italian = page.locator('section[data-bx-theme="base"] [data-testid="train-panel-it"]');
+      await italian.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="train-panel-it"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+
   test.describe('stacked batch band as the mock (F-033-T26)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
@@ -2258,6 +2434,54 @@ test.describe('catalogue', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('batch band (F-033-T33, F-033-T34, F-033-T35): a long card meta is cut inside its card, its text in the tooltip; a stacked band with no step cards draws its steps; a carried step says why it was skipped; axe in every theme, 320 px', async ({
+    page,
+  }) => {
+    const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 2 h · 18:00';
+    for (const theme of THEMES) {
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
+      const past = box.locator('bx-batch-band').nth(4);
+      const ticks = past.locator('ul.bx-bb-steps').getByRole('button');
+      await expect(ticks.nth(1)).toHaveAttribute(
+        'title',
+        'S-52: skipped, waits on a design review, carried to Q2·5',
+      );
+      const carried = past.getByRole('button', {
+        name: 'S-38: to do, skipped: context ran out, carried from Q2·3',
+      });
+      await expect(carried).toHaveAttribute(
+        'title',
+        'S-38: to do, skipped: context ran out, carried from Q2·3',
+      );
+      await carried.click();
+      await expect(events).toHaveText('step: S-38');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const card = page
+        .locator('[data-testid="batch-bands-steps"] bx-batch-band')
+        .first()
+        .locator('.bx-bb-stack > bx-step-card')
+        .first();
+      const text = card.locator('.bx-sc-meta-text');
+      await expect(text).toHaveAttribute('title', meta);
+      const [c, t] = await Promise.all([card.boundingBox(), text.boundingBox()]);
+      expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x + c!.width);
+      // At 320 px the meta does not fit: it is cut, not drawn past the card.
+      if (width === 320)
+        expect(await text.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+      await expect(text).toHaveCSS('text-overflow', 'ellipsis');
     }
   });
 
@@ -2894,10 +3118,11 @@ test.describe('catalogue', () => {
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
       await expect(landing.locator('.bx-rv-pr')).toHaveText([
-        /#41\s*opens in a new tab\s*passed/,
-        /#42\s*running/,
-        /#43\s*failed/,
-        /#44\s*waiting/,
+        // F-033-T36 (deliberate change): a middle dot before the state; #42 counts its checks.
+        /#41\s*opens in a new tab\s*·\s*passed/,
+        /#42\s*·\s*controlli 2 di 5/,
+        /#43\s*·\s*failed/,
+        /#44\s*·\s*waiting/,
       ]);
       await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
       // Owner 2026-12-11: the train's progress bar, PRs merged out of its PRs, in words.
@@ -2946,8 +3171,9 @@ test.describe('catalogue', () => {
           await expect(landing.locator('.bx-rv-train-head')).toContainText('1 rerun');
           await expect(landing.locator('.bx-rv-train-head')).toContainText('expected ~16:55');
           await expect(landing.locator('.bx-rv-pr')).toHaveText([
-            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*passed/,
-            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*running/,
+            // F-033-T36 (deliberate change): a middle dot before the state.
+            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*·\s*passed/,
+            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*·\s*running/,
           ]);
           await expect(landing.getByRole('link', { name: '#51' })).toHaveAttribute(
             'href',
@@ -6723,6 +6949,23 @@ test.describe('catalogue', () => {
     const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
     expect(Math.abs(s!.width - b!.width)).toBeLessThanOrEqual(2);
     await expect(sheet.getByRole('separator')).toHaveCount(0);
+  });
+
+  test('F-006-T26: a side sheet tells its host its width when it opens and when it is resized', async ({
+    page,
+  }) => {
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="side-sheet-demo"]');
+    await demo.getByRole('button', { name: 'Relay north (base)' }).click();
+    const sheet = demo.getByRole('dialog');
+    const handle = sheet.getByRole('separator');
+    const width = sheet.getByTestId('side-sheet-width');
+    const start = Number(await handle.getAttribute('aria-valuenow'));
+    await expect(width).toHaveText(`Width ${start} px`);
+    expect(Math.abs((await sheet.boundingBox())!.width - start)).toBeLessThanOrEqual(1);
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(width).toHaveText(`Width ${start + 16} px`);
+    expect(Math.abs((await sheet.boundingBox())!.width - (start + 16))).toBeLessThanOrEqual(1);
   });
 
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({

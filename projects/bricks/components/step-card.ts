@@ -259,7 +259,8 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           &ngsp;<span class="bx-sc-line">
             <span class="bx-sc-row-state">{{ item().stateWord }}</span>
             @if (item().meta) {
-              &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
+              <!-- F-033-T33: a long meta is cut with an ellipsis; its whole text in the tooltip and the name. -->
+              &ngsp;<span class="bx-sc-meta-text" [attr.title]="item().meta">{{ item().meta }}</span>
             }
           </span>
         </button>
@@ -590,6 +591,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     }
     .bx-sc-two {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
     .bx-sc-two .bx-sc-line {
       display: flex;
@@ -618,9 +620,14 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
     }
-    .bx-sc-two .bx-sc-meta-text {
+    /* F-033-T33: the state word keeps its place; a meta too long for the card is cut inside it. */
+    .bx-sc-two .bx-sc-row-state {
       flex: none;
+    }
+    .bx-sc-two .bx-sc-meta-text {
+      flex: 0 1 auto;
       margin-inline-start: auto;
+      white-space: nowrap;
     }
     .bx-sc-row-state {
       display: inline-flex;
