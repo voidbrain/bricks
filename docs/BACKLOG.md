@@ -830,9 +830,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-074-T01 — Failing spec, then every tick carries its name and state as its tooltip (Planned).
+💻 **→** Next: B-074-T01 — Failing spec, then every tick carries its name and state as its tooltip (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -844,7 +844,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-074-t01"></a>B-074-T01 — Failing spec, then every tick carries its name and state as its tooltip | — | 0 h | 1 h | Planned | library | [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded |
+| 🟢 Small | <a id="b-074-t01"></a>B-074-T01 — Failing spec, then every tick carries its name and state as its tooltip | — | 0 h | 1 h | Implemented; verification pending | library | [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded; [PR #469](https://github.com/voidbrain/bricks/pull/469) implemented |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -854,7 +854,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-074-T01: [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded. — |
+| PR / evidence | Steps: B-074-T01: [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded; [PR #469](https://github.com/voidbrain/bricks/pull/469) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
@@ -1378,9 +1378,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-075-T01 — Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went (Planned).
+💻 **→** Next: B-075-T01 — Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1392,7 +1392,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-075-t01"></a>B-075-T01 — Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went | — | 0 h | 1.5 h | Planned | library | [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded |
+| 🟡 Medium | <a id="b-075-t01"></a>B-075-T01 — Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went | — | 0 h | 1.5 h | Implemented; verification pending | library | [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded; [PR #469](https://github.com/voidbrain/bricks/pull/469) implemented |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1402,7 +1402,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-075-T01: [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded. — |
+| PR / evidence | Steps: B-075-T01: [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded; [PR #469](https://github.com/voidbrain/bricks/pull/469) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |

@@ -4,7 +4,7 @@
   "parent": "B-075",
   "title": "Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went",
   "goal": "Failing layout spec, then the carry link sits outside the tick",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-17: 'title on hover of tick, tick as link'. No 'to'/'from' text and no extra button: the tick itself is the clickable control, emitting the step (the host opens the step; it shows the batch it moved to); its hover title and accessible name name the step and the carry ('NERV:F-221-T03 · skipped, carried to A·21' / 'carried from B·17'), en and it; ticks stay one row at 390 px and 1440 px with six carried steps; a visual or layout spec covers it"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 467,
       "note": "recorded"
+    },
+    {
+      "pr": 469,
+      "note": "implemented"
     }
   ],
   "areas": [
