@@ -22,6 +22,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  foldWorkGraphAreas,
   layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
@@ -84,6 +85,10 @@ export interface WorkGraphLabels {
   /** A card's move buttons (F-017-T20), followed by the card's id. */
   moveEarlier: string;
   moveLater: string;
+  /** F-017-T28: names the area fold buttons, and the word after an area's step count (one, more). */
+  areas: string;
+  step: string;
+  steps: string;
   /** F-017-T29: the word after a toned line's name, per edge tone. */
   toneOk: string;
   toneDecision: string;
@@ -118,6 +123,9 @@ const ENGLISH: WorkGraphLabels = {
   planned: 'planned',
   moveEarlier: 'Move earlier',
   moveLater: 'Move later',
+  areas: 'Areas',
+  step: 'step',
+  steps: 'steps',
   toneOk: 'taken',
   toneDecision: 'decision',
   toneDim: 'conditional',
@@ -220,6 +228,22 @@ const HOVER_GRACE_MS = 150;
         </div>
       }
 
+      @if (areaFolding() && display() === 'draw' && foldsGraph() && areaList().length) {
+        <div class="bx-wg-area-folds" role="group" [attr.aria-label]="words().areas">
+          @for (a of areaList(); track a.area) {
+            <button
+              type="button"
+              class="bx-wg-btn"
+              [attr.aria-expanded]="!foldedAreas().includes(a.area)"
+              (click)="toggleArea(a.area)"
+            >
+              <bx-icon [name]="foldedAreas().includes(a.area) ? 'chevron-right' : 'chevron-down'" />
+              <span>{{ a.area }} · {{ a.count }} {{ a.count === 1 ? words().step : words().steps }}</span>
+            </button>
+          }
+        </div>
+      }
+
       @if (!nodes().length) {
         <p class="bx-wg-empty" data-testid="bx-wg-empty">{{ emptyText() }}</p>
       } @else {
@@ -251,6 +275,27 @@ const HOVER_GRACE_MS = 150;
               />
 
               @for (p of layout().nodes; track p.node.id; let idx = $index) {
+                @if (graph().heads.get(p.node.id); as h) {
+                  <div
+                    class="bx-wg-node"
+                    [attr.data-node-id]="p.node.id"
+                    [style.left.px]="p.x"
+                    [style.top.px]="p.y"
+                    [style.width.px]="p.width"
+                    [style.height.px]="p.height"
+                  >
+                    <button
+                      type="button"
+                      class="bx-wg-fold-head"
+                      [attr.data-count]="h.count"
+                      aria-expanded="false"
+                      (click)="toggleArea(h.area)"
+                    >
+                      <bx-icon name="chevron-right" />
+                      <span>{{ h.area }} · {{ h.count }} {{ h.count === 1 ? words().step : words().steps }}</span>
+                    </button>
+                  </div>
+                } @else {
                 <div
                   class="bx-wg-node"
                   part="node"
@@ -305,6 +350,7 @@ const HOVER_GRACE_MS = 150;
                     />
                   </bx-step-card>
                 </div>
+                }
               }
               @if (lassoBox(); as b) {
                 <div
@@ -643,6 +689,25 @@ const HOVER_GRACE_MS = 150;
       font-weight: var(--bx-font-weight-medium);
       cursor: pointer;
       text-align: start;
+    }
+    .bx-wg-area-folds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+    }
+    .bx-wg-fold-head {
+      inline-size: 100%;
+      block-size: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface-sunken);
+      color: var(--bx-text);
+      font: inherit;
+      font-weight: var(--bx-font-weight-medium);
+      cursor: pointer;
     }
     .bx-wg-fold-count {
       font-size: var(--bx-font-size-xs);
@@ -984,6 +1049,11 @@ export class BxWorkGraph {
   readonly showLegend = input(false);
   /** Caller's stable area order for 6×6 area colour/pattern assignment (F-017-T12). */
   readonly areaOrder = input<readonly string[]>([]);
+  /** F-017-T28: show a fold button per area above the graph view (queue and situation layouts). */
+  readonly areaFolding = input(false);
+  /** F-017-T28: the areas folded in the graph view, each drawn as one head with its step count; a host folds all by
+   * passing every area and opens all with `[]` (`foldAll`, `openAll`). Two-way. */
+  readonly foldedAreas = model<readonly string[]>([]);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
   protected readonly toneWords = computed(() => {
@@ -994,17 +1064,47 @@ export class BxWorkGraph {
   protected readonly display = signal<'draw' | 'text'>('draw');
 
   private readonly columns = signal(4);
+  /** F-017-T28: folds apply where the graph draws cards and lines in queue order or as a tree. */
+  protected readonly foldsGraph = computed(
+    () => this.layoutMode() === 'queue' || this.layoutMode() === 'situation',
+  );
+  /** The graph with the folded areas as heads (F-017-T28). */
+  protected readonly graph = computed(() =>
+    foldWorkGraphAreas(this.nodes(), this.edges(), this.foldsGraph() ? this.foldedAreas() : []),
+  );
+  /** Each area of the graph with its step count, in the area order. */
+  protected readonly areaList = computed(() =>
+    workGraphAreaLegend(this.nodes(), this.areaOrder()).map(({ area }) => ({
+      area,
+      count: this.nodes().filter((n) => n.area === area).length,
+    })),
+  );
+
+  protected toggleArea(area: string): void {
+    this.foldedAreas.update((f) => (f.includes(area) ? f.filter((a) => a !== area) : [...f, area]));
+  }
+
+  /** F-017-T28: fold every area of the graph. */
+  foldAll(): void {
+    this.foldedAreas.set(this.areaList().map((a) => a.area));
+  }
+
+  /** F-017-T28: open every area. */
+  openAll(): void {
+    this.foldedAreas.set([]);
+  }
+
   protected readonly layout = computed(() => {
     const mode = this.layoutMode();
     if (mode === 'fixed') return layoutFixedMap(this.nodes(), this.edges());
     if (mode === 'free') return layoutFreePlacement(this.nodes(), this.edges());
     return mode === 'situation'
-      ? layoutSituationTree(this.nodes(), this.edges(), {
+      ? layoutSituationTree(this.graph().nodes, this.graph().edges, {
           lines: this.lines(),
           shape: this.lineShape(),
           cardHeight: this.cardHeight() ?? undefined,
         })
-      : layoutWorkGraph(this.nodes(), this.edges(), this.columns(), {
+      : layoutWorkGraph(this.graph().nodes, this.graph().edges, this.columns(), {
           lines: this.lines(),
           shape: this.lineShape(),
           cardHeight: this.cardHeight() ?? undefined,

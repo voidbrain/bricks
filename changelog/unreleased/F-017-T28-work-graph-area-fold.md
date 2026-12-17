@@ -1,0 +1,2 @@
+### Added
+- `bx-work-graph` area folds (F-017-T28, for 𖣂 NERV:F-205-T01): in the graph view, `[(foldedAreas)]` folds an area into one head that keeps its steps counted and opens on click or Enter; `areaFolding` shows a fold button per area; `foldAll()` and `openAll()` serve a host's Collapse all and Expand all; new words `areas`, `step`, `steps`; `foldWorkGraphAreas` and `workGraphFoldId` from the layout. Nothing breaks.
