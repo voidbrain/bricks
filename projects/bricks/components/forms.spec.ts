@@ -94,3 +94,79 @@ describe('form primitives with Angular forms (F-003-T01)', () => {
     expect(host.f.callsign().touched()).toBe(true);
   });
 });
+
+@Component({
+  imports: [BxInput, BxSelect],
+  template: `
+    <bx-input class="dose" ariaLabel="Dose" type="number" inputMode="decimal" [(value)]="dose" />
+    <bx-input class="code" ariaLabel="Code" type="number" [(value)]="code" />
+    <bx-select ariaLabel="Interval" [options]="intervals" [(value)]="interval" />
+  `,
+})
+class NumberHost {
+  readonly dose = signal<number | null>(2.5);
+  readonly code = signal('12');
+  readonly interval = signal<number | null>(6);
+  readonly intervals: readonly SelectOption<number | null>[] = [
+    { value: null, label: 'None' },
+    { value: 6, label: 'Every 6 h' },
+    { value: 12, label: 'Every 12 h' },
+  ];
+}
+
+describe('bx-input and bx-select numbers and empty values (F-077-T01)', () => {
+  it('a number input bound to a number gives numbers, null when emptied, and takes inputmode', async () => {
+    const fixture = TestBed.createComponent(NumberHost);
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const el: HTMLElement = fixture.nativeElement;
+    const dose = el.querySelector<HTMLInputElement>('.dose input')!;
+    expect(dose.value).toBe('2.5');
+    expect(dose.getAttribute('inputmode')).toBe('decimal');
+    expect(el.querySelector('.code input')!.hasAttribute('inputmode')).toBe(false);
+
+    dose.value = '3.75';
+    dose.dispatchEvent(new Event('input'));
+    expect(host.dose()).toBe(3.75);
+    dose.value = '';
+    dose.dispatchEvent(new Event('input'));
+    expect(host.dose()).toBeNull();
+    await fixture.whenStable();
+    expect(dose.value).toBe('');
+  });
+
+  it('a number input bound to a string keeps giving strings', async () => {
+    const fixture = TestBed.createComponent(NumberHost);
+    await fixture.whenStable();
+    const code = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '.code input',
+    )!;
+    code.value = '42';
+    code.dispatchEvent(new Event('input'));
+    expect(fixture.componentInstance.code()).toBe('42');
+  });
+
+  it('bx-select gives back the chosen option’s own number or null', async () => {
+    const fixture = TestBed.createComponent(NumberHost);
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      'bx-select select',
+    )!;
+    expect(select.selectedOptions[0]!.textContent!.trim()).toBe('Every 6 h');
+
+    select.selectedIndex = 2;
+    select.dispatchEvent(new Event('change'));
+    expect(host.interval()).toBe(12);
+    await fixture.whenStable();
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event('change'));
+    expect(host.interval()).toBeNull();
+    await fixture.whenStable();
+    expect(select.selectedOptions[0]!.textContent!.trim()).toBe('None');
+
+    host.interval.set(6);
+    await fixture.whenStable();
+    expect(select.selectedOptions[0]!.textContent!.trim()).toBe('Every 6 h');
+  });
+});

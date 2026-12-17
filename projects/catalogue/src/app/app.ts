@@ -26,7 +26,9 @@ import {
   BxRingMeter,
   BxSelect,
   BxSkeleton,
+  BxSortableActions,
   BxSortableList,
+  BxAppHeader,
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
@@ -100,6 +102,7 @@ import {
   type StackedBarSeries,
   type SelectOption,
   type SortableItem,
+  type AppHeaderLink,
   type TabItem,
   type WorkGraphEdge,
   type WorkGraphHighlight,
@@ -194,7 +197,9 @@ const SPRITE =
     BxRingMeter,
     BxSelect,
     BxSkeleton,
+    BxSortableActions,
     BxSortableList,
+    BxAppHeader,
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
@@ -398,6 +403,18 @@ const SPRITE =
         }
       </div>
 
+      <h3>App header</h3>
+      <!-- F-064-T02: brand left, links right; a plain click emits linkSelect and the host routes. -->
+      <bx-app-header
+        [brand]="appHeaderBrand"
+        [links]="appHeaderLinks"
+        [current]="appHeaderCurrent()"
+        [label]="'Main navigation (' + key + ')'"
+        (linkSelect)="appHeaderCurrent.set($event.id)"
+        data-testid="app-header"
+      />
+      <p class="hint" data-testid="app-header-current">linkSelect: {{ appHeaderCurrent() }}</p>
+
       <h3>Toolbar</h3>
       <!-- F-051-T01: groups on one row apart by a separator; a group moves whole to the next line when out of room. -->
       <bx-toolbar [label]="'Workshop toolbar (' + key + ')'" data-testid="toolbar-demo">
@@ -470,6 +487,25 @@ const SPRITE =
             [(value)]="selectedRoute"
           />
         </div>
+        <div class="field" data-testid="number-input">
+          <label [for]="'dose-' + key">Dose in mg ({{ key }})</label>
+          <bx-input
+            [inputId]="'dose-' + key"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.25"
+            [(value)]="dose"
+          />
+        </div>
+        <div class="field" data-testid="number-select">
+          <label [for]="'interval-' + key">Interval ({{ key }})</label>
+          <bx-select [selectId]="'interval-' + key" [options]="intervalOptions" [(value)]="interval" />
+        </div>
+        <p class="hint" data-testid="number-values">
+          dose {{ dose() === null ? 'empty' : dose() }} · interval
+          {{ interval() === null ? 'none' : interval() }}
+        </p>
         <div class="field">
           <label [for]="'model-' + key">Model combobox ({{ key }})</label>
           <bx-combobox
@@ -1210,7 +1246,14 @@ const SPRITE =
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
         [marks]="calendarMarks()"
-        [lanes]="{ sessions: 'You', nights: 'Night' }"
+        [lanes]="{ sessions: 'You', nights: 'Night', landings: 'Landings' }"
+        [landings]="[
+          { id: 'L-1', date: '2026-12-09', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+          { id: 'L-2', date: '2026-12-09', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+          { id: 'L-3', date: '2026-12-08', kind: 'train', prs: 2, at: '09:10', state: 'merged' },
+          { id: 'L-4', date: '2026-12-10', kind: 'train', prs: 4, at: '11:00', state: 'running' },
+        ]"
+        (landingSelect)="calendarEvent.set('landing: ' + $event.id)"
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
@@ -1299,6 +1342,21 @@ const SPRITE =
         (orderChange)="applySortableOrder($event)"
       />
       <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+      <bx-sortable-list
+        [label]="'Day 1 stops (' + key + ')'"
+        [items]="tripStops()"
+        (orderChange)="applyTripStopOrder($event)"
+        data-testid="sortable-actions"
+      >
+        <ng-template bxSortableActions let-item>
+          <bx-icon-button
+            icon="close"
+            size="sm"
+            [label]="'Remove ' + item.label"
+            (click)="removeTripStop(item.id)"
+          />
+        </ng-template>
+      </bx-sortable-list>
 
       <h3>List row</h3>
       <div class="bx-stack bx-gap-2" data-testid="list-rows">
@@ -2026,6 +2084,14 @@ export class App {
   ];
   protected readonly buttonVariants = BUTTON_VARIANTS;
   protected readonly filterText = signal('relay-01');
+  /** F-077-T01: a number input and a select of numbers, both empty as null. */
+  protected readonly dose = signal<number | null>(2.5);
+  protected readonly interval = signal<number | null>(6);
+  protected readonly intervalOptions: readonly SelectOption<number | null>[] = [
+    { value: null, label: 'None' },
+    { value: 6, label: 'Every 6 h' },
+    { value: 12, label: 'Every 12 h' },
+  ];
   protected readonly selectedChannel = signal('ch-1');
   protected readonly channelOptions: readonly SelectOption[] = [
     { value: 'ch-1', label: 'Primary channel' },
@@ -2977,6 +3043,19 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-064-T02: the app header sample's brand and links; the selected one becomes current. */
+  protected readonly appHeaderBrand: AppHeaderLink = { id: 'home', label: 'Atlas', href: '#home' };
+  protected readonly appHeaderLinks: readonly AppHeaderLink[] = [
+    { id: 'places', label: 'Places', href: '#places' },
+    { id: 'trips', label: 'Trips', href: '#trips' },
+  ];
+  protected readonly appHeaderCurrent = signal('places');
+  /** F-007-T04: a day's stops with a Remove action on each row (Hobo's trip days). */
+  protected readonly tripStops = signal<readonly SortableItem[]>([
+    { id: 'harbour', label: 'Old harbour', detail: '09:00' },
+    { id: 'market', label: 'Covered market', detail: '11:30' },
+    { id: 'tower', label: 'Clock tower' },
+  ]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
   protected readonly ganttSelected = signal('');
@@ -3672,6 +3751,13 @@ export class App {
     const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
     this.sortableItems.set(ids.map((id) => byId.get(id)!));
     this.sortableOrder.set(ids);
+  }
+  protected applyTripStopOrder(ids: readonly string[]): void {
+    const byId = new Map(this.tripStops().map((item) => [item.id, item]));
+    this.tripStops.set(ids.map((id) => byId.get(id)!));
+  }
+  protected removeTripStop(id: string): void {
+    this.tripStops.update((stops) => stops.filter((stop) => stop.id !== id));
   }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */
