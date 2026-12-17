@@ -6,7 +6,8 @@
   "goal": "The browser suite can hang for hours: CI has no time limit, so a stuck run blocks the landing lane",
   "status": "planned",
   "acceptance": [
-    "ci.yml sets timeout-minutes on the check job (about 1.5x main's slowest run) and on the browser step; a hung run fails and reports instead of waiting; the cause of the hang is found (the Browser report on failure step saves the trace)."
+    "ci.yml sets timeout-minutes on the check job (about 1.5x main's slowest run) and on the browser step; a hung run fails and reports instead of waiting; the cause of the hang is found (the Browser report on failure step saves the trace).",
+    "2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains: ci.yml has no timeout-minutes, so a real hang would wait up to 6 h."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,9 +39,5 @@
   ],
   "areas": [
     "maintenance"
-  ],
-  "priority": null,
-  "notes": [
-    "2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains: ci.yml has no timeout-minutes, so a real hang would wait up to 6 h."
   ]
 }
