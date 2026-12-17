@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 259.5 h agent + 0.25 h owner across 160 open steps of 48 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 262 h agent + 0.25 h owner across 161 open steps of 48 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -227,6 +227,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-080"></a>[🐞 B-080](#top)
+
+**A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-080-T01 — A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-17: trains #473 and #476 ran the browser suite (axe in every theme, tokens, keyboard, 320 px; ~600 tests) for 60 min to 2 h in one job on a shared runner; one lander lands one train at a time, so Bricks lands at most ~5 PRs an hour, slower than agents opened them (23 open, NERV queue C paused at the 20 limit). Owner 2026-12-17: 'ok' to sharding. |
+| **Reproduce** | gh run list -R voidbrain/bricks --workflow ci.yml: check runs of 60-120 min. |
+| **Check** | The browser suite runs in 3-4 parallel shard jobs, each with its own report and trace on failure; a required 'check' still reports one result for branch protection (a final job needing all shards); main's run time measured before and after (target ~25 min); a time limit per shard about 1.5x its slowest run (with B-079); the same tests run. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-080-t01"></a>B-080-T01 — A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job | — | 0 h | 2.5 h | Planned | maintenance | [PR #480](https://github.com/voidbrain/bricks/pull/480) browser suite in four shards |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-080.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-080-T01: [PR #480](https://github.com/voidbrain/bricks/pull/480) browser suite in four shards. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
 
 </details>
 

@@ -1,8 +1,10 @@
 name: CI
 
 # Every pull request and every push to main: harness checks, lint, format, unit tests, type check, the library and
-# catalogue builds, and the browser suite (axe in every theme) on the built catalogue. One job, `check`, which branch
-# protection requires.
+# catalogue builds, and the browser suite (axe in every theme) on the built catalogue. Project layout (B-080-T01): the
+# `verify` job runs every non-browser step once, five `browser` jobs run the browser suite at the same time (four
+# catalogue shards and the other spec files), and the `check` job, which branch protection requires, passes only when
+# all of them passed.
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
   pull_request:
@@ -21,8 +23,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # about 3 min on main (B-080-T01)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -150,21 +153,6 @@ jobs:
       - name: Build (the package, then the catalogue)
         run: npm run build
 
-      - name: Browser for the axe suite
-        run: npx playwright install --with-deps chromium
-
-      - name: Browser suite (axe in every theme, tokens, keyboard, 320 px)
-        run: npm run test:browser
-
-      - name: Browser report on failure
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-report
-          path: playwright-report
-          if-no-files-found: ignore
-          retention-days: 14
-
       - name: Optional backlog dependency validation
         run: |
           if test -f tools/backlog-dependencies.mjs; then
@@ -176,3 +164,71 @@ jobs:
           if test -f tools/backlog-queue.mjs; then
             node tools/backlog-queue.mjs --check
           fi
+
+  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in four shards
+  # split by test (--fully-parallel), and the other spec files in a fifth job on a fresh browser, as they ran on main: at
+  # the end of a 20 min catalogue shard their eight-axe tests passed their 60 s budget (twice in a row). Both lists come
+  # from the same file, so a new spec file runs in the fifth job; each job builds its own catalogue.
+  browser:
+    name: browser (${{ matrix.part == 'other' && 'other spec files' || format('catalogue {0} of 4', matrix.part) }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40 # about 1.5 times a catalogue shard's 16-26 min (B-079, B-080)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, other]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (the package, then the catalogue)
+        run: npm run build
+
+      - name: Browser for the axe suite
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser suite (axe in every theme, tokens, keyboard, 320 px), part ${{ matrix.part }}
+        env:
+          PART: ${{ matrix.part }}
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
+          if [ "$PART" = other ]; then
+            select=(--test-list-invert "$RUNNER_TEMP/catalogue.list")
+          else
+            select=(--test-list "$RUNNER_TEMP/catalogue.list" --fully-parallel "--shard=$PART/4")
+          fi
+          npm run test:browser -- "${select[@]}" --reporter=line,html --trace=retain-on-failure
+
+      - name: Browser report and traces on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.part }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The required status check: one result for branch protection, failed unless every job above passed.
+  check:
+    needs: [verify, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every CI job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "verify and browser shards: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
