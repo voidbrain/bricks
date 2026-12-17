@@ -61,9 +61,9 @@ describe('BxRiver past batches in no train (F-033-T28)', () => {
 
   it('puts the batch after the day line of its day, after the train groups of earlier days', () => {
     const el = make([past('lone', 'Tue 15', 2), past('in-train', 'Mon 14', 1, 't1'), running]);
-    const order = [...pastZone(el).querySelectorAll('.bx-rv-dayline, .bx-rv-past, bx-batch-band')].map(
-      (n) => n.getAttribute('data-batch-id') ?? n.getAttribute('data-train-id') ?? 'day',
-    );
+    const order = [
+      ...pastZone(el).querySelectorAll('.bx-rv-dayline, [data-train-id], bx-batch-band'),
+    ].map((n) => n.getAttribute('data-batch-id') ?? n.getAttribute('data-train-id') ?? 'day');
     expect(order).toEqual(['day', 't1', 'day', 'lone']);
   });
 
@@ -85,9 +85,9 @@ describe('BxRiver past batches in no train (F-033-T28)', () => {
       el.querySelector(`[data-batch-id="${id}"] .bx-bb-meta`)?.textContent ?? '';
     expect(meta('lone')).not.toContain('h left');
     expect(meta('lone')).toContain('10/10');
-    expect(el.querySelector('[data-batch-id="lone"] .bx-bb')?.getAttribute('aria-label')).not.toContain(
-      'h left',
-    );
+    expect(
+      el.querySelector('[data-batch-id="lone"] .bx-bb')?.getAttribute('aria-label'),
+    ).not.toContain('h left');
     expect(meta('r1')).toContain('8 h left');
   });
 });
