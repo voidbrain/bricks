@@ -1,0 +1,2 @@
+### Added
+- `bx-river` PR cells as NERV's mock (F-033-T36, for 𖣂 NERV F-181-T46): a state icon first (check, circle, clock, error; a failed PR never by colour alone), the PR link bold with no underline, a middle dot before the state word, and optional `RiverPrCell.checksDone` and `checksTotal` that make a running PR say `labels.checksOf` ("checks 4 of 6"). A new `clock` icon. Nothing breaks; a host test reading a cell's whole text sees the icon's space and the middle dot.
