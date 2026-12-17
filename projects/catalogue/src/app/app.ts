@@ -24,6 +24,7 @@ import {
   BxStackedBarChart,
   BxMeter,
   BxRingMeter,
+  BxHeartbeatTrace,
   BxSelect,
   BxSkeleton,
   BxSortableActions,
@@ -200,6 +201,7 @@ const SPRITE =
     BxStackedBarChart,
     BxMeter,
     BxRingMeter,
+    BxHeartbeatTrace,
     BxSelect,
     BxSkeleton,
     BxSortableActions,
@@ -655,6 +657,13 @@ const SPRITE =
         />
         <bx-ring-meter label="Month 91% used" text="M" [value]="91" tone="danger" size="sm" />
         <bx-ring-meter label="Opus week usage unknown" text="O" [value]="null" size="sm" />
+      </div>
+
+      <h3>Heartbeat trace</h3>
+      <div class="bx-stack bx-gap-2" data-testid="heartbeat-traces">
+        <bx-heartbeat-trace label="Relay A heartbeat" [beats]="[0, 900, 1850, 2800, 3700, 4650, 5600, 6500, 7450]" />
+        <bx-heartbeat-trace label="Relay B heartbeat" state="late" [rate]="24" />
+        <bx-heartbeat-trace label="Relay C heartbeat" state="stopped" [rate]="60" />
       </div>
 
       <h3>Disclosure</h3>
@@ -1658,8 +1667,10 @@ const SPRITE =
           [heading]="sideSheet()?.relay + ' (' + key + ')'"
           resizeLabel="Resize the detail"
           (closed)="closeSideSheet(key)"
+          (sideWidth)="sideSheetWidth.set($event)"
         >
           <p class="flush">Queue depth, pairings and the last sync of this relay show here, beside the list.</p>
+          <p class="flush" data-testid="side-sheet-width">Width {{ sideSheetWidth() }} px</p>
         </bx-dialog>
       </div>
 
@@ -3475,6 +3486,8 @@ export class App {
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
+  /** F-006-T26: the open sheet's width, as the sheet tells it. */
+  protected readonly sideSheetWidth = signal<number | null>(null);
   protected readonly timedToast = signal<string | null>(null);
   protected readonly approval = signal('');
   protected readonly emptyAction = signal('');

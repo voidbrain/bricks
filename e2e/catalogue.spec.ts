@@ -362,6 +362,33 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-076-T01: bx-heartbeat-trace says its state in words, stills its sweep under reduced motion, fits 320 px and passes axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const scope = `section[data-bx-theme="${theme}"] [data-testid="heartbeat-traces"]`;
+      const demo = page.locator(scope);
+      await expect(demo.getByRole('img', { name: 'Relay A heartbeat: Alive' })).toBeVisible();
+      await expect(demo.getByRole('img', { name: 'Relay B heartbeat: Late' })).toBeVisible();
+      await expect(demo.getByRole('img', { name: 'Relay C heartbeat: Stopped' })).toBeVisible();
+      await expect(demo.locator('.sweep')).toHaveCount(2);
+      const results = await new AxeBuilder({ page })
+        .include(scope)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    const first = page.locator('[data-testid="heartbeat-traces"]').first();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(first.locator('.sweep').first()).toBeHidden();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await first.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('every theme renders all five form primitives with keyboard operation and focus outline', async ({
     page,
   }) => {
@@ -6752,6 +6779,23 @@ test.describe('catalogue', () => {
     const [s, b] = [await sheet.boundingBox(), await demo.boundingBox()];
     expect(Math.abs(s!.width - b!.width)).toBeLessThanOrEqual(2);
     await expect(sheet.getByRole('separator')).toHaveCount(0);
+  });
+
+  test('F-006-T26: a side sheet tells its host its width when it opens and when it is resized', async ({
+    page,
+  }) => {
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="side-sheet-demo"]');
+    await demo.getByRole('button', { name: 'Relay north (base)' }).click();
+    const sheet = demo.getByRole('dialog');
+    const handle = sheet.getByRole('separator');
+    const width = sheet.getByTestId('side-sheet-width');
+    const start = Number(await handle.getAttribute('aria-valuenow'));
+    await expect(width).toHaveText(`Width ${start} px`);
+    expect(Math.abs((await sheet.boundingBox())!.width - start)).toBeLessThanOrEqual(1);
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(width).toHaveText(`Width ${start + 16} px`);
+    expect(Math.abs((await sheet.boundingBox())!.width - (start + 16))).toBeLessThanOrEqual(1);
   });
 
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003)', async ({
