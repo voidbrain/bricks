@@ -34,7 +34,10 @@ export interface BatchBandStep {
   readonly waitsOnOwner?: boolean;
   /** The step as a full card, for the stacked look. */
   readonly card?: StepCardItem;
-  /** F-033-T14: why a skipped step was skipped, in its tooltip and its name. */
+  /**
+   * F-033-T14: why a skipped step was skipped, in its tooltip and its name; F-033-T35: on a carried step, why it was
+   * skipped in the batch it came from, in its tick's name and title.
+   */
   readonly reason?: string;
   /** F-033-T14: the earlier batch a carried step came from. */
   readonly carriedFrom?: BatchBandLink;
@@ -470,7 +473,7 @@ export class BxBatchBand {
   /**
    * F-033-T09: the steps as step cards (`BatchBandStep.card`) instead of the step icons; F-033-T26: the done ones
    * folded first into "✓ N done", at most `openCards` open ones, the rest in "+ N more"; queued, all folded into
-   * "N steps · H h".
+   * "N steps · H h". F-033-T34: a stacked band whose steps have no cards (a past band) still draws the step icons.
    */
   readonly stacked = input(false);
   /** F-033-T26: how many open steps a stacked band shows as cards. */
@@ -485,25 +488,33 @@ export class BxBatchBand {
   readonly stepOpen = output<string>();
 
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
-  /** One icon per step once a step carries a state; none zoomed out to genes. */
+  /**
+   * One icon per step once a step carries a state; none zoomed out to genes, nor stacked with step cards (F-033-T34:
+   * a stacked band whose steps have no cards, such as a past band, still draws them).
+   */
   protected readonly icons = computed(() => {
     const steps = this.batch().steps;
-    if (this.genes() || this.stacked() || !steps.some((s) => s.state)) return [];
+    if (this.genes() || (this.stacked() && this.cards().length) || !steps.some((s) => s.state))
+      return [];
     const w = this.words();
     return steps.map((s) => {
       const state = s.state ?? 'todo';
+      // F-033-T35: a carried step's reason is the earlier skip's, said as such.
+      const why =
+        s.carriedFrom && s.reason && state !== 'skipped' ? `${w.skipped}: ${s.reason}` : null;
       const extra =
         state === 'skipped'
           ? (s.reason ?? null)
-          : s.owner === 'do'
-            ? w.ownerDo
-            : s.owner === 'decide'
-              ? w.ownerDecide
-              : s.owner
-                ? w.owner
-                : s.waitsOnOwner
-                  ? w.waitsOnOwner
-                  : null;
+          : (why ??
+            (s.owner === 'do'
+              ? w.ownerDo
+              : s.owner === 'decide'
+                ? w.ownerDecide
+                : s.owner
+                  ? w.owner
+                  : s.waitsOnOwner
+                    ? w.waitsOnOwner
+                    : null));
       // B-075-T01: the carry goes in the tick's name: "carried from B·17" or "carried to A·21".
       const carry = s.carriedFrom
         ? `${w.from} ${s.carriedFrom.label}`
