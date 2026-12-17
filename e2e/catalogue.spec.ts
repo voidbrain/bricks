@@ -753,11 +753,14 @@ test.describe('catalogue', () => {
     });
     const page = await context.newPage();
     await page.goto(baseURL ?? 'http://127.0.0.1:4300');
+    // The page settles before the first tap: a tap on a page still loading can land elsewhere (review, 2026-12-17).
+    await page.waitForLoadState('networkidle');
     for (const theme of THEMES) {
       const bar = page.locator(`section[data-bx-theme="${theme}"] [data-testid="icon-buttons"]`);
       const first = bar.locator('bx-icon-button button').first();
       const tip = bar.locator('bx-icon-button [role="tooltip"]').first();
       await first.scrollIntoViewIfNeeded();
+      await expect(first).toBeVisible();
       await first.tap();
       await expect(tip, theme).toBeVisible();
       const results = await new AxeBuilder({ page })

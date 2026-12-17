@@ -36,6 +36,9 @@ let nextId = 0;
     '(focusin)': 'hover()',
     '(focusout)': 'hide()',
     '(pointerdown)': 'tapping = $event.pointerType === "touch"',
+    // A touch that becomes a scroll or a long press sends no click; a key press is never a tap.
+    '(pointercancel)': 'untap()',
+    '(keydown)': 'untap()',
     '(document:pointerdown)': 'outside($event)',
   },
   template: `
@@ -185,6 +188,11 @@ export class BxIconButton {
 
   /** A tap began on this button: the mouse and focus events a browser sends after it do not open the tooltip. */
   protected tapping = false;
+
+  /** A method, not an assignment: a listener that returns false would cancel the key's default (its click). */
+  protected untap(): void {
+    this.tapping = false;
+  }
 
   /** Hover or focus opens the tooltip, unless it comes from a tap (the click toggles it then). */
   protected hover(): void {
