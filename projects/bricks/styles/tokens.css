@@ -197,6 +197,6 @@
   --bx-data-table-sort: var(--bx-accent);
   --bx-filter-bar-gap: var(--bx-space-3);
   --bx-river-max-height: 70vh;
-  --bx-river-column: 15rem;
+  --bx-river-column: 16.5rem;
   --bx-river-gap: 2.5rem;
 }

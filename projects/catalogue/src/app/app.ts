@@ -820,7 +820,13 @@ const SPRITE =
         />
         <bx-batch-band
           [batch]="movedBand"
-          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
+        />
+        <bx-batch-band
+          [batch]="movedBand"
+          [labels]="{ todo: 'da fare', running: 'in corso', done: 'fatto', skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'portato da', to: 'portato a' }"
+          doneLabel="fatti"
+          (stepOpen)="batchEvent.set('passo: ' + $event)"
         />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
@@ -2339,14 +2345,17 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
-  /** F-033-T14: a skipped step with its reason and where it went, and a step carried from an earlier batch. */
+  /**
+   * F-033-T14: a skipped step with its reason and where it went, and steps carried from an earlier batch; B-075-T01:
+   * six carried steps, whose ticks name the carry and stay on one row.
+   */
   protected readonly movedBand: BatchBandItem = {
     id: 'q2-4',
     label: 'Q2·4',
     queue: 'Queue 2',
-    done: 1,
-    total: 3,
-    hoursLeft: 2,
+    done: 2,
+    total: 8,
+    hoursLeft: 6,
     status: 'running',
     steps: [
       { id: 'S-51', state: 'done' },
@@ -2357,6 +2366,11 @@ export class App {
         carriedTo: { id: 'q2-5', label: 'Q2·5' },
       },
       { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-33', state: 'done', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-34', state: 'running', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-35', state: 'todo', carriedFrom: { id: 'q2-2', label: 'Q2·2' } },
+      { id: 'S-36', state: 'todo', owner: 'decide', carriedFrom: { id: 'q2-2', label: 'Q2·2' } },
+      { id: 'S-37', state: 'todo' },
     ],
   };
   protected readonly steppedBand: BatchBandItem = {

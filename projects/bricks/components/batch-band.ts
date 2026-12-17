@@ -199,13 +199,15 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
               [attr.title]="i.name"
               (click)="stepOpen.emit(i.id)"
             >
-              @if (i.icon) {
-                <bx-icon [name]="i.icon" />
-              } @else if (i.face) {
-                <span class="bx-bb-glyph" aria-hidden="true">{{ i.face }}</span>
-              } @else {
-                <span class="bx-bb-skip" aria-hidden="true">↷</span>
-              }
+              <span class="bx-bb-box">
+                @if (i.icon) {
+                  <bx-icon [name]="i.icon" />
+                } @else if (i.face) {
+                  <span class="bx-bb-glyph" aria-hidden="true">{{ i.face }}</span>
+                } @else {
+                  <span class="bx-bb-skip" aria-hidden="true">↷</span>
+                }
+              </span>
             </button>
             @if (i.waitsOnOwner) {
               <span class="bx-bb-you" aria-hidden="true">{{ words().you }}</span>
@@ -330,30 +332,33 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-steps {
       display: flex;
-      gap: var(--bx-space-1);
+      /* B-075-T01: more ticks than fit go to a second row rather than overlap (bx-river's column fits ten). */
+      flex-wrap: wrap;
+      row-gap: var(--bx-space-1);
       margin: 0;
-      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      padding: 0 calc(var(--bx-space-3) - 2px) var(--bx-space-2);
       list-style: none;
     }
     .bx-bb-steps li {
       position: relative;
       display: inline-flex;
-      align-items: center;
-      gap: var(--bx-space-1);
-      min-inline-size: 0;
+      flex: none;
       color: var(--bx-text-muted);
     }
-    /* F-033-T24: each step in one equal box, one row, as NERV's approved mock; B-075-T01: a button, 24 px at least. */
+    /*
+     * B-074-T01, B-075-T01 (owner 2026-12-17, "tick as link"): the tick is a button, a 24 px target (WCAG 2.5.8) with
+     * no gap between targets; the box it draws stays as NERV's approved mock (F-033-T24): 1.25 rem, so the 2 px either
+     * side is the gap between boxes, and ten ticks fit the river's column on one row.
+     */
     .bx-bb-tick {
       display: inline-grid;
       flex: none;
       place-items: center;
-      inline-size: 1.5rem;
-      block-size: 1.5rem;
-      box-sizing: border-box;
+      inline-size: 24px;
+      block-size: 24px;
       margin: 0;
       padding: 0;
-      border: var(--bx-line-width) solid var(--bx-border);
+      border: 0;
       border-radius: var(--bx-radius-sm);
       background: transparent;
       color: inherit;
@@ -363,19 +368,32 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-tick:focus-visible {
       outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
-      outline-offset: 2px;
+      outline-offset: 0;
     }
-    li[data-state='done'] .bx-bb-tick {
+    /* F-033-T24: each step in one equal box, one row, as NERV's approved mock. */
+    .bx-bb-box {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+    }
+    .bx-bb-tick:hover .bx-bb-box {
+      border-color: var(--bx-accent);
+    }
+    li[data-state='done'] .bx-bb-box {
       border-color: var(--bx-ok);
       background: color-mix(in srgb, var(--bx-ok) 20%, var(--bx-surface));
       color: var(--bx-text);
     }
-    li[data-state='running'] .bx-bb-tick {
+    li[data-state='running'] .bx-bb-box {
       border-color: var(--bx-accent);
       box-shadow: 0 0 0 var(--bx-line-width) var(--bx-accent);
       color: var(--bx-text);
     }
-    li[data-owner] .bx-bb-tick {
+    li[data-owner] .bx-bb-box {
       border-color: var(--bx-series-violet);
       color: var(--bx-warn);
     }
