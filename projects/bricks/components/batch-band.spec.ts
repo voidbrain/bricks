@@ -158,7 +158,8 @@ describe('BxBatchBand', () => {
       'todo',
       'todo',
     ]);
-    expect(items.map((i) => i.querySelector('bx-icon svg')?.getAttribute('aria-label'))).toEqual([
+    // B-074-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): the name is the tick button's, not the icon's.
+    expect(items.map((i) => i.querySelector('.bx-bb-tick')?.getAttribute('aria-label'))).toEqual([
       'S-1: done',
       'S-2: running',
       'S-3: to do, yours',
@@ -193,7 +194,8 @@ describe('BxBatchBand', () => {
       },
     });
     expect(el.querySelector('ul.bx-bb-steps')?.getAttribute('aria-label')).toBe('Passi');
-    const names = [...el.querySelectorAll('ul.bx-bb-steps bx-icon svg')].map((i) =>
+    // B-074-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): the name is the tick button's, not the icon's.
+    const names = [...el.querySelectorAll('ul.bx-bb-steps .bx-bb-tick')].map((i) =>
       i.getAttribute('aria-label'),
     );
     expect(names).toEqual([
@@ -323,9 +325,14 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(skipped.getAttribute('data-state')).toBe('skipped');
     expect(skipped.querySelector('.bx-bb-skip')?.textContent?.trim()).toBe('↷');
     expect(skipped.querySelector('.bx-bb-skip')?.getAttribute('aria-hidden')).toBe('true');
-    expect(skipped.getAttribute('title')).toBe('S-5: skipped, needs an owner decision');
-    expect(skipped.querySelector('.bx-bb-sr')?.textContent?.trim()).toBe(
-      'S-5: skipped, needs an owner decision',
+    // B-074-T01, B-075-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): the tick button carries the
+    // title and the name, the carry included.
+    const tick = skipped.querySelector('.bx-bb-tick')!;
+    expect(tick.getAttribute('title')).toBe(
+      'S-5: skipped, needs an owner decision, carried to Q1·8',
+    );
+    expect(tick.getAttribute('aria-label')).toBe(
+      'S-5: skipped, needs an owner decision, carried to Q1·8',
     );
     const text = button(el).textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('4 done, 2 skipped of 6');
@@ -334,32 +341,40 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(button(make({}).el).textContent).toContain('6/10 done');
   });
 
-  it('a carried step says where it came from, a skipped one where it went; each emits itemSelect with both ids', () => {
+  // B-075-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): no "from"/"to" text link and no
+  // itemSelect: the tick names where the step went and emits stepOpen; the host opens the step.
+  it('a carried tick names where the step came from, a skipped one where it went; each emits stepOpen', () => {
     const { el, fixture } = make({ batch: moved });
-    const selected: unknown[] = [];
-    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
-    const links = [...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps button.bx-bb-carry')];
-    expect(links.map((b) => b.textContent!.trim())).toEqual(['to Q1·8', 'from Q1·6']);
-    links[0]!.click();
-    links[1]!.click();
-    expect(selected).toEqual([
-      { step: 'S-5', batch: 'q1-8' },
-      { step: 'S-7', batch: 'q1-6' },
-    ]);
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    const ticks = [...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps button.bx-bb-tick')];
+    expect(ticks[6]!.getAttribute('title')).toBe('S-7: to do, carried from Q1·6');
+    expect(el.querySelector('.bx-bb-carry')).toBeNull();
+    ticks[4]!.click();
+    ticks[6]!.click();
+    expect(opened).toEqual(['S-5', 'S-7']);
   });
 
   it('takes the words through its labels input', () => {
     const { el } = make({
       batch: moved,
       doneLabel: 'fatti',
-      labels: { skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'da', to: 'a' },
+      labels: {
+        skipped: 'saltato',
+        skippedCount: 'saltati',
+        of: 'su',
+        from: 'portato da',
+        to: 'portato a',
+      },
     });
     expect(button(el).textContent!.replace(/\s+/g, ' ')).toContain('4 fatti, 2 saltati su 6');
-    const links = [...el.querySelectorAll('button.bx-bb-carry')].map((b) => b.textContent!.trim());
-    expect(links).toEqual(['a Q1·8', 'da Q1·6']);
-    expect(el.querySelectorAll('ul.bx-bb-steps li')[5]!.getAttribute('title')).toBe(
-      'S-6: saltato, context ran out',
+    // B-075-T01 (owner 2026-12-17): the carry words sit in the tick's title, not in a text link.
+    const titles = [...el.querySelectorAll('ul.bx-bb-steps .bx-bb-tick')].map((t) =>
+      t.getAttribute('title'),
     );
+    expect(titles[4]).toBe('S-5: saltato, needs an owner decision, portato a Q1·8');
+    expect(titles[5]).toBe('S-6: saltato, context ran out');
+    expect(titles[6]).toBe('S-7: to do, portato da Q1·6');
   });
 });
 
@@ -435,14 +450,9 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
     expect(paths(ticks[2])).toEqual(iconPaths('owner-check'));
     expect(paths(ticks[3])).toEqual(iconPaths('circle'));
     expect(ticks[4]!.textContent).toContain('↷');
-    // The state stays in each step's name, never in the shape or colour alone.
-    expect(
-      ticks.map(
-        (t) =>
-          t.querySelector('svg')?.getAttribute('aria-label') ??
-          t.querySelector('.bx-bb-sr')?.textContent?.trim(),
-      ),
-    ).toEqual([
+    // The state stays in each step's name, never in the shape or colour alone. B-074-T01 (owner 2026-12-17): the
+    // name is the tick button's.
+    expect(ticks.map((t) => t.getAttribute('aria-label'))).toEqual([
       'S-1: done',
       'S-2: running',
       'S-3: to do, yours',
@@ -470,9 +480,8 @@ describe('BxBatchBand owner kinds (F-074-T01)', () => {
     [...el.querySelectorAll('ul.bx-bb-steps li')].map((li) => ({
       glyph: li.querySelector('.bx-bb-glyph')?.textContent?.trim() ?? null,
       hidden: li.querySelector('.bx-bb-glyph')?.getAttribute('aria-hidden') ?? null,
-      name:
-        li.querySelector('bx-icon svg')?.getAttribute('aria-label') ??
-        li.querySelector('.bx-bb-sr')?.textContent?.trim(),
+      // B-074-T01 (owner 2026-12-17): the name is the tick button's.
+      name: li.querySelector('.bx-bb-tick')?.getAttribute('aria-label'),
       owner: li.hasAttribute('data-owner'),
     }));
 
