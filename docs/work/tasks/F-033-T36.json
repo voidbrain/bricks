@@ -4,9 +4,10 @@
   "parent": "F-033",
   "title": "bx-river PR cell as NERV's mock: a state icon first, the project icon, a plain link, a middle dot before the state, checks N of M",
   "goal": "bx-river PR cell as NERV's mock: a state icon first, the project icon, a plain link, a middle dot before the state, checks N of M",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "For 𖣂 NERV:F-181-T46 (NERV's Landing PR chips against mock2-1440.png): each PR cell starts with its state icon (passed, running, waiting; failed has its own mark, never colour alone), then the project icon, the PR id as a link opening a new tab that is not underlined, its title, then a middle dot and the state word; a running PR with optional job counts (RiverPrCell.checksDone, checksTotal) says 'checks N of M' from labels.checksOf; spec committed failing first; axe clean in every theme; catalogue words in English and Italian"
+    "For 𖣂 NERV:F-181-T46 (NERV's Landing PR chips against mock2-1440.png): each PR cell starts with its state icon (passed, running, waiting; failed has its own mark, never colour alone), then the project icon, the PR id as a link opening a new tab that is not underlined, its title, then a middle dot and the state word; a running PR with optional job counts (RiverPrCell.checksDone, checksTotal) says 'checks N of M' from labels.checksOf; spec committed failing first; axe clean in every theme; catalogue words in English and Italian",
+    "2026-12-18, closed (derived closing, F-034-T02): #451 merged 2026-12-17, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
