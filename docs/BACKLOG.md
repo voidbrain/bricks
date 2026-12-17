@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 257 h agent + 0.25 h owner across 154 open steps of 48 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 260 h agent + 0.25 h owner across 157 open steps of 48 features and 37 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -865,6 +865,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-077"></a>[🐞 B-077](#top)
+
+**A step card's meta line runs past the card's edge**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-077-T01 — A step card's meta line runs past the card's edge (Planned).
+
+| | |
+|---|---|
+| **Issue** | Seen 2026-12-17 in 𖣂 NERV#1878's screenshot (River, a carried step card in a batch band): the meta line 'code · skipped in A·1: waits on a design · to do · 1 h · ~12:00' runs past the card's right edge. It did so before NERV#1878 too. |
+| **Reproduce** | bx-step-card at size row inside a 300 px batch band with a long meta line. |
+| **Check** | A failing spec first: the meta line stays inside the card (wraps or ellipsis with the full text in its title), en and it, at 390 and 1440 px |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-077-t01"></a>B-077-T01 — A step card's meta line runs past the card's edge | — | 0 h | 1 h | Planned | library | [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-077.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-077-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
 ### <a id="f-036"></a>[✨ F-036](#top)
 
 **The surface contract as a framework-free entry point**
@@ -1367,6 +1408,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-16 |
 | Verification | Pending |
 | Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="b-076"></a>[🐞 B-076](#top)
+
+**bx-river-pool draws a collapsed group's milestones and cuts long time labels**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-076-T01 — bx-river-pool draws a collapsed group's milestones and cuts long time labels (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by 𖣂 NERV:B-435-T03 (NERV#1879, 2026-12-17; owner: 'why minimized days still show tasks?', 'word cut out'): a collapsed group still shows its milestone rows, and the time column is a fixed 6rem (the line at 6.5rem), so 'tomorrow ~02:05' loses its start. NERV works around both (openMilestones; a wrapped label) until this lands. |
+| **Reproduce** | bx-river-pool with a collapsed group that has milestones, and a time label longer than 6rem (en 'tomorrow ~23:00 ▾', it 'la prossima settimana ▸'). |
+| **Check** | A failing spec first: a collapsed group draws no milestone row; the time column and its line size to the longest label, uncut, en and it, at 390 and 1440 px |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-076-t01"></a>B-076-T01 — bx-river-pool draws a collapsed group's milestones and cuts long time labels | — | 0 h | 1.5 h | Planned | library | [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-076.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-076-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
 
 </details>
 
@@ -2683,6 +2765,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="b-078"></a>[🐞 B-078](#top)
+
+**Two focus rings name a --bx-focus-ring token no theme defines**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-078-T01 — Two focus rings name a --bx-focus-ring token no theme defines (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found by the review of #469 (2026-12-17): batch-band.ts:301 and toolbar.ts:204 draw focus with var(--bx-focus-ring, var(--bx-accent)); no theme defines --bx-focus-ring (they define --bx-focus), so the ring is always the accent, not the theme's focus colour, and overrides foundations.css:9-11. |
+| **Reproduce** | Focus the batch band's head button or a toolbar control in the eva theme: the ring is the accent, not --bx-focus. |
+| **Check** | A failing spec first: both rings compute to the theme's --bx-focus in every theme |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-078-t01"></a>B-078-T01 — Two focus rings name a --bx-focus-ring token no theme defines | — | 0 h | 0.5 h | Planned | library | [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-078.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-078-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-17 |
+| Verification | Pending |
+| Reviewed | 2026-12-17 |
 
 </details>
 
