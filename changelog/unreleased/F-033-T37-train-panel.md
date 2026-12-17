@@ -1,0 +1,2 @@
+### Added
+- `bx-train-panel` (F-033-T37, for 𖣂 NERV B-356-T01): a train's detail beside the river, opened from `bx-river`'s `trainOpen`: its project and label, checks, start and merge time in words, each PR as a link opening a new tab (with the `newTab` words) with its state icon and word, and the batches it carried; Close and Escape emit `closed`. `bx-river`'s new `focusTrain(id)` puts focus back on the train's head when the panel closes. Nothing breaks.
