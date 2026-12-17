@@ -143,11 +143,11 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { placeholder, samples, status as statusSample } from './samples';
+import { placeholder, samples, status as statusSample, wiringSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -223,6 +223,7 @@ const SPRITE =
     BxStat,
     BxSwipeConfirm,
     BxFileDrop,
+    BxWiringBoard,
     BxPhotoStrip,
     BxEditTable,
     BxMarkdownEditor,
@@ -635,6 +636,12 @@ const SPRITE =
         />
         <p class="hint" aria-live="polite">Taken: {{ filesTaken() || 'none' }}</p>
         <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
+      </div>
+
+      <h3>Wiring board</h3>
+      <div class="wiring-demo" data-testid="wiring-board">
+        <bx-wiring-board [board]="wiringFor(key)" (changed)="wiringEvent.set($event.op)" />
+        <p class="hint" aria-live="polite">Last edit: {{ wiringEvent() || 'none' }}</p>
       </div>
 
       <h3>Photo strip</h3>
@@ -4265,4 +4272,10 @@ export class App {
   protected samplesFor(key: string) {
     return this.byKey.get(key) ?? [];
   }
+  /** F-043-T03: one wiring sample per section, so each board's title names its section. */
+  private readonly wiringByKey = new Map([...THEMES, 'variant'].map((k) => [k, wiringSample(k)]));
+  protected wiringFor(key: string) {
+    return this.wiringByKey.get(key);
+  }
+  protected readonly wiringEvent = signal('');
 }
