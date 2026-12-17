@@ -12,13 +12,18 @@ import { BxIcon } from './icon';
   imports: [BxIcon],
   template: `
     <details class="disclosure" [open]="open()" (toggle)="onToggle($event)">
-      <summary class="summary">
-        <bx-icon class="chevron" name="chevron-right" />
+      <summary class="summary" [attr.data-marker-end]="markerEnd() ? '' : null">
+        @if (!markerEnd()) {
+          <bx-icon class="chevron" name="chevron-right" />
+        }
         @if (summary()) {
           <span class="text">{{ summary() }}</span>
         } @else {
           <!-- F-058-T01: a summary of the host's own markup (a timeline action row) in place of the words. -->
           <ng-content select="[bx-disclosure-summary]" />
+        }
+        @if (markerEnd()) {
+          <bx-icon class="chevron" name="chevron-right" />
         }
       </summary>
       <div class="content"><ng-content /></div>
@@ -57,6 +62,8 @@ import { BxIcon } from './icon';
 export class BxDisclosure {
   /** The summary line's words; empty, the content marked `bx-disclosure-summary` is the summary (F-058-T01). */
   readonly summary = input<string>('');
+  /** F-033-T30: the chevron after the summary text ("✓ 6 done ▸"), as NERV's River mock. */
+  readonly markerEnd = input(false);
   readonly open = model(false);
 
   protected onToggle(event: Event): void {

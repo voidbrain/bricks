@@ -59,8 +59,15 @@
       "note": "recorded"
     },
     {
+      "pr": 481,
+      "note": "dependency"
+    },
+    {
       "pr": 416,
       "note": "implementation"
     }
+  ],
+  "notes": [
+    "2026-12-17 (coordinator, landing #416): #481 had made xterm a `dependencies` entry; #416's reviewed design wins: optional peers and the `@voidbrain/bricks/terminal` entry. The merge drops #481's dependencies, its allowedNonPeerDependencies and its changelog fragment (the terminal fragment says it). A host installs xterm when it first uses bx-terminal (NERV:F-174-T02/T03)."
   ]
 }

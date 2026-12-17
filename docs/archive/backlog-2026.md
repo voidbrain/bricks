@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 3 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 0 | 4 |
 | [2026-12-07 – 2026-12-13](#archive-week-2026-12-07) | 15 | 19 |
 | [2026-11-30 – 2026-12-06](#archive-week-2026-11-30) | 17 | 6 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 1 | 1 |
@@ -2143,6 +2143,21 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 ## Closed 2026-12-15
 
+### B-068
+
+**Search popover axe test (B-015-T01) runs past its 30 s timeout on CI**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-15: Fix merged in #403 (bd4b2b8e, 90 s timeout on the search popover axe test); CI on main d1579bec run 49571523248 green, Browser suite included. No review: records-only closure; the one-line fix merged in #403.
+
+| | |
+|---|---|
+| **Issue** | e2e/catalogue.spec.ts 'search popover (B-015-T01)' runs axe three times in each theme (12 passes over the catalogue page) and since 2026-12-15 (main at 09050d69, after #330) it exceeds Playwright's 30 s test timeout on CI runners; the page is then closed mid-axe ('browserContext.newPage: Target page, context or browser has been closed'). It failed on main (run 49489607601) and on nine PR and train runs that day, blocking every landing. |
+| **Reproduce** | Run CI on main at 09050d69 or later: the Browser suite fails with 'Test timeout of 30000ms exceeded' in that test. |
+| **Check** | The test gets the same 90 s budget as the other every-theme axe groups, and the Browser suite passes on CI for main. |
 ### B-044
 
 **bx-calendar: a planner chip's start time overflows its 37 px chip**
@@ -2162,6 +2177,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
+**Next action / closure evidence:** Closed 2026-12-15: Fix merged in #403 (bd4b2b8e, 90 s timeout on the search popover axe test); CI on main d1579bec run 49571523248 green, Browser suite included. No review: records-only closure; the one-line fix merged in #403. 2026-12-15: opened; first step B-068-T01.
 **Next action / closure evidence:** Closed 2026-12-15: B-044-T02 decided, not fixed: owner "b" in chat accepts side-by-side planner chips under 24 px in a ~320 px column (target-size and overlapped-time contrast accepted there; the 390 px mock of F-033-T25 stays); stacking fix tried on #426 and reverted; recorded in #428. No test: not fixed by owner decision. 2026-12-15: owner decision in chat (briefed as 2026-12-16 ~00:05; machine clock 2026-12-15) on B-044-T02: "b" = keep the two calendar chips side by side under 24 px; the overlap when the planner sits in a ~320 px column (day cells ~36-55 px) is accepted; the approved mock at 390 px (F-033-T25) stays as is. Finding (side-by-side screenshots of Queue BM, not committed): the reverted stacking fix (calendar.ts container query '(max-width: 2.75em) or (width < 52px)') did not stack the chips, because a planner cell has aspect-ratio 1 and is a size container, so the cell widened instead, and it broke the 390 px mock. B-044-T02 closed as decided, not fixed; accepted axe exception: target-size and the undecided contrast of an overlapped chip time in a planner cell narrower than two 24 px chips (the catalogue's axe checks keep no exception list, so none is added). The question was recorded on queue/bm-1215 (#426). 2026-12-14: B-044-T02 candidate fix in #375 (the time paints above the night chip's state words). Its browser test passes on main too: at a 320 px viewport the catalogue hides the time (B-044-T01), and no viewport from 340 to 1400 px leaves contrast undecided, so the catalogue does not reproduce NERV's column. Stays planned until 𖣂 NERV:B-326-T01 passes on a release with it. 2026-12-12: B-044-T01 implemented (Queue B batch 18; browser test failing first, every theme, axe, 320 px; no release); then 𖣂 NERV:B-326-T01 passes {start, end}. 2026-12-12: opened; first step B-044-T01. PR / evidence: Recorded in [#278](https://github.com/voidbrain/bricks/pull/278)
 
 **Estimates:** No remaining effort.
@@ -2171,6 +2187,9 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | PR / evidence | — |
 | Components | — |
 | Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 | Opened | 2026-12-12 |
 | Verification | Pending |
 | Reviewed | 2026-12-12 |

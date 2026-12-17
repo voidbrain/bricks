@@ -656,7 +656,11 @@ export const WORK_GRAPH_AREA_COLORS = [
   'accent',
   'text-muted',
 ] as const;
-export type WorkGraphAreaColor = (typeof WORK_GRAPH_AREA_COLORS)[number];
+/**
+ * F-033-T30: `series-violet` is a slot a host may pick (NERV edges an owner check's card in it), outside the area cycle
+ * above, so no area's colour changes.
+ */
+export type WorkGraphAreaColor = (typeof WORK_GRAPH_AREA_COLORS)[number] | 'series-violet';
 
 export const WORK_GRAPH_AREA_PATTERNS = [
   'solid',
