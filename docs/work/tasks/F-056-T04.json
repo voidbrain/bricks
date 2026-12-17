@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-056-T04",
+  "parent": "F-056",
+  "title": "bx-floating-panel: a cancelled drag does not swallow the next key on the title bar",
+  "goal": "Fix the SHOULD finding of #459's review on F-056-T01",
+  "status": "planned",
+  "acceptance": [
+    "After a drag that ends in pointercancel, Enter or Space on the title bar minimises the panel; unit test committed failing first",
+    "The title button names what it controls (aria-controls) and tells that arrow keys move the panel"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 478,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

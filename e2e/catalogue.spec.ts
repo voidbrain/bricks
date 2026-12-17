@@ -2106,8 +2106,9 @@ test.describe('catalogue', () => {
       await expect(ticks.getByRole('button', { name: 'S-45: da fare, aspetta te' })).toBeVisible();
       await expect(stacked.locator('.bx-bb-steps')).toHaveCount(0);
       await expect(stacked.locator('.bx-bb-stack > bx-step-card')).toHaveCount(2);
-      // Owner 2026-12-11: the band keeps its progress bar beside the step icons.
-      await expect(stacked.locator('bx-meter[role="meter"]')).toHaveAttribute('aria-valuenow', '2');
+      // F-033-T30 (deliberate change, NERV's mock B·7; owner 2026-12-14: a folded band keeps its bar): a stacked
+      // band has no bar.
+      await expect(stacked.locator('bx-meter')).toHaveCount(0);
       await expect(stacked.getByRole('button', { name: /2\/5 done/ })).toBeVisible();
       await stacked.locator('.bx-bb-stack summary').first().click();
       await expect(stacked.locator('.bx-bb-stack bx-disclosure bx-step-card')).toHaveCount(3);
@@ -2750,6 +2751,39 @@ test.describe('catalogue', () => {
       });
   });
 
+  test('bx-popover (F-061-T02): opens under its opener, Escape returns focus, a click outside closes it; axe open in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="popover"]`);
+      await demo.scrollIntoViewIfNeeded();
+      const opener = demo.getByRole('button', { name: 'Sort' });
+      const pop = demo.getByRole('group', { name: 'Sort by' });
+      await expect(pop).toBeHidden();
+      await opener.click();
+      await expect(opener).toHaveAttribute('aria-expanded', 'true');
+      await expect(pop).toBeVisible();
+      const o = (await opener.boundingBox())!;
+      const p = (await pop.boundingBox())!;
+      expect(p.y).toBeGreaterThanOrEqual(o.y + o.height - 1);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="popover"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await pop.getByRole('button', { name: 'Oldest first' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(pop).toBeHidden();
+      await expect(opener).toBeFocused();
+      await opener.click();
+      await page.mouse.click(2, 2);
+      await expect(pop).toBeHidden();
+    }
+  });
+
   test('bx-filter-chip (F-061-T01): at 320 px the open panel fits the phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const demo = page.locator('[data-testid="filter-chip"]').first();
@@ -3295,6 +3329,56 @@ test.describe('catalogue', () => {
         });
   });
 
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a past batch in no train under a day line for its day, after the train
+  // of that day; a past band leaves out hours left.
+  test.describe('river past batch with no train (F-033-T28)', () => {
+    failPastHalfBudget();
+    for (const width of [1440, 320])
+      for (const theme of THEMES)
+        test(`under its day line in time order, no hours left, axe clean in ${theme} at ${width} px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+          await river.scrollIntoViewIfNeeded();
+          const past = river.locator('[data-zone="past"]');
+          await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
+          const order = await past
+            .locator('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')
+            .evaluateAll((nodes) =>
+              nodes.map(
+                (n) =>
+                  n.getAttribute('data-train-id') ??
+                  n.getAttribute('data-past-day') ??
+                  n.textContent?.trim(),
+              ),
+            );
+          expect(order).toEqual(['Tue 9 Dec', 't-1', 'Tue 9 Dec']);
+          // Its own heading and separator, so it does not read as the train row's content.
+          const loose = past.locator('.bx-rv-past-day .bx-rv-past-loose');
+          await expect(loose).toHaveText('Not in a train');
+          await expect(loose).toHaveCSS('border-top-style', 'dashed');
+          const band = past
+            .getByRole('group', { name: 'Tue 9 Dec' })
+            .locator('[data-batch-id="r-8"]');
+          await expect(band).toBeVisible();
+          await expect(band).toContainText('10/10 fatti');
+          await expect(band).not.toContainText('h rimaste');
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} at ${width}`,
+          ).toEqual([]);
+        });
+  });
+
   test.describe('river Landing as the mock (F-033-T27)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
@@ -3398,6 +3482,101 @@ test.describe('catalogue', () => {
         });
   });
 
+  // F-033-T30, F-033-T31, B-061 (owner 2026-12-14 on NERV's River against mock2-1440.png).
+  test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`running outlines, kind edges, the owner face, bare to-do ticks, a Stack per band; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river-mock"]');
+        await river.scrollIntoViewIfNeeded();
+        const token = (name: string) =>
+          section.evaluate((s, n) => {
+            const probe = document.createElement('span');
+            probe.style.color = `var(${n})`;
+            s.appendChild(probe);
+            const c = getComputedStyle(probe).color;
+            probe.remove();
+            return c;
+          }, name);
+        const accent = await token('--bx-accent');
+        const b7 = river.locator('bx-batch-band[data-batch-id="m-b7"]');
+        // A stacked band: no meter, no note; the running frame and the step now's card in the accent.
+        await expect(b7.locator('bx-meter')).toHaveCount(0);
+        await expect(b7.locator('.bx-bb-note')).toHaveCount(0);
+        // The one-line head whole in the mock's 240 px column (owner 2026-12-14: cut after "6/10" before); the
+        // monospace themes (eva, simple) still cut it with an ellipsis, every word in its name.
+        if (theme === 'base' || theme === 'plain')
+          expect(
+            await b7.locator('.bx-bb-meta').evaluate((m) => m.scrollWidth <= m.clientWidth),
+          ).toBe(true);
+        await expect(b7.locator('.bx-bb-frame')).toHaveCSS('border-top-color', accent);
+        const cards = b7.locator('.bx-bb-stack > bx-step-card .bx-sc');
+        await expect(cards.first()).toHaveCSS('border-top-color', accent);
+        await expect(cards.nth(1)).not.toHaveCSS('border-top-color', accent);
+        // Each card's edge in its kind's colour, the step now's kept under its outline.
+        const edges = await cards.evaluateAll((els) =>
+          els.map((e) => getComputedStyle(e).borderLeftColor),
+        );
+        expect(edges).toEqual([
+          await token('--bx-series-blue'),
+          await token('--bx-series-green'),
+          await token('--bx-series-violet'),
+          await token('--bx-series-blue'),
+        ]);
+        // The owner's card: the face before the mark.
+        await expect(
+          cards.nth(2).locator('.bx-sc-line').first().locator(':scope > *').first(),
+        ).toHaveClass(/bx-sc-owner/);
+        // A queued band stays dashed.
+        await expect(river.locator('bx-batch-band[data-batch-id="m-b8"] .bx-bb-frame')).toHaveCSS(
+          'border-top-style',
+          'dashed',
+        );
+        // Ticks: a step to do is a bare circle; done and the step now are framed (the box inside the tick button,
+        // B-074-T01).
+        const a14 = river.locator('bx-batch-band[data-batch-id="m-a14"]');
+        const frame = (state: string) =>
+          a14
+            .locator(`.bx-bb-steps li[data-state="${state}"]:not([data-owner]) .bx-bb-box`)
+            .first()
+            .evaluate((e) => getComputedStyle(e).borderTopColor);
+        expect(await frame('todo')).toBe('rgba(0, 0, 0, 0)');
+        expect(await frame('done')).not.toBe('rgba(0, 0, 0, 0)');
+        expect(await frame('running')).toBe(accent);
+        // No Stack on the heads; each band has its own toggle, pressed on a stacked band.
+        await expect(river.locator('.bx-rv-head .bx-rv-stack')).toHaveCount(0);
+        await expect(b7.locator('.bx-bb-stack-toggle')).toHaveAttribute('aria-pressed', 'true');
+        const a14Toggle = a14.locator('.bx-bb-stack-toggle');
+        await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
+        // Owner 2026-12-14: the toggle sits inside the band, below its last line, never on its edge or over a line.
+        for (const band of [b7, a14]) {
+          const box = (await band.locator('.bx-bb-frame').boundingBox())!;
+          const toggle = (await band.locator('.bx-bb-stack-toggle').boundingBox())!;
+          expect(toggle.y + toggle.height).toBeLessThanOrEqual(box.y + box.height);
+          expect(toggle.x + toggle.width).toBeLessThanOrEqual(box.x + box.width);
+          const above = band.locator('.bx-bb-frame > :not(.bx-bb-stack-toggle)').last();
+          const last = (await above.boundingBox())!;
+          expect(toggle.y).toBeGreaterThanOrEqual(last.y + last.height - 0.5);
+        }
+        await a14Toggle.click();
+        await expect(a14Toggle).toHaveAttribute('aria-pressed', 'true');
+        await expect(a14.locator('.bx-bb-stack')).toHaveCount(1);
+        await a14Toggle.click();
+        await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
+        // Lands with the next train: muted, at the column's end.
+        await expect(river.locator('.bx-rv-lands').first()).toHaveCSS('text-align', 'end');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
+  });
+
   test.describe('river band step ticks (F-033-T24)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
@@ -3457,7 +3636,8 @@ test.describe('catalogue', () => {
           await river.scrollIntoViewIfNeeded();
           const band = river.locator('bx-batch-band[data-batch-id="m-a14"]');
           const head = band.locator('.bx-bb-head');
-          await expect(head).toHaveText(/^\s*A·14\s*running\s*21:30 · 3\/10 done · 9 h left\s*$/);
+          // F-033-T30: the mock sample says the count without a word, as the mock ("3/10").
+          await expect(head).toHaveText(/^\s*A·14\s*running\s*21:30 · 3\/10 · 9 h left\s*$/);
           await expect(band.locator('.bx-bb-steps li')).toHaveCount(10);
           await expect(band.locator('.bx-bb-note')).toHaveText('F-181-T13 now · F-170-T16 ~00:40');
           if (width === 1440) {
@@ -3469,7 +3649,8 @@ test.describe('catalogue', () => {
             const icons = (await band.locator('.bx-bb-steps').boundingBox())!;
             expect(icons.height).toBeLessThan(40);
             const qhead = river.locator('.bx-rv-head').first();
-            await expect(qhead).toHaveText(/^\s*Queue A\s*claude\s*Stack\s*⋯\s*$/);
+            // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on the head.
+            await expect(qhead).toHaveText(/^\s*Queue A\s*claude\s*⋯\s*$/);
             expect((await qhead.boundingBox())!.y).toBeGreaterThan(
               (await river.locator('.bx-rv-now').boundingBox())!.y,
             );
@@ -4191,7 +4372,7 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('river (F-033-T11): narrow queue columns, a later queue dashed, Stack per queue, a Now button; one line each; axe in every theme', async ({
+  test('river (F-033-T11): narrow queue columns, a later queue dashed, no Stack on the heads, a Now button; one line each; axe in every theme', async ({
     page,
   }) => {
     for (const theme of THEMES) {
@@ -4216,16 +4397,14 @@ test.describe('catalogue', () => {
       ).toBeVisible();
       for (const head of await cols.all())
         expect((await head.boundingBox())!.height).toBeLessThan(44);
-      const stack = river.getByRole('button', { name: 'Stack Queue C' });
-      await expect(stack).toHaveAttribute('aria-pressed', 'false');
-      await stack.click();
-      await expect(stack).toHaveAttribute('aria-pressed', 'true');
+      // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on a queue head; each band has its own (the
+      // "river as the mock, second look" test).
+      await expect(river.getByRole('button', { name: 'Stack Queue C' })).toHaveCount(0);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="river-queues"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-      await stack.click();
     }
     // A Now button shows once the now line is scrolled out of the river's area, and brings it back.
     await page.setViewportSize({ width: 1440, height: 400 });
@@ -4248,7 +4427,9 @@ test.describe('catalogue', () => {
     const tabs = river.getByRole('tablist', { name: 'Queues' });
     await expect(tabs).toBeVisible();
     // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
-    await expect(river.locator('bx-batch-band')).toHaveCount(3);
+    // F-033-T28 (deliberate change): Queue A's train-less past batch r-8 shows under its day line.
+    await expect(river.locator('bx-batch-band')).toHaveCount(4);
+    await expect(river.locator('[data-batch-id="r-8"]')).toBeVisible();
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
     await expect(river.locator('[data-batch-id="r-3"]')).toBeVisible();
     await expect(river.locator('[data-batch-id="r-2"]')).toHaveCount(0);
@@ -6597,6 +6778,78 @@ test.describe('catalogue', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-tool-palette: one tool active, arrow keys and shortcuts choose, tooltip with name and key, axe (F-056-T02)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const strip = section.getByRole('radiogroup', { name: 'Tools', exact: true });
+    const select = strip.getByRole('radio', { name: 'Select' });
+    const line = strip.getByRole('radio', { name: 'Line' });
+    await expect(strip).toHaveAttribute('aria-orientation', 'vertical');
+    await expect(select).toBeChecked();
+    // The strip is a column: its second tool sits under the first.
+    const first = (await select.boundingBox())!;
+    const second = (await line.boundingBox())!;
+    expect(second.y).toBeGreaterThan(first.y);
+    expect(Math.abs(second.x - first.x)).toBeLessThan(1);
+    await select.focus();
+    await expect(section.getByRole('tooltip').filter({ hasText: 'Select' })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(line).toBeFocused();
+    await expect(line).toBeChecked();
+    await expect(section.getByTestId('tool-palette-value')).toHaveText('Active tool: line');
+    await page.keyboard.press('r');
+    await expect(strip.getByRole('radio', { name: 'Rectangle' })).toBeChecked();
+    // A letter typed in a text field stays a letter.
+    const field = section.locator('input[type="text"]').first();
+    await field.focus();
+    await page.keyboard.press('z');
+    await expect(section.getByTestId('tool-palette-value')).toHaveText('Active tool: rectangle');
+    await strip.getByRole('radio', { name: 'Zoom' }).hover();
+    await expect(section.getByRole('tooltip').filter({ hasText: 'Zoom' }).first()).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .include('section[data-bx-theme="eva"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('bx-tool-palette tooltip: a vertical strip at the end of a clipping container shows it inside, at the strip start (F-056-T02)', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="eva"]');
+    const palette = section.getByTestId('tool-palette');
+    // The strip sits at the inline end of a 400 px box that clips, as on a drawing board's right edge.
+    await palette.evaluate((el) => {
+      const box = el.parentElement!;
+      box.style.cssText = 'display:flex;justify-content:flex-end;overflow:hidden;inline-size:400px';
+      for (const sibling of Array.from(box.children)) {
+        if (sibling !== el) (sibling as HTMLElement).style.display = 'none';
+      }
+    });
+    await palette.getByRole('radio', { name: 'Rectangle' }).focus();
+    const tip = palette.getByRole('tooltip').filter({ hasText: 'Rectangle' });
+    await expect(tip).toBeVisible();
+    const [box, strip, rect] = await Promise.all([
+      palette.evaluate((el) => el.parentElement!.getBoundingClientRect().toJSON()),
+      palette.locator('[role="radiogroup"]').evaluate((el) => el.getBoundingClientRect().toJSON()),
+      tip.evaluate((el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    expect(rect.left).toBeGreaterThanOrEqual(box.left);
+    expect(rect.right).toBeLessThanOrEqual(box.right);
+    expect(rect.right).toBeLessThanOrEqual(strip.left);
+    // In open room it stays beside the strip at the inline end.
+    await palette.evaluate((el) => (el.parentElement!.style.cssText = ''));
+    await palette.getByRole('radio', { name: 'Select' }).focus();
+    const open = palette.getByRole('tooltip').filter({ hasText: 'Select' });
+    await expect(open).toBeVisible();
+    const [strip2, rect2] = await Promise.all([
+      palette.locator('[role="radiogroup"]').evaluate((el) => el.getBoundingClientRect().toJSON()),
+      open.evaluate((el) => el.getBoundingClientRect().toJSON()),
+    ]);
+    expect(rect2.left).toBeGreaterThanOrEqual(strip2.right);
   });
 
   test('F-009-T04: bx-nav-bar is a named nav of route links, marks the current one, takes Italian words; axe in every theme and at 320 px', async ({

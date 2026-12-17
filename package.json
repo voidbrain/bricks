@@ -58,7 +58,8 @@
     "test:tools": "node --test tools/*.test.mjs",
     "check:fast": "npm run format:check && npm run lint && npm run typecheck && npm run check:backlog && npm run check:work && npm run check:rules && npm run check:changelog && npm run check:licences && npm run test:tools && npm run check:conflict-markers",
     "work:pr": "node tools/work-items.mjs pr",
-    "work:close": "node tools/work-items.mjs close"
+    "work:close": "node tools/work-items.mjs close",
+    "worktree:sweep": "node tools/worktree-sweep.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -69,6 +70,8 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

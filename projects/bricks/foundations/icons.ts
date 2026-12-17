@@ -97,6 +97,15 @@ export const ICONS = {
   // F-033-T24: a band's step ticks (𖣂 NERV F-181-T33's mock): the step now a filled dot, a step to do an empty circle.
   dot: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z', 'M12 12h.01'],
   circle: ['M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z'],
+  // F-056-T02: the drawing tools of bx-tool-palette (🗿 Clay's board, owner 2026-12-13); lasso is F-054-T05's, below.
+  pointer: ['M5 3l5 17 2.5-7.5L20 10z'],
+  line: ['M5 19L19 5'],
+  arrow: ['M5 19L19 5', 'M10 5h9v9'],
+  rectangle: ['M4 6h16v12H4z'],
+  ellipse: ['M12 6c4.4 0 8 2.7 8 6s-3.6 6-8 6-8-2.7-8-6 3.6-6 8-6z'],
+  text: ['M5 5h14', 'M12 5v14', 'M9 19h6'],
+  pan: ['M12 3v18', 'M3 12h18', 'M9 6l3-3 3 3', 'M9 18l3 3 3-3', 'M6 9l-3 3 3 3', 'M18 9l3 3-3 3'],
+  zoom: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4', 'M11 8v6', 'M8 11h6'],
   // F-033-T36: a waiting PR cell on the river (𖣂 NERV F-181-T46's mock): a clock face.
   clock: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7v5l3 2'],
   // F-054-T05: the board's freehand lasso tool (🗿 Clay's tool palette): a loop of rope with its tail.
