@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-074",
+  "kind": "bug",
+  "title": "bx-batch-band: a step tick drawn as an icon shows nothing on hover",
+  "priority": "P2",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}
