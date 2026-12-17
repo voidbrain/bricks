@@ -1,2 +1,0 @@
-### Added
-- `bx-input` and `bx-select` numbers and empty values (F-077-T01, for 📟 Grover:F-020-T03): a `number` `bx-input` bound to a number or null gives a number, or null when emptied (bound to a string it keeps giving strings), and shows null as empty; `inputMode` sets the phone keypad (`InputMode`: `decimal`, `numeric` and the rest); `SelectOption` values may be numbers or null (`SelectValue`) and `bx-select` gives back the chosen option's own value. Nothing breaks.
