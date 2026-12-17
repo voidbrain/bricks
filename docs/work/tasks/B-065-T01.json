@@ -4,9 +4,10 @@
   "parent": "B-065",
   "title": "Failing spec, then a bar name that contains its visible text in order",
   "goal": "Failing spec, then a bar name that contains its visible text in order",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A spec committed failing first: every bar's visible text is contained, in order, in its accessible name, and axe passes label-content-name-mismatch in every theme, vertical and horizontal; CHANGELOG under Unreleased."
+    "A spec committed failing first: every bar's visible text is contained, in order, in its accessible name, and axe passes label-content-name-mismatch in every theme, vertical and horizontal; CHANGELOG under Unreleased.",
+    "2026-12-16, closed (derived closing, F-034-T02): #400 merged 2026-12-15 and #412 merged 2026-12-15, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

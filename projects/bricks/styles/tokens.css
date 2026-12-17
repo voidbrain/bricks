@@ -91,6 +91,8 @@
   --bx-ring-meter-size-sm: 24px;
   --bx-ring-meter-font-size: var(--bx-font-size-xs);
   --bx-ring-meter-track: var(--bx-border);
+  --bx-heartbeat-trace-inline-size: 120px;
+  --bx-heartbeat-trace-block-size: 24px;
   --bx-disclosure-fg: var(--bx-text);
   --bx-disclosure-indent: var(--bx-space-5);
   --bx-alert-fg: var(--bx-text);
@@ -203,4 +205,5 @@
   --bx-river-max-height: 70vh;
   --bx-river-column: 16.5rem;
   --bx-river-gap: 2.5rem;
+  --bx-topology-map-height: 16rem;
 }
