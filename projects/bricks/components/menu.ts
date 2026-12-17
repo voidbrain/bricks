@@ -122,11 +122,17 @@ export class BxMenu {
     // Once the menu is in the page: remember the opener, place it inside the viewport and focus the first enabled item.
     afterRenderEffect(() => {
       const el = this.menu()?.nativeElement;
+      this.items();
       if (!el) {
         this.placed = null;
         return;
       }
-      if (el === this.placed) return;
+      // B-063-T01: items that change while it is open change its size: place it again, focus stays where it is.
+      if (el === this.placed) {
+        this.position.set(this.place(el.getBoundingClientRect()));
+        if (!el.contains(document.activeElement)) this.enabled()[0]?.focus();
+        return;
+      }
       this.placed = el;
       const active = document.activeElement;
       this.opener = active instanceof HTMLElement && !el.contains(active) ? active : this.anchor();

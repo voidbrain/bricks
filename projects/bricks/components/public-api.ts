@@ -11,6 +11,7 @@ export * from './language-switch';
 export * from './nav-bar';
 export * from './icon';
 export * from './icon-button';
+export * from './app-header';
 export * from './copy-block';
 export * from './stat';
 export * from './meter';
