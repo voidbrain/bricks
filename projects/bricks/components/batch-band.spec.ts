@@ -507,6 +507,64 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
   });
 });
 
+// F-033-T30 (owner 2026-12-14 on NERV's River, "really not the same" as the approved mock mock2-1440.png, band B·7):
+// a stacked band is its head and its cards only; the step now's card is marked for its accent outline; each card's
+// edge takes its step's category colour (violet for an owner check).
+describe('BxBatchBand stacked, second look (F-033-T30)', () => {
+  const kind = (colorSlot: 'series-blue' | 'series-green' | 'series-violet') => ({
+    area: colorSlot,
+    colorSlot,
+    pattern: 'solid' as const,
+  });
+  const card = (id: string) => ({
+    id,
+    title: `Step ${id}`,
+    stateWord: 'code · to do',
+    meta: '1 h',
+  });
+  const b7: BatchBandItem = {
+    ...batch,
+    time: '20:40',
+    note: 'F-185-T06 now · F-033-T07 ~00:00',
+    done: 1,
+    total: 4,
+    steps: [
+      { id: 'S-1', state: 'done', card: card('S-1'), category: kind('series-blue') },
+      { id: 'S-2', state: 'running', card: card('S-2'), category: kind('series-blue') },
+      { id: 'S-3', state: 'todo', card: card('S-3'), category: kind('series-green') },
+      { id: 'S-4', state: 'todo', owner: true, card: card('S-4'), category: kind('series-violet') },
+    ],
+  };
+
+  it('draws no meter and no note under its head; a band not stacked keeps both', () => {
+    const { el } = make({ batch: b7, stacked: true });
+    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(el.querySelector('.bx-bb-note')).toBeNull();
+    expect(el.querySelector('.bx-bb-head')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Q1·7 Queue 1 running 20:40 · 1/4 done · 9.5 h left',
+    );
+    const flat = make({ batch: b7 }).el;
+    expect(flat.querySelector('bx-meter')).not.toBeNull();
+    expect(flat.querySelector('.bx-bb-note')).not.toBeNull();
+  });
+
+  it("marks the step now's card, and only it, for the accent outline", () => {
+    const { el } = make({ batch: b7, stacked: true });
+    const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.hasAttribute('data-now'))).toEqual([true, false, false]);
+  });
+
+  it("edges each card in its step's category colour, violet included", () => {
+    const { el } = make({ batch: b7, stacked: true });
+    const open = [...el.querySelectorAll<HTMLElement>('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.style.getPropertyValue('--bx-sc-edge'))).toEqual([
+      'var(--bx-series-blue)',
+      'var(--bx-series-green)',
+      'var(--bx-series-violet)',
+    ]);
+  });
+});
+
 // F-074-T01 (for 𖣂 NERV:F-178-T12): an owner step's kind: 🧑‍🔧 to do, 🤔 to decide; `owner: true` keeps the face icon.
 describe('BxBatchBand owner kinds (F-074-T01)', () => {
   const kinds: BatchBandItem = {
@@ -553,6 +611,69 @@ describe('BxBatchBand owner kinds (F-074-T01)', () => {
       'S-3: da fare, yours',
       'S-4: done, tuo da decidere',
     ]);
+  });
+});
+
+// F-033-T31: a band's own Stack toggle, only when the host asks and the band has cards to show.
+describe('BxBatchBand Stack toggle (F-033-T31)', () => {
+  const carded: BatchBandItem = {
+    ...batch,
+    steps: [{ id: 'S-1', state: 'todo', card: { id: 'S-1', title: 'Step' } }],
+  };
+  it('emits the batch id, says its state with aria-pressed and is named with the label', () => {
+    const { el, fixture } = make({ batch: carded, stackable: true, stacked: true });
+    const toggle = el.querySelector<HTMLButtonElement>('.bx-bb-stack-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Stack Q1·7');
+    const got: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((id) => got.push(id));
+    toggle.click();
+    expect(got).toEqual(['q1-7']);
+  });
+  it('draws no toggle unless stackable, nor for a band without cards', () => {
+    expect(make({ batch: carded }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+    expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+  });
+});
+
+// F-033-T30 (found by 𖣂 NERV:F-181-T45): a host that drops the head's count word ("6/10", as the mock) still gets
+// "✓ 6 done" on the done fold: the fold says the step word.
+describe('BxBatchBand done fold word (F-033-T30)', () => {
+  it('says the step word "done" even with an empty count word', () => {
+    const steps = [
+      { id: 'S-1', state: 'done' as const, card: { id: 'S-1', title: 'One' } },
+      { id: 'S-2', state: 'todo' as const, card: { id: 'S-2', title: 'Two' } },
+    ];
+    const { el } = make({
+      batch: { ...batch, steps },
+      stacked: true,
+      doneLabel: '',
+      labels: { done: 'fatto' },
+    });
+    expect(el.querySelector('.bx-bb-stack bx-disclosure summary')?.textContent?.trim()).toBe(
+      '✓ 1 fatto',
+    );
+  });
+});
+
+// F-033-T30 (owner 2026-12-14 "try area"): a card's edge carries its category's pattern too, as the area's zone does;
+// the done fold's marker follows its words, as the mock.
+describe('BxBatchBand edge pattern and fold marker (F-033-T30)', () => {
+  it("passes the step's category pattern to its card, and folds with the marker at the end", () => {
+    const steps = [
+      { id: 'S-1', state: 'done' as const, card: { id: 'S-1', title: 'One' } },
+      {
+        id: 'S-2',
+        state: 'todo' as const,
+        card: { id: 'S-2', title: 'Two' },
+        category: { area: 'web', colorSlot: 'series-green' as const, pattern: 'stripe' as const },
+      },
+    ];
+    const { el } = make({ batch: { ...batch, steps }, stacked: true });
+    const card = el.querySelector('.bx-bb-stack > bx-step-card')!;
+    expect(card.getAttribute('data-edge-pattern')).toBe('stripe');
+    const summary = el.querySelector('.bx-bb-stack bx-disclosure summary')!;
+    expect(summary.lastElementChild?.classList.contains('chevron')).toBe(true);
   });
 });
 

@@ -1042,7 +1042,8 @@ const SPRITE =
         ]"
         [queueMenus]="true"
         (queueMenu)="riverMockEvent.set('queue menu: ' + $event.id)"
-        [stacked]="['Queue B']"
+        [stacked]="mockStacked()"
+        (stackToggle)="toggleMockStack($event)"
         [batches]="mockBatches"
         [trains]="mockTrains"
         (trainOpen)="mockOpenTrain.set($event)"
@@ -1065,6 +1066,7 @@ const SPRITE =
         [labels]="{
           past: 'Past: scroll up for earlier trains',
           pool: 'Not in a batch yet · Workshop order · each queue picks from the top',
+          done: '',
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
@@ -2719,9 +2721,16 @@ export class App {
     },
   ];
   protected readonly riverStacked = signal<readonly string[]>([]);
-  protected toggleRiverStack(queue: string): void {
+  protected toggleRiverStack(batch: string): void {
     this.riverStacked.update((list) =>
-      list.includes(queue) ? list.filter((q) => q !== queue) : [...list, queue],
+      list.includes(batch) ? list.filter((q) => q !== batch) : [...list, batch],
+    );
+  }
+  /** F-033-T31: the mock's Queue B bands start stacked; each band's own toggle changes it. */
+  protected readonly mockStacked = signal<readonly string[]>(['m-b7', 'm-b8']);
+  protected toggleMockStack(batch: string): void {
+    this.mockStacked.update((list) =>
+      list.includes(batch) ? list.filter((q) => q !== batch) : [...list, batch],
     );
   }
   protected readonly riverBatches: readonly RiverBatch[] = [
@@ -2884,6 +2893,21 @@ export class App {
         state,
         owner: i === 5,
         waitsOnOwner: i === 6,
+        // F-033-T31: cards too, so the band's own Stack toggle can show them.
+        card: {
+          id: `F-181-T${10 + i}`,
+          title: `River step ${i + 1}`,
+          projectMark: '𖣂',
+          projectLabel: 'NERV',
+          owner: i === 5,
+          stateWord:
+            state === 'done'
+              ? 'code · done'
+              : state === 'running'
+                ? 'code · runs now'
+                : 'code · to do',
+          meta: '1 h',
+        },
       })),
     },
     {
@@ -2927,18 +2951,23 @@ export class App {
         id,
         state,
         owner: id === 'F-171-T05',
+        // F-033-T30: as the mock, each card's edge in its kind's colour: code blue, docs green, an owner check violet.
+        category: {
+          area: 'kind',
+          colorSlot:
+            id === 'F-171-T05'
+              ? ('series-violet' as const)
+              : id === 'F-033-T07'
+                ? ('series-green' as const)
+                : ('series-blue' as const),
+          pattern: 'solid' as const,
+        },
         card: {
           id,
           title,
           projectMark: '𖣂',
           projectLabel: 'NERV',
-          // As the mock: the step now outlined in the accent, the others plain.
-          state:
-            state === 'done'
-              ? ('done' as const)
-              : state === 'running'
-                ? ('available' as const)
-                : undefined,
+          owner: id === 'F-171-T05',
           stateWord: stateWord ?? 'done',
           meta: meta ?? '',
         },

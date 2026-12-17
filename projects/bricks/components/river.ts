@@ -290,7 +290,7 @@ export interface RiverLabels {
   readonly zoom: string;
   /** Each zoom level's word (bx-gantt's labels by default). */
   readonly zoomLevels: Partial<Record<RiverZoom, string>>;
-  /** A queue head's Stack toggle (F-033-T11). */
+  /** A band's Stack toggle (F-033-T11; on each band since F-033-T31), passed on as the band's `labels.stack`. */
   readonly stack: string;
   /** F-033-T21: names a queue head's ⋯ button, before the queue's name. */
   readonly more: string;
@@ -508,7 +508,7 @@ export function riverAllLinks(
  * (`[(zoom)]`, bx-gantt's levels from Day to All, F-033-T11) is a select named Zoom, or Ctrl and the wheel (a
  * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
  * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
- * (`--bx-river-column`), a later queue's dashed head, a Stack toggle per head (`stackToggle`, `stacked`).
+ * (`--bx-river-column`), a later queue's dashed head; F-033-T31: a Stack toggle per band (`stackToggle`, `stacked`).
  */
 @Component({
   selector: 'bx-river',
@@ -661,15 +661,6 @@ export function riverAllLinks(
                   @if (metaOf(q); as meta) {
                     &ngsp;<span class="bx-rv-head-meta">{{ meta }}</span>
                   }
-                  <button
-                    type="button"
-                    class="bx-rv-stack"
-                    [attr.aria-pressed]="isStacked(q)"
-                    [attr.aria-label]="words().stack + ' ' + q"
-                    (click)="stackToggle.emit(q)"
-                  >
-                    {{ words().stack }}
-                  </button>
                   @if (queueMenus()) {
                     <button
                       type="button"
@@ -929,10 +920,12 @@ export function riverAllLinks(
         [statusLabels]="words().status"
         [doneLabel]="words().done"
         [hoursLeftLabel]="words().hoursLeft"
-        [labels]="words().band"
+        [labels]="bandWords()"
         [showQueue]="false"
         [queued]="b.zone === 'queued'"
-        [stacked]="isStacked(b.queue)"
+        [stacked]="isStacked(b.id)"
+        [stackable]="true"
+        (stackToggle)="stackToggle.emit($event)"
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
@@ -1005,8 +998,7 @@ export function riverAllLinks(
       gap: var(--bx-space-1);
     }
     .bx-rv-nowbtn,
-    .bx-rv-more,
-    .bx-rv-stack {
+    .bx-rv-more {
       min-block-size: 24px;
       padding: 0 var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -1021,15 +1013,6 @@ export function riverAllLinks(
       min-block-size: 36px;
       color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
-    }
-    .bx-rv-stack {
-      flex: none;
-      margin-inline-start: auto;
-      font-weight: normal;
-    }
-    .bx-rv-stack[aria-pressed='true'] {
-      border-color: var(--bx-accent);
-      color: var(--bx-accent);
     }
     /* F-033-T32: the train's name as plain bold text, as NERV's mock; still a 24 px target. */
     .bx-rv-train-open {
@@ -1049,7 +1032,6 @@ export function riverAllLinks(
     .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
     .bx-rv-nowbtn:focus-visible,
-    .bx-rv-stack:focus-visible,
     .bx-rv-more:focus-visible,
     .bx-rv-chip:focus-visible,
     .bx-rv-whatif-btn:focus-visible,
@@ -1378,6 +1360,9 @@ export function riverAllLinks(
       border-block-end: var(--bx-line-width) solid transparent;
       white-space: nowrap;
     }
+    .bx-rv-head .bx-rv-more {
+      margin-inline-start: auto;
+    }
     .bx-rv-head[data-later] {
       border-block-end: var(--bx-line-width) dashed var(--bx-text-muted);
     }
@@ -1407,16 +1392,12 @@ export function riverAllLinks(
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
+    /* F-033-T31: as NERV's mock, a small muted line at the column's end under the queue head. */
     .bx-rv-lands {
       margin: 0;
-      padding-inline-start: var(--bx-space-1);
-      border-inline-start: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
       color: var(--bx-text-muted);
-      font-size: var(--bx-font-size-sm);
-    }
-    .bx-rv-lands-arrow {
-      color: var(--bx-accent);
-      font-weight: var(--bx-font-weight-bold);
+      font-size: var(--bx-font-size-xs);
+      text-align: end;
     }
     .bx-rv-zone {
       display: grid;
@@ -1486,7 +1467,7 @@ export function riverAllLinks(
 export class BxRiver {
   /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
   readonly queues = input.required<readonly (string | RiverQueue)[]>();
-  /** F-033-T11: the queues drawn stacked (`bx-batch-band`'s stacked look): every queue, or the names listed. */
+  /** F-033-T31: the bands drawn stacked (`bx-batch-band`'s stacked look): every band, or the batch ids listed. */
   readonly stacked = input<boolean | readonly string[]>(false);
   readonly batches = input.required<readonly RiverBatch[]>();
   /** The present, for example "now 16:40". */
@@ -1545,7 +1526,10 @@ export class BxRiver {
   readonly stepMenu = output<RiverStepMenu>();
   /** A folded group opened with no steps: the host may give them. */
   readonly groupExpand = output<string>();
-  /** F-033-T11: a queue head's Stack toggle, with the queue's name; the host changes `stacked`. */
+  /**
+   * F-033-T31 (owner 2026-12-14, "remove col stack, add button each card"): a band's Stack toggle, with the batch's id;
+   * the host changes `stacked`.
+   */
   readonly stackToggle = output<string>();
   /** F-033-T21: a ⋯ button on every queue head, which emits `queueMenu`. */
   readonly queueMenus = input(false);
@@ -1633,6 +1617,18 @@ export class BxRiver {
         if (last.key === `t${b.start}`) (last.batches as RiverBatch[]).push(b);
         else out.running.push({ key: `t${b.start}`, time: b.time, batches: [b] });
       }
+      // B-061: the now time and the next row's start at the same time are one label on the rail. With running bands
+      // their day must match too; with none the river knows no day for now, and a start at now's clock is now.
+      const [first, next] = out.running;
+      const nowDay = first!.batches.find((b) => b.day)?.day;
+      const nextDay = next?.batches.find((b) => b.day)?.day;
+      if (
+        next &&
+        first!.time !== undefined &&
+        first!.time === next.time &&
+        (!first!.batches.length || nowDay === nextDay)
+      )
+        out.running[0] = { ...first!, time: undefined };
     } else {
       for (const zone of ['queued', 'future'] as const)
         out[zone] = [{ key: zone, time: rail ? earliest(z[zone]) : undefined, batches: z[zone] }];
@@ -1648,9 +1644,14 @@ export class BxRiver {
       });
     return out;
   });
-  protected isStacked(queue: string): boolean {
+  /** F-033-T31: the band words with the Stack toggle's word. */
+  protected readonly bandWords = computed(() => ({
+    stack: this.words().stack,
+    ...this.words().band,
+  }));
+  protected isStacked(batch: string): boolean {
     const stacked = this.stacked();
-    return stacked === true || (Array.isArray(stacked) && stacked.includes(queue));
+    return stacked === true || (Array.isArray(stacked) && stacked.includes(batch));
   }
   protected checkWord(state: RiverCheckState): string {
     return this.words().checks[state] ?? state;

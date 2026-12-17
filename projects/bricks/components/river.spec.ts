@@ -845,24 +845,18 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     expect(starts[0]!.textContent).toContain('starts tomorrow 01:00');
   });
 
-  it('a Stack toggle per queue head emits stackToggle; stacked (all or a list) passes the stacked look', () => {
-    const { fixture, el } = make();
-    const toggled: string[] = [];
-    fixture.componentInstance.stackToggle.subscribe((q) => toggled.push(q));
-    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.bx-rv-head button.bx-rv-stack')];
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
-    expect(buttons[0]!.textContent?.trim()).toBe('Stack');
-    expect(buttons[1]!.getAttribute('aria-label')).toBe('Stack Queue B');
-    buttons[1]!.click();
-    expect(toggled).toEqual(['Queue B']);
+  // F-033-T31 (deliberate change, owner 2026-12-14): the toggle moved from the queue heads to each band, and `stacked`
+  // lists batch ids.
+  it('stacked (all or a list of batch ids) passes the stacked look', () => {
+    const { fixture } = make();
     const stackedOf = () =>
       fixture.debugElement
         .queryAll(By.directive(BxBatchBand))
         .filter((d) => (d.componentInstance as BxBatchBand).stacked())
         .map((d) => d.nativeElement.getAttribute('data-batch-id'));
-    fixture.componentRef.setInput('stacked', ['Queue B']);
+    expect(stackedOf()).toEqual([]);
+    fixture.componentRef.setInput('stacked', ['b1', 'b2']);
     fixture.detectChanges();
-    expect(buttons[1]!.getAttribute('aria-pressed')).toBe('true');
     expect(stackedOf()).toEqual(['b1', 'b2']);
     fixture.componentRef.setInput('stacked', true);
     fixture.detectChanges();
@@ -1220,7 +1214,8 @@ describe('BxRiver queue heads (B-035-T01)', () => {
     const heads = [...el.querySelectorAll('.bx-rv-head')].map((h) =>
       h.textContent?.replace(/\s+/g, ' ').trim(),
     );
-    expect(heads).toEqual(['Queue A Stack', 'Queue B starts 01:00 Stack']);
+    // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on the heads.
+    expect(heads).toEqual(['Queue A', 'Queue B starts 01:00']);
   });
 });
 
@@ -1754,7 +1749,8 @@ describe('BxRiver queue heads as the mock (F-033-T21)', () => {
     });
     const heads = [...el.querySelectorAll('.bx-rv-head')];
     expect(flat(heads[0]!.querySelector('.bx-rv-head-meta'))).toBe('claude');
-    expect(heads.map((h) => flat(h))).toEqual(['Queue A claude Stack ⋯', 'Queue B Stack ⋯']);
+    // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on the heads.
+    expect(heads.map((h) => flat(h))).toEqual(['Queue A claude ⋯', 'Queue B ⋯']);
     const menus: { id: string; x: number; y: number }[] = [];
     fixture.componentInstance.queueMenu.subscribe((m) => menus.push(m));
     const more = heads[0]!.querySelector<HTMLButtonElement>('button.bx-rv-more')!;
@@ -1895,6 +1891,80 @@ describe('BxRiver pool flow (F-033-T22)', () => {
         (c) => c.classList.contains('bx-rv-blocked') || c.classList.contains('bx-rv-parked'),
       ),
     ).toEqual([true, true]);
+  });
+});
+
+// F-033-T31 (owner 2026-12-14 on NERV's River: "in river stack expands all the cards in the column. remove col stack,
+// add button each card. stack all is ok."): no Stack on the queue heads; each band has its own toggle.
+describe('BxRiver Stack per band (F-033-T31)', () => {
+  it('draws no Stack on the queue heads and one toggle per band, which emits its batch id', () => {
+    const carded = batches.map((b) => ({
+      ...b,
+      steps: [
+        { id: `${b.id}-s`, state: 'todo' as const, card: { id: `${b.id}-s`, title: 'Step' } },
+      ],
+    }));
+    const { fixture, el } = make({ batches: carded, stacked: ['b1'] });
+    expect(el.querySelectorAll('.bx-rv-head button.bx-rv-stack').length).toBe(0);
+    const toggles = [
+      ...el.querySelectorAll<HTMLButtonElement>('bx-batch-band .bx-bb-stack-toggle'),
+    ];
+    const ids = toggles.map((t) => t.closest('bx-batch-band')!.getAttribute('data-batch-id'));
+    expect(ids).toContain('b1');
+    const b1 = toggles[ids.indexOf('b1')]!;
+    expect(b1.getAttribute('aria-pressed')).toBe('true');
+    expect(b1.getAttribute('aria-label')).toBe('Stack B1');
+    expect(toggles[ids.indexOf('a2')]!.getAttribute('aria-pressed')).toBe('false');
+    const toggled: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((q) => toggled.push(q));
+    toggles[ids.indexOf('a2')]!.click();
+    expect(toggled).toEqual(['a2']);
+  });
+});
+
+// B-061 (owner 2026-12-14 on NERV's River, "now is doubled"): with no running band, the now time and the first later
+// band's start at the same time drew two labels on the rail, one over the other.
+describe('BxRiver time rail, now beside a start at the same time (B-061)', () => {
+  it('draws one label when they coincide', () => {
+    const queued = (id: string, q: string, at: number, time: string): RiverBatch => ({
+      ...batch(id, q, 'queued'),
+      start: at,
+      time,
+    });
+    const { el } = make({
+      batches: [
+        queued('a1', 'Queue A', Date.UTC(2026, 11, 14, 18, 11), '18:11'),
+        queued('a2', 'Queue A', Date.UTC(2026, 11, 14, 23, 15), '23:15'),
+      ],
+      nowTime: '18:11',
+    });
+    const rail = [...el.querySelectorAll('.bx-rv-rail')].map((r) => r.textContent?.trim());
+    expect(rail.filter((t) => t === '18:11').length).toBe(1);
+    expect(rail).toContain('23:15');
+  });
+
+  it('keeps both labels when a running band is on another day than the next start', () => {
+    const at = (
+      id: string,
+      zone: RiverBatch['zone'],
+      start: number,
+      time: string,
+      day: string,
+    ): RiverBatch => ({
+      ...batch(id, 'Queue A', zone),
+      start,
+      time,
+      day,
+    });
+    const { el } = make({
+      batches: [
+        at('a1', 'running', Date.UTC(2026, 11, 14, 17), '17:00', 'Mon 14'),
+        at('a2', 'queued', Date.UTC(2026, 11, 15, 18, 11), '18:11', 'Tue 15'),
+      ],
+      nowTime: '18:11',
+    });
+    const rail = [...el.querySelectorAll('.bx-rv-rail')].map((r) => r.textContent?.trim());
+    expect(rail.filter((t) => t === '18:11').length).toBe(2);
   });
 });
 

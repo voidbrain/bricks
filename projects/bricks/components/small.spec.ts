@@ -140,3 +140,16 @@ describe('bx-alert', () => {
     expect(alert.getAttribute('role')).toBe('status');
   });
 });
+
+// F-033-T30 (owner 2026-12-14, NERV's mock mock2-1440.png: "✓ 6 done ▸"): the marker may follow the summary text.
+describe('BxDisclosure marker at the end (F-033-T30)', () => {
+  it('puts the chevron after the text with markerEnd', () => {
+    const f = TestBed.createComponent(BxDisclosure);
+    f.componentRef.setInput('summary', '✓ 6 done');
+    f.componentRef.setInput('markerEnd', true);
+    f.detectChanges();
+    const summary = f.nativeElement.querySelector('summary') as HTMLElement;
+    expect(summary.lastElementChild?.classList.contains('chevron')).toBe(true);
+    f.destroy();
+  });
+});
