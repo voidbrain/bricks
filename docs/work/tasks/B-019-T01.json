@@ -4,10 +4,11 @@
   "parent": "B-019",
   "title": "The root manifest follows each release, or says it is not versioned",
   "goal": "The root version never misleads",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-F): root package.json 0.5.0, library 0.19.0",
-    "A test in tools/ committed failing first: the root and library versions match after a release, or the root is private with version 0.0.0; the release procedure in docs/agents/areas.md says which"
+    "A test in tools/ committed failing first: the root and library versions match after a release, or the root is private with version 0.0.0; the release procedure in docs/agents/areas.md says which",
+    "2026-12-16, closed (derived closing, F-034-T02): #210 merged 2026-12-09 and #379 merged 2026-12-15, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -32,7 +33,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
     "reviewed": "2026-12-09",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5,
     "ownerHours": 0
