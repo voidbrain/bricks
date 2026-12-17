@@ -43,6 +43,10 @@
     {
       "pr": 401,
       "note": "release 0.34.0"
+    },
+    {
+      "pr": 487,
+      "note": "closed"
     }
   ],
   "areas": [
