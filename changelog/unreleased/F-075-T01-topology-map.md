@@ -1,2 +1,0 @@
-### Added
-- `bx-topology-map` (F-075-T01, for 𖣂 NERV F-130-T32): a network of nodes placed by the host and the links between them, each with a state in words and a tone (a link's dash differs by tone, never colour alone), links said in words to screen readers, arrow keys between the nearest nodes and Enter to select (`[(selected)]`), and packets that travel a link once, still under reduced motion or on a hidden page. New component token `--bx-topology-map-height`. Nothing breaks.

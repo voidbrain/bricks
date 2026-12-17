@@ -186,3 +186,4 @@ Merge train #473: #451, #435, #449, merged together from main and tested by one 
 ## 2026-12-17 — merge train #479
 
 Merge train #479: #474, #478, #453, #452, #466, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+- 2026-12-17: release 0.36.0 ([#472](https://github.com/voidbrain/bricks/pull/472)): version bump and changelog only; owner's standing release OK (2026-12-15).
