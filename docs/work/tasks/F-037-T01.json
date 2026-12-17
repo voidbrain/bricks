@@ -53,6 +53,10 @@
     {
       "pr": 189,
       "note": "recorded"
+    },
+    {
+      "pr": 481,
+      "note": "dependency"
     }
   ]
 }
