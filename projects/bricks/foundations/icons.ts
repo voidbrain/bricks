@@ -106,6 +106,8 @@ export const ICONS = {
   text: ['M5 5h14', 'M12 5v14', 'M9 19h6'],
   pan: ['M12 3v18', 'M3 12h18', 'M9 6l3-3 3 3', 'M9 18l3 3 3-3', 'M6 9l-3 3 3 3', 'M18 9l3 3-3 3'],
   zoom: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4', 'M11 8v6', 'M8 11h6'],
+  // F-033-T36: a waiting PR cell on the river (𖣂 NERV F-181-T46's mock): a clock face.
+  clock: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7v5l3 2'],
   // F-054-T05: the board's freehand lasso tool (🗿 Clay's tool palette): a loop of rope with its tail.
   lasso: [
     'M12 4c4.4 0 8 2.2 8 5s-3.6 5-8 5s-8-2.2-8-5s3.6-5 8-5z',
