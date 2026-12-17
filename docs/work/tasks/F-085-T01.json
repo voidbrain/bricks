@@ -37,5 +37,12 @@
   ],
   "areas": [
     "maintenance"
+  ],
+  "relates": [
+    {
+      "step": "F-065-T01",
+      "kind": "distinct",
+      "why": "Each harness reconcile is its own step for its own template version: F-065-T01 took v14.2.0, F-085-T01 takes v14.8.1 (from 14.2.2)"
+    }
   ]
 }
