@@ -2103,6 +2103,155 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test.describe('topology map (F-075-T01)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`nodes and links in words, arrows move between nodes, Enter selects, packets move; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const demo = section.locator('[data-testid="topology-map"]');
+        await demo.scrollIntoViewIfNeeded();
+        const map = demo.getByRole('group', { name: 'Bases (invented)' });
+        await expect(map.locator('button.bx-tm-node')).toHaveCount(4);
+        await expect(demo.locator('bx-topology-map')).toHaveAttribute('data-moving', 'true');
+        await expect(demo.locator('.bx-tm-packet')).not.toHaveCount(0);
+        const hub = map.getByRole('button', { name: 'Hub online' });
+        await hub.focus();
+        await page.keyboard.press('ArrowUp');
+        const north = map.getByRole('button', { name: 'North standby' });
+        await expect(north).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(north).toHaveAttribute('aria-pressed', 'true');
+        await expect(section.locator('[data-testid="topology-events"]')).toHaveText(
+          'selected: north',
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="topology-map"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      });
+    test('reduced motion draws it still', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload();
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="topology-map"]');
+      await expect(demo.locator('bx-topology-map')).toHaveAttribute('data-moving', 'false');
+      await expect(demo.locator('.bx-tm-packet')).toHaveCount(0);
+    });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="topology-map"]');
+      await demo.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="topology-map"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+
+  test.describe('river PR cell as the mock (F-033-T36)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`a state icon first, a plain link, a middle dot before the state, checks N of M; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`);
+        await river.scrollIntoViewIfNeeded();
+        const cells = river.locator('[data-zone="landing"] .bx-rv-pr');
+        await expect(cells).toHaveText([
+          /^\s*𖣂\s+#1473 opens in a new tab\s+Queue B batch 6\s+·\s+passed$/,
+          /^\s*𖣂\s+#1476\s+Records\s+·\s+checks 4 of 6$/,
+          /^\s*𖣂\s+#1477\s+Queue A batch 13\s+·\s+waiting$/,
+        ]);
+        await expect(cells.locator('bx-icon.bx-rv-pr-state svg')).toHaveCount(3);
+        const link = cells.first().locator('a');
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveCSS('text-decoration-line', 'none');
+        const italian = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+        await expect(italian.locator('[data-zone="landing"] .bx-rv-pr').nth(1)).toHaveText(
+          /^\s*#42\s+·\s+controlli 2 di 5$/,
+        );
+        for (const box of ['river-mock', 'river']) {
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="${box}"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => v.id),
+            `${theme} ${box}`,
+          ).toEqual([]);
+        }
+      });
+  });
+
+  test.describe('train panel (F-033-T37)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`a train head opens its panel, PR links open a new tab, Close and Escape return focus to the head; axe clean in ${theme}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 1036 });
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river-mock"]');
+        await river.scrollIntoViewIfNeeded();
+        const head = river.locator('[data-zone="landing"] button.bx-rv-train-open');
+        const demo = section.locator('[data-testid="train-panel"]');
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await head.click();
+        const panel = demo.getByRole('region', { name: 'Train #1478' });
+        await expect(panel).toBeVisible();
+        await expect(panel.locator('.bx-tp-facts > div')).toHaveText([
+          /Checks\s*running/,
+          /Started\s*22:10/,
+          /Merge\s*about 22:40/,
+        ]);
+        const link = panel.getByRole('link', { name: '#1473 opens in a new tab' });
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(panel.locator('.bx-tp-batch')).toHaveCount(2);
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="train-panel"]`)
+          .include(`section[data-bx-theme="${theme}"] [data-testid="train-panel-it"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await panel.getByRole('button', { name: 'Close' }).click();
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await expect(head).toBeFocused();
+        await head.press('Enter');
+        await expect(panel).toBeVisible();
+        await link.focus();
+        await page.keyboard.press('Escape');
+        await expect(demo.locator('bx-train-panel')).toHaveCount(0);
+        await expect(head).toBeFocused();
+        const italian = section.locator('[data-testid="train-panel-it"]');
+        await expect(italian.getByRole('button', { name: 'Chiudi' })).toBeVisible();
+        await expect(
+          italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
+        ).toHaveAttribute('target', '_blank');
+      });
+    test('fits 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const italian = page.locator('section[data-bx-theme="base"] [data-testid="train-panel-it"]');
+      await italian.scrollIntoViewIfNeeded();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="train-panel-it"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+
   test.describe('stacked batch band as the mock (F-033-T26)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
@@ -2894,10 +3043,11 @@ test.describe('catalogue', () => {
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
       await expect(landing.locator('.bx-rv-pr')).toHaveText([
-        /#41\s*opens in a new tab\s*passed/,
-        /#42\s*running/,
-        /#43\s*failed/,
-        /#44\s*waiting/,
+        // F-033-T36 (deliberate change): a middle dot before the state; #42 counts its checks.
+        /#41\s*opens in a new tab\s*·\s*passed/,
+        /#42\s*·\s*controlli 2 di 5/,
+        /#43\s*·\s*failed/,
+        /#44\s*·\s*waiting/,
       ]);
       await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
       // Owner 2026-12-11: the train's progress bar, PRs merged out of its PRs, in words.
@@ -2946,8 +3096,9 @@ test.describe('catalogue', () => {
           await expect(landing.locator('.bx-rv-train-head')).toContainText('1 rerun');
           await expect(landing.locator('.bx-rv-train-head')).toContainText('expected ~16:55');
           await expect(landing.locator('.bx-rv-pr')).toHaveText([
-            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*passed/,
-            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*running/,
+            // F-033-T36 (deliberate change): a middle dot before the state.
+            /📡\s*Relay\s*#51\s*opens in a new tab\s*Wire the packet parser\s*·\s*passed/,
+            /🛰\s*Beacon\s*#18\s*Calibrate the sweep\s*·\s*running/,
           ]);
           await expect(landing.getByRole('link', { name: '#51' })).toHaveAttribute(
             'href',

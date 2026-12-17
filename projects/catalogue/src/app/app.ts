@@ -70,6 +70,8 @@ import {
   BxGroupPanel,
   type GroupPanelAction,
   BxRiver,
+  BxTrainPanel,
+  BxTopologyMap,
   BxSearchPopover,
   BxFilterChip,
   BxWorkGraph,
@@ -80,6 +82,9 @@ import {
   type RiverPoolGroup,
   type RiverPoolStep,
   type RiverTrain,
+  type TopologyLink,
+  type TopologyNode,
+  type TopologyPacket,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -235,6 +240,8 @@ const SPRITE =
     BxSearchPopover,
     BxFilterChip,
     BxRiver,
+    BxTrainPanel,
+    BxTopologyMap,
     BxWorkGraph,
     ChatDemo,
     CommsDemo,
@@ -951,7 +958,12 @@ const SPRITE =
         (stepMenu)="riverEvent.set('menu: ' + $event.id)"
         (groupExpand)="riverEvent.set('expand: ' + $event)"
         [trains]="riverTrains"
-        [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
+        [labels]="{
+          status: { waiting: 'in attesa' },
+          done: 'fatti',
+          hoursLeft: 'h rimaste',
+          checksOf: 'controlli {done} di {total}',
+        }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
       <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
@@ -990,6 +1002,7 @@ const SPRITE =
       </div>
       <h3>River as the approved mock</h3>
       <bx-river
+        #riverMock
         data-testid="river-mock"
         [queues]="[
           { name: 'Queue A', meta: 'claude' },
@@ -1001,6 +1014,7 @@ const SPRITE =
         [stacked]="['Queue B']"
         [batches]="mockBatches"
         [trains]="mockTrains"
+        (trainOpen)="mockOpenTrain.set($event)"
         [trainMeter]="false"
         nowLabel="now 22:30"
         nowTime="22:30"
@@ -1023,6 +1037,51 @@ const SPRITE =
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
+      <h3>Train panel</h3>
+      <p class="hint">A train's head in the river above opens its panel; Close and Escape put focus back on the head.</p>
+      <div class="train-panel-demo" data-testid="train-panel">
+        @if (mockOpenTrain(); as t) {
+          <bx-train-panel
+            [train]="t"
+            project="𖣂 NERV"
+            [batches]="mockTrainBatches"
+            (closed)="closeMockTrain(riverMock, t.id)"
+          />
+        }
+      </div>
+      <div class="train-panel-demo" data-testid="train-panel-it">
+        <bx-train-panel
+          [train]="mockTrains[1]!"
+          project="𖣂 NERV"
+          [batches]="mockTrainBatches"
+          [labels]="{
+            close: 'Chiudi',
+            checks: 'Controlli',
+            started: 'Partito',
+            merge: 'Unione',
+            prs: 'Pull request',
+            batches: 'Lotti',
+            newTab: 'si apre in una nuova scheda',
+            checksOf: 'controlli {done} di {total}',
+            states: { passed: 'superati', running: 'in corso', waiting: 'in attesa', failed: 'falliti' },
+          }"
+          (closed)="trainItEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="train-panel-it-events">{{ trainItEvent() || 'no event yet' }}</p>
+      <h3>Topology map</h3>
+      <div data-testid="topology-map">
+        <bx-topology-map
+          label="Bases (invented)"
+          [nodes]="topologyNodes"
+          [links]="topologyLinks"
+          [packets]="topologyPackets"
+          [(selected)]="topologySelected"
+        />
+      </div>
+      <p class="hint" data-testid="topology-events">
+        {{ topologySelected() ? 'selected: ' + topologySelected() : 'no event yet' }}
+      </p>
       <h3>River what-if</h3>
       <bx-river
         data-testid="river-whatif"
@@ -1897,6 +1956,10 @@ const SPRITE =
     .planner-panel {
       max-inline-size: 25rem;
     }
+    .train-panel-demo {
+      max-inline-size: 480px;
+      margin-block-end: var(--bx-space-2);
+    }
     .group-panel-demo {
       max-block-size: 220px;
       max-inline-size: 480px;
@@ -2354,6 +2417,30 @@ export class App {
   protected readonly riverEvent = signal('');
   protected readonly riverWhatIfEvent = signal('');
   protected readonly riverMockEvent = signal('');
+  /** F-033-T37: the train opened from the mock river's head, shown in bx-train-panel. */
+  protected readonly mockOpenTrain = signal<RiverTrain | null>(null);
+  protected readonly trainItEvent = signal('');
+  /** F-075-T01: an invented network for bx-topology-map. */
+  protected readonly topologyNodes: readonly TopologyNode[] = [
+    { id: 'hub', label: 'Hub', x: 50, y: 50, state: 'online', tone: 'ok' },
+    { id: 'north', label: 'North', x: 45, y: 12, state: 'standby', tone: 'warn' },
+    { id: 'east', label: 'East', x: 85, y: 60, state: 'offline', tone: 'neutral' },
+    { id: 'west', label: 'West', x: 15, y: 40, state: 'online', tone: 'ok' },
+  ];
+  protected readonly topologyLinks: readonly TopologyLink[] = [
+    { from: 'north', to: 'hub', state: 'up', tone: 'ok' },
+    { from: 'east', to: 'hub', state: 'down', tone: 'danger' },
+    { from: 'west', to: 'hub', state: 'up', tone: 'ok' },
+    { from: 'west', to: 'north', state: 'slow', tone: 'warn' },
+  ];
+  protected readonly topologyPackets: readonly TopologyPacket[] = [
+    { id: 'p-1', from: 'west', to: 'hub' },
+  ];
+  protected readonly topologySelected = signal<string | null>(null);
+  protected closeMockTrain(river: BxRiver, id: string): void {
+    this.mockOpenTrain.set(null);
+    river.focusTrain(id);
+  }
   /** F-052: invented mock pictures and a built screenshot, drawn as small SVG pages. */
   protected readonly mockPictures: readonly MockPicture[] = [
     {
@@ -2615,7 +2702,7 @@ export class App {
       state: 'running',
       prs: [
         { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
-        { label: '#42', state: 'running' },
+        { label: '#42', state: 'running', checksDone: 2, checksTotal: 5 },
         { label: '#43', state: 'failed' },
         { label: '#44', state: 'waiting' },
       ],
@@ -2688,8 +2775,16 @@ export class App {
           title: 'Queue B batch 6',
           state: 'passed',
           merged: true,
+          href: '#river-pr-1473',
         },
-        { projectMark: '𖣂', label: '#1476', title: 'Records', state: 'running' },
+        {
+          projectMark: '𖣂',
+          label: '#1476',
+          title: 'Records',
+          state: 'running',
+          checksDone: 4,
+          checksTotal: 6,
+        },
         { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
       ],
     },
@@ -2838,6 +2933,8 @@ export class App {
       })),
     },
   ];
+  /** F-033-T37: the batches the train panel's train carries in the demo. */
+  protected readonly mockTrainBatches = this.mockBatches.slice(0, 2);
   /** F-033-T22: the mock's pool: groups under estimate labels, a busy row, folded groups, owner steps. */
   protected readonly mockPool: readonly RiverPoolGroup[] = (() => {
     const areas = ['core', 'web', 'docs'];
