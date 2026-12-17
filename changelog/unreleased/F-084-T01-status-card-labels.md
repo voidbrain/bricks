@@ -1,0 +1,2 @@
+### Added
+- `bx-status-card` takes `labels` (`StatusLabels`, F-084-T01, for 𖣂 NERV:F-130-T19): a `status` prefix shown inside the badge ("Stato: ok", so its accessible name says what the state is of), the state words `ok`, `waiting` and `error`, and the fallback's `fallbackTitle` and `invalid` text; `bx-surface` passes `labels.status`. The defaults are English with no prefix, so a consumer that passes nothing sees the bare word as before. Nothing breaks.

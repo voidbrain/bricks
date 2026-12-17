@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-078",
+  "kind": "bug",
+  "title": "Two focus rings name a --bx-focus-ring token no theme defines",
+  "priority": "P3",
+  "opened": "2026-12-17",
+  "reviewed": "2026-12-17"
+}

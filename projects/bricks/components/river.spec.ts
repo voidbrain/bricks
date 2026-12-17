@@ -1164,7 +1164,9 @@ describe('BxRiver what-if', () => {
 });
 
 describe('BxRiver skipped and carried steps (F-033-T14)', () => {
-  it('a band step carried from an earlier batch emits itemSelect from the river with both ids, words passed through', () => {
+  // B-075-T01: requirement changed by the owner 2026-12-17 ("title on hover of tick, tick as link"): no "from"/"to"
+  // text link and no itemSelect; the carried tick names its carry and emits stepOpen, which the river passes on.
+  it('a band step carried from an earlier batch names its carry on its tick and emits stepOpen from the river', () => {
     const carried: readonly RiverBatch[] = [
       {
         ...batch('a1', 'Queue A', 'past'),
@@ -1180,14 +1182,18 @@ describe('BxRiver skipped and carried steps (F-033-T14)', () => {
     const { fixture, el } = make({
       queues: ['Queue A'],
       batches: carried,
-      labels: { band: { from: 'da', to: 'a' } },
+      labels: { band: { from: 'portato da', to: 'portato a' } },
     });
-    const selected: unknown[] = [];
-    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
-    const links = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-carry')];
-    expect(links.map((b) => b.textContent!.trim())).toEqual(['a A2', 'da A1']);
-    links[1]!.click();
-    expect(selected).toEqual([{ step: 'S-1', batch: 'a1' }]);
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    const ticks = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-tick')];
+    expect(ticks.map((b) => b.getAttribute('title'))).toEqual([
+      'S-1: skipped, context, portato a A2',
+      'S-1: to do, portato da A1',
+    ]);
+    expect(el.querySelector('.bx-bb-carry')).toBeNull();
+    ticks[1]!.click();
+    expect(opened).toEqual(['S-1']);
   });
 });
 
@@ -1873,5 +1879,45 @@ describe('BxRiver pool flow (F-033-T22)', () => {
         (c) => c.classList.contains('bx-rv-blocked') || c.classList.contains('bx-rv-parked'),
       ),
     ).toEqual([true, true]);
+  });
+});
+
+// F-074-T01 (for 𖣂 NERV:F-178-T12): a pool chip's owner mark by kind: 🧑‍🔧 to do, 🤔 to decide, 🧑 for `true`.
+describe('BxRiver pool owner kinds (F-074-T01)', () => {
+  const kindPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'g1',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-1', title: 'Flash the relay', owner: 'do' },
+        { id: 'S-2', title: 'Pick a name', owner: 'decide' },
+        { id: 'S-3', title: 'Check the colours', owner: true },
+        { id: 'S-4', title: 'Write the guide' },
+      ],
+    },
+  ];
+  const marks = (el: HTMLElement) =>
+    [...el.querySelectorAll('.bx-rv-chip')].map((c) => ({
+      mark: c.querySelector('.bx-rv-chip-owner')?.textContent?.trim() ?? null,
+      words: c.querySelector('.bx-sr-only')?.textContent?.trim() ?? null,
+      owner: c.hasAttribute('data-owner'),
+    }));
+
+  it('draws the face of the kind with its words for screen readers; true keeps 🧑 and "yours"', () => {
+    const { el } = make({ pool: kindPool });
+    expect(marks(el)).toEqual([
+      { mark: '🧑‍🔧', words: 'yours to do', owner: true },
+      { mark: '🤔', words: 'yours to decide', owner: true },
+      { mark: '🧑', words: 'yours', owner: true },
+      { mark: null, words: null, owner: false },
+    ]);
+  });
+
+  it('takes the words of the kinds in Italian through its labels input', () => {
+    const { el } = make({
+      pool: kindPool,
+      labels: { owner: 'tuo', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+    });
+    expect(marks(el).map((m) => m.words)).toEqual(['tuo da fare', 'tuo da decidere', 'tuo', null]);
   });
 });

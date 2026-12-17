@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-073",
+  "kind": "bug",
+  "title": "Browser tests that run axe in every theme time out at Playwright's default 30 s on busy CI runners",
+  "priority": "P1",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}

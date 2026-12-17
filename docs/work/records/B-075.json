@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-075",
+  "kind": "bug",
+  "title": "bx-batch-band: a carried step's 'from' link is drawn over its tick",
+  "priority": "P2",
+  "opened": "2026-12-16",
+  "reviewed": "2026-12-16"
+}

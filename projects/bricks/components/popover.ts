@@ -14,7 +14,8 @@ import {
  * hidden while `open` is false, on `--bx-combobox-popover-z`. Escape anywhere in the parent closes it and goes no
  * further; a click outside the parent closes it; focus inside it goes back to the opener, the parent's element whose
  * `aria-controls` is this panel's `id`. The parent sets the `id`; its opener sets `open` on a template reference
- * (`#pop`, `pop.open.set(...)`), so the state changes at once, before change detection.
+ * (`#pop`, `pop.open.set(...)`), so the state changes at once, before change detection. The parent must be
+ * positioned (`position: relative`): the panel is placed against it.
  */
 @Component({
   selector: 'bx-popover',
