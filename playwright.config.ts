@@ -11,8 +11,10 @@ export default defineConfig({
   // B-073: each axe pass reads the whole catalogue (about 40,000 elements); a test with one pass per theme needs
   // more than the default 30 s on a busy CI runner.
   timeout: process.env['CI'] ? 90_000 : 30_000,
-  reporter: process.env['CI'] ? 'line' : 'list',
-  use: { baseURL: url },
+  // B-072-T02: CI keeps an HTML report with a trace of each failed test, which the workflow uploads on failure; a
+  // failure seen only on CI then shows the page as it was.
+  reporter: process.env['CI'] ? [['line'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: url, trace: process.env['CI'] ? 'retain-on-failure' : 'off' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node e2e/serve.mjs',

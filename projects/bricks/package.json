@@ -1,6 +1,6 @@
 {
   "name": "@voidbrain/bricks",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "Bricks: shared Angular UI library for the voidbrain projects (tokens, themes, components, genUI surfaces)",
   "license": "MIT",
   "repository": {
@@ -10,6 +10,10 @@
   "peerDependencies": {
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0"
   },
   "sideEffects": [
     "*.css"
