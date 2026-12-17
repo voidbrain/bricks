@@ -26,13 +26,23 @@ import {
   BxRingMeter,
   BxSelect,
   BxSkeleton,
+  BxSortableActions,
   BxSortableList,
+  BxAppHeader,
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
   BxFileDrop,
+  BxPhotoStrip,
+  type PhotoStripPhoto,
+  BxEditTable,
+  BxMarkdownEditor,
+  type EditColumn,
+  type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
+  BxNavBar,
+  type NavBarItem,
   BxTabs,
   BxToolbar,
   BxToolbarGroup,
@@ -78,6 +88,8 @@ import {
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
+  moveGanttGroup,
+  moveGanttItem,
   type GanttMarker,
   type StepCardItem,
   type ComboboxOption,
@@ -90,6 +102,7 @@ import {
   type StackedBarSeries,
   type SelectOption,
   type SortableItem,
+  type AppHeaderLink,
   type TabItem,
   type WorkGraphEdge,
   type WorkGraphHighlight,
@@ -112,11 +125,11 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { samples } from './samples';
+import { placeholder, samples, status as statusSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -184,15 +197,22 @@ const SPRITE =
     BxRingMeter,
     BxSelect,
     BxSkeleton,
+    BxSortableActions,
     BxSortableList,
+    BxAppHeader,
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
     BxFileDrop,
+    BxPhotoStrip,
+    BxEditTable,
+    BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
+    BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
+    BxNavBar,
     BxTabs,
     BxToolbar,
     BxToolbarGroup,
@@ -270,6 +290,7 @@ const SPRITE =
         <span class="series-green">uplink 12</span>
         <span class="series-orange">queue 4</span>
         <span class="series-blue">downlink 9</span>
+        <span class="series-neutral">shared 3</span>
       </div>
 
       <h3>Button</h3>
@@ -283,6 +304,14 @@ const SPRITE =
         <bx-button size="sm">compact</bx-button>
         <bx-button size="sm" variant="primary">compact primary</bx-button>
         <bx-button size="sm" variant="ghost">compact ghost</bx-button>
+      </div>
+      <div class="row" data-testid="pressed-buttons">
+        <bx-button size="sm" variant="ghost" [on]="true"
+          ><span aria-hidden="true">🛰</span> Telemetry</bx-button
+        >
+        <bx-button size="sm" variant="ghost" [on]="false"
+          ><span aria-hidden="true">📍</span> Waypoints</bx-button
+        >
       </div>
       <div class="row" data-testid="expand-button">
         <bx-button
@@ -374,6 +403,18 @@ const SPRITE =
         }
       </div>
 
+      <h3>App header</h3>
+      <!-- F-064-T02: brand left, links right; a plain click emits linkSelect and the host routes. -->
+      <bx-app-header
+        [brand]="appHeaderBrand"
+        [links]="appHeaderLinks"
+        [current]="appHeaderCurrent()"
+        [label]="'Main navigation (' + key + ')'"
+        (linkSelect)="appHeaderCurrent.set($event.id)"
+        data-testid="app-header"
+      />
+      <p class="hint" data-testid="app-header-current">linkSelect: {{ appHeaderCurrent() }}</p>
+
       <h3>Toolbar</h3>
       <!-- F-051-T01: groups on one row apart by a separator; a group moves whole to the next line when out of room. -->
       <bx-toolbar [label]="'Workshop toolbar (' + key + ')'" data-testid="toolbar-demo">
@@ -446,6 +487,25 @@ const SPRITE =
             [(value)]="selectedRoute"
           />
         </div>
+        <div class="field" data-testid="number-input">
+          <label [for]="'dose-' + key">Dose in mg ({{ key }})</label>
+          <bx-input
+            [inputId]="'dose-' + key"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.25"
+            [(value)]="dose"
+          />
+        </div>
+        <div class="field" data-testid="number-select">
+          <label [for]="'interval-' + key">Interval ({{ key }})</label>
+          <bx-select [selectId]="'interval-' + key" [options]="intervalOptions" [(value)]="interval" />
+        </div>
+        <p class="hint" data-testid="number-values">
+          dose {{ dose() === null ? 'empty' : dose() }} · interval
+          {{ interval() === null ? 'none' : interval() }}
+        </p>
         <div class="field">
           <label [for]="'model-' + key">Model combobox ({{ key }})</label>
           <bx-combobox
@@ -501,6 +561,34 @@ const SPRITE =
         />
         <p class="hint" aria-live="polite">Taken: {{ filesTaken() || 'none' }}</p>
         <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
+      </div>
+
+      <h3>Photo strip</h3>
+      <div class="photo-strip-demo" data-testid="photo-strip">
+        <bx-photo-strip
+          [photos]="photos()"
+          [maxBytes]="5242880"
+          [labels]="photoStripLabels"
+          (filesChosen)="addPhotos($event)"
+          (photoRemoved)="removePhoto($event)"
+        />
+        <bx-photo-strip
+          [photos]="firstPhoto()"
+          [busy]="true"
+          error="Could not remove the photo. Try again."
+          [labels]="{ choose: 'Add photos (busy)' }"
+        />
+      </div>
+
+      <h3>Editable table</h3>
+      <div class="edit-table-demo" data-testid="edit-table">
+        <bx-edit-table caption="Bill of materials" [columns]="bomColumns" [(rows)]="bomRows" />
+        <p class="hint" aria-live="polite">Rows: {{ bomRows().length }}</p>
+      </div>
+
+      <h3>Markdown editor</h3>
+      <div class="markdown-editor-demo" data-testid="markdown-editor">
+        <bx-markdown-editor label="Build notes" hint="Markdown: # heading, **bold**, - list" [(value)]="notes" />
       </div>
 
       <h3>Date, time and checkbox</h3>
@@ -768,7 +856,13 @@ const SPRITE =
         />
         <bx-batch-band
           [batch]="movedBand"
-          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
+        />
+        <bx-batch-band
+          [batch]="movedBand"
+          [labels]="{ todo: 'da fare', running: 'in corso', done: 'fatto', skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'portato da', to: 'portato a' }"
+          doneLabel="fatti"
+          (stepOpen)="batchEvent.set('passo: ' + $event)"
         />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
@@ -787,6 +881,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="group-events">{{ groupEvent() || 'no event yet' }}</p>
+      <div class="group-panel-demo" data-testid="group-panel-items">
+        <bx-group-panel
+          [heading]="'Batch A·3, item actions (' + key + ')'"
+          kind="Batch"
+          [steps]="groupSteps"
+          [itemActions]="groupItemActions"
+          (itemAction)="groupItemEvent.set('item: ' + $event.stepId + ' ' + $event.action)"
+          (closed)="groupItemEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="group-item-events">{{ groupItemEvent() || 'no event yet' }}</p>
 
       <h3>Search popover</h3>
       <bx-search-popover
@@ -860,6 +965,29 @@ const SPRITE =
         [stacked]="riverStacked()"
         (stackToggle)="toggleRiverStack($event)"
       />
+      <h3>River owner kinds</h3>
+      <!-- F-074-T01: owner steps by kind on a queue's step icons and the pool's chips: 🧑‍🔧 to do, 🤔 to decide. -->
+      <div class="bx-stack bx-gap-2" data-testid="river-owner-kinds">
+        <bx-river
+          [queues]="['Queue A']"
+          [batches]="ownerKindBatches"
+          nowLabel="now 16:40"
+          [pool]="ownerKindPool"
+        />
+        <bx-river
+          lang="it"
+          [queues]="['Coda A']"
+          [batches]="ownerKindBatchesIt"
+          nowLabel="ora 16:40"
+          [pool]="ownerKindPoolIt"
+          [labels]="{
+            owner: 'tuo',
+            ownerDo: 'tuo da fare',
+            ownerDecide: 'tuo da decidere',
+            band: { steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', ownerDo: 'tuo da fare', ownerDecide: 'tuo da decidere' },
+          }"
+        />
+      </div>
       <h3>River as the approved mock</h3>
       <bx-river
         data-testid="river-mock"
@@ -1067,21 +1195,51 @@ const SPRITE =
         <span class="wg-host-id">{{ n.shortName }}</span>
         <span class="wg-host-title">{{ n.label }}</span>
       </ng-template>
+      <p class="hint">
+        Edge tones on a fixed map (F-017-T29): a taken route ok, the decision route in the warn colour, a conditional
+        route dimmed and dashed, routes not taken faded and dotted; the last line has no tone. Each tone also has its own
+        weight or dash and says its word in the line's name.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-tones"
+        [label]="'Route map (' + key + ')'"
+        layoutMode="fixed"
+        [nodes]="workGraphToneNodes"
+        [edges]="workGraphToneEdges"
+        [selectable]="false"
+        [menu]="false"
+      />
 
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
-        [items]="ganttItems"
+        [items]="ganttDraft() ?? ganttConfirmed()"
         [areaOrder]="ganttAreas"
         [markers]="ganttMarkers"
         today="2026-12-07"
+        [movable]="true"
+        [draft]="ganttMoved()"
         (itemSelect)="ganttSelected.set($event)"
+        (itemMove)="ganttMove(moveGanttItem, $event, $event.id)"
+        (groupMove)="ganttMove(moveGanttGroup, $event, $event.group)"
       >
         <bx-button bx-gantt-actions size="sm" (pressed)="ganttSelected.set('host filter')">
           Filter
         </bx-button>
       </bx-gantt>
       <p class="hint" data-testid="gantt-selected">itemSelect: {{ ganttSelected() || 'none' }}</p>
+      <!-- F-029-T05: a move is a draft the host confirms or discards, as on the work graph's reorder. -->
+      <bx-draft-bar
+        [compact]="true"
+        [hasDraft]="!!ganttDraft()"
+        draftText="Timeline draft"
+        commitLabel="Confirm"
+        dropLabel="Discard"
+        commitTestId="gantt-confirm"
+        dropTestId="gantt-discard"
+        (commit)="ganttConfirm()"
+        (dropDraft)="ganttDiscard()"
+      />
 
       <h3>Calendar</h3>
       <bx-calendar
@@ -1090,7 +1248,14 @@ const SPRITE =
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
         [marks]="calendarMarks()"
-        [lanes]="{ sessions: 'You', nights: 'Night' }"
+        [lanes]="{ sessions: 'You', nights: 'Night', landings: 'Landings' }"
+        [landings]="[
+          { id: 'L-1', date: '2026-12-09', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+          { id: 'L-2', date: '2026-12-09', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+          { id: 'L-3', date: '2026-12-08', kind: 'train', prs: 2, at: '09:10', state: 'merged' },
+          { id: 'L-4', date: '2026-12-10', kind: 'train', prs: 4, at: '11:00', state: 'running' },
+        ]"
+        (landingSelect)="calendarEvent.set('landing: ' + $event.id)"
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
@@ -1099,6 +1264,18 @@ const SPRITE =
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
+      <h4>Draft steps in a night, in Italian (F-029-T14)</h4>
+      <bx-calendar
+        data-testid="calendar-drafts-it"
+        lang="it"
+        [label]="'Notti (' + key + ')'"
+        anchorDate="2026-12-07"
+        [weekdayNames]="['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']"
+        [dayMarks]="false"
+        draftLabel="Bozza"
+        moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
+        [nightSlots]="calendarDraftsIt"
+      />
       <h4>Planner (week and month, the same cells)</h4>
       <bx-calendar
         data-testid="calendar-planner"
@@ -1167,6 +1344,21 @@ const SPRITE =
         (orderChange)="applySortableOrder($event)"
       />
       <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+      <bx-sortable-list
+        [label]="'Day 1 stops (' + key + ')'"
+        [items]="tripStops()"
+        (orderChange)="applyTripStopOrder($event)"
+        data-testid="sortable-actions"
+      >
+        <ng-template bxSortableActions let-item>
+          <bx-icon-button
+            icon="close"
+            size="sm"
+            [label]="'Remove ' + item.label"
+            (click)="removeTripStop(item.id)"
+          />
+        </ng-template>
+      </bx-sortable-list>
 
       <h3>List row</h3>
       <div class="bx-stack bx-gap-2" data-testid="list-rows">
@@ -1211,6 +1403,39 @@ const SPRITE =
         </ng-template>
       </bx-tabs>
 
+      <h3>Tabs on a title line</h3>
+      <p class="hint">
+        F-003-T10, for NERV's Workshop: the tablist alone (tablistOnly), title left and tabs right; the host draws the
+        views and names them in each tab's aria-controls.
+      </p>
+      @for (line of titleLineTabs.get(key)!; track line.lang) {
+        <div class="title-line-panel" [attr.lang]="line.lang" [attr.data-testid]="'title-line-' + line.lang">
+          <div class="title-line">
+            <h4 class="title-line-title">{{ line.title }}</h4>
+            <bx-tabs
+              #lineTabs
+              [label]="line.label + ' (' + key + ')'"
+              [tabs]="line.tabs"
+              [tablistOnly]="true"
+              [selected]="titleLineTab()"
+              (selectedChange)="titleLineTab.set($event)"
+            />
+          </div>
+          @for (tab of line.tabs; track tab.id) {
+            <div
+              role="tabpanel"
+              class="title-line-view"
+              [id]="tab.controls"
+              [attr.aria-labelledby]="lineTabs.tabId(tab.id)"
+              [hidden]="tab.id !== titleLineTab()"
+              tabindex="0"
+            >
+              {{ line.views[tab.id] }}
+            </div>
+          }
+        </div>
+      }
+
       <h3>Language switch</h3>
       <bx-language-switch
         [label]="demoLanguage() === 'it' ? 'Lingua' : 'Language'"
@@ -1220,6 +1445,17 @@ const SPRITE =
       <p class="hint" data-testid="language-switch-value">
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
+
+      <h3>Nav bar</h3>
+      <!-- F-009-T04: a bottom route bar for phone apps; its words follow the language switch above. -->
+      <bx-nav-bar
+        class="nav-bar-demo"
+        data-testid="nav-bar"
+        [label]="demoLanguage() === 'it' ? 'Principale' : 'Main'"
+        [items]="navItems()"
+        [current]="navCurrent()"
+        (navigate)="$event.event.preventDefault(); navCurrent.set($event.item.href)"
+      />
 
       <h3>Status row</h3>
       <div class="bx-stack bx-gap-2" data-testid="status-rows">
@@ -1295,6 +1531,33 @@ const SPRITE =
           [rows]="groupRows"
           [folded]="groupFolds()[key] ?? []"
           (foldedChange)="setGroupFolds(key, $event)"
+        />
+      </div>
+      <!-- B-071-T01: subtotal rows with an empty first cell name their fold from a column or groupLabel. -->
+      <div data-testid="table-group-label-demo">
+        <bx-data-table
+          [label]="'Subtotals (' + key + ')'"
+          [columns]="subtotalColumns"
+          [rows]="subtotalRows"
+          groupLabelColumn="area"
+        />
+      </div>
+      <!-- F-044-T06: icon heads with a tooltip, centred mark columns; F-044-T07: the selected row. -->
+      <div class="bx-stack bx-gap-2" data-testid="table-icon-demo">
+        <bx-data-table
+          [label]="'Project health (' + key + ')'"
+          [columns]="healthColumns"
+          [rows]="healthRows"
+          [selectable]="true"
+          [selectedRow]="healthSelected()[key] ?? null"
+          (rowSelect)="selectHealth(key, $event)"
+        />
+        <bx-data-table
+          lang="it"
+          [label]="'Salute dei progetti (' + key + ')'"
+          [columns]="healthColumnsIt"
+          [rows]="healthRowsIt"
+          selectedRow="antenna"
         />
       </div>
       <div data-testid="table-records-demo">
@@ -1378,6 +1641,26 @@ const SPRITE =
           [series]="lineSeries"
           [bands]="lineBands"
           [markers]="lineMarkers"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
+        <bx-line-chart
+          data-testid="line-chart-gap"
+          [label]="'Probe readings with a missing reading (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          [series]="lineGapSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
+        <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
+        <bx-line-chart
+          data-testid="line-chart-week"
+          [label]="'Probe readings over a week (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          fullPointTime
+          [series]="weekSeries"
           xHeader="Time"
           yHeader="Temperature"
         />
@@ -1486,6 +1769,13 @@ const SPRITE =
         }
       </div>
       <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
+
+      <h3>Status card in the page's words</h3>
+      <div class="grid" data-testid="status-labels">
+        <bx-status-card [surface]="statusLabelSamples.ok" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.waiting" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.error" [labels]="{ status: 'Status' }" />
+      </div>
     </ng-template>
   `,
   styles: `
@@ -1565,6 +1855,9 @@ const SPRITE =
     .series-blue {
       color: var(--bx-series-blue);
     }
+    .series-neutral {
+      color: var(--bx-series-neutral);
+    }
     /* A transform makes this box the side sheet's containing block, so each theme's sheet stays in its own box. */
     .side-sheet-box {
       position: relative;
@@ -1613,11 +1906,44 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .markdown-editor-demo {
+      max-inline-size: 48rem;
+    }
+    .edit-table-demo {
+      display: grid;
+      gap: var(--bx-space-2);
+      max-inline-size: 100%;
+    }
     .swipe-demo,
-    .file-drop-demo {
+    .file-drop-demo,
+    .photo-strip-demo {
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
+    }
+    .title-line-panel {
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-md);
+    }
+    .title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bx-space-2) var(--bx-space-4);
+      padding: var(--bx-space-2) var(--bx-space-3);
+      border-block-end: var(--bx-line-width) solid var(--bx-border);
+    }
+    h4.title-line-title {
+      margin: 0;
+      font-size: var(--bx-font-size-md);
+      color: var(--bx-text);
+    }
+    .title-line-view {
+      padding: var(--bx-space-3);
+    }
+    .nav-bar-demo {
+      max-inline-size: 390px;
     }
     .hint {
       font-size: var(--bx-font-size-sm);
@@ -1695,6 +2021,45 @@ export class App {
   protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
   /** The names of the files the file drop took last, comma separated. */
   protected readonly filesTaken = signal('');
+  protected readonly photoStripLabels = { hint: 'JPEG, PNG or WebP, up to 5 MB' };
+  /** Invented photos; added ones are shown from the browser's memory, nothing is uploaded. */
+  protected readonly photos = signal<readonly PhotoStripPhoto[]>(
+    ['#3a7d44', '#b5651d', '#2c5d8a'].map((fill, i) => ({
+      id: `photo-${i + 1}`,
+      src: placeholder(fill),
+      alt: `Lantern Hill photo ${i + 1}`,
+    })),
+  );
+  protected readonly bomColumns: EditColumn[] = [
+    { key: 'part', label: 'Part', type: 'text' },
+    { key: 'qty', label: 'Quantity', type: 'number' },
+    { key: 'source', label: 'Source', type: 'link' },
+    { key: 'printed', label: 'Printed', type: 'yes-no' },
+  ];
+  /** Invented parts for a small enclosure. */
+  protected readonly bomRows = signal<readonly EditRow[]>([
+    { part: 'Lid hinge', qty: 2, source: 'https://parts.example/hinge', printed: true },
+    { part: 'Bolt M3 × 8', qty: 8, source: '', printed: false },
+  ]);
+  /** Invented build notes. */
+  protected readonly notes = signal(
+    '# Enclosure\nPrint the **lid** in PETG, the base in PLA.\n\n- Sand the hinge pins\n- Fit `M3` inserts\n\nSee the [hinge sheet](https://parts.example/hinge).',
+  );
+  protected readonly firstPhoto = computed(() => this.photos().slice(0, 1));
+  private addedPhotos = 0;
+  protected addPhotos(files: File[]): void {
+    this.photos.update((photos) => [
+      ...photos,
+      ...files.map((file) => ({
+        id: `added-${++this.addedPhotos}`,
+        src: URL.createObjectURL(file),
+        alt: file.name,
+      })),
+    ]);
+  }
+  protected removePhoto(id: string): void {
+    this.photos.update((photos) => photos.filter((p) => p.id !== id));
+  }
   protected namesOf(files: File[]): string {
     return files.map((f) => f.name).join(', ');
   }
@@ -1721,6 +2086,14 @@ export class App {
   ];
   protected readonly buttonVariants = BUTTON_VARIANTS;
   protected readonly filterText = signal('relay-01');
+  /** F-077-T01: a number input and a select of numbers, both empty as null. */
+  protected readonly dose = signal<number | null>(2.5);
+  protected readonly interval = signal<number | null>(6);
+  protected readonly intervalOptions: readonly SelectOption<number | null>[] = [
+    { value: null, label: 'None' },
+    { value: 6, label: 'Every 6 h' },
+    { value: 12, label: 'Every 12 h' },
+  ];
   protected readonly selectedChannel = signal('ch-1');
   protected readonly channelOptions: readonly SelectOption[] = [
     { value: 'ch-1', label: 'Primary channel' },
@@ -1772,6 +2145,19 @@ export class App {
       hint: 'Reads screenshots · 8B · 76%',
     },
   ];
+  /** F-069-T01: invented readings across a week. */
+  protected readonly weekSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-week',
+      name: 'Canopy',
+      points: [
+        { x: Date.UTC(2026, 10, 20, 9, 5), y: 21.4 },
+        { x: Date.UTC(2026, 10, 22, 14, 30), y: 23.1 },
+        { x: Date.UTC(2026, 10, 25, 7, 45), y: 22.2 },
+        { x: Date.UTC(2026, 10, 27, 18, 30), y: 24.6 },
+      ],
+    },
+  ];
   protected readonly lineSeries: readonly LineChartSeries[] = [
     {
       id: 'canopy',
@@ -1793,6 +2179,21 @@ export class App {
         { x: Date.UTC(2026, 10, 27, 9, 0), y: 20.4 },
         { x: Date.UTC(2026, 10, 27, 12, 0), y: 21.2 },
         { x: Date.UTC(2026, 10, 27, 15, 0), y: 20.7 },
+      ],
+    },
+  ];
+  /** F-081-T01: the 09:00 reading is missing, so the line breaks there. */
+  protected readonly lineGapSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-gap',
+      name: 'Canopy',
+      tone: 'accent',
+      points: [
+        { x: Date.UTC(2026, 10, 27, 6, 0), y: 21.4 },
+        { x: Date.UTC(2026, 10, 27, 7, 30), y: 22.0 },
+        { x: Date.UTC(2026, 10, 27, 9, 0), y: null },
+        { x: Date.UTC(2026, 10, 27, 12, 0), y: 24.6 },
+        { x: Date.UTC(2026, 10, 27, 15, 0), y: 22.8 },
       ],
     },
   ];
@@ -1870,11 +2271,23 @@ export class App {
   protected readonly draftEvent = signal('');
   protected readonly batchEvent = signal('');
   protected readonly groupEvent = signal('');
+  protected readonly groupItemEvent = signal('');
   protected readonly groupActions: readonly GroupPanelAction[] = [
     { id: 'pause', label: 'Pause' },
     { id: 'move', label: 'Move' },
     { id: 'stop', label: 'Stop', tone: 'danger' },
   ];
+  /** F-072-T01: two steps with their own actions menu; S-14's Move is off (invented). */
+  protected readonly groupItemActions: Readonly<Record<string, readonly MenuItem[]>> = {
+    'S-13': [
+      { value: 'park', label: 'Park' },
+      { value: 'move-2', label: 'Move to queue 2' },
+    ],
+    'S-14': [
+      { value: 'park', label: 'Park' },
+      { value: 'move-2', label: 'Move to queue 2', disabled: true },
+    ],
+  };
   protected readonly groupSteps: readonly StepCardItem[] = [
     {
       id: 'S-11',
@@ -2000,14 +2413,17 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
-  /** F-033-T14: a skipped step with its reason and where it went, and a step carried from an earlier batch. */
+  /**
+   * F-033-T14: a skipped step with its reason and where it went, and steps carried from an earlier batch; B-075-T01:
+   * six carried steps, whose ticks name the carry and stay on one row.
+   */
   protected readonly movedBand: BatchBandItem = {
     id: 'q2-4',
     label: 'Q2·4',
     queue: 'Queue 2',
-    done: 1,
-    total: 3,
-    hoursLeft: 2,
+    done: 2,
+    total: 8,
+    hoursLeft: 6,
     status: 'running',
     steps: [
       { id: 'S-51', state: 'done' },
@@ -2018,6 +2434,11 @@ export class App {
         carriedTo: { id: 'q2-5', label: 'Q2·5' },
       },
       { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-33', state: 'done', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-34', state: 'running', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-35', state: 'todo', carriedFrom: { id: 'q2-2', label: 'Q2·2' } },
+      { id: 'S-36', state: 'todo', owner: 'decide', carriedFrom: { id: 'q2-2', label: 'Q2·2' } },
+      { id: 'S-37', state: 'todo' },
     ],
   };
   protected readonly steppedBand: BatchBandItem = {
@@ -2055,6 +2476,52 @@ export class App {
       },
     })),
   };
+  /** F-074-T01: owner steps by kind, in a queue's step icons and in the pool. */
+  protected readonly ownerKindBatches: readonly RiverBatch[] = [
+    {
+      id: 'ok-1',
+      label: 'A·9',
+      queue: 'Queue A',
+      zone: 'queued',
+      done: 1,
+      total: 4,
+      hoursLeft: 3,
+      status: 'waiting',
+      steps: [
+        { id: 'S-71', state: 'done' },
+        { id: 'S-72', state: 'todo', owner: 'do' },
+        { id: 'S-73', state: 'todo', owner: 'decide' },
+        { id: 'S-74', state: 'todo', owner: true },
+      ],
+    },
+  ];
+  protected readonly ownerKindBatchesIt: readonly RiverBatch[] = this.ownerKindBatches.map((b) => ({
+    ...b,
+    id: 'ok-it-1',
+    queue: 'Coda A',
+  }));
+  protected readonly ownerKindPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'ok-g',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-75', title: 'Flash the relay', meta: '1 h', owner: 'do' },
+        { id: 'S-76', title: 'Pick the relay name', meta: '0.5 h', owner: 'decide' },
+        { id: 'S-77', title: 'Check the colours', meta: '1 h', owner: true },
+      ],
+    },
+  ];
+  protected readonly ownerKindPoolIt: readonly RiverPoolGroup[] = [
+    {
+      id: 'ok-g',
+      label: '~22:00 oggi',
+      steps: [
+        { id: 'S-75', title: 'Aggiorna il relè', meta: '1 h', owner: 'do' },
+        { id: 'S-76', title: 'Scegli il nome del relè', meta: '0.5 h', owner: 'decide' },
+        { id: 'S-77', title: 'Controlla i colori', meta: '1 h', owner: true },
+      ],
+    },
+  ];
   protected readonly riverQueueBatches: readonly RiverBatch[] = [
     {
       ...this.batchBands[1]!,
@@ -2605,6 +3072,19 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-064-T02: the app header sample's brand and links; the selected one becomes current. */
+  protected readonly appHeaderBrand: AppHeaderLink = { id: 'home', label: 'Atlas', href: '#home' };
+  protected readonly appHeaderLinks: readonly AppHeaderLink[] = [
+    { id: 'places', label: 'Places', href: '#places' },
+    { id: 'trips', label: 'Trips', href: '#trips' },
+  ];
+  protected readonly appHeaderCurrent = signal('places');
+  /** F-007-T04: a day's stops with a Remove action on each row (Hobo's trip days). */
+  protected readonly tripStops = signal<readonly SortableItem[]>([
+    { id: 'harbour', label: 'Old harbour', detail: '09:00' },
+    { id: 'market', label: 'Covered market', detail: '11:30' },
+    { id: 'tower', label: 'Clock tower' },
+  ]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
   protected readonly ganttSelected = signal('');
@@ -2635,6 +3115,28 @@ export class App {
     },
     { id: 'G-03', label: 'Guide review', group: 'Docs', start: '2026-12-15', end: '2026-12-18' },
   ];
+  // F-029-T05: the confirmed order, the draft a move makes, and what the draft moved.
+  protected readonly ganttConfirmed = signal<readonly GanttItem[]>(this.ganttItems);
+  protected readonly ganttDraft = signal<readonly GanttItem[] | null>(null);
+  protected readonly ganttMoved = signal<readonly string[]>([]);
+  protected readonly moveGanttItem = moveGanttItem;
+  protected readonly moveGanttGroup = moveGanttGroup;
+  protected ganttMove<M>(
+    apply: (items: readonly GanttItem[], move: M) => GanttItem[],
+    move: M,
+    key: string,
+  ): void {
+    this.ganttDraft.set(apply(this.ganttDraft() ?? this.ganttConfirmed(), move));
+    this.ganttMoved.update((keys) => (keys.includes(key) ? keys : [...keys, key]));
+  }
+  protected ganttConfirm(): void {
+    this.ganttConfirmed.set(this.ganttDraft() ?? this.ganttConfirmed());
+    this.ganttDiscard();
+  }
+  protected ganttDiscard(): void {
+    this.ganttDraft.set(null);
+    this.ganttMoved.set([]);
+  }
   // F-029-T04: the work graph's area order: Library takes the second colour, Docs the first colour striped.
   protected readonly ganttAreas = [
     'Tokens',
@@ -2688,10 +3190,28 @@ export class App {
     {
       id: 'N-2',
       date: '2026-12-13',
-      items: ['F-07 · Rebuild the search index', { id: 'I-2', title: 'Sort the parts list' }],
+      items: [
+        'F-07 · Rebuild the search index',
+        { id: 'I-2', title: 'Sort the parts list' },
+        // F-029-T14: a draft waiting for Confirm, dashed and said in words.
+        { id: 'I-3', title: 'Tidy the logs', duration: '1 h', draft: true },
+      ],
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+    },
+  ];
+  /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
+  protected readonly calendarDraftsIt: CalendarNightSlot[] = [
+    {
+      id: 'IT-N1',
+      date: '2026-12-09',
+      items: [
+        { id: 'IT-1', title: 'Riordina i log', duration: '1 h', draft: true },
+        { id: 'IT-2', title: "Ricostruisci l'indice" },
+      ],
+      hours: 4,
+      model: 'locale',
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
@@ -2742,6 +3262,34 @@ export class App {
   protected readonly workGraphSittingEdges: readonly WorkGraphEdge[] = [
     { from: 'alpha:F-001-T01', to: 'alpha:F-001-T02', kind: 'flow' },
     { from: 'alpha:F-001-T02', to: 'alpha:F-001-T03' },
+  ];
+  protected readonly workGraphToneNodes: readonly WorkGraphNode[] = [
+    ['start', 'Start', 'Leave the hangar', 12, 12, 'done'],
+    ['apartment', 'Apartment', 'Stop at the apartment', 276, 12, 'done'],
+    ['debrief', 'Debrief', 'Write the debrief', 540, 12, 'available'],
+    ['plug', 'Entry plug', 'Board the entry plug', 12, 156, 'locked'],
+    ['cages', 'Cages', 'Open the cages', 276, 156, 'locked'],
+    ['archive', 'Archive', 'File the report', 540, 156, 'locked'],
+  ].map(([id, shortName, label, x, y, state], i) => ({
+    id: id as string,
+    shortName: shortName as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: null,
+    actualHours: null,
+    slack: null,
+    state: state as WorkGraphNode['state'],
+    critical: false,
+    x: x as number,
+    y: y as number,
+  }));
+  protected readonly workGraphToneEdges: readonly WorkGraphEdge[] = [
+    { from: 'start', to: 'apartment', tone: 'ok' },
+    { from: 'apartment', to: 'debrief', tone: 'decision' },
+    { from: 'start', to: 'plug', tone: 'dim' },
+    { from: 'plug', to: 'cages', tone: 'faded' },
+    { from: 'cages', to: 'debrief', tone: 'faded' },
+    { from: 'debrief', to: 'archive' },
   ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
@@ -2824,6 +3372,21 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-009-T04: the nav bar sample's routes, in English or Italian. */
+  protected readonly navItems = computed<readonly NavBarItem[]>(() =>
+    this.demoLanguage() === 'it'
+      ? [
+          { href: '#flights', icon: 'list', label: 'Voli' },
+          { href: '#calendar', icon: 'calendar', label: 'Calendario' },
+          { href: '#chat', icon: 'chat', label: 'Messaggi' },
+        ]
+      : [
+          { href: '#flights', icon: 'list', label: 'Flights' },
+          { href: '#calendar', icon: 'calendar', label: 'Calendar' },
+          { href: '#chat', icon: 'chat', label: 'Messages' },
+        ],
+  );
+  protected readonly navCurrent = signal('#flights');
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
@@ -2905,9 +3468,75 @@ export class App {
   }
   /**
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
-   * from a slot (Radio) or, F-044-T02, any colour token (Mast).
+   * from a slot (Radio) or, F-044-T02, any colour token (Mast). F-042-T02: Relay's icon cell takes a chart tone.
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
+  /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
+  protected readonly healthColumns: readonly TableColumn[] = [
+    { id: 'project', label: 'Project', sortable: true },
+    {
+      id: 'rules',
+      label: 'Keep the rules working',
+      hint: "Whether the project's rules and checks still catch what they should",
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: 'The last run on main', icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthColumnsIt: readonly TableColumn[] = [
+    { id: 'project', label: 'Progetto', sortable: true },
+    {
+      id: 'rules',
+      label: 'Regole funzionanti',
+      hint: 'Se le regole e i controlli del progetto colgono ancora ciò che devono',
+      icon: 'check',
+      align: 'center',
+      sortable: true,
+    },
+    { id: 'ci', label: 'CI', hint: "L'ultima esecuzione su main", icon: '⚙', align: 'center' },
+  ];
+  protected readonly healthRows: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Green' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Yes' },
+        ci: { kind: 'mark', state: 'due', label: 'Running' },
+      },
+    },
+  ];
+  protected readonly healthRowsIt: readonly TableRow[] = [
+    {
+      id: 'relay',
+      cells: {
+        project: 'Relay',
+        rules: { kind: 'mark', state: 'overdue', label: 'No' },
+        ci: { kind: 'mark', state: 'fine', label: 'Verde' },
+      },
+    },
+    {
+      id: 'antenna',
+      cells: {
+        project: 'Antenna',
+        rules: { kind: 'mark', state: 'fine', label: 'Sì' },
+        ci: { kind: 'mark', state: 'due', label: 'In corso' },
+      },
+    },
+  ];
+  /** F-044-T07: the selected health row per theme section, chosen by a click on its first cell. */
+  protected readonly healthSelected = signal<Readonly<Record<string, string>>>({});
+  protected selectHealth(key: string, id: string): void {
+    this.healthSelected.update((all) => ({ ...all, [key]: id }));
+  }
   protected readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },
     { id: 'area', label: 'Area' },
@@ -2919,7 +3548,7 @@ export class App {
       id: 'relay',
       expandable: true,
       cells: {
-        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        project: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'violet' },
         area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
         steps: '3',
         checked: '1 Jan',
@@ -3049,6 +3678,20 @@ export class App {
     },
   ];
   protected readonly groupIds: readonly string[] = ['group:build', 'group:run'];
+  /** B-071-T01: subtotal rows leave their first cell empty; the fold is named from the area column or `groupLabel`. */
+  protected readonly subtotalColumns: readonly TableColumn[] = [
+    { id: 'step', label: 'Step' },
+    { id: 'area', label: 'Area' },
+    { id: 'hours', label: 'Hours', align: 'end' },
+  ];
+  protected readonly subtotalRows: readonly TableRow[] = [
+    { id: 'sub:build', cells: { step: '', area: 'Build', hours: '5' } },
+    { id: 's-1', group: 'sub:build', cells: { step: 'S-1', area: 'Build', hours: '3' } },
+    { id: 's-2', group: 'sub:build', cells: { step: 'S-2', area: 'Build', hours: '2' } },
+    { id: 'sub:run', groupLabel: 'Run subtotal', cells: { step: '', area: '', hours: '1' } },
+    { id: 's-3', group: 'sub:run', cells: { step: 'S-3', area: 'Run', hours: '1' } },
+  ];
+
   protected readonly groupFolds = signal<Readonly<Record<string, readonly string[]>>>({});
   protected setGroupFolds(key: string, folded: readonly string[]): void {
     this.groupFolds.update((all) => ({ ...all, [key]: folded }));
@@ -3074,7 +3717,60 @@ export class App {
   protected readonly tableSort = signal('none');
   /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
   protected readonly imagePattern = /^data:image\/svg\+xml,/;
+  /** F-084-T01: bx-status-card in Italian, as 𖣂 NERV's chat says it ("Stato: ok"); the third card in English. */
+  protected readonly statusItalian = {
+    status: 'Stato',
+    ok: 'ok',
+    waiting: 'in attesa',
+    error: 'errore',
+    fallbackTitle: 'Stato',
+    invalid: 'Superficie non valida',
+  };
+  protected readonly statusLabelSamples = {
+    ok: statusSample('Nodo', 'Ultimo battito 12 s fa.', 'ok'),
+    waiting: statusSample('Backup', 'In coda dopo la sincronizzazione notturna.', 'waiting'),
+    error: statusSample('Printer', 'No answer on the local network.', 'error'),
+  };
   protected readonly imageChoice = signal('');
+  protected readonly titleLineTab = signal('river');
+  /** F-003-T10: the tablist-only sample in English and Italian, with host panel ids unique per theme section. */
+  protected readonly titleLineTabs = new Map(
+    [...THEMES, 'variant'].map((key) => [
+      key,
+      [
+        {
+          lang: 'en',
+          title: 'Workshop',
+          label: 'Workshop views',
+          names: ['River', 'Board', 'List'],
+          views: {
+            river: 'The river: batches by queue, the present as a line.',
+            board: 'The board: steps by state.',
+            list: 'The list: every step, one row each.',
+          } as Record<string, string>,
+        },
+        {
+          lang: 'it',
+          title: 'Officina',
+          label: "Viste dell'officina",
+          names: ['Fiume', 'Bacheca', 'Elenco'],
+          views: {
+            river: 'Il fiume: i lotti per coda, il presente come una linea.',
+            board: 'La bacheca: i passi per stato.',
+            list: "L'elenco: ogni passo, una riga ciascuno.",
+          } as Record<string, string>,
+        },
+      ].map(({ names, ...line }) => ({
+        ...line,
+        tabs: ['river', 'board', 'list'].map((id, i): TabItem => ({
+          id,
+          label: names[i]!,
+          controls: `title-line-${key}-${line.lang}-${id}`,
+          testId: `title-line-${line.lang}-tab-${id}`,
+        })),
+      })),
+    ]),
+  );
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },
@@ -3084,6 +3780,13 @@ export class App {
     const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
     this.sortableItems.set(ids.map((id) => byId.get(id)!));
     this.sortableOrder.set(ids);
+  }
+  protected applyTripStopOrder(ids: readonly string[]): void {
+    const byId = new Map(this.tripStops().map((item) => [item.id, item]));
+    this.tripStops.set(ids.map((id) => byId.get(id)!));
+  }
+  protected removeTripStop(id: string): void {
+    this.tripStops.update((stops) => stops.filter((stop) => stop.id !== id));
   }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */

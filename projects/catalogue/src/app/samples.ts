@@ -192,6 +192,17 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
             },
             { id: 'spare', kind: 'box', x: 0, y: 190, w: 140, h: 60, label: 'Spare relay' },
             { id: 'probe', kind: 'box', x: 200, y: 190, w: 140, h: 60, label: 'Soil probe' },
+            { id: 'weather', kind: 'ellipse', x: 400, y: 190, w: 120, h: 60, label: 'Weather' },
+            {
+              id: 'phase',
+              kind: 'line',
+              x: 0,
+              y: 290,
+              w: 520,
+              h: 0,
+              label: 'Phase 2 below',
+              style: 'dashed',
+            },
           ],
           links: [
             {
@@ -301,6 +312,21 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'List',
+      surface: {
+        version: 1,
+        component: 'nerv-list-card',
+        props: {
+          title: `Pack for Saturday (${theme})`,
+          rows: [
+            { id: 'b1', label: 'Battery 1', detail: '4S 1500 mAh, 16.8 V', status: 'ok' },
+            { id: 'b2', label: 'Battery 2', detail: 'Charging, 15.9 V', status: 'waiting' },
+            { id: 'b3', label: 'Battery 3', detail: 'Puffed: do not fly', status: 'error' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },
@@ -308,7 +334,7 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
 }
 
 /** An invented inline SVG placeholder; the catalogue loads nothing from another origin. */
-function placeholder(fill: string): string {
+export function placeholder(fill: string): string {
   return (
     'data:image/svg+xml,' +
     encodeURIComponent(
@@ -317,7 +343,7 @@ function placeholder(fill: string): string {
   );
 }
 
-function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
+export function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
   return { version: 1, component: 'nerv-status-card', props: { title, detail, status } };
 }
 

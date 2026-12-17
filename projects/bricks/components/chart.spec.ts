@@ -12,8 +12,10 @@ import {
   CHART_PATTERNS,
   seriesPattern,
   chartToneColor,
+  type ChartTone,
   formatChartNumber,
   formatChartTime,
+  formatChartStamp,
   linearDomain,
   linearScale,
   linearTicks,
@@ -47,6 +49,7 @@ import {
       [unit]="unit()"
       [axisMode]="axisMode()"
       [timeZone]="timeZone()"
+      [fullPointTime]="fullPointTime()"
       [series]="series()"
       [bands]="bands()"
       [markers]="markers()"
@@ -65,6 +68,7 @@ class LineHost {
   readonly unit = signal('mΩ');
   readonly axisMode = signal<'number' | 'time'>('number');
   readonly timeZone = signal<'utc' | 'local'>('utc');
+  readonly fullPointTime = signal(false);
   readonly height = signal(200);
   readonly series = signal<readonly LineChartSeries[]>([
     {
@@ -113,6 +117,12 @@ describe('chart-base helpers', () => {
     expect([0, 1, 2, 3].map(seriesShape)).toEqual(['circle', 'square', 'diamond', 'triangle']);
   });
 
+  it('has a neutral ninth tone that never follows the accent (F-042-T01)', () => {
+    expect(CHART_TONES).toContain('neutral');
+    expect(chartToneColor('neutral' as ChartTone)).toBe('var(--bx-series-neutral)');
+    expect(new Set(CHART_TONES.map((t) => chartToneColor(t))).size).toBe(CHART_TONES.length);
+  });
+
   it('computes domains, scales, ticks, formatters and roving index steps', () => {
     expect(linearDomain([])).toEqual([0, 1]);
     expect(linearDomain([5, 5])).toEqual([4, 6]);
@@ -158,6 +168,17 @@ describe('chart-base helpers', () => {
     expect(formatChartTime(ms, 6 * 3_600_000, 'utc')).toBe('09:05');
     expect(formatChartTime(ms, 7 * 86_400_000, 'utc')).toBe('11-27');
     expect(formatChartTime(Number.NaN, 1000, 'local')).toBe('—');
+  });
+
+  it('formats a full date and time stamp in UTC or the viewer zone (F-069-T01)', () => {
+    const ms = Date.UTC(2026, 10, 27, 9, 5);
+    expect(formatChartStamp(ms)).toBe('2026-11-27 09:05');
+    expect(formatChartStamp(ms, 'utc')).toBe('2026-11-27 09:05');
+    const d = new Date(ms);
+    expect(formatChartStamp(ms, 'local')).toBe(
+      `${d.getFullYear()}-${localDate(ms)} ${localTime(ms)}`,
+    );
+    expect(formatChartStamp(Number.NaN)).toBe('—');
   });
 
   it('reads local midnight across a DST transition when the viewer zone is pinned to Rome (F-016)', () => {
@@ -343,6 +364,96 @@ describe('bx-line-chart', () => {
     await fixture.whenStable();
     expect(el.querySelector('svg')).toBeNull();
     expect(el.querySelector('.empty')?.textContent?.trim()).toBe('Nessun dato');
+  });
+
+  it('breaks the line at a null point, draws no marker for it and says no data in the table, in en and it (F-081-T01)', async () => {
+    const segments = (el: Element) =>
+      (el.querySelector('path.line')?.getAttribute('d') ?? '')
+        .split('M')
+        .filter(Boolean)
+        .map((s) => s.split('L').length);
+    const rows = (el: Element) =>
+      [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+        [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
+      );
+
+    const { fixture, host, el } = await renderLine();
+    const line = el.querySelector('#line')!;
+    host.series.set([
+      {
+        id: 'c1',
+        name: 'Cell 1',
+        points: [
+          { x: 1, y: 10 },
+          { x: 2, y: 12 },
+          { x: 3, y: null },
+          { x: 4, y: 14 },
+          { x: 5, y: 15 },
+        ],
+      },
+    ]);
+    await fixture.whenStable();
+    // Two runs of two points, no segment from x 2 to x 4.
+    expect(segments(line)).toEqual([2, 2]);
+    expect(line.querySelectorAll('g.datum')).toHaveLength(4);
+    expect(
+      [...line.querySelectorAll('g.datum')].some((g) =>
+        /null|NaN/.test(g.getAttribute('aria-label')!),
+      ),
+    ).toBe(false);
+    expect(rows(line)).toEqual([
+      ['1', '10'],
+      ['2', '12'],
+      ['3', 'Nessun dato'],
+      ['4', '14'],
+      ['5', '15'],
+    ]);
+    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('15 mΩ');
+
+    // A lone point between gaps keeps its marker but draws no line; a trailing gap keeps the last value as latest.
+    host.series.set([
+      {
+        name: 'Cell 1',
+        points: [
+          { x: 1, y: null },
+          { x: 2, y: 12 },
+          { x: 3, y: null },
+          { x: 4, y: 14 },
+          { x: 5, y: 15 },
+          { x: 6, y: null },
+        ],
+      },
+    ]);
+    await fixture.whenStable();
+    expect(segments(line)).toEqual([2]);
+    expect(line.querySelectorAll('g.datum')).toHaveLength(3);
+    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('15 mΩ');
+    expect(rows(line).filter((r) => r[1] === 'Nessun dato')).toHaveLength(3);
+
+    // Only gaps: nothing to draw.
+    host.series.set([{ name: 'Cell 1', points: [{ x: 1, y: null }] }]);
+    await fixture.whenStable();
+    expect(el.querySelector('svg')).toBeNull();
+
+    const counts = TestBed.createComponent(CountAxisHost);
+    counts.componentInstance.line.set([
+      {
+        name: 'Sessions',
+        points: [
+          { x: 0, y: 3 },
+          { x: 1, y: null },
+          { x: 2, y: 5 },
+        ],
+      },
+    ]);
+    await counts.whenStable();
+    const en = (counts.nativeElement as HTMLElement).querySelector('#counts-line')!;
+    expect(segments(en)).toEqual([]);
+    expect(rows(en)).toEqual([
+      ['0', '3'],
+      ['1', 'No data'],
+      ['2', '5'],
+    ]);
   });
 
   it('differentiates four series with dashes and marker shapes, and separates focus, blur and hover states', async () => {
@@ -1067,5 +1178,42 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     btns()[0]!.click();
     await fixture.whenStable();
     expect(el.querySelectorAll('path.line').length).toBe(2);
+  });
+});
+
+describe('BxLineChart fullPointTime (F-069-T01)', () => {
+  it('labels points with the full date and time over 48 h when asked, ticks unchanged; off by default', async () => {
+    const { fixture, host, el } = await renderLine();
+    const t0 = Date.UTC(2026, 10, 20, 9, 5);
+    const t1 = Date.UTC(2026, 10, 27, 18, 30);
+    host.axisMode.set('time');
+    host.markers.set([]);
+    host.series.set([
+      {
+        name: 'Cell 1',
+        points: [
+          { x: t0, y: 11 },
+          { x: t1, y: 12 },
+        ],
+      },
+    ]);
+    await fixture.whenStable();
+    const label = () => el.querySelector('g.datum')!.getAttribute('aria-label');
+    const rows = () =>
+      [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+        [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
+      );
+    expect(label()).toBe('Cell 1, 11-20: 11 mΩ');
+
+    host.fullPointTime.set(true);
+    await fixture.whenStable();
+    expect(label()).toBe('Cell 1, 2026-11-20 09:05: 11 mΩ');
+    expect(rows()).toEqual([
+      ['2026-11-20 09:05', '11'],
+      ['2026-11-27 18:30', '12'],
+    ]);
+    const ticks = [...el.querySelectorAll('svg.svg > text.tick')].map((t) => t.textContent?.trim());
+    expect(ticks.some((t) => t === '11-20')).toBe(true);
+    expect(ticks.some((t) => t?.includes('09:05'))).toBe(false);
   });
 });

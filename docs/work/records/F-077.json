@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-077",
+  "kind": "feature",
+  "title": "bx-input and bx-select: number and empty values, and the phone keypad",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

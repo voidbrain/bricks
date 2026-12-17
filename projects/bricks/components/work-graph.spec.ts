@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   BxWorkGraph,
   layoutWorkGraph,
@@ -644,6 +644,57 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(list).not.toMatch(/Depends on|Unlocks|ready|critical/);
   });
 
+  it('draws an edge tone apart and says it in the line name; an edge without one is unchanged (F-017-T29)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [
+      ...ns,
+      mkNode('D', { rank: 4 }),
+      mkNode('E', { rank: 5 }),
+    ]);
+    f.componentInstance.edges.set([
+      { from: 'A', to: 'B', tone: 'ok' },
+      { from: 'B', to: 'C', tone: 'decision', critical: true },
+      { from: 'C', to: 'D', tone: 'dim' },
+      { from: 'D', to: 'E', tone: 'faded' },
+      { from: 'A', to: 'E' },
+    ]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const line = (id: string) => el.querySelector(`[data-line="${id}"]`)!;
+    expect(line('A->B').getAttribute('data-tone')).toBe('ok');
+    expect(line('B->C').getAttribute('data-tone')).toBe('decision');
+    expect(line('C->D').getAttribute('data-tone')).toBe('dim');
+    expect(line('D->E').getAttribute('data-tone')).toBe('faded');
+    expect(line('A->B').getAttribute('aria-label')).toBe('Line from A to B, taken');
+    expect(line('B->C').getAttribute('aria-label')).toBe('Line from B to C, decision');
+    expect(line('C->D').getAttribute('aria-label')).toBe('Line from C to D, conditional');
+    expect(line('D->E').getAttribute('aria-label')).toBe('Line from D to E, not taken');
+    // A toned line's arrowhead is in its tone, never the critical accent.
+    const marker = (id: string) =>
+      line(id)
+        .querySelector('.bx-wg-edge')!
+        .getAttribute('marker-end')!
+        .replace(/^url\(#|\)$/g, '');
+    expect(el.querySelector(`[id="${marker('B->C')}"] path`)?.getAttribute('class')).toBe(
+      'bx-wg-arrow-decision',
+    );
+    expect(line('A->E').hasAttribute('data-tone')).toBe(false);
+    expect(line('A->E').getAttribute('aria-label')).toBe('Line from A to E');
+    expect(el.querySelector(`[id="${marker('A->E')}"] path`)?.getAttribute('class')).toBe(
+      'bx-wg-arrow',
+    );
+
+    f.componentInstance.labels.set({
+      toneOk: 'percorsa',
+      toneDecision: 'decisione',
+      toneDim: 'condizionale',
+      toneFaded: 'non percorsa',
+    });
+    f.detectChanges();
+    expect(line('A->B').getAttribute('aria-label')).toBe('Line from A to B, percorsa');
+    expect(line('D->E').getAttribute('aria-label')).toBe('Line from D to E, non percorsa');
+  });
+
   it('keeps the English words by default', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [
@@ -659,12 +710,16 @@ describe('BxWorkGraph (F-017-T03)', () => {
   });
 
   it('emits nodeFocus with the id on hover and focus and null on leave (F-017-T07)', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     const f = TestBed.createComponent(Host);
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     const card = el.querySelector('.bx-wg-node[data-node-id="B"]')!;
     card.dispatchEvent(new PointerEvent('pointerenter'));
     card.dispatchEvent(new PointerEvent('pointerleave'));
+    // B-022-T01: the pointer's leave waits 150 ms; focus moves at once.
+    vi.advanceTimersByTime(150);
     card.querySelector('.bx-wg-title')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     card
       .querySelector('.bx-wg-title')!
@@ -763,11 +818,14 @@ describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
   });
 
   it('hover lights the chain without keeping it; a kept focus wins over hover', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     const { f, card } = chain();
     card('C').dispatchEvent(new PointerEvent('pointerenter'));
     f.detectChanges();
     expect(card('A').getAttribute('data-role')).toBe('needs');
     card('C').dispatchEvent(new PointerEvent('pointerleave'));
+    vi.advanceTimersByTime(150);
     f.detectChanges();
     expect(card('A').hasAttribute('data-role')).toBe(false);
     expect(f.componentInstance.kept()).toBeNull();
@@ -809,6 +867,76 @@ describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
     f.componentInstance.kept.set('A');
     f.detectChanges();
     expect(card('D').getAttribute('data-highlight')).toBe('lineage');
+  });
+});
+
+describe('BxWorkGraph hover grace (B-022-T01)', () => {
+  function setup() {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { label: 'Ship', rank: 4 })]);
+    f.componentInstance.edges.update((es) => [...es, { from: 'C', to: 'D', critical: false }]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+    const role = (id: string) => card(id).getAttribute('data-role');
+    return { f, card, role };
+  }
+
+  it('keeps the highlight for 150 ms after the pointer leaves a card, then returns to normal', () => {
+    const { f, card, role } = setup();
+    card('B').dispatchEvent(new PointerEvent('pointerenter'));
+    card('B').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    vi.advanceTimersByTime(149);
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    vi.advanceTimersByTime(1);
+    f.detectChanges();
+    expect(role('B')).toBeNull();
+    expect(f.componentInstance.focused).toEqual(['B', null]);
+  });
+
+  it('switches straight to the next card entered within the delay, with no normal frame', () => {
+    const { f, card, role } = setup();
+    card('A').dispatchEvent(new PointerEvent('pointerenter'));
+    card('A').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    vi.advanceTimersByTime(60);
+    card('C').dispatchEvent(new PointerEvent('pointerenter'));
+    f.detectChanges();
+    expect(role('C')).toBe('focus');
+    expect(role('A')).toBe('needs');
+    vi.advanceTimersByTime(500);
+    f.detectChanges();
+    expect(role('C')).toBe('focus');
+    expect(f.componentInstance.focused).toEqual(['A', 'C']);
+  });
+
+  it('moves the highlight at once on focus changes', () => {
+    const { f, card, role } = setup();
+    const title = (id: string) => card(id).querySelector('.bx-wg-title')!;
+    title('B').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    title('B').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    f.detectChanges();
+    expect(role('B')).toBeNull();
+  });
+
+  it('clears the timer on destroy', () => {
+    const { f, card } = setup();
+    card('B').dispatchEvent(new PointerEvent('pointerenter'));
+    const before = vi.getTimerCount();
+    card('B').dispatchEvent(new PointerEvent('pointerleave'));
+    expect(vi.getTimerCount()).toBe(before + 1);
+    f.destroy();
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(before);
+    vi.advanceTimersByTime(500);
+    expect(f.componentInstance.focused).toEqual(['B']);
   });
 });
 

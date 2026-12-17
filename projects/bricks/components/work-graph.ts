@@ -84,6 +84,11 @@ export interface WorkGraphLabels {
   /** A card's move buttons (F-017-T20), followed by the card's id. */
   moveEarlier: string;
   moveLater: string;
+  /** F-017-T29: the word after a toned line's name, per edge tone. */
+  toneOk: string;
+  toneDecision: string;
+  toneDim: string;
+  toneFaded: string;
 }
 
 const ENGLISH: WorkGraphLabels = {
@@ -113,6 +118,10 @@ const ENGLISH: WorkGraphLabels = {
   planned: 'planned',
   moveEarlier: 'Move earlier',
   moveLater: 'Move later',
+  toneOk: 'taken',
+  toneDecision: 'decision',
+  toneDim: 'conditional',
+  toneFaded: 'not taken',
 };
 
 /** A card's or line's place in the focused card's chain. */
@@ -128,6 +137,8 @@ const VIEW_MARGIN = 400;
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP = 8;
 const LASSO_MIN_DRAG = 4;
+/** B-022-T01: how long a card keeps its hover highlight after the pointer leaves it. */
+const HOVER_GRACE_MS = 150;
 
 /**
  * F-017-T03, reworked in F-017-T04: tokened, keyboard-accessible work graph. Cards flow in queue order (rank), left
@@ -263,7 +274,7 @@ const LASSO_MIN_DRAG = 4;
                   [style.width.px]="p.width"
                   [style.height.px]="p.height"
                   (pointerenter)="enter(p.node.id)"
-                  (pointerleave)="enter(null)"
+                  (pointerleave)="leave()"
                   (focusin)="enter(p.node.id)"
                   (focusout)="enter(null)"
                 >
@@ -569,6 +580,7 @@ const LASSO_MIN_DRAG = 4;
           [lines]="lines"
           [lineFrom]="words().lineFrom"
           [lineTo]="words().lineTo"
+          [toneWords]="toneWords()"
           (lineSelect)="lineSelect.emit($event)"
         />
       </svg>
@@ -974,6 +986,10 @@ export class BxWorkGraph {
   readonly areaOrder = input<readonly string[]>([]);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
+  protected readonly toneWords = computed(() => {
+    const w = this.words();
+    return { ok: w.toneOk, decision: w.toneDecision, dim: w.toneDim, faded: w.toneFaded };
+  });
 
   protected readonly display = signal<'draw' | 'text'>('draw');
 
@@ -1146,11 +1162,15 @@ export class BxWorkGraph {
   private lastVisibleKey: string | null = null;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     const host = this.host;
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.pressEnd());
+    destroyRef.onDestroy(() => {
+      this.pressEnd();
+      this.cancelLeave();
+    });
     effect(() => {
       if (!this.onScreen()) return;
       const ids = this.visibleNodeIds();
@@ -1187,6 +1207,13 @@ export class BxWorkGraph {
         schedule();
       };
       fit();
+      // B-072: the graph can move with no scroll (content above it grows or shrinks); seeing it cross the screen's
+      // edge measures again, so its lines are drawn where it now is.
+      if (typeof IntersectionObserver !== 'undefined') {
+        const seen = new IntersectionObserver(schedule, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+        seen.observe(host);
+        destroyRef.onDestroy(() => seen.disconnect());
+      }
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(fit);
       observer.observe(host);
@@ -1391,8 +1418,23 @@ export class BxWorkGraph {
     );
   }
   protected enter(id: string | null): void {
+    this.cancelLeave();
     this.hovered.set(id);
     this.nodeFocus.emit(id);
+  }
+
+  /** B-022-T01: the pointer left a card; the highlight stays for a moment so crossing the gap does not flash. */
+  protected leave(): void {
+    this.cancelLeave();
+    this.leaveTimer = setTimeout(() => {
+      this.leaveTimer = null;
+      this.enter(null);
+    }, HOVER_GRACE_MS);
+  }
+
+  private cancelLeave(): void {
+    if (this.leaveTimer !== null) clearTimeout(this.leaveTimer);
+    this.leaveTimer = null;
   }
 
   /** Moves focus to a card's title (or its row/tile button) in the active layout. */
@@ -1438,6 +1480,7 @@ export class BxWorkGraph {
       lit: this.isLit(e.edge),
       critical: e.critical,
       kind: e.edge.kind ?? null,
+      tone: e.edge.tone ?? null,
     };
   }
   protected stepCard(node: WorkGraphNode, index: number): StepCardItem {

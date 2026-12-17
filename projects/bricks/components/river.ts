@@ -12,7 +12,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { BxBadge, type BadgeTone } from './badge';
+import { BxBadge } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { BxMeter } from './meter';
@@ -21,9 +21,10 @@ import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
   BxBatchBand,
   type BatchBandItem,
-  type BatchBandItemSelect,
   type BatchBandLabels,
   type BatchBandStatus,
+  type OwnerKind,
+  OWNER_KIND_FACE,
 } from './batch-band';
 import { GANTT_ZOOMS, type GanttZoom } from './gantt';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
@@ -126,6 +127,11 @@ export interface RiverTrain {
   readonly expectedMerge?: string;
   /** F-033-T27: when the train started, in the host's words ("22:10"), after `labels.started`. */
   readonly started?: string;
+  /**
+   * F-033-T32: the Landing zone head's words for this train, in the host's words ("treno #1478"); without it the
+   * label with its first letter lowercased, as NERV's mock ("train #1478").
+   */
+  readonly zoneLabel?: string;
 }
 
 /** A job state's default word (F-033-T17): a cancelled job had no runner. */
@@ -136,13 +142,6 @@ const JOB_WORD: Record<RiverJobState, string> = {
   failed: 'failed',
   rerun: 'rerun',
   cancelled: 'cancelled with no runner',
-};
-
-const CHECK_TONE: Record<RiverCheckState, BadgeTone> = {
-  passed: 'ok',
-  running: 'accent',
-  failed: 'danger',
-  waiting: 'warn',
 };
 
 /** A step in no batch yet (F-033-T08): a chip of the pool under the queues. */
@@ -156,8 +155,8 @@ export interface RiverPoolStep {
   readonly areaStyle?: WorkGraphAreaStyle | null;
   /** The hours, in the host's words ("2 h"). */
   readonly meta?: string;
-  /** The owner's step: drawn 🧑, and said in words. */
-  readonly owner?: boolean;
+  /** The owner's step: drawn 🧑, and said in words. F-074-T01: a kind draws 🧑‍🔧 to do or 🤔 to decide. */
+  readonly owner?: boolean | OwnerKind;
   /** Batches or pool steps it needs: a line to it ends at its chip. */
   readonly dependsOn?: readonly string[];
 }
@@ -301,6 +300,9 @@ export interface RiverLabels {
   readonly hours: string;
   /** Said for an owner step's 🧑. */
   readonly owner: string;
+  /** F-074-T01: said for an owner step's 🧑‍🔧 (to do) and 🤔 (to decide). */
+  readonly ownerDo: string;
+  readonly ownerDecide: string;
   readonly milestone: string;
   /** Each check state's word, for trains and their PR cells. */
   readonly checks: Partial<Record<RiverCheckState, string>>;
@@ -362,6 +364,8 @@ const DEFAULT_LABELS: RiverLabels = {
   step: 'step',
   hours: 'h',
   owner: 'yours',
+  ownerDo: 'yours to do',
+  ownerDecide: 'yours to decide',
   milestone: 'Milestone',
   checks: {},
   jobs: {},
@@ -520,6 +524,7 @@ export function riverAllLinks(
             [parked]="parked()"
             [trains]="trains()"
             [labels]="labels()"
+            [tools]="tools()"
             [(zoom)]="zoom"
           />
         </div>
@@ -532,6 +537,7 @@ export function riverAllLinks(
       <ng-container *ngTemplateOutlet="body" />
     }
     <ng-template #body>
+    @if (tools()) {
     <div class="bx-rv-tools">
       @if (nowAway()) {
         <button type="button" class="bx-rv-nowbtn" (click)="toNow()">
@@ -548,6 +554,7 @@ export function riverAllLinks(
         />
       </span>
     </div>
+    }
     @if (narrow()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
         <ng-template [bxTabPanel]="tab()">
@@ -773,15 +780,18 @@ export function riverAllLinks(
     <ng-template #train let-t>
       <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
         <p class="bx-rv-train-head">
-          <!-- B-055-T01: the head is one button, named by the label and the checks; it emits trainOpen. -->
+          <!-- B-055-T01: the head is one button, named by the label and the checks; it emits trainOpen.
+               F-033-T32: as NERV's mock, the name in plain bold; the checks are said, not drawn. -->
           <button type="button" class="bx-rv-train-open" (click)="trainOpen.emit(t)">
-            <span class="bx-rv-train-label">{{ t.label }}</span>&ngsp;
-            <bx-badge [tone]="checkTone(t.state)">{{ checkWord(t.state) }}</bx-badge>
+            <span class="bx-rv-train-label">{{ t.label }}</span
+            ><span class="bx-sr-only"> {{ checkWord(t.state) }}</span>
           </button>&ngsp;
           @if (t.reruns !== undefined) {
+            <span class="bx-rv-train-sep" aria-hidden="true">·</span>&ngsp;
             <span class="bx-rv-train-reruns">{{ rerunText(t.reruns) }}</span>&ngsp;
           }
           @if (t.started || t.expectedMerge) {
+            <span class="bx-rv-train-sep" aria-hidden="true">·</span>&ngsp;
             <span class="bx-rv-train-eta">{{ etaText(t) }}</span>
           }
         </p>
@@ -857,7 +867,6 @@ export function riverAllLinks(
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
-        (itemSelect)="itemSelect.emit($event)"
         (stepOpen)="stepOpen.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
@@ -890,9 +899,9 @@ export function riverAllLinks(
         @if (s.meta) {
           &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
         }
-        @if (s.owner) {
-          &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">🧑</span>
-          <span class="bx-sr-only">{{ words().owner }}</span>
+        @if (ownerMark(s); as mark) {
+          &ngsp;<span class="bx-rv-chip-owner" aria-hidden="true">{{ mark.face }}</span>
+          <span class="bx-sr-only">{{ mark.words }}</span>
         }
       </button>
       @if (pooled) {
@@ -905,7 +914,9 @@ export function riverAllLinks(
       }
     </ng-template>
   `,
-  styles: `
+  // B-060-T01: two sheets in order (layout and lanes; past rows, trains, PRs and jobs), each under the 8 kB budget.
+  styles: [
+    `
     :host {
       display: block;
       min-inline-size: 0;
@@ -941,21 +952,20 @@ export function riverAllLinks(
       color: var(--bx-accent);
       font-weight: var(--bx-font-weight-bold);
     }
+    /* F-033-T32: the train's name as plain bold text, as NERV's mock; still a 24 px target. */
     .bx-rv-train-open {
       display: inline-flex;
       align-items: center;
-      gap: var(--bx-space-2);
       min-block-size: 24px;
-      padding: 0 var(--bx-space-2);
-      border: var(--bx-line-width) solid var(--bx-control-border);
-      border-radius: var(--bx-control-radius);
-      background: var(--bx-surface);
+      padding: 0;
+      border: none;
+      background: none;
       color: var(--bx-text);
       font: inherit;
       cursor: pointer;
     }
-    .bx-rv-train-open:hover {
-      border-color: var(--bx-accent);
+    .bx-rv-train-open:hover .bx-rv-train-label {
+      text-decoration: underline;
     }
     .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
@@ -1106,6 +1116,8 @@ export function riverAllLinks(
       text-align: start;
       cursor: pointer;
     }
+  `,
+    `
     .bx-rv-past,
     .bx-rv-train {
       display: grid;
@@ -1115,7 +1127,7 @@ export function riverAllLinks(
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--bx-space-2);
+      gap: var(--bx-space-1);
       margin: 0;
       font-size: var(--bx-font-size-sm);
     }
@@ -1175,6 +1187,7 @@ export function riverAllLinks(
       text-overflow: ellipsis;
     }
     .bx-rv-pr-project,
+    .bx-rv-train-sep,
     .bx-rv-train-reruns,
     .bx-rv-train-eta,
     .bx-rv-job-detail {
@@ -1363,6 +1376,7 @@ export function riverAllLinks(
       pointer-events: none;
     }
   `,
+  ],
 })
 export class BxRiver {
   /** The queues, one column each, left to right; a batch's `queue` picks its column by name. */
@@ -1409,6 +1423,8 @@ export class BxRiver {
     return this.addedIds().has(id);
   }
   readonly zoom = model<RiverZoom>('day');
+  /** B-054-T01: false leaves the tools row (Zoom and Now) out; the host draws them with `[(zoom)]`, `nowAway` and `toNow()`. */
+  readonly tools = input(true);
   readonly labels = input<Partial<RiverLabels>>({});
   /** The selected batch's id. */
   readonly selected = model<string | null>(null);
@@ -1433,8 +1449,6 @@ export class BxRiver {
   readonly queueMenus = input(false);
   /** F-033-T21: a queue head's ⋯: the queue's name and the point to open the host's menu at. */
   readonly queueMenu = output<RiverStepMenu>();
-  /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
-  readonly itemSelect = output<BatchBandItemSelect>();
   /** B-040: a dependency line clicked, or Enter or Space on it: its two ends. */
   readonly lineSelect = output<{ from: string; to: string }>();
 
@@ -1443,6 +1457,13 @@ export class BxRiver {
   /** From Month out the pool folds each group to its label and count. */
   protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  /** F-074-T01: an owner chip's face and words: 🧑‍🔧 to do, 🤔 to decide, 🧑 for `true`; none for another step. */
+  protected ownerMark(step: RiverPoolStep): { face: string; words: string } | null {
+    const w = this.words();
+    if (step.owner === 'do') return { face: OWNER_KIND_FACE.do, words: w.ownerDo };
+    if (step.owner === 'decide') return { face: OWNER_KIND_FACE.decide, words: w.ownerDecide };
+    return step.owner ? { face: '🧑', words: w.owner } : null;
+  }
   protected readonly zoomOptions = computed(() =>
     GANTT_ZOOMS.map((z) => ({ value: z.id, label: this.words().zoomLevels[z.id] ?? z.label })),
   );
@@ -1546,9 +1567,6 @@ export class BxRiver {
     const stacked = this.stacked();
     return stacked === true || (Array.isArray(stacked) && stacked.includes(batch));
   }
-  protected checkTone(state: RiverCheckState): BadgeTone {
-    return CHECK_TONE[state];
-  }
   protected checkWord(state: RiverCheckState): string {
     return this.words().checks[state] ?? state;
   }
@@ -1573,10 +1591,13 @@ export class BxRiver {
       .replace('{total}', String(t.prs.length));
   }
   protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
-  /** F-033-T27: the zone head's right end, "Train #1478 · 1 of 3 merged" for each landing train. */
+  /** F-033-T27: the zone head's right end, "train #1478 · 1 of 3 merged" for each landing train (F-033-T32). */
   protected readonly landingText = computed(() =>
     this.landing()
-      .map((t) => (t.prs.length ? `${t.label} · ${this.mergedText(t)}` : t.label))
+      .map((t) => {
+        const name = t.zoneLabel ?? t.label.charAt(0).toLocaleLowerCase() + t.label.slice(1);
+        return t.prs.length ? `${name} · ${this.mergedText(t)}` : name;
+      })
       .join(' · '),
   );
   /** F-033-T27: "started 22:10 · about 22:40". */
@@ -1792,7 +1813,7 @@ export class BxRiver {
   }
 
   /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
-  protected readonly nowAway = signal(false);
+  readonly nowAway = model(false);
   protected checkNow(): void {
     const area = this.host.querySelector('.bx-rv-scroll');
     const now = this.host.querySelector('.bx-rv-now');
@@ -1801,7 +1822,8 @@ export class BxRiver {
     const n = now.getBoundingClientRect();
     this.nowAway.set(n.bottom < a.top || n.top > a.bottom);
   }
-  protected toNow(): void {
+  /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
+  toNow(): void {
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
   }
 

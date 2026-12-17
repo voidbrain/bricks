@@ -576,6 +576,55 @@ describe('BxDataTable group rows that fold (F-003-T09)', () => {
   });
 });
 
+@Component({
+  imports: [BxDataTable],
+  template: `
+    <bx-data-table
+      label="Subtotals"
+      [columns]="columns"
+      [rows]="rows()"
+      [groupLabelColumn]="labelColumn()"
+    />
+  `,
+})
+class GroupLabelHost {
+  readonly columns = COLUMNS;
+  readonly labelColumn = signal<string | null>('channel');
+  readonly rows = signal<readonly TableRow[]>([
+    { id: 'g:north', cells: { name: '', channel: 'North', queue: '7' } },
+    { id: 'pine', group: 'g:north', cells: { name: 'Pine', channel: 'A', queue: '7' } },
+    { id: 'g:south', groupLabel: 'South total', cells: { name: '', channel: 'South' } },
+    { id: 'reed', group: 'g:south', cells: { name: 'Reed', channel: 'B', queue: '2' } },
+    { id: 'g:west', cells: { name: 'West', channel: '' } },
+    { id: 'oak', group: 'g:west', cells: { name: 'Oak' } },
+    { id: 'g:east', cells: {} },
+    { id: 'elm', group: 'g:east', cells: { name: 'Elm' } },
+  ]);
+}
+
+describe('BxDataTable group row fold names (B-071-T01)', () => {
+  function folds() {
+    const fixture = TestBed.createComponent(GroupLabelHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const names = () =>
+      [...el.querySelectorAll('tbody button.fold')].map((b) => b.getAttribute('aria-label'));
+    return { fixture, names };
+  }
+
+  it('a group row with an empty first cell is named from groupLabel, else the configured column, else the first cell, never unnamed', () => {
+    const { names } = folds();
+    expect(names()).toEqual(['North', 'South total', 'West', 'g:east']);
+  });
+
+  it('without a configured column the first cell names it, groupLabel still wins, and the row id is the last resort', () => {
+    const { fixture, names } = folds();
+    fixture.componentInstance.labelColumn.set(null);
+    fixture.detectChanges();
+    expect(names()).toEqual(['g:north', 'South total', 'West', 'g:east']);
+  });
+});
+
 describe('BxDataTable area cell colour token (F-044-T02)', () => {
   it('an area cell may name any CSS colour token instead of a slot; a name that is not a custom property draws no colour', () => {
     const { fixture, el, headerButton, names } = setup();
@@ -791,6 +840,223 @@ describe('BxDataTable order column and the default order (B-047-T01)', () => {
     expect(fixture.componentInstance.sorts()).toEqual([
       { column: 'rank', direction: 'descending' },
       null,
+    ]);
+  });
+});
+
+describe('BxDataTable icon cell tone (F-042-T02)', () => {
+  it('an icon cell with a chart tone draws a hidden swatch before the icon; the name stays its words', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'neutral' }, queue: '1' },
+      },
+      { id: 'b', cells: { name: { kind: 'icon', icon: '📡', name: 'Antenna' }, queue: '2' } },
+    ]);
+    fixture.detectChanges();
+    const [toned, plain] = [...el.querySelectorAll('tbody tr td:first-child .icon-cell')];
+    const swatch = toned!.querySelector<HTMLElement>('.icon-tone')!;
+    expect(swatch).not.toBeNull();
+    expect(swatch.getAttribute('aria-hidden')).toBe('true');
+    expect(swatch.style.background).toBe('var(--bx-series-neutral)');
+    expect(toned!.firstElementChild).toBe(swatch);
+    expect(toned!.textContent!.replace('🛰', '').trim()).toBe('Relay');
+    expect(plain!.querySelector('.icon-tone')).toBeNull();
+  });
+});
+
+const ICON_COLUMNS: readonly TableColumn[] = [
+  { id: 'name', label: 'Project', sortable: true },
+  {
+    id: 'rules',
+    label: 'Keep the rules working',
+    hint: "Whether the project's rules and checks still catch what they should",
+    icon: 'check',
+    align: 'center',
+    sortable: true,
+  },
+  { id: 'ci', label: 'CI', hint: 'The last run on main', icon: '⚙', align: 'center' },
+];
+
+const ICON_ROWS: readonly TableRow[] = [
+  {
+    id: 'relay',
+    cells: {
+      name: 'Relay',
+      rules: { kind: 'mark', state: 'overdue', label: 'No' },
+      ci: { kind: 'mark', state: 'fine', label: 'Green' },
+    },
+  },
+  {
+    id: 'antenna',
+    cells: {
+      name: 'Antenna',
+      rules: { kind: 'mark', state: 'fine', label: 'Yes' },
+      ci: { kind: 'mark', state: 'fine', label: 'Green' },
+    },
+  },
+];
+
+@Component({
+  imports: [BxDataTable],
+  template: `<bx-data-table label="Projects" [columns]="columns" [rows]="rows" />`,
+})
+class IconHost {
+  columns: readonly TableColumn[] = ICON_COLUMNS;
+  readonly rows = ICON_ROWS;
+}
+
+describe('BxDataTable icon column heads and centred marks (F-044-T06)', () => {
+  function setupIcons() {
+    const fixture = TestBed.createComponent(IconHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const th = (i: number) => el.querySelectorAll<HTMLElement>('thead th')[i]!;
+    return { fixture, el, th };
+  }
+
+  it('an icon head draws the bx-icon or the symbol alone; its label is read, not shown', () => {
+    const { th } = setupIcons();
+    const rules = th(1);
+    expect(rules.querySelector('bx-icon svg')).not.toBeNull();
+    expect(rules.querySelector('.sr-only')!.textContent!.trim()).toBe('Keep the rules working');
+    const ci = th(2);
+    expect(ci.querySelector('bx-icon')).toBeNull();
+    expect(ci.querySelector('.head-icon')!.textContent!.trim()).toBe('⚙');
+    expect(ci.querySelector('.head-icon')!.getAttribute('aria-hidden')).toBe('true');
+    // No visible label text outside the screen-reader and tooltip parts.
+    for (const head of [rules, ci]) {
+      const shown = [...head.querySelectorAll('*')]
+        .filter((n) => !n.closest('.sr-only, .head-tip, [aria-hidden="true"]'))
+        .flatMap((n) => [...n.childNodes].filter((c) => c.nodeType === 3))
+        .map((t) => t.textContent!.trim())
+        .join('');
+      expect(shown).toBe('');
+    }
+  });
+
+  it("the head's name and hint show in a tooltip on hover and focus, and the hint describes it", () => {
+    const { el, th } = setupIcons();
+    const tip = th(1).querySelector<HTMLElement>('.head-tip')!;
+    expect(tip.getAttribute('aria-hidden')).toBe('true');
+    expect(tip.textContent).toContain('Keep the rules working');
+    expect(tip.textContent).toContain('still catch what they should');
+    const button = th(1).querySelector<HTMLButtonElement>('button.sort')!;
+    const hint = el.querySelector(`#${button.getAttribute('aria-describedby')}`)!;
+    expect(hint.textContent!.trim()).toContain('still catch what they should');
+    // A head that does not sort takes focus itself, so the tooltip shows from the keyboard too.
+    const ciHead = th(2).querySelector<HTMLElement>('.hint-head')!;
+    expect(ciHead.getAttribute('tabindex')).toBe('0');
+    expect(ciHead.querySelector('.head-tip')!.textContent).toContain('The last run on main');
+  });
+
+  it('Escape anywhere hides a shown tooltip until the head loses focus or the pointer leaves', () => {
+    const { fixture, th } = setupIcons();
+    const head = th(1);
+    head.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    // Escape anywhere, with focus outside the head (WCAG 1.4.13).
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(head.hasAttribute('data-tip-hidden')).toBe(true);
+    head.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(head.hasAttribute('data-tip-hidden')).toBe(false);
+  });
+
+  it('an icon head with no hint and no sort still takes focus for its tooltip', () => {
+    const fixture = TestBed.createComponent(IconHost);
+    fixture.componentInstance.columns = [{ id: 'name', label: 'Project', icon: 'record' }];
+    fixture.detectChanges();
+    const head = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'thead .hint-head',
+    )!;
+    expect(head.getAttribute('tabindex')).toBe('0');
+    expect(head.hasAttribute('aria-describedby')).toBe(false);
+    expect(head.querySelector('.head-tip')!.textContent!.trim()).toBe('Project');
+  });
+
+  it('an icon head still sorts', () => {
+    const { fixture, el, th } = setupIcons();
+    th(1).querySelector<HTMLButtonElement>('button.sort')!.click();
+    fixture.detectChanges();
+    expect(th(1).getAttribute('aria-sort')).toBe('ascending');
+    const names = [...el.querySelectorAll('tbody tr')].map((tr) =>
+      tr.querySelector('td')!.textContent!.trim(),
+    );
+    expect(names).toEqual(['Relay', 'Antenna']);
+  });
+
+  it('a centred column centres its head and its cells', () => {
+    const { el, th } = setupIcons();
+    expect(th(1).style.textAlign).toBe('center');
+    for (const tr of el.querySelectorAll('tbody tr'))
+      expect(tr.querySelectorAll<HTMLElement>('td')[2]!.style.textAlign).toBe('center');
+  });
+});
+
+@Component({
+  imports: [BxDataTable],
+  template: `
+    <bx-data-table
+      label="Relays"
+      [columns]="columns"
+      [rows]="rows"
+      [selectedRow]="selected()"
+    />
+  `,
+})
+class SelectedHost {
+  readonly columns = COLUMNS;
+  readonly rows = ROWS;
+  readonly selected = signal<string | null>(null);
+}
+
+describe('BxDataTable selected row (F-044-T07)', () => {
+  function setupSelected() {
+    const fixture = TestBed.createComponent(SelectedHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const rows = () => [...el.querySelectorAll<HTMLElement>('tbody tr')];
+    const state = () =>
+      rows().map((tr) => [
+        tr.querySelector('td')!.textContent!.trim(),
+        tr.getAttribute('aria-current'),
+      ]);
+    return { fixture, el, rows, state };
+  }
+
+  it('no row is selected by default and no row carries aria-current', () => {
+    const { state } = setupSelected();
+    expect(state()).toEqual([
+      ['Relay north', null],
+      ['Relay south', null],
+      ['Relay east', null],
+    ]);
+  });
+
+  it('the row the host names is aria-current; the others carry nothing', () => {
+    const { fixture, state } = setupSelected();
+    fixture.componentInstance.selected.set('south');
+    fixture.detectChanges();
+    expect(state()).toEqual([
+      ['Relay north', null],
+      ['Relay south', 'true'],
+      ['Relay east', null],
+    ]);
+  });
+
+  it('sorting keeps the selected row', () => {
+    const { fixture, el, state } = setupSelected();
+    fixture.componentInstance.selected.set('south');
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('thead button')!.click();
+    fixture.detectChanges();
+    expect(state()).toEqual([
+      ['Relay east', null],
+      ['Relay north', null],
+      ['Relay south', 'true'],
     ]);
   });
 });

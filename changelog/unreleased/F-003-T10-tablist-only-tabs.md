@@ -1,0 +1,2 @@
+### Added
+- `bx-tabs` `tablistOnly` (F-003-T10, for 𖣂 NERV:F-178-T03): the tablist alone, with no panels, so a host places the tabs on a title line (title left, tabs right) and draws the views itself. `TabItem` gains `controls` (the host panel id named by the tab's `aria-controls`) and `testId` (the tab's `data-testid`); `tabId(id)` is public, for the host panel's `aria-labelledby`. Roving tabindex, arrows, Home and End are unchanged. Off by default: nothing breaks.
