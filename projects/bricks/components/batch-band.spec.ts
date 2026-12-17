@@ -355,6 +355,40 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(opened).toEqual(['S-5', 'S-7']);
   });
 
+  // F-033-T34 (found by 𖣂 NERV:F-185-T19): a stacked band whose steps have no cards (a past band) still draws
+  // each step's state, so a skipped step's ↷, its reason and its carry show in a stacked queue too.
+  it('stacked with no step cards, draws the step ticks', () => {
+    const { el } = make({ batch: moved, stacked: true });
+    const ticks = el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick');
+    expect(ticks.length).toBe(7);
+    expect(ticks[4]!.getAttribute('title')).toBe(
+      'S-5: skipped, needs an owner decision, carried to Q1·8',
+    );
+    expect(ticks[6]!.getAttribute('title')).toBe('S-7: to do, carried from Q1·6');
+    expect(el.querySelector('.bx-bb-stack')).toBeNull();
+  });
+
+  // F-033-T35 (found by 𖣂 NERV:F-185-T19): a carried step says why it was skipped in the batch it came from.
+  it('a carried step with a reason says it in its tick name and title', () => {
+    const carried: BatchBandItem = {
+      ...moved,
+      steps: [
+        ...moved.steps.slice(0, 6),
+        {
+          id: 'S-7',
+          state: 'todo',
+          reason: 'context ran out',
+          carriedFrom: { id: 'q1-6', label: 'Q1·6' },
+        },
+      ],
+    };
+    const { el } = make({ batch: carried });
+    const tick = el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick')[6]!;
+    const name = 'S-7: to do, skipped: context ran out, carried from Q1·6';
+    expect(tick.getAttribute('aria-label')).toBe(name);
+    expect(tick.getAttribute('title')).toBe(name);
+  });
+
   it('takes the words through its labels input', () => {
     const { el } = make({
       batch: moved,

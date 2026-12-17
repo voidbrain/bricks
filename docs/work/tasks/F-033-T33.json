@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-033-T33",
+  "parent": "F-033",
+  "title": "bx-step-card two-line row: a long meta is cut with an ellipsis inside the card, its whole text kept",
+  "goal": "bx-step-card two-line row: a long meta is cut with an ellipsis inside the card, its whole text kept",
+  "status": "implemented",
+  "acceptance": [
+    "Found by 𖣂 NERV:F-185-T19 (2026-12-15, NERV#1798, NERV docs/design/F-185-T19/river-stacked-en.png); consumer 𖣂 NERV:F-185-T19: a stacked band card's meta line ('code · from A·0 · skipped: <reason> · …') runs past the card edge.",
+    "The second line's meta is cut with an ellipsis inside the card at any width; the whole text is the span's tooltip and stays in the button's name; the state word keeps its place; tokens only",
+    "2026-12-15 (Bricks lane CA, branch queue/ca-1215b): implemented, specs committed failing first (unit and Playwright, axe in every theme, 320 px); screenshots before and after at 2x, Simple dark and light. Closes with the release that carries it (the owner's OK): the meta shrinks (flex 0 1 auto, nowrap) with title, the row a minmax(0, 1fr) grid, the state word flex none"
+  ],
+  "dependsOn": [
+    "F-033-T14"
+  ],
+  "resources": [
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "projects/catalogue/src/app/app.ts"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run test:browser",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0.75,
+    "baselineAgentHours": 0.75,
+    "estimateAgentHours": 0.75,
+    "ownerHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 435,
+      "note": "recorded and implemented (Bricks lane CA)"
+    }
+  ]
+}
