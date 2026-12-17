@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-080",
+  "kind": "bug",
+  "title": "A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job",
+  "priority": "P1",
+  "opened": "2026-12-17",
+  "reviewed": "2026-12-17"
+}

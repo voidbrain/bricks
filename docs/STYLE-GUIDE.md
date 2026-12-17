@@ -208,6 +208,14 @@ Each component is shown in every theme in the catalogue (`npm start`). Component
 
 One line style, one part (`BxDependencyLines`, B-040), drawn by `bx-work-graph` and `bx-river`; a component that draws what waits on what uses it, never its own curves. Each line is a `.bx-wg-edge` path of 1.5 px in `--bx-border` ending in an arrowhead (`M 0 1 L 10 5 L 0 9`, filled `--bx-border`); lit (in the hovered, focused or selected chain), hovered or focused it turns `--bx-accent` at 2.5 px with an accent arrowhead, on the critical path `--bx-accent` at 3 px; a line to what waits is dashed `6 3`; a kind the host draws apart (`dashed`, such as bx-work-graph's `dashedKinds` for order lines) is dotted `2 4` (F-017-T27). A line's `tone` (F-017-T29) keeps its token when lit or critical, with an arrowhead in the same token, and is never colour alone: `ok` `--bx-ok` 2.5 px solid, `decision` `--bx-warn` 3.5 px dash-dot `10 3 2 3`, `dim` `--bx-text-muted` 1.5 px dashed `6 3`, `faded` `--bx-border` 1 px dotted `1 3` (each apart from the plain 1.5 px solid line); lit, hovered or focused it grows to 4 px; its word follows the name ("{from word} {from} {to word} {to}, {tone word}"); a tone without its own dash (`ok`) keeps a kind's dots. Under it a transparent 12 px hit path takes the pointer; each line is a focusable button named "{from word} {from} {to word} {to}" (the host's words) and emits `lineSelect` on a click, Enter or Space. The host routes the paths; the part draws them. No motion, so reduced motion needs nothing.
 
+### Component entries
+
+<!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Each entry is a file of its own, docs/style-guide/entries/<slug>.md holding one list item (`npm run new -- style-entry --name N --text T`), so parallel PRs that add or change entries do not edit the same file; they show at the line below in name order, and `npm run new -- style-guide` prints the guide with them. Split a long one into docs/style-guide/<Component>.md. -->
+
+Component entries live one per file in `docs/style-guide/entries/`; `npm run new -- style-guide` prints this guide with them in place of the line below. The table above keeps the entries written before harness 14.6.0.
+
+<!-- style-entries -->
+
 ## UI families
 
 <!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
@@ -248,4 +256,4 @@ Render once, then update only what changed; lists are keyed rows (`@for … trac
 
 ## Keeping it in step
 
-A change that adds or alters a token, a theme, a text style, a component or the voice updates this guide in the same PR. A design doc that disagrees with the code becomes a backlog record.
+A change that adds or alters a token, a theme, a text style, a component or the voice updates this guide in the same PR (a component: its entry file under `docs/style-guide/entries/`). A design doc that disagrees with the code becomes a backlog record.
