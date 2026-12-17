@@ -1093,7 +1093,9 @@ describe('BxRiver what-if', () => {
 });
 
 describe('BxRiver skipped and carried steps (F-033-T14)', () => {
-  it('a band step carried from an earlier batch emits itemSelect from the river with both ids, words passed through', () => {
+  // B-075-T01: requirement changed by the owner 2026-12-17 ("title on hover of tick, tick as link"): no "from"/"to"
+  // text link and no itemSelect; the carried tick names its carry and emits stepOpen, which the river passes on.
+  it('a band step carried from an earlier batch names its carry on its tick and emits stepOpen from the river', () => {
     const carried: readonly RiverBatch[] = [
       {
         ...batch('a1', 'Queue A', 'past'),
@@ -1109,14 +1111,18 @@ describe('BxRiver skipped and carried steps (F-033-T14)', () => {
     const { fixture, el } = make({
       queues: ['Queue A'],
       batches: carried,
-      labels: { band: { from: 'da', to: 'a' } },
+      labels: { band: { from: 'portato da', to: 'portato a' } },
     });
-    const selected: unknown[] = [];
-    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
-    const links = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-carry')];
-    expect(links.map((b) => b.textContent!.trim())).toEqual(['a A2', 'da A1']);
-    links[1]!.click();
-    expect(selected).toEqual([{ step: 'S-1', batch: 'a1' }]);
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    const ticks = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-tick')];
+    expect(ticks.map((b) => b.getAttribute('title'))).toEqual([
+      'S-1: skipped, context, portato a A2',
+      'S-1: to do, portato da A1',
+    ]);
+    expect(el.querySelector('.bx-bb-carry')).toBeNull();
+    ticks[1]!.click();
+    expect(opened).toEqual(['S-1']);
   });
 });
 
