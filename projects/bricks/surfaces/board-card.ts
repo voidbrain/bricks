@@ -27,6 +27,7 @@ import {
 } from '@voidbrain/bricks/contract';
 import { linkEnds, nearestSide, type Point } from './board-lines';
 import { itemBox, lassoed } from './board-shapes';
+import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface BoardLabels {
@@ -112,8 +113,6 @@ const ENGLISH: BoardLabels = {
 type Props = BoardSurface['props'];
 const STEP = 10;
 const BIG_STEP = 50;
-const PAD = 40;
-const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
 const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> = {
   box: { w: 120, h: 60 },
   note: { w: 160, h: 80 },
@@ -648,31 +647,17 @@ export class BxBoardCard {
   } | null>(null);
   protected readonly zoomAt = linkedSignal<unknown, number>({
     source: this.valid,
-    computation: () => 3,
+    computation: () => ZOOM_START,
   });
   private readonly pan = linkedSignal<unknown, { x: number; y: number }>({
     source: this.valid,
     computation: () => ({ x: 0, y: 0 }),
   });
   /** The board's extent when it arrived, so editing does not move the view. */
-  private readonly extent = computed(() => {
-    const items = this.valid()?.items ?? [];
-    const boxes = items.map(itemBox);
-    const x0 = Math.min(0, ...boxes.map((i) => i.x)) - PAD;
-    const y0 = Math.min(0, ...boxes.map((i) => i.y)) - PAD;
-    const x1 = Math.max(400, ...boxes.map((i) => i.x + i.w)) + PAD;
-    const y1 = Math.max(240, ...boxes.map((i) => i.y + i.h)) + PAD;
-    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-  });
-  protected readonly viewBox = computed(() => {
-    const e = this.extent();
-    const z = ZOOMS[this.zoomAt()]!;
-    const w = e.w / z;
-    const h = e.h / z;
-    const p = this.pan();
-    const r = (v: number) => Math.round(v * 100) / 100;
-    return `${r(e.x + (e.w - w) / 2 + p.x)} ${r(e.y + (e.h - h) / 2 + p.y)} ${r(w)} ${r(h)}`;
-  });
+  private readonly extent = computed(() => boardExtent(this.valid()?.items ?? []));
+  protected readonly viewBox = computed(() =>
+    boardViewBox(this.extent(), this.zoomAt(), this.pan()),
+  );
 
   protected readonly groups = computed(
     () => this.board()?.items.filter((i) => i.kind === 'group') ?? [],
@@ -832,7 +817,7 @@ export class BxBoardCard {
   }
 
   protected resetView(): void {
-    this.zoomAt.set(3);
+    this.zoomAt.set(ZOOM_START);
     this.pan.set({ x: 0, y: 0 });
   }
 

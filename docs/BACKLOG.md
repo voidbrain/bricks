@@ -2206,7 +2206,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-063-T01](#f-063-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented |
 | 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 2 h | 0 h | 2 h | Planned | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned |
-| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Wiring board: pads and pad-to-pad wires | 2 h | 0 h | 2 h | Planned | — | [F-043-T04](#f-043-t04), [F-080-T01](#f-080-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
+| 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Wiring board: pads and pad-to-pad wires | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-043-T04](#f-043-t04), [F-080-T01](#f-080-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15; [PR #442](https://github.com/voidbrain/bricks/pull/442) implemented |
 | 🟢 Small | <a id="f-043-t05"></a>F-043-T05 — Split queue/ba-1215: its parts other than the board go out in their own PRs from main | — | 0 h | 1 h | Planned | — | — | adoption | [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
 | 🟢 Small | <a id="f-043-t04"></a>F-043-T04 — Wiring board: a tone per part, pad or wire | — | 0 h | 0.5 h | Planned | [F-043-T03](#f-043-t03) | — | adoption | [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
 | 🔴 Large | **Total** | 5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 6.5 h | 0 of 5 completed | | | | |
@@ -2218,7 +2218,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T04: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T05: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15. — |
+| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15; [PR #442](https://github.com/voidbrain/bricks/pull/442) implemented · F-043-T04: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T05: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
