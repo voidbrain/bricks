@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-080-T01",
+  "parent": "F-080",
+  "title": "Image item on the board, in the version-2 board contract",
+  "goal": "Image item on the board, in the version-2 board contract",
+  "status": "planned",
+  "acceptance": [
+    "An image item (source, alt text, position and size) in the version-2 board schema written by F-043-T03, validated, added and removed by the board operations, drawn with its alt text and moved by keyboard; version 1 unchanged; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog"
+  ],
+  "dependsOn": [
+    "F-043-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 419,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

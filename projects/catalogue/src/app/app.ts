@@ -26,7 +26,9 @@ import {
   BxRingMeter,
   BxSelect,
   BxSkeleton,
+  BxSortableActions,
   BxSortableList,
+  BxAppHeader,
   BxSpinner,
   BxStat,
   BxSwipeConfirm,
@@ -100,6 +102,7 @@ import {
   type StackedBarSeries,
   type SelectOption,
   type SortableItem,
+  type AppHeaderLink,
   type TabItem,
   type WorkGraphEdge,
   type WorkGraphHighlight,
@@ -122,11 +125,11 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { placeholder, samples } from './samples';
+import { placeholder, samples, status as statusSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -194,7 +197,9 @@ const SPRITE =
     BxRingMeter,
     BxSelect,
     BxSkeleton,
+    BxSortableActions,
     BxSortableList,
+    BxAppHeader,
     BxSpinner,
     BxStat,
     BxSwipeConfirm,
@@ -204,6 +209,7 @@ const SPRITE =
     BxMarkdownEditor,
     BxStatusRow,
     BxSurface,
+    BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
     BxNavBar,
@@ -397,6 +403,18 @@ const SPRITE =
         }
       </div>
 
+      <h3>App header</h3>
+      <!-- F-064-T02: brand left, links right; a plain click emits linkSelect and the host routes. -->
+      <bx-app-header
+        [brand]="appHeaderBrand"
+        [links]="appHeaderLinks"
+        [current]="appHeaderCurrent()"
+        [label]="'Main navigation (' + key + ')'"
+        (linkSelect)="appHeaderCurrent.set($event.id)"
+        data-testid="app-header"
+      />
+      <p class="hint" data-testid="app-header-current">linkSelect: {{ appHeaderCurrent() }}</p>
+
       <h3>Toolbar</h3>
       <!-- F-051-T01: groups on one row apart by a separator; a group moves whole to the next line when out of room. -->
       <bx-toolbar [label]="'Workshop toolbar (' + key + ')'" data-testid="toolbar-demo">
@@ -469,6 +487,25 @@ const SPRITE =
             [(value)]="selectedRoute"
           />
         </div>
+        <div class="field" data-testid="number-input">
+          <label [for]="'dose-' + key">Dose in mg ({{ key }})</label>
+          <bx-input
+            [inputId]="'dose-' + key"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.25"
+            [(value)]="dose"
+          />
+        </div>
+        <div class="field" data-testid="number-select">
+          <label [for]="'interval-' + key">Interval ({{ key }})</label>
+          <bx-select [selectId]="'interval-' + key" [options]="intervalOptions" [(value)]="interval" />
+        </div>
+        <p class="hint" data-testid="number-values">
+          dose {{ dose() === null ? 'empty' : dose() }} · interval
+          {{ interval() === null ? 'none' : interval() }}
+        </p>
         <div class="field">
           <label [for]="'model-' + key">Model combobox ({{ key }})</label>
           <bx-combobox
@@ -819,13 +856,19 @@ const SPRITE =
         />
         <bx-batch-band
           [batch]="movedBand"
-          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
+        />
+        <bx-batch-band
+          [batch]="movedBand"
+          [labels]="{ todo: 'da fare', running: 'in corso', done: 'fatto', skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'portato da', to: 'portato a' }"
+          doneLabel="fatti"
+          (stepOpen)="batchEvent.set('passo: ' + $event)"
         />
         <!-- F-033-T34: a stacked band whose steps have no cards (a past band) still draws each step's state. -->
         <bx-batch-band
-          [batch]="movedBand"
+          [batch]="pastBand"
           [stacked]="true"
-          (itemSelect)="batchEvent.set('item: ' + $event.step + ' in ' + $event.batch)"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
         />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
@@ -1209,7 +1252,14 @@ const SPRITE =
         [sessions]="calendarSessions()"
         [nightSlots]="calendarNightSlots"
         [marks]="calendarMarks()"
-        [lanes]="{ sessions: 'You', nights: 'Night' }"
+        [lanes]="{ sessions: 'You', nights: 'Night', landings: 'Landings' }"
+        [landings]="[
+          { id: 'L-1', date: '2026-12-09', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+          { id: 'L-2', date: '2026-12-09', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+          { id: 'L-3', date: '2026-12-08', kind: 'train', prs: 2, at: '09:10', state: 'merged' },
+          { id: 'L-4', date: '2026-12-10', kind: 'train', prs: 4, at: '11:00', state: 'running' },
+        ]"
+        (landingSelect)="calendarEvent.set('landing: ' + $event.id)"
         (sessionMove)="moveCalendarSession($event)"
         (dayToggle)="toggleCalendarMark($event)"
         (itemSelect)="calendarEvent.set('item: ' + $event)"
@@ -1298,6 +1348,21 @@ const SPRITE =
         (orderChange)="applySortableOrder($event)"
       />
       <p class="hint" data-testid="sortable-order">orderChange: {{ sortableOrder().join(', ') }}</p>
+      <bx-sortable-list
+        [label]="'Day 1 stops (' + key + ')'"
+        [items]="tripStops()"
+        (orderChange)="applyTripStopOrder($event)"
+        data-testid="sortable-actions"
+      >
+        <ng-template bxSortableActions let-item>
+          <bx-icon-button
+            icon="close"
+            size="sm"
+            [label]="'Remove ' + item.label"
+            (click)="removeTripStop(item.id)"
+          />
+        </ng-template>
+      </bx-sortable-list>
 
       <h3>List row</h3>
       <div class="bx-stack bx-gap-2" data-testid="list-rows">
@@ -1341,6 +1406,39 @@ const SPRITE =
           <p class="flush">The log tab is disabled in this sample.</p>
         </ng-template>
       </bx-tabs>
+
+      <h3>Tabs on a title line</h3>
+      <p class="hint">
+        F-003-T10, for NERV's Workshop: the tablist alone (tablistOnly), title left and tabs right; the host draws the
+        views and names them in each tab's aria-controls.
+      </p>
+      @for (line of titleLineTabs.get(key)!; track line.lang) {
+        <div class="title-line-panel" [attr.lang]="line.lang" [attr.data-testid]="'title-line-' + line.lang">
+          <div class="title-line">
+            <h4 class="title-line-title">{{ line.title }}</h4>
+            <bx-tabs
+              #lineTabs
+              [label]="line.label + ' (' + key + ')'"
+              [tabs]="line.tabs"
+              [tablistOnly]="true"
+              [selected]="titleLineTab()"
+              (selectedChange)="titleLineTab.set($event)"
+            />
+          </div>
+          @for (tab of line.tabs; track tab.id) {
+            <div
+              role="tabpanel"
+              class="title-line-view"
+              [id]="tab.controls"
+              [attr.aria-labelledby]="lineTabs.tabId(tab.id)"
+              [hidden]="tab.id !== titleLineTab()"
+              tabindex="0"
+            >
+              {{ line.views[tab.id] }}
+            </div>
+          }
+        </div>
+      }
 
       <h3>Language switch</h3>
       <bx-language-switch
@@ -1550,6 +1648,15 @@ const SPRITE =
           xHeader="Time"
           yHeader="Temperature"
         />
+        <bx-line-chart
+          data-testid="line-chart-gap"
+          [label]="'Probe readings with a missing reading (' + key + ')'"
+          unit="°C"
+          axisMode="time"
+          [series]="lineGapSeries"
+          xHeader="Time"
+          yHeader="Temperature"
+        />
         <!-- F-069-T01: a week of readings, each point named with its full date and time; the ticks stay short. -->
         <bx-line-chart
           data-testid="line-chart-week"
@@ -1666,6 +1773,13 @@ const SPRITE =
         }
       </div>
       <p class="hint" data-testid="image-choice-result">chosen: {{ imageChoice() || 'none yet' }}</p>
+
+      <h3>Status card in the page's words</h3>
+      <div class="grid" data-testid="status-labels">
+        <bx-status-card [surface]="statusLabelSamples.ok" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.waiting" [labels]="statusItalian" />
+        <bx-status-card [surface]="statusLabelSamples.error" [labels]="{ status: 'Status' }" />
+      </div>
     </ng-template>
   `,
   styles: `
@@ -1811,6 +1925,27 @@ const SPRITE =
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
     }
+    .title-line-panel {
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-md);
+    }
+    .title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bx-space-2) var(--bx-space-4);
+      padding: var(--bx-space-2) var(--bx-space-3);
+      border-block-end: var(--bx-line-width) solid var(--bx-border);
+    }
+    h4.title-line-title {
+      margin: 0;
+      font-size: var(--bx-font-size-md);
+      color: var(--bx-text);
+    }
+    .title-line-view {
+      padding: var(--bx-space-3);
+    }
     .nav-bar-demo {
       max-inline-size: 390px;
     }
@@ -1955,6 +2090,14 @@ export class App {
   ];
   protected readonly buttonVariants = BUTTON_VARIANTS;
   protected readonly filterText = signal('relay-01');
+  /** F-077-T01: a number input and a select of numbers, both empty as null. */
+  protected readonly dose = signal<number | null>(2.5);
+  protected readonly interval = signal<number | null>(6);
+  protected readonly intervalOptions: readonly SelectOption<number | null>[] = [
+    { value: null, label: 'None' },
+    { value: 6, label: 'Every 6 h' },
+    { value: 12, label: 'Every 12 h' },
+  ];
   protected readonly selectedChannel = signal('ch-1');
   protected readonly channelOptions: readonly SelectOption[] = [
     { value: 'ch-1', label: 'Primary channel' },
@@ -2040,6 +2183,21 @@ export class App {
         { x: Date.UTC(2026, 10, 27, 9, 0), y: 20.4 },
         { x: Date.UTC(2026, 10, 27, 12, 0), y: 21.2 },
         { x: Date.UTC(2026, 10, 27, 15, 0), y: 20.7 },
+      ],
+    },
+  ];
+  /** F-081-T01: the 09:00 reading is missing, so the line breaks there. */
+  protected readonly lineGapSeries: readonly LineChartSeries[] = [
+    {
+      id: 'canopy-gap',
+      name: 'Canopy',
+      tone: 'accent',
+      points: [
+        { x: Date.UTC(2026, 10, 27, 6, 0), y: 21.4 },
+        { x: Date.UTC(2026, 10, 27, 7, 30), y: 22.0 },
+        { x: Date.UTC(2026, 10, 27, 9, 0), y: null },
+        { x: Date.UTC(2026, 10, 27, 12, 0), y: 24.6 },
+        { x: Date.UTC(2026, 10, 27, 15, 0), y: 22.8 },
       ],
     },
   ];
@@ -2259,14 +2417,17 @@ export class App {
       waiting: status !== 'done' && i >= done + 2,
     })),
   }));
-  /** F-033-T14: a skipped step with its reason and where it went, and a step carried from an earlier batch. */
+  /**
+   * F-033-T14: a skipped step with its reason and where it went, and steps carried from an earlier batch; B-075-T01:
+   * six carried steps, whose ticks name the carry and stay on one row.
+   */
   protected readonly movedBand: BatchBandItem = {
     id: 'q2-4',
     label: 'Q2·4',
     queue: 'Queue 2',
-    done: 1,
-    total: 3,
-    hoursLeft: 2,
+    done: 2,
+    total: 8,
+    hoursLeft: 6,
     status: 'running',
     steps: [
       { id: 'S-51', state: 'done' },
@@ -2276,14 +2437,20 @@ export class App {
         reason: 'waits on a design review',
         carriedTo: { id: 'q2-5', label: 'Q2·5' },
       },
-      // F-033-T35: a carried step says why it was skipped in the batch it came from.
-      {
-        id: 'S-38',
-        state: 'todo',
-        reason: 'context ran out',
-        carriedFrom: { id: 'q2-3', label: 'Q2·3' },
-      },
+      { id: 'S-38', state: 'todo', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-33', state: 'done', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-34', state: 'running', carriedFrom: { id: 'q2-3', label: 'Q2·3' } },
+      { id: 'S-35', state: 'todo', carriedFrom: { id: 'q2-2', label: 'Q2·2' } },
+      { id: 'S-36', state: 'todo', owner: 'decide', carriedFrom: { id: 'q2-2', label: 'Q2·2' } },
+      { id: 'S-37', state: 'todo' },
     ],
+  };
+  // F-033-T34, F-033-T35: a past band, stacked with no step cards; its carried step says why it was skipped before.
+  protected readonly pastBand: BatchBandItem = {
+    ...this.movedBand,
+    steps: this.movedBand.steps.map((s) =>
+      s.id === 'S-38' ? { ...s, reason: 'context ran out' } : s,
+    ),
   };
   protected readonly steppedBand: BatchBandItem = {
     id: 'b-5',
@@ -2893,6 +3060,19 @@ export class App {
     { id: 'test', label: 'Test link' },
   ]);
   protected readonly sortableOrder = signal<readonly string[]>([]);
+  /** F-064-T02: the app header sample's brand and links; the selected one becomes current. */
+  protected readonly appHeaderBrand: AppHeaderLink = { id: 'home', label: 'Atlas', href: '#home' };
+  protected readonly appHeaderLinks: readonly AppHeaderLink[] = [
+    { id: 'places', label: 'Places', href: '#places' },
+    { id: 'trips', label: 'Trips', href: '#trips' },
+  ];
+  protected readonly appHeaderCurrent = signal('places');
+  /** F-007-T04: a day's stops with a Remove action on each row (Hobo's trip days). */
+  protected readonly tripStops = signal<readonly SortableItem[]>([
+    { id: 'harbour', label: 'Old harbour', detail: '09:00' },
+    { id: 'market', label: 'Covered market', detail: '11:30' },
+    { id: 'tower', label: 'Clock tower' },
+  ]);
   protected readonly workGraphSelected = signal<readonly string[]>([]);
   protected readonly workGraphEvent = signal('');
   protected readonly ganttSelected = signal('');
@@ -3276,7 +3456,7 @@ export class App {
   }
   /**
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
-   * from a slot (Radio) or, F-044-T02, any colour token (Mast).
+   * from a slot (Radio) or, F-044-T02, any colour token (Mast). F-042-T02: Relay's icon cell takes a chart tone.
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
    */
   /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
@@ -3356,7 +3536,7 @@ export class App {
       id: 'relay',
       expandable: true,
       cells: {
-        project: { kind: 'icon', icon: '🛰', name: 'Relay' },
+        project: { kind: 'icon', icon: '🛰', name: 'Relay', tone: 'violet' },
         area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
         steps: '3',
         checked: '1 Jan',
@@ -3525,7 +3705,60 @@ export class App {
   protected readonly tableSort = signal('none');
   /** The image-choice sample uses inline SVG placeholders, so the catalogue passes a pattern that allows them. */
   protected readonly imagePattern = /^data:image\/svg\+xml,/;
+  /** F-084-T01: bx-status-card in Italian, as 𖣂 NERV's chat says it ("Stato: ok"); the third card in English. */
+  protected readonly statusItalian = {
+    status: 'Stato',
+    ok: 'ok',
+    waiting: 'in attesa',
+    error: 'errore',
+    fallbackTitle: 'Stato',
+    invalid: 'Superficie non valida',
+  };
+  protected readonly statusLabelSamples = {
+    ok: statusSample('Nodo', 'Ultimo battito 12 s fa.', 'ok'),
+    waiting: statusSample('Backup', 'In coda dopo la sincronizzazione notturna.', 'waiting'),
+    error: statusSample('Printer', 'No answer on the local network.', 'error'),
+  };
   protected readonly imageChoice = signal('');
+  protected readonly titleLineTab = signal('river');
+  /** F-003-T10: the tablist-only sample in English and Italian, with host panel ids unique per theme section. */
+  protected readonly titleLineTabs = new Map(
+    [...THEMES, 'variant'].map((key) => [
+      key,
+      [
+        {
+          lang: 'en',
+          title: 'Workshop',
+          label: 'Workshop views',
+          names: ['River', 'Board', 'List'],
+          views: {
+            river: 'The river: batches by queue, the present as a line.',
+            board: 'The board: steps by state.',
+            list: 'The list: every step, one row each.',
+          } as Record<string, string>,
+        },
+        {
+          lang: 'it',
+          title: 'Officina',
+          label: "Viste dell'officina",
+          names: ['Fiume', 'Bacheca', 'Elenco'],
+          views: {
+            river: 'Il fiume: i lotti per coda, il presente come una linea.',
+            board: 'La bacheca: i passi per stato.',
+            list: "L'elenco: ogni passo, una riga ciascuno.",
+          } as Record<string, string>,
+        },
+      ].map(({ names, ...line }) => ({
+        ...line,
+        tabs: ['river', 'board', 'list'].map((id, i): TabItem => ({
+          id,
+          label: names[i]!,
+          controls: `title-line-${key}-${line.lang}-${id}`,
+          testId: `title-line-${line.lang}-tab-${id}`,
+        })),
+      })),
+    ]),
+  );
   protected readonly demoTabs: readonly TabItem[] = [
     { id: 'status', label: 'Status' },
     { id: 'queue', label: 'Queue' },
@@ -3535,6 +3768,13 @@ export class App {
     const byId = new Map(this.sortableItems().map((item) => [item.id, item]));
     this.sortableItems.set(ids.map((id) => byId.get(id)!));
     this.sortableOrder.set(ids);
+  }
+  protected applyTripStopOrder(ids: readonly string[]): void {
+    const byId = new Map(this.tripStops().map((item) => [item.id, item]));
+    this.tripStops.set(ids.map((id) => byId.get(id)!));
+  }
+  protected removeTripStop(id: string): void {
+    this.tripStops.update((stops) => stops.filter((stop) => stop.id !== id));
   }
   protected readonly colourTokens = SEMANTIC_TOKENS.filter((t) => !/font|radius/.test(t));
   /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */

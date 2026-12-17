@@ -21,7 +21,6 @@ import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
   BxBatchBand,
   type BatchBandItem,
-  type BatchBandItemSelect,
   type BatchBandLabels,
   type BatchBandStatus,
   type OwnerKind,
@@ -875,7 +874,6 @@ export function riverAllLinks(
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
         [attr.data-whatif]="isAdded(b.id) ? '' : null"
         (open)="choose(b)"
-        (itemSelect)="itemSelect.emit($event)"
         (stepOpen)="stepOpen.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
@@ -1467,8 +1465,6 @@ export class BxRiver {
   readonly queueMenus = input(false);
   /** F-033-T21: a queue head's ⋯: the queue's name and the point to open the host's menu at. */
   readonly queueMenu = output<RiverStepMenu>();
-  /** F-033-T14: a band's carried step ("from") or skipped step ("to") selected: the step and the other batch's id. */
-  readonly itemSelect = output<BatchBandItemSelect>();
   /** B-040: a dependency line clicked, or Enter or Space on it: its two ends. */
   readonly lineSelect = output<{ from: string; to: string }>();
 
