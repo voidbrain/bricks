@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 255 h agent + 0.25 h owner across 152 open steps of 48 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 257 h agent + 0.25 h owner across 154 open steps of 48 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3259,7 +3259,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-007-T03 — Migration note for Hobo and the release that carries it (Planned).
 
@@ -3274,7 +3274,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-007-t03"></a>F-007-T03 — Migration note for Hobo and the release that carries it | 3 h | 0 h | 3 h | Planned | adoption | 🤖 | — |
-| 🟡 Medium | **Total** | 5 h | 0 h (0 of 3 steps recorded) | 3 h | 2 of 3 completed | | | |
+| 🟢 Small | <a id="f-007-t04"></a>F-007-T04 — bx-sortable-list: a trailing actions slot on each item (inventory gap H3) | — | 0 h | 1 h | Implemented; verification pending | library | 🤖 | [PR #423](https://github.com/voidbrain/bricks/pull/423) implemented |
+| 🟡 Medium | **Total** | 5 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 4 h | 2 of 4 completed | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -3292,12 +3293,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-007-T01: [PR #55](https://github.com/voidbrain/bricks/pull/55) T01 · F-007-T02: [PR #91](https://github.com/voidbrain/bricks/pull/91) owner chose B. — |
+| PR / evidence | Steps: F-007-T01: [PR #55](https://github.com/voidbrain/bricks/pull/55) T01 · F-007-T02: [PR #91](https://github.com/voidbrain/bricks/pull/91) owner chose B · F-007-T04: [PR #423](https://github.com/voidbrain/bricks/pull/423) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
 | Verification | Pending |
-| Reviewed | 2026-12-02 |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -3568,7 +3569,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-064-T01 — Document and ship the app shell a new Angular project starts from (version, layout, theme tokens) (Implemented; verification pending).
 
@@ -3583,7 +3584,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-064-t01"></a>F-064-T01 — Document and ship the app shell a new Angular project starts from (version, layout, theme tokens) | — | 0 h | 2 h | Implemented; verification pending | adoption | [PR #342](https://github.com/voidbrain/bricks/pull/342) recorded; [PR #413](https://github.com/voidbrain/bricks/pull/413) implementation; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0 |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="f-064-t02"></a>F-064-T02 — bx-app-header: the app's header nav, brand on the left, links on the right | — | 0 h | 1 h | Implemented; verification pending | library | [PR #423](https://github.com/voidbrain/bricks/pull/423) implemented |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -3592,12 +3594,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-064-T01: [PR #342](https://github.com/voidbrain/bricks/pull/342) recorded; [PR #413](https://github.com/voidbrain/bricks/pull/413) implementation; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0. — |
+| PR / evidence | Steps: F-064-T01: [PR #342](https://github.com/voidbrain/bricks/pull/342) recorded; [PR #413](https://github.com/voidbrain/bricks/pull/413) implementation; [PR #439](https://github.com/voidbrain/bricks/pull/439) release 0.35.0 · F-064-T02: [PR #423](https://github.com/voidbrain/bricks/pull/423) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
 | Verification | Pending |
-| Reviewed | 2026-12-14 |
+| Reviewed | 2026-12-15 |
 
 </details>
 

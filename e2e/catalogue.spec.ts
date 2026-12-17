@@ -4869,6 +4869,8 @@ test.describe('catalogue', () => {
       const grip = card.locator('.item').first().locator('.handle');
       await grip.press('Space');
       await grip.press('ArrowDown');
+      // The move renders before the drop: focus on another row's handle cancels the grab (F-007-T04).
+      await expect(card.locator('.item').nth(1)).toHaveAttribute('data-item-id', 'relay');
       await card.locator('.item').nth(1).locator('.handle').press('Space');
       await expect(card.locator('.item').first()).toHaveAttribute('data-item-id', 'garden');
       const results = await new AxeBuilder({ page })
@@ -6016,6 +6018,113 @@ test.describe('catalogue', () => {
     expect(duration).toBeLessThanOrEqual(0.0001);
     await list.getByRole('button', { name: 'Move Site survey down' }).click();
     await expect(list.locator('.item').first()).toHaveAttribute('data-item-id', 'mount');
+  });
+
+  test('F-064-T02: bx-app-header puts the brand left and the links right, Tab and Enter select a link, wraps at 320 px; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const header = page.locator(`section[data-bx-theme="${theme}"] [data-testid="app-header"]`);
+      await header.scrollIntoViewIfNeeded();
+      const nav = header.getByRole('navigation', { name: `Main navigation (${theme})` });
+      const brand = header.getByRole('link', { name: 'Atlas' });
+      const places = nav.getByRole('link', { name: 'Places' });
+      const trips = nav.getByRole('link', { name: 'Trips' });
+      // Brand at the start, the links at the end, a gap between them.
+      const b = (await brand.boundingBox())!;
+      const p = (await places.boundingBox())!;
+      const t = (await trips.boundingBox())!;
+      const box = (await header.boundingBox())!;
+      expect(b.x - box.x).toBeLessThan(40);
+      expect(box.x + box.width - (t.x + t.width)).toBeLessThan(40);
+      expect(t.x).toBeGreaterThan(p.x + p.width);
+      await expect(places).toHaveAttribute('aria-current', 'page');
+      // Tab goes brand, then the links; Enter selects without leaving the page.
+      await brand.focus();
+      await page.keyboard.press('Tab');
+      await expect(places).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(trips).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(trips).toHaveAttribute('aria-current', 'page');
+      await expect(places).not.toHaveAttribute('aria-current', 'page');
+      expect(new URL(page.url()).hash).toBe('');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="app-header"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await places.click();
+    }
+    // At 320 px brand and links stay inside the header and the page does not widen.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const header = page.locator('section[data-bx-theme="base"] [data-testid="app-header"]');
+    await header.scrollIntoViewIfNeeded();
+    const box = (await header.boundingBox())!;
+    for (const a of await header.getByRole('link').all()) {
+      const r = (await a.boundingBox())!;
+      expect(r.x + r.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  });
+
+  test('F-007-T04: bx-sortable-list trailing actions sit after the move buttons, take Tab and Enter, never grab the row, fit 320 px; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const list = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="sortable-actions"]`,
+      );
+      await list.scrollIntoViewIfNeeded();
+      const row = list.locator('.item[data-item-id="market"]');
+      const remove = row.getByRole('button', { name: 'Remove Covered market' });
+      await expect(remove).toBeVisible();
+      // After the move buttons, at the row's trailing end.
+      const down = (await row.locator('.move-down').boundingBox())!;
+      const action = (await remove.boundingBox())!;
+      expect(action.x).toBeGreaterThanOrEqual(down.x + down.width);
+      // Tab from the move-down button reaches the row's action; the grab stays on the handle.
+      await row.locator('.move-down').focus();
+      await page.keyboard.press('Tab');
+      await expect(remove).toBeFocused();
+      await expect(list.locator('.handle[aria-pressed="true"]')).toHaveCount(0);
+      await row.locator('.handle').focus();
+      await page.keyboard.press('Space');
+      await expect(row.locator('.handle')).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Escape');
+      await expect(row.locator('.handle')).toHaveAttribute('aria-pressed', 'false');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="sortable-actions"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+    // At 320 px every row keeps its action inside the list and the page does not widen.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const list = page.locator('section[data-bx-theme="base"] [data-testid="sortable-actions"]');
+    await list.scrollIntoViewIfNeeded();
+    const box = (await list.boundingBox())!;
+    for (const b of await list.getByRole('button', { name: /^Remove / }).all()) {
+      const r = (await b.boundingBox())!;
+      expect(r.x + r.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    // Enter on an action runs it and leaves the order alone.
+    const ids = () =>
+      list.locator('.item').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-item-id')));
+    await list.getByRole('button', { name: 'Remove Covered market' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(ids).toEqual(['harbour', 'tower']);
   });
 
   test('bx-form-field wires label, hint, error and required to its control in every theme (F-003)', async ({
