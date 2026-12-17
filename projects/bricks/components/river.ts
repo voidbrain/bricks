@@ -417,6 +417,16 @@ const DEFAULT_LABELS: RiverLabels = {
   lineTo: 'to',
 };
 
+/** F-033-T19, F-033-T28: a group of the past: a landed train (`train`) or the lone batches of one day. */
+interface PastGroup {
+  readonly key: string;
+  readonly train?: RiverTrain;
+  readonly day?: string;
+  readonly dayLine: boolean;
+  readonly batches: readonly RiverBatch[];
+  readonly open: boolean;
+}
+
 /** F-033-T20: a row of bands beside the time rail: its time words, the day line before it, its bands. */
 interface RiverRow {
   readonly key: string;
@@ -692,29 +702,34 @@ export function riverAllLinks(
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
             @if (zone === 'past') {
-              @for (g of pastGroups(); track g.train.id) {
+              @for (g of pastGroups(); track g.key) {
                 @if (g.dayLine) {
                   <p class="bx-rv-dayline">
-                    <bx-icon name="calendar" /><span>{{ g.train.day }}</span>
+                    <bx-icon name="calendar" /><span>{{ g.day }}</span>
                   </p>
                 }
                 <div
                   class="bx-rv-past"
                   role="group"
-                  [attr.data-train-id]="g.train.id"
-                  [attr.aria-label]="g.train.label"
+                  [attr.data-train-id]="g.train?.id"
+                  [attr.data-past-day]="g.train ? null : g.day"
+                  [attr.aria-label]="g.train?.label ?? g.day"
                 >
-                  <button
-                    type="button"
-                    class="bx-rv-past-row"
-                    [attr.aria-expanded]="g.open"
-                    [attr.title]="pastTitle(g.train)"
-                    (click)="togglePast(g.train); trainOpen.emit(g.train)"
-                  >
-                    {{ pastText(g.train) }}
-                  </button>
+                  @if (g.train; as t) {
+                    <button
+                      type="button"
+                      class="bx-rv-past-row"
+                      [attr.aria-expanded]="g.open"
+                      [attr.title]="pastTitle(t)"
+                      (click)="togglePast(t); trainOpen.emit(t)"
+                    >
+                      {{ pastText(t) }}
+                    </button>
+                  }
                   @if (g.open) {
-                    <ng-container *ngTemplateOutlet="prList; context: { $implicit: g.train }" />
+                    @if (g.train; as t) {
+                      <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
+                    }
                     @if (g.batches.length) {
                       <div class="bx-rv-cols">
                         @for (q of columns(); track q) {
@@ -909,6 +924,7 @@ export function riverAllLinks(
         [hoursLeftLabel]="words().hoursLeft"
         [labels]="words().band"
         [showQueue]="false"
+        [showHours]="b.zone !== 'past'"
         [queued]="b.zone === 'queued'"
         [stacked]="isStacked(b.queue)"
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
@@ -1587,7 +1603,7 @@ export class BxRiver {
     const earliest = (bs: readonly RiverBatch[]) =>
       bs.filter((b) => b.start !== undefined).sort((a, b) => a.start! - b.start!)[0]?.time;
     const out: Record<RiverZone, RiverRow[]> = {
-      past: [{ key: 'past', batches: z.past }],
+      past: [{ key: 'past', batches: this.pastLoose() }],
       running: [{ key: 'running', time: now, batches: z.running }],
       queued: [],
       future: [],
@@ -1698,18 +1714,39 @@ export class BxRiver {
    * The landed trains in order, each with its past batches, a day line when its day differs from the one before, and
    * whether its row is open (F-033-T19).
    */
-  protected readonly pastGroups = computed(() => {
-    let day: string | undefined;
+  protected readonly pastGroups = computed((): PastGroup[] => {
     const open = this.pastOpen();
-    return this.trains()
+    const groups: Omit<PastGroup, 'dayLine'>[] = this.trains()
       .filter((t) => t.landed)
-      .map((train) => {
-        const dayLine = train.day !== undefined && train.day !== day;
-        day = train.day ?? day;
-        const batches = this.batches().filter((b) => b.zone === 'past' && b.train === train.id);
-        return { train, dayLine, batches, open: open.has(train.id) };
-      });
+      .map((train) => ({
+        key: train.id,
+        train,
+        day: train.day,
+        batches: this.batches().filter((b) => b.zone === 'past' && b.train === train.id),
+        open: open.has(train.id),
+      }));
+    // F-033-T28: a past batch in no landed train goes by its day: after the last group of that day, else a group
+    // of its own at the end, in time order.
+    const lone = this.byZone()
+      .past.filter((b) => b.day !== undefined)
+      .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
+    for (const day of new Set(lone.map((b) => b.day!))) {
+      const batches = lone.filter((b) => b.day === day);
+      const group = { key: `day:${day}`, day, batches, open: true };
+      const at = groups.map((g) => g.day).lastIndexOf(day);
+      groups.splice(at < 0 ? groups.length : at + 1, 0, group);
+    }
+    let seen: string | undefined;
+    return groups.map((g) => {
+      const dayLine = g.day !== undefined && g.day !== seen;
+      seen = g.day ?? seen;
+      return { ...g, dayLine };
+    });
   });
+  /** F-033-T28: the past batches left for the past row: in no landed train and with no day. */
+  protected readonly pastLoose = computed(() =>
+    this.byZone().past.filter((b) => b.day === undefined),
+  );
   protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
   protected readonly parkedItems = computed(() => this.parked().map(blockerItem));
   /**

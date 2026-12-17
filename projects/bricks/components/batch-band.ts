@@ -482,6 +482,8 @@ export class BxBatchBand {
   readonly labels = input<Partial<BatchBandLabels>>({});
   /** F-033-T21: the queue's name in the head; off where a column head names it (bx-river). */
   readonly showQueue = input(true);
+  /** F-033-T28: false leaves the hours left out of the head and the name (a past band: nothing is left). */
+  readonly showHours = input(true);
 
   readonly open = output<BatchBandItem>();
   /** A stacked step card's id, or (B-075-T01) a step tick's: the host opens the step. */
@@ -577,13 +579,15 @@ export class BxBatchBand {
   );
   /** F-033-T21: the head's words after the badge: "21:30 · 3/10 · 9 h left". */
   protected readonly metaText = computed(() =>
-    [this.batch().time, this.doneText(), this.hoursText()].filter(Boolean).join(' · '),
+    [this.batch().time, this.doneText(), this.showHours() ? this.hoursText() : '']
+      .filter(Boolean)
+      .join(' · '),
   );
   // B-013: the name starts with the words the band shows, in their order (zoomed out, or with `showQueue` off, the
   // queue is not shown, so it comes last or follows the status), so it contains the visible text.
   protected readonly name = computed(() => {
     const { label, queue, time } = this.batch();
-    const counts = [this.doneText(), this.hoursText()];
+    const counts = [this.doneText(), ...(this.showHours() ? [this.hoursText()] : [])];
     if (this.genes()) return [label, this.statusWord(), queue, ...counts].join(', ');
     const words = [this.statusWord(), ...(time ? [time] : []), ...counts];
     return (this.showQueue() ? [label, queue, ...words] : [label, ...words, queue]).join(', ');
