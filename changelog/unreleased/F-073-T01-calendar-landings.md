@@ -1,2 +1,0 @@
-### Added
-- `bx-calendar` `landings` (F-073-T01, for 𖣂 NERV:F-191-T04): merge trains and single PRs (`CalendarLanding`: `kind` train or pr, `prs` count, expected merge time `at`, `state` queued, running, merged or failed) as buttons in each day's own landings lane, in the week, month and planner, ordered by time, the state in words and repeated by the border; `lanes.landings` heads the lane, `landingLabels` takes the host's words, a click or Enter emits `landingSelect`. Nothing breaks.
