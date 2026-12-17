@@ -2,7 +2,7 @@
   "version": 1,
   "id": "B-079-T01",
   "parent": "B-079",
-  "title": "The browser suite can hang for hours: CI has no time limit, so a stuck run blocks the landing lane",
+  "title": "ci.yml sets a time limit on the check job",
   "goal": "The browser suite can hang for hours: CI has no time limit, so a stuck run blocks the landing lane",
   "status": "planned",
   "acceptance": [
@@ -38,5 +38,9 @@
   ],
   "areas": [
     "maintenance"
+  ],
+  "priority": null,
+  "notes": [
+    "2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains: ci.yml has no timeout-minutes, so a real hang would wait up to 6 h."
   ]
 }
