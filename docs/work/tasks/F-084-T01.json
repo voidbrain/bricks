@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-084-T01",
+  "parent": "F-084",
+  "title": "bx-status-card labels input and bx-surface labels.status, failing spec first",
+  "goal": "bx-status-card labels input and bx-surface labels.status, failing spec first",
+  "status": "implemented",
+  "acceptance": [
+    "bx-status-card takes labels (status prefix, ok, waiting, error, fallback title, invalid text; English defaults), bx-surface passes labels.status; a consumer shows 'Stato: ok', the badge's accessible name includes the prefix; nothing changes for a consumer that passes nothing; unit spec, browser axe in every theme, catalogue demo in Italian and English, style-guide row, changelog fragment"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 434,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
