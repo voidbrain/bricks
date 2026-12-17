@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { BxDialog } from './dialog';
 
@@ -65,6 +66,7 @@ class PairHost {}
       heading="Step detail"
       resizeLabel="Resize the detail"
       (closed)="closedCount.set(closedCount() + 1)"
+      (sideWidth)="widths.push($event)"
     >
       <input class="field" />
     </bx-dialog>
@@ -73,6 +75,7 @@ class PairHost {}
 class SideHost {
   readonly open = signal(false);
   readonly closedCount = signal(0);
+  readonly widths: number[] = [];
 }
 
 function setup() {
@@ -266,6 +269,41 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemin'));
     key(handle(), 'End');
     expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemax'));
+  });
+
+  it('F-006-T26: tells its host its width when it opens and on every change of the handle, once a change', () => {
+    const { fixture, handle, open, key } = setupSide();
+    const widths = fixture.componentInstance.widths;
+    expect(widths).toEqual([]);
+    open();
+    const start = Number(handle().getAttribute('aria-valuenow'));
+    expect(widths).toEqual([start]);
+    key(handle(), 'ArrowLeft');
+    expect(widths).toEqual([start, start + 16]);
+    key(handle(), 'Home');
+    key(handle(), 'Home');
+    expect(widths).toEqual([start, start + 16, Number(handle().getAttribute('aria-valuemin'))]);
+  });
+
+  it('F-006-T26: opening again tells the width again, even unchanged', () => {
+    const { fixture, open } = setupSide();
+    const widths = fixture.componentInstance.widths;
+    open();
+    fixture.componentInstance.open.set(false);
+    fixture.detectChanges();
+    open();
+    expect(widths.length).toBe(2);
+    expect(widths[1]).toBe(widths[0]);
+  });
+
+  it('F-006-T26: a modal dialog does not tell a width', () => {
+    const { fixture } = setup();
+    const dialog = fixture.debugElement.query(By.directive(BxDialog)).componentInstance as BxDialog;
+    const widths: number[] = [];
+    dialog.sideWidth.subscribe((w) => widths.push(w));
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(widths).toEqual([]);
   });
 
   it('a modal dialog has no resize handle and ignores Escape keydown (the browser cancel closes it)', () => {

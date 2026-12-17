@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-072-T02",
+  "parent": "B-072",
+  "title": "Find the CI-only cause of the missing edge tones line: a report and trace of each failed browser test",
+  "goal": "bx-work-graph edge tones browser test (F-017-T29) finds no decision line on a CI run",
+  "status": "ready",
+  "acceptance": [
+    "The test passes in 20 consecutive CI runs, or the cause is found and fixed with a test that fails first; nothing skipped or loosened",
+    "2026-12-16: after #455 (B-072-T01) the line was still missing on 2 CI runs: main 49789995611 attempt 1 (simple) and train #464, run 49830378084 (plain), each the first assertion after 5 s. Not reproduced locally: 24 repeats with 8 workers, and 12 runs at 4x, 8x and 12x CPU throttling all passed. CI kept no evidence: its reporter was 'line', so the 'Browser report on failure' upload found nothing. This step makes CI write an HTML report with a trace of each failed test; the next failure's trace shows the stage, its viewBox and the scroll, and the fix follows with a test that fails first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2h remaining",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 466,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

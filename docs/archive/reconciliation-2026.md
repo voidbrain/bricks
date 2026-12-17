@@ -175,3 +175,14 @@ Merge train #463: #440, #434, #402, merged together from main and tested by one 
 ## 2026-12-16 — merge train #465
 
 Merge train #465: #462, #441, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-17 — derived step closing #453
+
+Derived step closing #453 (coordinator F-034-T02, opened 2026-12-16): B-018-T01, B-019-T01, B-054-T01, B-059-T01, B-064-T01, B-065-T01, F-006-T23, F-060-T01, F-063-T01, F-064-T01, F-066-T01 and F-068-T01 closed: each read implemented on main and every PR it names merged on green CI.
+## 2026-12-17 — merge train #473
+
+Merge train #473: #451, #435, #449, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-17 — merge train #479
+
+Merge train #479: #474, #478, #453, #452, #466, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

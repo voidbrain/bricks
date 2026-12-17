@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-079-T01",
+  "parent": "B-079",
+  "title": "ci.yml sets a time limit on the check job",
+  "goal": "The browser suite can hang for hours: CI has no time limit, so a stuck run blocks the landing lane",
+  "status": "planned",
+  "acceptance": [
+    "ci.yml sets timeout-minutes on the check job (about 1.5x main's slowest run) and on the browser step; a hung run fails and reports instead of waiting; the cause of the hang is found (the Browser report on failure step saves the trace).",
+    "2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains: ci.yml has no timeout-minutes, so a real hang would wait up to 6 h."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 474,
+      "note": "record"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
