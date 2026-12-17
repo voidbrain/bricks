@@ -9,7 +9,13 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { BxButton, BxCard, BxIconButton, BxToolbar } from '@voidbrain/bricks/components';
+import {
+  BxButton,
+  BxCard,
+  BxDisclosure,
+  BxIconButton,
+  BxToolbar,
+} from '@voidbrain/bricks/components';
 import {
   applyBoardOps,
   boardProps,
@@ -120,7 +126,7 @@ let nextWiringId = 0;
  */
 @Component({
   selector: 'bx-wiring-board',
-  imports: [BxCard, BxButton, BxIconButton, BxToolbar],
+  imports: [BxCard, BxButton, BxDisclosure, BxIconButton, BxToolbar],
   template: `
     @let l = words();
     <bx-card [label]="title()">
@@ -206,8 +212,7 @@ let nextWiringId = 0;
           }
         </svg>
         <p class="bx-sr-only" [id]="helpId">{{ b.readOnly ? l.readOnlyInstructions : l.instructions }}</p>
-        <details class="wiring-panel">
-          <summary>{{ l.wiringList }}</summary>
+        <bx-disclosure class="wiring-panel" [summary]="l.wiringList">
           <ul class="wiring-list">
             @for (i of parts(); track i.id) {
               <li>
@@ -292,7 +297,7 @@ let nextWiringId = 0;
               <bx-button size="sm" [disabled]="pads().length < 2" (pressed)="addWire()">{{ l.addWire }}</bx-button>
             </fieldset>
           }
-        </details>
+        </bx-disclosure>
       } @else {
         <p class="muted">{{ l.invalid }}</p>
       }
@@ -388,9 +393,6 @@ let nextWiringId = 0;
       display: grid;
       gap: var(--bx-space-2);
       font-size: var(--bx-font-size-sm);
-    }
-    .wiring-panel summary {
-      cursor: pointer;
     }
     .wiring-list,
     .wiring-list ul {
