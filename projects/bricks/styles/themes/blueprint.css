@@ -36,6 +36,7 @@
   --bx-series-violet: #5b3a99;
   --bx-series-neutral: #52525b;
   --bx-font: 'Special Elite', var(--bx-font-mono);
+  --bx-font-display: var(--bx-font);
   --bx-radius: 0;
   --bx-radius-badge: 0;
   --bx-blueprint-grid: rgb(11 79 156 / 0.08);
