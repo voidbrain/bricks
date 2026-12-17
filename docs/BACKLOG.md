@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 247.5 h agent + 0.25 h owner across 145 open steps of 44 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 250 h agent + 0.25 h owner across 147 open steps of 44 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -824,6 +824,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-074"></a>[🐞 B-074](#top)
+
+**bx-batch-band: a step tick drawn as an icon shows nothing on hover**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-074-T01 — Failing spec, then every tick carries its name and state as its tooltip (Planned).
+
+| | |
+|---|---|
+| **Issue** | In bx-batch-band (projects/bricks/components/batch-band.ts) each step tick sets title only when it has no icon ([attr.title]="i.icon ? null : i.name"), so open, running and done ticks (icons) show no tooltip; only skipped ticks (↷) do. Owner 2026-12-16 on the NERV river: 'at least when tick hover' (wants the step's name and state on hover). |
+| **Reproduce** | Render bx-batch-band with steps in todo, running and done states and hover a tick: no tooltip; hover a skipped tick: its name and reason show. |
+| **Check** | Every tick shows its step's name and state (and a skipped step its reason) on hover and on keyboard focus, in en and it; a spec covers each state |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-074-t01"></a>B-074-T01 — Failing spec, then every tick carries its name and state as its tooltip | — | 0 h | 1 h | Planned | library | [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-074.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-074-T01: [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
 ### <a id="f-036"></a>[✨ F-036](#top)
 
 **The surface contract as a framework-free entry point**
@@ -1280,6 +1321,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-071-T01: [PR #456](https://github.com/voidbrain/bricks/pull/456) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### <a id="b-075"></a>[🐞 B-075](#top)
+
+**bx-batch-band: a carried step's 'from' link is drawn over its tick**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-075-T01 — Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went (Planned).
+
+| | |
+|---|---|
+| **Issue** | In bx-batch-band (projects/bricks/components/batch-band.ts) a step carried from an earlier batch renders its link button (.bx-bb-carry, 'from A·20') inside the fixed-size tick <li>, so the link text wraps onto two lines and overlaps the tick circle; with six carried steps the row reads as six underlined labels over the circles. Seen 2026-12-16 21:08 on the NERV river (queue A batch 21, owner screenshot). |
+| **Reproduce** | Render bx-batch-band with several steps that carry a link (carriedFrom) in a 600 px card: each 'from A·20' link wraps and covers its tick. |
+| **Check** | A carried step shows its tick unobscured and its 'from' link beside or under the row (or in the tick's tooltip and an accessible name), on one line, in en and it, at 390 px and 1440 px; a visual or layout spec covers six carried steps |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-075-t01"></a>B-075-T01 — Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went | — | 0 h | 1.5 h | Planned | library | [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-075.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-075-T01: [PR #467](https://github.com/voidbrain/bricks/pull/467) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
