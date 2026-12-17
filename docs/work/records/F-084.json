@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-084",
+  "kind": "feature",
+  "title": "bx-status-card says its status in the consumer's words: a labels input",
+  "priority": "P2",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

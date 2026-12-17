@@ -10,6 +10,12 @@ import type { WorkGraphAreaStyle } from './work-graph-layout';
 export const BATCH_BAND_STATUSES = ['running', 'waiting', 'done', 'blocked'] as const;
 export type BatchBandStatus = (typeof BATCH_BAND_STATUSES)[number];
 
+/** F-074-T01: an owner step's kind: a procedure to do (🧑‍🔧) or a decision (🤔). */
+export type OwnerKind = 'do' | 'decide';
+
+/** F-074-T01: the face each owner kind draws, beside its words. */
+export const OWNER_KIND_FACE: Readonly<Record<OwnerKind, string>> = { do: '🧑‍🔧', decide: '🤔' };
+
 /** One step of a batch, drawn as one cell when zoomed out. */
 export interface BatchBandStep {
   readonly id: string;
@@ -19,8 +25,11 @@ export interface BatchBandStep {
   readonly waiting?: boolean;
   /** F-033-T09: the step's state, drawn as one icon per step with its name in words. */
   readonly state?: BatchBandStepState;
-  /** The owner's step: its icon is the owner's and its name says so. */
-  readonly owner?: boolean;
+  /**
+   * The owner's step: its icon is the owner's and its name says so. F-074-T01: a kind draws 🧑‍🔧 to do or 🤔 to
+   * decide with its words; `true` (older hosts) keeps the face icon.
+   */
+  readonly owner?: boolean | OwnerKind;
   /** An agent step that waits on an owner step: a small "you" mark. */
   readonly waitsOnOwner?: boolean;
   /** The step as a full card, for the stacked look. */
@@ -39,12 +48,6 @@ export interface BatchBandLink {
   readonly label: string;
 }
 
-/** F-033-T14: a carried or skipped step's link to the other batch, selected. */
-export interface BatchBandItemSelect {
-  readonly step: string;
-  readonly batch: string;
-}
-
 export const BATCH_BAND_STEP_STATES = ['done', 'running', 'todo', 'skipped'] as const;
 export type BatchBandStepState = (typeof BATCH_BAND_STEP_STATES)[number];
 
@@ -57,6 +60,9 @@ export interface BatchBandLabels {
   readonly todo: string;
   /** Said after an owner step's state. */
   readonly owner: string;
+  /** F-074-T01: said after the state of an owner step to do, and of one to decide. */
+  readonly ownerDo: string;
+  readonly ownerDecide: string;
   /** Said after the state of a step that waits on an owner step. */
   readonly waitsOnOwner: string;
   /** The small mark beside such a step's icon. */
@@ -66,7 +72,7 @@ export interface BatchBandLabels {
   /** F-033-T14: the count, "2 skipped", and its "of" ("4 done, 2 skipped of 6"). */
   readonly skippedCount: string;
   readonly of: string;
-  /** F-033-T14: before the other batch's label, "from Q1·6" and "to Q1·8". */
+  /** F-033-T14: before the other batch's label in the tick's name, "carried from Q1·6" and "carried to Q1·8". */
   readonly from: string;
   readonly to: string;
   /** F-033-T26: the open steps past `openCards`, "+ 2 more". */
@@ -82,13 +88,15 @@ const DEFAULT_LABELS: BatchBandLabels = {
   running: 'running',
   todo: 'to do',
   owner: 'yours',
+  ownerDo: 'yours to do',
+  ownerDecide: 'yours to decide',
   waitsOnOwner: 'waits on you',
   you: 'you',
   skipped: 'skipped',
   skippedCount: 'skipped',
   of: 'of',
-  from: 'from',
-  to: 'to',
+  from: 'carried from',
+  to: 'carried to',
   more: 'more',
   stepCount: 'steps',
   hours: 'h',
@@ -182,30 +190,27 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     @if (icons().length) {
       <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
         @for (i of icons(); track i.id) {
-          <li
-            [attr.data-state]="i.state"
-            [attr.data-owner]="i.owner ? '' : null"
-            [attr.title]="i.icon ? null : i.name"
-          >
-            <span class="bx-bb-tick">
-              @if (i.icon) {
-                <bx-icon [name]="i.icon" [label]="i.name" />
-              } @else {
-                <span class="bx-bb-skip" aria-hidden="true">↷</span>
-                <span class="bx-bb-sr">{{ i.name }}</span>
-              }
-            </span>
+          <li [attr.data-state]="i.state" [attr.data-owner]="i.owner ? '' : null">
+            <!-- B-074-T01, B-075-T01 (owner 2026-12-17): the tick is the link; its title and name say it all. -->
+            <button
+              type="button"
+              class="bx-bb-tick"
+              [attr.aria-label]="i.name"
+              [attr.title]="i.name"
+              (click)="stepOpen.emit(i.id)"
+            >
+              <span class="bx-bb-box">
+                @if (i.icon) {
+                  <bx-icon [name]="i.icon" />
+                } @else if (i.face) {
+                  <span class="bx-bb-glyph" aria-hidden="true">{{ i.face }}</span>
+                } @else {
+                  <span class="bx-bb-skip" aria-hidden="true">↷</span>
+                }
+              </span>
+            </button>
             @if (i.waitsOnOwner) {
               <span class="bx-bb-you" aria-hidden="true">{{ words().you }}</span>
-            }
-            @if (i.link) {
-              <button
-                type="button"
-                class="bx-bb-carry"
-                (click)="itemSelect.emit({ step: i.id, batch: i.link.id })"
-              >
-                {{ i.link.text }}
-              </button>
             }
           </li>
         }
@@ -327,70 +332,76 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-steps {
       display: flex;
-      gap: var(--bx-space-1);
+      /* B-075-T01: more ticks than fit go to a second row rather than overlap (bx-river's column fits ten). */
+      flex-wrap: wrap;
+      row-gap: var(--bx-space-1);
       margin: 0;
-      padding: 0 var(--bx-space-3) var(--bx-space-2);
+      padding: 0 calc(var(--bx-space-3) - 2px) var(--bx-space-2);
       list-style: none;
     }
     .bx-bb-steps li {
       position: relative;
       display: inline-flex;
-      align-items: center;
-      gap: var(--bx-space-1);
-      min-inline-size: 0;
+      flex: none;
       color: var(--bx-text-muted);
     }
-    /* F-033-T24: each step in one equal box, one row, as NERV's approved mock. */
+    /*
+     * B-074-T01, B-075-T01 (owner 2026-12-17, "tick as link"): the tick is a button, a 24 px target (WCAG 2.5.8) with
+     * no gap between targets; the box it draws stays as NERV's approved mock (F-033-T24): 1.25 rem, so the 2 px either
+     * side is the gap between boxes, and ten ticks fit the river's column on one row.
+     */
     .bx-bb-tick {
       display: inline-grid;
       flex: none;
+      place-items: center;
+      inline-size: 24px;
+      block-size: 24px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--bx-radius-sm);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      cursor: pointer;
+    }
+    .bx-bb-tick:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: 0;
+    }
+    /* F-033-T24: each step in one equal box, one row, as NERV's approved mock. */
+    .bx-bb-box {
+      display: inline-grid;
       place-items: center;
       inline-size: 1.25rem;
       block-size: 1.25rem;
       box-sizing: border-box;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius-sm);
-      font-size: var(--bx-font-size-xs);
     }
-    li[data-state='done'] .bx-bb-tick {
+    .bx-bb-tick:hover .bx-bb-box {
+      border-color: var(--bx-accent);
+    }
+    li[data-state='done'] .bx-bb-box {
       border-color: var(--bx-ok);
       background: color-mix(in srgb, var(--bx-ok) 20%, var(--bx-surface));
       color: var(--bx-text);
     }
-    li[data-state='running'] .bx-bb-tick {
+    li[data-state='running'] .bx-bb-box {
       border-color: var(--bx-accent);
       box-shadow: 0 0 0 var(--bx-line-width) var(--bx-accent);
       color: var(--bx-text);
     }
-    li[data-owner] .bx-bb-tick {
+    li[data-owner] .bx-bb-box {
       border-color: var(--bx-series-violet);
       color: var(--bx-warn);
     }
     .bx-bb-skip {
       font-weight: var(--bx-font-weight-bold);
     }
-    .bx-bb-sr {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    .bx-bb-carry {
-      min-block-size: 24px;
-      padding: 0 var(--bx-space-1);
-      border: 0;
-      background: none;
-      color: var(--bx-accent);
-      font: inherit;
-      font-size: var(--bx-font-size-xs);
-      text-decoration: underline;
-      cursor: pointer;
-    }
-    .bx-bb-carry:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
-      outline-offset: 2px;
+    .bx-bb-glyph {
+      line-height: 1;
     }
     .bx-bb-you {
       position: absolute;
@@ -470,10 +481,8 @@ export class BxBatchBand {
   readonly showQueue = input(true);
 
   readonly open = output<BatchBandItem>();
-  /** A stacked step card's id. */
+  /** A stacked step card's id, or (B-075-T01) a step tick's: the host opens the step. */
   readonly stepOpen = output<string>();
-  /** F-033-T14: a carried step's "from" or a skipped step's "to": the step and the other batch's id. */
-  readonly itemSelect = output<BatchBandItemSelect>();
 
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
   /** One icon per step once a step carries a state; none zoomed out to genes. */
@@ -486,27 +495,37 @@ export class BxBatchBand {
       const extra =
         state === 'skipped'
           ? (s.reason ?? null)
-          : s.owner
-            ? w.owner
-            : s.waitsOnOwner
-              ? w.waitsOnOwner
-              : null;
-      const other = s.carriedFrom ?? s.carriedTo;
+          : s.owner === 'do'
+            ? w.ownerDo
+            : s.owner === 'decide'
+              ? w.ownerDecide
+              : s.owner
+                ? w.owner
+                : s.waitsOnOwner
+                  ? w.waitsOnOwner
+                  : null;
+      // B-075-T01: the carry goes in the tick's name: "carried from B·17" or "carried to A·21".
+      const carry = s.carriedFrom
+        ? `${w.from} ${s.carriedFrom.label}`
+        : s.carriedTo
+          ? `${w.to} ${s.carriedTo.label}`
+          : null;
       return {
         id: s.id,
         state,
         owner: !!s.owner,
         waitsOnOwner: !s.owner && !!s.waitsOnOwner,
+        face:
+          state !== 'skipped' && state !== 'done' && typeof s.owner === 'string'
+            ? OWNER_KIND_FACE[s.owner]
+            : null,
         icon:
-          state === 'skipped'
+          state === 'skipped' || (state !== 'done' && typeof s.owner === 'string')
             ? null
             : s.owner && state !== 'done'
               ? 'owner-check'
               : STEP_ICON[state],
-        name: `${s.id}: ${w[state]}${extra ? `, ${extra}` : ''}`,
-        link: other
-          ? { id: other.id, text: `${s.carriedFrom ? w.from : w.to} ${other.label}` }
-          : null,
+        name: [`${s.id}: ${w[state]}`, extra, carry].filter(Boolean).join(', '),
       };
     });
   });
