@@ -4,11 +4,12 @@
   "parent": "F-042",
   "title": "An icon cell in bx-data-table takes a tone",
   "goal": "A project's colour shows in a table beside its icon",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:B-271-T01: Projects compared shows each project as an icon cell, which has no tone, so the project's fixed colour cannot show there",
     "A TableCell of kind icon takes an optional tone (ChartTone), drawn as a small swatch before the icon, aria-hidden; the name stays the cell's words",
-    "A failing spec first; catalogue; axe; CHANGELOG"
+    "A failing spec first; catalogue; axe; CHANGELOG",
+    "2026-12-15, implemented in #440 on branch queue/q2-1215 (Queue Q2): spec committed failing first; TableIconCell takes an optional tone (ChartTone), drawn through chartToneColor as a small bordered swatch (.icon-tone) before the icon, aria-hidden, in both the plain and the row-panel icon cell; the name stays the cell's words. Catalogue: Relay's icon cell takes the violet tone; the whole-page axe checks pass in every theme; CHANGELOG fragment. Not yet released."
   ],
   "dependsOn": [
     "F-042-T01"
@@ -45,6 +46,10 @@
     {
       "pr": 252,
       "note": "recorded"
+    },
+    {
+      "pr": 440,
+      "note": "implemented"
     }
   ]
 }

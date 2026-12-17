@@ -50,6 +50,10 @@
     {
       "pr": 414,
       "note": "implementation"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
     }
   ]
 }
