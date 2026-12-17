@@ -367,7 +367,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       cursor: pointer;
     }
     .bx-bb-tick:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: 0;
     }
     /* F-033-T24: each step in one equal box, one row, as NERV's approved mock. */
