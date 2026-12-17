@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-078",
+  "kind": "feature",
+  "title": "bx-sortable-list: a trailing-actions slot on each row",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}
