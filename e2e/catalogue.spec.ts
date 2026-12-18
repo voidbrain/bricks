@@ -2297,6 +2297,46 @@ test.describe('catalogue', () => {
     ).toEqual([]);
   });
 
+  test('river Next band (F-033-T41): the running bands alone under now, the rest under Next, en and it', async ({
+    page,
+  }) => {
+    const axe = (selector: string) =>
+      new AxeBuilder({ page })
+        .include(selector)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+    const ids = (zone: ReturnType<typeof page.locator>) =>
+      zone
+        .locator('bx-batch-band')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('data-batch-id')));
+    for (const theme of THEMES) {
+      const selector = `section[data-bx-theme="${theme}"] [data-testid="river-next"]`;
+      const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
+      for (const [river, words] of [
+        [en, 'Next'],
+        [it, 'Prossimi'],
+      ] as const) {
+        await river.scrollIntoViewIfNeeded();
+        expect(await ids(river.locator('[data-zone="running"]')), theme).toEqual(['m-a14', 'm-b7']);
+        const next = river.getByRole('group', { name: words, exact: true });
+        await expect(next.locator('.bx-rv-next')).toHaveText(words);
+        expect(await ids(next), theme).toEqual(['m-c1', 'm-a15', 'm-b8']);
+      }
+      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+    expect(
+      (await axe('section[data-bx-theme="base"] [data-testid="river-next"]')).violations.map(
+        (v) => v.id,
+      ),
+    ).toEqual([]);
+  });
+
   test('batch band (F-033-T01): a click or Enter emits the batch; the status is a word; genes hatch a waiting step', async ({
     page,
   }) => {

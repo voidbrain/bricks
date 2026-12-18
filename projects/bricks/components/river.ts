@@ -676,14 +676,22 @@ export function riverAllLinks(
             </div>
           }
           }
-          @if (zone !== 'queued' || !timed()) {
-          <div class="bx-rv-zone" role="group" [attr.data-zone]="zone" [attr.aria-label]="words()[zone]">
+          @if (zone !== 'queued' || !timed() || nextBand()) {
+          <div
+            class="bx-rv-zone"
+            role="group"
+            [attr.data-zone]="zone"
+            [attr.aria-label]="zone === 'queued' && nextBand() ? next() : words()[zone]"
+          >
             @if (zone === 'past' && landed().length) {
               <!-- F-033-T19: older trains are above; each landed train is one row. -->
               <p class="bx-rv-past-head" aria-hidden="true">
                 <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>&ngsp;
                 <span class="bx-rv-zone-label">{{ words().pastBy }}</span>
               </p>
+            } @else if (zone === 'queued' && nextBand()) {
+              <!-- F-033-T41: the timed bands after the running ones, under the host's Next words. -->
+              <p class="bx-rv-next" aria-hidden="true"><span>{{ next() }}</span></p>
             } @else if ((zone !== 'running' || !timed()) && (zone !== 'future' || !pool().length)) {
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
@@ -1423,6 +1431,20 @@ export function riverAllLinks(
       flex: 1;
       border-block-start: calc(var(--bx-line-width) * 2) solid var(--bx-accent);
     }
+    .bx-rv-next {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      margin: 0;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-rv-next::after {
+      content: '';
+      flex: 1;
+      border-block-start: calc(var(--bx-line-width) * 2) dashed var(--bx-border);
+    }
     .bx-rv-lane {
       margin: 0;
       padding-inline-start: var(--bx-space-2);
@@ -1474,6 +1496,11 @@ export class BxRiver {
   readonly nowLabel = input.required<string>();
   /** F-033-T20: the present on the time rail ("22:30"), beside the running bands. */
   readonly nowTime = input('');
+  /**
+   * F-033-T41: the words of a Next band ("Next"). Given, and with the bands timed, the running zone holds only the
+   * running bands and every later band sits under this heading; empty, they follow the running bands in one flow.
+   */
+  readonly next = input('');
   readonly lanes = input<readonly RiverLane[]>([]);
   readonly blockers = input<readonly RiverBlocker[]>([]);
   /** The work in no batch yet (F-033-T08), in order, drawn under the queues as a flow. */
@@ -1590,6 +1617,8 @@ export class BxRiver {
     const later = [...this.byZone().queued, ...this.byZone().future];
     return later.length > 0 && later.every((b) => b.start !== undefined);
   });
+  /** F-033-T41: the timed bands after the running ones sit in their own Next band. */
+  protected readonly nextBand = computed(() => this.timed() && this.next() !== '');
   /**
    * F-033-T20: each zone's rows. Timed, the running zone holds the running bands at the now time, then one row per
    * start (rows with no band in the shown queues left out); else one row per zone, its earliest start on the rail.
@@ -1612,10 +1641,11 @@ export class BxRiver {
       const later = [...z.queued, ...z.future]
         .filter((b) => shown.has(b.queue))
         .sort((a, b) => a.start! - b.start!);
+      const into = this.nextBand() ? out.queued : out.running;
       for (const b of later) {
-        const last = out.running.at(-1)!;
-        if (last.key === `t${b.start}`) (last.batches as RiverBatch[]).push(b);
-        else out.running.push({ key: `t${b.start}`, time: b.time, batches: [b] });
+        const last = into.at(-1);
+        if (last?.key === `t${b.start}`) (last.batches as RiverBatch[]).push(b);
+        else into.push({ key: `t${b.start}`, time: b.time, batches: [b] });
       }
       // B-061: the now time and the next row's start at the same time are one label on the rail. With running bands
       // their day must match too; with none the river knows no day for now, and a start at now's clock is now.
