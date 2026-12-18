@@ -211,7 +211,8 @@ describe('BxWorkGraph step category (F-006-T18)', () => {
   it('passes each node category icon to its card', () => {
     const f = TestBed.createComponent(CategoryHost);
     f.detectChanges();
-    const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-sc-cat')];
+    const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-wg-node .bx-sc-cat')];
+    // B-021-T01: the (hidden) text list's row cards carry it too; this counts the graph's cards.
     expect(cats.map((c) => c.getAttribute('title'))).toEqual(['Docs']);
   });
 });

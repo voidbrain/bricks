@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal, viewChildren } from '@angular/core';
 import {
   BADGE_TONES,
   BUTTON_VARIANTS,
@@ -60,6 +60,14 @@ import {
   BxThemeSwitch,
   BxMockCompare,
   BxFloatingPanel,
+  BxSparkline,
+  BxGitGraph,
+  type GitCommit,
+  BxTimelineDetail,
+  type TimelineAction,
+  BxWindowLayout,
+  BxWindow,
+  type WindowRect,
   type MockPicture,
   BxFileTree,
   type FileTreeEntry,
@@ -122,6 +130,7 @@ import {
   type WorkGraphTreemapSizeBy,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
+import { BxTerminal } from '@voidbrain/bricks/terminal';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -240,6 +249,12 @@ const SPRITE =
     BxThemeSwitch,
     BxMockCompare,
     BxFloatingPanel,
+    BxSparkline,
+    BxTerminal,
+    BxGitGraph,
+    BxTimelineDetail,
+    BxWindowLayout,
+    BxWindow,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -392,6 +407,51 @@ const SPRITE =
       </div>
       <div data-testid="mock-compare-empty">
         <bx-mock-compare [pictures]="[mockPictures[0]]" state="Not yet: no screenshot of the build" />
+      </div>
+
+      <h3>Terminal</h3>
+      <p class="hint">
+        Typed keys and pastes come back as the host's echo; no shell behind it. An app using it installs
+        <code>&#64;xterm/xterm</code> and <code>&#64;xterm/addon-fit</code>, imports it from
+        <code>&#64;voidbrain/bricks/terminal</code> and its styles from
+        <code>&#64;voidbrain/bricks/styles/terminal.css</code>.
+      </p>
+      <div data-testid="terminal">
+        <bx-terminal
+          #term
+          [label]="'Relay shell (' + key + ')'"
+          (key)="term.write($event === '\r' ? '\r\n' : $event)"
+          (pasted)="term.write($event)"
+          (resized)="terminalSize.set($event.cols + ' × ' + $event.rows)"
+        />
+        <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
+      </div>
+
+      <h3>Git graph</h3>
+      <p class="hint">An invented history of {{ gitHistory.length }} commits; only the rows in view are drawn.</p>
+      <div class="git-demo" data-testid="git-graph">
+        <bx-git-graph
+          [label]="'Relay history (' + key + ')'"
+          [commits]="gitHistory"
+          [(selected)]="gitSelected"
+        />
+      </div>
+      <p class="hint" data-testid="git-selected">selected: {{ gitSelected() ?? 'none' }}</p>
+
+      <h3>Window layout</h3>
+      <p class="hint">
+        Drag a title bar or an edge: edges snap within 12 px, a shared edge resizes both windows. Focus a window:
+        Alt+arrows move it, Alt+Shift+arrows resize it, Alt+1, 2, 3 tile one column, side by side, two by two. Below 720
+        px, tabs.
+      </p>
+      <div class="window-demo" data-testid="window-layout">
+        <bx-window-layout [label]="'Windows (' + key + ')'" [layout]="windowLayouts()[key] ?? windowStart"
+          (layoutChange)="setWindowLayout(key, $event)"
+        >
+          <ng-template bxWindow="build" bxWindowTitle="Build log"><p class="hint">npm run build · done in 4 s</p></ng-template>
+          <ng-template bxWindow="tests" bxWindowTitle="Tests"><p class="hint">42 passed, 1 failed</p></ng-template>
+          <ng-template bxWindow="notes" bxWindowTitle="Notes"><p class="hint">Relay north answers again.</p></ng-template>
+        </bx-window-layout>
       </div>
 
       <h3>Copy block</h3>
@@ -659,6 +719,14 @@ const SPRITE =
         <bx-meter label="Storage" [value]="92" tone="danger" />
       </div>
 
+      <h3>Sparkline</h3>
+      <div class="bx-stack bx-gap-2" data-testid="sparklines">
+        <span class="hint">CPU over the last minute, 0 to 100 %, one sample missing</span>
+        <bx-sparkline label="CPU, last minute" [values]="sparkCpu" [min]="0" [max]="100" />
+        <span class="hint">Memory, filled, 40 px high</span>
+        <bx-sparkline label="Memory, last minute" [values]="sparkMemory" tone="warn" [fill]="true" [height]="40" />
+      </div>
+
       <h3>Ring meter</h3>
       <div class="bx-cluster bx-gap-2" data-testid="ring-meters">
         <bx-ring-meter label="Session 64% used, resets 14:00" text="S" [value]="64" />
@@ -712,6 +780,15 @@ const SPRITE =
           Second relay joined the mesh.
         </bx-timeline-item>
       </bx-timeline>
+
+      <h4>A coding job as action rows</h4>
+      <div class="job-demo" data-testid="timeline-actions">
+        <bx-timeline [label]="'Coding job F-141-T02 (' + key + ')'" [actions]="jobActions">
+          <ng-template bxTimelineDetail let-action>
+            <pre class="job-detail">{{ jobDetail(action.id) }}</pre>
+          </ng-template>
+        </bx-timeline>
+      </div>
 
       <h3>Avatar</h3>
       <div class="row" data-testid="avatars">
@@ -984,6 +1061,19 @@ const SPRITE =
         (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
       />
       <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+      <p class="hint">Project toggles whose icon is letters (OB) and an emoji (🛰): each named by its project.</p>
+      <bx-search-popover
+        data-testid="search-popover-marks"
+        ariaLabel="Search with marks"
+        [kinds]="searchKinds"
+        [results]="searchResults()"
+        [projects]="[
+          { id: 'a', label: 'Orbit', icon: 'OB' },
+          { id: 'b', label: 'Relay', icon: '🛰' },
+        ]"
+        [projectsOn]="['a', 'b']"
+        placeholder="Search records, steps, areas"
+      />
 
       <h3>Filter chip</h3>
       <div class="bx-cluster bx-gap-2">
@@ -1247,7 +1337,10 @@ const SPRITE =
         [highlight]="workGraphLineage()"
         (nodeFocus)="workGraphFocus.set($event)"
       />
-      <p class="hint">Matrix rows by lane; each card and row names its queue with a runner icon.</p>
+      <p class="hint">
+        Matrix rows by lane; each card and row names its queue with a runner icon. In the List layout each row is the
+        step's row card, with its project, area and queue in words under it.
+      </p>
       <bx-work-graph
         data-testid="work-graph-lanes"
         layoutMode="matrix"
@@ -2074,6 +2167,24 @@ const SPRITE =
     }
     .group-panel-demo bx-group-panel {
       block-size: 220px;
+    }
+    .job-demo {
+      max-inline-size: 40rem;
+    }
+    .job-detail {
+      margin: 0;
+      font-size: var(--bx-font-size-xs);
+      white-space: pre-wrap;
+      color: var(--bx-text-muted);
+    }
+    .git-demo {
+      block-size: 16rem;
+    }
+    .window-demo {
+      block-size: 22rem;
+    }
+    .window-demo .hint {
+      margin: var(--bx-space-2);
     }
     .markdown-editor-demo {
       max-inline-size: 48rem;
@@ -3204,6 +3315,140 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-006-T12: an invented history, newest first: a feature branch forked and merged back every few commits. */
+  protected readonly gitHistory: readonly GitCommit[] = (() => {
+    const out: GitCommit[] = [];
+    const authors = ['Robin Vale', 'Sam Okafor', 'Kit'];
+    let head: string;
+    const add = (subject: string, parents: string[]) => {
+      const n = out.length;
+      const hash = (0x1000000 + n * 7919).toString(16).padStart(7, '0') + 'abc';
+      out.push({
+        hash,
+        parents,
+        subject,
+        author: authors[n % 3]!,
+        date: `2026-${String(1 + (Math.floor(n / 180) % 12)).padStart(2, '0')}-${String(1 + (n % 28)).padStart(2, '0')}`,
+      });
+      return hash;
+    };
+    head = add('Start the relay project', []);
+    for (let block = 1; block <= 250; block++) {
+      const f1 = add(`Feature ${block}: first part`, [head]);
+      const main = add(`Fix relay queue ${block}`, [head]);
+      const f2 = add(`Feature ${block}: tests`, [f1]);
+      head = add(`Merge feature ${block}`, [main, f2]);
+      head = add(`Bump the relay to 0.${block}`, [head]);
+      if (block % 25 === 0)
+        out[out.length - 1] = {
+          ...out[out.length - 1]!,
+          refs: [{ name: `v0.${block}`, kind: 'tag' }],
+        };
+    }
+    const newest = out[out.length - 1]!;
+    out[out.length - 1] = {
+      ...newest,
+      refs: [
+        { name: 'HEAD', kind: 'head' },
+        { name: 'main', kind: 'branch' },
+      ],
+    };
+    return out.reverse();
+  })();
+  protected readonly gitSelected = signal<string | null>(null);
+  /** F-058-T01: an invented coding job: reads fold into one row, the failed test starts open. */
+  protected readonly jobActions: readonly TimelineAction[] = [
+    {
+      id: 'j1',
+      kind: 'thinking',
+      title: 'Plan: add a queue column to the relay panel',
+      time: '09:00',
+    },
+    { id: 'j2', kind: 'read', title: 'src/relay-panel.ts', time: '09:01' },
+    { id: 'j3', kind: 'read', title: 'src/relay-queue.ts', time: '09:01' },
+    { id: 'j4', kind: 'read', title: 'test/relay-panel.spec.ts', time: '09:01' },
+    { id: 'j5', kind: 'search', title: 'queueDepth', result: '4 files', time: '09:02' },
+    { id: 'j6', kind: 'edit', title: 'src/relay-panel.ts', result: '+18 −2', time: '09:04' },
+    { id: 'j7', kind: 'run', title: 'npm test', result: 'exit 1', time: '09:05' },
+    {
+      id: 'j8',
+      kind: 'test-fail',
+      title: 'relay-panel.spec.ts',
+      result: '12 passed, 1 failed',
+      time: '09:05',
+    },
+    { id: 'j9', kind: 'edit', title: 'src/relay-panel.ts', result: '+1 −1', time: '09:06' },
+    { id: 'j10', kind: 'test-pass', title: 'npm test', result: '13 passed', time: '09:07' },
+    {
+      id: 'j11',
+      kind: 'commit',
+      title: 'Relay panel: queue column',
+      result: 'a1b2c3d',
+      time: '09:08',
+    },
+    {
+      id: 'j12',
+      kind: 'pull-request',
+      title: 'Relay panel: queue column',
+      result: 'opened #42',
+      time: '09:09',
+    },
+    {
+      id: 'j13',
+      kind: 'waiting',
+      title: 'Owner check: the column reads well at 390 px',
+      time: '09:10',
+    },
+  ];
+  protected jobDetail(id: string): string {
+    return id === 'j8'
+      ? 'relay-panel.spec.ts › shows the queue depth\n  expected "4" to be "5"'
+      : id === 'j7'
+        ? '$ npm test\n  12 passed, 1 failed (exit 1)'
+        : 'No details recorded.';
+  }
+  /** F-037-T02: three windows; each theme section keeps its own layout. */
+  protected readonly windowLayouts = signal<Readonly<Record<string, readonly WindowRect[]>>>({});
+  protected setWindowLayout(key: string, layout: readonly WindowRect[]): void {
+    this.windowLayouts.update((all) => ({ ...all, [key]: layout }));
+  }
+  protected readonly windowStart: readonly WindowRect[] = [
+    { id: 'build', x: 0, y: 0, width: 0.5, height: 1 },
+    { id: 'tests', x: 0.5, y: 0, width: 0.5, height: 0.5 },
+    { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+  ];
+  /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
+  private readonly terminals = viewChildren(BxTerminal);
+  protected readonly terminalSize = signal('');
+  private readonly terminalDemo = effect(() => {
+    for (const t of this.terminals())
+      void t.write(
+        'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 42 passed  \x1b[31m✗\x1b[0m 1 failed  \x1b[33m! 2 skipped\x1b[0m\r\n' +
+          '\x1b[34mblue\x1b[0m \x1b[35mmagenta\x1b[0m \x1b[36mcyan\x1b[0m \x1b[1mbold\x1b[0m\r\nrelay@base:~$ ',
+      );
+  });
+  /** F-057-T01: invented usage samples, oldest first; a null is a missed sample. */
+  protected readonly sparkCpu: readonly (number | null)[] = [
+    12,
+    18,
+    15,
+    40,
+    62,
+    55,
+    null,
+    38,
+    30,
+    44,
+    71,
+    66,
+    48,
+    35,
+    22,
+    28,
+  ];
+  protected readonly sparkMemory: readonly number[] = [
+    52, 53, 53, 55, 58, 58, 60, 61, 61, 63, 66, 68, 69, 70, 72, 74,
+  ];
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
       id: 'S-01',
@@ -3247,10 +3492,18 @@ export class App {
       critical: true,
     },
   ];
-  /** F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks. */
+  /**
+   * F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks.
+   * B-021-T01: with project, area and category, so the List layout's step-card rows show them.
+   */
   protected readonly workGraphLaneNodes: readonly WorkGraphNode[] = [
     {
       id: 'L-01',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Parser',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
       label: 'Port the parser',
       rank: 1,
       remainingHours: 2,
@@ -3263,6 +3516,11 @@ export class App {
     },
     {
       id: 'L-02',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Parser',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
       label: 'Long test run',
       rank: 2,
       remainingHours: 6,
@@ -3275,6 +3533,11 @@ export class App {
     },
     {
       id: 'L-03',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Look',
+      categoryIcon: 'docs',
+      categoryLabel: 'Docs',
       label: 'Pick a colour',
       rank: 3,
       remainingHours: 0.5,
@@ -3286,6 +3549,11 @@ export class App {
     },
     {
       id: 'L-04',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Docs',
+      categoryIcon: 'docs',
+      categoryLabel: 'Docs',
       label: 'Write the guide',
       rank: 4,
       remainingHours: 1,
@@ -3745,6 +4013,8 @@ export class App {
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
    * from a slot (Radio) or, F-044-T02, any colour token (Mast). F-042-T02: Relay's icon cell takes a chart tone.
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
+   * F-044-T05: "Due" is a coarse range with the full dates in its tooltip and hidden line; Relay's end waits on a
+   * check, a mark named in the cell.
    */
   /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
   protected readonly healthColumns: readonly TableColumn[] = [
@@ -3817,6 +4087,7 @@ export class App {
     { id: 'area', label: 'Area' },
     { id: 'steps', label: 'Steps', align: 'end' },
     { id: 'checked', label: 'Checked', sortable: true },
+    { id: 'due', label: 'Due', sortable: true },
   ];
   protected readonly projectRows: readonly TableRow[] = [
     {
@@ -3827,8 +4098,14 @@ export class App {
         area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
         steps: '3',
         checked: '1 Jan',
+        due: {
+          kind: 'text',
+          label: 'late Dec – early Jan',
+          hint: '28 Dec 2026 – 3 Jan 2027, 7 days',
+          marks: [{ glyph: '⧗', name: 'end waits on a check' }],
+        },
       },
-      sort: { checked: '2027-01-01' },
+      sort: { checked: '2027-01-01', due: '2026-12-28' },
     },
     {
       id: 'antenna',
@@ -3837,13 +4114,15 @@ export class App {
         area: { kind: 'area', label: 'Mast', colorToken: '--bx-warn' },
         steps: '1',
         checked: '11 Dec',
+        due: { kind: 'text', label: 'mid Dec', hint: '15 Dec – 17 Dec 2026, 3 days' },
       },
-      sort: { checked: '2026-12-11' },
+      sort: { checked: '2026-12-11', due: '2026-12-15' },
     },
   ];
   /**
    * B-046-T01: short cells (ID with its icon, count, day, state, actions) stay on one line; only Title wraps.
    * B-047-T01: the rows come in the host's order, shown and sortable in the # column, the default sort.
+   * F-044-T04: each action shows a short word and names its record for screen readers ("Open F-141").
    */
   protected readonly recordColumns: readonly TableColumn[] = [
     { id: 'rank', label: '#', order: true, align: 'end' },
@@ -3891,8 +4170,8 @@ export class App {
       act: {
         kind: 'actions',
         actions: [
-          { id: 'open', label: 'Open' },
-          { id: 'check', label: 'Check' },
+          { id: 'open', label: 'Open', name: `Open ${id}` },
+          { id: 'check', label: 'Check', name: `Check ${id}` },
         ],
       },
     },

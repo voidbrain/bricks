@@ -3,7 +3,8 @@ import { BxIcon } from './icon';
 
 /**
  * A disclosure: a native `<details>` with a `summary` line and projected content. The browser gives it keyboard
- * operation (Enter and Space on the summary) and announces expanded or collapsed. `open` binds two-way, and the
+ * operation (Enter and Space on the summary) and announces expanded or collapsed. The summary is `summary`'s words
+ * or, F-058-T01, content marked `bx-disclosure-summary`. `open` binds two-way, and the
  * open state survives a re-render of the content (a live view patching what is inside).
  */
 @Component({
@@ -15,7 +16,12 @@ import { BxIcon } from './icon';
         @if (!markerEnd()) {
           <bx-icon class="chevron" name="chevron-right" />
         }
-        <span class="text">{{ summary() }}</span>
+        @if (summary()) {
+          <span class="text">{{ summary() }}</span>
+        } @else {
+          <!-- F-058-T01: a summary of the host's own markup (a timeline action row) in place of the words. -->
+          <ng-content select="[bx-disclosure-summary]" />
+        }
         @if (markerEnd()) {
           <bx-icon class="chevron" name="chevron-right" />
         }
@@ -54,7 +60,8 @@ import { BxIcon } from './icon';
   `,
 })
 export class BxDisclosure {
-  readonly summary = input.required<string>();
+  /** The summary line's words; empty, the content marked `bx-disclosure-summary` is the summary (F-058-T01). */
+  readonly summary = input<string>('');
   /** F-033-T30: the chevron after the summary text ("✓ 6 done ▸"), as NERV's River mock. */
   readonly markerEnd = input(false);
   readonly open = model(false);

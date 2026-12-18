@@ -515,20 +515,21 @@ const HOVER_GRACE_MS = 150;
           <ul class="bx-wg-list shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
             @for (row of treeRows(); track row.node.id) {
               <li
-                class="bx-wg-row"
+                class="bx-wg-item"
                 [attr.data-node-id]="row.node.id"
                 [style.margin-inline-start.px]="row.depth * 20"
               >
-                <button type="button" class="bx-wg-row-btn" (click)="nodeOpen.emit(row.node.id)">
-                  <span class="bx-wg-row-head">
-                    <strong>{{ row.node.id }}</strong>
-                    <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
-                    @if (row.node.queue) {
-                      <span class="bx-wg-queue"><bx-icon name="runner" />{{ row.node.queue }}</span>
-                    }
-                  </span>
-                  <span class="bx-wg-row-title">{{ row.node.label }}</span>
-                </button>
+                <bx-step-card
+                  size="row"
+                  [item]="listCard(row.node)"
+                  (open)="nodeOpen.emit($event)"
+                />
+                <span class="bx-wg-item-meta">
+                  <ng-container
+                    [ngTemplateOutlet]="rowWords"
+                    [ngTemplateOutletContext]="{ $implicit: row.node }"
+                  />
+                </span>
               </li>
             }
           </ul>
@@ -540,34 +541,25 @@ const HOVER_GRACE_MS = 150;
           data-testid="bx-wg-text-list"
         >
           @for (row of orderedRows(); track row.node.id) {
-            <li
-              class="bx-wg-row"
-              [class.critical]="row.node.critical"
-              [attr.data-node-id]="row.node.id"
-            >
-              <button type="button" class="bx-wg-row-btn" (click)="nodeOpen.emit(row.node.id)">
-                <span class="bx-wg-row-head">
-                  <span class="bx-wg-rank">{{ row.index + 1 }}</span>
-                  <strong>{{ row.node.id }}</strong>
-                  <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
-                  @if (row.node.critical) {
-                    <span class="bx-wg-pill crit">{{ words().critical }}</span>
-                  }
-                  @if (row.node.queue) {
-                    <span class="bx-wg-queue"><bx-icon name="runner" />{{ row.node.queue }}</span>
-                  }
-                </span>
-                <span class="bx-wg-row-title">{{ row.node.label }}</span>
-                <span class="bx-wg-row-meta">
-                  {{ meta(row.node) }}
-                  @if (row.dependsOn.length) {
-                    · {{ words().dependsOn }}: {{ row.dependsOn.join(', ') }}
-                  }
-                  @if (row.unlocks.length) {
-                    · {{ words().unlocks }}: {{ row.unlocks.join(', ') }}
-                  }
-                </span>
-              </button>
+            <li class="bx-wg-item" [attr.data-node-id]="row.node.id">
+              <span class="bx-wg-rank">{{ row.index + 1 }}</span>
+              <bx-step-card
+                size="row"
+                [item]="listCard(row.node)"
+                (open)="nodeOpen.emit($event)"
+              />
+              <span class="bx-wg-item-meta">
+                <ng-container
+                  [ngTemplateOutlet]="rowWords"
+                  [ngTemplateOutletContext]="{ $implicit: row.node }"
+                />
+                @if (row.dependsOn.length) {
+                  · {{ words().dependsOn }}: {{ row.dependsOn.join(', ') }}
+                }
+                @if (row.unlocks.length) {
+                  · {{ words().unlocks }}: {{ row.unlocks.join(', ') }}
+                }
+              </span>
             </li>
           }
         </ul>
@@ -593,6 +585,14 @@ const HOVER_GRACE_MS = 150;
         }
       }
     </div>
+
+    <!-- B-021-T01: what a row card does not show in words: project, area and queue. -->
+    <ng-template #rowWords let-node>
+      {{ rowNames(node) }}
+      @if (node.queue) {
+        <span class="bx-wg-queue"><bx-icon name="runner" />{{ node.queue }}</span>
+      }
+    </ng-template>
 
     <ng-template #moveControls let-node>
       @if (movable() && node.state !== 'done') {
@@ -941,39 +941,18 @@ const HOVER_GRACE_MS = 150;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
     }
-    .bx-wg-row {
-      border: var(--bx-line-width) solid var(--bx-border);
-      border-radius: var(--bx-radius-sm);
-      background: var(--bx-surface-raised);
-    }
-    .bx-wg-row.critical {
-      border-color: var(--bx-accent);
-      border-width: 2px;
-    }
-    .bx-wg-row-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: var(--bx-text);
-      border: 0;
-      padding: var(--bx-space-2) var(--bx-space-3);
+    /* B-021-T01: a list row is its rank, the step's row card and a muted line of project, area, queue and links. */
+    .bx-wg-item {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--bx-space-1);
-      cursor: pointer;
-    }
-    .bx-wg-row-head {
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: var(--bx-space-1);
-      font-size: var(--bx-font-size-xs);
+      gap: var(--bx-space-1) var(--bx-space-2);
     }
-    .bx-wg-row-title {
-      font-size: var(--bx-font-size-sm);
-      overflow-wrap: anywhere;
+    .bx-wg-item > bx-step-card {
+      grid-column: -2;
     }
-    .bx-wg-row-meta {
+    .bx-wg-item-meta {
+      grid-column: -2;
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
       overflow-wrap: anywhere;
@@ -988,20 +967,6 @@ const HOVER_GRACE_MS = 150;
       font-size: var(--bx-font-size-xs);
       font-weight: var(--bx-font-weight-bold);
       text-align: center;
-    }
-    .bx-wg-pill {
-      padding: 1px var(--bx-space-1);
-      border-radius: var(--bx-radius-sm);
-      border: var(--bx-line-width) solid var(--bx-border);
-      background: var(--bx-surface);
-      color: var(--bx-text);
-      font-size: var(--bx-font-size-xs);
-    }
-    .bx-wg-pill.crit {
-      background: var(--bx-accent);
-      color: var(--bx-on-accent);
-      border-color: var(--bx-accent);
-      font-weight: var(--bx-font-weight-bold);
     }
     @media (prefers-reduced-motion: reduce) {
       .bx-wg-node {
@@ -1636,6 +1601,21 @@ export class BxWorkGraph {
       categoryLabel: node.categoryLabel,
       waiting: node.waiting,
     };
+  }
+
+  /** B-021-T01: a list or tree row's card: the step card item with its state in words and the hours and slack. */
+  protected listCard(node: WorkGraphNode): StepCardItem {
+    const stateWord = this.stateWord(node.state);
+    const meta = this.meta(node)
+      .split(' · ')
+      .filter((part) => part !== stateWord)
+      .join(' · ');
+    return { ...this.stepCard(node, 0), rank: undefined, stateWord, meta: meta || undefined };
+  }
+
+  /** B-021-T01: the project's and the area's names, the words a row card leaves to its colour and mark. */
+  protected rowNames(node: WorkGraphNode): string {
+    return [node.project, node.area].filter(Boolean).join(' · ');
   }
 
   protected treemapCard(node: WorkGraphNode, tone: WorkGraphColorSlot | null): StepCardItem {
