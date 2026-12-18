@@ -4,7 +4,7 @@
   "parent": "B-081",
   "title": "Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable",
   "goal": "Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The test passes in 20 consecutive CI shard runs, or the cause is found and fixed (wait for the 320 px layout, or scroll by a key the pre handles); no assertion skipped or loosened"
   ],
