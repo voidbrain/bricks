@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-033-T43",
+  "parent": "F-033",
+  "title": "Landing board: a lander row and a train row, one card per repository, each train card under its lander",
+  "goal": "Landing board: a lander row and a train row, one card per repository, each train card under its lander",
+  "status": "planned",
+  "acceptance": [
+    "Owner layout 2026-12-18 (NERV chat): bx-river's landing area becomes two rows under the queues. Row 1, landers: one card per repository with a lander running, listing the PRs it waits on and why. Row 2, trains: one card per repository in the same column as its lander, holding 0 to n trains in flight (each with its member PRs and its checks); with none it says why (for example 'no train yet: 5 PRs waiting on checks'). Arrows from each queue to the landers its PRs went to (many to many) and from each lander straight down to its trains. A repository with no lander shows neither card. Host words only; tokens only; catalogue entry with stories for 0, 1 and 2 trains and two repositories; axe; 390 and 1440 px"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 512,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
