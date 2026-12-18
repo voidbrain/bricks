@@ -6664,9 +6664,12 @@ test.describe('catalogue', () => {
         const edge = (tone: string) =>
           graph.locator(`.bx-wg-line[data-tone="${tone}"] .bx-wg-edge`);
         const plain = graph.locator('.bx-wg-line:not([data-tone]) .bx-wg-edge');
+        // CI run 50258177990: with five themes the page is large enough that the lines of a graph scrolled into view
+        // were drawn 7 s later (a trace shows them at the first moment after the default 5 s), so the first wait is longer.
         await expect(graph.locator('.bx-wg-line[data-tone="decision"]')).toHaveAttribute(
           'aria-label',
           'Line from Apartment to Debrief, decision',
+          { timeout: 20_000 },
         );
         await expect(graph.locator('.bx-wg-line[data-tone="ok"]').first()).toHaveAttribute(
           'aria-label',
