@@ -4,7 +4,7 @@
   "parent": "B-080",
   "title": "The fifth theme (#331) pushed the catalogue browser shards to 37-40 min, and shard 1 hit the 40 min job limit",
   "goal": "Raise the catalogue shard count from 5 to 7 (the first layout had four, B-080-T01) so each shard is back to about 25 min; the 40 min job limit and the 120 s per-test budget stay. B-073-T04 still splits the slowest tests.",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The browser matrix has seven catalogue shards plus the other-spec-files job, with --shard=N/7; the same tests run; shards of #331 finish well under 40 min."
   ],
@@ -30,7 +30,12 @@
     "agentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 501,
+      "note": "seven catalogue shards"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
