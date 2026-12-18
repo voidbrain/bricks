@@ -4,10 +4,10 @@ import { Component, input, model, output } from '@angular/core';
 @Component({
   selector: 'bx-checkbox',
   template: `
-    <label class="checkbox" [class.disabled]="disabled()">
+    <label class="bx-checkbox" [class.bx-checkbox-disabled]="disabled()">
       <input
         type="checkbox"
-        class="box"
+        class="bx-checkbox-box"
         [checked]="checked()"
         [disabled]="disabled()"
         [attr.id]="inputId() || null"
@@ -18,7 +18,7 @@ import { Component, input, model, output } from '@angular/core';
         (change)="onChange($event)"
         (blur)="touch.emit()"
       />
-      <span class="label"><ng-content /></span>
+      <span class="bx-checkbox-label"><ng-content /></span>
     </label>
   `,
   styles: `
@@ -26,7 +26,7 @@ import { Component, input, model, output } from '@angular/core';
       display: inline-block;
       max-inline-size: 100%;
     }
-    .checkbox {
+    .bx-checkbox {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-2);
@@ -39,11 +39,11 @@ import { Component, input, model, output } from '@angular/core';
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
-    .checkbox.disabled {
+    .bx-checkbox.bx-checkbox-disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
-    .box {
+    .bx-checkbox-box {
       position: relative;
       box-sizing: border-box;
       flex-shrink: 0;
@@ -59,11 +59,11 @@ import { Component, input, model, output } from '@angular/core';
         background var(--bx-duration-fast) var(--bx-easing-standard),
         border-color var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .box:checked {
+    .bx-checkbox-box:checked {
       background: var(--bx-accent);
       border-color: var(--bx-accent);
     }
-    .box:checked::after {
+    .bx-checkbox-box:checked::after {
       content: '';
       position: absolute;
       inset-inline-start: 7px;
@@ -74,10 +74,10 @@ import { Component, input, model, output } from '@angular/core';
       border-block-end: 2px solid var(--bx-on-accent);
       transform: rotate(45deg);
     }
-    .box[aria-invalid='true'] {
+    .bx-checkbox-box[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
-    .box:disabled {
+    .bx-checkbox-box:disabled {
       cursor: not-allowed;
     }
   `,

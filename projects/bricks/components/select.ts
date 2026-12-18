@@ -31,7 +31,7 @@ function optionKey(value: SelectValue | undefined): string {
   selector: 'bx-select',
   template: `
     <select
-      class="select"
+      class="bx-select"
       [value]="key(value())"
       [disabled]="disabled()"
       [attr.id]="selectId() || null"
@@ -82,7 +82,7 @@ function optionKey(value: SelectValue | undefined): string {
       min-inline-size: 0;
       max-inline-size: 100%;
     }
-    .select {
+    .bx-select {
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
@@ -97,10 +97,10 @@ function optionKey(value: SelectValue | undefined): string {
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
-    .select[aria-invalid='true'] {
+    .bx-select[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
-    .select:disabled {
+    .bx-select:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }

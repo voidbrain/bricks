@@ -985,13 +985,13 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     // B-040 (deliberate change): the lines are the shared dependency-line part's (lit, not data-strong)
     const lines = () => [...el.querySelectorAll('.bx-wg-line')];
     expect(lines().length).toBe(5);
-    expect(lines().filter((l) => l.classList.contains('lit'))).toEqual([]);
+    expect(lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'))).toEqual([]);
     expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(1);
     (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
     fixture.detectChanges();
     expect(lines().length).toBe(5);
-    const strong = lines().filter((l) => l.classList.contains('lit'));
+    const strong = lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'));
     expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['needs', 'waits']);
   });
 
@@ -1047,7 +1047,7 @@ describe('BxRiver dependency lines (B-040)', () => {
     (el.querySelector('[data-batch-id="a2"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
     fixture.detectChanges();
-    const lit = [...el.querySelectorAll('.bx-wg-line.lit')];
+    const lit = [...el.querySelectorAll('.bx-wg-line.bx-dependency-lines-lit')];
     expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->b1', 'a2->a3']);
     expect(lit.map((l) => l.getAttribute('data-role'))).toEqual(['waits', 'waits']);
   });

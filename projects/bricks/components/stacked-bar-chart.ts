@@ -102,7 +102,7 @@ const part = (v: number | undefined): number =>
       @if (model(); as m) {
         <svg
           #svgEl
-          class="svg"
+          class="bx-chart-svg"
           [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
@@ -113,27 +113,27 @@ const part = (v: number | undefined): number =>
           <defs>
             @for (p of m.patterns; track p.id) {
               <pattern [id]="p.id" width="12" height="12" patternUnits="userSpaceOnUse">
-                <path class="pattern-mark" [attr.d]="p.d" />
+                <path class="bx-chart-pattern-mark" [attr.d]="p.d" />
               </pattern>
             }
           </defs>
 
           @for (t of m.ticks; track $index) {
-            <line class="grid" [attr.x1]="t.x1" [attr.x2]="t.x2" [attr.y1]="t.y1" [attr.y2]="t.y2" />
-            <text class="tick" [attr.x]="t.tx" [attr.y]="t.ty" [attr.text-anchor]="t.anchor">
+            <line class="bx-chart-grid" [attr.x1]="t.x1" [attr.x2]="t.x2" [attr.y1]="t.y1" [attr.y2]="t.y2" />
+            <text class="bx-chart-tick" [attr.x]="t.tx" [attr.y]="t.ty" [attr.text-anchor]="t.anchor">
               {{ t.text }}
             </text>
           }
 
           @for (c of m.categories; track $index) {
             @if (c.icon) {
-              <text class="icon" [attr.x]="c.cx" [attr.y]="c.cy" text-anchor="middle">
+              <text class="bx-chart-icon" [attr.x]="c.cx" [attr.y]="c.cy" text-anchor="middle">
                 {{ c.icon }}
                 <title>{{ c.label }}</title>
               </text>
             } @else {
               <text
-                [attr.class]="c.rot ? 'cat' : 'tick'"
+                [attr.class]="c.rot ? 'bx-chart-cat' : 'bx-chart-tick'"
                 [attr.x]="c.cx"
                 [attr.y]="c.cy"
                 [attr.text-anchor]="c.cAnchor"
@@ -145,7 +145,7 @@ const part = (v: number | undefined): number =>
                 }
               </text>
             }
-            <text class="value" [attr.x]="c.tx" [attr.y]="c.ty" [attr.text-anchor]="c.tAnchor">
+            <text class="bx-chart-value" [attr.x]="c.tx" [attr.y]="c.ty" [attr.text-anchor]="c.tAnchor">
               {{ c.totalText }}
             </text>
           }
@@ -153,7 +153,7 @@ const part = (v: number | undefined): number =>
           @for (s of m.segments; track s.index) {
             <g
               #segmentEl
-              class="datum"
+              class="bx-chart-datum"
               role="button"
               [attr.tabindex]="roving.tabStop() === s.index ? 0 : -1"
               [attr.aria-label]="s.ariaLabel"
@@ -166,7 +166,7 @@ const part = (v: number | undefined): number =>
               (keydown)="onKey($event, s)"
             >
               <rect
-                class="segment"
+                class="bx-chart-segment"
                 [attr.x]="s.x"
                 [attr.y]="s.y"
                 [attr.width]="s.w"
@@ -175,7 +175,7 @@ const part = (v: number | undefined): number =>
               />
               @if (s.pattern) {
                 <rect
-                  class="overlay"
+                  class="bx-chart-overlay"
                   [attr.x]="s.x"
                   [attr.y]="s.y"
                   [attr.width]="s.w"
@@ -187,7 +187,7 @@ const part = (v: number | undefined): number =>
           }
 
           <line
-            class="baseline"
+            class="bx-chart-baseline"
             [attr.x1]="m.base.x1"
             [attr.x2]="m.base.x2"
             [attr.y1]="m.base.y1"
@@ -202,7 +202,7 @@ const part = (v: number | undefined): number =>
       display: block;
       min-inline-size: 0;
     }
-    .svg {
+    .bx-chart-svg {
       display: block;
       inline-size: 100%;
       block-size: auto;
@@ -210,56 +210,56 @@ const part = (v: number | undefined): number =>
       border: var(--bx-line-width) solid var(--bx-chart-border);
       border-radius: var(--bx-chart-radius);
     }
-    .grid {
+    .bx-chart-grid {
       stroke: var(--bx-chart-grid);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .baseline {
+    .bx-chart-baseline {
       stroke: var(--bx-chart-axis);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick {
+    .bx-chart-tick {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-sm);
       font-family: var(--bx-font);
     }
-    .icon {
+    .bx-chart-icon {
       fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-lg);
       font-family: var(--bx-font);
     }
-    .cat {
+    .bx-chart-cat {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
     }
-    .value {
+    .bx-chart-value {
       fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
       font-variant-numeric: tabular-nums;
     }
-    .pattern-mark {
+    .bx-chart-pattern-mark {
       fill: var(--bx-chart-bg);
       stroke: var(--bx-chart-bg);
       stroke-width: 2;
     }
-    .segment {
+    .bx-chart-segment {
       stroke: var(--bx-chart-bg);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .datum {
+    .bx-chart-datum {
       cursor: pointer;
       outline: none;
     }
-    .datum[data-hovered] .segment {
+    .bx-chart-datum[data-hovered] .bx-chart-segment {
       fill-opacity: var(--bx-chart-hover-opacity);
     }
-    .datum:focus-visible,
-    .datum:focus {
+    .bx-chart-datum:focus-visible,
+    .bx-chart-datum:focus {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }

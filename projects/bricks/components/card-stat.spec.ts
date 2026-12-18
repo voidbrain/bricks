@@ -32,7 +32,7 @@ async function render() {
 describe('bx-card header', () => {
   it('renders the heading and names the region by it', async () => {
     const { el } = await render();
-    const section = el.querySelector('#headed section.card')!;
+    const section = el.querySelector('#headed section.bx-card')!;
     const h2 = section.querySelector('header h2')!;
     expect(h2.textContent?.trim()).toBe('Relay status');
     expect(section.getAttribute('role')).toBe('region');
@@ -43,9 +43,11 @@ describe('bx-card header', () => {
   it('projects meta content into the header, and body content below it', async () => {
     const { el } = await render();
     const card = el.querySelector('#headed')!;
-    expect(card.querySelector('header .meta bx-badge')?.textContent?.trim()).toBe('3 online');
-    expect(card.querySelector('.body p')?.textContent).toBe('Body');
-    expect(card.querySelector('.body bx-badge')).toBeNull();
+    expect(card.querySelector('header .bx-card-meta bx-badge')?.textContent?.trim()).toBe(
+      '3 online',
+    );
+    expect(card.querySelector('.bx-card-body p')?.textContent).toBe('Body');
+    expect(card.querySelector('.bx-card-body bx-badge')).toBeNull();
   });
 
   it('uses the given heading level and falls back to 2 for anything else', async () => {
@@ -61,7 +63,7 @@ describe('bx-card header', () => {
 
   it('keeps a given heading id; a heading takes precedence over label', async () => {
     const { el } = await render();
-    const section = el.querySelector('#fixed section.card')!;
+    const section = el.querySelector('#fixed section.bx-card')!;
     expect(section.querySelector('h2')?.id).toBe('fixed-heading');
     expect(section.getAttribute('aria-labelledby')).toBe('fixed-heading');
     expect(section.hasAttribute('aria-label')).toBe(false);
@@ -87,24 +89,26 @@ describe('bx-stat', () => {
   it('is a group named by its label, with value and detail', async () => {
     const { el } = await render();
     const stat = el.querySelector('#full')!;
-    const label = stat.querySelector('.label')!;
+    const label = stat.querySelector('.bx-stat-label')!;
     expect(stat.getAttribute('role')).toBe('group');
     expect(stat.getAttribute('aria-labelledby')).toBe(label.id);
     expect(label.textContent).toBe('Queue depth');
-    expect(stat.querySelector('.value')?.textContent).toBe('12');
-    expect(stat.querySelector('.detail')?.textContent).toBe('last hour');
+    expect(stat.querySelector('.bx-stat-value')?.textContent).toBe('12');
+    expect(stat.querySelector('.bx-stat-detail')?.textContent).toBe('last hour');
   });
 
   it('omits an empty detail and updates its value in place', async () => {
     const { fixture, el } = await render();
     const stat = el.querySelector('#short')!;
-    expect(stat.querySelector('.detail')).toBeNull();
-    const value = stat.querySelector('.value')!;
+    expect(stat.querySelector('.bx-stat-detail')).toBeNull();
+    const value = stat.querySelector('.bx-stat-value')!;
     fixture.componentInstance.value.set('98 %');
     await fixture.whenStable();
-    expect(stat.querySelector('.value')).toBe(value);
+    expect(stat.querySelector('.bx-stat-value')).toBe(value);
     expect(value.textContent).toBe('98 %');
-    expect(el.querySelector('#full .label')!.id).not.toBe(stat.querySelector('.label')!.id);
+    expect(el.querySelector('#full .bx-stat-label')!.id).not.toBe(
+      stat.querySelector('.bx-stat-label')!.id,
+    );
   });
 });
 
@@ -128,20 +132,20 @@ describe('bx-card fill (F-006-T19)', () => {
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
     const filled = el.querySelector<HTMLElement>('#filled')!;
-    const body = filled.querySelector<HTMLElement>('.body')!;
+    const body = filled.querySelector<HTMLElement>('.bx-card-body')!;
     const grow = filled.querySelector<HTMLElement>('#grow')!;
     // Heights are measured in the browser suite (e2e/catalogue.spec.ts); jsdom draws no layout.
-    expect(filled.classList.contains('fill')).toBe(true);
+    expect(filled.classList.contains('bx-card-fill')).toBe(true);
     expect(getComputedStyle(body).overflowY).toBe('auto');
-    expect(grow.parentElement?.classList.contains('grow')).toBe(true);
+    expect(grow.parentElement?.classList.contains('bx-card-grow')).toBe(true);
   });
 
   it('changes nothing without fill', async () => {
     const fixture = TestBed.createComponent(FillHost);
     await fixture.whenStable();
     const plain = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#plain')!;
-    expect(plain.classList.contains('fill')).toBe(false);
-    expect(getComputedStyle(plain.querySelector('.body')!).overflowY).toBe('visible');
+    expect(plain.classList.contains('bx-card-fill')).toBe(false);
+    expect(getComputedStyle(plain.querySelector('.bx-card-body')!).overflowY).toBe('visible');
   });
 });
 
@@ -179,7 +183,7 @@ describe('bx-stat tone and action (F-006-T23)', () => {
       fixture.componentInstance.tone.set(tone);
       await fixture.whenStable();
       expect(stat.getAttribute('data-tone')).toBe(tone);
-      const badge = stat.querySelector('bx-badge.tone')!;
+      const badge = stat.querySelector('bx-badge.bx-stat-tone')!;
       expect(badge.getAttribute('data-tone')).toBe(badgeTone);
       expect(badge.textContent!.trim()).toBe(word);
     }
@@ -189,10 +193,10 @@ describe('bx-stat tone and action (F-006-T23)', () => {
     const { fixture, stat } = await renderTone();
     fixture.componentInstance.toneWord.set('guasto');
     await fixture.whenStable();
-    const badge = stat.querySelector('bx-badge.tone')!;
+    const badge = stat.querySelector('bx-badge.bx-stat-tone')!;
     expect(badge.textContent!.trim()).toBe('guasto');
-    expect(badge.parentElement!.classList.contains('row')).toBe(true);
-    expect(badge.previousElementSibling!.classList.contains('value')).toBe(true);
+    expect(badge.parentElement!.classList.contains('bx-stat-row')).toBe(true);
+    expect(badge.previousElementSibling!.classList.contains('bx-stat-value')).toBe(true);
   });
 
   it('shows no tone without one', async () => {
@@ -206,8 +210,8 @@ describe('bx-stat tone and action (F-006-T23)', () => {
 
   it('projects [bx-stat-action] content into the tile, inside its group', async () => {
     const { el, stat } = await renderTone();
-    const action = stat.querySelector('.action button[bx-stat-action]')!;
+    const action = stat.querySelector('.bx-stat-action button[bx-stat-action]')!;
     expect(action.textContent).toBe('Restart');
-    expect(el.querySelector('#plain-stat .action')!.children.length).toBe(0);
+    expect(el.querySelector('#plain-stat .bx-stat-action')!.children.length).toBe(0);
   });
 });

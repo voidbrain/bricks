@@ -121,6 +121,8 @@ Every theme and every combination meets WCAG AA: 4.5:1 for text (including text 
 
 ## Components
 
+Internal class names carry the component's selector as prefix (`bx-tabs-panel`, `bx-card-head`; the chart family shares `bx-chart-`), so a host page's global rule on a generic name (`.panel`, `.row`) cannot reach a component's parts (B-016-T01). They are not public API: style a component through its tokens.
+
 | Component | Entry point | Use |
 |---|---|---|
 | `bx-button` | `components` | action button (`primary`, `secondary`, `danger`, `ghost`), `size` `md` or compact `sm` (24 px target, for dense rows), emits `pressed` A button that shows or hides a panel takes `expanded` (aria-expanded) and `controls` (aria-controls) (F-006-T13). Bound with `[(on)]` it is a pressed toggle (F-061-T03): `aria-pressed`, a click flips it, the on state a filled box with a bar under the text (never colour alone); its text is its name and an icon beside it is `aria-hidden` (B-024): use it for a list of toggles with an icon and a name, `bx-toggle` for a single on/off setting. |

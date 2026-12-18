@@ -154,9 +154,9 @@ function clampSize(i: BoardItem, v: number): number {
   template: `
     @let l = words();
     <bx-card [label]="title()">
-      <h3 class="title">{{ title() }}</h3>
+      <h3 class="bx-board-card-title">{{ title() }}</h3>
       @if (board(); as b) {
-        <div class="toolbar" role="toolbar" [attr.aria-label]="title()">
+        <div class="bx-board-card-toolbar" role="toolbar" [attr.aria-label]="title()">
           @if (!b.readOnly) {
             <bx-button size="sm" (pressed)="add('box')">{{ l.addBox }}</bx-button>
             <bx-button size="sm" (pressed)="add('note')">{{ l.addNote }}</bx-button>
@@ -178,10 +178,10 @@ function clampSize(i: BoardItem, v: number): number {
           <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
         </div>
         @if (editing(); as e) {
-          <label class="label-edit">
+          <label class="bx-board-card-label-edit">
             <span>{{ e.field === 'label' ? l.labelField : l.descriptionField }}</span>
             <input
-              class="label-field"
+              class="bx-board-card-label-field"
               type="text"
               [attr.maxlength]="e.field === 'label' ? 200 : 500"
               [value]="e.text"
@@ -191,7 +191,7 @@ function clampSize(i: BoardItem, v: number): number {
           </label>
         }
         <svg
-          class="board"
+          class="bx-board-card-board"
           tabindex="0"
           role="group"
           [attr.aria-label]="title()"
@@ -205,12 +205,12 @@ function clampSize(i: BoardItem, v: number): number {
         >
           <defs>
             <marker [attr.id]="arrowId" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-              <path class="arrow" d="M0 0L10 5L0 10z" />
+              <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
             </marker>
           </defs>
           @for (i of groups(); track i.id) {
             <g
-              class="item group"
+              class="bx-board-card-item bx-board-card-group"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -225,7 +225,7 @@ function clampSize(i: BoardItem, v: number): number {
           }
           @for (k of lines(); track k.id) {
             <line
-              class="link"
+              class="bx-board-card-link"
               [attr.data-link-id]="k.id"
               [attr.data-style]="k.style"
               [attr.stroke-dasharray]="dashes[k.style]"
@@ -236,14 +236,14 @@ function clampSize(i: BoardItem, v: number): number {
               [attr.marker-end]="'url(#' + arrowId + ')'"
             />
             @if (k.label) {
-              <text class="link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
+              <text class="bx-board-card-link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
               </text>
             }
           }
           @for (i of shapeLines(); track i.id) {
             <g
-              class="item shape-line"
+              class="bx-board-card-item bx-board-card-shape-line"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -252,9 +252,9 @@ function clampSize(i: BoardItem, v: number): number {
               (keydown)="onItemKey($event, i)"
               (pointerdown)="onItemDown($event, i)"
             >
-              <line class="hit" [attr.x1]="i.x" [attr.y1]="i.y" [attr.x2]="i.x + i.w" [attr.y2]="i.y + i.h" />
+              <line class="bx-board-card-hit" [attr.x1]="i.x" [attr.y1]="i.y" [attr.x2]="i.x + i.w" [attr.y2]="i.y + i.h" />
               <line
-                class="stroke"
+                class="bx-board-card-stroke"
                 [attr.data-style]="i.style ?? 'solid'"
                 [attr.stroke-dasharray]="dashes[i.style ?? 'solid']"
                 [attr.x1]="i.x"
@@ -263,7 +263,7 @@ function clampSize(i: BoardItem, v: number): number {
                 [attr.y2]="i.y + i.h"
               />
               @if (i.label) {
-                <text class="link-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 - 6" text-anchor="middle" aria-hidden="true">
+                <text class="bx-board-card-link-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 - 6" text-anchor="middle" aria-hidden="true">
                   {{ i.label }}
                 </text>
               }
@@ -271,11 +271,11 @@ function clampSize(i: BoardItem, v: number): number {
           }
           @for (i of cards(); track i.id) {
             <g
-              class="item"
-              [class.note]="i.kind === 'note'"
-              [class.free]="i.kind === 'text'"
-              [class.project]="i.kind === 'project'"
-              [class.ellipse]="i.kind === 'ellipse'"
+              class="bx-board-card-item"
+              [class.bx-board-card-note]="i.kind === 'note'"
+              [class.bx-board-card-free]="i.kind === 'text'"
+              [class.bx-board-card-project]="i.kind === 'project'"
+              [class.bx-board-card-ellipse]="i.kind === 'ellipse'"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -292,34 +292,34 @@ function clampSize(i: BoardItem, v: number): number {
               }
               <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
                 @if (i.kind === 'project') {
-                  <div class="text">
-                    <div class="project-head">
+                  <div class="bx-board-card-text">
+                    <div class="bx-board-card-project-head">
                       @if (i.icon) {
                         @if (isIcon(i.icon)) {
                           <bx-icon [name]="i.icon" />
                         } @else {
-                          <span class="project-icon">{{ i.icon }}</span>
+                          <span class="bx-board-card-project-icon">{{ i.icon }}</span>
                         }
                       }
                       <strong>{{ i.label }}</strong>
                     </div>
                     @if (i.description) {
-                      <p class="project-description">{{ i.description }}</p>
+                      <p class="bx-board-card-project-description">{{ i.description }}</p>
                     }
                   </div>
                 } @else {
-                  <div class="text">{{ i.label }}</div>
+                  <div class="bx-board-card-text">{{ i.label }}</div>
                 }
               </foreignObject>
             </g>
           }
           @if (lassoPath(); as path) {
-            <polygon class="lasso" [attr.points]="path" aria-hidden="true" />
+            <polygon class="bx-board-card-lasso" [attr.points]="path" aria-hidden="true" />
           }
           @if (version() === 2 && !b.readOnly) {
             @for (k of lines(); track k.id) {
               <circle
-                class="end"
+                class="bx-board-card-end"
                 [attr.data-end-for]="k.id + ' from'"
                 [attr.cx]="k.x1"
                 [attr.cy]="k.y1"
@@ -328,7 +328,7 @@ function clampSize(i: BoardItem, v: number): number {
                 (pointerdown)="onEndDown($event, k.id, 'from')"
               />
               <circle
-                class="end"
+                class="bx-board-card-end"
                 [attr.data-end-for]="k.id + ' to'"
                 [attr.cx]="k.x2"
                 [attr.cy]="k.y2"
@@ -340,7 +340,7 @@ function clampSize(i: BoardItem, v: number): number {
             @for (i of b.items; track i.id) {
               @if (isSelected(i.id)) {
                 <rect
-                  class="handle"
+                  class="bx-board-card-handle"
                   [attr.data-handle-for]="i.id"
                   [attr.x]="i.x + i.w - handle / 2"
                   [attr.y]="i.y + i.h - handle / 2"
@@ -357,13 +357,13 @@ function clampSize(i: BoardItem, v: number): number {
             b.readOnly ? l.readOnlyInstructions : version() === 2 ? l.instructionsV2 : l.instructions
           }}</p>
         @if (version() === 2 && !b.readOnly) {
-          <details class="connections-panel">
+          <details class="bx-board-card-connections-panel">
             <summary>{{ l.connections }} ({{ lines().length }})</summary>
-            <ul class="connections" [attr.aria-label]="l.connections">
+            <ul class="bx-board-card-connections" [attr.aria-label]="l.connections">
               @for (k of lines(); track k.id) {
                 <li>
                   <fieldset>
-                  <legend class="connection-text">{{ k.text }}</legend>
+                  <legend class="bx-board-card-connection-text">{{ k.text }}</legend>
                   <label>
                     {{ l.styleField }}
                     <select (change)="setArrow(k.id, 'style', $event)">
@@ -396,35 +396,35 @@ function clampSize(i: BoardItem, v: number): number {
             </ul>
           </details>
         } @else {
-          <ul class="connections bx-sr-only" [attr.aria-label]="l.connections">
+          <ul class="bx-board-card-connections bx-sr-only" [attr.aria-label]="l.connections">
             @for (k of lines(); track k.id) {
               <li>{{ k.text }}</li>
             }
           </ul>
         }
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-board-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-board-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .toolbar {
+    .bx-board-card-toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2);
     }
-    .label-edit {
+    .bx-board-card-label-edit {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
       font-size: var(--bx-font-size-sm);
     }
-    .label-field {
+    .bx-board-card-label-field {
       flex: 1 1 auto;
       min-inline-size: 0;
       min-block-size: 32px;
@@ -435,7 +435,7 @@ function clampSize(i: BoardItem, v: number): number {
       color: var(--bx-control-fg);
       font: inherit;
     }
-    .board {
+    .bx-board-card-board {
       display: block;
       inline-size: 100%;
       block-size: var(--bx-board-height);
@@ -445,86 +445,86 @@ function clampSize(i: BoardItem, v: number): number {
       touch-action: none;
       user-select: none;
     }
-    .board:focus-visible,
-    .item:focus-visible {
+    .bx-board-card-board:focus-visible,
+    .bx-board-card-item:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: 2px;
     }
-    .item rect,
-    .item ellipse {
+    .bx-board-card-item rect,
+    .bx-board-card-item ellipse {
       fill: var(--bx-surface-raised);
       stroke: var(--bx-border);
       stroke-width: 1;
     }
-    .item.ellipse .text {
+    .bx-board-card-item.bx-board-card-ellipse .bx-board-card-text {
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
     }
-    .shape-line .stroke {
+    .bx-board-card-shape-line .bx-board-card-stroke {
       stroke: var(--bx-text);
       stroke-width: 2;
       stroke-linecap: round;
     }
-    .shape-line .hit {
+    .bx-board-card-shape-line .bx-board-card-hit {
       stroke: transparent;
       stroke-width: 12;
     }
-    .shape-line[aria-pressed='true'] .stroke {
+    .bx-board-card-shape-line[aria-pressed='true'] .bx-board-card-stroke {
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
-    .lasso {
+    .bx-board-card-lasso {
       fill: color-mix(in srgb, var(--bx-accent) 10%, transparent);
       stroke: var(--bx-accent);
       stroke-width: 1.5;
       stroke-dasharray: 6 4;
       pointer-events: none;
     }
-    .item.note rect {
+    .bx-board-card-item.bx-board-card-note rect {
       fill: color-mix(in srgb, var(--bx-warn) 18%, var(--bx-surface-raised));
     }
-    .item.free rect {
+    .bx-board-card-item.bx-board-card-free rect {
       fill: transparent;
       stroke: none;
     }
-    .item.project rect {
+    .bx-board-card-item.bx-board-card-project rect {
       stroke: var(--bx-text-muted);
       stroke-width: 1.5;
     }
-    .project-head {
+    .bx-board-card-project-head {
       display: flex;
       align-items: center;
       gap: var(--bx-space-1);
     }
-    .project-icon {
+    .bx-board-card-project-icon {
       font-size: var(--bx-font-size-md);
     }
-    .project-description {
+    .bx-board-card-project-description {
       margin: var(--bx-space-1) 0 0;
       color: var(--bx-text-muted);
     }
-    .end {
+    .bx-board-card-end {
       fill: var(--bx-surface-raised);
       stroke: var(--bx-accent);
       stroke-width: 1.5;
       cursor: crosshair;
     }
-    .connections-panel {
+    .bx-board-card-connections-panel {
       font-size: var(--bx-font-size-sm);
     }
-    .connections-panel summary {
+    .bx-board-card-connections-panel summary {
       cursor: pointer;
     }
-    .connections-panel ul {
+    .bx-board-card-connections-panel ul {
       margin: var(--bx-space-2) 0 0;
       padding: 0;
       list-style: none;
       display: grid;
       gap: var(--bx-space-2);
     }
-    .connections-panel fieldset {
+    .bx-board-card-connections-panel fieldset {
       margin: 0;
       padding: 0;
       border: none;
@@ -533,13 +533,13 @@ function clampSize(i: BoardItem, v: number): number {
       align-items: center;
       gap: var(--bx-space-1) var(--bx-space-3);
     }
-    .connection-text {
+    .bx-board-card-connection-text {
       float: inline-start;
       padding: 0;
       flex: 1 1 12rem;
       overflow-wrap: anywhere;
     }
-    .connections-panel select {
+    .bx-board-card-connections-panel select {
       min-block-size: 32px;
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
@@ -547,23 +547,23 @@ function clampSize(i: BoardItem, v: number): number {
       color: var(--bx-control-fg);
       font: inherit;
     }
-    .handle {
+    .bx-board-card-handle {
       fill: var(--bx-accent);
       stroke: var(--bx-surface);
       cursor: nwse-resize;
     }
-    .item.group rect {
+    .bx-board-card-item.bx-board-card-group rect {
       fill: none;
       stroke: var(--bx-text-muted);
       stroke-dasharray: 6 4;
     }
-    .item[aria-pressed='true'] rect,
-    .item[aria-pressed='true'] ellipse,
-    .item.free[aria-pressed='true'] rect {
+    .bx-board-card-item[aria-pressed='true'] rect,
+    .bx-board-card-item[aria-pressed='true'] ellipse,
+    .bx-board-card-item.bx-board-card-free[aria-pressed='true'] rect {
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
-    .item[role='button'] {
+    .bx-board-card-item[role='button'] {
       cursor: grab;
     }
     text {
@@ -571,18 +571,18 @@ function clampSize(i: BoardItem, v: number): number {
       font-family: var(--bx-font);
       font-size: var(--bx-font-size-sm);
     }
-    .link {
+    .bx-board-card-link {
       stroke: var(--bx-text-muted);
       stroke-width: 1.5;
       stroke-linecap: round;
     }
-    .arrow {
+    .bx-board-card-arrow {
       fill: var(--bx-text-muted);
     }
-    .link-label {
+    .bx-board-card-link-label {
       fill: var(--bx-text-muted);
     }
-    .text {
+    .bx-board-card-text {
       box-sizing: border-box;
       block-size: 100%;
       padding: var(--bx-space-2);
@@ -591,7 +591,7 @@ function clampSize(i: BoardItem, v: number): number {
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
     }
-    .muted {
+    .bx-board-card-muted {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
@@ -727,7 +727,8 @@ export class BxBoardCard {
     // The label field takes focus when it opens.
     afterRenderEffect({
       write: () => {
-        if (this.editing()) this.host.querySelector<HTMLInputElement>('input.label-field')?.focus();
+        if (this.editing())
+          this.host.querySelector<HTMLInputElement>('input.bx-board-card-label-field')?.focus();
       },
     });
   }
@@ -898,7 +899,7 @@ export class BxBoardCard {
 
   /** Pointer position in board units, or null where the browser cannot tell (no layout). */
   private point(event: PointerEvent): { x: number; y: number } | null {
-    const svg = this.host.querySelector<SVGSVGElement>('svg.board');
+    const svg = this.host.querySelector<SVGSVGElement>('svg.bx-board-card-board');
     const m = svg?.getScreenCTM?.();
     if (!svg || !m) return null;
     const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
@@ -989,7 +990,7 @@ export class BxBoardCard {
     }
     if (d.id === null) {
       // Pan: the board follows the pointer, in board units at the current zoom.
-      const svg = this.host.querySelector<SVGSVGElement>('svg.board')!;
+      const svg = this.host.querySelector<SVGSVGElement>('svg.bx-board-card-board')!;
       const scale = Number(this.viewBox().split(' ')[2]) / (svg.getBoundingClientRect().width || 1);
       this.pan.set({
         x: d.ox - (event.clientX - d.x) * scale,

@@ -36,18 +36,18 @@ let nextComposerId = 0;
   template: `
     @if (menuOpen()) {
       <bx-listbox
-        class="menu"
+        class="bx-composer-menu"
         [options]="options()"
         [label]="commandsLabel()"
         [(active)]="active"
         (pick)="pickCommand($event)"
       />
     }
-    <form class="row" (submit)="submit($event)">
+    <form class="bx-composer-row" (submit)="submit($event)">
       <ng-content select="[bx-composer-avatar]" />
       <label class="bx-sr-only" [for]="inputId">{{ label() }}</label>
       <input
-        class="input"
+        class="bx-composer-input"
         type="text"
         autocomplete="off"
         [id]="inputId"
@@ -75,14 +75,14 @@ let nextComposerId = 0;
       gap: var(--bx-composer-gap);
       min-inline-size: 0;
     }
-    .row {
+    .bx-composer-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-composer-gap);
       margin: 0;
     }
-    .input {
+    .bx-composer-input {
       flex: 1 1 10rem;
       box-sizing: border-box;
       min-inline-size: 0;
@@ -96,11 +96,11 @@ let nextComposerId = 0;
       font-size: var(--bx-font-size-md);
       line-height: var(--bx-line-height-tight);
     }
-    .input::placeholder {
+    .bx-composer-input::placeholder {
       color: var(--bx-text-muted);
       opacity: 1;
     }
-    .input:disabled {
+    .bx-composer-input:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }

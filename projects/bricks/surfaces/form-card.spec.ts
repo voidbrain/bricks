@@ -120,7 +120,7 @@ async function render() {
     await fixture.whenStable();
   };
   const send = async () => {
-    el.querySelector<HTMLButtonElement>('bx-button.send button')!.click();
+    el.querySelector<HTMLButtonElement>('bx-button.bx-form-card-send button')!.click();
     await fixture.whenStable();
   };
   return { fixture, el, input, type, send, host: fixture.componentInstance };
@@ -173,7 +173,7 @@ describe('bx-form-card (F-021-T06)', () => {
     host.labels.set({ send: 'Invia', required: 'Obbligatorio' });
     await fixture.whenStable();
     await send();
-    expect(el.querySelector('bx-button.send')?.textContent?.trim()).toBe('Invia');
+    expect(el.querySelector('bx-button.bx-form-card-send')?.textContent?.trim()).toBe('Invia');
     expect(el.textContent).toContain('Obbligatorio');
     host.surface.set(form({ title: '<img src=x onerror=alert(1)>' }));
     await fixture.whenStable();
@@ -205,7 +205,7 @@ describe('bx-surface form (F-021-T06)', () => {
     dose.value = '3';
     dose.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    const send = el.querySelector<HTMLButtonElement>('bx-button.send button')!;
+    const send = el.querySelector<HTMLButtonElement>('bx-button.bx-form-card-send button')!;
     expect(send.textContent?.trim()).toBe('Invia');
     send.click();
     expect(fixture.componentInstance.answers).toEqual([

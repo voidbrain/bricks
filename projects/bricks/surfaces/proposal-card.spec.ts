@@ -97,7 +97,7 @@ async function card() {
   const fixture = TestBed.createComponent(CardHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const send = () => el.querySelector<HTMLButtonElement>('bx-button.send button')!;
+  const send = () => el.querySelector<HTMLButtonElement>('bx-button.bx-proposal-card-send button')!;
   const decide = async (value: string) => {
     el.querySelector<HTMLInputElement>(`input[type=radio][value="${value}"]`)!.click();
     await fixture.whenStable();
@@ -108,15 +108,13 @@ async function card() {
 describe('proposal card (F-021-T04)', () => {
   it('shows the summary and the diff with words, not colour alone, and four decisions as radios', async () => {
     const { el } = await card();
-    expect(el.querySelector('.summary')?.textContent?.trim()).toBe(
+    expect(el.querySelector('.bx-proposal-card-summary')?.textContent?.trim()).toBe(
       'The relay waits for hardware, so the sensors step can run tonight.',
     );
-    const lines = [...el.querySelectorAll('.diff li')];
-    expect(lines.map((l) => l.className.replace('line ', '').trim())).toEqual([
-      'remove',
-      'add',
-      'same',
-    ]);
+    const lines = [...el.querySelectorAll('.bx-proposal-card-diff li')];
+    expect(
+      lines.map((l) => l.className.replace('bx-proposal-card-line bx-proposal-card-', '').trim()),
+    ).toEqual(['remove', 'add', 'same']);
     expect(lines[0]!.textContent?.replace(/\s+/g, ' ').trim()).toBe('Removed: 1. Relay pairing');
     expect(lines[1]!.textContent?.replace(/\s+/g, ' ').trim()).toBe('Added: 1. Garden sensors');
     expect(
@@ -155,7 +153,9 @@ describe('proposal card (F-021-T04)', () => {
     await fixture.whenStable();
     expect(send().textContent?.trim()).toBe('Invia');
     expect(el.textContent).toContain('Accetta');
-    expect(el.querySelector('.diff li.add')?.textContent).toContain('Aggiunto');
+    expect(
+      el.querySelector('.bx-proposal-card-diff li.bx-proposal-card-add')?.textContent,
+    ).toContain('Aggiunto');
     expect(el.querySelector('img')).toBeNull();
     host.surface.set({
       version: 1,
@@ -184,7 +184,7 @@ describe('bx-surface proposal (F-021-T04)', () => {
     const el: HTMLElement = fixture.nativeElement;
     el.querySelector<HTMLInputElement>('input[type=radio][value="reevaluate"]')!.click();
     await fixture.whenStable();
-    el.querySelector<HTMLButtonElement>('bx-button.send button')!.click();
+    el.querySelector<HTMLButtonElement>('bx-button.bx-proposal-card-send button')!.click();
     expect(fixture.componentInstance.answers).toEqual([
       {
         component: 'nerv-proposal-card',

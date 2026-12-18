@@ -38,18 +38,18 @@ const TONE: Record<Status, BadgeTone> = {
   template: `
     @let v = view();
     <bx-card>
-      <h3 class="title">{{ v.title }}</h3>
-      <p class="detail">{{ v.detail }}</p>
+      <h3 class="bx-status-card-title">{{ v.title }}</h3>
+      <p class="bx-status-card-detail">{{ v.detail }}</p>
       <bx-badge [tone]="tone[v.status]" [live]="true">{{ badge() }}</bx-badge>
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-status-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .detail {
+    .bx-status-card-detail {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-md);

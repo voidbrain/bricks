@@ -20,17 +20,17 @@ export type MessageTone = (typeof MESSAGE_TONES)[number];
   host: { '[attr.data-tone]': 'tone()', '[attr.data-own]': 'own() || null' },
   template: `
     <ng-content select="[bx-message-avatar]" />
-    <div class="main">
-      <div class="head">
+    <div class="bx-message-main">
+      <div class="bx-message-head">
         @if (time()) {
-          <time class="muted" [attr.datetime]="datetime() || null">{{ time() }}</time>
+          <time class="bx-message-muted" [attr.datetime]="datetime() || null">{{ time() }}</time>
         }
-        <b class="who">{{ who() }}</b>
+        <b class="bx-message-who">{{ who() }}</b>
         @if (context()) {
-          <span class="muted">{{ context() }}</span>
+          <span class="bx-message-muted">{{ context() }}</span>
         }
       </div>
-      <div class="body"><ng-content /></div>
+      <div class="bx-message-body"><ng-content /></div>
     </div>
   `,
   styles: `
@@ -61,23 +61,23 @@ export type MessageTone = (typeof MESSAGE_TONES)[number];
     :host([data-tone='danger']) {
       --tone: var(--bx-danger);
     }
-    .main {
+    .bx-message-main {
       flex: 1;
       min-inline-size: 0;
     }
-    .head {
+    .bx-message-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: 0 var(--bx-space-2);
     }
-    .muted {
+    .bx-message-muted {
       color: var(--bx-message-muted);
     }
-    .who {
+    .bx-message-who {
       letter-spacing: 0.06em;
     }
-    .body {
+    .bx-message-body {
       overflow-wrap: anywhere;
     }
   `,
