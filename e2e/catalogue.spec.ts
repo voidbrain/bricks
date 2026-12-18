@@ -212,7 +212,7 @@ test.describe('catalogue', () => {
     failPastHalfBudget();
     // The whole catalogue in four themes takes about 30 s of axe on the CI runner (30.15 s on main on 2026-12-11), at
     // the default limit; each new sample tipped it over (F-006-T19's card in CI run 48707887613).
-    test.beforeEach(() => test.setTimeout(90_000));
+    test.beforeEach(() => test.setTimeout(process.env['CI'] ? 120_000 : 90_000)); // B-073-T03
     const wholePageViolations = async (page: Page, section: string | null) => {
       const builder = new AxeBuilder({ page }).withTags([
         'wcag2a',
