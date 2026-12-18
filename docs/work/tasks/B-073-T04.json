@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-073-T04",
+  "parent": "B-073",
+  "title": "Measure the slowest every-theme browser tests after #331 and split them per theme",
+  "goal": "120 s is headroom, not the target: tests that need it hide slowness",
+  "status": "planned",
+  "acceptance": [
+    "A table of the ten slowest every-theme tests on CI after #331 lands (duration per shard run); each one over 60 s split into one test per theme, as #498 did for the search popover; no assertion changed"
+  ],
+  "dependsOn": [
+    "B-073-T03"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 499,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
