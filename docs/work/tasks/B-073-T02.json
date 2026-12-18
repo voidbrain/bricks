@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-073-T02",
+  "parent": "B-073",
+  "title": "The four every-theme axe tests outside the catalogue keep CI's 90 s budget instead of their own 60 s",
+  "goal": "B-073-T01 set 90 s on CI, but edit-table, file-drop, markdown-editor and photo-strip set 60 s per test and time out on PRs that add catalogue weight",
+  "status": "planned",
+  "acceptance": [
+    "e2e/edit-table, file-drop, markdown-editor and photo-strip set 90 s (like catalogue.spec.ts's every-theme groups); no assertion skipped or loosened. Evidence: the 'browser (other spec files)' job of #459 (run 50169835071, twice) and #410 (run 50179660091) timed out at 60 s in file-drop, markdown-editor and photo-strip; main passed the same job in 4.1 min."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 486,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
