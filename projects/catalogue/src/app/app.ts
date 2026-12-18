@@ -1205,6 +1205,27 @@ const SPRITE =
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
+      <h3>River with a Next band</h3>
+      <!-- F-033-T41: the running bands alone under the now line; the timed bands after them under Next. -->
+      <div class="bx-stack bx-gap-2" data-testid="river-next">
+        <bx-river
+          [queues]="['Queue A', 'Queue B', 'Queue C']"
+          [batches]="mockBatches"
+          nowLabel="now 22:30"
+          nowTime="22:30"
+          next="Next"
+          [labels]="{ done: '' }"
+        />
+        <bx-river
+          lang="it"
+          [queues]="['Queue A', 'Queue B', 'Queue C']"
+          [batches]="mockBatches"
+          nowLabel="ora 22:30"
+          nowTime="22:30"
+          next="Prossimi"
+          [labels]="{ done: '', now: 'Ora', river: 'Fiume', queues: 'Code' }"
+        />
+      </div>
       <h3>Train panel</h3>
       <p class="hint">A train's head in the river above opens its panel; Close and Escape put focus back on the head.</p>
       <div class="train-panel-demo" data-testid="train-panel">

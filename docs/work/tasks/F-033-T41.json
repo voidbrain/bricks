@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river: an optional Next band, under the running bands, for the timed batches after them",
   "goal": "bx-river: an optional Next band, under the running bands, for the timed batches after them",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "For 𖣂 NERV:B-451 (owner 2026-12-18 on the River: 'now should be now, what we have now on the table, working or stuck. the following are just not now'): with the host's next words, the running zone holds only the running bands at the now time; every timed band after them (queued and future) sits under a Next heading in their queue columns, with the same rail times and day lines; without the words the river draws one flow as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian"
   ],
