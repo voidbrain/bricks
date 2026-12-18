@@ -3658,7 +3658,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-016-t01"></a>B-016-T01 — Prefix components' internal class names so a host's global CSS cannot reach them | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #205](https://github.com/voidbrain/bricks/pull/205) recorded; [PR #415](https://github.com/voidbrain/bricks/pull/415) owner approval recorded |
+| 🟡 Medium | <a id="b-016-t01"></a>B-016-T01 — Prefix components' internal class names so a host's global CSS cannot reach them | 1.5 h | 0 h | 1.5 h | Planned | library | [PR #205](https://github.com/voidbrain/bricks/pull/205) recorded; [PR #415](https://github.com/voidbrain/bricks/pull/415) owner approval recorded; [PR #504](https://github.com/voidbrain/bricks/pull/504) owner answer: one job |
 | 🟡 Medium | **Total** | 1.5 h | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -3668,7 +3668,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-016-T01: [PR #205](https://github.com/voidbrain/bricks/pull/205) recorded; [PR #415](https://github.com/voidbrain/bricks/pull/415) owner approval recorded. — |
+| PR / evidence | Steps: B-016-T01: [PR #205](https://github.com/voidbrain/bricks/pull/205) recorded; [PR #415](https://github.com/voidbrain/bricks/pull/415) owner approval recorded; [PR #504](https://github.com/voidbrain/bricks/pull/504) owner answer: one job. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |

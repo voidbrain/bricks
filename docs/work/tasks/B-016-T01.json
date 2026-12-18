@@ -11,7 +11,8 @@
     "A browser test with a hostile page rule (.panel, .tab, .row, .head with a border) fails first and passes after, across the catalogue",
     "No public selector, input or token changes: a patch release; CHANGELOG says so",
     "2026-12-14 (queue B, branch feat/f-044-t04-t05-table-cells): not started, held for the owner: a count on main finds about 350 unprefixed class names in 50 components, patterns and surfaces, each also used in unit and browser specs, well past the 1.5 h estimate, and every file it touches is in other open PRs (merge conflicts across the trains). To decide: the whole sweep in one change, or one family per PR, or only the generic names first (panel, tab, row, head, body, title). New parts from this queue already use prefixed names",
-    "Owner 2026-12-15 in chat: \"ok anyway\" = approved, all components"
+    "Owner 2026-12-15 in chat: \"ok anyway\" = approved, all components",
+    "Owner 2026-12-18 in chat, asked which split (generic names first, one family per PR, or the whole sweep as one job): \"all in one job\". The whole sweep runs as a single job."
   ],
   "dependsOn": [],
   "resources": [
@@ -55,6 +56,10 @@
     {
       "pr": 415,
       "note": "owner approval recorded"
+    },
+    {
+      "pr": 504,
+      "note": "owner answer: one job"
     }
   ]
 }
