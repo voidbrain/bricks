@@ -55,8 +55,8 @@ test.describe('bx-markdown-editor (F-067-T02)', () => {
   });
 
   test('axe passes in every theme, light and dark', async ({ page }) => {
-    // Eight axe runs: about 16 s locally, so twice the default budget for CI's slower runner.
-    test.setTimeout(60_000);
+    // Eight axe runs: about 16 s locally, so CI's 90 s budget (B-073-T02), as the catalogue's every-theme groups.
+    test.setTimeout(90_000);
     for (const theme of THEMES)
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-theme', theme);
