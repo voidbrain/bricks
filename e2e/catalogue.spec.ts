@@ -5393,12 +5393,11 @@ test.describe('catalogue', () => {
       }
   });
 
-  test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
-    page,
-  }) => {
-    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
-    test.setTimeout(120_000);
-    for (const theme of THEMES) {
+  // One test per theme: five themes in one passed 120 s on CI run 50276155716 (F-053-T01, as the other every-theme tests).
+  for (const theme of THEMES)
+    test(`board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in ${theme}`, async ({
+      page,
+    }) => {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
         .filter({ hasText: 'Release plan' });
@@ -5447,8 +5446,7 @@ test.describe('catalogue', () => {
         ),
         theme,
       ).toEqual([]);
-    }
-  });
+    });
 
   // F-053-T01: one test per theme, as the search popover: in one test, the fifth theme (blueprint) took this one past
   // the 30 s limit on CI (run 49604825821, twice).
@@ -5501,12 +5499,11 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
-    page,
-  }) => {
-    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
-    test.setTimeout(120_000);
-    for (const theme of THEMES) {
+  // One test per theme: five themes in one passed 120 s on CI run 50276155716 (F-053-T01, as the other every-theme tests).
+  for (const theme of THEMES)
+    test(`board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in ${theme}`, async ({
+      page,
+    }) => {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
         .filter({ hasText: 'Relay network' });
@@ -5555,8 +5552,7 @@ test.describe('catalogue', () => {
         ),
         theme,
       ).toEqual([]);
-    }
-  });
+    });
 
   test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
     page,
