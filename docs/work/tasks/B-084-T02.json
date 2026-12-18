@@ -4,7 +4,7 @@
   "parent": "B-084",
   "title": "Catalogue loads one theme per test: ?theme= renders only that section; per-theme tests and the axe batches use it",
   "goal": "Cut the 69,000-element page every catalogue test loads (5 themes x 11,500) to the theme it checks, so page load, each click's change detection and each axe pass cost about a fifth on CI",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The catalogue renders only the named theme's section for ?theme=<name> and all five by default; every per-theme test loads its theme alone; CI median catalogue test time falls from 33 s (run 50364113935, shard 4) to under 12 s with no assertion removed; the remaining every-theme tests with one axe pass per theme (sunburst 85 s, slash menu 84 s, river F-033-T11 75 s on that run) batched or split; B-069 and B-070 folded in"
   ],
@@ -32,7 +32,12 @@
     "agentHours": 4
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 518,
+      "note": "?theme= in the catalogue; 517 of 644 catalogue tests open one theme"
+    }
+  ],
   "areas": [
     "one-version"
   ]
