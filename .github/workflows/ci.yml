@@ -153,6 +153,9 @@ jobs:
       - name: Build (the package, then the catalogue)
         run: npm run build
 
+      - name: A consumer without xterm bundles the packed package (and the terminal entry with it)
+        run: npm run test:consumer
+
       - name: Optional backlog dependency validation
         run: |
           if test -f tools/backlog-dependencies.mjs; then
