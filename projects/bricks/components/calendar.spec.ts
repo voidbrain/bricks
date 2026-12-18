@@ -701,6 +701,68 @@ describe('BxCalendar planner (F-033-T10)', () => {
   });
 });
 
+// F-033-T38 (NERV F-221-T03): a night slot carries named icon-button actions and emits the chosen one with the slot.
+describe('BxCalendar night actions (F-033-T38)', () => {
+  const withActions: CalendarNightSlot = {
+    id: 'N-ACT',
+    date: '2026-12-08',
+    items: [],
+    hours: 6,
+    model: 'night',
+    actions: [
+      { id: 'pause', icon: 'pause', label: 'Pause' },
+      { id: 'stop', icon: 'stop', label: 'Stop' },
+    ],
+  };
+  const plain: CalendarNightSlot = {
+    id: 'N-PLAIN',
+    date: '2026-12-09',
+    items: [],
+    hours: 4,
+    model: 'night',
+  };
+  function calendar(inputs: Record<string, unknown> = {}) {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-08');
+    f.componentRef.setInput('nightSlots', [withActions, plain]);
+    for (const [k, v] of Object.entries(inputs)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    const chosen: { action: string; slot: CalendarNightSlot }[] = [];
+    const selected: string[] = [];
+    f.componentInstance.nightAction.subscribe((e) => chosen.push(e));
+    f.componentInstance.nightSelect.subscribe((n) => selected.push(n.id));
+    return { el: f.nativeElement as HTMLElement, chosen, selected };
+  }
+
+  it('draws a named icon button per action on the slot in the week, the month and the planner', () => {
+    for (const inputs of [{}, { view: 'month' }, { planner: true }]) {
+      const { el } = calendar(inputs);
+      const buttons = el.querySelectorAll('[data-cal-night-action]');
+      expect([...buttons].map((b) => b.getAttribute('data-cal-night-action'))).toEqual([
+        'pause',
+        'stop',
+      ]);
+      const names = [...buttons].map((b) => b.querySelector('button')!.getAttribute('aria-label'));
+      expect(names).toEqual(['Pause', 'Stop']);
+    }
+  });
+
+  it('emits nightAction with the action id and the slot, and not nightSelect', () => {
+    for (const inputs of [{}, { view: 'month' }, { planner: true }]) {
+      const { el, chosen, selected } = calendar(inputs);
+      el.querySelector<HTMLButtonElement>('[data-cal-night-action="stop"] button')!.click();
+      expect(chosen).toEqual([{ action: 'stop', slot: withActions }]);
+      expect(selected).toEqual([]);
+    }
+  });
+
+  it('a slot without actions draws none', () => {
+    const { el } = calendar({ nightSlots: [plain], anchorDate: '2026-12-09' });
+    expect(el.querySelector('[data-cal-night="N-PLAIN"]')).not.toBeNull();
+    expect(el.querySelector('[data-cal-night-action]')).toBeNull();
+  });
+});
+
 // F-033-T13 (NERV F-181-T10): a session or a night itself is clickable, so the host opens its group panel.
 describe('BxCalendar session and night select (F-033-T13)', () => {
   const sessions: CalendarSession[] = [

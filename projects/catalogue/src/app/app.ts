@@ -1544,6 +1544,7 @@ const SPRITE =
         (slotSelect)="calendarEvent.set('free: ' + $event.id)"
         (sessionSelect)="calendarEvent.set('session: ' + $event.id)"
         (nightSelect)="calendarEvent.set('night: ' + $event.id)"
+        (nightAction)="calendarEvent.set('night action: ' + $event.action + ' ' + $event.slot.id)"
       />
       <p class="hint" data-testid="calendar-events">{{ calendarEvent() || 'no item yet' }}</p>
       <h4>Draft steps in a night, in Italian (F-029-T14)</h4>
@@ -3796,6 +3797,12 @@ export class App {
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+      // F-033-T38: named icon-button actions on a night, English.
+      actions: [
+        { id: 'pause', icon: 'pause', label: 'Pause' },
+        { id: 'stop', icon: 'stop', label: 'Stop' },
+        { id: 'resume', icon: 'play', label: 'Resume' },
+      ],
     },
   ];
   /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
@@ -3809,6 +3816,12 @@ export class App {
       ],
       hours: 4,
       model: 'locale',
+      // F-033-T38: the same actions in Italian.
+      actions: [
+        { id: 'pause', icon: 'pause', label: 'Pausa' },
+        { id: 'stop', icon: 'stop', label: 'Ferma' },
+        { id: 'resume', icon: 'play', label: 'Riprendi' },
+      ],
     },
   ];
   protected readonly calendarMarks = signal<readonly CalendarDayMark[]>([
