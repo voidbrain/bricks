@@ -212,7 +212,7 @@ test.describe('catalogue', () => {
     failPastHalfBudget();
     // The whole catalogue in four themes takes about 30 s of axe on the CI runner (30.15 s on main on 2026-12-11), at
     // the default limit; each new sample tipped it over (F-006-T19's card in CI run 48707887613).
-    test.beforeEach(() => test.setTimeout(90_000));
+    test.beforeEach(() => test.setTimeout(process.env['CI'] ? 120_000 : 90_000)); // B-073-T03
     const wholePageViolations = async (page: Page, section: string | null) => {
       const builder = new AxeBuilder({ page }).withTags([
         'wcag2a',
@@ -2657,6 +2657,8 @@ test.describe('catalogue', () => {
     }
   });
 
+  // B-082-T01: one test per theme (each three axe passes), like the other every-theme groups: the twelve passes in one
+  // test went past 90 s on loaded CI runners (train #483, #416, train #492).
   // F-053-T01: one test per theme, as B-051 split the whole-page axe run: in one test, the fifth theme (blueprint)
   // took the fifteen axe runs past the 30 s limit on CI (runs 49453467566, 49467582203, 49475761999).
   test.describe('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', () => {
