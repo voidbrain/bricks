@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-033-T40",
+  "parent": "F-033",
+  "title": "bx-river's train head shows a progress bar of the train's CI jobs (N/M done, running or failed job)",
+  "goal": "A segmented bar in bx-river's train head, one segment per CI job, with a label the host words",
+  "status": "planned",
+  "acceptance": [
+    "Owner asked 2026-12-18 in chat: should the train say 7/8 done, running this, or at least a progress bar like GitHub's with completed green, red, running? Not a duplicate: NERV F-191-T03/T13 (closed) give the train band each job's state in words, NERV F-181-T46 (#1949) gives a PR chip 'checks 4 of 6', NERV F-238 is the nearby record; Bricks F-033 train parts have no bar",
+    "bx-river's train head draws a segmented bar, one segment per CI job: passed green, failed red with a cross mark (never colour alone), running animated (no animation under prefers-reduced-motion), queued or waiting grey; beside it the label 'N/M done · running: <job>' or '· failed: <job>', words supplied by the host (en/it)",
+    "The bar has role=progressbar (or an equivalent accessible name) with value now, min and max; spec failing first, axe clean in every theme, readable at 320 px; the record's PR and a Bricks release are named for NERV to adopt"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
