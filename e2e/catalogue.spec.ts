@@ -2656,33 +2656,32 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', async ({
-    page,
-  }) => {
-    // Twelve axe passes over the whole catalogue: past 30 s on CI runners (B-068).
-    test.setTimeout(90_000);
-    for (const theme of THEMES) {
-      const search = page.locator(
-        `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
-      );
-      const box = search.getByRole('combobox', { name: 'Search' });
-      const axe = async () =>
-        (
-          await new AxeBuilder({ page })
-            .include(`section[data-bx-theme="${theme}"] [data-testid="search-popover"]`)
-            .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-            .analyze()
-        ).violations.map((v) => v.id);
-      expect(await axe(), `${theme} closed`).toEqual([]);
-      await box.fill('zzzz');
-      await expect(box).toHaveAttribute('aria-expanded', 'true');
-      await expect(search.getByText('No results')).toBeVisible();
-      expect(await axe(), `${theme} no result`).toEqual([]);
-      await box.fill('river');
-      await expect(search.getByRole('listbox', { name: 'Results' })).toBeVisible();
-      expect(await axe(), `${theme} results`).toEqual([]);
-      await page.keyboard.press('Escape');
-    }
+  // B-082-T01: one test per theme (each three axe passes), like the other every-theme groups: the twelve passes in one
+  // test went past 90 s on loaded CI runners (train #483, #416, train #492).
+  test.describe('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', () => {
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const search = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="search-popover"]`,
+        );
+        const box = search.getByRole('combobox', { name: 'Search' });
+        const axe = async () =>
+          (
+            await new AxeBuilder({ page })
+              .include(`section[data-bx-theme="${theme}"] [data-testid="search-popover"]`)
+              .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+              .analyze()
+          ).violations.map((v) => v.id);
+        expect(await axe(), `${theme} closed`).toEqual([]);
+        await box.fill('zzzz');
+        await expect(box).toHaveAttribute('aria-expanded', 'true');
+        await expect(search.getByText('No results')).toBeVisible();
+        expect(await axe(), `${theme} no result`).toEqual([]);
+        await box.fill('river');
+        await expect(search.getByRole('listbox', { name: 'Results' })).toBeVisible();
+        expect(await axe(), `${theme} results`).toEqual([]);
+        await page.keyboard.press('Escape');
+      });
   });
 
   test('search popover (F-035-T01): at 320 px the popover fits the phone', async ({ page }) => {
