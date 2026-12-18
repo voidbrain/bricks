@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 257.25 h agent + 0.25 h owner across 160 open steps of 46 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 258.75 h agent + 0.25 h owner across 163 open steps of 46 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -109,48 +109,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-073"></a>[🐞 B-073](#top)
-
-**Browser tests that run axe in every theme time out at Playwright's default 30 s on busy CI runners**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | On 2026-12-16 most open PRs and merge train #460 failed the browser suite on one or two tests that run axe in every theme, each a different test from run to run: group panel item actions (F-072-T01), board version 2 (F-054-T01), board shapes (F-054-T05), night chips (B-044-T02), B-048-T01 chart series, F-006-T25 tooltip, every Theme · Mode · Accent, bx-gantt (F-029-T05). Each failed with "Test timeout of 30000ms exceeded" inside an axe pass or the key press after it; all pass locally and on rerun. Cause (measured for B-069 and B-070): every AxeBuilder.analyze() reads the whole catalogue, about 40,000 elements, whatever it includes, so a test with one pass per theme spends most of its 30 s in axe on a busy runner (suite 1.1 h) |
-| **Reproduce** | gh run view 49790423919 -R voidbrain/bricks --log-failed (train #460): catalogue.spec.ts:2208 and :4551. Not reproduced locally |
-| **Check** | The browser suite passes in 10 consecutive CI runs with no timeout in an axe test; no assertion skipped or loosened |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-073-t01"></a>B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded |
-| 🟢 Small | <a id="b-073-t02"></a>B-073-T02 — The four every-theme axe tests outside the catalogue keep CI's 90 s budget instead of their own 60 s | — | 0 h | 0.25 h | Planned | library | [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.75 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-073.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded · B-073-T02: [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
 ### <a id="b-053"></a>[🐞 B-053](#top)
 
 **bx-river's line routing takes about 28 s per route on a river with a thousand milestones**
@@ -187,6 +145,50 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-13 |
 | Verification | Pending |
 | Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### <a id="b-073"></a>[🐞 B-073](#top)
+
+**Browser tests that run axe in every theme time out at Playwright's default 30 s on busy CI runners**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | On 2026-12-16 most open PRs and merge train #460 failed the browser suite on one or two tests that run axe in every theme, each a different test from run to run: group panel item actions (F-072-T01), board version 2 (F-054-T01), board shapes (F-054-T05), night chips (B-044-T02), B-048-T01 chart series, F-006-T25 tooltip, every Theme · Mode · Accent, bx-gantt (F-029-T05). Each failed with "Test timeout of 30000ms exceeded" inside an axe pass or the key press after it; all pass locally and on rerun. Cause (measured for B-069 and B-070): every AxeBuilder.analyze() reads the whole catalogue, about 40,000 elements, whatever it includes, so a test with one pass per theme spends most of its 30 s in axe on a busy runner (suite 1.1 h) |
+| **Reproduce** | gh run view 49790423919 -R voidbrain/bricks --log-failed (train #460): catalogue.spec.ts:2208 and :4551. Not reproduced locally |
+| **Check** | The browser suite passes in 10 consecutive CI runs with no timeout in an axe test; no assertion skipped or loosened |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-073-t01"></a>B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded |
+| 🟢 Small | <a id="b-073-t02"></a>B-073-T02 — The four every-theme axe tests outside the catalogue keep CI's 90 s budget instead of their own 60 s | — | 0 h | 0.25 h | Planned | — | — | library | [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded |
+| 🟢 Small | <a id="b-073-t03"></a>B-073-T03 — CI's per-test browser budget rises from 90 s to 120 s, with the explicit 90 s overrides; local runs unchanged | — | 0 h | 0.25 h | Planned | — | [B-073-T04](#b-073-t04) | library | [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded |
+| 🟢 Small | <a id="b-073-t04"></a>B-073-T04 — Measure the slowest every-theme browser tests after #331 and split them per theme | — | 0 h | 1 h | Planned | [B-073-T03](#b-073-t03) | — | library | [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h | 0 of 4 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-073.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded · B-073-T02: [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded · B-073-T03: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded · B-073-T04: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 
@@ -1060,6 +1062,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-17 |
 | Verification | Pending |
 | Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### <a id="b-083"></a>[🐞 B-083](#top)
+
+**The catalogue app unit test renders the whole catalogue past vitest's 5 s on CI**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-083-T01 — Give the catalogue app unit test a 30 s budget, every assertion kept (Planned).
+
+| | |
+|---|---|
+| **Issue** | projects/catalogue/src/app/app.spec.ts renders every theme's whole catalogue in one test under vitest's default 5 s; it timed out in verify on train #490 (run with #486, #485, #331) and train #494 (#488, #489, #487, #416, #410), breaking both trains. |
+| **Reproduce** | CI verify job on a loaded runner: 'TestTimeoutError: Test timed out in 5000ms' at app.spec.ts:6; locally it passes in a few seconds. |
+| **Check** | The test has a budget that fits the whole catalogue on CI (30 s) with every assertion kept, and verify passes on the next trains |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-083-t01"></a>B-083-T01 — Give the catalogue app unit test a 30 s budget, every assertion kept | — | 0 h | 0.25 h | Planned | library | [PR #496](https://github.com/voidbrain/bricks/pull/496) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-083.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-083-T01: [PR #496](https://github.com/voidbrain/bricks/pull/496) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
 
 </details>
 
@@ -3063,9 +3106,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-082-T01 — Find the slow step of the search popover axe test from a CI trace and make it fit its budget (Planned).
+💻 **→** Next: B-082-T01 — Find the slow step of the search popover axe test from a CI trace and make it fit its budget (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3077,7 +3120,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-082-t01"></a>B-082-T01 — Find the slow step of the search popover axe test from a CI trace and make it fit its budget | — | 0 h | 1 h | Planned | library | [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded |
+| 🟢 Small | <a id="b-082-t01"></a>B-082-T01 — Find the slow step of the search popover axe test from a CI trace and make it fit its budget | — | 0 h | 1 h | Implemented; verification pending | library | [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded; [PR #498](https://github.com/voidbrain/bricks/pull/498) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -3087,7 +3130,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-082-T01: [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded. — |
+| PR / evidence | Steps: B-082-T01: [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded; [PR #498](https://github.com/voidbrain/bricks/pull/498) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
