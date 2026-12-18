@@ -7742,13 +7742,13 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       await expect(gantt.locator('[data-testid="bx-gantt-bar"]')).toHaveCount(3);
       await gantt.locator('[data-gantt-group="Library"]').click();
       await expect(gantt.locator('[data-testid="bx-gantt-summary"]')).toHaveCount(1);
       await gantt.locator('[data-gantt-group="Library"]').click();
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -7759,7 +7759,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     for (const theme of THEMES) {
-      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       await expect(gantt.locator('.bx-gantt-item-label')).toHaveText([
         'G-01',
         '🧱 G-02',
@@ -7777,7 +7777,7 @@ test.describe('catalogue', () => {
       await expect(popover).toContainText(
         'Core tokens for every theme, with their contrast checks',
       );
-      await expect(popover).toContainText('2026-12-07T09:00 – 2026-12-10');
+      await expect(popover).toContainText('7 Dec 2026, 09:00 – 10 Dec 2026');
       await page.mouse.move(0, 0);
       await expect(popover).toHaveCount(0);
       // Keyboard: focus opens them, Escape closes them and focus stays on the bar.
@@ -7790,7 +7790,7 @@ test.describe('catalogue', () => {
         (await popover.getAttribute('id'))!,
       );
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(
@@ -7813,13 +7813,13 @@ test.describe('catalogue', () => {
           page,
         }) => {
           await page.setViewportSize({ width, height: 900 });
-          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
           await gantt.locator('[data-gantt-group="Library"]').click();
           const end = gantt.getByRole('img', { name: 'Library ends 14 Dec 2026' });
           await expect(end).toBeVisible();
           await expect(end).toHaveAttribute('title', 'Library ends 14 Dec 2026');
           const results = await new AxeBuilder({ page })
-            .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+            .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(
@@ -7837,7 +7837,7 @@ test.describe('catalogue', () => {
       for (const theme of THEMES)
         test(`in ${theme} at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
-          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
           // Library is the second area (its colour, solid), Docs the seventh (the first colour again, striped)
           await expect(gantt.locator('[data-testid="bx-gantt-swatch"]')).toHaveCount(2);
           await expect(
@@ -7852,7 +7852,7 @@ test.describe('catalogue', () => {
             gantt.locator('[data-testid="bx-gantt-summary"][data-area-pattern="stripe"]'),
           ).toHaveCount(1);
           const results = await new AxeBuilder({ page })
-            .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+            .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(
@@ -7870,7 +7870,7 @@ test.describe('catalogue', () => {
       for (const theme of THEMES)
         test(`in ${theme} at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
-          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+          const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
           const filter = gantt.locator('.bx-gantt-controls > [bx-gantt-actions]');
           await expect(filter).toBeVisible();
           await filter.click();
@@ -7885,7 +7885,7 @@ test.describe('catalogue', () => {
           expect(head.overflow, `${theme} at ${width}`).toBeLessThanOrEqual(0);
           expect(head.filter, `${theme} at ${width}`).toBeLessThanOrEqual(head.right + 0.5);
           const results = await new AxeBuilder({ page })
-            .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+            .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
             .analyze();
           expect(
@@ -7895,12 +7895,55 @@ test.describe('catalogue', () => {
         });
   });
 
+  test('bx-gantt in Italian: no English word, dates in words, a swatch only on the area row, axe in every theme (F-029-T12)', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt[lang="it"]`);
+      await expect(gantt.locator('[data-gantt-zoom]')).toHaveText([
+        'Giorno',
+        'Settimana',
+        'Mese',
+        '3 mesi',
+        '6 mesi',
+        'Tutto',
+      ]);
+      await expect(gantt.locator('.bx-gantt-axis-label')).toHaveText('Gruppo / Voce');
+      await expect(gantt.locator('[data-testid="bx-gantt-swatch"]')).toHaveCount(1);
+      await expect(
+        gantt.locator('[data-gantt-group="Library"] [data-testid="bx-gantt-swatch"]'),
+      ).toHaveCount(1);
+      await gantt.locator('[data-testid="bx-gantt-bar"]').first().hover();
+      await expect(gantt.locator('[data-testid="bx-gantt-popover"]')).toContainText(
+        '7 dic 2026, 09:00 – 10 dic 2026',
+      );
+      await page.mouse.move(0, 0);
+      await gantt.locator('[data-gantt-zoom="week"]').click();
+      await expect(gantt.getByRole('button', { name: 'Oggi' })).toBeVisible();
+      const text = await gantt.innerText();
+      for (const word of ['Group', 'Item', 'Timeline', 'Table', 'Week', 'Today', 'Next', '2026-12'])
+        expect(text, `${theme}: ${word}`).not.toContain(word);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] bx-gantt[lang="it"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+      await gantt.locator('[data-testid="bx-gantt-view-table"]').click();
+      await expect(gantt.locator('th')).toHaveText(['Gruppo', 'Voce', 'Inizio', 'Fine']);
+      await gantt.locator('[data-gantt-zoom="all"]').click();
+      await gantt.locator('[data-testid="bx-gantt-view-chart"]').click();
+    }
+  });
+
   test('bx-gantt: readable ticks, Previous/Today/Next, a sticky date header and label column, axe in every theme (F-029-T01)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
-      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       const ticks = gantt.locator('.bx-gantt-tick');
       await gantt.locator('[data-gantt-zoom="week"]').click();
       await expect(ticks.first()).toHaveText('Mon 7');
@@ -7917,7 +7960,7 @@ test.describe('catalogue', () => {
       const box = gantt.locator('.bx-gantt-scroll');
       expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -7928,7 +7971,7 @@ test.describe('catalogue', () => {
       await expect(gantt.locator('[data-gantt-nav]')).toHaveCount(0);
     }
     // The date header stays at the top of the box while the rows scroll under it.
-    const gantt = page.locator('section[data-bx-theme="base"] bx-gantt');
+    const gantt = page.locator('section[data-bx-theme="base"] bx-gantt:not([lang])');
     const box = gantt.locator('.bx-gantt-scroll');
     await gantt.evaluate((el) =>
       (el as HTMLElement).style.setProperty('--bx-gantt-max-height', '90px'),
@@ -7964,7 +8007,7 @@ test.describe('catalogue', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of THEMES) {
-      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt`);
+      const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       const ticks = gantt.locator('.bx-gantt-tick');
       await gantt.locator('[data-gantt-zoom="day"]').click();
       await gantt.getByRole('button', { name: 'Today' }).click();
@@ -7982,7 +8025,7 @@ test.describe('catalogue', () => {
         /left: 0%/,
       );
       const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-gantt`)
+        .include(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -8013,7 +8056,7 @@ test.describe('catalogue', () => {
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       const section = page.locator('section[data-bx-theme="base"]');
-      const gantt = section.locator('bx-gantt');
+      const gantt = section.locator('bx-gantt:not([lang])');
       await expect.poll(() => order(gantt)).toEqual(START);
       // G-02's bar over G-01's row: it lands before G-01, marked as a draft in words; the drop opens nothing.
       await drag(
@@ -8082,7 +8125,7 @@ test.describe('catalogue', () => {
       // Docs, left with no bar in the host's draft, is gone; the handle keeps the focus.
       await expect(gantt.locator('[data-gantt-handle="G-03"]')).toBeFocused();
       const results = await new AxeBuilder({ page })
-        .include(`${where} bx-gantt`)
+        .include(`${where} bx-gantt:not([lang])`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
       expect(
@@ -8098,7 +8141,7 @@ test.describe('catalogue', () => {
         }) => {
           await page.setViewportSize({ width, height: 900 });
           const where = `section[data-bx-theme="${theme}"]`;
-          await keyboardMove(page, page.locator(`${where} bx-gantt`), where);
+          await keyboardMove(page, page.locator(`${where} bx-gantt:not([lang])`), where);
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
           );
@@ -8121,7 +8164,11 @@ test.describe('catalogue', () => {
                 .map((a) => a.finished.catch(() => undefined)),
             ),
           );
-          await keyboardMove(page, preview.locator('bx-gantt'), '[data-testid="variant-preview"]');
+          await keyboardMove(
+            page,
+            preview.locator('bx-gantt:not([lang])'),
+            '[data-testid="variant-preview"]',
+          );
         });
   });
 
