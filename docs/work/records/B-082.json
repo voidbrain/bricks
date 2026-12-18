@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-082",
+  "kind": "bug",
+  "title": "The search popover every-theme axe test still passes its 90 s budget on CI",
+  "priority": "P3",
+  "opened": "2026-12-18",
+  "reviewed": "2026-12-18"
+}
