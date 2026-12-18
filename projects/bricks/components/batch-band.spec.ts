@@ -673,7 +673,7 @@ describe('BxBatchBand edge pattern and fold marker (F-033-T30)', () => {
     const card = el.querySelector('.bx-bb-stack > bx-step-card')!;
     expect(card.getAttribute('data-edge-pattern')).toBe('stripe');
     const summary = el.querySelector('.bx-bb-stack bx-disclosure summary')!;
-    expect(summary.lastElementChild?.classList.contains('chevron')).toBe(true);
+    expect(summary.lastElementChild?.classList.contains('bx-disclosure-chevron')).toBe(true);
   });
 });
 

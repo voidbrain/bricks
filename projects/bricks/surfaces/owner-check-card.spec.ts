@@ -69,23 +69,28 @@ async function card() {
   const fixture = TestBed.createComponent(CardHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const send = () => el.querySelector<HTMLButtonElement>('bx-button.send button')!;
+  const send = () =>
+    el.querySelector<HTMLButtonElement>('bx-button.bx-owner-check-card-send button')!;
   return { fixture, el, host: fixture.componentInstance, send };
 }
 
 describe('owner check card (F-021-T05)', () => {
   it('lists the commands as code with a named Copy button each, then the expected result', async () => {
     const { el, host } = await card();
-    const commands = [...el.querySelectorAll('ol.commands li')];
+    const commands = [...el.querySelectorAll('ol.bx-owner-check-card-commands li')];
     expect(commands.map((c) => c.querySelector('code')?.textContent)).toEqual([
       'ping -c 1 relay.example.test',
       'curl -s http://relay.example.test/health',
     ]);
-    const copy = commands[1]!.querySelector<HTMLButtonElement>('bx-button.copy button')!;
+    const copy = commands[1]!.querySelector<HTMLButtonElement>(
+      'bx-button.bx-owner-check-card-copy button',
+    )!;
     expect(copy.getAttribute('aria-label')).toBe('Copy command 2');
     copy.click();
     expect(host.copies).toEqual(['curl -s http://relay.example.test/health']);
-    expect(el.querySelector('.expected')?.textContent?.trim()).toBe('One reply, then {"ok":true}.');
+    expect(el.querySelector('.bx-owner-check-card-expected')?.textContent?.trim()).toBe(
+      'One reply, then {"ok":true}.',
+    );
   });
 
   it('emits Pass or Fail with the note, once a result is picked', async () => {
@@ -112,9 +117,9 @@ describe('owner check card (F-021-T05)', () => {
     await fixture.whenStable();
     expect(send().textContent?.trim()).toBe('Invia');
     expect(el.textContent).toContain('Riuscito');
-    expect(el.querySelector('bx-button.copy button')?.getAttribute('aria-label')).toBe(
-      'Copia il comando 1',
-    );
+    expect(
+      el.querySelector('bx-button.bx-owner-check-card-copy button')?.getAttribute('aria-label'),
+    ).toBe('Copia il comando 1');
     expect(el.querySelector('img')).toBeNull();
     host.surface.set({
       version: 1,
@@ -143,7 +148,7 @@ describe('bx-surface owner check (F-021-T05)', () => {
     const el: HTMLElement = fixture.nativeElement;
     el.querySelector<HTMLInputElement>('input[type=radio][value="pass"]')!.click();
     await fixture.whenStable();
-    el.querySelector<HTMLButtonElement>('bx-button.send button')!.click();
+    el.querySelector<HTMLButtonElement>('bx-button.bx-owner-check-card-send button')!.click();
     expect(fixture.componentInstance.answers).toEqual([
       { component: 'nerv-owner-check-card', answer: { result: 'pass', note: null } },
     ]);

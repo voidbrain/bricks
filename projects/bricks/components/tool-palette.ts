@@ -73,17 +73,17 @@ let nextToolPaletteId = 0;
   },
   template: `
     <div
-      class="strip"
+      class="bx-tool-palette-strip"
       role="radiogroup"
       [attr.aria-label]="label()"
       [attr.aria-orientation]="orientation()"
     >
       @for (tool of tools(); track tool.id; let i = $index) {
-        <div class="tool" (mouseenter)="tip.set(tool.id)" (mouseleave)="tip.set(null)">
+        <div class="bx-tool-palette-tool" (mouseenter)="tip.set(tool.id)" (mouseleave)="tip.set(null)">
           <input
             #radio
             type="radio"
-            class="radio"
+            class="bx-tool-palette-radio"
             [name]="groupName"
             [value]="tool.id"
             [checked]="tool.id === value()"
@@ -98,7 +98,7 @@ let nextToolPaletteId = 0;
           <bx-icon [name]="tool.icon" />
           <span
             #tipEl
-            class="tip"
+            class="bx-tool-palette-tip"
             role="tooltip"
             [id]="groupName + '-tip-' + i"
             [hidden]="tip() !== tool.id"
@@ -118,7 +118,7 @@ let nextToolPaletteId = 0;
       display: inline-block;
       max-inline-size: 100%;
     }
-    .strip {
+    .bx-tool-palette-strip {
       box-sizing: border-box;
       display: inline-flex;
       max-inline-size: 100%;
@@ -129,11 +129,11 @@ let nextToolPaletteId = 0;
       border-radius: var(--bx-control-radius);
       background: var(--bx-control-bg);
     }
-    :host([data-orientation='horizontal']) .strip {
+    :host([data-orientation='horizontal']) .bx-tool-palette-strip {
       flex-direction: row;
       flex-wrap: wrap;
     }
-    .tool {
+    .bx-tool-palette-tool {
       position: relative;
       display: inline-flex;
       align-items: center;
@@ -144,23 +144,23 @@ let nextToolPaletteId = 0;
       color: var(--bx-text);
     }
     @media (pointer: coarse) {
-      .tool {
+      .bx-tool-palette-tool {
         min-inline-size: 44px;
         min-block-size: 44px;
       }
     }
-    .radio {
+    .bx-tool-palette-radio {
       position: absolute;
       inset: 0;
       margin: 0;
       opacity: 0;
       cursor: pointer;
     }
-    .tool:has(.radio:checked) {
+    .bx-tool-palette-tool:has(.bx-tool-palette-radio:checked) {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .tool:has(.radio:checked)::after {
+    .bx-tool-palette-tool:has(.bx-tool-palette-radio:checked)::after {
       content: '';
       position: absolute;
       inset-inline: 25%;
@@ -169,14 +169,14 @@ let nextToolPaletteId = 0;
       border-radius: 1px;
       background: currentColor;
     }
-    .tool:has(.radio:focus-visible) {
+    .bx-tool-palette-tool:has(.bx-tool-palette-radio:focus-visible) {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .tool bx-icon {
+    .bx-tool-palette-tool bx-icon {
       pointer-events: none;
     }
-    .tip {
+    .bx-tool-palette-tip {
       position: absolute;
       z-index: 1;
       left: calc(100% + var(--bx-space-2));
@@ -195,12 +195,12 @@ let nextToolPaletteId = 0;
       line-height: var(--bx-line-height-tight);
       pointer-events: none;
     }
-    :host([data-orientation='horizontal']) .tip {
+    :host([data-orientation='horizontal']) .bx-tool-palette-tip {
       left: 0;
       inset-block-start: calc(100% + var(--bx-space-2));
       transform: none;
     }
-    .tip[hidden] {
+    .bx-tool-palette-tip[hidden] {
       display: none;
     }
     kbd {

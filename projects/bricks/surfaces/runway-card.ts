@@ -46,41 +46,41 @@ const ENGLISH: RunwayLabels = {
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-runway-card-title">{{ v.title }}</h3>
       @if (!v.valid) {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-runway-card-muted">{{ l.invalid }}</p>
       } @else {
         @if (v.projects.length) {
-          <ul class="projects">
+          <ul class="bx-runway-card-projects">
             @for (p of v.projects; track p.name) {
-              <li class="project">
-                <span class="name">{{ p.name }}</span>
-                <span class="hours">{{ hoursText(p.agentHours, p.atLeast) }}</span>
+              <li class="bx-runway-card-project">
+                <span class="bx-runway-card-name">{{ p.name }}</span>
+                <span class="bx-runway-card-hours">{{ hoursText(p.agentHours, p.atLeast) }}</span>
                 @if (p.blocks.length) {
-                  <ul class="blocks">
+                  <ul class="bx-runway-card-blocks">
                     @for (b of p.blocks; track b.kind + b.id) {
-                      <li class="block">
-                        <span class="kind">{{ l.kinds[b.kind] + ': ' }}</span><span>{{ b.id }}</span>
+                      <li class="bx-runway-card-block">
+                        <span class="bx-runway-card-kind">{{ l.kinds[b.kind] + ': ' }}</span><span>{{ b.id }}</span>
                       </li>
                     }
                   </ul>
                 }
                 @if (p.unblockOwnerHours !== null) {
-                  <span class="unblock">{{ number(p.unblockOwnerHours) }} {{ l.ownerHoursUnblock }}</span>
+                  <span class="bx-runway-card-unblock">{{ number(p.unblockOwnerHours) }} {{ l.ownerHoursUnblock }}</span>
                 }
               </li>
             }
           </ul>
         } @else {
-          <p class="muted">{{ l.empty }}</p>
+          <p class="bx-runway-card-muted">{{ l.empty }}</p>
         }
         @if (v.idle.length) {
-          <div class="idle">
-            <h4 class="idle-title">{{ l.idle }}</h4>
+          <div class="bx-runway-card-idle">
+            <h4 class="bx-runway-card-idle-title">{{ l.idle }}</h4>
             <ul>
               @for (i of v.idle; track i.name) {
                 <li>
-                  <span class="name">{{ i.name }}</span>: <span class="muted">{{ i.reason }}</span>
+                  <span class="bx-runway-card-name">{{ i.name }}</span>: <span class="bx-runway-card-muted">{{ i.reason }}</span>
                 </li>
               }
             </ul>
@@ -90,7 +90,7 @@ const ENGLISH: RunwayLabels = {
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-runway-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
@@ -102,38 +102,38 @@ const ENGLISH: RunwayLabels = {
       display: grid;
       gap: var(--bx-space-2);
     }
-    .project {
+    .bx-runway-card-project {
       display: grid;
       gap: var(--bx-space-1);
       padding-block: var(--bx-space-2);
       border-block-end: var(--bx-line-width) solid var(--bx-border);
       font-size: var(--bx-font-size-md);
     }
-    .name {
+    .bx-runway-card-name {
       font-weight: var(--bx-font-weight-medium);
     }
-    .hours {
+    .bx-runway-card-hours {
       font-variant-numeric: tabular-nums;
     }
-    .blocks {
+    .bx-runway-card-blocks {
       gap: var(--bx-space-1);
       padding-inline-start: var(--bx-space-3);
       font-size: var(--bx-font-size-sm);
     }
-    .kind,
-    .muted,
-    .unblock {
+    .bx-runway-card-kind,
+    .bx-runway-card-muted,
+    .bx-runway-card-unblock {
       color: var(--bx-text-muted);
     }
-    .unblock {
+    .bx-runway-card-unblock {
       font-size: var(--bx-font-size-sm);
     }
-    .idle-title {
+    .bx-runway-card-idle-title {
       margin: var(--bx-space-3) 0 var(--bx-space-2);
       font-size: var(--bx-font-size-md);
       font-weight: var(--bx-font-weight-medium);
     }
-    .muted {
+    .bx-runway-card-muted {
       margin: 0;
     }
   `,

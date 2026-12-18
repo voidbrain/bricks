@@ -202,7 +202,7 @@ const HOVER_GRACE_MS = 150;
             <button
               type="button"
               class="bx-wg-btn"
-              [class.active]="display() === 'draw'"
+              [class.bx-work-graph-active]="display() === 'draw'"
               [attr.aria-pressed]="display() === 'draw'"
               data-testid="bx-wg-view-draw"
               (click)="display.set('draw')"
@@ -212,7 +212,7 @@ const HOVER_GRACE_MS = 150;
             <button
               type="button"
               class="bx-wg-btn"
-              [class.active]="display() === 'text'"
+              [class.bx-work-graph-active]="display() === 'text'"
               [attr.aria-pressed]="display() === 'text'"
               data-testid="bx-wg-view-text"
               (click)="display.set('text')"
@@ -267,8 +267,8 @@ const HOVER_GRACE_MS = 150;
                   part="node"
                   role="group"
                   [attr.aria-label]="p.node.id + ' ' + p.node.label"
-                  [class.critical]="p.node.critical"
-                  [class.selected]="isSelected(p.node.id)"
+                  [class.bx-work-graph-critical]="p.node.critical"
+                  [class.bx-work-graph-selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
                   [attr.data-kind]="p.node.kind ?? null"
                   [attr.data-state]="p.node.state"
@@ -512,7 +512,7 @@ const HOVER_GRACE_MS = 150;
             </div>
           </ng-template>
         } @else if (display() === 'draw' && layoutMode() === 'tree') {
-          <ul class="bx-wg-list shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
+          <ul class="bx-wg-list bx-work-graph-shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
             @for (row of treeRows(); track row.node.id) {
               <li
                 class="bx-wg-item"
@@ -537,7 +537,7 @@ const HOVER_GRACE_MS = 150;
 
         <ul
           class="bx-wg-list"
-          [class.shown]="display() === 'text' || layoutMode() === 'list'"
+          [class.bx-work-graph-shown]="display() === 'text' || layoutMode() === 'list'"
           data-testid="bx-wg-text-list"
         >
           @for (row of orderedRows(); track row.node.id) {
@@ -874,7 +874,7 @@ const HOVER_GRACE_MS = 150;
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
     }
-    .bx-wg-btn.active {
+    .bx-wg-btn.bx-work-graph-active {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
@@ -937,7 +937,7 @@ const HOVER_GRACE_MS = 150;
       padding: 0;
       gap: var(--bx-space-2);
     }
-    .bx-wg-list.shown {
+    .bx-wg-list.bx-work-graph-shown {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
     }

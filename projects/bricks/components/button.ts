@@ -15,7 +15,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
   selector: 'bx-button',
   template: `
     <button
-      class="button"
+      class="bx-button"
       [type]="type()"
       [disabled]="disabled()"
       [attr.data-variant]="variant()"
@@ -34,7 +34,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
     :host {
       display: inline-block;
     }
-    .button {
+    .bx-button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -52,34 +52,34 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
-    .button[data-size='sm'] {
+    .bx-button[data-size='sm'] {
       gap: var(--bx-space-1);
       min-block-size: 24px;
       padding: var(--bx-control-padding-sm);
       font-size: var(--bx-font-size-sm);
     }
-    .button[data-variant='primary'] {
+    .bx-button[data-variant='primary'] {
       background: var(--bx-accent);
       border-color: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .button[data-variant='danger'] {
+    .bx-button[data-variant='danger'] {
       background: var(--bx-danger);
       border-color: var(--bx-danger);
       color: var(--bx-on-status);
     }
-    .button[data-variant='ghost'] {
+    .bx-button[data-variant='ghost'] {
       background: none;
       border-color: var(--bx-border);
       color: var(--bx-text);
     }
-    .button[data-on] {
+    .bx-button[data-on] {
       position: relative;
       background: var(--bx-accent);
       border-color: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .button[data-on]::after {
+    .bx-button[data-on]::after {
       content: '';
       position: absolute;
       inset-inline: 25%;
@@ -89,7 +89,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       background: currentColor;
     }
     /* Fades only into the disabled state: an enabled button reads at full contrast at once (B-026). */
-    .button:disabled {
+    .bx-button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
       transition: opacity var(--bx-duration-fast) var(--bx-easing-standard);

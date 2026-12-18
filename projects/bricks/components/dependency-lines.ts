@@ -82,7 +82,7 @@ let nextId = 0;
         role="button"
         cursor="pointer"
         tabindex="0"
-        [class.lit]="l.lit"
+        [class.bx-dependency-lines-lit]="l.lit"
         [attr.data-role]="l.role ?? null"
         [attr.data-line]="l.from + '->' + l.to"
         [attr.data-edge-kind]="l.kind ?? null"
@@ -104,7 +104,7 @@ let nextId = 0;
         <svg:path
           class="bx-wg-edge"
           part="edge"
-          [class.critical]="l.critical"
+          [class.bx-dependency-lines-critical]="l.critical"
           [attr.d]="l.d"
           [attr.marker-end]="'url(#' + arrow(l) + ')'"
         />
@@ -112,7 +112,7 @@ let nextId = 0;
     }
   `,
   styles: `
-    .bx-wg-line:is(.lit, :hover, :focus-visible) .bx-wg-edge {
+    .bx-wg-line:is(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
       stroke: var(--bx-accent);
       stroke-width: 2.5;
     }
@@ -121,7 +121,7 @@ let nextId = 0;
       stroke: var(--bx-border);
       stroke-width: 1.5;
     }
-    .bx-wg-edge.critical {
+    .bx-wg-edge.bx-dependency-lines-critical {
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
@@ -157,7 +157,7 @@ let nextId = 0;
       stroke-width: 1;
       stroke-dasharray: 1 3;
     }
-    .bx-wg-line[data-tone]:is(.lit, :hover, :focus-visible) .bx-wg-edge {
+    .bx-wg-line[data-tone]:is(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
       stroke-width: 4;
     }
     .bx-wg-arrow-ok {

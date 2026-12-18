@@ -110,10 +110,10 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       [attr.data-step-id]="item().id"
       [attr.data-waiting]="size() === 'full' && item().waiting ? '' : null"
       [attr.data-draft]="size() === 'block' && item().draft ? '' : null"
-      [class.selected]="selected()"
-      [class.critical]="item().critical === true"
-      [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
-      [class.fit]="fit()"
+      [class.bx-step-card-selected]="selected()"
+      [class.bx-step-card-critical]="item().critical === true"
+      [class.bx-step-card-has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
+      [class.bx-step-card-fit]="fit()"
       [style.--bx-sc-tone]="toneVar()"
       [attr.data-area-pattern]="size() === 'bar' ? (item().areaStyle?.pattern ?? null) : null"
     >
@@ -428,10 +428,10 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       color: var(--bx-text);
     }
     /* F-033-T29: a fitted full card (a slot card) is as tall as its content. */
-    .bx-sc[data-size='full'].fit {
+    .bx-sc[data-size='full'].bx-step-card-fit {
       min-block-size: 0;
     }
-    .bx-sc[data-size='full'].has-zone {
+    .bx-sc[data-size='full'].bx-step-card-has-zone {
       padding-inline-start: calc(var(--bx-space-2) + 20px);
     }
     /* F-033-T30 (owner 2026-12-14, "try area"): the edge carries the host's area pattern too, over the edge colour. */
@@ -522,7 +522,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc[data-state='locked']:not([data-size='bar']) {
       border-style: dashed;
     }
-    .bx-sc.selected,
+    .bx-sc.bx-step-card-selected,
     .bx-sc[data-role='focus'],
     .bx-sc[data-highlight='lineage'] {
       border-color: var(--bx-accent);

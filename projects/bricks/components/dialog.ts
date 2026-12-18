@@ -29,8 +29,8 @@ let nextDialogId = 0;
   template: `
     <dialog
       #dlg
-      class="dialog"
-      [class.side]="side()"
+      class="bx-dialog"
+      [class.bx-dialog-side]="side()"
       [style.--bx-dialog-side-width.px]="width()"
       [attr.aria-labelledby]="heading() ? headingId : null"
       [attr.aria-label]="heading() ? null : label()"
@@ -40,7 +40,7 @@ let nextDialogId = 0;
     >
       @if (side()) {
         <div
-          class="handle"
+          class="bx-dialog-handle"
           role="separator"
           tabindex="0"
           aria-orientation="vertical"
@@ -53,12 +53,12 @@ let nextDialogId = 0;
           (pointermove)="onHandleMove($event)"
         ></div>
       }
-      <div class="box">
+      <div class="bx-dialog-box">
         @if (heading()) {
-          <h2 class="heading" [id]="headingId">{{ heading() }}</h2>
+          <h2 class="bx-dialog-heading" [id]="headingId">{{ heading() }}</h2>
         }
-        <div class="body"><ng-content /></div>
-        <div class="actions"><ng-content select="[bx-dialog-actions]" /></div>
+        <div class="bx-dialog-body"><ng-content /></div>
+        <div class="bx-dialog-actions"><ng-content select="[bx-dialog-actions]" /></div>
       </div>
     </dialog>
   `,
@@ -66,7 +66,7 @@ let nextDialogId = 0;
     :host {
       display: contents;
     }
-    .dialog {
+    .bx-dialog {
       padding: 0;
       border: 0;
       background: transparent;
@@ -74,7 +74,7 @@ let nextDialogId = 0;
       inline-size: min(var(--bx-dialog-width), calc(100vw - 2 * var(--bx-space-4)));
       max-inline-size: none;
     }
-    .dialog.side {
+    .bx-dialog.bx-dialog-side {
       position: fixed;
       inset-block: 0;
       inset-inline: auto 0;
@@ -84,7 +84,7 @@ let nextDialogId = 0;
       block-size: 100%;
       max-block-size: none;
     }
-    .side .box {
+    .bx-dialog-side .bx-dialog-box {
       box-sizing: border-box;
       block-size: 100%;
       overflow: auto;
@@ -93,7 +93,7 @@ let nextDialogId = 0;
       border-inline-end: 0;
       border-radius: 0;
     }
-    .handle {
+    .bx-dialog-handle {
       position: absolute;
       inset-block: 0;
       inset-inline-start: calc(-1 * var(--bx-space-3));
@@ -101,22 +101,22 @@ let nextDialogId = 0;
       cursor: col-resize;
       touch-action: none;
     }
-    .handle:focus-visible {
+    .bx-dialog-handle:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
     @media (max-width: 479.98px) {
-      .dialog.side {
+      .bx-dialog.bx-dialog-side {
         inline-size: 100%;
       }
-      .handle {
+      .bx-dialog-handle {
         display: none;
       }
     }
-    .dialog::backdrop {
+    .bx-dialog::backdrop {
       background: var(--bx-dialog-backdrop);
     }
-    .box {
+    .bx-dialog-box {
       display: grid;
       gap: var(--bx-dialog-gap);
       padding: var(--bx-dialog-padding);
@@ -124,23 +124,23 @@ let nextDialogId = 0;
       border-radius: var(--bx-dialog-radius);
       background: var(--bx-dialog-bg);
     }
-    .heading {
+    .bx-dialog-heading {
       margin: 0;
       font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-lg);
       line-height: var(--bx-line-height-tight);
     }
-    .body {
+    .bx-dialog-body {
       min-inline-size: 0;
       overflow-wrap: anywhere;
     }
-    .actions {
+    .bx-dialog-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--bx-space-2);
     }
-    .actions:empty {
+    .bx-dialog-actions:empty {
       display: none;
     }
   `,
