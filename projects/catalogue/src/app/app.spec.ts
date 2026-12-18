@@ -3,6 +3,7 @@ import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { App } from './app';
 
 describe('catalogue', () => {
+  // B-083-T01: the whole catalogue in every theme rendered in one test passed vitest's 5 s on loaded CI runners.
   it('shows every surface sample in each of the four themes and in the variant preview', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -27,5 +28,5 @@ describe('catalogue', () => {
       expect(section.querySelector('[data-testid=table-demo] bx-filter-bar')).not.toBeNull();
       expect(section.querySelector('[data-testid=table-demo] bx-data-table')).not.toBeNull();
     }
-  });
+  }, 30_000);
 });
