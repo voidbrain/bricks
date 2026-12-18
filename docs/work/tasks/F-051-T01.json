@@ -4,9 +4,10 @@
   "parent": "F-051",
   "title": "bx-toolbar and bx-toolbar-group",
   "goal": "bx-toolbar and bx-toolbar-group",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "bx-toolbar with bx-toolbar-group children: role=toolbar, one row, groups apart by a themed separator and token gap, wraps a whole group (never splits one) only when the row is out of room, arrow keys move between controls (roving tabindex), Home and End; holds icon buttons, toggles, selects and inputs with labels beside them (not above); catalogue in every theme, axe, 1440 and 390 px; spec failing first"
+    "bx-toolbar with bx-toolbar-group children: role=toolbar, one row, groups apart by a themed separator and token gap, wraps a whole group (never splits one) only when the row is out of room, arrow keys move between controls (roving tabindex), Home and End; holds icon buttons, toggles, selects and inputs with labels beside them (not above); catalogue in every theme, axe, 1440 and 390 px; spec failing first",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): status reconciled, no code change. Implemented on 2026-12-12 and the step's status was left planned: failing spec 2fe61114, component c963cd9f (bx-toolbar and bx-toolbar-group: role=toolbar, themed separator and gap tokens, whole groups wrap, roving tabindex with arrows, Home and End); browser test 'F-051-T01: bx-toolbar keeps its groups on one row ... axe in every theme' at 390 and 320 px in e2e/catalogue.spec.ts; merged in #283, released in v0.27.0 (CHANGELOG 0.27.0)."
   ],
   "dependsOn": [],
   "resources": [

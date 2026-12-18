@@ -59,6 +59,7 @@ import {
   BxCopyBlock,
   BxThemeSwitch,
   BxMockCompare,
+  BxFloatingPanel,
   BxSparkline,
   BxGitGraph,
   type GitCommit,
@@ -249,6 +250,7 @@ const SPRITE =
     BxCopyBlock,
     BxThemeSwitch,
     BxMockCompare,
+    BxFloatingPanel,
     BxSparkline,
     BxTerminal,
     BxGitGraph,
@@ -874,6 +876,40 @@ const SPRITE =
         </bx-card>
       </div>
 
+      <!-- F-033-T29: a side panel as NERV's River mock: a quiet head (sentence case, meta on the right, no rule) over
+           slot cards that size to their one line of chips. -->
+      <bx-card [heading]="'Planned (' + key + ')'" [headingLevel]="4" quiet data-testid="card-quiet">
+        <span bx-card-meta>2 slots</span>
+        @for (slot of slotCards; track slot.id) {
+          <bx-step-card size="full" fit [item]="slot" [bodyTemplate]="slotBody" [bodyContext]="slot" />
+        }
+      </bx-card>
+      <ng-template #slotBody let-slot>
+        <span class="bx-cluster bx-gap-2">
+          <span>{{ slot.title }}</span>
+          <bx-tag>{{ slot.time }}</bx-tag>
+        </span>
+      </ng-template>
+
+      <h3>Floating panel</h3>
+      <p class="hint">
+        Drag it by its title bar, or focus the title and use the arrow keys; a click on the title minimises it. Its place
+        is kept in this browser.
+      </p>
+      <div class="panel-stage" data-testid="floating-stage">
+        <bx-floating-panel
+          [heading]="'Layers (' + key + ')'"
+          [storageKey]="'bricks-catalogue-panel-' + key"
+          [x]="16"
+          [y]="16"
+          resizable
+          data-testid="floating-panel"
+        >
+          <button type="button" class="demo-button" bx-floating-panel-actions>Tips</button>
+          <p class="flush">Sector north, three layers on.</p>
+        </bx-floating-panel>
+      </div>
+
       <h3>Live-view helper</h3>
       <cat-live-demo />
 
@@ -1400,6 +1436,19 @@ const SPRITE =
         [edges]="workGraphToneEdges"
         [selectable]="false"
         [menu]="false"
+      />
+
+      <h4>Treemap by project and area</h4>
+      <p class="hint">
+        A project head opens its areas, an area head its steps; the crumbs lead back. Each box names its step on hover.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-drill"
+        layoutMode="treemap"
+        [treemapDrill]="true"
+        [label]="'Work by project (' + key + ')'"
+        [nodes]="workGraphDrillNodes"
+        [edges]="[]"
       />
 
       <h3>Gantt timeline</h3>
@@ -2215,6 +2264,12 @@ const SPRITE =
       overflow: hidden;
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
+    }
+    .panel-stage {
+      position: relative;
+      block-size: 220px;
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius);
     }
     .card-room {
       display: flex;
@@ -3256,6 +3311,11 @@ export class App {
       meta: '1 h · ▶ running now · claimed · 15:18',
     },
   ];
+  /** F-033-T29: one-line slot cards for the quiet card demo. */
+  protected readonly slotCards: readonly (StepCardItem & { readonly time: string })[] = [
+    { id: 'SL-1', title: 'Evening session', time: '19:00 · 2 h' },
+    { id: 'SL-2', title: 'Night run', time: '23:00 · 6 h' },
+  ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
     title: 'Build core',
@@ -3803,6 +3863,25 @@ export class App {
   ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** F-017-T24: steps across two projects and their areas, for the drilled treemap. */
+  protected readonly workGraphDrillNodes: readonly WorkGraphNode[] = [
+    ['D-01', 'Draft the form', 'Relay', 'ui', 3],
+    ['D-02', 'Check the import', 'Relay', 'core', 2],
+    ['D-03', 'Name the colours', 'Relay', 'ui', 1],
+    ['D-04', 'Write the help page', 'Beacon', 'docs', 2],
+    ['D-05', 'Sort the list', 'Beacon', 'core', 1],
+  ].map(([id, label, project, area, hours], i) => ({
+    id: id as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: hours as number,
+    actualHours: null,
+    slack: null,
+    state: 'available',
+    critical: false,
+    project: project as string,
+    area: area as string,
+  }));
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
     ['K-01', 'Draft the form', 'ui', 'in-progress', 3, 'Code'],
     ['K-02', 'Check the import', 'core', 'in-pr', 1, 'Code'],

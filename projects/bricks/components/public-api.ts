@@ -74,3 +74,4 @@ export * from './git-graph';
 export * from './edit-table';
 export * from './markdown';
 export * from './markdown-editor';
+export * from './floating-panel';

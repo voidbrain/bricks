@@ -4,10 +4,11 @@
   "parent": "B-053",
   "title": "Bound bx-river's line routing time on a river with many text boxes",
   "goal": "Bound bx-river's line routing time on a river with many text boxes",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A spec committed failing first: routeLines on 8 cards, one fold head, 1150 text obstacles over a 34 000 px river and 44 lines finishes within a bounded time (under 3 s in the unit run: CI measured 539 ms on run 49060765525, 58 ms locally, 13-16 s before the fix), and the river routes once when it opens, not before its width is known",
-    "The lines keep their routes: the existing river and routeLines specs pass unchanged"
+    "The lines keep their routes: the existing river and routeLines specs pass unchanged",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): status reconciled, no code change. Implemented on 2026-12-13 and the step's status was left planned: specs committed failing first in 49a650d4 (river-lines.spec.ts 'routes 44 lines past 1150 texts within a bounded time, every line drawn'; river.spec.ts no route before the width is known), fix a310a81a (route against the cards and texts in nearby row bands; no route at width 0), bound set to 3 s in f3b46721 (CI measured 539 ms); merged in #301, released in v0.30.1 (tag contains a310a81a). The existing river and routeLines specs pass unchanged on main."
   ],
   "dependsOn": [],
   "resources": [

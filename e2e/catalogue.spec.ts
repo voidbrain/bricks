@@ -5610,6 +5610,139 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-033-T29: a quiet card head in sentence case without a rule, over slot cards sized to their content; axe in every theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] [data-testid="card-quiet"]`);
+      const look = await card.evaluate((el) => {
+        const head = el.querySelector('header.head')!;
+        const title = head.querySelector('.title')!;
+        const h = getComputedStyle(head);
+        const t = getComputedStyle(title);
+        return {
+          rule: h.borderBlockEndWidth,
+          fill: h.backgroundColor,
+          spacing: [h.letterSpacing, t.letterSpacing],
+          caps: t.textTransform,
+        };
+      });
+      expect(look, theme).toEqual({
+        rule: '0px',
+        fill: 'rgba(0, 0, 0, 0)',
+        spacing: ['normal', 'normal'],
+        caps: 'none',
+      });
+      // The meta sits on the right of the head's one row.
+      const titleBox = (await card.locator('header .title').boundingBox())!;
+      const metaBox = (await card.locator('header .meta').boundingBox())!;
+      expect(metaBox.x, theme).toBeGreaterThan(titleBox.x + titleBox.width);
+      expect(Math.abs(metaBox.y - titleBox.y), theme).toBeLessThan(titleBox.height);
+      // A full step card with a body template sizes to its one line, not the 88 px minimum.
+      for (const box of await card.locator('bx-step-card .bx-sc').all())
+        expect((await box.boundingBox())!.height, theme).toBeLessThan(60);
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="card-quiet"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test.describe('bx-floating-panel (F-056-T01): drag by the title bar, click to minimise, kept, axe clean in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const stage = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="floating-stage"]`,
+        );
+        const panel = stage.locator('bx-floating-panel');
+        const title = panel.locator('.bx-fp-title');
+        await title.scrollIntoViewIfNeeded();
+        const start = (await panel.boundingBox())!;
+        const t = (await title.boundingBox())!;
+        await page.mouse.move(t.x + 20, t.y + t.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(t.x + 80, t.y + t.height / 2 + 30, { steps: 5 });
+        await page.mouse.up();
+        await expect
+          .poll(async () => Math.round((await panel.boundingBox())!.x - start.x), {
+            message: theme,
+          })
+          .toBe(60);
+        const moved = (await panel.boundingBox())!;
+        expect(Math.round(moved.y - start.y), theme).toBe(30);
+        await expect(title).toHaveAttribute('aria-expanded', 'true');
+        await title.focus();
+        await page.keyboard.press('ArrowLeft');
+        await expect
+          .poll(async () => Math.round((await panel.boundingBox())!.x - moved.x), {
+            message: theme,
+          })
+          .toBe(-10);
+        // Dragged far right, it stays inside its area.
+        const s = (await stage.boundingBox())!;
+        const t2 = (await title.boundingBox())!;
+        await page.mouse.move(t2.x + 20, t2.y + 10);
+        await page.mouse.down();
+        await page.mouse.move(t2.x + 2000, t2.y + 10, { steps: 5 });
+        await page.mouse.up();
+        const edge = (await panel.boundingBox())!;
+        expect(edge.x + edge.width, theme).toBeLessThanOrEqual(s.x + s.width);
+        await title.click();
+        await expect(title).toHaveAttribute('aria-expanded', 'false');
+        await expect(panel.locator('.bx-fp-body')).toBeHidden();
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="floating-stage"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+          theme,
+        ).toEqual([]);
+        // Kept: a reload brings it back minimised where it was.
+        const kept = (await panel.boundingBox())!;
+        await page.reload();
+        await expect(title).toHaveAttribute('aria-expanded', 'false');
+        await title.scrollIntoViewIfNeeded();
+        const back = (await panel.boundingBox())!;
+        expect(Math.round(back.x - (await stage.boundingBox())!.x), theme).toBe(
+          Math.round(kept.x - s.x),
+        );
+        await title.click();
+        await expect(panel.locator('.bx-fp-body')).toBeVisible();
+      });
+  });
+
+  test('B-026-T01: a primary button reads at full opacity the moment it is enabled, in every theme', async ({
+    page,
+  }) => {
+    // Axe once read the eva Send button mid-fade from its disabled 0.5 opacity on a loaded machine.
+    for (const theme of THEMES) {
+      const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
+      const send = card.locator('bx-button.send button');
+      await card.locator('input[type=radio][value="postpone"]').check();
+      await card.locator('input[type=date]').fill('');
+      await expect(send).toBeDisabled();
+      await card.locator('input[type=date]').fill('2026-12-20');
+      await expect(send).toBeEnabled();
+      expect(
+        await send.evaluate((el) => ({
+          opacity: getComputedStyle(el).opacity,
+          running: el.getAnimations().length,
+        })),
+        theme,
+      ).toEqual({ opacity: '1', running: 0 });
+    }
+  });
+
   test('proposal surface (F-021-T04): keyboard and axe in every theme', async ({ page }) => {
     for (const theme of THEMES) {
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
@@ -6116,6 +6249,43 @@ test.describe('catalogue', () => {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(results.violations, theme).toEqual([]);
+      });
+  });
+
+  test.describe('bx-work-graph (F-017-T24): the treemap drills down by project and area, crumbs lead back, axe clean in every theme and at 320 px', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`drills down and back in ${theme}`, async ({ page }) => {
+        const graph = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-drill"]`,
+        );
+        const heads = graph.locator('.bx-wg-tm-head');
+        await expect(heads).toHaveText(['Relay', 'Beacon']);
+        await expect(graph.locator('.bx-wg-tm-tile[data-node-id="D-01"]')).toHaveAttribute(
+          'title',
+          'D-01 · Draft the form',
+        );
+        await heads.first().focus();
+        await page.keyboard.press('Enter');
+        await expect(heads).toHaveText(['ui', 'core']);
+        await heads.first().click();
+        await expect(heads).toHaveCount(0);
+        await expect(graph.locator('.bx-wg-tm-tile')).toHaveCount(2);
+        await expect(graph.locator('[data-testid="bx-wg-tm-crumbs"] li')).toHaveText([
+          'All',
+          /Relay/,
+          /ui/,
+        ]);
+        for (const w of theme === 'base' ? [1280, 320] : [1280]) {
+          await page.setViewportSize({ width: w, height: 900 });
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-drill"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${w}`).toEqual([]);
+        }
+        await graph.locator('[data-testid="bx-wg-tm-crumbs"] button', { hasText: 'All' }).click();
+        await expect(heads).toHaveText(['Relay', 'Beacon']);
       });
   });
 

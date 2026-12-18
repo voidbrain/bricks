@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  booleanAttribute,
   DestroyRef,
   ElementRef,
   afterEveryRender,
@@ -112,6 +113,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       [class.selected]="selected()"
       [class.critical]="item().critical === true"
       [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
+      [class.fit]="fit()"
       [style.--bx-sc-tone]="toneVar()"
       [attr.data-area-pattern]="size() === 'bar' ? (item().areaStyle?.pattern ?? null) : null"
     >
@@ -424,6 +426,10 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc[data-waiting]:focus-within .bx-sc-id,
     .bx-sc[data-waiting]:focus-within .bx-sc-title {
       color: var(--bx-text);
+    }
+    /* F-033-T29: a fitted full card (a slot card) is as tall as its content. */
+    .bx-sc[data-size='full'].fit {
+      min-block-size: 0;
     }
     .bx-sc[data-size='full'].has-zone {
       padding-inline-start: calc(var(--bx-space-2) + 20px);
@@ -862,6 +868,8 @@ export class BxStepCard {
   readonly draggable = input(false);
   readonly handleTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);
   readonly handleContext = input<unknown>(null);
+  /** F-033-T29: a full card as tall as its content (a one-line slot card), without the 88 px minimum. */
+  readonly fit = input(false, { transform: booleanAttribute });
   readonly bodyTemplate = input<TemplateRef<{ $implicit: unknown; selected: boolean }> | null>(
     null,
   );

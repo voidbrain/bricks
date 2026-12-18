@@ -4,10 +4,11 @@
   "parent": "B-031",
   "title": "bx-calendar: one arrow key on a week session card emits one sessionMove",
   "goal": "A host that moves a session per event moves it by the key's one step",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-11 by 🧱 Bricks:F-033-T13 (Queue A batch 25): the week session card binds both the host's (keydown) and (cardKey) to onSessionKey, so one key emits two moves",
-    "A test committed failing first: one ArrowRight on a week session card's button emits exactly one sessionMove; the month chip still emits one; CHANGELOG under Unreleased"
+    "A test committed failing first: one ArrowRight on a week session card's button emits exactly one sessionMove; the month chip still emits one; CHANGELOG under Unreleased",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (75f5088c, calendar.spec.ts 'one arrow key on a session card emits exactly one sessionMove, in the week and the month': two moves on main). Fix: the week session card keeps its host's (keydown) and (dragstart), which the card button's events bubble to, and no longer also binds (cardKey) and (cardDragStart); the existing spec that presses keys on the card host passes unchanged. calendar.spec.ts 32 of 32; CHANGELOG under Unreleased."
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,10 @@
     {
       "pr": 250,
       "note": "recorded, Queue A batch 25"
+    },
+    {
+      "pr": 459,
+      "note": "PR (Queue BRK)"
     }
   ]
 }

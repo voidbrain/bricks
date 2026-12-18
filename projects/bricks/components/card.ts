@@ -15,11 +15,12 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
  * then is a region named by that heading. Without a heading, a `label` names the region instead. The header's look
  * comes from component tokens (`--bx-card-title`, `--bx-card-header-bg`, `--bx-card-header-fg`); eva fills it as a bar.
  * With `fill` the card takes its parent's height, its body scrolls inside it, and a child marked `bx-card-grow` comes
- * after the rest of the body and takes the height left (F-006-T19).
+ * after the rest of the body and takes the height left (F-006-T19). With `quiet` the head is a plain line: the title in
+ * sentence case, its meta on the right, no bar, no rule, the page's letter spacing reset (F-033-T29).
  */
 @Component({
   selector: 'bx-card',
-  host: { '[class.fill]': 'fill()' },
+  host: { '[class.fill]': 'fill()', '[class.quiet]': 'quiet()' },
   template: `
     <section
       class="card"
@@ -109,6 +110,18 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
     .grow {
       display: contents;
     }
+    :host(.quiet) .head {
+      border-block-end: 0;
+      background: none;
+      color: var(--bx-text-muted);
+      letter-spacing: normal;
+      padding-block-end: 0;
+    }
+    :host(.quiet) .title {
+      color: var(--bx-text);
+      letter-spacing: normal;
+      text-transform: none;
+    }
     :host(.fill) {
       display: flex;
       flex-direction: column;
@@ -146,6 +159,8 @@ export class BxCard {
   readonly headingId = input<string>('');
   /** Takes the parent's height; the body scrolls and a `bx-card-grow` child takes the height left. */
   readonly fill = input(false, { transform: booleanAttribute });
+  /** A quiet head: sentence-case title, meta on the right, no bar and no rule under it (F-033-T29). */
+  readonly quiet = input(false, { transform: booleanAttribute });
 
   private readonly generatedId = `bx-card-heading-${nextHeadingId++}`;
   protected readonly id = computed(() => this.headingId() || this.generatedId);
