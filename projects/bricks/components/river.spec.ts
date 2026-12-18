@@ -1968,6 +1968,60 @@ describe('BxRiver time rail, now beside a start at the same time (B-061)', () =>
   });
 });
 
+// F-033-T41 (for 𖣂 NERV:B-451, owner 2026-12-18: "now should be now, what we have now on the table, working or
+// stuck. the following are just not now"): with the host's `next` words, the running zone holds only the running
+// bands; every timed band after them sits under a Next heading, with the same rail times and day lines.
+describe('BxRiver Next band (F-033-T41)', () => {
+  const at = (b: RiverBatch, start: number, time: string, day: string): RiverBatch => ({
+    ...b,
+    start,
+    time,
+    day,
+  });
+  const timed: readonly RiverBatch[] = [
+    batch('a1', 'Queue A', 'past'),
+    { ...batch('a2', 'Queue A', 'running'), day: 'Thu 11 Dec' },
+    { ...batch('b1', 'Queue B', 'running'), day: 'Thu 11 Dec' },
+    at(batch('b3', 'Queue B', 'queued'), 2000, '01:00', 'Fri 12 Dec'),
+    at(batch('a3', 'Queue A', 'queued', ['a2']), 3000, '07:30', 'Fri 12 Dec'),
+    at(batch('b2', 'Queue B', 'future', ['b1']), 3000, '07:30', 'Fri 12 Dec'),
+  ];
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('keeps only the running bands under the now line and the rest under the Next heading', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30', next: 'Next' });
+    const running = el.querySelector('[data-zone="running"]')!;
+    expect(ids(running)).toEqual(['a2', 'b1']);
+    const next = el.querySelector('[data-zone="queued"]')!;
+    expect(next.getAttribute('aria-label')).toBe('Next');
+    expect(flat(next.querySelector('.bx-rv-next'))).toBe('Next');
+    const rows = [...next.querySelectorAll(':scope > .bx-rv-cols')];
+    expect(rows.map((r) => ids(r))).toEqual([['b3'], ['a3', 'b2']]);
+    expect(rows.map((r) => flat(r.querySelector('.bx-rv-rail')))).toEqual(['01:00', '07:30']);
+    expect([...next.querySelectorAll('.bx-rv-axisday')].map((l) => flat(l))).toEqual([
+      'Fri 12 Dec',
+    ]);
+    const order = [...el.querySelectorAll('[data-zone], .bx-rv-now')].map(
+      (n) => n.getAttribute('data-zone') ?? 'now',
+    );
+    expect(order).toEqual(['past', 'now', 'running', 'queued', 'future']);
+  });
+
+  it('takes the heading words from the host', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30', next: 'Prossimi' });
+    const next = el.querySelector('[data-zone="queued"]')!;
+    expect(next.getAttribute('aria-label')).toBe('Prossimi');
+    expect(flat(next.querySelector('.bx-rv-next'))).toBe('Prossimi');
+  });
+
+  it('without the words draws one flow as before', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30' });
+    expect(el.querySelector('[data-zone="queued"]')).toBeNull();
+    expect(el.querySelector('.bx-rv-next')).toBeNull();
+    expect(ids(el.querySelector('[data-zone="running"]')!)).toEqual(['a2', 'b1', 'b3', 'a3', 'b2']);
+  });
+});
+
 // F-033-T36 (for 𖣂 NERV:F-181-T46, NERV's Landing PR chips against mock2-1440.png): a state icon first, the project
 // icon, the PR as a plain link opening a new tab, its title, then a middle dot and the state word; a running PR with job
 // counts says its checks done of total.
