@@ -2601,20 +2601,21 @@ test.describe('catalogue', () => {
   // B-074-T01, B-075-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): no "to"/"from" text
   // link and no itemSelect; every tick is a button whose title and name say the step, its state and its carry, and it
   // emits stepOpen.
-  test('batch band (F-033-T14, B-074-T01, B-075-T01): a skipped step shows ↷ with its reason; every tick is a link titled with its step and carry, emitting stepOpen; six carried ticks on one row; axe in every theme, 320 px', async ({
-    page,
-  }) => {
-    const names = [
-      'S-51: done',
-      'S-52: skipped, waits on a design review, carried to Q2·5',
-      'S-38: to do, carried from Q2·3',
-      'S-33: done, carried from Q2·3',
-      'S-34: running, carried from Q2·3',
-      'S-35: to do, carried from Q2·2',
-      'S-36: to do, yours to decide, carried from Q2·2',
-      'S-37: to do',
-    ];
-    for (const theme of THEMES) {
+  // One test per theme, the widths apart: five themes and three widths in one passed 120 s on CI run 50291080838 (F-053-T01).
+  for (const theme of THEMES)
+    test(`batch band (F-033-T14, B-074-T01, B-075-T01): a skipped step shows ↷ with its reason; every tick is a link titled with its step and carry, emitting stepOpen; six carried ticks on one row; axe in ${theme}`, async ({
+      page,
+    }) => {
+      const names = [
+        'S-51: done',
+        'S-52: skipped, waits on a design review, carried to Q2·5',
+        'S-38: to do, carried from Q2·3',
+        'S-33: done, carried from Q2·3',
+        'S-34: running, carried from Q2·3',
+        'S-35: to do, carried from Q2·2',
+        'S-36: to do, yours to decide, carried from Q2·2',
+        'S-37: to do',
+      ];
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
       );
@@ -2653,7 +2654,11 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-    }
+    });
+
+  test('batch band (F-033-T14): six carried ticks on one row, each at least 24 px, at 390, 1440 and 320 px', async ({
+    page,
+  }) => {
     for (const width of [390, 1440, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const band = page.locator('[data-testid="batch-bands-steps"] bx-batch-band').nth(2);
