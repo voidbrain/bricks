@@ -236,6 +236,20 @@ export const BOARD_ITEM_KINDS_V2 = [
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS_V2)[number];
 /** A board's surface version: 1 (F-021-T07, frozen) or 2 (F-054: resize, text, project cards). */
 export type BoardVersion = 1 | 2;
+/**
+ * The rules a board's props follow: the sketch board's version 1 or 2 (`bx-board-card`), or the wiring board's
+ * (`bx-wiring-board`, F-043-T03): parts (boxes) with pads on their sides, notes, and wires from pad to pad.
+ */
+export type BoardRules = BoardVersion | 'wiring';
+/** F-043-T03: the item kinds of a wiring board: a part (`box`, which carries pads) and a note. */
+export const WIRING_ITEM_KINDS = ['box', 'note'] as const;
+
+/** F-043-T03: a labelled connection point on one side of a wiring board's part; a side's pads share it evenly. */
+export interface BoardPad {
+  id: string;
+  label: string;
+  side: BoardSide;
+}
 
 /**
  * A box, a sticky note or a group frame on a board (F-021-T07); `by` names who made it. Version 2 (F-054) adds a free
@@ -259,6 +273,8 @@ export interface BoardItem {
   description?: string;
   /** A line's style, solid when missing (version 2, F-054-T05). */
   style?: BoardLinkStyle;
+  /** A wiring board part's pads (F-043-T03); their ids are unique on the part. */
+  pads?: BoardPad[];
   by?: string;
 }
 
@@ -280,6 +296,10 @@ export interface BoardLink {
   style?: BoardLinkStyle;
   fromSide?: BoardSide;
   toSide?: BoardSide;
+  /** A wiring board's wire runs from this pad of `from` (F-043-T03); every wire has both pads. */
+  fromPad?: string;
+  /** … to this pad of `to`. */
+  toPad?: string;
   by?: string;
 }
 
@@ -305,6 +325,9 @@ export const BOARD_LIMITS = {
   /** A project card's icon and description (version 2). */
   icon: 16,
   description: 500,
+  /** A wiring board part's pads and a pad's label (F-043-T03). */
+  pads: 32,
+  padLabel: 40,
 } as const;
 
 export type Surface =
@@ -847,6 +870,56 @@ export const boardSurfaceSchemaV2 = {
   },
 } as const;
 
+/**
+ * F-043-T03: the wiring board's props (`bx-wiring-board`): parts and notes, pads on a part's sides, and wires that
+ * always join two pads. Also checked in code: pads only on a part, pad ids unique on their part, a wire's pads on its
+ * two parts.
+ */
+export const wiringBoardSchema = {
+  ...boardSchemaProps,
+  properties: {
+    ...boardSchemaProps.properties,
+    items: {
+      ...boardSchemaProps.properties.items,
+      items: {
+        ...boardSchemaItem,
+        properties: {
+          id: boardId,
+          kind: { enum: [...WIRING_ITEM_KINDS] },
+          x: place,
+          y: place,
+          w: size,
+          h: size,
+          label: boardSchemaItem.properties.label,
+          pads: {
+            type: 'array',
+            maxItems: 32,
+            items: {
+              type: 'object',
+              required: ['id', 'label', 'side'],
+              additionalProperties: false,
+              properties: {
+                id: boardId,
+                label: { type: 'string', maxLength: 40 },
+                side: { enum: [...BOARD_SIDES] },
+              },
+            },
+          },
+          by: author,
+        },
+      },
+    },
+    links: {
+      ...boardSchemaProps.properties.links,
+      items: {
+        ...boardSchemaLink,
+        required: ['id', 'from', 'to', 'fromPad', 'toPad'],
+        properties: { ...boardSchemaLink.properties, fromPad: boardId, toPad: boardId },
+      },
+    },
+  },
+} as const;
+
 /** Also checked in code: unique row ids. */
 export const listSurfaceSchema = {
   type: 'object',
@@ -1204,19 +1277,41 @@ function boardNumber(v: unknown, what: string, min: number, max: number): number
   return v;
 }
 
-function boardItem(raw: unknown, version: BoardVersion): BoardItem {
+function boardPad(raw: unknown): BoardPad {
+  const f = fields(raw, 'pad', ['id', 'label', 'side']);
+  return {
+    id: text(f['id'], 'pad id', 1, 120),
+    label: text(f['label'], 'pad label', 0, BOARD_LIMITS.padLabel),
+    side: oneOf(f['side'], 'pad side', BOARD_SIDES),
+  };
+}
+
+function boardItem(raw: unknown, version: BoardRules): BoardItem {
   const f = fields(
     raw,
     'board item',
     ['id', 'kind', 'x', 'y', 'w', 'h', 'label'],
-    version === 1 ? ['group', 'by'] : ['group', 'icon', 'description', 'style', 'by'],
+    version === 1
+      ? ['group', 'by']
+      : version === 2
+        ? ['group', 'icon', 'description', 'style', 'by']
+        : ['pads', 'by'],
   );
   const { place, minSize, maxSize } = BOARD_LIMITS;
   const kind = oneOf(
     f['kind'],
     'item kind',
-    version === 1 ? BOARD_ITEM_KINDS : BOARD_ITEM_KINDS_V2,
+    version === 1 ? BOARD_ITEM_KINDS : version === 2 ? BOARD_ITEM_KINDS_V2 : WIRING_ITEM_KINDS,
   );
+  if (kind !== 'box' && 'pads' in f)
+    throw new PropsError('Invalid surface props: only a part has pads.');
+  const pads =
+    'pads' in f ? list(f['pads'], 'pads', 0, BOARD_LIMITS.pads).map(boardPad) : undefined;
+  if (pads)
+    unique(
+      pads.map((p) => p.id),
+      'pad id',
+    );
   if (kind !== 'project' && ('icon' in f || 'description' in f))
     throw new PropsError(
       'Invalid surface props: only a project card has an icon or a description.',
@@ -1243,16 +1338,21 @@ function boardItem(raw: unknown, version: BoardVersion): BoardItem {
       ? { description: text(f['description'], 'item description', 0, BOARD_LIMITS.description) }
       : {}),
     ...('style' in f ? { style: oneOf(f['style'], 'item style', BOARD_LINK_STYLES) } : {}),
+    ...(pads ? { pads } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
 
-function boardLink(raw: unknown, version: BoardVersion): BoardLink {
+function boardLink(raw: unknown, version: BoardRules): BoardLink {
   const f = fields(
     raw,
     'board link',
-    ['id', 'from', 'to'],
-    version === 1 ? ['label', 'by'] : ['label', 'style', 'fromSide', 'toSide', 'by'],
+    version === 'wiring' ? ['id', 'from', 'to', 'fromPad', 'toPad'] : ['id', 'from', 'to'],
+    version === 1
+      ? ['label', 'by']
+      : version === 2
+        ? ['label', 'style', 'fromSide', 'toSide', 'by']
+        : ['label', 'by'],
   );
   return {
     id: text(f['id'], 'link id', 1, 120),
@@ -1262,15 +1362,17 @@ function boardLink(raw: unknown, version: BoardVersion): BoardLink {
     ...('style' in f ? { style: oneOf(f['style'], 'link style', BOARD_LINK_STYLES) } : {}),
     ...('fromSide' in f ? { fromSide: oneOf(f['fromSide'], 'link fromSide', BOARD_SIDES) } : {}),
     ...('toSide' in f ? { toSide: oneOf(f['toSide'], 'link toSide', BOARD_SIDES) } : {}),
+    ...('fromPad' in f ? { fromPad: text(f['fromPad'], 'link fromPad', 1, 120) } : {}),
+    ...('toPad' in f ? { toPad: text(f['toPad'], 'link toPad', 1, 120) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
 
 /**
  * A board's props, checked: limits, unique ids, links between existing items, groups one level deep. Version 1 takes
- * only version 1's kinds and fields.
+ * only version 1's kinds and fields; `'wiring'` takes the wiring board's (F-043-T03), each wire's pads on its parts.
  */
-export function boardProps(p: unknown, version: BoardVersion = 1): BoardSurface['props'] {
+export function boardProps(p: unknown, version: BoardRules = 1): BoardSurface['props'] {
   const props = fields(p, 'board', ['title', 'readOnly', 'items', 'links']);
   const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) =>
     boardItem(i, version),
@@ -1290,6 +1392,15 @@ export function boardProps(p: unknown, version: BoardVersion = 1): BoardSurface[
       throw new PropsError('Invalid surface props: a link joins two different items of the board.');
     else if (kinds.get(l.from) === 'line' || kinds.get(l.to) === 'line')
       throw new PropsError('Invalid surface props: a link never joins a line.');
+    else
+      for (const [pad, end] of [
+        [l.fromPad, l.from],
+        [l.toPad, l.to],
+      ] as const)
+        if (pad !== undefined && !items.find((i) => i.id === end)!.pads?.some((x) => x.id === pad))
+          throw new PropsError(
+            `Invalid surface props: a wire's pad '${pad}' is not on item '${end}'.`,
+          );
   return {
     title: text(props['title'], 'title', 1, 120),
     readOnly: flag(props['readOnly'], 'readOnly'),
@@ -1318,14 +1429,29 @@ export type BoardOp =
       style?: BoardLinkStyle;
       fromSide?: BoardSide | null;
       toSide?: BoardSide | null;
-    };
+    }
+  /** F-043-T03, a wiring board: a pad added to a part, a pad removed (never while wired), a link removed. */
+  | { op: 'pad'; by: string; id: string; pad: BoardPad }
+  | { op: 'unpad'; by: string; id: string; pad: string }
+  | { op: 'disconnect'; by: string; id: string };
 export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
 /** F-054: a version 2 board also takes resize (any item), describe (a project card) and arrow (a link). */
 export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'resize', 'describe', 'arrow'] as const;
+/** F-043-T03: a wiring board takes add, move, label, resize and connect (pad to pad), and pad, unpad and disconnect. */
+export const BOARD_OP_KINDS_WIRING = [
+  'add',
+  'move',
+  'label',
+  'resize',
+  'connect',
+  'pad',
+  'unpad',
+  'disconnect',
+] as const;
 /** At most this many operations in one call. */
 export const BOARD_OPS_MAX = 100;
 
-function boardOp(raw: unknown, version: BoardVersion): BoardOp {
+function boardOp(raw: unknown, version: BoardRules): BoardOp {
   const op = oneOf(
     fields(
       raw,
@@ -1346,10 +1472,11 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
         'style',
         'fromSide',
         'toSide',
+        'pad',
       ],
     )['op'],
     'op',
-    version === 1 ? BOARD_OP_KINDS : BOARD_OP_KINDS_V2,
+    version === 1 ? BOARD_OP_KINDS : version === 2 ? BOARD_OP_KINDS_V2 : BOARD_OP_KINDS_WIRING,
   );
   const need = {
     add: ['item'],
@@ -1360,6 +1487,9 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
     resize: ['id', 'w', 'h'],
     describe: ['id', 'description'],
     arrow: ['id'],
+    pad: ['id', 'pad'],
+    unpad: ['id', 'pad'],
+    disconnect: ['id'],
   }[op];
   const f = fields(
     raw,
@@ -1422,18 +1552,25 @@ function boardOp(raw: unknown, version: BoardVersion): BoardOp {
         ...side('toSide'),
       };
     }
+    case 'pad':
+      return { op, by, id: id(), pad: boardPad(f['pad']) };
+    case 'unpad':
+      return { op, by, id: id(), pad: text(f['pad'], 'pad', 1, 120) };
+    case 'disconnect':
+      return { op, by, id: id() };
   }
 }
 
 /**
  * Applies operations to a board in order, all or nothing: each is checked (shape, author, ids it names), and the
  * board after them must still hold every board rule. `props` is never changed; the result is a new board. `version` is
- * the board's surface version: version 1 takes only version 1's operations, kinds and fields.
+ * the board's surface version: version 1 takes only version 1's operations, kinds and fields; `'wiring'` the wiring
+ * board's (F-043-T03).
  */
 export function applyBoardOps(
   props: BoardSurface['props'],
   ops: readonly unknown[],
-  version: BoardVersion = 1,
+  version: BoardRules = 1,
 ): { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string } {
   try {
     const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) => boardOp(o, version));
@@ -1449,6 +1586,15 @@ export function applyBoardOps(
       else if (o.op === 'connect') links.push(o.link);
       else if (o.op === 'move') Object.assign(find(items, o.id), { x: o.x, y: o.y });
       else if (o.op === 'resize') Object.assign(find(items, o.id), { w: o.w, h: o.h });
+      else if (o.op === 'pad') {
+        const item = find(items, o.id);
+        item.pads = [...(item.pads ?? []), o.pad];
+      } else if (o.op === 'unpad') {
+        const item = find(items, o.id);
+        if (!item.pads?.some((p) => p.id === o.pad))
+          throw new PropsError(`Invalid operation: no pad '${o.pad}' on '${o.id}'.`);
+        item.pads = item.pads.filter((p) => p.id !== o.pad);
+      } else if (o.op === 'disconnect') links.splice(links.indexOf(find(links, o.id)), 1);
       else if (o.op === 'describe') {
         const item = find(items, o.id);
         if (item.kind !== 'project')

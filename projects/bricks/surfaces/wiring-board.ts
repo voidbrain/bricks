@@ -1,0 +1,754 @@
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
+import {
+  BxButton,
+  BxCard,
+  BxDisclosure,
+  BxIconButton,
+  BxToolbar,
+} from '@voidbrain/bricks/components';
+import {
+  applyBoardOps,
+  boardProps,
+  type BoardItem,
+  type BoardOp,
+  type BoardPad,
+  type BoardSide,
+  type BoardSurface,
+  BOARD_SIDES,
+} from '@voidbrain/bricks/contract';
+import { padPoint, type Point } from './board-lines';
+import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
+
+/** The wiring board's words; English defaults, the consumer passes its own. */
+export interface WiringBoardLabels {
+  part: string;
+  note: string;
+  pads: string;
+  pad: string;
+  of: string;
+  addPart: string;
+  zoomIn: string;
+  zoomOut: string;
+  resetView: string;
+  labelField: string;
+  wiringList: string;
+  wires: string;
+  noWires: string;
+  addPad: string;
+  padPart: string;
+  padSide: string;
+  padLabel: string;
+  addWire: string;
+  wireFrom: string;
+  wireTo: string;
+  removePad: string;
+  removeWire: string;
+  n: string;
+  s: string;
+  e: string;
+  w: string;
+  instructions: string;
+  readOnlyInstructions: string;
+  invalid: string;
+}
+
+const ENGLISH: WiringBoardLabels = {
+  part: 'Part',
+  note: 'Note',
+  pads: 'pads',
+  pad: 'Pad',
+  of: 'of',
+  addPart: 'Add part',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  resetView: 'Reset view',
+  labelField: 'Label',
+  wiringList: 'Wiring list',
+  wires: 'Wires',
+  noWires: 'No wires yet',
+  addPad: 'Add pad',
+  padPart: 'Part',
+  padSide: 'Side',
+  padLabel: 'Pad label',
+  addWire: 'Add wire',
+  wireFrom: 'From pad',
+  wireTo: 'To pad',
+  removePad: 'Remove pad',
+  removeWire: 'Remove wire',
+  n: 'north',
+  s: 'south',
+  e: 'east',
+  w: 'west',
+  instructions:
+    'Arrow keys move a part (Shift: further), Enter on a part edits its label. Enter or Space on a pad picks it, and on a pad of another part wires the two; Escape drops the pick. On the board itself, arrow keys pan. The Wiring list under the board adds and removes pads and wires.',
+  readOnlyInstructions: 'On the board, arrow keys pan.',
+  invalid: 'Invalid wiring board',
+};
+
+type Props = BoardSurface['props'];
+const STEP = 10;
+const BIG_STEP = 50;
+/** How far a wire leaves its pad straight out before it bends, in board units. */
+const LEAD = 40;
+const OUT: Record<BoardSide, Point> = {
+  n: { x: 0, y: -1 },
+  s: { x: 0, y: 1 },
+  e: { x: 1, y: 0 },
+  w: { x: -1, y: 0 },
+};
+
+/** The first `<prefix>-<n>` not in `used`. */
+function freeId(used: Iterable<string>, prefix: string): string {
+  const taken = new Set(used);
+  let n = 1;
+  while (taken.has(`${prefix}-${n}`)) n++;
+  return `${prefix}-${n}`;
+}
+
+let nextWiringId = 0;
+
+/**
+ * `bx-wiring-board` (F-043-T03): a wiring diagram on the board engine of `bx-board-card` (one board rules and operations
+ * family, `applyBoardOps(props, ops, 'wiring')`, the same zoom, pan and pad geometry helpers). Parts carry labelled pads
+ * on their four sides; a wire joins a pad of one part to a pad of another and follows them when a part moves. The owner
+ * edits by pointer (drag a part, drag the board to pan, press a pad then another) or by keys, and the Wiring list under
+ * the board does every edit with plain form controls. Each edit is a validated `BoardOp` emitted as `changed`.
+ */
+@Component({
+  selector: 'bx-wiring-board',
+  imports: [BxCard, BxButton, BxDisclosure, BxIconButton, BxToolbar],
+  template: `
+    @let l = words();
+    <bx-card [label]="title()">
+      <h3 class="title">{{ title() }}</h3>
+      @if (state(); as b) {
+        <bx-toolbar class="toolbar" [label]="title()">
+          @if (!b.readOnly) {
+            <bx-button size="sm" (pressed)="addPart()">{{ l.addPart }}</bx-button>
+          }
+          <bx-button size="sm" [disabled]="zoomAt() === zooms.length - 1" (pressed)="zoomBy(1)">
+            {{ l.zoomIn }}
+          </bx-button>
+          <bx-button size="sm" [disabled]="zoomAt() === 0" (pressed)="zoomBy(-1)">{{ l.zoomOut }}</bx-button>
+          <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
+        </bx-toolbar>
+        @if (editing(); as e) {
+          <label class="label-edit">
+            <span>{{ l.labelField }}</span>
+            <input
+              class="label-field"
+              type="text"
+              maxlength="200"
+              [value]="e.text"
+              (input)="editing.set({ id: e.id, text: $any($event.target).value })"
+              (keydown)="onLabelKey($event)"
+            />
+          </label>
+        }
+        <svg
+          class="board"
+          tabindex="0"
+          role="group"
+          [attr.aria-label]="title()"
+          [attr.aria-describedby]="helpId"
+          [attr.viewBox]="viewBox()"
+          (keydown)="onBoardKey($event)"
+          (pointerdown)="onBoardDown($event)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event)"
+          (pointercancel)="onPointerUp($event)"
+        >
+          @for (k of wires(); track k.id) {
+            <path class="wire" [attr.data-wire-id]="k.id" [attr.d]="k.d" />
+            @if (k.label) {
+              <text class="wire-label" [attr.x]="k.mx" [attr.y]="k.my - 6" text-anchor="middle" aria-hidden="true">
+                {{ k.label }}
+              </text>
+            }
+          }
+          @for (i of b.items; track i.id) {
+            <g
+              class="item"
+              [class.note]="i.kind === 'note'"
+              [attr.data-board-id]="i.id"
+              [attr.role]="b.readOnly ? 'img' : 'button'"
+              [attr.tabindex]="b.readOnly ? null : 0"
+              [attr.aria-label]="name(i)"
+              (keydown)="onPartKey($event, i)"
+              (pointerdown)="onPartDown($event, i)"
+            >
+              <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
+              <text class="part-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
+                {{ i.label }}
+              </text>
+            </g>
+          }
+          @for (p of pads(); track p.key) {
+            <g
+              class="pad"
+              [attr.data-pad]="p.key"
+              [attr.role]="b.readOnly ? 'img' : 'button'"
+              [attr.tabindex]="b.readOnly ? null : 0"
+              [attr.aria-label]="p.name"
+              [attr.aria-pressed]="b.readOnly ? null : picked() === p.key"
+              (keydown)="onPadKey($event, p.part, p.pad)"
+              (pointerdown)="onPadDown($event, p.part, p.pad)"
+            >
+              <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" />
+              <text class="pad-label" [attr.x]="p.tx" [attr.y]="p.ty" [attr.text-anchor]="p.anchor" aria-hidden="true">
+                {{ p.pad.label }}
+              </text>
+            </g>
+          }
+        </svg>
+        <p class="bx-sr-only" [id]="helpId">{{ b.readOnly ? l.readOnlyInstructions : l.instructions }}</p>
+        <bx-disclosure class="wiring-panel" [summary]="l.wiringList">
+          <ul class="wiring-list">
+            @for (i of parts(); track i.id) {
+              <li>
+                <strong>{{ i.label || i.id }}</strong>
+                <ul>
+                  @for (p of i.pads ?? []; track p.id) {
+                    <li>
+                      {{ p.label }} ({{ l[p.side] }})
+                      @if (!b.readOnly) {
+                        <bx-icon-button
+                          size="sm"
+                          icon="close"
+                          [label]="l.removePad + ' ' + p.label + ' ' + l.of + ' ' + (i.label || i.id)"
+                          (pressed)="edit({ op: 'unpad', by: author(), id: i.id, pad: p.id })"
+                        />
+                      }
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+            <li>
+              <strong>{{ l.wires }}</strong>
+              <ul>
+                @for (k of wires(); track k.id) {
+                  <li>
+                    {{ k.text }}
+                    @if (!b.readOnly) {
+                      <bx-icon-button
+                        size="sm"
+                        icon="close"
+                        [label]="l.removeWire + ' ' + k.text"
+                        (pressed)="edit({ op: 'disconnect', by: author(), id: k.id })"
+                      />
+                    }
+                  </li>
+                } @empty {
+                  <li class="muted">{{ l.noWires }}</li>
+                }
+              </ul>
+            </li>
+          </ul>
+          @if (!b.readOnly) {
+            <fieldset class="wiring-form">
+              <legend>{{ l.addPad }}</legend>
+              <label>
+                {{ l.padPart }}
+                <select name="pad-part" (change)="padPart.set(value($event))">
+                  @for (i of parts(); track i.id) {
+                    <option [value]="i.id" [selected]="padPartId() === i.id">{{ i.label || i.id }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                {{ l.padSide }}
+                <select name="pad-side" (change)="padSide.set($any(value($event)))">
+                  @for (sd of sides; track sd) {
+                    <option [value]="sd" [selected]="padSide() === sd">{{ l[sd] }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                {{ l.padLabel }}
+                <input name="pad-label" type="text" maxlength="40" [value]="padLabel()" (input)="padLabel.set(value($event))" />
+              </label>
+              <bx-button size="sm" [disabled]="!padPartId()" (pressed)="addPad()">{{ l.addPad }}</bx-button>
+            </fieldset>
+            <fieldset class="wiring-form">
+              <legend>{{ l.addWire }}</legend>
+              @for (end of ['from', 'to']; track end) {
+                <label>
+                  {{ end === 'from' ? l.wireFrom : l.wireTo }}
+                  <select [name]="'wire-' + end" (change)="(end === 'from' ? wireFrom : wireTo).set(value($event))">
+                    @for (p of pads(); track p.key) {
+                      <option [value]="p.key" [selected]="(end === 'from' ? wireFromKey() : wireToKey()) === p.key">
+                        {{ p.short }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              }
+              <bx-button size="sm" [disabled]="pads().length < 2" (pressed)="addWire()">{{ l.addWire }}</bx-button>
+            </fieldset>
+          }
+        </bx-disclosure>
+      } @else {
+        <p class="muted">{{ l.invalid }}</p>
+      }
+    </bx-card>
+  `,
+  styles: `
+    .title {
+      margin: 0;
+      /* F-009-T05: a card title takes the display font. */
+      font-family: var(--bx-font-display);
+      font-size: var(--bx-font-size-lg);
+      font-weight: var(--bx-font-weight-medium);
+    }
+    .toolbar,
+    .wiring-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .label-edit {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
+    }
+    .label-field,
+    .wiring-form input,
+    .wiring-form select {
+      min-block-size: 32px;
+      padding: var(--bx-control-padding);
+      border: var(--bx-line-width) solid var(--bx-control-border);
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-control-bg);
+      color: var(--bx-control-fg);
+      font: inherit;
+    }
+    .label-field {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+    .board {
+      display: block;
+      inline-size: 100%;
+      block-size: var(--bx-board-height);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+      background: var(--bx-surface);
+      touch-action: none;
+      user-select: none;
+    }
+    .board:focus-visible,
+    .item:focus-visible,
+    .pad:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: 2px;
+    }
+    .item rect {
+      fill: var(--bx-surface-raised);
+      stroke: var(--bx-text-muted);
+      stroke-width: 1.5;
+    }
+    .item.note rect {
+      fill: color-mix(in srgb, var(--bx-warn) 18%, var(--bx-surface-raised));
+      stroke: var(--bx-border);
+    }
+    .item text,
+    .wire-label {
+      fill: var(--bx-text);
+      font-size: var(--bx-font-size-sm);
+    }
+    .wire {
+      fill: none;
+      stroke: var(--bx-text);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .pad circle {
+      fill: var(--bx-surface);
+      stroke: var(--bx-text);
+      stroke-width: 1.5;
+      cursor: crosshair;
+    }
+    .pad[aria-pressed='true'] circle {
+      fill: var(--bx-accent);
+      stroke: var(--bx-accent);
+      stroke-width: 3;
+    }
+    .pad-label {
+      fill: var(--bx-text-muted);
+      font-size: var(--bx-font-size-xs);
+      pointer-events: none;
+    }
+    .wiring-panel {
+      display: grid;
+      gap: var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
+    }
+    .wiring-list,
+    .wiring-list ul {
+      margin: var(--bx-space-1) 0;
+      padding-inline-start: var(--bx-space-4);
+    }
+    .wiring-list li {
+      overflow-wrap: anywhere;
+    }
+    .wiring-form {
+      margin: var(--bx-space-2) 0 0;
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+    }
+    .wiring-form label {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .muted {
+      color: var(--bx-text-muted);
+    }
+  `,
+})
+export class BxWiringBoard {
+  /** The wiring board's props (`BoardSurface['props']` under the `'wiring'` rules). */
+  readonly board = input<unknown>();
+  readonly labels = input<Partial<WiringBoardLabels>>({});
+  /** Who the owner's edits are attributed to. */
+  readonly author = input('owner');
+  /** Each edit, validated and already applied here; the consumer saves it. */
+  readonly changed = output<BoardOp>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly uid = nextWiringId++;
+  protected readonly helpId = `bx-wiring-${this.uid}-help`;
+  protected readonly zooms = ZOOMS;
+  protected readonly sides = BOARD_SIDES;
+  protected readonly words = computed<WiringBoardLabels>(() => ({ ...ENGLISH, ...this.labels() }));
+
+  private readonly valid = computed<Props | null>(() => {
+    try {
+      return boardProps(this.board(), 'wiring');
+    } catch {
+      return null;
+    }
+  });
+  protected readonly title = computed(() => this.valid()?.title ?? 'Wiring');
+  /** The board as edited here; a new payload replaces it. Named `state` so the input keeps the name `board`. */
+  protected readonly state = linkedSignal<Props | null, Props | null>({
+    source: this.valid,
+    computation: (p) => p,
+  });
+  protected readonly editing = signal<{ id: string; text: string } | null>(null);
+  /** The pad picked to start a wire, as `<part> <pad>`. */
+  protected readonly picked = linkedSignal<unknown, string | null>({
+    source: this.valid,
+    computation: () => null,
+  });
+  protected readonly zoomAt = linkedSignal<unknown, number>({
+    source: this.valid,
+    computation: () => ZOOM_START,
+  });
+  private readonly pan = linkedSignal<unknown, Point>({
+    source: this.valid,
+    computation: () => ({ x: 0, y: 0 }),
+  });
+  private readonly extent = computed(() => boardExtent(this.valid()?.items ?? []));
+  protected readonly viewBox = computed(() =>
+    boardViewBox(this.extent(), this.zoomAt(), this.pan()),
+  );
+
+  protected readonly padPart = signal('');
+  protected readonly padSide = signal<BoardSide>('n');
+  protected readonly padLabel = signal('');
+  protected readonly wireFrom = signal('');
+  protected readonly wireTo = signal('');
+
+  protected readonly parts = computed(
+    () => this.state()?.items.filter((i) => i.kind === 'box') ?? [],
+  );
+  protected readonly padPartId = computed(() => this.padPart() || this.parts()[0]?.id || '');
+  protected readonly pads = computed(() => {
+    const l = this.words();
+    return this.parts().flatMap((i) =>
+      (i.pads ?? []).map((pad) => {
+        const at = padPoint(i, pad.id)!;
+        const o = OUT[pad.side];
+        // The label sits inside the part, beside its pad.
+        const inset = pad.side === 'n' || pad.side === 's' ? 16 : 9;
+        return {
+          key: `${i.id} ${pad.id}`,
+          part: i,
+          pad,
+          x: at.x,
+          y: at.y,
+          tx: at.x - o.x * inset,
+          ty: at.y - o.y * inset + 4,
+          anchor: pad.side === 'e' ? 'end' : pad.side === 'w' ? 'start' : 'middle',
+          name: `${l.pad} ${pad.label} ${l.of} ${i.label || i.id}, ${l[pad.side]}`,
+          short: `${i.label || i.id} ${pad.label}`,
+        };
+      }),
+    );
+  });
+  protected readonly wireFromKey = computed(() => this.wireFrom() || this.pads()[0]?.key || '');
+  protected readonly wireToKey = computed(() => this.wireTo() || this.pads()[1]?.key || '');
+  protected readonly wires = computed(() => {
+    const b = this.state();
+    if (!b) return [];
+    const byId = new Map(b.items.map((i) => [i.id, i]));
+    return b.links.map((k) => {
+      const from = byId.get(k.from)!;
+      const to = byId.get(k.to)!;
+      const a = padPoint(from, k.fromPad!)!;
+      const z = padPoint(to, k.toPad!)!;
+      const oa = OUT[from.pads!.find((p) => p.id === k.fromPad)!.side];
+      const oz = OUT[to.pads!.find((p) => p.id === k.toPad)!.side];
+      const padName = (i: BoardItem, id: string) => i.pads!.find((p) => p.id === id)!.label;
+      return {
+        id: k.id,
+        label: k.label ?? '',
+        d: `M${a.x} ${a.y} C${a.x + oa.x * LEAD} ${a.y + oa.y * LEAD} ${z.x + oz.x * LEAD} ${z.y + oz.y * LEAD} ${z.x} ${z.y}`,
+        mx: (a.x + z.x) / 2,
+        my: (a.y + z.y) / 2,
+        text: `${from.label || from.id} ${padName(from, k.fromPad!)} → ${to.label || to.id} ${padName(to, k.toPad!)}${k.label ? `: ${k.label}` : ''}`,
+      };
+    });
+  });
+
+  private drag: {
+    pointer: number;
+    id: string | null;
+    x: number;
+    y: number;
+    ox: number;
+    oy: number;
+  } | null = null;
+
+  constructor() {
+    afterRenderEffect({
+      write: () => {
+        if (this.editing()) this.host.querySelector<HTMLInputElement>('input.label-field')?.focus();
+      },
+    });
+  }
+
+  protected name(i: BoardItem): string {
+    const l = this.words();
+    if (i.kind === 'note') return `${l.note}: ${i.label}`;
+    return `${l.part}: ${i.label}, ${i.pads?.length ?? 0} ${l.pads}`;
+  }
+
+  protected value(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+
+  /** Applies one of the owner's edits here and emits it; an edit the board rules refuse changes nothing. */
+  protected edit(op: BoardOp): boolean {
+    const b = this.state();
+    if (!b || b.readOnly) return false;
+    const r = applyBoardOps(b, [op], 'wiring');
+    if (!r.ok) return false;
+    this.state.set(r.props);
+    this.changed.emit(op);
+    return true;
+  }
+
+  protected addPart(): void {
+    const b = this.state();
+    if (!b) return;
+    const [vx, vy, vw, vh] = this.viewBox().split(' ').map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const item = {
+      id: freeId([...b.items.map((i) => i.id), ...b.links.map((k) => k.id)], 'part'),
+      kind: 'box' as const,
+      x: Math.round(vx + (vw - 140) / 2),
+      y: Math.round(vy + (vh - 100) / 2),
+      w: 140,
+      h: 100,
+      label: this.words().part,
+    };
+    if (this.edit({ op: 'add', by: this.author(), item }))
+      this.editing.set({ id: item.id, text: item.label });
+  }
+
+  protected addPad(): void {
+    const part = this.parts().find((i) => i.id === this.padPartId());
+    if (!part) return;
+    const pad: BoardPad = {
+      id: freeId(
+        (part.pads ?? []).map((p) => p.id),
+        'pad',
+      ),
+      label: this.padLabel().trim(),
+      side: this.padSide(),
+    };
+    if (this.edit({ op: 'pad', by: this.author(), id: part.id, pad })) this.padLabel.set('');
+  }
+
+  protected addWire(): void {
+    this.wire(this.wireFromKey(), this.wireToKey());
+  }
+
+  /** Wires two pads given as `<part> <pad>`; false when the rules refuse (the same part, an unknown pad). */
+  private wire(fromKey: string, toKey: string): boolean {
+    const b = this.state();
+    const [from, fromPad] = fromKey.split(' ');
+    const [to, toPad] = toKey.split(' ');
+    if (!b || !from || !to || !fromPad || !toPad) return false;
+    const id = freeId([...b.items.map((i) => i.id), ...b.links.map((k) => k.id)], 'wire');
+    return this.edit({ op: 'connect', by: this.author(), link: { id, from, to, fromPad, toPad } });
+  }
+
+  /** A press on a pad: picks it, drops it when picked again, or wires it to the pad picked on another part. */
+  private pick(part: BoardItem, pad: BoardPad): void {
+    const key = `${part.id} ${pad.id}`;
+    const picked = this.picked();
+    if (picked === null) this.picked.set(key);
+    else if (picked === key) this.picked.set(null);
+    else if (picked.split(' ')[0] !== part.id && this.wire(picked, key)) this.picked.set(null);
+  }
+
+  protected zoomBy(step: number): void {
+    this.zoomAt.update((z) => Math.max(0, Math.min(ZOOMS.length - 1, z + step)));
+  }
+
+  protected resetView(): void {
+    this.zoomAt.set(ZOOM_START);
+    this.pan.set({ x: 0, y: 0 });
+  }
+
+  private arrow(event: KeyboardEvent, d: number): Point | null {
+    const move = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[
+      event.key
+    ];
+    return move ? { x: move[0]!, y: move[1]! } : null;
+  }
+
+  protected onBoardKey(event: KeyboardEvent): void {
+    if (event.target !== event.currentTarget) return;
+    const m = this.arrow(event, (event.shiftKey ? BIG_STEP : STEP * 4) / ZOOMS[this.zoomAt()]!);
+    if (!m) return;
+    event.preventDefault();
+    this.pan.update((p) => ({ x: p.x + m.x, y: p.y + m.y }));
+  }
+
+  protected onPartKey(event: KeyboardEvent, i: BoardItem): void {
+    if (this.state()?.readOnly) return;
+    const m = this.arrow(event, event.shiftKey ? BIG_STEP : STEP);
+    if (m) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.edit({ op: 'move', by: this.author(), id: i.id, x: i.x + m.x, y: i.y + m.y });
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      this.editing.set({ id: i.id, text: i.label });
+    }
+  }
+
+  protected onPadKey(event: KeyboardEvent, part: BoardItem, pad: BoardPad): void {
+    if (this.state()?.readOnly) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.pick(part, pad);
+    } else if (event.key === 'Escape') this.picked.set(null);
+  }
+
+  protected onLabelKey(event: KeyboardEvent): void {
+    const e = this.editing();
+    if (!e || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+    event.preventDefault();
+    if (event.key === 'Enter')
+      this.edit({ op: 'label', by: this.author(), id: e.id, label: e.text.trim() });
+    this.editing.set(null);
+    this.host.querySelector<SVGGElement>(`[data-board-id="${CSS.escape(e.id)}"]`)?.focus();
+  }
+
+  /** Pointer position in board units, or null where the browser cannot tell (no layout). */
+  private point(event: PointerEvent): Point | null {
+    const svg = this.host.querySelector<SVGSVGElement>('svg.board');
+    const m = svg?.getScreenCTM?.();
+    if (!svg || !m) return null;
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  protected onPadDown(event: PointerEvent, part: BoardItem, pad: BoardPad): void {
+    if (this.state()?.readOnly || event.button !== 0) return;
+    event.stopPropagation();
+    this.pick(part, pad);
+  }
+
+  protected onPartDown(event: PointerEvent, i: BoardItem): void {
+    if (this.state()?.readOnly || event.button !== 0) return;
+    const p = this.point(event);
+    if (!p) return;
+    event.stopPropagation();
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    this.drag = { pointer: event.pointerId, id: i.id, x: p.x, y: p.y, ox: i.x, oy: i.y };
+  }
+
+  protected onBoardDown(event: PointerEvent): void {
+    if (event.button !== 0 || this.drag) return;
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    const pan = this.pan();
+    this.drag = {
+      pointer: event.pointerId,
+      id: null,
+      x: event.clientX,
+      y: event.clientY,
+      ox: pan.x,
+      oy: pan.y,
+    };
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    const d = this.drag;
+    if (!d || event.pointerId !== d.pointer) return;
+    if (d.id === null) {
+      const svg = this.host.querySelector<SVGSVGElement>('svg.board')!;
+      const scale = Number(this.viewBox().split(' ')[2]) / (svg.getBoundingClientRect().width || 1);
+      this.pan.set({
+        x: d.ox - (event.clientX - d.x) * scale,
+        y: d.oy - (event.clientY - d.y) * scale,
+      });
+      return;
+    }
+    const p = this.point(event);
+    const b = this.state();
+    if (!p || !b) return;
+    const x = Math.round(d.ox + p.x - d.x);
+    const y = Math.round(d.oy + p.y - d.y);
+    this.state.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, x, y } : i)) });
+  }
+
+  protected onPointerUp(event: PointerEvent): void {
+    const d = this.drag;
+    if (!d || event.pointerId !== d.pointer) return;
+    this.drag = null;
+    if (d.id === null) return;
+    const b = this.state()!;
+    const item = b.items.find((i) => i.id === d.id);
+    if (!item || (item.x === d.ox && item.y === d.oy)) return;
+    // Back to where it started, then the move as one validated edit.
+    this.state.set({
+      ...b,
+      items: b.items.map((i) => (i.id === d.id ? { ...i, x: d.ox, y: d.oy } : i)),
+    });
+    this.edit({ op: 'move', by: this.author(), id: item.id, x: item.x, y: item.y });
+  }
+}
