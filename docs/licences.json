@@ -10,5 +10,8 @@
     "CC0-1.0",
     "Python-2.0"
   ],
-  "exceptions": {}
+  "exceptions": {},
+  "bundled": {
+    "projects/bricks/styles/fonts/special-elite-latin-400-normal.woff2": "Special Elite by Astigmatic (F-053-T01, the Blueprint theme's typewriter type): Apache-2.0, from @fontsource/special-elite 5.3.1; its licence ships beside it as special-elite-LICENSE.txt"
+  }
 }
