@@ -998,8 +998,12 @@ test.describe('catalogue', () => {
     const pre = page.locator('[data-testid="copy-block"] pre').first();
     expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     await pre.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // B-081-T01: on a loaded runner Chromium drops the first arrow key's scroll after the resize (the keydown
+    // reaches the focused pre, unprevented, and nothing scrolls); a second press scrolls. Press until it scrolls.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    }).toPass({ timeout: 15_000 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -1707,8 +1711,11 @@ test.describe('catalogue', () => {
     await scroll.locator('thead button').first().focus();
     await page.keyboard.press('Shift+Tab');
     await expect(scroll).toBeFocused();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // B-081-T01: the first arrow key's scroll can be dropped on a loaded runner, as in the copy block test.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      expect(await scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    }).toPass({ timeout: 15_000 });
     const results = await new AxeBuilder({ page })
       .include('[data-testid=table-demo] bx-data-table')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
