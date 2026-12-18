@@ -838,10 +838,11 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
+  // One test per theme: five themes in one test timed out at 120 s on CI run 50263520701 (as the other every-theme tests).
+  for (const theme of THEMES)
+    test(`theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in ${theme}`, async ({
+      page,
+    }) => {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`);
       const target = demo.locator('.nested');
       await expect(target).toHaveAttribute('data-bx-theme', 'base');
@@ -873,8 +874,7 @@ test.describe('catalogue', () => {
         results.violations.map((v) => v.id),
         theme,
       ).toEqual([]);
-    }
-  });
+    });
 
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
