@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-033-T38",
+  "parent": "F-033",
+  "title": "bx-calendar: a night slot carries named icon-button actions (for example Pause, Stop, Resume) and emits the chosen action with the slot",
+  "goal": "bx-calendar: a night slot carries named icon-button actions (for example Pause, Stop, Resume) and emits the chosen action with the slot",
+  "status": "planned",
+  "acceptance": [
+    "For 𖣂 NERV:F-221-T03 (its job found CalendarNightSlot in 0.36.0 has no actions, only nightSelect): a CalendarNightSlot takes an optional list of actions, each a named icon button (id, icon, label as its accessible name and tooltip); bx-calendar draws them on the slot and emits nightAction with the action id and the slot; a slot without actions looks and behaves as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 488,
+      "note": "records PR"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
