@@ -13,7 +13,8 @@
     "2026-12-14 (queue B, branch feat/f-044-t04-t05-table-cells): not started, held for the owner: a count on main finds about 350 unprefixed class names in 50 components, patterns and surfaces, each also used in unit and browser specs, well past the 1.5 h estimate, and every file it touches is in other open PRs (merge conflicts across the trains). To decide: the whole sweep in one change, or one family per PR, or only the generic names first (panel, tab, row, head, body, title). New parts from this queue already use prefixed names",
     "Owner 2026-12-15 in chat: \"ok anyway\" = approved, all components",
     "Owner 2026-12-18 in chat, asked which split (generic names first, one family per PR, or the whole sweep as one job): \"all in one job\". The whole sweep runs as a single job.",
-    "2026-12-18: implemented in #505 as one PR: 377 class names in 66 components prefixed by their selector (the chart family shares bx-chart-), host state classes too; the hostile-rule browser test failed on main and passes on the branch; unit tests and check:fast pass; the full browser suite runs in CI only; the catalogue's initial budget error raised from 1 MB to 1.05 MB (the longer names add about 14 kB)"
+    "2026-12-18: implemented in #505 as one PR: 377 class names in 66 components prefixed by their selector (the chart family shares bx-chart-), host state classes too; the hostile-rule browser test failed on main and passes on the branch; unit tests and check:fast pass; the full browser suite runs in CI only; the catalogue's initial budget error raised from 1 MB to 1.05 MB (the longer names add about 14 kB)",
+    "Owner 2026-12-18 in chat: \"catalogue fine\". The catalogue budget raise to 1.05 MB is accepted."
   ],
   "dependsOn": [],
   "resources": [
