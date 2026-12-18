@@ -4347,12 +4347,13 @@ test.describe('catalogue', () => {
       await cal.getByRole('switch', { name: 'Nights' }).click();
       await expect(cal.locator('[data-cal-night]')).toHaveCount(0);
       await cal.getByRole('switch', { name: 'Nights' }).click();
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
     }
+    // B-084: one axe pass over the five mocks, as B-070. A pass reads the whole catalogue (69,000 elements on
+    // 2026-12-18) whatever it includes: about 12 s on the CI runner, so five passes ran this test past its 120 s.
+    const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa']);
+    for (const theme of THEMES)
+      axe.include(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`);
+    expect((await axe.analyze()).violations.map((v) => v.id)).toEqual([]);
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page.locator('[data-testid="calendar-mock"]').first()).toBeVisible();
     const overflow = await page.evaluate(
@@ -4538,24 +4539,32 @@ test.describe('catalogue', () => {
       await expect(events).toHaveText('night: P-N1');
       await planner.locator('[data-cal-session="P-S1"]').click();
       await expect(events).toHaveText('session: P-S1');
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
     }
+    // B-084: one axe pass over every theme's calendars, as B-070: five passes took 81 s of its 120 s on CI
+    // (run 50364113935).
+    const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+    for (const theme of THEMES) axe.include(`section[data-bx-theme="${theme}"] bx-calendar`);
+    expect((await axe.analyze()).violations.map((v) => v.id)).toEqual([]);
   });
 
   test('bx-calendar landings (F-073-T01): a train or a PR in its own lane, keyboard reachable, Enter or a click emits it, week and month; axe in every theme', async ({
     page,
   }) => {
-    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
-    test.setTimeout(120_000);
+    // B-084: one axe pass over the five calendars per view, as B-070. A pass reads the whole catalogue (69,000
+    // elements on 2026-12-18) whatever it includes: about 12 s on the CI runner, so ten passes ran past its 120 s.
+    const calendars = () => {
+      const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+      for (const theme of THEMES)
+        axe.include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
+      return axe.analyze();
+    };
+    const section = (theme: string) => page.locator(`section[data-bx-theme="${theme}"]`);
+    const calendar = (theme: string) => section(theme).locator('bx-calendar:not([data-testid])');
     for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const events = section.locator('[data-testid="calendar-events"]');
-      const cal = section.locator('bx-calendar:not([data-testid])');
-      const lane = cal.locator('[data-cal-day="2026-12-09"] [data-cal-lane="landings"]');
+      const events = section(theme).locator('[data-testid="calendar-events"]');
+      const lane = calendar(theme).locator(
+        '[data-cal-day="2026-12-09"] [data-cal-lane="landings"]',
+      );
       await expect(lane.locator('.bx-cal-lane-head')).toHaveText('Landings');
       await expect(
         lane.getByRole('button', { name: '14:30 Train · 3 PRs · queued, 2026-12-09' }),
@@ -4565,21 +4574,16 @@ test.describe('catalogue', () => {
       await expect(events).toHaveText('landing: L-1');
       await lane.locator('[data-cal-landing="L-2"]').click();
       await expect(events).toHaveText('landing: L-2');
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await cal.locator('[data-cal-view="month"]').click();
-      await cal.locator('[data-cal-landing="L-3"]').click();
-      await expect(events).toHaveText('landing: L-3');
-      const month = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(month.violations.map((v) => v.id)).toEqual([]);
-      await cal.locator('[data-cal-view="week"]').click();
     }
+    expect((await calendars()).violations.map((v) => v.id)).toEqual([]);
+    for (const theme of THEMES) {
+      await calendar(theme).locator('[data-cal-view="month"]').click();
+      await calendar(theme).locator('[data-cal-landing="L-3"]').click();
+      await expect(section(theme).locator('[data-testid="calendar-events"]')).toHaveText(
+        'landing: L-3',
+      );
+    }
+    expect((await calendars()).violations.map((v) => v.id)).toEqual([]);
   });
 
   test.describe('number input and select (F-077-T01): numbers and empty values, a decimal keypad; axe in every theme', () => {
