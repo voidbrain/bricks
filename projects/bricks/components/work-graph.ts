@@ -1317,11 +1317,7 @@ export class BxWorkGraph {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(fit);
       observer.observe(host);
-      // B-072: a late font or image above the graph moves it while it stays in view, so no crossing is seen; the
-      // page growing or shrinking measures again.
-      const pageSize = new ResizeObserver(schedule);
-      pageSize.observe(document.documentElement);
-      destroyRef.onDestroy(() => (observer.disconnect(), pageSize.disconnect()));
+      destroyRef.onDestroy(() => observer.disconnect());
     });
   }
   protected readonly allProblems = computed(() => {
