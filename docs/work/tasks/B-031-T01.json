@@ -52,6 +52,10 @@
     {
       "pr": 459,
       "note": "PR (Queue BRK)"
+    },
+    {
+      "pr": 522,
+      "note": "derived closing 2026-12-19"
     }
   ]
 }

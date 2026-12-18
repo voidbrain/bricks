@@ -45,6 +45,10 @@
     {
       "pr": 410,
       "note": "implementation (Queue BG)"
+    },
+    {
+      "pr": 522,
+      "note": "derived closing 2026-12-19"
     }
   ],
   "areas": [

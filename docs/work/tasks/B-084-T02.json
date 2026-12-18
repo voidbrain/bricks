@@ -37,6 +37,10 @@
     {
       "pr": 518,
       "note": "?theme= in the catalogue; 517 of 644 catalogue tests open one theme"
+    },
+    {
+      "pr": 522,
+      "note": "derived closing 2026-12-19"
     }
   ],
   "areas": [
