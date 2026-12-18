@@ -199,3 +199,7 @@ Merge train #491: #486, #485, merged together from main and tested by one CI run
 ## 2026-12-18 — merge train #495
 
 Merge train #495: #488, #489, #487, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #500
+
+Merge train #500: #499, #496, #498, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
