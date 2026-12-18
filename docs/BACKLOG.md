@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 259.25 h agent + 0.25 h owner across 164 open steps of 46 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 259.75 h agent + 0.25 h owner across 165 open steps of 46 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -200,7 +200,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-080-T01 — A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job (Planned).
 
@@ -215,7 +215,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="b-080-t01"></a>B-080-T01 — A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job | — | 0 h | 2.5 h | Planned | maintenance | [PR #480](https://github.com/voidbrain/bricks/pull/480) browser suite in four shards |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-080-t02"></a>B-080-T02 — The fifth theme (#331) pushed the catalogue browser shards to 37-40 min, and shard 1 hit the 40 min job limit | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #501](https://github.com/voidbrain/bricks/pull/501) seven catalogue shards |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -224,7 +225,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-080-T01: [PR #480](https://github.com/voidbrain/bricks/pull/480) browser suite in four shards. — |
+| PR / evidence | Steps: B-080-T01: [PR #480](https://github.com/voidbrain/bricks/pull/480) browser suite in four shards · B-080-T02: [PR #501](https://github.com/voidbrain/bricks/pull/501) seven catalogue shards. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-17 |
