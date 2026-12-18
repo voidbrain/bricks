@@ -6,7 +6,8 @@
   "goal": "bx-river: an optional Next band, under the running bands, for the timed batches after them",
   "status": "implemented",
   "acceptance": [
-    "For 𖣂 NERV:B-451 (owner 2026-12-18 on the River: 'now should be now, what we have now on the table, working or stuck. the following are just not now'): with the host's next words, the running zone holds only the running bands at the now time; every timed band after them (queued and future) sits under a Next heading in their queue columns, with the same rail times and day lines; without the words the river draws one flow as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian"
+    "For 𖣂 NERV:B-451 (owner 2026-12-18 on the River: 'now should be now, what we have now on the table, working or stuck. the following are just not now'): with the host's next words, the running zone holds only the running bands at the now time; every timed band after them (queued and future) sits under a Next heading in their queue columns, with the same rail times and day lines; without the words the river draws one flow as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian",
+    "2026-12-18: implemented in #507, spec first (river.spec.ts 'BxRiver Next band (F-033-T41)', committed failing); catalogue sample 'River with a Next band' in English and Italian; e2e in every theme with axe and 320 px. 𖣂 NERV:B-451-T01 adopts it once released."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 507,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "library"
   ]
