@@ -1,0 +1,2 @@
+### Added
+- `bx-sparkline` (F-057-T01, for 𖣂 NERV:F-215): a small trend line of recent samples with no axes, labels or table: `values` oldest first (a null is a gap), `min` and `max` fixed or else from the data, the line in a chart `tone` with an optional `fill` under it, `height` px high (24 by default) and as wide as its box; an image named by `label`, its description the latest, min and max (`labels` takes the host's words); a new sample redraws only its path; no motion. `sparklinePaths` gives the paths for a host's own drawing.

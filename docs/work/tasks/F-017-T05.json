@@ -4,11 +4,12 @@
   "parent": "F-017",
   "title": "Release the work graph component",
   "goal": "bx-work-graph is in a released bricks version a consumer can install",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The release is tagged; the changelog names bx-work-graph; nerv:F-160 can depend on the version",
     "Owner 2026-12-03 in the 𖣂 NERV chat: \"0.9.0\" (approves releasing the queue-order work graph as 0.9.0)",
-    "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47): the release includes F-017-T08 to F-017-T10, so NERV adopts one component for the Workshop, the Sephirot and Boards"
+    "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47): the release includes F-017-T08 to F-017-T10, so NERV adopts one component for the Workshop, the Sephirot and Boards",
+    "2026-12-14 (queue B, branch feat/f-044-t04-t05-table-cells): already delivered, no new release made: tag v0.9.0 (CHANGELOG [0.9.0] - 2026-12-03 names bx-work-graph, F-017-T04 and T06) and @voidbrain/bricks 0.9.0 on npm; T08 in 0.11.0, T09 in 0.12.0, T11 in 0.13.0, T10 and T12 in 0.14.0, all tagged and on npm, so a consumer (𖣂 NERV:F-160) installs one released version (0.14.0 or later) with the whole work graph. Nothing published by this step"
   ],
   "dependsOn": [
     "F-017-T06",
@@ -53,6 +54,10 @@
     {
       "pr": 70,
       "note": "plan"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
     }
   ],
   "areas": [
