@@ -3944,55 +3944,60 @@ test.describe('catalogue', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
-  test('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme, 320 px', async ({
-    page,
-  }) => {
-    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
-    test.setTimeout(120_000);
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const cal = section.locator('[data-testid="calendar-planner"]');
-      const events = section.locator('[data-testid="calendar-events"]');
-      const cell = cal.locator('[data-cal-day="2026-12-08"]');
-      const week = await cell.boundingBox();
-      await expect(cell.locator('[data-cal-session="P-S1"]')).toHaveAttribute('aria-label', /kept/);
-      await expect(cell.locator('[data-cal-night="P-N1"]')).toContainText('planned');
-      const dt = await page.evaluateHandle(() => {
-        const d = new DataTransfer();
-        d.setData('text/plain', 'S-9');
-        return d;
+  // F-053-T01 / B-073-T04: one test per theme; with blueprint, the fifth theme, the five themes in one test passed
+  // 120 s on CI (#331's run 50224577056).
+  test.describe('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme', () => {
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const cal = section.locator('[data-testid="calendar-planner"]');
+        const events = section.locator('[data-testid="calendar-events"]');
+        const cell = cal.locator('[data-cal-day="2026-12-08"]');
+        const week = await cell.boundingBox();
+        await expect(cell.locator('[data-cal-session="P-S1"]')).toHaveAttribute(
+          'aria-label',
+          /kept/,
+        );
+        await expect(cell.locator('[data-cal-night="P-N1"]')).toContainText('planned');
+        const dt = await page.evaluateHandle(() => {
+          const d = new DataTransfer();
+          d.setData('text/plain', 'S-9');
+          return d;
+        });
+        await cal
+          .locator('[data-cal-day="2026-12-11"]')
+          .dispatchEvent('drop', { dataTransfer: dt });
+        await expect(events).toHaveText('drop: S-9 2026-12-11');
+        await cell.locator('[data-cal-night="P-N1"]').dispatchEvent('drop', { dataTransfer: dt });
+        await expect(events).toHaveText('drop: S-9 2026-12-08 P-N1');
+        await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+        await expect(events).toHaveText('day: 2026-12-10');
+        await expect(
+          cal.getByRole('button', { name: '10 2026-12-10', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'true');
+        // B-042-T01: Escape in the grid, or a second click, deselects the day
+        await page.keyboard.press('Escape');
+        await expect(events).toHaveText('day: none');
+        await expect(
+          cal.getByRole('button', { name: '10 2026-12-10', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'false');
+        await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+        await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+        await expect(events).toHaveText('day: none');
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await cal.locator('[data-cal-view="month"]').click();
+        const month = await cal.locator('[data-cal-day="2026-12-08"]').boundingBox();
+        expect(Math.abs(month!.width - week!.width)).toBeLessThanOrEqual(1);
+        expect(Math.abs(month!.height - week!.height)).toBeLessThanOrEqual(1);
+        await cal.locator('[data-cal-view="week"]').click();
       });
-      await cal.locator('[data-cal-day="2026-12-11"]').dispatchEvent('drop', { dataTransfer: dt });
-      await expect(events).toHaveText('drop: S-9 2026-12-11');
-      await cell.locator('[data-cal-night="P-N1"]').dispatchEvent('drop', { dataTransfer: dt });
-      await expect(events).toHaveText('drop: S-9 2026-12-08 P-N1');
-      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
-      await expect(events).toHaveText('day: 2026-12-10');
-      await expect(cal.getByRole('button', { name: '10 2026-12-10', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      // B-042-T01: Escape in the grid, or a second click, deselects the day
-      await page.keyboard.press('Escape');
-      await expect(events).toHaveText('day: none');
-      await expect(cal.getByRole('button', { name: '10 2026-12-10', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'false',
-      );
-      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
-      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
-      await expect(events).toHaveText('day: none');
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await cal.locator('[data-cal-view="month"]').click();
-      const month = await cal.locator('[data-cal-day="2026-12-08"]').boundingBox();
-      expect(Math.abs(month!.width - week!.width)).toBeLessThanOrEqual(1);
-      expect(Math.abs(month!.height - week!.height)).toBeLessThanOrEqual(1);
-      await cal.locator('[data-cal-view="week"]').click();
-    }
+  });
+
+  test('calendar planner (F-033-T10): fits a 320 px phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page.locator('[data-testid="calendar-planner"]').first()).toBeVisible();
     const overflow = await page.evaluate(
