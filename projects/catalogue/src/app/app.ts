@@ -105,6 +105,8 @@ import {
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
+  type GanttLabels,
+  type GanttNavLabels,
   moveGanttGroup,
   moveGanttItem,
   type GanttMarker,
@@ -1429,6 +1431,23 @@ const SPRITE =
         dropTestId="gantt-discard"
         (commit)="ganttConfirm()"
         (dropDraft)="ganttDiscard()"
+      />
+      <p class="hint">
+        In Italian: its own words from the host, dates in the locale's words; a queue row draws no area
+        colour.
+      </p>
+      <bx-gantt
+        data-testid="gantt-it"
+        lang="it"
+        [label]="'Previsione (' + key + ')'"
+        locale="it-IT"
+        [labels]="ganttItalian"
+        [navLabels]="ganttItalianNav"
+        [items]="ganttItalianItems"
+        [areaOrder]="ganttAreas"
+        emptyText="Nessuna voce in programma."
+        endLabel="finisce"
+        today="2026-12-07"
       />
 
       <h3>Calendar</h3>
@@ -3592,6 +3611,51 @@ export class App {
     'Forms',
     'Charts',
     'Docs',
+  ];
+  // F-029-T12: the Gantt in Italian, and a queue row (a key in no areaOrder) beside an area row.
+  protected readonly ganttItalian: Partial<GanttLabels> = {
+    zoomLevels: {
+      day: 'Giorno',
+      week: 'Settimana',
+      month: 'Mese',
+      '3m': '3 mesi',
+      '6m': '6 mesi',
+      all: 'Tutto',
+    },
+    zoom: 'ingrandimento',
+    navigation: 'navigazione',
+    view: 'vista',
+    timeline: 'Cronologia',
+    table: 'Tabella',
+    axis: 'Gruppo / Voce',
+    group: 'Gruppo',
+    item: 'Voce',
+    start: 'Inizio',
+    end: 'Fine',
+  };
+  protected readonly ganttItalianNav: Partial<GanttNavLabels> = {
+    previous: 'Precedente',
+    today: 'Oggi',
+    next: 'Successivo',
+  };
+  protected readonly ganttItalianItems: GanttItem[] = [
+    {
+      id: 'G-11',
+      label: 'Gettoni di base',
+      group: 'Library',
+      groupLabel: 'Libreria',
+      start: '2026-12-07T09:00',
+      end: '2026-12-10',
+    },
+    {
+      id: 'G-12',
+      label: 'Revisione della guida',
+      group: 'Q1',
+      groupLabel: 'Coda 1',
+      colorKey: 'Docs',
+      start: '2026-12-11',
+      end: '2026-12-14',
+    },
   ];
   protected readonly ganttMarkers: GanttMarker[] = [
     { id: 'M-1', label: 'Beta', date: '2026-12-14', kind: 'milestone' },
