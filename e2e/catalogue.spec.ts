@@ -3194,13 +3194,15 @@ test.describe('catalogue', () => {
       // F-033-T05 (deliberate change): every line shows thin before a selection; the selection's lines are stronger.
       // B-040 (deliberate change): the lines are the shared dependency-line part's, the selection's lit
       await expect(river.locator('.bx-wg-line[data-edge-kind="queue"]').first()).toBeAttached();
-      await expect(river.locator('.bx-wg-line.lit')).toHaveCount(0);
+      await expect(river.locator('.bx-wg-line.bx-dependency-lines-lit')).toHaveCount(0);
       await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
       await expect(section.locator('[data-testid="river-events"]')).toHaveText('open: r-3');
       await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
-      await expect(river.locator('.bx-wg-line.lit')).toHaveCount(2);
-      await expect(river.locator('.bx-wg-line.lit[data-role="waits"]')).toHaveCount(1);
+      await expect(river.locator('.bx-wg-line.bx-dependency-lines-lit')).toHaveCount(2);
+      await expect(
+        river.locator('.bx-wg-line.bx-dependency-lines-lit[data-role="waits"]'),
+      ).toHaveCount(1);
       // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
       const blocked = river.locator('bx-disclosure.bx-rv-blocked');
       await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);
@@ -3393,10 +3395,9 @@ test.describe('catalogue', () => {
         await check(river);
         await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
         await check(river);
-        await expect(river.locator('.bx-wg-line.lit .bx-wg-edge').first()).toHaveCSS(
-          'stroke-width',
-          '2.5px',
-        );
+        await expect(
+          river.locator('.bx-wg-line.bx-dependency-lines-lit .bx-wg-edge').first(),
+        ).toHaveCSS('stroke-width', '2.5px');
       }
       await page.setViewportSize({ width: 320, height: 800 });
       const narrow = page.locator(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`);
@@ -5654,20 +5655,23 @@ test.describe('catalogue', () => {
   test('order surface (F-021-T03): keyboard and axe in every theme', async ({ page }) => {
     for (const theme of THEMES) {
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-order-card`);
-      const grip = card.locator('.bx-board-card-item').first().locator('.bx-board-card-handle');
+      const grip = card
+        .locator('.bx-sortable-list-item')
+        .first()
+        .locator('.bx-sortable-list-handle');
       await grip.press('Space');
       await grip.press('ArrowDown');
       // The move renders before the drop: focus on another row's handle cancels the grab (F-007-T04).
-      await expect(card.locator('.bx-board-card-item').nth(1)).toHaveAttribute(
+      await expect(card.locator('.bx-sortable-list-item').nth(1)).toHaveAttribute(
         'data-item-id',
         'relay',
       );
       await card
-        .locator('.bx-board-card-item')
+        .locator('.bx-sortable-list-item')
         .nth(1)
-        .locator('.bx-board-card-handle')
+        .locator('.bx-sortable-list-handle')
         .press('Space');
-      await expect(card.locator('.bx-board-card-item').first()).toHaveAttribute(
+      await expect(card.locator('.bx-sortable-list-item').first()).toHaveAttribute(
         'data-item-id',
         'garden',
       );
@@ -6761,7 +6765,9 @@ test.describe('catalogue', () => {
     await expect(events).toHaveText('lineSelect: S-01 -> S-03');
     await section.locator('[data-testid="work-graph-lines"]').click();
     await section.locator('[data-testid="work-graph-shape"]').click();
-    await expect(graph.locator('.bx-wg-svg').nth(1).locator('.bx-wg-line.lit')).not.toHaveCount(0);
+    await expect(
+      graph.locator('.bx-wg-svg').nth(1).locator('.bx-wg-line.bx-dependency-lines-lit'),
+    ).not.toHaveCount(0);
     const results = await new AxeBuilder({ page })
       .include('section[data-bx-theme="base"] bx-work-graph:not([data-testid])')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
@@ -8802,7 +8808,7 @@ test.describe('catalogue', () => {
     await page.setViewportSize({ width: 320, height: 800 });
     const cal = page.locator('section[data-bx-theme="base"] bx-calendar:not([data-testid])');
     await cal.locator('[data-cal-view="month"]').click();
-    await expect(cal.locator('.bx-cal-grid.squares [data-cal-day]')).toHaveCount(35);
+    await expect(cal.locator('.bx-cal-grid.bx-calendar-squares [data-cal-day]')).toHaveCount(35);
     await expect(cal.locator('[data-cal-day="2026-12-08"] .bx-cal-num')).toHaveText('8');
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
