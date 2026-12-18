@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-081-T01",
+  "parent": "B-081",
+  "title": "Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable",
+  "goal": "Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable",
+  "status": "planned",
+  "acceptance": [
+    "The test passes in 20 consecutive CI shard runs, or the cause is found and fixed (wait for the 320 px layout, or scroll by a key the pre handles); no assertion skipped or loosened"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 489,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
