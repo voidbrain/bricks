@@ -838,10 +838,11 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
+  // One test per theme: five themes in one test timed out at 120 s on CI run 50263520701 (as the other every-theme tests).
+  for (const theme of THEMES)
+    test(`theme switch (F-056-T03): every theme, auto, dark and light, only the accents a theme takes, set live on its target; axe in ${theme}`, async ({
+      page,
+    }) => {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="theme-switch"]`);
       const target = demo.locator('.nested');
       await expect(target).toHaveAttribute('data-bx-theme', 'base');
@@ -873,8 +874,7 @@ test.describe('catalogue', () => {
         results.violations.map((v) => v.id),
         theme,
       ).toEqual([]);
-    }
-  });
+    });
 
   test.describe('mock compare (F-052)', () => {
     failPastHalfBudget();
@@ -998,8 +998,12 @@ test.describe('catalogue', () => {
     const pre = page.locator('[data-testid="copy-block"] pre').first();
     expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     await pre.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // B-081-T01: on a loaded runner Chromium drops the first arrow key's scroll after the resize (the keydown
+    // reaches the focused pre, unprevented, and nothing scrolls); a second press scrolls. Press until it scrolls.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    }).toPass({ timeout: 15_000 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -1716,8 +1720,11 @@ test.describe('catalogue', () => {
     await scroll.locator('thead button').first().focus();
     await page.keyboard.press('Shift+Tab');
     await expect(scroll).toBeFocused();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // B-081-T01: the first arrow key's scroll can be dropped on a loaded runner, as in the copy block test.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      expect(await scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    }).toPass({ timeout: 15_000 });
     const results = await new AxeBuilder({ page })
       .include('[data-testid=table-demo] bx-data-table')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
@@ -1931,7 +1938,8 @@ test.describe('catalogue', () => {
       await page.selectOption('#variant-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-theme', theme);
       await expect(preview).toHaveAttribute('data-bx-mode', 'dark');
-      expect(await preview.evaluate(lightControls), theme).toEqual([]);
+      // Polled: a tab's background transitions from the last theme's accent, and a mid-way colour is not the theme's.
+      await expect.poll(() => preview.evaluate(lightControls), theme).toEqual([]);
     }
     // A host that remaps only the semantic tokens on a wrapper, as NERV's views do (NERV B-299): base's light
     // section in plain's dark values, marked with the documented host hook and no data-bx-theme.
@@ -2640,20 +2648,21 @@ test.describe('catalogue', () => {
   // B-074-T01, B-075-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): no "to"/"from" text
   // link and no itemSelect; every tick is a button whose title and name say the step, its state and its carry, and it
   // emits stepOpen.
-  test('batch band (F-033-T14, B-074-T01, B-075-T01): a skipped step shows ↷ with its reason; every tick is a link titled with its step and carry, emitting stepOpen; six carried ticks on one row; axe in every theme, 320 px', async ({
-    page,
-  }) => {
-    const names = [
-      'S-51: done',
-      'S-52: skipped, waits on a design review, carried to Q2·5',
-      'S-38: to do, carried from Q2·3',
-      'S-33: done, carried from Q2·3',
-      'S-34: running, carried from Q2·3',
-      'S-35: to do, carried from Q2·2',
-      'S-36: to do, yours to decide, carried from Q2·2',
-      'S-37: to do',
-    ];
-    for (const theme of THEMES) {
+  // One test per theme, the widths apart: five themes and three widths in one passed 120 s on CI run 50291080838 (F-053-T01).
+  for (const theme of THEMES)
+    test(`batch band (F-033-T14, B-074-T01, B-075-T01): a skipped step shows ↷ with its reason; every tick is a link titled with its step and carry, emitting stepOpen; six carried ticks on one row; axe in ${theme}`, async ({
+      page,
+    }) => {
+      const names = [
+        'S-51: done',
+        'S-52: skipped, waits on a design review, carried to Q2·5',
+        'S-38: to do, carried from Q2·3',
+        'S-33: done, carried from Q2·3',
+        'S-34: running, carried from Q2·3',
+        'S-35: to do, carried from Q2·2',
+        'S-36: to do, yours to decide, carried from Q2·2',
+        'S-37: to do',
+      ];
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
       );
@@ -2692,7 +2701,11 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-    }
+    });
+
+  test('batch band (F-033-T14): six carried ticks on one row, each at least 24 px, at 390, 1440 and 320 px', async ({
+    page,
+  }) => {
     for (const width of [390, 1440, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const band = page.locator('[data-testid="batch-bands-steps"] bx-batch-band').nth(2);
@@ -2963,7 +2976,10 @@ test.describe('catalogue', () => {
 
   // B-082-T01: one test per theme (each three axe passes), like the other every-theme groups: the twelve passes in one
   // test went past 90 s on loaded CI runners (train #483, #416, train #492).
+  // F-053-T01: one test per theme, as B-051 split the whole-page axe run: in one test, the fifth theme (blueprint)
+  // took the fifteen axe runs past the 30 s limit on CI (runs 49453467566, 49467582203, 49475761999).
   test.describe('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', () => {
+    failPastHalfBudget();
     for (const theme of THEMES)
       test(`in ${theme}`, async ({ page }) => {
         const search = page.locator(
@@ -4160,134 +4176,146 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test("river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe in every theme, 1440 and 320 px", async ({
-    page,
-  }) => {
-    // The line's last point and the head's box, in the river's own coordinates.
-    const end = (river: Locator, line: string, group: string) =>
-      river.evaluate(
-        (root, [line, group]) => {
-          const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
-          const edge = root.querySelector<SVGPathElement>(
-            `.bx-wg-line[data-line="${line}"] .bx-wg-edge`,
-          );
-          const head = root
-            .querySelector(`[data-pool-group="${group}"] .bx-rv-pool-label`)!
-            .getBoundingClientRect();
-          const p = edge ? edge.getPointAtLength(edge.getTotalLength()) : null;
-          return {
-            point: p && { x: p.x, y: p.y },
-            head: {
-              left: head.left - origin.left,
-              right: head.right - origin.left,
-              top: head.top - origin.top,
-              bottom: head.bottom - origin.top,
-            },
-          };
-        },
-        [line, group] as const,
-      );
-    for (const width of [1440, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const theme of width === 1440 ? THEMES : [THEMES[0]]) {
-        const section = page.locator(`section[data-bx-theme="${theme}"]`);
-        const river = section.locator('[data-testid="river"]');
-        const events = section.locator('[data-testid="river-events"]');
-        const flow = river.getByRole('group', { name: 'Not in a batch yet' });
-        await river.scrollIntoViewIfNeeded();
-        const today = flow.getByRole('button', { name: '~22:00 today · 2 steps · 3 h' });
-        await expect(today).toHaveAttribute('aria-expanded', 'true');
-        await today.click();
-        await expect(today).toHaveAttribute('aria-expanded', 'false');
-        await expect(events).toHaveText('open: g-2');
-        await expect(flow.locator('[data-pool-step="S-51"]')).toHaveCount(0);
-        if (width === 1440) {
-          await expect
-            .poll(async () => {
-              const { point, head } = await end(river, 'r-4->S-51', 'g-1');
-              return (
-                !!point &&
-                point.x >= head.left - 2 &&
-                point.x <= head.right + 2 &&
-                point.y >= head.top - 2 &&
-                point.y <= head.bottom + 2
-              );
-            })
-            .toBe(true);
+  // F-053-T01: one test per theme and width (the fifth theme took the single test past CI's 30 s).
+  for (const [width, theme] of [
+    ...THEMES.map((t) => [1440, t] as const),
+    [320, THEMES[0]] as const,
+  ])
+    test(`river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe, ${theme} at ${width} px`, async ({
+      page,
+    }) => {
+      // The line's last point and the head's box, in the river's own coordinates.
+      const end = (river: Locator, line: string, group: string) =>
+        river.evaluate(
+          (root, [line, group]) => {
+            const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+            const edge = root.querySelector<SVGPathElement>(
+              `.bx-wg-line[data-line="${line}"] .bx-wg-edge`,
+            );
+            const head = root
+              .querySelector(`[data-pool-group="${group}"] .bx-rv-pool-label`)!
+              .getBoundingClientRect();
+            const p = edge ? edge.getPointAtLength(edge.getTotalLength()) : null;
+            return {
+              point: p && { x: p.x, y: p.y },
+              head: {
+                left: head.left - origin.left,
+                right: head.right - origin.left,
+                top: head.top - origin.top,
+                bottom: head.bottom - origin.top,
+              },
+            };
+          },
+          [line, group] as const,
+        );
+      {
+        await page.setViewportSize({ width, height: 900 });
+        {
+          const section = page.locator(`section[data-bx-theme="${theme}"]`);
+          const river = section.locator('[data-testid="river"]');
+          const events = section.locator('[data-testid="river-events"]');
+          const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+          await river.scrollIntoViewIfNeeded();
+          const today = flow.getByRole('button', { name: '~22:00 today · 2 steps · 3 h' });
+          await expect(today).toHaveAttribute('aria-expanded', 'true');
+          await today.click();
+          await expect(today).toHaveAttribute('aria-expanded', 'false');
+          await expect(events).toHaveText('open: g-2');
+          await expect(flow.locator('[data-pool-step="S-51"]')).toHaveCount(0);
+          if (width === 1440) {
+            await expect
+              .poll(async () => {
+                const { point, head } = await end(river, 'r-4->S-51', 'g-1');
+                return (
+                  !!point &&
+                  point.x >= head.left - 2 &&
+                  point.x <= head.right + 2 &&
+                  point.y >= head.top - 2 &&
+                  point.y <= head.bottom + 2
+                );
+              })
+              .toBe(true);
+          }
+          const milestone = flow.getByRole('button', {
+            name: 'Milestone: ~12 Dec · Docs complete · 2 steps · 5 h',
+          });
+          await expect(milestone).toHaveAttribute('aria-expanded', 'false');
+          await milestone.click();
+          await expect(milestone).toHaveAttribute('aria-expanded', 'true');
+          await expect(flow.locator('[data-milestone="m-1"] .bx-rv-chip-id')).toHaveText([
+            'S-51',
+            'S-53',
+          ]);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+          await milestone.click();
+          await today.click();
+          await expect(today).toHaveAttribute('aria-expanded', 'true');
         }
-        const milestone = flow.getByRole('button', {
-          name: 'Milestone: ~12 Dec · Docs complete · 2 steps · 5 h',
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+  // F-053-T01 / B-073-T04: one test per theme; with blueprint, the fifth theme, the five themes in one test passed
+  // 120 s on CI (#331's run 50224577056).
+  test.describe('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme', () => {
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const cal = section.locator('[data-testid="calendar-planner"]');
+        const events = section.locator('[data-testid="calendar-events"]');
+        const cell = cal.locator('[data-cal-day="2026-12-08"]');
+        const week = await cell.boundingBox();
+        await expect(cell.locator('[data-cal-session="P-S1"]')).toHaveAttribute(
+          'aria-label',
+          /kept/,
+        );
+        await expect(cell.locator('[data-cal-night="P-N1"]')).toContainText('planned');
+        const dt = await page.evaluateHandle(() => {
+          const d = new DataTransfer();
+          d.setData('text/plain', 'S-9');
+          return d;
         });
-        await expect(milestone).toHaveAttribute('aria-expanded', 'false');
-        await milestone.click();
-        await expect(milestone).toHaveAttribute('aria-expanded', 'true');
-        await expect(flow.locator('[data-milestone="m-1"] .bx-rv-chip-id')).toHaveText([
-          'S-51',
-          'S-53',
-        ]);
+        await cal
+          .locator('[data-cal-day="2026-12-11"]')
+          .dispatchEvent('drop', { dataTransfer: dt });
+        await expect(events).toHaveText('drop: S-9 2026-12-11');
+        await cell.locator('[data-cal-night="P-N1"]').dispatchEvent('drop', { dataTransfer: dt });
+        await expect(events).toHaveText('drop: S-9 2026-12-08 P-N1');
+        await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+        await expect(events).toHaveText('day: 2026-12-10');
+        await expect(
+          cal.getByRole('button', { name: '10 2026-12-10', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'true');
+        // B-042-T01: Escape in the grid, or a second click, deselects the day
+        await page.keyboard.press('Escape');
+        await expect(events).toHaveText('day: none');
+        await expect(
+          cal.getByRole('button', { name: '10 2026-12-10', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'false');
+        await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+        await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
+        await expect(events).toHaveText('day: none');
         const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+          .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
           .analyze();
         expect(results.violations.map((v) => v.id)).toEqual([]);
-        await milestone.click();
-        await today.click();
-        await expect(today).toHaveAttribute('aria-expanded', 'true');
-      }
-    }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+        await cal.locator('[data-cal-view="month"]').click();
+        const month = await cal.locator('[data-cal-day="2026-12-08"]').boundingBox();
+        expect(Math.abs(month!.width - week!.width)).toBeLessThanOrEqual(1);
+        expect(Math.abs(month!.height - week!.height)).toBeLessThanOrEqual(1);
+        await cal.locator('[data-cal-view="week"]').click();
+      });
   });
 
-  test('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme, 320 px', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const cal = section.locator('[data-testid="calendar-planner"]');
-      const events = section.locator('[data-testid="calendar-events"]');
-      const cell = cal.locator('[data-cal-day="2026-12-08"]');
-      const week = await cell.boundingBox();
-      await expect(cell.locator('[data-cal-session="P-S1"]')).toHaveAttribute('aria-label', /kept/);
-      await expect(cell.locator('[data-cal-night="P-N1"]')).toContainText('planned');
-      const dt = await page.evaluateHandle(() => {
-        const d = new DataTransfer();
-        d.setData('text/plain', 'S-9');
-        return d;
-      });
-      await cal.locator('[data-cal-day="2026-12-11"]').dispatchEvent('drop', { dataTransfer: dt });
-      await expect(events).toHaveText('drop: S-9 2026-12-11');
-      await cell.locator('[data-cal-night="P-N1"]').dispatchEvent('drop', { dataTransfer: dt });
-      await expect(events).toHaveText('drop: S-9 2026-12-08 P-N1');
-      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
-      await expect(events).toHaveText('day: 2026-12-10');
-      await expect(cal.getByRole('button', { name: '10 2026-12-10', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      // B-042-T01: Escape in the grid, or a second click, deselects the day
-      await page.keyboard.press('Escape');
-      await expect(events).toHaveText('day: none');
-      await expect(cal.getByRole('button', { name: '10 2026-12-10', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'false',
-      );
-      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
-      await cal.getByRole('button', { name: '10 2026-12-10', exact: true }).click();
-      await expect(events).toHaveText('day: none');
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="calendar-planner"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await cal.locator('[data-cal-view="month"]').click();
-      const month = await cal.locator('[data-cal-day="2026-12-08"]').boundingBox();
-      expect(Math.abs(month!.width - week!.width)).toBeLessThanOrEqual(1);
-      expect(Math.abs(month!.height - week!.height)).toBeLessThanOrEqual(1);
-      await cal.locator('[data-cal-view="week"]').click();
-    }
+  test('calendar planner (F-033-T10): fits a 320 px phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page.locator('[data-testid="calendar-planner"]').first()).toBeVisible();
     const overflow = await page.evaluate(
@@ -4522,6 +4550,8 @@ test.describe('catalogue', () => {
   test('bx-calendar landings (F-073-T01): a train or a PR in its own lane, keyboard reachable, Enter or a click emits it, week and month; axe in every theme', async ({
     page,
   }) => {
+    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
+    test.setTimeout(120_000);
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const events = section.locator('[data-testid="calendar-events"]');
@@ -4908,6 +4938,57 @@ test.describe('catalogue', () => {
     await page.selectOption('#variant-theme', 'eva');
     await expect(preview).toHaveAttribute('data-bx-theme', 'eva');
     expect((await read()).radius).toBe('0px');
+  });
+
+  test('blueprint theme (F-053-T01): typewriter type self-hosted, square corners, a grid on a bx-sheet, paper light by default and blueprint blue in dark; axe in both modes', async ({
+    page,
+  }) => {
+    const section = page.locator('section[data-bx-theme="blueprint"]');
+    const read = () =>
+      section.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          font: s.fontFamily,
+          scheme: s.colorScheme,
+          grid: (() => {
+            const sheet = el.appendChild(document.createElement('div'));
+            sheet.className = 'bx-sheet';
+            const image = getComputedStyle(sheet).backgroundImage;
+            sheet.remove();
+            return image;
+          })(),
+          surface: s.getPropertyValue('--bx-surface').trim(),
+          radius: getComputedStyle(el.querySelector('bx-card .card')!).borderTopLeftRadius,
+        };
+      });
+    const light = await read();
+    expect(light.font).toMatch(/^"?Special Elite"?, .*monospace/);
+    expect(light.scheme).toBe('light');
+    expect(light.grid).toContain('linear-gradient');
+    expect(light.radius).toBe('0px');
+    expect(
+      await page.evaluate(() => document.fonts.load('16px "Special Elite"').then((f) => f.length)),
+    ).toBe(1);
+    const preview = page.locator('[data-testid="variant-preview"]');
+    await page.selectOption('#variant-theme', 'blueprint');
+    await expect(page.locator('#variant-accent option')).toHaveText(['blue']);
+    for (const mode of ['light', 'dark']) {
+      await page.selectOption('#variant-mode', mode);
+      await expect(preview).toHaveAttribute('data-bx-mode', mode);
+      expect(await preview.evaluate((el) => getComputedStyle(el).colorScheme)).toBe(mode);
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="variant-preview"] bx-card')
+        .include('[data-testid="variant-preview"] bx-button')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        mode,
+      ).toEqual([]);
+    }
+    expect(
+      await preview.evaluate((el) => getComputedStyle(el).getPropertyValue('--bx-surface').trim()),
+    ).not.toBe(light.surface);
   });
 
   test('chart text is readable: labels and values at 14 px, ticks and legends at 12 px or more, in every theme (B-005)', async ({
@@ -5389,10 +5470,11 @@ test.describe('catalogue', () => {
       }
   });
 
-  test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
+  // One test per theme: five themes in one passed 120 s on CI run 50276155716 (F-053-T01, as the other every-theme tests).
+  for (const theme of THEMES)
+    test(`board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in ${theme}`, async ({
+      page,
+    }) => {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
         .filter({ hasText: 'Release plan' });
@@ -5441,62 +5523,64 @@ test.describe('catalogue', () => {
         ),
         theme,
       ).toEqual([]);
-    }
+    });
+
+  // F-053-T01: one test per theme, as the search popover: in one test, the fifth theme (blueprint) took this one past
+  // the 30 s limit on CI (run 49604825821, twice).
+  test.describe('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`in ${theme}`, async ({ page }) => {
+        const card = page
+          .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+          .filter({ hasText: 'Relay network' });
+        await card.scrollIntoViewIfNeeded();
+        const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
+        const width = (id: string) => item(id).locator('rect').getAttribute('width');
+        await expect(item('heading')).toHaveAttribute('aria-label', 'Text: Relay network');
+        await expect(item('hub')).toHaveAttribute('aria-label', 'Project: Hub');
+        await expect(item('hub')).toHaveAttribute('aria-description', 'Collects the readings');
+        await expect(item('garden').locator('bx-icon')).toHaveCount(1);
+        // Resize by keys
+        await item('spare').focus();
+        await page.keyboard.press('Alt+ArrowRight');
+        await expect.poll(() => width('spare')).toBe('150');
+        // Resize by the handle of a selected item
+        await page.keyboard.press('Space');
+        const handle = card.locator('[data-handle-for="spare"]');
+        const h = (await handle.boundingBox())!;
+        await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(h.x + 60, h.y + 30, { steps: 5 });
+        await page.mouse.up();
+        expect(Number(await width('spare'))).toBeGreaterThan(150);
+        // Describe a project card by D
+        await item('hub').focus();
+        await page.keyboard.press('d');
+        const field = card.getByRole('textbox', { name: 'Description' });
+        await expect(field).toHaveValue('Collects the readings');
+        await field.fill('Collects every reading');
+        await page.keyboard.press('Enter');
+        await expect(item('hub')).toHaveAttribute('aria-description', 'Collects every reading');
+        await expect(item('hub')).toBeFocused();
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-board-card`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+          theme,
+        ).toEqual([]);
+      });
   });
 
-  test('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
-      const card = page
-        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
-        .filter({ hasText: 'Relay network' });
-      await card.scrollIntoViewIfNeeded();
-      const item = (id: string) => card.locator(`[data-board-id="${id}"]`);
-      const width = (id: string) => item(id).locator('rect').getAttribute('width');
-      await expect(item('heading')).toHaveAttribute('aria-label', 'Text: Relay network');
-      await expect(item('hub')).toHaveAttribute('aria-label', 'Project: Hub');
-      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects the readings');
-      await expect(item('garden').locator('bx-icon')).toHaveCount(1);
-      // Resize by keys
-      await item('spare').focus();
-      await page.keyboard.press('Alt+ArrowRight');
-      await expect.poll(() => width('spare')).toBe('150');
-      // Resize by the handle of a selected item
-      await page.keyboard.press('Space');
-      const handle = card.locator('[data-handle-for="spare"]');
-      const h = (await handle.boundingBox())!;
-      await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(h.x + 60, h.y + 30, { steps: 5 });
-      await page.mouse.up();
-      expect(Number(await width('spare'))).toBeGreaterThan(150);
-      // Describe a project card by D
-      await item('hub').focus();
-      await page.keyboard.press('d');
-      const field = card.getByRole('textbox', { name: 'Description' });
-      await expect(field).toHaveValue('Collects the readings');
-      await field.fill('Collects every reading');
-      await page.keyboard.press('Enter');
-      await expect(item('hub')).toHaveAttribute('aria-description', 'Collects every reading');
-      await expect(item('hub')).toBeFocused();
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] bx-board-card`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-      expect(
-        results.violations.map(
-          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-        ),
-        theme,
-      ).toEqual([]);
-    }
-  });
-
-  test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
+  // One test per theme: five themes in one passed 120 s on CI run 50276155716 (F-053-T01, as the other every-theme tests).
+  for (const theme of THEMES)
+    test(`board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in ${theme}`, async ({
+      page,
+    }) => {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
         .filter({ hasText: 'Relay network' });
@@ -5545,12 +5629,13 @@ test.describe('catalogue', () => {
         ),
         theme,
       ).toEqual([]);
-    }
-  });
+    });
 
   test('board shapes (F-054-T05): an ellipse and a line named in words, the line restyled by S and its end moved by keys, a freehand lasso selects what it encloses; axe in every theme', async ({
     page,
   }) => {
+    // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
+    test.setTimeout(90_000);
     for (const theme of THEMES) {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
@@ -6668,9 +6753,12 @@ test.describe('catalogue', () => {
         const edge = (tone: string) =>
           graph.locator(`.bx-wg-line[data-tone="${tone}"] .bx-wg-edge`);
         const plain = graph.locator('.bx-wg-line:not([data-tone]) .bx-wg-edge');
+        // CI run 50258177990: with five themes the page is large enough that the lines of a graph scrolled into view
+        // were drawn 7 s later (a trace shows them at the first moment after the default 5 s), so the first wait is longer.
         await expect(graph.locator('.bx-wg-line[data-tone="decision"]')).toHaveAttribute(
           'aria-label',
           'Line from Apartment to Debrief, decision',
+          { timeout: 20_000 },
         );
         await expect(graph.locator('.bx-wg-line[data-tone="ok"]').first()).toHaveAttribute(
           'aria-label',
