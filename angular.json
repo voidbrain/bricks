@@ -16,7 +16,6 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/bricks/tsconfig.lib.json",
-            "allowedNonPeerDependencies": ["^@xterm/xterm$", "^@xterm/addon-fit$"],
             "assets": [
               {
                 "glob": "**/*.css",
@@ -67,6 +66,7 @@
             ],
             "styles": [
               "projects/bricks/styles/bricks.css",
+              "projects/bricks/styles/terminal.css",
               "projects/catalogue/src/styles.css"
             ]
           },
