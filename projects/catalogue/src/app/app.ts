@@ -148,6 +148,7 @@ import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
 import { BxStatusCard, BxSurface, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
+import { pickSections } from './sections';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
 import { placeholder, samples, status as statusSample, wiringSample } from './samples';
@@ -278,7 +279,7 @@ const SPRITE =
   template: `
     <header class="page-head">
       <h1>Bricks catalogue</h1>
-      <p>Every foundation, component and genUI surface in every theme. Themes: {{ themes.join(', ') }}.</p>
+      <p>Every foundation, component and genUI surface in every theme. Themes: {{ allThemes.join(', ') }}.</p>
     </header>
     <main class="bx-safe-area">
       @for (theme of themes; track theme) {
@@ -288,26 +289,28 @@ const SPRITE =
         </section>
       }
 
-      <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
-        <h2 id="theme-variants">Theme · Mode · Accent</h2>
-        <p class="flush">
-          Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
-        </p>
-        <bx-theme-switch
-          class="controls"
-          data-testid="theme-switcher"
-          idPrefix="variant"
-          [(choice)]="variant"
-          [target]="previewEl"
-        />
-        <div
-          class="variant"
-          data-testid="variant-preview"
-          #previewEl
-        >
-          <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
-        </div>
-      </section>
+      @if (variants) {
+        <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
+          <h2 id="theme-variants">Theme · Mode · Accent</h2>
+          <p class="flush">
+            Every theme takes a mode and an accent, simple and eva also take mono (greys only), and blueprint draws in its own blue ink: 46 combinations. Pick one to see every component in it.
+          </p>
+          <bx-theme-switch
+            class="controls"
+            data-testid="theme-switcher"
+            idPrefix="variant"
+            [(choice)]="variant"
+            [target]="previewEl"
+          />
+          <div
+            class="variant"
+            data-testid="variant-preview"
+            #previewEl
+          >
+            <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
+          </div>
+        </section>
+      }
     </main>
 
     <ng-template #body let-key>
@@ -1205,6 +1208,27 @@ const SPRITE =
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
+      <h3>River with a Next band</h3>
+      <!-- F-033-T41: the running bands alone under the now line; the timed bands after them under Next. -->
+      <div class="bx-stack bx-gap-2" data-testid="river-next">
+        <bx-river
+          [queues]="['Queue A', 'Queue B', 'Queue C']"
+          [batches]="mockBatches"
+          nowLabel="now 22:30"
+          nowTime="22:30"
+          next="Next"
+          [labels]="{ done: '' }"
+        />
+        <bx-river
+          lang="it"
+          [queues]="['Queue A', 'Queue B', 'Queue C']"
+          [batches]="mockBatches"
+          nowLabel="ora 22:30"
+          nowTime="22:30"
+          next="Prossimi"
+          [labels]="{ done: '', now: 'Ora', river: 'Fiume', queues: 'Code' }"
+        />
+      </div>
       <h3>Train panel</h3>
       <p class="hint">A train's head in the river above opens its panel; Close and Escape put focus back on the head.</p>
       <div class="train-panel-demo" data-testid="train-panel">
@@ -2325,7 +2349,10 @@ const SPRITE =
   `,
 })
 export class App {
-  protected readonly themes = THEMES;
+  protected readonly allThemes = THEMES;
+  private readonly picked = pickSections(globalThis.location?.search ?? '');
+  protected readonly themes = this.picked.themes;
+  protected readonly variants = this.picked.variant;
   protected readonly swipeConfirmed = signal(0);
   protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
   /** The names of the files the file drop took last, comma separated. */
