@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-084-T03",
+  "parent": "B-084",
+  "title": "Close the review notes of #518: a guard for @one-theme tests, the variant overflow check, the swipe axe message, the median",
+  "goal": "Close the review notes of #518: a guard for @one-theme tests, the variant overflow check, the swipe axe message, the median",
+  "status": "planned",
+  "acceptance": [
+    "From the review of #518 (2026-12-18): (1) a test tagged @one-theme that forgets openTheme runs on a blank page and passes on absence checks: the global beforeEach fails a tagged test that touches the page before openTheme (or openTheme is the tag's only way in); (2) on converted tests the 320 px overflow check no longer covers the variant preview: add it once; (3) swipe-confirm's batched axe failure message names the theme again; (4) the acceptance's CI median under 12 s is measured from a CI report and recorded; ten consecutive train runs within budget counted for B-084"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "one-version"
+  ]
+}
