@@ -4,9 +4,12 @@
   "parent": "F-053",
   "title": "Blueprint theme tokens in light (paper) and dark (blueprint blue), typewriter type, paper and grid backgrounds, axe contrast, catalogue switcher",
   "goal": "Blueprint theme tokens in light (paper) and dark (blueprint blue), typewriter type, paper and grid backgrounds, axe contrast, catalogue switcher",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "data-bx-theme='blueprint' in light (paper: off-white sheet, dark ink, faint grid) and dark (blueprint blue: deep blue sheet, white and cyan lines) with Auto; typewriter type (a self-hosted open-licence font in docs/licences.json, a monospace fallback); report layout (title block, numbered sections, ruled tables) and technical-drawing lines and dimension marks as theme styles on existing parts; WCAG AA (4.5:1 text, 3:1 UI parts), axe clean in both modes; catalogue pages in the theme; style guide Themes section and CHANGELOG; published in a release"
+    "data-bx-theme='blueprint' in light (paper: off-white sheet, dark ink, faint grid) and dark (blueprint blue: deep blue sheet, white and cyan lines) with Auto; typewriter type (a self-hosted open-licence font in docs/licences.json, a monospace fallback); report layout (title block, numbered sections, ruled tables) and technical-drawing lines and dimension marks as theme styles on existing parts; WCAG AA (4.5:1 text, 3:1 UI parts), axe clean in both modes; catalogue pages in the theme; style guide Themes section and CHANGELOG; published in a release",
+    "2026-12-17 review (design-reviewer, #331): scope of this step narrowed to the theme itself (tokens in both modes, the Special Elite font self-hosted, THEMES and bricks.css, axe in every theme); the report layout, drawing lines and dimension marks are F-053-T02's; 'published in a release' closes with the release that carries it.",
+    "2026-12-18 (landing lane): with a fifth theme, four every-theme browser tests (calendar planner, bx-calendar landings, board surface, board arrows) passed CI's 90 s twice in a row (run 50194321405 and its re-run); they get 120 s each, no assertion changed. Splitting them per theme, like the other every-theme groups, stays open for B-082's follow-up.",
+    "2026-12-18 (landing lane): the calendar planner test still passed 120 s with five themes (run 50224577056), so it is one test per theme plus its 320 px check (B-073-T04's approach); locally 6 of 6 pass in 20 s."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +37,10 @@
     {
       "pr": 316,
       "note": "recorded"
+    },
+    {
+      "pr": 331,
+      "note": "Bricks queue batch 5"
     }
   ],
   "areas": [
