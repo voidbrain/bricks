@@ -3107,9 +3107,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-081-T01 — Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable (Planned).
+💻 **→** Next: B-081-T01 — Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3121,7 +3121,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-081-t01"></a>B-081-T01 — Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable | — | 0 h | 1 h | Planned | library | [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded |
+| 🟢 Small | <a id="b-081-t01"></a>B-081-T01 — Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable | — | 0 h | 1 h | Implemented; verification pending | library | [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded; [PR #509](https://github.com/voidbrain/bricks/pull/509) fix |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -3131,7 +3131,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-081-T01: [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded. — |
+| PR / evidence | Steps: B-081-T01: [PR #489](https://github.com/voidbrain/bricks/pull/489) recorded; [PR #509](https://github.com/voidbrain/bricks/pull/509) fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
