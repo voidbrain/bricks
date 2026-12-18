@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 266.75 h agent + 0.25 h owner across 169 open steps of 46 features and 34 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 272.75 h agent + 0.25 h owner across 171 open steps of 46 features and 35 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1907,6 +1907,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-17 |
 | Verification | Pending |
 | Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### <a id="b-084"></a>[🐞 B-084](#top)
+
+**Browser catalogue shards time out under load: 9 different tests failed across 4 PRs on 2026-12-18**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🔴 Large | 6 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-084-T01 — Measure the catalogue shards' time per test and find what grew; propose the fix (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Lander run 2026-12-18 (after train #513): #512 (F-033-T23 planner, F-073-T01 landings), #505 (F-053-T01 blueprint theme), #507 (F-023-T01 column charts), #511 (F-017-T29 edge tones x4) failed their browser shards with timeouts (Test timeout of 120000ms at frame.evaluate; getComputedStyle on a missing element) while their shards ran 18-27 min. Same pattern as B-069 and B-070 (axe calls time out in merge trains), now across many tests, so the cause is shared load, not one test. |
+| **Reproduce** | Land four or more Bricks PRs in one lander run: browser shards run 18-27 min and different catalogue tests time out each run. |
+| **Check** | One measured cause (runner CPU, shard size, axe per theme, Angular build per shard) and a change that keeps every catalogue shard under its budget in ten consecutive train runs; no test timeout raised without the cause; B-069 and B-070 closed or folded in. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-084-t01"></a>B-084-T01 — Measure the catalogue shards' time per test and find what grew; propose the fix | — | 0 h | 2 h | Implemented; verification pending | — | [B-084-T02](#b-084-t02) | one-version | [PR #516](https://github.com/voidbrain/bricks/pull/516) recorded; [PR #518](https://github.com/voidbrain/bricks/pull/518) axe batched in the calendar tests; cause measured |
+| 🟡 Medium | <a id="b-084-t02"></a>B-084-T02 — Catalogue loads one theme per test: ?theme= renders only that section; per-theme tests and the axe batches use it | — | 0 h | 4 h | Implemented; verification pending | [B-084-T01](#b-084-t01) | — | one-version | [PR #518](https://github.com/voidbrain/bricks/pull/518) ?theme= in the catalogue; 517 of 644 catalogue tests open one theme |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 6 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-084.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-084-T01: [PR #516](https://github.com/voidbrain/bricks/pull/516) recorded; [PR #518](https://github.com/voidbrain/bricks/pull/518) axe batched in the calendar tests; cause measured · B-084-T02: [PR #518](https://github.com/voidbrain/bricks/pull/518) ?theme= in the catalogue; 517 of 644 catalogue tests open one theme. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-18 |
 
 </details>
 
