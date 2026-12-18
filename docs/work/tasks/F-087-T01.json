@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-087-T01",
+  "parent": "F-087",
+  "title": "Next-build workflow: pack on every main merge, attach to a next-<shortsha> prerelease, prune to the last 10 (test first)",
+  "goal": "Every merge to main gives consumers an installable build within the hour, with no npm publish and no owner approval",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-18 in chat (\"ok both\") approved recording this",
+    "A failing test is committed first (beside tools/release-workflow.test.mjs) or a dry-run check of the workflow (e.g. actionlint plus a script run against a fake gh): it fails while the workflow is missing",
+    "A separate workflow (not release.yml, whose file name npm trusted publishing pins, F-004-T05) runs on push to main: builds and packs the library (npm pack of the built package) and attaches the tarball to a GitHub prerelease tagged next-<shortsha> (7-character commit sha), marked prerelease and never latest",
+    "No npm publish: the workflow has no npm environment, no id-token: write and no npm token; its permissions are contents: write only for the release job; so it needs no owner approval and the npm gate (F-004-T05, B-030) is unchanged",
+    "Old next-* prereleases and their tags are pruned, keeping the last 10; v* releases are never touched",
+    "docs/agents/areas.md, Consumers and releases, says how a consumer pins a next build (the tarball URL of next-<shortsha>, exact commit) and that the npm release stays the reconcile step",
+    "Related: F-004 (release workflow, closed), B-030 (publish retry); consumed by 𖣂 NERV:F-178-T18 (voidbrain/nerv#1967)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    ".github/workflows/release.yml",
+    "tools/release-workflow.test.mjs",
+    "docs/agents/areas.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 511,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}
