@@ -3945,6 +3945,8 @@ test.describe('catalogue', () => {
   test('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme, 320 px', async ({
     page,
   }) => {
+    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
+    test.setTimeout(120_000);
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const cal = section.locator('[data-testid="calendar-planner"]');
@@ -4223,6 +4225,8 @@ test.describe('catalogue', () => {
   test('bx-calendar landings (F-073-T01): a train or a PR in its own lane, keyboard reachable, Enter or a click emits it, week and month; axe in every theme', async ({
     page,
   }) => {
+    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
+    test.setTimeout(120_000);
     for (const theme of THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const events = section.locator('[data-testid="calendar-events"]');
@@ -5120,6 +5124,8 @@ test.describe('catalogue', () => {
   test('board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in every theme', async ({
     page,
   }) => {
+    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
+    test.setTimeout(120_000);
     for (const theme of THEMES) {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
@@ -5226,6 +5232,8 @@ test.describe('catalogue', () => {
   test('board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in every theme', async ({
     page,
   }) => {
+    // Every theme in one test: past CI's 90 s with blueprint, the fifth theme (F-053-T01; #331's CI runs 50194321405).
+    test.setTimeout(120_000);
     for (const theme of THEMES) {
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
