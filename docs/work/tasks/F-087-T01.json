@@ -12,7 +12,7 @@
     "No npm publish: the workflow has no npm environment, no id-token: write and no npm token; its permissions are contents: write only for the release job; so it needs no owner approval and the npm gate (F-004-T05, B-030) is unchanged",
     "Old next-* prereleases and their tags are pruned, keeping the last 10; v* releases are never touched",
     "docs/agents/areas.md, Consumers and releases, says how a consumer pins a next build (the tarball URL of next-<shortsha>, exact commit) and that the npm release stays the reconcile step",
-    "Related: F-004 (release workflow, closed), B-030 (publish retry); consumed by 𖣂 NERV:F-178-T18"
+    "Related: F-004 (release workflow, closed), B-030 (publish retry); consumed by 𖣂 NERV:F-178-T18 (voidbrain/nerv#1967)"
   ],
   "dependsOn": [],
   "resources": [
