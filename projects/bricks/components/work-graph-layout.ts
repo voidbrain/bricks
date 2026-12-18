@@ -793,14 +793,22 @@ export function layoutTreemap(
   nodes: readonly WorkGraphNode[],
   width: number,
   height: number,
-  options: { colorBy?: WorkGraphTreemapColorBy; sizeBy?: WorkGraphTreemapSizeBy } = {},
+  options: {
+    colorBy?: WorkGraphTreemapColorBy;
+    sizeBy?: WorkGraphTreemapSizeBy;
+    /** The nodes the colours come from (all of them, when `nodes` is one drilled group), so tones match the legend. */
+    colorNodes?: readonly WorkGraphNode[];
+  } = {},
 ): WorkGraphTreemapRect[] {
   if (!nodes.length || width <= 0 || height <= 0) return [];
   const colorBy = options.colorBy ?? 'project';
-  const projectLegend = new Map(workGraphColorLegend(nodes, 'project').map((i) => [i.key, i.tone]));
-  const areaLegend = new Map(workGraphColorLegend(nodes, 'area').map((i) => [i.key, i.tone]));
+  const colorNodes = options.colorNodes ?? nodes;
+  const projectLegend = new Map(
+    workGraphColorLegend(colorNodes, 'project').map((i) => [i.key, i.tone]),
+  );
+  const areaLegend = new Map(workGraphColorLegend(colorNodes, 'area').map((i) => [i.key, i.tone]));
   const categoryLegend = new Map(
-    workGraphColorLegend(nodes, 'category').map((i) => [i.key, i.tone]),
+    workGraphColorLegend(colorNodes, 'category').map((i) => [i.key, i.tone]),
   );
   const colorFor = (n: WorkGraphNode) => {
     if (colorBy === 'category') {
@@ -819,20 +827,36 @@ export function layoutTreemap(
     return { colorKey: n.area ?? n.project ?? null, tone: areaTone ?? projectTone, projectTone };
   };
   const items = [...nodes]
-    .map((node) => ({
-      node,
-      weight:
-        options.sizeBy === 'steps' ? 1 : Math.max(1, node.remainingHours ?? node.actualHours ?? 1),
-    }))
+    .map((node) => ({ node, weight: treemapWeight(node, options.sizeBy) }))
     .sort(
       (a, b) =>
         b.weight - a.weight || a.node.rank - b.node.rank || a.node.id.localeCompare(b.node.id),
     );
-  const out: WorkGraphTreemapRect[] = [];
-  const split = (list: typeof items, x: number, y: number, w: number, h: number): void => {
+  return sliceAndDice(items, width, height).map(({ item, x, y, w, h }) => ({
+    node: item.node,
+    x,
+    y,
+    width: w,
+    height: h,
+    weight: item.weight,
+    ...colorFor(item.node),
+  }));
+}
+
+function treemapWeight(node: WorkGraphNode, sizeBy: WorkGraphTreemapSizeBy | undefined): number {
+  return sizeBy === 'steps' ? 1 : Math.max(1, node.remainingHours ?? node.actualHours ?? 1);
+}
+
+/** Splits a box among weighted items, in their order, halving the list along the longer side each time. */
+function sliceAndDice<T extends { weight: number }>(
+  items: readonly T[],
+  width: number,
+  height: number,
+): { item: T; x: number; y: number; w: number; h: number }[] {
+  const out: { item: T; x: number; y: number; w: number; h: number }[] = [];
+  const split = (list: readonly T[], x: number, y: number, w: number, h: number): void => {
     if (list.length === 1) {
-      const c = colorFor(list[0]!.node);
-      out.push({ node: list[0]!.node, x, y, width: w, height: h, weight: list[0]!.weight, ...c });
+      out.push({ item: list[0]!, x, y, w, h });
       return;
     }
     const total = list.reduce((s, i) => s + i.weight, 0);
@@ -856,8 +880,67 @@ export function layoutTreemap(
       split(right, x, y + lh, w, h - lh);
     }
   };
-  split(items, 0, 0, width, height);
+  if (items.length) split(items, 0, 0, width, height);
   return out;
+}
+
+/** F-017-T24: one group of a drilled treemap: its head's key, its box, and its tiles inside the box under the head. */
+export interface WorkGraphTreemapGroup {
+  key: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Tiles placed inside the group's box, below a head `head` units tall. */
+  rects: WorkGraphTreemapRect[];
+}
+
+/**
+ * F-017-T24: the treemap at one drill level. `path` holds the project, then the area, opened so far (a node with none
+ * is under `other`): with fewer than two, the level's nodes are grouped by the next key, each group a box with a head
+ * `head` units tall over its tiles; with two, the area's steps fill the box as tiles. Colours come from every node.
+ */
+export function layoutTreemapLevel(
+  nodes: readonly WorkGraphNode[],
+  path: readonly string[],
+  width: number,
+  height: number,
+  options: {
+    colorBy?: WorkGraphTreemapColorBy;
+    sizeBy?: WorkGraphTreemapSizeBy;
+    other: string;
+    head: number;
+  },
+): { groups: WorkGraphTreemapGroup[] | null; rects: WorkGraphTreemapRect[] } {
+  const keyAt = (n: WorkGraphNode, depth: number) =>
+    (depth === 0 ? n.project : n.area) ?? options.other;
+  const level = nodes.filter((n) => path.every((key, depth) => keyAt(n, depth) === key));
+  const tileOptions = { colorBy: options.colorBy, sizeBy: options.sizeBy, colorNodes: nodes };
+  if (path.length >= 2)
+    return { groups: null, rects: layoutTreemap(level, width, height, tileOptions) };
+  const byKey = new Map<string, WorkGraphNode[]>();
+  for (const n of level)
+    byKey.set(keyAt(n, path.length), [...(byKey.get(keyAt(n, path.length)) ?? []), n]);
+  const groups = [...byKey]
+    .map(([key, members]) => ({
+      key,
+      members,
+      weight: members.reduce((s, n) => s + treemapWeight(n, options.sizeBy), 0),
+    }))
+    .sort((a, b) => b.weight - a.weight || a.key.localeCompare(b.key));
+  return {
+    groups: sliceAndDice(groups, width, height).map(({ item, x, y, w, h }) => ({
+      key: item.key,
+      x,
+      y,
+      width: w,
+      height: h,
+      rects: layoutTreemap(item.members, w, Math.max(0, h - options.head), tileOptions).map(
+        (r) => ({ ...r, y: r.y + options.head }),
+      ),
+    })),
+    rects: [],
+  };
 }
 
 export interface WorkGraphTreeRow {

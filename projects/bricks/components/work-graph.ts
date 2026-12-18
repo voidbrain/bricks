@@ -22,6 +22,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  layoutTreemapLevel,
   layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
@@ -84,12 +85,19 @@ export interface WorkGraphLabels {
   /** A card's move buttons (F-017-T20), followed by the card's id. */
   moveEarlier: string;
   moveLater: string;
+  /** F-017-T24: the drilled treemap's first crumb, its crumbs' name, and the group of steps with no project or area. */
+  treemapAll: string;
+  treemapLevels: string;
+  treemapOther: string;
   /** F-017-T29: the word after a toned line's name, per edge tone. */
   toneOk: string;
   toneDecision: string;
   toneDim: string;
   toneFaded: string;
 }
+
+/** F-017-T24: a drilled treemap group's head height, in the treemap's 320-unit (px) height. */
+const TREEMAP_HEAD = 24;
 
 const ENGLISH: WorkGraphLabels = {
   graph: 'Graph',
@@ -118,6 +126,9 @@ const ENGLISH: WorkGraphLabels = {
   planned: 'planned',
   moveEarlier: 'Move earlier',
   moveLater: 'Move later',
+  treemapAll: 'All',
+  treemapLevels: 'Treemap levels',
+  treemapOther: 'Other',
   toneOk: 'taken',
   toneDecision: 'decision',
   toneDim: 'conditional',
@@ -422,29 +433,84 @@ const HOVER_GRACE_MS = 150;
           </div>
         } @else if (display() === 'draw' && layoutMode() === 'treemap') {
           <div class="bx-wg-canvas" data-testid="bx-wg-treemap">
+            @if (treemapDrill()) {
+              <nav
+                class="bx-wg-tm-crumbs"
+                data-testid="bx-wg-tm-crumbs"
+                [attr.aria-label]="words().treemapLevels"
+              >
+                <ol>
+                  @for (crumb of treemapCrumbs(); track $index; let last = $last) {
+                    <li>
+                      @if (last) {
+                        <span aria-current="page">{{ crumb }}</span>
+                      } @else {
+                        <button type="button" (click)="treemapPath.set(treemapPath().slice(0, $index))">
+                          {{ crumb }}
+                        </button>
+                      }
+                    </li>
+                  }
+                </ol>
+              </nav>
+            }
             <div class="bx-wg-tm" role="group" [attr.aria-label]="label()">
-              @for (r of treemap(); track r.node.id) {
-                <div
-                  class="bx-wg-tm-tile"
-                  [attr.data-node-id]="r.node.id"
-                  [attr.data-tone]="r.tone"
-                  [attr.data-project-tone]="r.projectTone"
-                  [style.--bx-wg-tone]="toneVar(r.tone)"
-                  [style.left.%]="(r.x / 600) * 100"
-                  [style.top.%]="(r.y / 320) * 100"
-                  [style.width.%]="(r.width / 600) * 100"
-                  [style.height.%]="(r.height / 320) * 100"
-                >
-                  <bx-step-card
-                    class="bx-wg-card"
-                    size="box"
-                    [item]="treemapCard(r.node, r.tone)"
-                    (open)="nodeOpen.emit($event)"
-                  />
-                </div>
+              @if (treemapLevel().groups; as groups) {
+                @for (g of groups; track g.key) {
+                  <div
+                    class="bx-wg-tm-group"
+                    role="group"
+                    [attr.aria-label]="g.key"
+                    [attr.data-group]="g.key"
+                    [style.left.%]="(g.x / 600) * 100"
+                    [style.top.%]="(g.y / 320) * 100"
+                    [style.width.%]="(g.width / 600) * 100"
+                    [style.height.%]="(g.height / 320) * 100"
+                  >
+                    <button
+                      type="button"
+                      class="bx-wg-tm-head"
+                      [attr.data-group]="g.key"
+                      [title]="g.key"
+                      (click)="treemapPath.set([...treemapPath(), g.key])"
+                    >
+                      {{ g.key }}
+                    </button>
+                    @for (r of g.rects; track r.node.id) {
+                      <ng-container
+                        *ngTemplateOutlet="treemapTile; context: { $implicit: r, w: g.width, h: g.height }"
+                      />
+                    }
+                  </div>
+                }
+              } @else {
+                @for (r of treemapLevel().rects; track r.node.id) {
+                  <ng-container *ngTemplateOutlet="treemapTile; context: { $implicit: r, w: 600, h: 320 }" />
+                }
               }
             </div>
           </div>
+          <ng-template #treemapTile let-r let-w="w" let-h="h">
+            <div
+              class="bx-wg-tm-tile"
+              [attr.data-node-id]="r.node.id"
+              [attr.data-tone]="r.tone"
+              [attr.data-project-tone]="r.projectTone"
+              [attr.title]="r.node.id + ' · ' + r.node.label"
+              [style.--bx-wg-tone]="toneVar(r.tone)"
+              [style.left.%]="(r.x / w) * 100"
+              [style.top.%]="(r.y / h) * 100"
+              [style.width.%]="(r.width / w) * 100"
+              [style.height.%]="(r.height / h) * 100"
+            >
+              <bx-step-card
+                class="bx-wg-card"
+                size="box"
+                [item]="treemapCard(r.node, r.tone)"
+                (open)="nodeOpen.emit($event)"
+              />
+            </div>
+          </ng-template>
         } @else if (display() === 'draw' && layoutMode() === 'tree') {
           <ul class="bx-wg-list shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
             @for (row of treeRows(); track row.node.id) {
@@ -682,6 +748,57 @@ const HOVER_GRACE_MS = 150;
       position: absolute;
       box-sizing: border-box;
       overflow: hidden;
+    }
+    .bx-wg-tm-group {
+      position: absolute;
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-border);
+    }
+    .bx-wg-tm-head {
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-inline-size: 24px;
+      block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: 0;
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      text-align: start;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .bx-wg-tm-crumbs ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0 0 var(--bx-space-1);
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-wg-tm-crumbs li + li::before {
+      content: '›';
+      margin-inline-end: var(--bx-space-1);
+      color: var(--bx-text-muted);
+    }
+    .bx-wg-tm-crumbs button {
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: 0;
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .bx-wg-tm-crumbs [aria-current] {
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wg-card {
       inline-size: 100%;
@@ -945,6 +1062,8 @@ export class BxWorkGraph {
   readonly treemapColorBy = input<WorkGraphTreemapColorBy>('project-area');
   /** F-017-T19: what sizes a treemap box: hours left, or one step each. */
   readonly treemapSizeBy = input<WorkGraphTreemapSizeBy>('hours');
+  /** F-017-T24: the treemap groups its tiles under project heads, then area heads; a head opens its group, a crumb leads back. */
+  readonly treemapDrill = input(false);
   /** Show the area/project colour legend in non-treemap layouts too. */
   readonly showLegend = input(false);
   /** Caller's stable area order for 6×6 area colour/pattern assignment (F-017-T12). */
@@ -1039,11 +1158,27 @@ export class BxWorkGraph {
     return this.headNodes(kind, key).length;
   }
 
-  protected readonly treemap = computed(() =>
-    layoutTreemap(this.nodes(), 600, 320, {
-      colorBy: this.treemapColorBy(),
-      sizeBy: this.treemapSizeBy(),
-    }),
+  /** F-017-T24: the project, then the area, the drilled treemap has opened. */
+  protected readonly treemapPath = signal<readonly string[]>([]);
+  protected readonly treemapCrumbs = computed(() => [
+    this.words().treemapAll,
+    ...this.treemapPath(),
+  ]);
+  protected readonly treemapLevel = computed(() =>
+    this.treemapDrill()
+      ? layoutTreemapLevel(this.nodes(), this.treemapPath(), 600, 320, {
+          colorBy: this.treemapColorBy(),
+          sizeBy: this.treemapSizeBy(),
+          other: this.words().treemapOther,
+          head: TREEMAP_HEAD,
+        })
+      : {
+          groups: null,
+          rects: layoutTreemap(this.nodes(), 600, 320, {
+            colorBy: this.treemapColorBy(),
+            sizeBy: this.treemapSizeBy(),
+          }),
+        },
   );
   protected readonly legend = computed(() =>
     workGraphColorLegend(
