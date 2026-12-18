@@ -5,9 +5,9 @@ describe('icon foundations', () => {
     expect(ICON_VIEWBOX).toBe('0 0 24 24');
     expect(ICON_NAMES.length).toBeGreaterThanOrEqual(10);
     // A small set, grown on real demand (41 with F-017-T16's runner, 47 with F-033-T24's dot and circle, 48 with
-    // F-033-T25's face, 56 with F-056-T02's drawing tools, 57 with F-033-T36's clock). Cap raised to 64 by the owner,
-    // 2026-12-15 in chat: "icons cap 64".
-    expect(ICON_NAMES.length).toBeLessThanOrEqual(64);
+    // F-033-T25's face, 56 with F-056-T02's drawing tools, 57 with F-033-T36's clock, 67 with F-058-T01's ten action
+    // icons). Cap raised to 64 by the owner, 2026-12-15 in chat: "icons cap 64"; then to 128, 2026-12-17: "cap 128".
+    expect(ICON_NAMES.length).toBeLessThanOrEqual(128);
     expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
   });
 
