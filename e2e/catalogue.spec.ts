@@ -5125,7 +5125,7 @@ test.describe('catalogue', () => {
             return image;
           })(),
           surface: s.getPropertyValue('--bx-surface').trim(),
-          radius: getComputedStyle(el.querySelector('bx-card .card')!).borderTopLeftRadius,
+          radius: getComputedStyle(el.querySelector('bx-card .bx-card')!).borderTopLeftRadius,
         };
       });
     const light = await read();
