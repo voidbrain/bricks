@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-017-T34",
+  "parent": "F-017",
+  "title": "bx-work-graph: pass a host's accessible name to each card and row",
+  "goal": "bx-work-graph: pass a host's accessible name to each card and row",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: bx-step-card has an ariaLabel input, but bx-work-graph never sets it, so NERV's screen-reader line (title, state, macro, queue, start, slack, working) cannot reach the card",
+    "An optional WorkGraphNode.ariaLabel (or a host label function) is passed to every bx-step-card the graph draws (full, matrix, treemap box, list and tree rows); axe label-content-name-mismatch stays clean",
+    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-017-T32",
+  "parent": "F-017",
+  "title": "bx-work-graph: pick order on the checkbox and per-card select, menu and move",
+  "goal": "bx-work-graph: pick order on the checkbox and per-card select, menu and move",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: NERV numbers the cards in the order the owner picked them, and a done card shows no checkbox, ⋯ button or move buttons; selectedIds is a set with no order, and selectable, menu and movable apply to every card",
+    "An optional ordered selection (or a selectionOrder number per id) shows its number on the checkbox; a node can turn off its own checkbox, menu and move buttons (for example WorkGraphNode.locked or per-node flags); keyboard and screen-reader names follow",
+    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
