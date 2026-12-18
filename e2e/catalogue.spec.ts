@@ -1723,6 +1723,37 @@ test.describe('catalogue', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  // B-016-T01: emulated encapsulation keeps a component's styles in, not a host's global styles out; NERV's global
+  // .panel framed bx-tabs' panel (NERV B-291). Every class inside a Bricks template carries the bx- prefix.
+  test('B-016-T01: a host page rule on a generic class name (.panel, .tab, .row, .head and the like) reaches no part of a Bricks component', async ({
+    page,
+  }) => {
+    const generic = ['panel', 'tab', 'row', 'head', 'title', 'body', 'label', 'item', 'actions'];
+    await page.addStyleTag({
+      content: `${generic.map((n) => `.${n}`).join(', ')} { border: 7px solid rgb(255, 0, 0) !important; }`,
+    });
+    const reached = await page.evaluate(() => {
+      // An element drawn by a Bricks template carries the _ngcontent- attribute of a bx- host's _nghost- attribute.
+      const hosts = new Map<string, string>();
+      for (const el of document.querySelectorAll('*'))
+        for (const a of el.getAttributeNames())
+          if (a.startsWith('_nghost-') && el.localName.startsWith('bx-'))
+            hosts.set(a.slice('_nghost-'.length), el.localName);
+      const out = new Set<string>();
+      for (const el of document.querySelectorAll('*')) {
+        const scope = el.getAttributeNames().find((a) => a.startsWith('_ngcontent-'));
+        const host = scope && hosts.get(scope.slice('_ngcontent-'.length));
+        if (!host) continue;
+        for (const c of el.classList) if (!c.startsWith('bx-')) out.add(`${host} .${c}`);
+        const s = getComputedStyle(el);
+        if (s.borderTopWidth === '7px' && s.borderTopColor === 'rgb(255, 0, 0)')
+          out.add(`${host} ${el.localName}: hostile border`);
+      }
+      return [...out].sort();
+    });
+    expect(reached).toEqual([]);
+  });
   test('a theme nested inside another takes its own tokens, and nothing leaks either way', async ({
     page,
   }) => {
