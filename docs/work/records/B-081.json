@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-081",
+  "kind": "bug",
+  "title": "The copy block test's keyboard scroll at 320 px flakes on CI",
+  "priority": "P3",
+  "opened": "2026-12-18",
+  "reviewed": "2026-12-18"
+}
