@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-033-T42",
+  "parent": "F-033",
+  "title": "bx-river PR cell: an optional review state (needs review, running, approved, changes, outdated) in the host's words",
+  "goal": "bx-river PR cell: an optional review state (needs review, running, approved, changes, outdated) in the host's words",
+  "status": "planned",
+  "acceptance": [
+    "For NERV:F-241-T03: RiverPrCell gains an optional review field (needs, running, approved, changes, outdated) with host-supplied words; the chip shows it beside the checks words, approved with ✓ and changes with ✋, said to screen readers; absent, the cell is unchanged",
+    "Component tests for each state and for its absence; the catalogue shows a train with every review state; axe clean at 390 and 1440 px"
+  ],
+  "dependsOn": [
+    "F-033-T36"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
