@@ -24,6 +24,7 @@ import {
   BxStackedBarChart,
   BxMeter,
   BxRingMeter,
+  BxHeartbeatTrace,
   BxSelect,
   BxSkeleton,
   BxSortableActions,
@@ -41,6 +42,8 @@ import {
   type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
+  BxToolPalette,
+  type PaletteTool,
   BxNavBar,
   type NavBarItem,
   BxTabs,
@@ -70,8 +73,11 @@ import {
   BxGroupPanel,
   type GroupPanelAction,
   BxRiver,
+  BxTrainPanel,
+  BxTopologyMap,
   BxSearchPopover,
   BxFilterChip,
+  BxPopover,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -80,6 +86,9 @@ import {
   type RiverPoolGroup,
   type RiverPoolStep,
   type RiverTrain,
+  type TopologyLink,
+  type TopologyNode,
+  type TopologyPacket,
   type SearchResult,
   workGraphAreaStyle,
   type BarChartDatum,
@@ -125,11 +134,11 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { placeholder, samples, status as statusSample } from './samples';
+import { placeholder, samples, status as statusSample, wiringSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -195,6 +204,7 @@ const SPRITE =
     BxStackedBarChart,
     BxMeter,
     BxRingMeter,
+    BxHeartbeatTrace,
     BxSelect,
     BxSkeleton,
     BxSortableActions,
@@ -204,6 +214,7 @@ const SPRITE =
     BxStat,
     BxSwipeConfirm,
     BxFileDrop,
+    BxWiringBoard,
     BxPhotoStrip,
     BxEditTable,
     BxMarkdownEditor,
@@ -212,6 +223,7 @@ const SPRITE =
     BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
+    BxToolPalette,
     BxNavBar,
     BxTabs,
     BxToolbar,
@@ -234,7 +246,10 @@ const SPRITE =
     BxGroupPanel,
     BxSearchPopover,
     BxFilterChip,
+    BxPopover,
     BxRiver,
+    BxTrainPanel,
+    BxTopologyMap,
     BxWorkGraph,
     ChatDemo,
     CommsDemo,
@@ -563,6 +578,12 @@ const SPRITE =
         <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
       </div>
 
+      <h3>Wiring board</h3>
+      <div class="wiring-demo" data-testid="wiring-board">
+        <bx-wiring-board [board]="wiringFor(key)" (changed)="wiringEvent.set($event.op)" />
+        <p class="hint" aria-live="polite">Last edit: {{ wiringEvent() || 'none' }}</p>
+      </div>
+
       <h3>Photo strip</h3>
       <div class="photo-strip-demo" data-testid="photo-strip">
         <bx-photo-strip
@@ -648,6 +669,13 @@ const SPRITE =
         />
         <bx-ring-meter label="Month 91% used" text="M" [value]="91" tone="danger" size="sm" />
         <bx-ring-meter label="Opus week usage unknown" text="O" [value]="null" size="sm" />
+      </div>
+
+      <h3>Heartbeat trace</h3>
+      <div class="bx-stack bx-gap-2" data-testid="heartbeat-traces">
+        <bx-heartbeat-trace label="Relay A heartbeat" [beats]="[0, 900, 1850, 2800, 3700, 4650, 5600, 6500, 7450]" />
+        <bx-heartbeat-trace label="Relay B heartbeat" state="late" [rate]="24" />
+        <bx-heartbeat-trace label="Relay C heartbeat" state="stopped" [rate]="60" />
       </div>
 
       <h3>Disclosure</h3>
@@ -864,6 +892,12 @@ const SPRITE =
           doneLabel="fatti"
           (stepOpen)="batchEvent.set('passo: ' + $event)"
         />
+        <!-- F-033-T34: a stacked band whose steps have no cards (a past band) still draws each step's state. -->
+        <bx-batch-band
+          [batch]="pastBand"
+          [stacked]="true"
+          (stepOpen)="batchEvent.set('step: ' + $event)"
+        />
       </div>
       <p class="hint" data-testid="batch-events">{{ batchEvent() || 'no event yet' }}</p>
 
@@ -930,6 +964,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
+      <h3>Popover</h3>
+      <!-- F-061-T02: the panel under bx-toolbar-overflow and bx-filter-chip. -->
+      <span class="popover-demo" data-testid="popover">
+        <bx-button size="sm" variant="ghost" [controls]="'popover-' + key" [expanded]="pop.open()" (pressed)="pop.open.set(!pop.open())">
+          Sort
+        </bx-button>
+        <bx-popover [id]="'popover-' + key" label="Sort by" #pop>
+          <bx-button size="sm" variant="ghost">Newest first</bx-button>
+          <bx-button size="sm" variant="ghost">Oldest first</bx-button>
+        </bx-popover>
+      </span>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -951,7 +996,12 @@ const SPRITE =
         (stepMenu)="riverEvent.set('menu: ' + $event.id)"
         (groupExpand)="riverEvent.set('expand: ' + $event)"
         [trains]="riverTrains"
-        [labels]="{ status: { waiting: 'in attesa' }, done: 'fatti', hoursLeft: 'h rimaste' }"
+        [labels]="{
+          status: { waiting: 'in attesa' },
+          done: 'fatti',
+          hoursLeft: 'h rimaste',
+          checksOf: 'controlli {done} di {total}',
+        }"
         (open)="riverEvent.set('open: ' + $event.id)"
       />
       <p class="hint" data-testid="river-events">{{ riverEvent() || 'no event yet' }}</p>
@@ -990,6 +1040,7 @@ const SPRITE =
       </div>
       <h3>River as the approved mock</h3>
       <bx-river
+        #riverMock
         data-testid="river-mock"
         [queues]="[
           { name: 'Queue A', meta: 'claude' },
@@ -998,9 +1049,11 @@ const SPRITE =
         ]"
         [queueMenus]="true"
         (queueMenu)="riverMockEvent.set('queue menu: ' + $event.id)"
-        [stacked]="['Queue B']"
+        [stacked]="mockStacked()"
+        (stackToggle)="toggleMockStack($event)"
         [batches]="mockBatches"
         [trains]="mockTrains"
+        (trainOpen)="mockOpenTrain.set($event)"
         [trainMeter]="false"
         nowLabel="now 22:30"
         nowTime="22:30"
@@ -1020,9 +1073,55 @@ const SPRITE =
         [labels]="{
           past: 'Past: scroll up for earlier trains',
           pool: 'Not in a batch yet · Workshop order · each queue picks from the top',
+          done: '',
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
+      <h3>Train panel</h3>
+      <p class="hint">A train's head in the river above opens its panel; Close and Escape put focus back on the head.</p>
+      <div class="train-panel-demo" data-testid="train-panel">
+        @if (mockOpenTrain(); as t) {
+          <bx-train-panel
+            [train]="t"
+            project="𖣂 NERV"
+            [batches]="mockTrainBatches"
+            (closed)="closeMockTrain(riverMock, t.id)"
+          />
+        }
+      </div>
+      <div class="train-panel-demo" data-testid="train-panel-it">
+        <bx-train-panel
+          [train]="mockTrains[1]!"
+          project="𖣂 NERV"
+          [batches]="mockTrainBatches"
+          [labels]="{
+            close: 'Chiudi',
+            checks: 'Controlli',
+            started: 'Partito',
+            merge: 'Unione',
+            prs: 'Pull request',
+            batches: 'Lotti',
+            newTab: 'si apre in una nuova scheda',
+            checksOf: 'controlli {done} di {total}',
+            states: { passed: 'superati', running: 'in corso', waiting: 'in attesa', failed: 'falliti' },
+          }"
+          (closed)="trainItEvent.set('closed')"
+        />
+      </div>
+      <p class="hint" data-testid="train-panel-it-events">{{ trainItEvent() || 'no event yet' }}</p>
+      <h3>Topology map</h3>
+      <div data-testid="topology-map">
+        <bx-topology-map
+          label="Bases (invented)"
+          [nodes]="topologyNodes"
+          [links]="topologyLinks"
+          [packets]="topologyPackets"
+          [(selected)]="topologySelected"
+        />
+      </div>
+      <p class="hint" data-testid="topology-events">
+        {{ topologySelected() ? 'selected: ' + topologySelected() : 'no event yet' }}
+      </p>
       <h3>River what-if</h3>
       <bx-river
         data-testid="river-whatif"
@@ -1444,6 +1543,23 @@ const SPRITE =
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
 
+      <h3>Tool palette</h3>
+      <div class="bx-cluster bx-gap-4">
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti' : 'Tools'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          data-testid="tool-palette"
+        />
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti in riga' : 'Tools in a row'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          orientation="horizontal"
+          data-testid="tool-palette-row"
+        />
+      </div>
+      <p class="hint" data-testid="tool-palette-value">Active tool: {{ demoTool() }}</p>
       <h3>Nav bar</h3>
       <!-- F-009-T04: a bottom route bar for phone apps; its words follow the language switch above. -->
       <bx-nav-bar
@@ -1593,8 +1709,10 @@ const SPRITE =
           [heading]="sideSheet()?.relay + ' (' + key + ')'"
           resizeLabel="Resize the detail"
           (closed)="closeSideSheet(key)"
+          (sideWidth)="sideSheetWidth.set($event)"
         >
           <p class="flush">Queue depth, pairings and the last sync of this relay show here, beside the list.</p>
+          <p class="flush" data-testid="side-sheet-width">Width {{ sideSheetWidth() }} px</p>
         </bx-dialog>
       </div>
 
@@ -1897,6 +2015,10 @@ const SPRITE =
     .planner-panel {
       max-inline-size: 25rem;
     }
+    .train-panel-demo {
+      max-inline-size: 480px;
+      margin-block-end: var(--bx-space-2);
+    }
     .group-panel-demo {
       max-block-size: 220px;
       max-inline-size: 480px;
@@ -1918,6 +2040,10 @@ const SPRITE =
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
+    }
+    .popover-demo {
+      position: relative;
+      display: inline-block;
     }
     .title-line-panel {
       border: var(--bx-line-width) solid var(--bx-border);
@@ -2354,6 +2480,30 @@ export class App {
   protected readonly riverEvent = signal('');
   protected readonly riverWhatIfEvent = signal('');
   protected readonly riverMockEvent = signal('');
+  /** F-033-T37: the train opened from the mock river's head, shown in bx-train-panel. */
+  protected readonly mockOpenTrain = signal<RiverTrain | null>(null);
+  protected readonly trainItEvent = signal('');
+  /** F-075-T01: an invented network for bx-topology-map. */
+  protected readonly topologyNodes: readonly TopologyNode[] = [
+    { id: 'hub', label: 'Hub', x: 50, y: 50, state: 'online', tone: 'ok' },
+    { id: 'north', label: 'North', x: 45, y: 12, state: 'standby', tone: 'warn' },
+    { id: 'east', label: 'East', x: 85, y: 60, state: 'offline', tone: 'neutral' },
+    { id: 'west', label: 'West', x: 15, y: 40, state: 'online', tone: 'ok' },
+  ];
+  protected readonly topologyLinks: readonly TopologyLink[] = [
+    { from: 'north', to: 'hub', state: 'up', tone: 'ok' },
+    { from: 'east', to: 'hub', state: 'down', tone: 'danger' },
+    { from: 'west', to: 'hub', state: 'up', tone: 'ok' },
+    { from: 'west', to: 'north', state: 'slow', tone: 'warn' },
+  ];
+  protected readonly topologyPackets: readonly TopologyPacket[] = [
+    { id: 'p-1', from: 'west', to: 'hub' },
+  ];
+  protected readonly topologySelected = signal<string | null>(null);
+  protected closeMockTrain(river: BxRiver, id: string): void {
+    this.mockOpenTrain.set(null);
+    river.focusTrain(id);
+  }
   /** F-052: invented mock pictures and a built screenshot, drawn as small SVG pages. */
   protected readonly mockPictures: readonly MockPicture[] = [
     {
@@ -2439,6 +2589,13 @@ export class App {
       { id: 'S-37', state: 'todo' },
     ],
   };
+  // F-033-T34, F-033-T35: a past band, stacked with no step cards; its carried step says why it was skipped before.
+  protected readonly pastBand: BatchBandItem = {
+    ...this.movedBand,
+    steps: this.movedBand.steps.map((s) =>
+      s.id === 'S-38' ? { ...s, reason: 'context ran out' } : s,
+    ),
+  };
   protected readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
@@ -2470,7 +2627,11 @@ export class App {
         categoryLabel: owner ? 'Owner check' : 'Code',
         state: state === 'done' ? ('done' as const) : ('available' as const),
         stateWord: state === 'todo' ? 'to do' : state,
-        meta: '2 h · 18:00',
+        // F-033-T33: the running step's long meta is cut with an ellipsis, its whole text in its tooltip.
+        meta:
+          state === 'running'
+            ? 'code · from A·0 · skipped: waits on a design review by the owner · 2 h · 18:00'
+            : '2 h · 18:00',
       },
     })),
   };
@@ -2567,13 +2728,29 @@ export class App {
     },
   ];
   protected readonly riverStacked = signal<readonly string[]>([]);
-  protected toggleRiverStack(queue: string): void {
+  protected toggleRiverStack(batch: string): void {
     this.riverStacked.update((list) =>
-      list.includes(queue) ? list.filter((q) => q !== queue) : [...list, queue],
+      list.includes(batch) ? list.filter((q) => q !== batch) : [...list, batch],
+    );
+  }
+  /** F-033-T31: the mock's Queue B bands start stacked; each band's own toggle changes it. */
+  protected readonly mockStacked = signal<readonly string[]>(['m-b7', 'm-b8']);
+  protected toggleMockStack(batch: string): void {
+    this.mockStacked.update((list) =>
+      list.includes(batch) ? list.filter((q) => q !== batch) : [...list, batch],
     );
   }
   protected readonly riverBatches: readonly RiverBatch[] = [
     { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
+    // F-033-T28: a past batch in no train, under its day line after that day's train.
+    {
+      ...this.batchBands[0]!,
+      id: 'r-8',
+      label: 'A·0',
+      queue: 'Queue A',
+      zone: 'past',
+      day: 'Tue 9 Dec',
+    },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
@@ -2615,7 +2792,7 @@ export class App {
       state: 'running',
       prs: [
         { label: '#41', state: 'passed', href: '#river-pr-41', merged: true },
-        { label: '#42', state: 'running' },
+        { label: '#42', state: 'running', checksDone: 2, checksTotal: 5 },
         { label: '#43', state: 'failed' },
         { label: '#44', state: 'waiting' },
       ],
@@ -2688,8 +2865,16 @@ export class App {
           title: 'Queue B batch 6',
           state: 'passed',
           merged: true,
+          href: '#river-pr-1473',
         },
-        { projectMark: '𖣂', label: '#1476', title: 'Records', state: 'running' },
+        {
+          projectMark: '𖣂',
+          label: '#1476',
+          title: 'Records',
+          state: 'running',
+          checksDone: 4,
+          checksTotal: 6,
+        },
         { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
       ],
     },
@@ -2715,6 +2900,21 @@ export class App {
         state,
         owner: i === 5,
         waitsOnOwner: i === 6,
+        // F-033-T31: cards too, so the band's own Stack toggle can show them.
+        card: {
+          id: `F-181-T${10 + i}`,
+          title: `River step ${i + 1}`,
+          projectMark: '𖣂',
+          projectLabel: 'NERV',
+          owner: i === 5,
+          stateWord:
+            state === 'done'
+              ? 'code · done'
+              : state === 'running'
+                ? 'code · runs now'
+                : 'code · to do',
+          meta: '1 h',
+        },
       })),
     },
     {
@@ -2758,18 +2958,23 @@ export class App {
         id,
         state,
         owner: id === 'F-171-T05',
+        // F-033-T30: as the mock, each card's edge in its kind's colour: code blue, docs green, an owner check violet.
+        category: {
+          area: 'kind',
+          colorSlot:
+            id === 'F-171-T05'
+              ? ('series-violet' as const)
+              : id === 'F-033-T07'
+                ? ('series-green' as const)
+                : ('series-blue' as const),
+          pattern: 'solid' as const,
+        },
         card: {
           id,
           title,
           projectMark: '𖣂',
           projectLabel: 'NERV',
-          // As the mock: the step now outlined in the accent, the others plain.
-          state:
-            state === 'done'
-              ? ('done' as const)
-              : state === 'running'
-                ? ('available' as const)
-                : undefined,
+          owner: id === 'F-171-T05',
           stateWord: stateWord ?? 'done',
           meta: meta ?? '',
         },
@@ -2838,6 +3043,8 @@ export class App {
       })),
     },
   ];
+  /** F-033-T37: the batches the train panel's train carries in the demo. */
+  protected readonly mockTrainBatches = this.mockBatches.slice(0, 2);
   /** F-033-T22: the mock's pool: groups under estimate labels, a busy row, folded groups, owner steps. */
   protected readonly mockPool: readonly RiverPoolGroup[] = (() => {
     const areas = ['core', 'web', 'docs'];
@@ -3343,6 +3550,22 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-056-T02: 🗿 Clay's drawing tools, named in the language the switch above picks. */
+  protected readonly demoTools = computed<readonly PaletteTool[]>(() => {
+    const it = this.demoLanguage() === 'it';
+    return [
+      { id: 'select', icon: 'pointer', label: it ? 'Seleziona' : 'Select', shortcut: 'V' },
+      { id: 'line', icon: 'line', label: it ? 'Linea' : 'Line', shortcut: 'L' },
+      { id: 'arrow', icon: 'arrow', label: it ? 'Freccia' : 'Arrow', shortcut: 'A' },
+      { id: 'rectangle', icon: 'rectangle', label: it ? 'Rettangolo' : 'Rectangle', shortcut: 'R' },
+      { id: 'ellipse', icon: 'ellipse', label: it ? 'Ellisse' : 'Ellipse', shortcut: 'O' },
+      { id: 'text', icon: 'text', label: it ? 'Testo' : 'Text', shortcut: 'T' },
+      { id: 'lasso', icon: 'lasso', label: 'Lasso', shortcut: 'Q' },
+      { id: 'pan', icon: 'pan', label: it ? 'Sposta la vista' : 'Pan', shortcut: 'H' },
+      { id: 'zoom', icon: 'zoom', label: 'Zoom', shortcut: 'Z' },
+    ];
+  });
+  protected readonly demoTool = signal('select');
   /** F-009-T04: the nav bar sample's routes, in English or Italian. */
   protected readonly navItems = computed<readonly NavBarItem[]>(() =>
     this.demoLanguage() === 'it'
@@ -3361,6 +3584,8 @@ export class App {
   protected readonly openDialog = signal<string | null>(null);
   protected readonly sideRelays = ['Relay north', 'Relay south'];
   protected readonly sideSheet = signal<{ key: string; relay: string } | null>(null);
+  /** F-006-T26: the open sheet's width, as the sheet tells it. */
+  protected readonly sideSheetWidth = signal<number | null>(null);
   protected readonly timedToast = signal<string | null>(null);
   protected readonly approval = signal('');
   protected readonly emptyAction = signal('');
@@ -3768,4 +3993,10 @@ export class App {
   protected samplesFor(key: string) {
     return this.byKey.get(key) ?? [];
   }
+  /** F-043-T03: one wiring sample per section, so each board's title names its section. */
+  private readonly wiringByKey = new Map([...THEMES, 'variant'].map((k) => [k, wiringSample(k)]));
+  protected wiringFor(key: string) {
+    return this.wiringByKey.get(key);
+  }
+  protected readonly wiringEvent = signal('');
 }

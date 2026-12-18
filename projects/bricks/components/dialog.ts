@@ -21,6 +21,8 @@ let nextDialogId = 0;
  * `side` makes it a non-modal side sheet for a detail beside the page (F-006-T21): opened with `show`, so the page
  * stays usable; docked to the inline end, `--bx-dialog-side-width` wide, with a resize handle (a vertical separator
  * named `resizeLabel`: drag it, or the arrow keys, Home and End); full width at phone width; Escape inside it closes it.
+ * `sideWidth` tells the host the sheet's width in px when it opens and on each change of the handle (F-006-T26), so
+ * the host can make room beside it; at phone width the sheet is drawn full width whatever the value.
  */
 @Component({
   selector: 'bx-dialog',
@@ -151,6 +153,8 @@ export class BxDialog {
   readonly side = input(false, { transform: booleanAttribute });
   readonly resizeLabel = input('Resize');
   readonly closed = output<void>();
+  /** The side sheet's width in px, when it opens and on each change; a modal dialog never emits it. */
+  readonly sideWidth = output<number>();
 
   protected readonly minWidth = 280;
   protected readonly width = signal<number | null>(null);
@@ -171,7 +175,10 @@ export class BxDialog {
           this.maxWidth.set(
             Math.max(this.minWidth, (el.ownerDocument.defaultView?.innerWidth ?? 0) - 48),
           );
-          this.width.set(this.clamp(el.getBoundingClientRect().width));
+          // Opening always tells the width, even the one it had when it last closed.
+          const width = this.clamp(el.getBoundingClientRect().width);
+          this.width.set(width);
+          this.sideWidth.emit(width);
         } else {
           el.showModal();
         }
@@ -206,7 +213,7 @@ export class BxDialog {
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    this.width.set(this.clamp(next));
+    this.setWidth(next);
   }
 
   protected onHandleDown(event: PointerEvent): void {
@@ -217,7 +224,7 @@ export class BxDialog {
     const handle = event.target as HTMLElement;
     if (!handle.hasPointerCapture?.(event.pointerId)) return;
     const box = this.dialog().nativeElement.getBoundingClientRect();
-    this.width.set(this.clamp(this.rtl() ? event.clientX - box.left : box.right - event.clientX));
+    this.setWidth(this.rtl() ? event.clientX - box.left : box.right - event.clientX);
   }
 
   private rtl(): boolean {
@@ -226,6 +233,13 @@ export class BxDialog {
 
   private clamp(width: number): number {
     return Math.round(Math.min(this.maxWidth(), Math.max(this.minWidth, width)));
+  }
+
+  private setWidth(width: number): void {
+    const next = this.clamp(width);
+    if (next === this.width()) return;
+    this.width.set(next);
+    this.sideWidth.emit(next);
   }
 
   protected onClose(): void {

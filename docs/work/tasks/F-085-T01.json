@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-085-T01",
+  "parent": "F-085",
+  "title": "Copy the changed files from v14.8.1, carry the adapted diffs, move the stamp",
+  "goal": "Copy the changed files from v14.8.1, carry the adapted diffs, move the stamp",
+  "status": "closed",
+  "acceptance": [
+    "check-harness --strict matches v14.8.1; worktree-sweep.mjs and parallel-work-tasks.md copied, records-json.md adapted; AGENTS (style guide line, push-guard line), BACKLOG-RULES, STYLE-GUIDE (style-entries marker), records.md, angular.md and ci.yml (concurrency, F-149-T02) carried; conventions.uiReconciled records the uiRoles baseline (F-062-T01, #421) once that lands; checks and CI green",
+    "2026-12-18, closed (derived closing, F-034-T02): #452 merged 2026-12-17, on green CI; validation automated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
+  },
+  "prs": [
+    {
+      "pr": 452,
+      "note": "recorded"
+    },
+    {
+      "pr": 485,
+      "note": "derived closing 2026-12-18"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ],
+  "relates": [
+    {
+      "step": "F-065-T01",
+      "kind": "distinct",
+      "why": "Each harness reconcile is its own step for its own template version: F-065-T01 took v14.2.0, F-085-T01 takes v14.8.1 (from 14.2.2)"
+    }
+  ]
+}

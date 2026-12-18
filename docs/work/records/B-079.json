@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-079",
+  "kind": "bug",
+  "title": "CI sets no time limit, so a truly stuck run would block the landing lane for up to 6 h",
+  "priority": "P3",
+  "opened": "2026-12-17",
+  "reviewed": "2026-12-17"
+}

@@ -204,6 +204,21 @@ describe('BxStepCard two-line row (F-033-T26)', () => {
     expect(curated(button.getAttribute('aria-label') ?? '')).toContain(lines.join(' '));
     f.destroy();
   });
+
+  // F-033-T33 (found by 𖣂 NERV:F-185-T19): a long meta is cut with an ellipsis; its whole text stays in its tooltip.
+  it('keeps a long meta on one cut line with the whole text in its tooltip and the name', () => {
+    const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 1 h · ~12:00';
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', { ...SAMPLE, meta });
+    f.componentRef.setInput('size', 'row');
+    f.componentRef.setInput('twoLines', true);
+    f.detectChanges();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
+    const span = button.querySelector('.bx-sc-meta-text') as HTMLElement;
+    expect(span.getAttribute('title')).toBe(meta);
+    expect(button.getAttribute('aria-label')).toContain(meta);
+    f.destroy();
+  });
 });
 
 // B-033-T01 (found by 𖣂 NERV:F-181-T10): a word or letter mark is read apart from the ID ("Alpha Alpha:F-001-T21",
@@ -252,4 +267,43 @@ describe('BxStepCard box name (B-043-T01)', () => {
       f.destroy();
     });
   }
+});
+
+// F-033-T30 (owner 2026-12-14, NERV's approved mock mock2-1440.png, card F-171-T05): an owner's step shows the face
+// before its project mark and ID; the face is decorative (the host's words say "owner check").
+describe('BxStepCard two-line row, the owner face (F-033-T30)', () => {
+  const make = (owner: boolean) => {
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', {
+      id: 'F-171-T05',
+      title: 'Check the phone layout',
+      projectMark: '𖣂',
+      projectLabel: 'NERV',
+      stateWord: 'owner check · to do',
+      meta: '0.5 h · ~01:30',
+      owner,
+    } satisfies StepCardItem);
+    f.componentRef.setInput('size', 'row');
+    f.componentRef.setInput('twoLines', true);
+    f.detectChanges();
+    return f;
+  };
+
+  it('draws the face icon first on the first line, hidden from the name', () => {
+    const f = make(true);
+    const first = f.nativeElement.querySelector('.bx-sc-line') as HTMLElement;
+    const face = first.firstElementChild as HTMLElement;
+    expect(face.tagName).toBe('BX-ICON');
+    expect(face.classList.contains('bx-sc-owner')).toBe(true);
+    expect(face.getAttribute('name')).toBe('face');
+    expect(face.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(first.querySelector('.bx-sc-mark')).not.toBeNull();
+    f.destroy();
+  });
+
+  it('draws no face for an agent step', () => {
+    const f = make(false);
+    expect(f.nativeElement.querySelector('.bx-sc-owner')).toBeNull();
+    f.destroy();
+  });
 });

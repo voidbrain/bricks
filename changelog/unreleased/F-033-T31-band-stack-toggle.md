@@ -1,0 +1,3 @@
+### Changed
+
+- Breaking: `bx-river`'s Stack toggle moved from the queue heads to each band (F-033-T31, owner 2026-12-14 on 𖣂 NERV's River, "remove col stack, add button each card"): `bx-batch-band` takes `stackable` (a toggle with the copy icon, a handle on the frame's bottom edge at its end so the head keeps the column's width, `aria-pressed`, named "Stack B·7" from the new word `labels.stack`, shown when the band has cards) and emits `stackToggle` with the batch id; `bx-river`'s `stacked` takes `true` or batch ids (no longer queue names) and its `stackToggle` emits a batch id. Move: keep the stacked batch ids instead of queue names. "↑ lands with the next train" is a small muted line aligned to the column's end, its arrow muted too.
