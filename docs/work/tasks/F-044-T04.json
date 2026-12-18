@@ -4,10 +4,11 @@
   "parent": "F-044",
   "title": "bx-data-table: an action's accessible name apart from its visible label",
   "goal": "A short visible action (Open) still says what it acts on to screen readers",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "From NERV F-166-T30 (Queue C batch 5, 2026-12-13): the Summary's areas table ends each row with an Open button whose name must name the area; TableActionItem has only label, which is both the text and the name, so NERV shows 'Open' with no area in its name",
-    "A test committed failing first: TableActionItem takes an optional name (the button's accessible name, e.g. 'Open Local core') while label stays the visible text; without it nothing changes; catalogue sample; axe in every theme; CHANGELOG under Unreleased"
+    "A test committed failing first: TableActionItem takes an optional name (the button's accessible name, e.g. 'Open Local core') while label stays the visible text; without it nothing changes; catalogue sample; axe in every theme; CHANGELOG under Unreleased",
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (with F-044-T05), spec committed failing first: `TableActionItem.name` is the button's accessible name (`aria-label`), `label` stays the visible text, no name no `aria-label`; catalogue: the records table's Open and Check name their record; axe in every theme through the catalogue's table demos; CHANGELOG under Unreleased; style guide"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,6 +36,10 @@
     {
       "pr": 310,
       "note": "recorded"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
     }
   ],
   "areas": [
