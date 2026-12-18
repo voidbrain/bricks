@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-083-T01",
+  "parent": "B-083",
+  "title": "Give the catalogue app unit test a 30 s budget, every assertion kept",
+  "goal": "Give the catalogue app unit test a 30 s budget, every assertion kept",
+  "status": "planned",
+  "acceptance": [
+    "The test has a budget that fits the whole catalogue on CI (30 s) with every assertion kept, and verify passes on the next trains"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 496,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
