@@ -780,6 +780,17 @@ describe('BxCalendar session and night select (F-033-T13)', () => {
       expect(picked).toEqual([]);
     }
   });
+
+  // B-031-T01: the week card bound both its host's (keydown) and (cardKey), so one key emitted two moves.
+  it('one arrow key on a session card emits exactly one sessionMove, in the week and the month', () => {
+    for (const inputs of [{}, { view: 'month' }]) {
+      const { el, moves } = calendar(inputs);
+      const host = el.querySelector('[data-cal-session="S-A"]')!;
+      const target = host.tagName === 'BUTTON' ? host : host.querySelector('button')!;
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(moves, JSON.stringify(inputs)).toEqual([{ id: 'S-A', date: '2026-12-09' }]);
+    }
+  });
 });
 
 // F-033-T23 (for 𖣂 NERV:F-181-T33, owner 2026-12-13 "panels, check ticks"): the planner as NERV's approved mock

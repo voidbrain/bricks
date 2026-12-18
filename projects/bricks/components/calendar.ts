@@ -521,8 +521,6 @@ function mondayOf(day: number): number {
         [attr.data-cal-session]="s.id"
         (dragstart)="onDragStart($event, s.id)"
         (keydown)="onSessionKey($event, s)"
-        (cardDragStart)="onDragStart($event, s.id)"
-        (cardKey)="onSessionKey($event, s)"
         (open)="sessionSelect.emit(s)"
       />
       <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: s.items }" />
