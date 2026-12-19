@@ -185,8 +185,9 @@ let nextGroupPanelId = 0;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius);
     }
+    /* A zero basis: a long title never wraps the row's buttons; only the full-width detail wraps. */
     .bx-gp-step > bx-step-card {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-inline-size: 0;
     }
     .bx-gp-steps {
