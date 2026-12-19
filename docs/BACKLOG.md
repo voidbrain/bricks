@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 277 h agent + 0.25 h owner across 174 open steps of 48 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 278 h agent + 0.25 h owner across 175 open steps of 48 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3305,6 +3305,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="b-085"></a>[🐞 B-085](#top)
+
+**step-card.ts styles exceed their 8 kB component style budget (9.30 kB)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-085-T01 — Bring step-card.ts styles under the 8 kB budget (shared tokens or a split), or raise its budget with the reason (Planned).
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-19 by the B-020-T01 redo (#532): npm run build warns that step-card.ts component styles are 9.30 kB against the 8 kB anyComponentStyle budget; already on main before #532 |
+| **Reproduce** | npm run build on main: the anyComponentStyle warning names step-card.ts at 9.30 kB |
+| **Check** | The build shows no style budget warning for step-card.ts, with the budget unchanged or raised with its reason recorded |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-085-t01"></a>B-085-T01 — Bring step-card.ts styles under the 8 kB budget (shared tokens or a split), or raise its budget with the reason | — | 0 h | 1 h | Planned | library | [PR #534](https://github.com/voidbrain/bricks/pull/534) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-085.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-085-T01: [PR #534](https://github.com/voidbrain/bricks/pull/534) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-19 |
+| Verification | Pending |
+| Reviewed | 2026-12-19 |
 
 </details>
 
