@@ -1,0 +1,3 @@
+### Added
+
+- `bx-code-view` in the new entry point `@voidbrain/bricks/code-view` (F-006-T11, for 𖣂 NERV:F-174's Coding page): code on Monaco, the VS Code editor, loaded lazily on first render. Read-only by default; `editable` with a `codeChange` output; with `original`, a side-by-side or inline diff; the language from `fileName`; colours from the new `--bx-code-*` tokens of the theme each view sits in. `monaco-editor` (0.58) is a new optional peer; an app using the view installs it and serves Monaco's stylesheet as `monaco-editor.css` (style guide, `bx-code-view`). Nothing changes for an app that does not use it.

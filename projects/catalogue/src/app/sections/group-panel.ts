@@ -7,7 +7,11 @@ import { CatalogueState } from '../catalogue-state';
 @Component({
   selector: 'cat-group-panel-section',
   imports: [BxGroupPanel],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  styles: [
+    ':host { display: contents; }',
+    '.group-detail-code { margin: 0; font-family: var(--bx-font-mono); font-size: var(--bx-font-size-sm); }',
+    CATALOGUE_STYLES,
+  ],
   template: `
     <h3>Group panel</h3>
     <div class="group-panel-demo" data-testid="group-panel">
@@ -34,9 +38,32 @@ import { CatalogueState } from '../catalogue-state';
       />
     </div>
     <p class="hint" data-testid="group-item-events">{{ s.groupItemEvent() || 'no event yet' }}</p>
+    <ng-template #paste let-step>
+      <pre class="group-detail-code">node tools/run.mjs --step {{ step.id }} --note "a long line of text to paste that scrolls sideways inside the row"</pre>
+    </ng-template>
+    <div class="group-panel-demo" data-testid="group-panel-detail">
+      <bx-group-panel
+        [heading]="'Session, row detail (' + key() + ')'"
+        kind="Session"
+        [steps]="detailSteps"
+        [details]="{ 'S-11': paste, 'S-19': paste }"
+        [itemActions]="{ 'S-19': s.groupItemActions['S-13'] }"
+      />
+    </div>
   `,
 })
 export class CatGroupPanelSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  /** A row with a long title, its actions and a detail: its buttons stay on the title's line. */
+  protected readonly detailSteps = [
+    ...this.s.groupSteps,
+    {
+      id: 'S-19',
+      title: 'Check that the long title of a step on a phone keeps its buttons on the same line',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '1 h · owner',
+    },
+  ];
 }

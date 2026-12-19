@@ -1,6 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
+import {
+  MODES,
+  THEMES,
+  THEME_COMBINATIONS,
+  VARIANT_THEMES,
+} from '../projects/bricks/themes/themes';
 import { ICON_NAMES, iconPaths } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
 import { COMPONENT_TOKENS, SEMANTIC_TOKENS } from '../projects/bricks/tokens/tokens';
@@ -680,6 +685,94 @@ test.describe('catalogue', () => {
         theme,
       ).toEqual([]);
     }
+  });
+
+  test('F-006-T11: bx-code-view loads Monaco on its button, colours code from its theme tokens in every theme light and dark, edits, diffs, and passes axe @one-theme', async ({
+    page,
+  }) => {
+    // Monaco's stylesheet is linked by the first view on the page, once.
+    const stylesheets: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('/monaco-editor.css')) stylesheets.push(r.url());
+    });
+    await openTheme(page, 'variant');
+    const preview = page.locator('[data-testid="variant-preview"]');
+    expect(stylesheets).toEqual([]);
+    // The section loads only when its button is pressed; focus moves to its heading.
+    await preview.getByRole('button', { name: /Load the code view/ }).click();
+    await expect(preview.getByRole('heading', { name: 'Code view', exact: true })).toBeFocused();
+    const demo = preview.locator('[data-testid="code-view"]');
+    const [source, notes, change] = [0, 1, 2].map((i) => demo.locator('bx-code-view').nth(i));
+    await expect(source).toHaveAttribute('aria-label', 'Relay source (variant)');
+    await expect(source.getByRole('textbox', { name: 'Relay source (variant)' })).toHaveCount(1);
+    // Tokenized: the keyword is a span of its own.
+    await expect(source.locator('.view-line span span', { hasText: /^export$/ })).toHaveCount(1);
+    // Editable: a typed line reaches the host and comes back as the code.
+    await notes.locator('.view-lines').click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type('- typed here');
+    await expect(notes.locator('.view-lines')).toContainText('- typed here');
+    // The diff names both sides and marks the change.
+    await expect(
+      change.getByRole('textbox', { name: 'Relay change (variant), before' }),
+    ).toHaveCount(1);
+    await expect(
+      change.getByRole('textbox', { name: 'Relay change (variant), after' }),
+    ).toHaveCount(1);
+    await expect(change.locator('.char-insert, .line-insert').first()).toBeAttached();
+    for (const theme of VARIANT_THEMES)
+      for (const mode of MODES) {
+        const at = `${theme}·${mode}`;
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        await preview.evaluate((el) =>
+          Promise.all(
+            el
+              .getAnimations({ subtree: true })
+              .filter((a) => a instanceof CSSTransition)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
+        // Background and a keyword in this theme's own tokens, not Monaco's page-wide theme.
+        const colours = await source.evaluate((el) => {
+          const probe = document.createElement('span');
+          el.append(probe);
+          const token = (t: string) => {
+            probe.style.color = `var(${t})`;
+            return getComputedStyle(probe).color;
+          };
+          const want = { bg: token('--bx-code-bg'), keyword: token('--bx-code-keyword') };
+          probe.remove();
+          const keyword = [...el.querySelectorAll<HTMLElement>('.view-line span span')].find(
+            (s) => s.textContent === 'export',
+          )!;
+          return {
+            want,
+            got: {
+              bg: getComputedStyle(el.querySelector('.monaco-editor')!).backgroundColor,
+              keyword: getComputedStyle(keyword).color,
+            },
+          };
+        });
+        expect(colours.got, at).toEqual(colours.want);
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="variant-preview"] [data-testid="code-view"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) =>
+              `${v.id}: ${v.nodes
+                .map((n) => n.target.join(' '))
+                .slice(0, 3)
+                .join(' | ')}`,
+          ),
+          at,
+        ).toEqual([]);
+      }
+    expect(stylesheets.length).toBe(1);
   });
 
   test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
@@ -3058,6 +3151,75 @@ test.describe('catalogue', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test('group panel row detail (F-045-T02): a show/hide control by keyboard, focus kept, no page scroll at 320 px, axe open in light and dark @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 320, height: 800 });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const scope = 'section[data-bx-theme="base"] [data-testid="group-panel-detail"]';
+    const demo = page.locator(scope);
+    await demo.scrollIntoViewIfNeeded();
+    const row = demo.locator('li').filter({ hasText: 'S-11' });
+    const toggle = row.locator('.bx-gp-detail-toggle button');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveAccessibleName('Details for S-11 Draw the river legend');
+    await expect(toggle).not.toHaveAttribute('aria-pressed', /.*/);
+    const detail = row.locator('.bx-gp-detail');
+    await expect(detail).toHaveCount(0);
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toBeFocused();
+    await expect(detail).toBeVisible();
+    await expect(detail).toHaveAttribute('id', (await toggle.getAttribute('aria-controls'))!);
+    // The long line scrolls inside the detail; the page gets no sideways scroll.
+    expect(await detail.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    for (const mode of ['light', 'dark']) {
+      await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+      const results = await new AxeBuilder({ page })
+        .include(scope)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        mode,
+      ).toEqual([]);
+    }
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+    await expect(detail).toHaveCount(0);
+  });
+
+  for (const width of [320, 1280])
+    test(`group panel row detail (F-045-T02): a long title keeps its ⋯ and detail buttons on its line at ${width} px @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      await page.setViewportSize({ width, height: 800 });
+      const row = page
+        .locator('section[data-bx-theme="base"] [data-testid="group-panel-detail"] li')
+        .filter({ hasText: 'S-19' });
+      await row.scrollIntoViewIfNeeded();
+      const card = (await row.locator('bx-step-card').boundingBox())!;
+      for (const sel of ['.bx-gp-item-menu button', '.bx-gp-detail-toggle button']) {
+        const b = (await row.locator(sel).boundingBox())!;
+        expect(b.y, sel).toBeLessThan(card.y + card.height);
+        expect(b.x, sel).toBeGreaterThanOrEqual(card.x + card.width - 1);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
 
   test('icon button tooltip (B-038-T01): at the inline end of a 320 px panel it stays inside, adds no scroll and has no button border @one-theme', async ({
     page,
