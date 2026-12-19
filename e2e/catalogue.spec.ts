@@ -5290,9 +5290,10 @@ test.describe('catalogue', () => {
     browser,
     baseURL,
   }) => {
-    const context = await browser.newContext({ timezoneId: 'Europe/Rome' });
+    // B-086: the base theme alone, as openTheme opens it; the whole lazily loaded page outran the 5 s wait on CI.
+    const context = await browser.newContext({ timezoneId: 'Europe/Rome', baseURL });
     const page = await context.newPage();
-    await page.goto(baseURL ?? 'http://127.0.0.1:4300');
+    await openTheme(page, 'base');
     const chart = page.locator('section[data-bx-theme="base"] [data-testid="line-chart-local"]');
     await expect(chart.locator('svg.bx-chart-svg > title')).toHaveText(
       'Probe readings, local time (base)',
