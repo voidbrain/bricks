@@ -755,6 +755,19 @@ export class CatalogueState {
         { label: '#44', state: 'waiting' },
       ],
     },
+    // F-033-T42: a train with every review state beside the checks.
+    {
+      id: 't-3',
+      label: 'Train 5 reviews',
+      state: 'running',
+      prs: [
+        { label: '#51', state: 'passed', review: 'needs' },
+        { label: '#52', state: 'passed', review: 'running' },
+        { label: '#53', state: 'passed', review: 'approved' },
+        { label: '#54', state: 'passed', review: 'changes' },
+        { label: '#55', state: 'passed', review: 'outdated' },
+      ],
+    },
   ];
   /** F-033-T12: the river with a what-if: one batch more, in a new Queue C. */
   readonly riverWhatIfBatches: readonly RiverBatch[] = [
