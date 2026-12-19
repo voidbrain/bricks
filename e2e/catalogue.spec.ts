@@ -717,12 +717,12 @@ test.describe('catalogue', () => {
       expect((await canvas.screenshot()).equals(start), theme).toBe(true);
       // The other formats draw too.
       for (const file of ['pyramid.3mf', 'tetra.glb']) {
-        await page.selectOption(`#model-${theme}`, file);
+        await page.selectOption(`#part-${theme}`, file);
         await expect(viewer).toHaveAttribute('aria-busy', 'false');
         await expect(viewer.getByRole('alert'), `${theme} ${file}`).toHaveCount(0);
         await expect.poll(async () => (await canvas.screenshot()).equals(start)).toBe(false);
       }
-      await page.selectOption(`#model-${theme}`, 'bracket.stl');
+      await page.selectOption(`#part-${theme}`, 'bracket.stl');
       await expect(demo.locator('bx-model-viewer').nth(1).getByRole('alert')).toContainText(
         'broken.glb',
       );

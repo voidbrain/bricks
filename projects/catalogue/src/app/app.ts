@@ -441,8 +441,8 @@ const SPRITE =
       </p>
       <div class="model-demo" data-testid="model-viewer">
         <div class="field">
-          <label [for]="'model-' + key">Part ({{ key }})</label>
-          <bx-select [selectId]="'model-' + key" [options]="partOptions" [(value)]="modelFile" />
+          <label [for]="'part-' + key">Part ({{ key }})</label>
+          <bx-select [selectId]="'part-' + key" [options]="partOptions" [(value)]="modelFile" />
         </div>
         <bx-model-viewer [label]="'Part preview (' + key + ')'" [fileName]="modelFile()" [data]="modelData()" />
         <bx-model-viewer [label]="'Broken part (' + key + ')'" fileName="broken.glb" [data]="brokenModel" />
