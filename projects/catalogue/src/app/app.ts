@@ -133,6 +133,7 @@ import {
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
 import { BxTerminal } from '@voidbrain/bricks/terminal';
+import { BxModelViewer } from '@voidbrain/bricks/model-viewer';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -254,6 +255,7 @@ const SPRITE =
     BxFloatingPanel,
     BxSparkline,
     BxTerminal,
+    BxModelViewer,
     BxGitGraph,
     BxTimelineDetail,
     BxWindowLayout,
@@ -430,6 +432,20 @@ const SPRITE =
           (resized)="terminalSize.set($event.cols + ' × ' + $event.rows)"
         />
         <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
+      </div>
+
+      <h3>Model viewer</h3>
+      <p class="hint">
+        Invented parts. three.js loads when a viewer first renders. An app using it installs <code>three</code> and
+        imports it from <code>&#64;voidbrain/bricks/model-viewer</code>.
+      </p>
+      <div class="model-demo" data-testid="model-viewer">
+        <div class="field">
+          <label [for]="'model-' + key">Part ({{ key }})</label>
+          <bx-select [selectId]="'model-' + key" [options]="partOptions" [(value)]="modelFile" />
+        </div>
+        <bx-model-viewer [label]="'Part preview (' + key + ')'" [fileName]="modelFile()" [data]="modelData()" />
+        <bx-model-viewer [label]="'Broken part (' + key + ')'" fileName="broken.glb" [data]="brokenModel" />
       </div>
 
       <h3>Git graph</h3>
@@ -2220,6 +2236,10 @@ const SPRITE =
       white-space: pre-wrap;
       color: var(--bx-text-muted);
     }
+    .model-demo {
+      display: grid;
+      gap: var(--bx-space-3);
+    }
     .git-demo {
       block-size: 16rem;
     }
@@ -3463,6 +3483,25 @@ export class App {
     { id: 'tests', x: 0.5, y: 0, width: 0.5, height: 0.5 },
     { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
   ];
+  /** F-043-T02: invented part files in public/models, and bytes that are no model. */
+  protected readonly partOptions: readonly SelectOption[] = [
+    { value: 'bracket.stl', label: 'Bracket (STL)' },
+    { value: 'pyramid.3mf', label: 'Pyramid (3MF)' },
+    { value: 'tetra.glb', label: 'Tetrahedron (GLB)' },
+  ];
+  protected readonly modelFile = signal('bracket.stl');
+  protected readonly modelData = signal<ArrayBuffer | null>(null);
+  protected readonly brokenModel = new Uint8Array([98, 114, 111, 107, 101, 110]).buffer;
+  private readonly modelLoad = effect(() => {
+    const file = this.modelFile();
+    void fetch(`models/${file}`)
+      .then((r) => r.arrayBuffer())
+      .then((bytes) => {
+        if (this.modelFile() === file) this.modelData.set(bytes);
+      })
+      // No server behind the page (the unit tests): the viewer stays empty.
+      .catch(() => undefined);
+  });
   /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
   private readonly terminals = viewChildren(BxTerminal);
   protected readonly terminalSize = signal('');
