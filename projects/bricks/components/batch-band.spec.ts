@@ -548,6 +548,24 @@ describe('BxBatchBand stacked, second look (F-033-T30)', () => {
     expect(flat.querySelector('.bx-bb-note')).not.toBeNull();
   });
 
+  // F-033-T45 (owner 2026-12-19, "keep the band notes"): a host that stacks by default keeps the note line.
+  it('keeps the note line when stacked with stackedNote, under the head and above the cards, still no meter', () => {
+    const { el } = make({ batch: b7, stacked: true, stackedNote: true });
+    const note = el.querySelector('.bx-bb-note')!;
+    expect(note.textContent?.trim()).toBe('F-185-T06 now · F-033-T07 ~00:00');
+    expect(note.getAttribute('title')).toBe('F-185-T06 now · F-033-T07 ~00:00');
+    expect(note.previousElementSibling?.classList.contains('bx-bb-top')).toBe(true);
+    expect(note.nextElementSibling?.classList.contains('bx-bb-stack')).toBe(true);
+    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(
+      make({
+        batch: { ...b7, note: undefined },
+        stacked: true,
+        stackedNote: true,
+      }).el.querySelector('.bx-bb-note'),
+    ).toBeNull();
+  });
+
   it("marks the step now's card, and only it, for the accent outline", () => {
     const { el } = make({ batch: b7, stacked: true });
     const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
