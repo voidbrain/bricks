@@ -7,6 +7,7 @@ import { GANTT_ZOOMS } from './gantt';
 import {
   BxRiver,
   RIVER_JOB_STATES,
+  RIVER_REVIEW_STATES,
   RIVER_ZONES,
   RIVER_ZOOMS,
   riverAllLinks,
@@ -2106,6 +2107,47 @@ describe('BxRiver PR cell as the mock (F-033-T36)', () => {
       '#1480 · falliti',
     ]);
     expect(cells[1]!.getAttribute('title')).toBe('#1476 · Records · controlli 4 di 6');
+  });
+});
+
+// F-033-T42 (for 𖣂 NERV:F-241-T03): a PR cell's optional review state, in the host's words.
+describe('BxRiver PR review state (F-033-T42)', () => {
+  const reviewTrain = (review?: (typeof RIVER_REVIEW_STATES)[number]): RiverTrain => ({
+    id: 't-review',
+    label: 'Train #1500',
+    state: 'running',
+    prs: [{ label: '#1501', state: 'passed', ...(review ? { review } : {}) }],
+  });
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const cell = (el: HTMLElement) => el.querySelector('[data-zone="landing"] .bx-rv-pr')!;
+
+  it.each([
+    ['needs', 'needs review', null],
+    ['running', 'review running', null],
+    ['approved', 'approved', '✓'],
+    ['changes', 'changes requested', '✋'],
+    ['outdated', 'review outdated', null],
+  ] as const)('says %s in words beside the checks, with its mark', (review, words, mark) => {
+    const { el } = make({ trains: [reviewTrain(review)] });
+    expect(flat(cell(el))).toBe(`#1501 · passed · ${mark ? mark + ' ' : ''}${words}`);
+    const markEl = cell(el).querySelector('.bx-rv-pr-review-mark');
+    expect(markEl?.textContent ?? null).toBe(mark);
+    if (markEl) expect(markEl.getAttribute('aria-hidden')).toBe('true');
+    expect(cell(el).querySelector('.bx-rv-pr-review')?.getAttribute('data-review')).toBe(review);
+  });
+
+  it("takes the review words from the host's labels, in Italian too", () => {
+    const { el } = make({
+      trains: [reviewTrain('changes')],
+      labels: { checks: { passed: 'superati' }, review: { changes: 'modifiche richieste' } },
+    });
+    expect(flat(cell(el))).toBe('#1501 · superati · ✋ modifiche richieste');
+  });
+
+  it('is unchanged without a review', () => {
+    const { el } = make({ trains: [reviewTrain()] });
+    expect(flat(cell(el))).toBe('#1501 · passed');
+    expect(cell(el).querySelector('.bx-rv-pr-review')).toBeNull();
   });
 });
 

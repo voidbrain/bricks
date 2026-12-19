@@ -73,6 +73,10 @@ export interface RiverBatch extends BatchBandItem {
 export const RIVER_CHECK_STATES = ['passed', 'running', 'failed', 'waiting'] as const;
 export type RiverCheckState = (typeof RIVER_CHECK_STATES)[number];
 
+/** F-033-T42: a PR's review state, said in the host's words beside its checks. */
+export const RIVER_REVIEW_STATES = ['needs', 'running', 'approved', 'changes', 'outdated'] as const;
+export type RiverReviewState = (typeof RIVER_REVIEW_STATES)[number];
+
 /** A CI job's state on a train, always shown in words (F-033-T17). */
 export const RIVER_JOB_STATES = [
   'queued',
@@ -110,6 +114,8 @@ export interface RiverPrCell {
   /** F-033-T36: a running PR's checks done and in all; with both it says `labels.checksOf` in place of "running". */
   readonly checksDone?: number;
   readonly checksTotal?: number;
+  /** F-033-T42: the review state, with the host's words from `labels.review`; absent, the cell is unchanged. */
+  readonly review?: RiverReviewState;
 }
 
 /**
@@ -168,6 +174,18 @@ export function riverPrWord(
     .replace('{done}', String(pr.checksDone))
     .replace('{total}', String(pr.checksTotal));
 }
+
+/** F-033-T42: a review state's mark: approved ✓, changes requested ✋; the others have none. */
+const REVIEW_MARK: Partial<Record<RiverReviewState, string>> = { approved: '✓', changes: '✋' };
+
+/** F-033-T42: a review state's default word. */
+const REVIEW_WORD: Record<RiverReviewState, string> = {
+  needs: 'needs review',
+  running: 'review running',
+  approved: 'approved',
+  changes: 'changes requested',
+  outdated: 'review outdated',
+};
 
 /** A job state's default word (F-033-T17): a cancelled job had no runner. */
 const JOB_WORD: Record<RiverJobState, string> = {
@@ -345,6 +363,8 @@ export interface RiverLabels {
   readonly milestone: string;
   /** Each check state's word, for trains and their PR cells. */
   readonly checks: Partial<Record<RiverCheckState, string>>;
+  /** F-033-T42: each review state's word on a PR cell. */
+  readonly review: Partial<Record<RiverReviewState, string>>;
   /** Each CI job state's word on a train (F-033-T17). */
   readonly jobs: Partial<Record<RiverJobState, string>>;
   /** Follows a train's rerun count ("2 reruns"); `rerun` follows a count of one (F-033-T17). */
@@ -409,6 +429,7 @@ const DEFAULT_LABELS: RiverLabels = {
   ownerDecide: 'yours to decide',
   milestone: 'Milestone',
   checks: {},
+  review: {},
   jobs: {},
   reruns: 'reruns',
   rerun: 'rerun',
@@ -911,6 +932,13 @@ export function riverAllLinks(
             <span class="bx-rv-pr-sep" aria-hidden="true">·</span>&ngsp;<span class="bx-rv-pr-word">{{
               prWord(pr)
             }}</span>
+            @if (pr.review; as review) {
+              &ngsp;<span class="bx-rv-pr-sep" aria-hidden="true">·</span>&ngsp;
+              @if (reviewMark(review); as mark) {
+                <span class="bx-rv-pr-review-mark" aria-hidden="true">{{ mark }}</span>&ngsp;
+              }
+              <span class="bx-rv-pr-review" [attr.data-review]="review">{{ reviewWord(review) }}</span>
+            }
           </li>
         }
       </ul>
@@ -1101,6 +1129,7 @@ export function riverAllLinks(
     }
     .bx-rv-chip-meta,
     .bx-rv-pr-word,
+    .bx-rv-pr-review,
     .bx-rv-lane-word {
       color: var(--bx-text-muted);
     }
@@ -1707,9 +1736,19 @@ export class BxRiver {
       )
       ?.focus();
   }
+  protected readonly reviewMark = (state: RiverReviewState) => REVIEW_MARK[state];
+  protected reviewWord(state: RiverReviewState): string {
+    return this.words().review[state] ?? REVIEW_WORD[state];
+  }
   protected prTitle(pr: RiverPrCell): string | null {
     if (!pr.projectLabel && !pr.title) return null;
-    return [pr.projectLabel, pr.label, pr.title, this.prWord(pr)]
+    return [
+      pr.projectLabel,
+      pr.label,
+      pr.title,
+      this.prWord(pr),
+      pr.review && this.reviewWord(pr.review),
+    ]
       .filter((part) => part)
       .join(' · ');
   }
