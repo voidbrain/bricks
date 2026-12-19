@@ -39,6 +39,10 @@
     {
       "pr": 524,
       "note": "items 1-3; item 4 (CI median) open"
+    },
+    {
+      "pr": 551,
+      "note": "derived closing 2026-12-20"
     }
   ],
   "areas": [
