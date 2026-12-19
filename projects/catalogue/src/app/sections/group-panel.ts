@@ -9,7 +9,7 @@ import { CatalogueState } from '../catalogue-state';
   imports: [BxGroupPanel],
   styles: [
     ':host { display: contents; }',
-    '.group-detail-code { margin: 0; font-family: var(--bx-font-mono, monospace); font-size: var(--bx-font-size-sm); }',
+    '.group-detail-code { margin: 0; font-family: var(--bx-font-mono); font-size: var(--bx-font-size-sm); }',
     CATALOGUE_STYLES,
   ],
   template: `
@@ -46,7 +46,7 @@ import { CatalogueState } from '../catalogue-state';
         [heading]="'Session, row detail (' + key() + ')'"
         kind="Session"
         [steps]="s.groupSteps"
-        [details]="{ 'S-1': paste }"
+        [details]="{ 'S-11': paste }"
       />
     </div>
   `,

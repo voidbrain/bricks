@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, input, output, signal, type TemplateRef } from '@angular/core';
 import { BxButton, type ButtonVariant } from './button';
+import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
 import { BxMenu, type MenuItem } from './menu';
 import { BxStepCard, type StepCardItem } from './step-card';
@@ -38,7 +39,7 @@ let nextGroupPanelId = 0;
  */
 @Component({
   selector: 'bx-group-panel',
-  imports: [BxButton, BxIconButton, BxMenu, BxStepCard, NgTemplateOutlet],
+  imports: [BxButton, BxIcon, BxIconButton, BxMenu, BxStepCard, NgTemplateOutlet],
   host: { '(keydown.escape)': 'onEscape($event)' },
   template: `
     <section class="bx-gp" role="region" [attr.aria-labelledby]="headingId">
@@ -79,17 +80,24 @@ let nextGroupPanelId = 0;
               />
             }
             @if (details()[s.id]; as detail) {
-              <bx-icon-button
+              <bx-button
                 class="bx-gp-detail-toggle"
-                kind="toggle"
-                [icon]="isOpen(s.id) ? 'chevron-up' : 'chevron-down'"
                 size="sm"
-                [label]="detailLabel(s)"
-                [on]="isOpen(s.id)"
-                (onChange)="setOpen(s.id, $event)"
-              />
+                variant="ghost"
+                [ariaLabel]="detailLabel(s)"
+                [expanded]="isOpen(s.id)"
+                [controls]="detailId($index)"
+                (pressed)="setOpen(s.id, !isOpen(s.id))"
+                ><bx-icon [name]="isOpen(s.id) ? 'chevron-up' : 'chevron-down'"
+              /></bx-button>
               @if (isOpen(s.id)) {
-                <div class="bx-gp-detail" role="group" [attr.aria-label]="detailLabel(s)">
+                <div
+                  class="bx-gp-detail"
+                  role="group"
+                  tabindex="0"
+                  [id]="detailId($index)"
+                  [attr.aria-label]="detailLabel(s)"
+                >
                   <ng-container *ngTemplateOutlet="detail; context: { $implicit: s }" />
                 </div>
               }
@@ -163,6 +171,7 @@ let nextGroupPanelId = 0;
     .bx-gp-step {
       display: flex;
       flex-wrap: wrap;
+      min-inline-size: 0;
       align-items: center;
       gap: var(--bx-space-1);
     }
@@ -230,6 +239,11 @@ export class BxGroupPanel {
       else next.delete(id);
       return next;
     });
+  }
+
+  /** The id of the detail at a row, for the toggle's aria-controls. */
+  protected detailId(index: number): string {
+    return this.headingId.replace(/-heading$/, `-detail-${index}`);
   }
 
   protected detailLabel(step: StepCardItem): string {
