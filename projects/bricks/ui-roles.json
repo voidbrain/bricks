@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "roles": [
+    { "role": "tablist", "part": "bx-tabs", "match": "[role=tablist]" },
+    { "role": "switch", "part": "bx-toggle", "match": "[role=switch]" },
+    { "role": "dialog", "part": "bx-dialog", "match": "dialog" },
+    { "role": "disclosure", "part": "bx-disclosure", "match": "details" },
+    { "role": "sortable list", "part": "bx-sortable-list", "match": "bx-sortable-list" },
+    { "role": "chart", "part": "bx-chart-frame", "match": "bx-chart-frame" },
+    { "role": "step card", "part": "bx-step-card", "match": "bx-step-card" },
+    { "role": "panel shell", "part": "bx-floating-panel", "match": "bx-floating-panel" }
+  ]
+}

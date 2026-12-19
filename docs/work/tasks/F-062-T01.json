@@ -4,7 +4,7 @@
   "parent": "F-062",
   "title": "Write ui-roles.json, ship it in the package, test its parts, and point bricks' own conventions.uiRoles at it",
   "goal": "Write ui-roles.json, ship it in the package, test its parts, and point bricks' own conventions.uiRoles at it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "ui-roles.json at the package root: { version: 1, roles: [{ role, part, match }] }, match a tag (\"dialog\") or an ARIA role (\"[role=tablist]\"), one entry per role bricks provides (tablist, switch, dialog, disclosure, sortable list, chart, step card, panel shell, as far as each has markup to match), each part an exported selector; a test checks every part exists; in the tarball of the next release; bricks sets conventions.uiRoles to its own file so only the part itself may build its role"
   ],
