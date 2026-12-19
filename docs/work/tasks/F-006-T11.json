@@ -4,11 +4,12 @@
   "parent": "F-006",
   "title": "bx-code-view: highlighted code and diffs, editable on request",
   "goal": "NERV's Coding page shows files and diffs with code styles",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
     "Built on Monaco (the VS Code editor) loaded lazily: read-only by default, an editable input with a change event, a side-by-side or inline diff of two texts, language from the file name, colours from the theme tokens; the bundle stays out of pages that do not use it",
-    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first"
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first",
+    "2026-12-19: implemented in #535, tests committed failing first (code-view.spec.ts; e2e F-006-T11 in every theme with axe): bx-code-view in the new entry point @voidbrain/bricks/code-view on monaco-editor 0.58.0 (MIT, owner \"add monaco-editor\" 2026-12-19, an optional peer), loaded lazily; read-only by default, editable with codeChange, side-by-side or inline diff, language from fileName, colours from --bx-code-* tokens per view. Consumers serve Monaco's stylesheet as monaco-editor.css (style guide, README). Catalogue initial bundle 1013.41 kB to 1018.14 kB. Assumption (cheap to undo): no editor worker by default (diffs on the main thread, one warning); an app may set MonacoEnvironment.getWorker. No release."
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,10 @@
     {
       "pr": 95,
       "note": "recorded"
+    },
+    {
+      "pr": 535,
+      "note": "implemented"
     }
   ],
   "areas": [
