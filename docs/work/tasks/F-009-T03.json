@@ -50,6 +50,10 @@
     {
       "pr": 366,
       "note": "recorded"
+    },
+    {
+      "pr": 526,
+      "note": "queue coding job"
     }
   ]
 }
