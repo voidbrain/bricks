@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-085",
+  "kind": "bug",
+  "title": "step-card.ts styles exceed their 8 kB component style budget (9.30 kB)",
+  "priority": "P3",
+  "opened": "2026-12-19",
+  "reviewed": "2026-12-19"
+}
