@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 284 h agent + 0.25 h owner across 179 open steps of 48 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 284.5 h agent + 0.25 h owner across 180 open steps of 48 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1070,6 +1070,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-18 |
+
+</details>
+
+---
+
+### <a id="b-086"></a>[🐞 B-086](#top)
+
+**Rome time-zone chart test waits 5 s for a lazily loaded full catalogue and fails at random**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-086-T01 — Rome time-zone chart test waits 5 s for a lazily loaded full catalogue and fails at random (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Since #532 loads the catalogue sections lazily, the e2e test "local time axis reads the viewer zone: a Rome context labels CET, not UTC (F-016)" opens the whole five-theme page in a fresh context and waits only 5 s for the base line chart; on CI it failed on #536 (job 155781028648) and #539 with "element(s) not found". The clock plays no part: the data and the checked instant are fixed. |
+| **Reproduce** | `BRICKS_E2E_PORT=4391 npx playwright test e2e/catalogue.spec.ts -g "Rome context" --repeat-each 10` on main at 8f4ff160: 1 of 10 failed locally; with a faked clock at 23:30, 00:30, 12:30 UTC, 31 Dec 23:59 and the March DST night it passed every time. |
+| **Check** | The test opens the base theme alone (`?theme=base`), waits for its section, and passes 30 of 30 with `--repeat-each 30`. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-086-t01"></a>B-086-T01 — Rome time-zone chart test waits 5 s for a lazily loaded full catalogue and fails at random | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #542](https://github.com/voidbrain/bricks/pull/542) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-086.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-086-T01: [PR #542](https://github.com/voidbrain/bricks/pull/542) implemented. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-19 |
+| Verification | Pending |
+| Reviewed | 2026-12-19 |
 
 </details>
 
