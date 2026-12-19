@@ -223,6 +223,8 @@
   --bx-terminal-bright-magenta: var(--bx-series-violet);
   --bx-terminal-bright-cyan: var(--bx-info);
   --bx-terminal-bright-white: var(--bx-text);
+  --bx-model-bg: var(--bx-surface-sunken);
+  --bx-model-color: var(--bx-accent);
   --bx-river-max-height: 70vh;
   --bx-river-column: 16.5rem;
   --bx-river-gap: 2.5rem;
