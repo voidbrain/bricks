@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 275.5 h agent + 0.25 h owner across 172 open steps of 47 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 276 h agent + 0.25 h owner across 173 open steps of 47 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1976,9 +1976,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-087-T01 — Next-build workflow: pack on every main merge, attach to a next-&lt;shortsha&gt; prerelease, prune to the last 10 (test first) (Planned).
+💻 **→** Next: F-087-T01 — Next-build workflow: pack on every main merge, attach to a next-&lt;shortsha&gt; prerelease, prune to the last 10 (test first) (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1988,10 +1988,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-087-t01"></a>F-087-T01 — Next-build workflow: pack on every main merge, attach to a next-&lt;shortsha&gt; prerelease, prune to the last 10 (test first) | — | 0 h | 3 h | Planned | adoption | [PR #511](https://github.com/voidbrain/bricks/pull/511) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-087-t01"></a>F-087-T01 — Next-build workflow: pack on every main merge, attach to a next-&lt;shortsha&gt; prerelease, prune to the last 10 (test first) | — | 0 h | 3 h | Implemented; verification pending | — | [F-087-T02](#f-087-t02) | adoption | [PR #511](https://github.com/voidbrain/bricks/pull/511) recorded; [PR #525](https://github.com/voidbrain/bricks/pull/525) queue coding job |
+| 🟢 Small | <a id="f-087-t02"></a>F-087-T02 — areas.md: how a consumer pins a next build | — | 0 h | 0.5 h | Planned | [F-087-T01](#f-087-t01) | — | adoption | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -2000,7 +2001,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-087-T01: [PR #511](https://github.com/voidbrain/bricks/pull/511) recorded. — |
+| PR / evidence | Steps: F-087-T01: [PR #511](https://github.com/voidbrain/bricks/pull/511) recorded; [PR #525](https://github.com/voidbrain/bricks/pull/525) queue coding job. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
