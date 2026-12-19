@@ -1,6 +1,6 @@
 {
   "name": "@voidbrain/bricks",
-  "version": "0.37.0",
+  "version": "0.38.0",
   "description": "Bricks: shared Angular UI library for the voidbrain projects (tokens, themes, components, genUI surfaces)",
   "license": "MIT",
   "repository": {
@@ -11,13 +11,17 @@
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@xterm/addon-fit": "^0.11.0",
-    "@xterm/xterm": "^6.0.0"
+    "@xterm/xterm": "^6.0.0",
+    "three": "^0.187.0"
   },
   "peerDependenciesMeta": {
     "@xterm/addon-fit": {
       "optional": true
     },
     "@xterm/xterm": {
+      "optional": true
+    },
+    "three": {
       "optional": true
     }
   },
@@ -32,6 +36,7 @@
     "./live": "./live/public-api.ts",
     "./components": "./components/public-api.ts",
     "./terminal": "./terminal/public-api.ts",
+    "./model-viewer": "./model-viewer/public-api.ts",
     "./contract": "./contract/public-api.ts",
     "./surfaces": "./surfaces/public-api.ts",
     "./patterns": "./patterns/public-api.ts",

@@ -194,6 +194,8 @@ export const COMPONENT_TOKENS = [
   '--bx-terminal-bright-magenta',
   '--bx-terminal-bright-cyan',
   '--bx-terminal-bright-white',
+  '--bx-model-bg',
+  '--bx-model-color',
   '--bx-river-max-height',
   '--bx-scrollbar-thumb',
   '--bx-scrollbar-track',

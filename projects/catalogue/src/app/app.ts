@@ -11,6 +11,7 @@ import { CatFileTreeSection } from './sections/file-tree';
 import { CatMenuSection } from './sections/menu';
 import { CatMockCompareSection } from './sections/mock-compare';
 import { CatTerminalSection } from './sections/terminal';
+import { CatModelViewerSection } from './sections/model-viewer';
 import { CatGitGraphSection } from './sections/git-graph';
 import { CatWindowLayoutSection } from './sections/window-layout';
 import { CatCopyBlockSection } from './sections/copy-block';
@@ -98,6 +99,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatMenuSection,
     CatMockCompareSection,
     CatTerminalSection,
+    CatModelViewerSection,
     CatGitGraphSection,
     CatWindowLayoutSection,
     CatCopyBlockSection,
@@ -225,6 +227,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-terminal-section [key]="key" />
+      }
+      @defer (on immediate) {
+        <cat-model-viewer-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-git-graph-section [key]="key" />

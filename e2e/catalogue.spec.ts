@@ -682,6 +682,61 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="model-viewer"]`);
+      const viewer = demo.locator('bx-model-viewer').first();
+      const canvas = viewer.getByRole('img', { name: `Part preview (${theme})` });
+      await canvas.scrollIntoViewIfNeeded();
+      await expect(viewer).toHaveAttribute('aria-busy', 'false');
+      await expect(viewer.getByRole('alert')).toHaveCount(0);
+      // Keys on the focused picture (its focus ring in every shot): a turn and a zoom change the picture, 0 brings
+      // the first view back.
+      await canvas.focus();
+      await page.keyboard.press('Shift');
+      const home = await canvas.screenshot();
+      await page.keyboard.press('ArrowLeft');
+      expect((await canvas.screenshot()).equals(home), theme).toBe(false);
+      await page.keyboard.press('+');
+      await page.keyboard.press('0');
+      expect((await canvas.screenshot()).equals(home), theme).toBe(true);
+      // Pointer: a drag turns it, the Reset view button brings it back.
+      const reset = viewer.getByRole('button', { name: 'Reset view' });
+      await reset.click();
+      const start = await canvas.screenshot();
+      const box = (await canvas.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 20, { steps: 5 });
+      await page.mouse.up();
+      expect((await canvas.screenshot()).equals(start), theme).toBe(false);
+      await reset.click();
+      expect((await canvas.screenshot()).equals(start), theme).toBe(true);
+      // The other formats draw too.
+      for (const file of ['pyramid.3mf', 'tetra.glb']) {
+        await page.selectOption(`#part-${theme}`, file);
+        await expect(viewer).toHaveAttribute('aria-busy', 'false');
+        await expect(viewer.getByRole('alert'), `${theme} ${file}`).toHaveCount(0);
+        await expect.poll(async () => (await canvas.screenshot()).equals(start)).toBe(false);
+      }
+      await page.selectOption(`#part-${theme}`, 'bracket.stl');
+      await expect(demo.locator('bx-model-viewer').nth(1).getByRole('alert')).toContainText(
+        'broken.glb',
+      );
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="model-viewer"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
   test('F-037-T02: bx-window-layout snaps a dragged window to a neighbour, resizes a shared edge, moves by keyboard, and passes axe in every theme @one-theme', async ({
     page,
   }) => {
