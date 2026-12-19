@@ -335,6 +335,44 @@
     ],
     "sourceDirs": [
       "projects"
+    ],
+    "uiRoles": "projects/bricks/ui-roles.json",
+    "uiExceptions": [
+      {
+        "file": "projects/bricks/components/chat.ts",
+        "role": "dialog",
+        "reason": "bx-chat-popover is a non-modal floating panel (role=dialog on a div); bx-dialog is the modal native dialog."
+      },
+      {
+        "file": "projects/bricks/components/tool-palette.ts",
+        "role": "dialog",
+        "reason": "A selector string that finds an enclosing dialog (closest), not markup it builds."
+      },
+      {
+        "file": "projects/bricks/components/tool-palette.ts",
+        "role": "listbox",
+        "reason": "A selector string for widgets that own the arrow keys, not markup it builds."
+      },
+      {
+        "file": "projects/bricks/components/tool-palette.ts",
+        "role": "menu",
+        "reason": "A selector string for widgets that own the arrow keys, not markup it builds."
+      },
+      {
+        "file": "projects/bricks/components/tool-palette.ts",
+        "role": "tree",
+        "reason": "A selector string for widgets that own the arrow keys, not markup it builds."
+      },
+      {
+        "file": "projects/bricks/components/git-graph.ts",
+        "role": "listbox",
+        "reason": "The graph's selectable commit nodes are one listbox with its own keyboard model; bx-listbox is the combobox popup list."
+      },
+      {
+        "file": "projects/bricks/surfaces/board-card.ts",
+        "role": "disclosure",
+        "reason": "A native details panel inside the card's own template; moving it to bx-disclosure is a separate change."
+      }
     ]
   },
   "coverage": {
