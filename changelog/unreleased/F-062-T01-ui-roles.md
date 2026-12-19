@@ -1,0 +1,2 @@
+### Added
+- `ui-roles.json` at the package root (F-062-T01): the role map of what bricks provides (`{ version: 1, roles: [{ role, part, match }] }`: tablist → `bx-tabs`, switch → `bx-toggle`, dialog → `bx-dialog`, disclosure → `bx-disclosure`), for a consumer's `check:conventions` to read as `conventions.uiRoles` (`node_modules/@voidbrain/bricks/ui-roles.json`). A test checks that every part is an exported component selector.

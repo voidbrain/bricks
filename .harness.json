@@ -335,6 +335,24 @@
     ],
     "sourceDirs": [
       "projects"
+    ],
+    "uiRoles": "projects/bricks/ui-roles.json",
+    "uiExceptions": [
+      {
+        "file": "projects/bricks/components/chat.ts",
+        "role": "dialog",
+        "reason": "The chat panel is a non-modal floating dialog (aria-modal false) that bx-dialog, a modal, cannot express; its own role attribute is the part."
+      },
+      {
+        "file": "projects/bricks/components/tool-palette.ts",
+        "role": "dialog",
+        "reason": "A selector string that finds other dialogs for outside-click handling; it builds no dialog markup."
+      },
+      {
+        "file": "projects/bricks/surfaces/board-card.ts",
+        "role": "disclosure",
+        "reason": "The board card's connections list uses a native details element, kept as is; moving it to bx-disclosure is not part of F-062-T01."
+      }
     ]
   },
   "coverage": {
