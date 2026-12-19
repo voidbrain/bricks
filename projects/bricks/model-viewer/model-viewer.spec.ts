@@ -14,6 +14,59 @@ function stl(triangles: number): ArrayBuffer {
   return view.buffer;
 }
 
+/** An invented GLB tetrahedron with one material; `bufferUri` names an outside file for its buffer instead. */
+function glb(bufferUri?: string): ArrayBuffer {
+  const pos = new Float32Array([0, 1, 0, -1, -1, 1, 1, -1, 1, 0, -1, -1]);
+  const idx = new Uint16Array([0, 1, 2, 0, 2, 3, 0, 3, 1, 1, 3, 2]);
+  const bin = new Uint8Array(pos.byteLength + idx.byteLength);
+  bin.set(new Uint8Array(pos.buffer), 0);
+  bin.set(new Uint8Array(idx.buffer), pos.byteLength);
+  const gltf = {
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorFactor: [0.5, 0.5, 0.5, 1] } }],
+    buffers: [bufferUri ? { byteLength: bin.length, uri: bufferUri } : { byteLength: bin.length }],
+    bufferViews: [
+      { buffer: 0, byteOffset: 0, byteLength: pos.byteLength },
+      { buffer: 0, byteOffset: pos.byteLength, byteLength: idx.byteLength },
+    ],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 4,
+        type: 'VEC3',
+        min: [-1, -1, -1],
+        max: [1, 1, 1],
+      },
+      { bufferView: 1, componentType: 5123, count: 12, type: 'SCALAR' },
+    ],
+  };
+  const pad = (n: number) => (4 - (n % 4)) % 4;
+  let json = new TextEncoder().encode(JSON.stringify(gltf));
+  json = Uint8Array.from([...json, ...new Array(pad(json.length)).fill(0x20)]);
+  const body = bufferUri
+    ? new Uint8Array(0)
+    : Uint8Array.from([...bin, ...new Array(pad(bin.length)).fill(0)]);
+  const total = 12 + 8 + json.length + (body.length ? 8 + body.length : 0);
+  const out = new DataView(new ArrayBuffer(total));
+  out.setUint32(0, 0x46546c67, true);
+  out.setUint32(4, 2, true);
+  out.setUint32(8, total, true);
+  out.setUint32(12, json.length, true);
+  out.setUint32(16, 0x4e4f534a, true);
+  new Uint8Array(out.buffer).set(json, 20);
+  if (body.length) {
+    out.setUint32(20 + json.length, body.length, true);
+    out.setUint32(24 + json.length, 0x004e4942, true);
+    new Uint8Array(out.buffer).set(body, 28 + json.length);
+  }
+  return out.buffer;
+}
+
 @Component({
   imports: [BxModelViewer],
   template: `<bx-model-viewer label="Bracket" [fileName]="fileName()" [data]="data()" />`,
@@ -180,6 +233,58 @@ describe('BxModelViewer drawing (F-043-T02, a stand-in WebGL context)', () => {
   });
 });
 
+describe('BxModelViewer lifetime (F-043-T02 review, a stand-in WebGL context)', () => {
+  const real = HTMLCanvasElement.prototype.getContext;
+  let contexts = 0;
+  beforeAll(() => {
+    HTMLCanvasElement.prototype.getContext = (() => {
+      contexts++;
+      return fakeGl;
+    }) as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  afterAll(() => {
+    HTMLCanvasElement.prototype.getContext = real;
+  });
+
+  it('destroyed while its first model loads, it makes no renderer afterwards', async () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.data.set(stl(2));
+    document.body.append(f.nativeElement);
+    f.detectChanges();
+    await f.whenStable();
+    const view = f.componentInstance.viewer() as unknown as StageView;
+    const before = contexts;
+    f.destroy();
+    await new Promise((r) => setTimeout(r, 200));
+    expect(contexts).toBe(before);
+    expect(view.stage).toBeNull();
+  });
+
+  it("a GLB's own materials are disposed when the model is replaced", async () => {
+    const { f, view } = await setup('tetra.glb', glb()).then(async (r) => {
+      const v = r.f.componentInstance.viewer() as unknown as StageView;
+      await vi.waitFor(() => expect(v.stage?.model).toBeTruthy(), { timeout: 10_000 });
+      return { ...r, view: v };
+    });
+    const disposed: string[] = [];
+    (view.stage!.model as { traverse(cb: (o: object) => void): void }).traverse((o) => {
+      const material = (o as { material?: { dispose(): void } }).material;
+      if (material) {
+        const dispose = material.dispose.bind(material);
+        material.dispose = () => {
+          disposed.push('material');
+          dispose();
+        };
+      }
+    });
+    f.componentInstance.data.set(null);
+    f.detectChanges();
+    await vi.waitFor(() => expect(view.stage!.model).toBeNull());
+    expect(disposed).toEqual(['material']);
+    f.destroy();
+  });
+});
+
 describe('modelFormat (F-043-T02)', () => {
   it('reads the format from the extension, ignoring case; null for another file', () => {
     expect(modelFormat('parts/Bracket.STL')).toBe('stl');
@@ -225,5 +330,26 @@ describe('parseModel (F-043-T02)', () => {
   it('rejects a file with no triangles and a GLB that is not one', async () => {
     await expect(parseModel(stl(0), 'stl')).rejects.toThrow(/no geometry/);
     await expect(parseModel(new Uint8Array([1, 2, 3, 4]).buffer, 'glb')).rejects.toThrow();
+  });
+
+  it('reads a GLB, and refuses one that names an outside file, fetching nothing', async () => {
+    const fetches = vi.spyOn(globalThis, 'fetch');
+    expect(await parseModel(glb(), 'glb')).toBeTruthy();
+    await expect(parseModel(glb('http://example.invalid/part.bin'), 'glb')).rejects.toThrow(
+      /outside file/,
+    );
+    expect(
+      fetches.mock.calls.map(([url]) => String(url)).filter((u) => !u.startsWith('data:')),
+    ).toEqual([]);
+    fetches.mockRestore();
+  });
+
+  it('refuses a 3MF with too many entries before unpacking it', async () => {
+    const { zipSync } = await import('three/addons/libs/fflate.module.js');
+    const files: Record<string, Uint8Array> = {};
+    for (let i = 0; i <= 1000; i++) files[`3D/part-${i}.model`] = new Uint8Array(1);
+    await expect(parseModel(zipSync(files).buffer as ArrayBuffer, '3mf')).rejects.toThrow(
+      /too many/,
+    );
   });
 });
