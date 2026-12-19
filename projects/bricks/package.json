@@ -35,6 +35,7 @@
     "./contract": "./contract/public-api.ts",
     "./surfaces": "./surfaces/public-api.ts",
     "./patterns": "./patterns/public-api.ts",
-    "./styles/*": "./styles/*"
+    "./styles/*": "./styles/*",
+    "./ui-roles.json": "./ui-roles.json"
   }
 }

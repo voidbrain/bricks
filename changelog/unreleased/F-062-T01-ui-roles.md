@@ -1,0 +1,2 @@
+### Added
+- `ui-roles.json` at the package root, also `@voidbrain/bricks/ui-roles.json` (F-062-T01, for Harness F-139): `{ version: 1, roles: [{ role, part, match }] }`, the role map of what bricks provides: tablist → `bx-tabs`, switch → `bx-toggle`, dialog → `bx-dialog`, disclosure → `bx-disclosure`; `match` is a tag or an ARIA role, `part` an exported selector. Roles without markup of their own to match (sortable list, chart, step card, panel shell) are not listed.

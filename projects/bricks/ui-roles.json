@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "roles": [
+    { "role": "tablist", "part": "bx-tabs", "match": "[role=tablist]" },
+    { "role": "switch", "part": "bx-toggle", "match": "[role=switch]" },
+    { "role": "dialog", "part": "bx-dialog", "match": "dialog" },
+    { "role": "disclosure", "part": "bx-disclosure", "match": "details" }
+  ]
+}
