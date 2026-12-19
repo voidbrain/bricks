@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import type { editor } from 'monaco-editor/editor/editor.api';
 import { BxCodeView, languageFor, tokenClassRules, type DiffLayout } from './code-view';
+import { loadOnce } from './load-once';
 
 // jsdom has no matchMedia, canvas or ResizeObserver; Monaco asks both while it draws (the overview ruler paints on a canvas).
 window.matchMedia ??= ((query: string) =>
@@ -151,6 +152,41 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.destroy();
     await new Promise((r) => setTimeout(r, 50));
     expect(view.loaded()).toBeNull();
+  });
+});
+
+describe('BxCodeView when Monaco fails (F-006-T11 review)', { timeout: 30_000 }, () => {
+  it('shows an error line instead of an empty box, with no unhandled rejection', async () => {
+    const api = await import('monaco-editor/editor/editor.api');
+    const create = vi.spyOn(api.editor, 'create').mockImplementationOnce(() => {
+      throw new Error('chunk failed');
+    });
+    const f = TestBed.createComponent(Host);
+    document.body.append(f.nativeElement);
+    f.detectChanges();
+    await f.whenStable();
+    const el: HTMLElement = f.nativeElement;
+    await vi.waitFor(
+      () => expect(el.querySelector('[role="alert"]')?.textContent).toContain('chunk failed'),
+      { timeout: 25_000 },
+    );
+    create.mockRestore();
+    f.destroy();
+  });
+});
+
+describe('loadOnce (F-006-T11 review)', () => {
+  it('keeps a load that succeeded, and forgets one that failed so a later call retries', async () => {
+    let calls = 0;
+    const load = loadOnce(async () => {
+      calls++;
+      if (calls === 1) throw new Error('offline');
+      return calls;
+    });
+    await expect(load()).rejects.toThrow('offline');
+    await expect(load()).resolves.toBe(2);
+    await expect(load()).resolves.toBe(2);
+    expect(calls).toBe(2);
   });
 });
 
