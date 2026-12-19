@@ -3068,11 +3068,12 @@ test.describe('catalogue', () => {
     const scope = 'section[data-bx-theme="base"] [data-testid="group-panel-detail"]';
     const demo = page.locator(scope);
     await demo.scrollIntoViewIfNeeded();
-    const toggle = demo.locator('.bx-gp-detail-toggle button');
+    const row = demo.locator('li').filter({ hasText: 'S-11' });
+    const toggle = row.locator('.bx-gp-detail-toggle button');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveAccessibleName('Details for S-11 Draw the river legend');
     await expect(toggle).not.toHaveAttribute('aria-pressed', /.*/);
-    const detail = demo.locator('.bx-gp-detail');
+    const detail = row.locator('.bx-gp-detail');
     await expect(detail).toHaveCount(0);
     await toggle.focus();
     await page.keyboard.press('Enter');
@@ -3103,6 +3104,29 @@ test.describe('catalogue', () => {
     await expect(toggle).toBeFocused();
     await expect(detail).toHaveCount(0);
   });
+
+  for (const width of [320, 1280])
+    test(`group panel row detail (F-045-T02): a long title keeps its ⋯ and detail buttons on its line at ${width} px @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      await page.setViewportSize({ width, height: 800 });
+      const row = page
+        .locator('section[data-bx-theme="base"] [data-testid="group-panel-detail"] li')
+        .filter({ hasText: 'S-19' });
+      await row.scrollIntoViewIfNeeded();
+      const card = (await row.locator('bx-step-card').boundingBox())!;
+      for (const sel of ['.bx-gp-item-menu button', '.bx-gp-detail-toggle button']) {
+        const b = (await row.locator(sel).boundingBox())!;
+        expect(b.y, sel).toBeLessThan(card.y + card.height);
+        expect(b.x, sel).toBeGreaterThanOrEqual(card.x + card.width - 1);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
 
   test('icon button tooltip (B-038-T01): at the inline end of a 320 px panel it stays inside, adds no scroll and has no button border @one-theme', async ({
     page,

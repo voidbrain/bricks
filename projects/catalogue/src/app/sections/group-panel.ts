@@ -45,8 +45,9 @@ import { CatalogueState } from '../catalogue-state';
       <bx-group-panel
         [heading]="'Session, row detail (' + key() + ')'"
         kind="Session"
-        [steps]="s.groupSteps"
-        [details]="{ 'S-11': paste }"
+        [steps]="detailSteps"
+        [details]="{ 'S-11': paste, 'S-19': paste }"
+        [itemActions]="{ 'S-19': s.groupItemActions['S-13'] }"
       />
     </div>
   `,
@@ -54,4 +55,15 @@ import { CatalogueState } from '../catalogue-state';
 export class CatGroupPanelSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  /** A row with a long title, its actions and a detail: its buttons stay on the title's line. */
+  protected readonly detailSteps = [
+    ...this.s.groupSteps,
+    {
+      id: 'S-19',
+      title: 'Check that the long title of a step on a phone keeps its buttons on the same line',
+      projectMark: '◆',
+      projectLabel: 'Demo',
+      meta: '1 h · owner',
+    },
+  ];
 }
