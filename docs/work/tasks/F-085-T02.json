@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-085-T02",
+  "parent": "F-085",
+  "title": "Reconcile v14.8.2 and list Bricks' token sources",
+  "goal": "Reconcile v14.8.2 and list Bricks' token sources",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.8.2; tools/check-conventions.mjs, work-items.mjs, rule-load.mjs, parallel-work.md and parallel-work-queues.md re-copied; AGENTS ask-first line, step-fields.md and angular.md carried; .harness.json conventions.uiTokenMap is ['projects/bricks/styles/'] (owner decision 2026-12-17, project-harness:B-198), so #421's token definitions under styles/ are not hand-built; checks and CI green"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 475,
+      "note": "reconcile v14.8.2, uiTokenMap"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

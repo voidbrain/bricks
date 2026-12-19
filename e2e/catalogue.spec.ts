@@ -1931,8 +1931,9 @@ test.describe('catalogue', () => {
           };
         });
     const inner = await read('[data-testid="nested-theme"] bx-card .bx-card');
-    const outer = await read('section[data-bx-theme="eva"] > bx-card .bx-card');
-    const base = await read('section[data-bx-theme="base"] > bx-card .bx-card');
+    // The card section is its own lazily loaded component since B-020, so its cards sit inside its host.
+    const outer = await read('section[data-bx-theme="eva"] > cat-card-section > bx-card .bx-card');
+    const base = await read('section[data-bx-theme="base"] > cat-card-section > bx-card .bx-card');
     expect(inner.bg).toBe(base.bg);
     expect(inner.fg).toBe(base.fg);
     expect(inner.card).toBe('#ffffff');
