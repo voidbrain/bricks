@@ -229,12 +229,12 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       <!-- F-006-T11: Monaco is heavy (15 editors over the whole page slowed every full-page test on CI): the section
            loads when its button is pressed, so only the code view's own tests load Monaco. -->
-      @defer (on interaction) {
+      @defer (when codeViewOpen().has(key)) {
         <cat-code-view-section [key]="key" />
       } @placeholder {
         <div>
           <h3>Code view</h3>
-          <bx-button size="sm">Load the code view (Monaco, about 1 MB)</bx-button>
+          <bx-button size="sm" (pressed)="openCodeView(key)">Load the code view (Monaco, about 1 MB)</bx-button>
         </div>
       }
       @defer (on immediate) {
@@ -447,6 +447,11 @@ export class App {
   private readonly picked = pickSections(globalThis.location?.search ?? '');
   protected readonly themes = this.picked.themes;
   protected readonly variants = this.picked.variant;
+  /** F-006-T11: the sections (by key) whose code view button was pressed. */
+  protected readonly codeViewOpen = signal<ReadonlySet<string>>(new Set());
+  protected openCodeView(key: string): void {
+    this.codeViewOpen.update((open) => new Set([...open, key]));
+  }
   /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */
   protected readonly variant = signal(
     themeChoice({ theme: 'simple', mode: 'dark', accent: 'orange' }),

@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, ElementRef, afterNextRender, input, signal, viewChild } from '@angular/core';
 import { BxCodeView } from '@voidbrain/bricks/code-view';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
@@ -12,7 +12,7 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
     '.code-demo { display: grid; gap: var(--bx-space-3); }',
   ],
   template: `
-    <h3>Code view</h3>
+    <h3 #heading tabindex="-1">Code view</h3>
     <p class="hint">
       Monaco loads when a view first renders. An app using it installs <code>monaco-editor</code> and imports it from
       <code>&#64;voidbrain/bricks/code-view</code>.
@@ -37,6 +37,9 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
 })
 export class CatCodeViewSection {
   readonly key = input.required<string>();
+  /** The section replaces the button that loaded it: focus moves to its heading, not to the page body. */
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly focusOnLoad = afterNextRender(() => this.heading().nativeElement.focus());
   /** F-006-T11: an invented file before and after a change, and editable notes. */
   protected readonly codeBefore =
     '// Relay retry policy\nexport function retryDelay(attempt: number): number {\n  return 1000 * attempt;\n}\n';
