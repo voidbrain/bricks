@@ -133,6 +133,7 @@ import {
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
 import { BxTerminal } from '@voidbrain/bricks/terminal';
+import { BxCodeView } from '@voidbrain/bricks/code-view';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -254,6 +255,7 @@ const SPRITE =
     BxFloatingPanel,
     BxSparkline,
     BxTerminal,
+    BxCodeView,
     BxGitGraph,
     BxTimelineDetail,
     BxWindowLayout,
@@ -430,6 +432,28 @@ const SPRITE =
           (resized)="terminalSize.set($event.cols + ' × ' + $event.rows)"
         />
         <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
+      </div>
+
+      <h3>Code view</h3>
+      <p class="hint">
+        Monaco loads when a view first renders. An app using it installs <code>monaco-editor</code> and imports it
+        from <code>&#64;voidbrain/bricks/code-view</code>.
+      </p>
+      <div class="code-demo" data-testid="code-view">
+        <bx-code-view [label]="'Relay source (' + key + ')'" fileName="relay.ts" [code]="codeAfter" />
+        <bx-code-view
+          [label]="'Relay notes, editable (' + key + ')'"
+          fileName="notes.md"
+          editable
+          [code]="codeNotes()"
+          (codeChange)="codeNotes.set($event)"
+        />
+        <bx-code-view
+          [label]="'Relay change (' + key + ')'"
+          fileName="relay.ts"
+          [original]="codeBefore"
+          [code]="codeAfter"
+        />
       </div>
 
       <h3>Git graph</h3>
@@ -2220,6 +2244,10 @@ const SPRITE =
       white-space: pre-wrap;
       color: var(--bx-text-muted);
     }
+    .code-demo {
+      display: grid;
+      gap: var(--bx-space-3);
+    }
     .git-demo {
       block-size: 16rem;
     }
@@ -3463,6 +3491,12 @@ export class App {
     { id: 'tests', x: 0.5, y: 0, width: 0.5, height: 0.5 },
     { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
   ];
+  /** F-006-T11: an invented file before and after a change, and editable notes. */
+  protected readonly codeBefore =
+    '// Relay retry policy\nexport function retryDelay(attempt: number): number {\n  return 1000 * attempt;\n}\n';
+  protected readonly codeAfter =
+    '// Relay retry policy\nexport function retryDelay(attempt: number, cap = 30_000): number {\n  const delay = 500 * 2 ** attempt; // doubles\n  return Math.min(delay, cap);\n}\n';
+  protected readonly codeNotes = signal('# Relay notes\n\n- retries double, up to `30 s`\n');
   /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
   private readonly terminals = viewChildren(BxTerminal);
   protected readonly terminalSize = signal('');

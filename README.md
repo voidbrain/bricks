@@ -14,6 +14,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
 | `@voidbrain/bricks/terminal` | the terminal view on xterm.js, apart from `components` so a project without xterm builds; it needs the optional peers `@xterm/xterm` and `@xterm/addon-fit` and `@voidbrain/bricks/styles/terminal.css` |
+| `@voidbrain/bricks/code-view` | the code view and diff on Monaco, loaded lazily, apart from `components` so a project without Monaco builds; it needs the optional peer `monaco-editor` and Monaco's stylesheet served as `monaco-editor.css` |
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
 | `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
@@ -33,6 +34,17 @@ npm install @xterm/xterm @xterm/addon-fit
 
 ```css
 @import '@voidbrain/bricks/styles/terminal.css';
+```
+
+The code view only: it comes from `@voidbrain/bricks/code-view`, and `monaco-editor` is an optional peer. The app serves Monaco's stylesheet beside its pages, out of its first load (`angular.json`, the build's options); the view links it when it first renders.
+
+```sh
+npm install monaco-editor
+```
+
+```json
+"styles": [{ "input": "node_modules/monaco-editor/min/vs/editor/editor.main.css", "bundleName": "monaco-editor", "inject": false }],
+"loader": { ".ttf": "empty" }
 ```
 
 ```html

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { editor } from 'monaco-editor/editor/editor.api';
 import { BxCodeView, languageFor, tokenClassRules, type DiffLayout } from './code-view';
 
-// jsdom has no matchMedia and no canvas; Monaco asks both while it draws (the overview ruler paints on a canvas).
+// jsdom has no matchMedia, canvas or ResizeObserver; Monaco asks both while it draws (the overview ruler paints on a canvas).
 window.matchMedia ??= ((query: string) =>
   ({
     matches: false,
@@ -14,8 +14,22 @@ window.matchMedia ??= ((query: string) =>
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }) as unknown as MediaQueryList) as typeof window.matchMedia;
-const noop: unknown = new Proxy(() => noop, { get: () => noop, apply: () => noop });
-HTMLCanvasElement.prototype.getContext = (() => noop) as typeof HTMLCanvasElement.prototype.getContext;
+const noop: unknown = new Proxy(() => noop, {
+  get: (_, key) =>
+    key === Symbol.toPrimitive ? () => 0 : String(key).endsWith('PixelRatio') ? undefined : noop,
+  apply: () => noop,
+});
+HTMLCanvasElement.prototype.getContext = (() =>
+  noop) as typeof HTMLCanvasElement.prototype.getContext;
+// The app serves Monaco's stylesheet; jsdom loads no stylesheet, so the page starts with it linked.
+document.head.append(
+  Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'monaco-editor.css' }),
+);
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 @Component({
   imports: [BxCodeView],
@@ -110,18 +124,22 @@ describe('BxCodeView (F-006-T11)', () => {
     expect(diff.getOriginalEditor().getRawOptions().ariaLabel).toBe('Relay diff, before');
     expect(diff.getModifiedEditor().getRawOptions().ariaLabel).toBe('Relay diff, after');
     expect(loaded().original!.getLanguageId()).toBe('typescript');
+    // The layout asked for (Monaco still shows a narrow diff inline).
     const sideBySide = () =>
-      (diff as unknown as { _options: { renderSideBySide: { get(): boolean } } })._options
-        .renderSideBySide;
-    expect(sideBySide().get()).toBe(true);
+      (
+        diff as unknown as { _options: { editorOptions: { get(): { renderSideBySide: boolean } } } }
+      )._options.editorOptions.get().renderSideBySide;
+    expect(sideBySide()).toBe(true);
     host.layout.set('inline');
     f.detectChanges();
     await f.whenStable();
-    expect(sideBySide().get()).toBe(false);
+    expect(sideBySide()).toBe(false);
     host.before.set('const answer = 40;\n');
     f.detectChanges();
     await f.whenStable();
     expect(loaded().original!.getValue()).toBe('const answer = 40;\n');
+    // Monaco's diff toolbar settles on a timer; destroying before it does logs from inside Monaco.
+    await new Promise((r) => setTimeout(r, 100));
     f.destroy();
   });
 

@@ -682,6 +682,76 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('F-006-T11: bx-code-view loads Monaco lazily, colours code from its theme tokens, edits, diffs, and passes axe in every theme @one-theme', async ({
+    page,
+  }) => {
+    // Monaco's stylesheet is linked by the first view on each page, once.
+    const stylesheets: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('/monaco-editor.css')) stylesheets.push(r.url());
+    });
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="code-view"]`);
+      const [source, notes, change] = [0, 1, 2].map((i) => demo.locator('bx-code-view').nth(i));
+      await expect(source).toHaveAttribute('aria-label', `Relay source (${theme})`);
+      await expect(source.locator('.view-lines')).toContainText('retryDelay');
+      // Tokenized: the keyword is a span of its own.
+      await expect(source.locator('.view-line span span', { hasText: /^export$/ })).toHaveCount(1);
+      // Background and a keyword in the theme's own tokens, not Monaco's page-wide theme.
+      const colours = await source.evaluate((el) => {
+        const probe = document.createElement('span');
+        el.append(probe);
+        const token = (t: string) => {
+          probe.style.color = `var(${t})`;
+          return getComputedStyle(probe).color;
+        };
+        const want = { bg: token('--bx-code-bg'), keyword: token('--bx-code-keyword') };
+        probe.remove();
+        const keyword = [...el.querySelectorAll<HTMLElement>('.view-line span span')].find(
+          (s) => s.textContent === 'export',
+        )!;
+        return {
+          want,
+          got: {
+            bg: getComputedStyle(el.querySelector('.monaco-editor')!).backgroundColor,
+            keyword: getComputedStyle(keyword).color,
+          },
+        };
+      });
+      expect(colours.got, theme).toEqual(colours.want);
+      await expect(source.getByRole('textbox', { name: `Relay source (${theme})` })).toHaveCount(1);
+      // Editable: a typed line reaches the host and comes back as the code.
+      await notes.locator('.view-lines').click();
+      await page.keyboard.press('ControlOrMeta+End');
+      await page.keyboard.type('- typed here');
+      await expect(notes.locator('.view-lines')).toContainText('- typed here');
+      // The diff names both sides and marks the change.
+      await expect(
+        change.getByRole('textbox', { name: `Relay change (${theme}), before` }),
+      ).toHaveCount(1);
+      await expect(
+        change.getByRole('textbox', { name: `Relay change (${theme}), after` }),
+      ).toHaveCount(1);
+      await expect(change.locator('.char-insert, .line-insert').first()).toBeAttached();
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="code-view"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) =>
+            `${v.id}: ${v.nodes
+              .map((n) => n.target.join(' '))
+              .slice(0, 3)
+              .join(' | ')}`,
+        ),
+        theme,
+      ).toEqual([]);
+    }
+    expect(stylesheets.length).toBe(THEMES.length);
+  });
+
   test('F-037-T02: bx-window-layout snaps a dragged window to a neighbour, resizes a shared edge, moves by keyboard, and passes axe in every theme @one-theme', async ({
     page,
   }) => {
