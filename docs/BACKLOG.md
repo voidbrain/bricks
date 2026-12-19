@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 276 h agent + 0.25 h owner across 173 open steps of 47 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 277 h agent + 0.25 h owner across 174 open steps of 48 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1383,9 +1383,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: F-085-T02 — Reconcile v14.8.2 and list Bricks' token sources (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1395,9 +1395,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-085-t02"></a>F-085-T02 — Reconcile v14.8.2 and list Bricks' token sources | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #475](https://github.com/voidbrain/bricks/pull/475) reconcile v14.8.2, uiTokenMap |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -1410,11 +1411,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-085.md)
+[Full notes & evidence](work/records/F-085.md) · [Notes](work/notes/F-085/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-085-T01: [PR #452](https://github.com/voidbrain/bricks/pull/452) recorded; [PR #485](https://github.com/voidbrain/bricks/pull/485) derived closing 2026-12-18. — |
+| PR / evidence | Steps: F-085-T01: [PR #452](https://github.com/voidbrain/bricks/pull/452) recorded; [PR #485](https://github.com/voidbrain/bricks/pull/485) derived closing 2026-12-18 · F-085-T02: [PR #475](https://github.com/voidbrain/bricks/pull/475) reconcile v14.8.2, uiTokenMap. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
