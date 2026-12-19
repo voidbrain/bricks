@@ -227,6 +227,12 @@ test.describe('catalogue', () => {
     await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
   });
 
+  // B-084-T03: a tagged test that never calls openTheme runs on a blank page, where absence checks pass; fail it.
+  test.afterEach(async ({ page }, info) => {
+    if (info.tags.includes(ONE_THEME) && page.url() === 'about:blank')
+      throw new Error(`${ONE_THEME} test never called openTheme: it ran on a blank page`);
+  });
+
   // B-051-T02: the whole page split by section, each theme's section and the page around them, which together are the
   // whole page: the whole page took 78 s of its 90 s on CI run 48978012248.
   test.describe('the whole page passes axe (WCAG 2.2 AA, colour contrast included)', () => {
@@ -1788,6 +1794,18 @@ test.describe('catalogue', () => {
   });
 
   test('fits a 320 px phone without horizontal scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  // B-084-T03: the converted tests' page-wide 320 px checks run on each theme's page; the variant preview has its own.
+  test('the variant preview fits a 320 px phone without horizontal scroll @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'variant');
     await page.setViewportSize({ width: 320, height: 800 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -9376,11 +9394,18 @@ test.describe('catalogue', () => {
       'best-practice',
     ]);
     for (const theme of THEMES) axe.include(`section[data-bx-theme="${theme}"] .swipe-demo`);
-    expect(
-      (await axe.analyze()).violations.map(
-        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-      ),
-    ).toEqual([]);
+    // B-084-T03: each failing node names the theme of the section it sits in.
+    const failures: string[] = [];
+    for (const v of (await axe.analyze()).violations)
+      for (const n of v.nodes) {
+        const target = n.target.join(' ');
+        const theme = await page
+          .locator(target)
+          .first()
+          .evaluate((el) => el.closest('section[data-bx-theme]')?.getAttribute('data-bx-theme'));
+        failures.push(`${theme}: ${v.id}: ${target}`);
+      }
+    expect(failures).toEqual([]);
   });
 
   test('bx-swipe-confirm: a touch drag to the end confirms; still under reduced motion; fits 320 px (F-046-T01)', async ({
