@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-017-T33",
+  "parent": "F-017",
+  "title": "bx-work-graph: an 'outside' highlight for a card the host's filters leave out",
+  "goal": "bx-work-graph: an 'outside' highlight for a card the host's filters leave out",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: NERV draws faint a card its filters leave out but the graph still needs; WorkGraphHighlight is lineage or dim only",
+    "A third highlight value (such as 'outside') drawn apart from dim in theme tokens, never by colour alone, or a recorded decision that hosts use dim; NERV's owner chooses (ask through 𖣂 NERV:F-235)",
+    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 521,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
