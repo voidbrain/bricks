@@ -14,7 +14,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
 | `@voidbrain/bricks/terminal` | the terminal view on xterm.js, apart from `components` so a project without xterm builds; it needs the optional peers `@xterm/xterm` and `@xterm/addon-fit` and `@voidbrain/bricks/styles/terminal.css` |
-| `@voidbrain/bricks/model-viewer` | the 3D preview of STL, 3MF and GLB part files on three.js, loaded lazily, apart from `components` so a project without three.js builds; it needs the optional peer `three` |
+| `@voidbrain/bricks/model-viewer` | the 3D preview of STL, 3MF and GLB part files on three.js, loaded lazily, apart from `components` so a project without three.js builds; it needs the optional peer `three`, and `@types/three` (a dev dependency) for its types |
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
 | `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |

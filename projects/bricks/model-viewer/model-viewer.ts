@@ -61,28 +61,71 @@ export function orbitKey(view: OrbitView, key: string): OrbitView | 'reset' | nu
 
 /** three.js and the parts of its add-ons the viewer uses, loaded once on first use (a lazy chunk). */
 async function loadThree() {
-  const [THREE, { OrbitControls }, { STLLoader }, { ThreeMFLoader }, { GLTFLoader }] =
-    await Promise.all([
-      import('three'),
-      import('three/addons/controls/OrbitControls.js'),
-      import('three/addons/loaders/STLLoader.js'),
-      import('three/addons/loaders/3MFLoader.js'),
-      import('three/addons/loaders/GLTFLoader.js'),
-    ]);
-  return { THREE, OrbitControls, STLLoader, ThreeMFLoader, GLTFLoader };
+  const [
+    THREE,
+    { OrbitControls },
+    { STLLoader },
+    { ThreeMFLoader },
+    { GLTFLoader },
+    { unzipSync },
+  ] = await Promise.all([
+    import('three'),
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/STLLoader.js'),
+    import('three/addons/loaders/3MFLoader.js'),
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/libs/fflate.module.js'),
+  ]);
+  return { THREE, OrbitControls, STLLoader, ThreeMFLoader, GLTFLoader, unzipSync };
 }
+
+/** A 3MF is a zip: at most this many entries and this many unpacked bytes, as its directory declares them. */
+const ZIP_MAX_ENTRIES = 1000;
+const ZIP_MAX_BYTES = 256 * 1024 * 1024;
 
 /**
  * F-043-T02: a part file as a three.js object, Y up (STL and 3MF are Z up, and shaded flat). The viewer draws an STL or
  * 3MF in the theme's model colour and a GLB in its own materials. Rejects a file that does not parse or has no
- * geometry.
+ * geometry, a 3MF over the unpack limits, and a GLB that names an outside file (a buffer or texture URL: fetching it
+ * would tell another server the file was opened); only data: and blob: URLs inside it are read.
  */
 export async function parseModel(data: ArrayBuffer, format: ModelFormat): Promise<Three.Object3D> {
-  const { THREE, STLLoader, ThreeMFLoader, GLTFLoader } = await loadThree();
+  const { THREE, STLLoader, ThreeMFLoader, GLTFLoader, unzipSync } = await loadThree();
   let object: Three.Object3D;
   if (format === 'stl') object = new THREE.Mesh(new STLLoader().parse(data));
-  else if (format === '3mf') object = new ThreeMFLoader().parse(data);
-  else object = (await new GLTFLoader().parseAsync(data, '')).scene;
+  else if (format === '3mf') {
+    let entries = 0;
+    let bytes = 0;
+    // A first pass reads only the zip's directory: the filter refuses every entry, so nothing is unpacked.
+    unzipSync(new Uint8Array(data), {
+      filter: (file) => {
+        entries++;
+        bytes += file.originalSize;
+        return false;
+      },
+    });
+    if (entries > ZIP_MAX_ENTRIES) throw new Error(`too many entries (${entries})`);
+    if (bytes > ZIP_MAX_BYTES) throw new Error(`too large to unpack (${bytes} bytes)`);
+    object = new ThreeMFLoader().parse(data);
+  } else {
+    const outside: string[] = [];
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier((url) => {
+      if (/^(data|blob):/.test(url)) return url;
+      outside.push(url);
+      return 'data:,';
+    });
+    let scene: Three.Object3D | undefined;
+    let failure: unknown;
+    try {
+      scene = (await new GLTFLoader(manager).parseAsync(data, '')).scene;
+    } catch (e) {
+      failure = e;
+    }
+    if (outside.length) throw new Error(`names an outside file, not read: ${outside[0]}`);
+    if (!scene) throw failure;
+    object = scene;
+  }
   let vertices = 0;
   object.traverse(
     (o) => (vertices += (o as Three.Mesh).geometry?.attributes['position']?.count ?? 0),
@@ -204,9 +247,9 @@ export class BxModelViewer {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly rendered = signal(false);
   private stage: Stage | null = null;
+  private destroyed = false;
 
   constructor() {
-    let destroyed = false;
     let shown = 0;
     let observer: ResizeObserver | undefined;
     let themeWatch: MutationObserver | undefined;
@@ -231,14 +274,14 @@ export class BxModelViewer {
       this.busy.set(true);
       void this.show(data, fileName)
         .catch((e: Error) => {
-          if (turn === shown && !destroyed) this.error.set(e.message);
+          if (turn === shown && !this.destroyed) this.error.set(e.message);
         })
         .finally(() => {
           if (turn === shown) this.busy.set(false);
         });
     });
     inject(DestroyRef).onDestroy(() => {
-      destroyed = true;
+      this.destroyed = true;
       observer?.disconnect();
       themeWatch?.disconnect();
       this.clearModel();
@@ -280,8 +323,10 @@ export class BxModelViewer {
         { cause: e },
       );
     }
-    if (data !== this.data()) return;
+    // A viewer destroyed, or given another file, while this one was read draws nothing (and makes no renderer).
+    if (this.destroyed || data !== this.data()) return;
     const stage = await this.stageOrNull();
+    if (this.destroyed) return;
     if (!stage) throw new Error(`${fileName}: read, but this browser cannot draw 3D (no WebGL)`);
     model.traverse((o) => {
       if (format !== 'glb' && o instanceof stage.three.Mesh) o.material = stage.material;
@@ -302,6 +347,7 @@ export class BxModelViewer {
   private async stageOrNull(): Promise<Stage | null> {
     if (this.stage) return this.stage;
     const { THREE, OrbitControls } = await loadThree();
+    if (this.destroyed) return null;
     let renderer: Three.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -353,7 +399,18 @@ export class BxModelViewer {
     const stage = this.stage;
     if (!stage?.model) return;
     stage.scene.remove(stage.model);
-    stage.model.traverse((o) => (o as Three.Mesh).geometry?.dispose());
+    // Geometry, and a GLB's own materials with their textures; the theme's material stays for the next model.
+    stage.model.traverse((o) => {
+      const mesh = o as Three.Mesh;
+      mesh.geometry?.dispose();
+      const materials = [mesh.material ?? []].flat() as Three.Material[];
+      for (const material of materials) {
+        if (material === stage.material) continue;
+        for (const value of Object.values(material))
+          if (value instanceof stage.three.Texture) value.dispose();
+        material.dispose();
+      }
+    });
     stage.model = null;
     this.draw();
   }

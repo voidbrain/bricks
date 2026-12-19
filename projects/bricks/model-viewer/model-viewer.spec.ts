@@ -339,7 +339,9 @@ describe('parseModel (F-043-T02)', () => {
       /outside file/,
     );
     expect(
-      fetches.mock.calls.map(([url]) => String(url)).filter((u) => !u.startsWith('data:')),
+      fetches.mock.calls
+        .map(([url]) => (url instanceof Request ? url.url : String(url)))
+        .filter((u) => !u.startsWith('data:')),
     ).toEqual([]);
     fetches.mockRestore();
   });
