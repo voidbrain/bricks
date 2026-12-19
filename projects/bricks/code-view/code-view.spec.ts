@@ -79,11 +79,12 @@ async function setup(init: (host: Host) => void = () => undefined) {
   const el: HTMLElement = f.nativeElement;
   const loaded = () =>
     (f.componentInstance.view() as unknown as { loaded: () => Loaded | null }).loaded();
-  await vi.waitFor(() => expect(loaded()).toBeTruthy(), { timeout: 10_000 });
+  await vi.waitFor(() => expect(loaded()).toBeTruthy(), { timeout: 25_000 });
   return { f, el, host: f.componentInstance, loaded: () => loaded()! };
 }
 
-describe('BxCodeView (F-006-T11)', () => {
+// Monaco's first import is a large module graph: under CI's coverage run it takes longer than the default 5 s.
+describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
   it('shows the code read-only by default, named by its label, in the language of the file name', async () => {
     const { f, el, loaded } = await setup();
     expect(el.querySelector('bx-code-view')!.getAttribute('aria-label')).toBe('Relay source');
