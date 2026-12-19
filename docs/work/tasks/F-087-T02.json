@@ -33,7 +33,12 @@
     "agentHours": 0.5
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 531,
+      "note": "owner answer recorded"
+    }
+  ],
   "areas": [
     "adoption"
   ]
