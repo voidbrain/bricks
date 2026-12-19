@@ -222,3 +222,7 @@ Merge train #523: #521, #522, merged together from main and tested by one CI run
 
 Merge train #545: #537, #544, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
 - 2026-12-19: release 0.38.0 ([#547](https://github.com/voidbrain/bricks/pull/547)): version bump and changelog only; owner's standing release OK (2026-12-15 "ok release all"). Ships F-033-T45 (`stackedNote` on bx-river and bx-batch-band, owner 2026-12-19 "keep the band notes", for 𖣂 NERV:F-181-T53) and B-020-T01.
+
+## 2026-12-19 — merge train #549
+
+Merge train #549: #548, #541, #535, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
