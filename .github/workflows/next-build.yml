@@ -1,7 +1,9 @@
 name: Next build
 
 # Every push to main builds and packs the library and attaches the tarball to a GitHub prerelease tagged
-# next-<shortsha> (7 characters), so a consumer can adopt a merge the same hour (F-087-T01). Nothing is published to
+# next-<shortsha> (7 characters), so a consumer can adopt a merge the same hour (F-087-T01). Runs are serialised:
+# GitHub keeps one running and one pending run, and a newer push cancels the pending one, so in a burst of merges the
+# middle ones get no build: every push means every run that survives, and the latest merge always gets one. Nothing is published to
 # npm: this workflow has no `npm` environment, no OIDC write permission and no token, so it needs no owner approval, and the
 # npm gate (release.yml, F-004-T05, B-030) is unchanged. A separate file because npm trusted publishing pins the file
 # name release.yml.
@@ -40,6 +42,14 @@ jobs:
 
       - name: Build the library
         run: npx ng build bricks
+
+      - name: The built package is @voidbrain/bricks and not private
+        run: |
+          node -e "
+            const p = require('./dist/bricks/package.json');
+            if (p.name !== '@voidbrain/bricks' || p.private)
+              throw Error('dist/bricks/package.json is ' + p.name + (p.private ? ' (private)' : '') + ', expected @voidbrain/bricks');
+          "
 
       - name: Pack
         run: |
@@ -86,16 +96,16 @@ jobs:
               --prerelease --latest=false
           fi
 
-      # Keep the newest KEEP next-<shortsha> prereleases; delete the older ones with their tags. The pattern matches
-      # only next-<7 hex characters>, so no other release or tag is listed.
+      # Keep the newest KEEP next-<shortsha> prereleases; delete the older ones with their tags. Only prereleases whose
+      # tag matches next-<7 hex characters> are listed: no other release or tag, and never a full release.
       - name: Prune old next-* prereleases (keep the last 10)
         shell: bash
         run: |
           set -eu
           pattern='^next-[0-9a-f]{7}$'
-          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt > "$RUNNER_TEMP/releases.json"
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt,isPrerelease > "$RUNNER_TEMP/releases.json"
           jq -r --arg p "$pattern" --argjson keep "$KEEP" \
-            '[.[] | select(.tagName | test($p))] | sort_by(.createdAt) | reverse | .[$keep:] | .[].tagName' \
+            '[.[] | select(.isPrerelease and (.tagName | test($p)))] | sort_by(.createdAt) | reverse | .[$keep:] | .[].tagName' \
             "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/old.txt"
           while read -r tag; do
             echo "Pruning $tag"
