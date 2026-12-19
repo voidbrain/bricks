@@ -1,0 +1,103 @@
+name: Next build
+
+# Every push to main builds and packs the library and attaches the tarball to a GitHub prerelease tagged
+# next-<shortsha> (7 characters), so a consumer can adopt a merge the same hour (F-087-T01). Nothing is published to
+# npm: this workflow has no `npm` environment, no OIDC write permission and no token, so it needs no owner approval, and the
+# npm gate (release.yml, F-004-T05, B-030) is unchanged. A separate file because npm trusted publishing pins the file
+# name release.yml.
+# Order: the build job (contents: read) builds and packs; the release job (the only one with contents: write) checks
+# out no code and installs nothing: it downloads the tarball, creates the prerelease (never latest) and prunes the old
+# next-* prereleases and their tags, keeping the last 10. Releases and tags that are not next-<shortsha> are never
+# touched.
+# A consumer pins a build by the tarball URL of its next-<shortsha> release (docs/agents/areas.md, "Consumers and
+# releases"); the npm release stays the reconcile step.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: next-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the library
+        run: npx ng build bricks
+
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/package"
+          npm pack ./dist/bricks --pack-destination "$RUNNER_TEMP/package"
+          ls -l "$RUNNER_TEMP/package"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: next-package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the prerelease and its tag, delete the pruned ones; only this job has it
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEEP: '10'
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: next-package
+          path: ${{ runner.temp }}/package
+
+      # No checkout: gh needs no working tree (--repo), and no repository code runs while this job can write.
+      - name: Attach the tarball to the next-<shortsha> prerelease
+        shell: bash
+        run: |
+          set -eu
+          set -- "$RUNNER_TEMP"/package/*.tgz
+          if [ "$#" -ne 1 ]; then echo "::error::Expected one tarball, found $#"; exit 1; fi
+          short=$(printf '%s' "$GITHUB_SHA" | cut -c1-7)
+          tag="next-$short"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # A rerun: the release exists, replace its tarball.
+            gh release upload "$tag" "$1" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$1" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Next build $short" --notes "Build of main at $GITHUB_SHA. Not on npm; pin the tarball URL of this release." \
+              --prerelease --latest=false
+          fi
+
+      # Keep the newest KEEP next-<shortsha> prereleases; delete the older ones with their tags. The pattern matches
+      # only next-<7 hex characters>, so no other release or tag is listed.
+      - name: Prune old next-* prereleases (keep the last 10)
+        shell: bash
+        run: |
+          set -eu
+          pattern='^next-[0-9a-f]{7}$'
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt > "$RUNNER_TEMP/releases.json"
+          jq -r --arg p "$pattern" --argjson keep "$KEEP" \
+            '[.[] | select(.tagName | test($p))] | sort_by(.createdAt) | reverse | .[$keep:] | .[].tagName' \
+            "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/old.txt"
+          while read -r tag; do
+            echo "Pruning $tag"
+            gh release delete "$tag" --yes --cleanup-tag --repo "$GITHUB_REPOSITORY"
+          done < "$RUNNER_TEMP/old.txt"

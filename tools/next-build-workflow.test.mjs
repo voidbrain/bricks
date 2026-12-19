@@ -53,7 +53,7 @@ test('the build job builds the library and packs the built package', () => {
 
 test('the release job attaches the tarball to a next-<shortsha> prerelease, never latest', () => {
   const rel = job('release');
-  assert.match(rel, /git rev-parse --short=7 /);
+  assert.match(rel, /cut -c1-7/); // the 7-character sha, with no checkout to run git in
   assert.match(rel, /next-\$\{?short\}?|next-\$short/);
   assert.match(rel, /gh release create/);
   assert.match(rel, /--prerelease/);
