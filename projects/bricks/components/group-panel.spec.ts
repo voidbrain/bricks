@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { BxGroupPanel, type GroupPanelAction } from './group-panel';
@@ -93,6 +94,53 @@ describe('BxGroupPanel', () => {
   it('names its close button Close by default', () => {
     const { el } = make();
     expect(el.querySelector('bx-icon-button button')?.getAttribute('aria-label')).toBe('Close');
+  });
+});
+
+describe('BxGroupPanel row detail (F-045-T02)', () => {
+  @Component({
+    imports: [BxGroupPanel],
+    template: `
+      <ng-template #paste let-step>
+        <pre class="paste">paste for {{ step.id }}</pre>
+      </ng-template>
+      <bx-group-panel heading="Session" [steps]="steps" [details]="{ 'S-2': paste }" />
+    `,
+  })
+  class Host {
+    readonly steps = steps;
+  }
+
+  function host() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('gives only a row with a detail a toggle, closed by default, with no detail drawn', () => {
+    const { el } = host();
+    const rows = el.querySelectorAll('ul.bx-gp-steps > li');
+    expect(rows[0]!.querySelector('.bx-gp-detail-toggle')).toBeNull();
+    const toggle = rows[1]!.querySelector('.bx-gp-detail-toggle button') as HTMLButtonElement;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Details for S-2 Check the phone');
+    expect(el.querySelector('.paste')).toBeNull();
+  });
+
+  it('opens the detail on its own row, inside a box that scrolls sideways, and closes it again', () => {
+    const { fixture, el } = host();
+    const row = el.querySelectorAll('ul.bx-gp-steps > li')[1]!;
+    const toggle = row.querySelector('.bx-gp-detail-toggle button') as HTMLButtonElement;
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const detail = row.querySelector('.bx-gp-detail')!;
+    expect(detail.id).toBe(toggle.getAttribute('aria-controls'));
+    expect(detail.textContent?.trim()).toBe('paste for S-2');
+    toggle.click();
+    fixture.detectChanges();
+    expect(row.querySelector('.bx-gp-detail')).toBeNull();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 });
 
