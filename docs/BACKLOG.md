@@ -2570,7 +2570,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-020-t01"></a>B-020-T01 — Bring the catalogue under its bundle budget, or raise it with the reason | 1 h | 0 h | 1 h | Planned | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
+| 🟢 Small | <a id="b-020-t01"></a>B-020-T01 — Bring the catalogue under its bundle budget, or raise it with the reason | 1 h | 0 h | 1 h | Planned | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #532](https://github.com/voidbrain/bricks/pull/532) redo of #380 on 2026-12-19 main: 74 lazy sections, one shared CatalogueState, gantt-move re-export file; initial 1.01 MB -&gt; 207.10 kB (draft, owner review) |
 | 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -2580,7 +2580,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-020-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
+| PR / evidence | Steps: B-020-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #532](https://github.com/voidbrain/bricks/pull/532) redo of #380 on 2026-12-19 main: 74 lazy sections, one shared CatalogueState, gantt-move re-export file; initial 1.01 MB -&gt; 207.10 kB (draft, owner review). — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-09 |
