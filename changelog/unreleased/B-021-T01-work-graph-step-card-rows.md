@@ -1,2 +1,0 @@
-### Changed
-- `bx-work-graph` Text list, List and Tree rows are `bx-step-card` rows (B-021-T01, for 𖣂 NERV's Your turn Text list, "clean but missing"): each row shows the project mark, the category icon, the ID, the title, the state in words and the hours, slack or critical, on the area colour's edge, with the project's and area's names, the queue mark and the Depends on and Unlocks links in a muted line under it, and keeps its rank in the list. Breaks: the old `bx-wg-row` markup (`.bx-wg-row`, `.bx-wg-row-btn`, `.bx-wg-pill`) is gone; a row's button is the step card's.
