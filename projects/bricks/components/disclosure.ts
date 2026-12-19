@@ -11,22 +11,22 @@ import { BxIcon } from './icon';
   selector: 'bx-disclosure',
   imports: [BxIcon],
   template: `
-    <details class="disclosure" [open]="open()" (toggle)="onToggle($event)">
-      <summary class="summary" [attr.data-marker-end]="markerEnd() ? '' : null">
+    <details class="bx-disclosure" [open]="open()" (toggle)="onToggle($event)">
+      <summary class="bx-disclosure-summary" [attr.data-marker-end]="markerEnd() ? '' : null">
         @if (!markerEnd()) {
-          <bx-icon class="chevron" name="chevron-right" />
+          <bx-icon class="bx-disclosure-chevron" name="chevron-right" />
         }
         @if (summary()) {
-          <span class="text">{{ summary() }}</span>
+          <span class="bx-disclosure-text">{{ summary() }}</span>
         } @else {
           <!-- F-058-T01: a summary of the host's own markup (a timeline action row) in place of the words. -->
           <ng-content select="[bx-disclosure-summary]" />
         }
         @if (markerEnd()) {
-          <bx-icon class="chevron" name="chevron-right" />
+          <bx-icon class="bx-disclosure-chevron" name="chevron-right" />
         }
       </summary>
-      <div class="content"><ng-content /></div>
+      <div class="bx-disclosure-content"><ng-content /></div>
     </details>
   `,
   styles: `
@@ -34,7 +34,7 @@ import { BxIcon } from './icon';
       display: block;
       min-inline-size: 0;
     }
-    .summary {
+    .bx-disclosure-summary {
       display: flex;
       align-items: center;
       gap: var(--bx-space-1);
@@ -44,16 +44,16 @@ import { BxIcon } from './icon';
       color: var(--bx-disclosure-fg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .summary::-webkit-details-marker {
+    .bx-disclosure-summary::-webkit-details-marker {
       display: none;
     }
-    .chevron {
+    .bx-disclosure-chevron {
       transition: transform var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    details[open] > .summary .chevron {
+    details[open] > .bx-disclosure-summary .bx-disclosure-chevron {
       transform: rotate(90deg);
     }
-    .content {
+    .bx-disclosure-content {
       padding-block-start: var(--bx-space-2);
       padding-inline-start: var(--bx-disclosure-indent);
     }

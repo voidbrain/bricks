@@ -10,10 +10,10 @@ import { validateSurfaceResult, type RecipePhoto } from '@voidbrain/bricks/contr
     @let r = view();
     <bx-card [label]="r.title">
       <bx-badge [tone]="r.valid ? 'accent' : 'danger'">{{ r.category }}</bx-badge>
-      <h3 class="title">{{ r.title }}</h3>
-      <pre class="body">{{ r.body }}</pre>
+      <h3 class="bx-recipe-card-title">{{ r.title }}</h3>
+      <pre class="bx-recipe-card-body">{{ r.body }}</pre>
       @if (r.photos.length) {
-        <div class="photos">
+        <div class="bx-recipe-card-photos">
           @for (photo of r.photos; track photo.id) {
             <figure>
               <img [src]="photo.url" [alt]="photo.caption || r.title" loading="lazy" />
@@ -25,23 +25,23 @@ import { validateSurfaceResult, type RecipePhoto } from '@voidbrain/bricks/contr
         </div>
       }
       @if (r.working) {
-        <p class="working">{{ r.working }}</p>
+        <p class="bx-recipe-card-working">{{ r.working }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-recipe-card-title {
       margin: 0;
       font-size: var(--bx-font-size-xl);
       font-weight: var(--bx-font-weight-medium);
     }
-    .body {
+    .bx-recipe-card-body {
       margin: 0;
       font-family: inherit;
       white-space: pre-wrap;
       font-size: var(--bx-font-size-md);
     }
-    .photos {
+    .bx-recipe-card-photos {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-3);
@@ -58,11 +58,11 @@ import { validateSurfaceResult, type RecipePhoto } from '@voidbrain/bricks/contr
       border-radius: var(--bx-radius);
     }
     figcaption,
-    .working {
+    .bx-recipe-card-working {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
-    .working {
+    .bx-recipe-card-working {
       margin: 0;
       padding-top: var(--bx-space-3);
       border-top: var(--bx-line-width) solid var(--bx-border);

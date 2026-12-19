@@ -435,27 +435,27 @@ let nextFrameId = 0;
   selector: 'bx-chart-frame',
   imports: [BxDisclosure, NgTemplateOutlet],
   template: `
-    <figure class="frame" [attr.aria-labelledby]="titleId">
-      <figcaption class="head">
-        <span class="title" [id]="titleId">{{ label() }}</span>
+    <figure class="bx-chart-frame-frame" [attr.aria-labelledby]="titleId">
+      <figcaption class="bx-chart-frame-head">
+        <span class="bx-chart-frame-title" [id]="titleId">{{ label() }}</span>
         @if (meta()) {
-          <span class="meta">{{ meta() }}</span>
+          <span class="bx-chart-frame-meta">{{ meta() }}</span>
         }
       </figcaption>
       @if (empty()) {
-        <p class="empty">{{ emptyText() }}</p>
+        <p class="bx-chart-frame-empty">{{ emptyText() }}</p>
       } @else {
-        <div class="canvas">
+        <div class="bx-chart-frame-canvas">
           <ng-content />
         </div>
-        <p class="readout" [attr.aria-hidden]="activeText() ? null : 'true'">{{ activeText() }}</p>
+        <p class="bx-chart-frame-readout" [attr.aria-hidden]="activeText() ? null : 'true'">{{ activeText() }}</p>
       }
       @if (legend().length > 0) {
-        <ul class="legend" [attr.aria-label]="legendLabel()">
+        <ul class="bx-chart-frame-legend" [attr.aria-label]="legendLabel()">
           @for (item of legend(); track item.key) {
-            <li class="legend-item">
+            <li class="bx-chart-frame-legend-item">
               <ng-template #legendContent>
-                <svg class="swatch" viewBox="0 0 20 12" aria-hidden="true">
+                <svg class="bx-chart-frame-swatch" viewBox="0 0 20 12" aria-hidden="true">
                   @if (item.dash !== undefined || item.shape !== undefined) {
                     <line
                       x1="1"
@@ -510,7 +510,7 @@ let nextFrameId = 0;
                           patternUnits="userSpaceOnUse"
                           patternTransform="scale(0.5)"
                         >
-                          <path class="pattern-mark" [attr.d]="item.pattern" />
+                          <path class="bx-chart-frame-pattern-mark" [attr.d]="item.pattern" />
                         </pattern>
                       </defs>
                       <rect
@@ -524,16 +524,16 @@ let nextFrameId = 0;
                     }
                   }
                 </svg>
-                <span class="legend-label">{{ item.label }}</span>
+                <span class="bx-chart-frame-legend-label">{{ item.label }}</span>
                 @if (item.detail) {
-                  <span class="legend-detail">{{ item.detail }}</span>
+                  <span class="bx-chart-frame-legend-detail">{{ item.detail }}</span>
                 }
               </ng-template>
               @if (interactiveLegend()) {
                 <button
                   type="button"
-                  class="legend-btn"
-                  [class.legend-hidden]="item.hidden"
+                  class="bx-chart-frame-legend-btn"
+                  [class.bx-chart-frame-legend-hidden]="item.hidden"
                   [attr.aria-pressed]="!item.hidden"
                   (click)="legendToggle.emit(item.key)"
                 >
@@ -548,8 +548,8 @@ let nextFrameId = 0;
       }
       @if (!empty()) {
         <bx-disclosure [summary]="tableLabel()">
-          <div class="table-wrap">
-            <table class="data-table">
+          <div class="bx-chart-frame-table-wrap">
+            <table class="bx-chart-frame-data-table">
               <caption class="bx-sr-only">{{ table().caption }}</caption>
               <thead>
                 <tr>
@@ -582,48 +582,48 @@ let nextFrameId = 0;
       display: block;
       min-inline-size: 0;
     }
-    .frame {
+    .bx-chart-frame-frame {
       margin: 0;
       display: flex;
       flex-direction: column;
       gap: var(--bx-space-2);
       min-inline-size: 0;
     }
-    .head {
+    .bx-chart-frame-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: var(--bx-space-2);
     }
-    .title {
+    .bx-chart-frame-title {
       font-size: var(--bx-font-size-xs);
       font-weight: var(--bx-font-weight-bold);
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--bx-chart-axis);
     }
-    .meta {
+    .bx-chart-frame-meta {
       font-size: var(--bx-font-size-sm);
       color: var(--bx-chart-fg);
       font-variant-numeric: tabular-nums;
     }
-    .canvas {
+    .bx-chart-frame-canvas {
       min-inline-size: 0;
     }
-    .empty,
-    .readout {
+    .bx-chart-frame-empty,
+    .bx-chart-frame-readout {
       margin: 0;
       font-size: var(--bx-font-size-sm);
       color: var(--bx-chart-axis);
       font-variant-numeric: tabular-nums;
     }
-    .readout {
+    .bx-chart-frame-readout {
       color: var(--bx-chart-fg);
       line-height: 1.5;
       min-block-size: 1.5em;
     }
-    .legend {
+    .bx-chart-frame-legend {
       list-style: none;
       margin: 0;
       padding: 0;
@@ -633,12 +633,12 @@ let nextFrameId = 0;
       font-size: var(--bx-font-size-sm);
       color: var(--bx-chart-fg);
     }
-    .legend-item {
+    .bx-chart-frame-legend-item {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-1);
     }
-    .legend-btn {
+    .bx-chart-frame-legend-btn {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-1);
@@ -652,51 +652,51 @@ let nextFrameId = 0;
       text-align: start;
       cursor: pointer;
     }
-    .legend-btn:focus-visible {
+    .bx-chart-frame-legend-btn:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .legend-btn.legend-hidden {
+    .bx-chart-frame-legend-btn.bx-chart-frame-legend-hidden {
       color: var(--bx-chart-axis);
       text-decoration: line-through;
     }
-    .legend-btn.legend-hidden .swatch {
+    .bx-chart-frame-legend-btn.bx-chart-frame-legend-hidden .bx-chart-frame-swatch {
       opacity: 0.4;
     }
-    .swatch {
+    .bx-chart-frame-swatch {
       inline-size: 20px;
       block-size: 12px;
       flex: none;
     }
-    .pattern-mark {
+    .bx-chart-frame-pattern-mark {
       fill: var(--bx-chart-bg);
       stroke: var(--bx-chart-bg);
       stroke-width: 2;
     }
-    .legend-detail {
+    .bx-chart-frame-legend-detail {
       color: var(--bx-chart-axis);
       font-variant-numeric: tabular-nums;
       /* the value (h · %) never breaks inside itself; a long label wraps instead */
       white-space: nowrap;
     }
-    .table-wrap {
+    .bx-chart-frame-table-wrap {
       overflow-x: auto;
       max-inline-size: 100%;
     }
-    .data-table {
+    .bx-chart-frame-data-table {
       inline-size: 100%;
       border-collapse: collapse;
       font-size: var(--bx-font-size-xs);
       color: var(--bx-chart-fg);
       font-variant-numeric: tabular-nums;
     }
-    .data-table th,
-    .data-table td {
+    .bx-chart-frame-data-table th,
+    .bx-chart-frame-data-table td {
       padding: var(--bx-space-1) var(--bx-space-2);
       border-block-end: var(--bx-line-width) solid var(--bx-chart-border);
       text-align: start;
     }
-    .data-table thead th {
+    .bx-chart-frame-data-table thead th {
       color: var(--bx-chart-axis);
       font-weight: var(--bx-font-weight-bold);
     }

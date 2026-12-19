@@ -230,7 +230,7 @@ function formatDay(day: number): string {
               <button
                 type="button"
                 class="bx-gantt-btn"
-                [class.active]="zoom() === z.id"
+                [class.bx-gantt-active]="zoom() === z.id"
                 [attr.aria-pressed]="zoom() === z.id"
                 [attr.data-gantt-zoom]="z.id"
                 (click)="zoom.set(z.id)"
@@ -253,7 +253,7 @@ function formatDay(day: number): string {
             <button
               type="button"
               class="bx-gantt-btn"
-              [class.active]="display() === 'chart'"
+              [class.bx-gantt-active]="display() === 'chart'"
               [attr.aria-pressed]="display() === 'chart'"
               data-testid="bx-gantt-view-chart"
               (click)="display.set('chart')"
@@ -263,7 +263,7 @@ function formatDay(day: number): string {
             <button
               type="button"
               class="bx-gantt-btn"
-              [class.active]="display() === 'table'"
+              [class.bx-gantt-active]="display() === 'table'"
               [attr.aria-pressed]="display() === 'table'"
               data-testid="bx-gantt-view-table"
               (click)="display.set('table')"
@@ -345,7 +345,7 @@ function formatDay(day: number): string {
                 <div class="bx-gantt-track">
                   @if (isCollapsed(g.name)) {
                     <span
-                      class="bx-gantt-bar summary"
+                      class="bx-gantt-bar bx-gantt-summary"
                       data-testid="bx-gantt-summary"
                       [class.bx-gantt-area]="!!g.area"
                       [attr.data-area-pattern]="g.area?.pattern ?? null"
@@ -562,7 +562,7 @@ function formatDay(day: number): string {
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
     }
-    .bx-gantt-btn.active {
+    .bx-gantt-btn.bx-gantt-active {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
@@ -697,7 +697,7 @@ function formatDay(day: number): string {
       background: var(--bx-gantt-area);
     }
     .bx-gantt-swatch[data-area-pattern='stripe'],
-    .bx-gantt-bar.summary.bx-gantt-area[data-area-pattern='stripe'] {
+    .bx-gantt-bar.bx-gantt-summary.bx-gantt-area[data-area-pattern='stripe'] {
       background-image: repeating-linear-gradient(
         0deg,
         transparent 0 4px,
@@ -705,19 +705,19 @@ function formatDay(day: number): string {
       );
     }
     .bx-gantt-swatch[data-area-pattern='diag'],
-    .bx-gantt-bar.summary.bx-gantt-area[data-area-pattern='diag'] {
+    .bx-gantt-bar.bx-gantt-summary.bx-gantt-area[data-area-pattern='diag'] {
       background-image: repeating-linear-gradient(
         45deg,
         transparent 0 4px,
         color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
       );
     }
-    .bx-gantt-bar.summary.bx-gantt-area {
+    .bx-gantt-bar.bx-gantt-summary.bx-gantt-area {
       border-color: var(--bx-gantt-area);
       background-color: var(--bx-gantt-area);
       color: var(--bx-on-status, var(--bx-on-accent));
     }
-    .bx-gantt-bar.summary {
+    .bx-gantt-bar.bx-gantt-summary {
       position: absolute;
       top: 4px;
       min-block-size: 24px;

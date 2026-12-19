@@ -7,15 +7,15 @@ import { Component, input, model, output } from '@angular/core';
     <button
       type="button"
       role="switch"
-      class="toggle"
+      class="bx-toggle"
       [disabled]="disabled()"
       [attr.aria-checked]="checked()"
       [attr.aria-label]="ariaLabel() || null"
       (click)="flip()"
       (blur)="touch.emit()"
     >
-      <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-      <span class="label"><ng-content /></span>
+      <span class="bx-toggle-track" aria-hidden="true"><span class="bx-toggle-thumb"></span></span>
+      <span class="bx-toggle-label"><ng-content /></span>
     </button>
   `,
   styles: `
@@ -23,7 +23,7 @@ import { Component, input, model, output } from '@angular/core';
       display: inline-block;
       max-inline-size: 100%;
     }
-    .toggle {
+    .bx-toggle {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-2);
@@ -40,7 +40,7 @@ import { Component, input, model, output } from '@angular/core';
       cursor: pointer;
       text-align: start;
     }
-    .track {
+    .bx-toggle-track {
       box-sizing: border-box;
       display: inline-flex;
       align-items: center;
@@ -53,22 +53,22 @@ import { Component, input, model, output } from '@angular/core';
       background: var(--bx-control-bg);
       transition: background var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .thumb {
+    .bx-toggle-thumb {
       inline-size: 16px;
       block-size: 16px;
       border-radius: var(--bx-control-radius);
       background: var(--bx-text);
       transition: transform var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .toggle[aria-checked='true'] .track {
+    .bx-toggle[aria-checked='true'] .bx-toggle-track {
       background: var(--bx-accent);
       border-color: var(--bx-accent);
     }
-    .toggle[aria-checked='true'] .thumb {
+    .bx-toggle[aria-checked='true'] .bx-toggle-thumb {
       background: var(--bx-on-accent);
       transform: translateX(18px);
     }
-    .toggle:disabled {
+    .bx-toggle:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }

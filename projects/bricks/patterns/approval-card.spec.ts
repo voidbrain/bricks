@@ -39,9 +39,9 @@ function setup() {
 describe('BxApprovalCard (F-003-T05)', () => {
   it('is a card region named by its heading, with the body slot projected', () => {
     const { el } = setup();
-    const card = el.querySelector('bx-card section.card')!;
+    const card = el.querySelector('bx-card section.bx-card')!;
     expect(card.getAttribute('role')).toBe('region');
-    const heading = el.querySelector('bx-card .title')!;
+    const heading = el.querySelector('bx-card .bx-card-title')!;
     expect(heading.textContent).toContain('Clear relay queue');
     expect(card.getAttribute('aria-labelledby')).toBe(heading.id);
     expect(el.querySelector('.body')?.textContent).toContain('Relay south asks to reset');
@@ -49,31 +49,31 @@ describe('BxApprovalCard (F-003-T05)', () => {
 
   it('takes a heading level for the page outline and falls back to 2 for anything else', () => {
     const { fixture, el } = setup();
-    expect(el.querySelector('bx-card h2.title')).not.toBeNull();
+    expect(el.querySelector('bx-card h2.bx-card-title')).not.toBeNull();
     fixture.componentInstance.level.set(3);
     fixture.detectChanges();
-    expect(el.querySelector('bx-card h3.title')).not.toBeNull();
+    expect(el.querySelector('bx-card h3.bx-card-title')).not.toBeNull();
     fixture.componentInstance.level.set(9);
     fixture.detectChanges();
-    expect(el.querySelector('bx-card h2.title')).not.toBeNull();
+    expect(el.querySelector('bx-card h2.bx-card-title')).not.toBeNull();
     fixture.componentInstance.level.set('4');
     fixture.detectChanges();
-    expect(el.querySelector('bx-card h4.title')).not.toBeNull();
+    expect(el.querySelector('bx-card h4.bx-card-title')).not.toBeNull();
   });
 
   it('shows the what-will-happen text and omits it when empty', () => {
     const { fixture, el } = setup();
-    expect(el.querySelector('.effect')?.textContent).toContain(
+    expect(el.querySelector('.bx-approval-card-effect')?.textContent).toContain(
       'This clears the queue and pairings.',
     );
     fixture.componentInstance.effect.set('');
     fixture.detectChanges();
-    expect(el.querySelector('.effect')).toBeNull();
+    expect(el.querySelector('.bx-approval-card-effect')).toBeNull();
   });
 
   it('emits approved on the approve button only, and rejected on the reject button only', () => {
     const { fixture, el } = setup();
-    const buttons = el.querySelectorAll<HTMLButtonElement>('.actions button');
+    const buttons = el.querySelectorAll<HTMLButtonElement>('.bx-approval-card-actions button');
     expect(buttons.length).toBe(2);
     buttons[0]!.click();
     fixture.detectChanges();
@@ -88,30 +88,38 @@ describe('BxApprovalCard (F-003-T05)', () => {
   it('never acts itself: after a decision the card and both buttons stay as they were', () => {
     const { fixture, el } = setup();
     const before = el.querySelector('bx-card')!.innerHTML;
-    el.querySelectorAll<HTMLButtonElement>('.actions button')[0]!.click();
+    el.querySelectorAll<HTMLButtonElement>('.bx-approval-card-actions button')[0]!.click();
     fixture.detectChanges();
     expect(el.querySelector('bx-card')!.innerHTML).toBe(before);
-    for (const button of el.querySelectorAll<HTMLButtonElement>('.actions button')) {
+    for (const button of el.querySelectorAll<HTMLButtonElement>(
+      '.bx-approval-card-actions button',
+    )) {
       expect(button.disabled).toBe(false);
     }
-    expect(el.querySelector('.effect')).not.toBeNull();
+    expect(el.querySelector('.bx-approval-card-effect')).not.toBeNull();
   });
 
   it('takes the button labels as inputs so a project can translate them', () => {
     const { fixture, el } = setup();
-    const buttons = el.querySelectorAll('.actions button');
+    const buttons = el.querySelectorAll('.bx-approval-card-actions button');
     expect(buttons[0]!.textContent).toContain('Approve');
     expect(buttons[1]!.textContent).toContain('Reject');
     fixture.componentInstance.approveLabel.set('Freigeben');
     fixture.componentInstance.rejectLabel.set('Ablehnen');
     fixture.detectChanges();
-    expect(el.querySelectorAll('.actions button')[0]!.textContent).toContain('Freigeben');
-    expect(el.querySelectorAll('.actions button')[1]!.textContent).toContain('Ablehnen');
+    expect(el.querySelectorAll('.bx-approval-card-actions button')[0]!.textContent).toContain(
+      'Freigeben',
+    );
+    expect(el.querySelectorAll('.bx-approval-card-actions button')[1]!.textContent).toContain(
+      'Ablehnen',
+    );
   });
 
   it('both buttons are reachable by keyboard', () => {
     const { el } = setup();
-    for (const button of el.querySelectorAll<HTMLButtonElement>('.actions button')) {
+    for (const button of el.querySelectorAll<HTMLButtonElement>(
+      '.bx-approval-card-actions button',
+    )) {
       expect(button.getAttribute('tabindex')).not.toBe('-1');
       button.focus();
       expect(document.activeElement).toBe(button);
@@ -123,11 +131,11 @@ describe('BxApprovalCard (F-003-T05)', () => {
     fixture.componentInstance.heading.set('<img src=x onerror=alert(1)>');
     fixture.componentInstance.effect.set('<b>clears</b>');
     fixture.detectChanges();
-    expect(el.querySelector('bx-card .title img')).toBeNull();
-    expect(el.querySelector('bx-card .title')?.textContent).toContain(
+    expect(el.querySelector('bx-card .bx-card-title img')).toBeNull();
+    expect(el.querySelector('bx-card .bx-card-title')?.textContent).toContain(
       '<img src=x onerror=alert(1)>',
     );
-    expect(el.querySelector('.effect b')).toBeNull();
-    expect(el.querySelector('.effect')?.textContent).toContain('<b>clears</b>');
+    expect(el.querySelector('.bx-approval-card-effect b')).toBeNull();
+    expect(el.querySelector('.bx-approval-card-effect')?.textContent).toContain('<b>clears</b>');
   });
 });

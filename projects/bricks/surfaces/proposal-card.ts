@@ -80,15 +80,15 @@ let nextProposalId = 0;
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-proposal-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
-        <p class="summary">{{ p.summary }}</p>
+        <p class="bx-proposal-card-summary">{{ p.summary }}</p>
         @if (p.diff) {
-          <ul class="diff">
+          <ul class="bx-proposal-card-diff">
             @for (line of p.diff; track $index) {
-              <li class="line" [class]="line.kind">
+              <li class="bx-proposal-card-line" [class]="'bx-proposal-card-' + line.kind">
                 @if (line.kind !== 'same') {
-                  <span class="mark">{{ (line.kind === 'add' ? l.added : l.removed) + ': ' }}</span>
+                  <span class="bx-proposal-card-mark">{{ (line.kind === 'add' ? l.added : l.removed) + ': ' }}</span>
                 }
                 <code>{{ line.text }}</code>
               </li>
@@ -96,12 +96,12 @@ let nextProposalId = 0;
           </ul>
         }
         @if (p.preview) {
-          <pre class="preview">{{ p.preview }}</pre>
+          <pre class="bx-proposal-card-preview">{{ p.preview }}</pre>
         }
         <fieldset>
           <legend>{{ l.decision }}</legend>
           @for (d of decisions; track d) {
-            <div class="option">
+            <div class="bx-proposal-card-option">
               <input
                 type="radio"
                 [id]="uid + '-' + d"
@@ -114,7 +114,7 @@ let nextProposalId = 0;
             </div>
           }
         </fieldset>
-        <div class="field">
+        <div class="bx-proposal-card-field">
           <label [for]="uid + '-until'">{{ l.until }}</label>
           <input
             type="date"
@@ -124,7 +124,7 @@ let nextProposalId = 0;
             (input)="until.set($any($event.target).value)"
           />
         </div>
-        <div class="field">
+        <div class="bx-proposal-card-field">
           <label [for]="uid + '-reason'">{{ l.reason }}</label>
           <textarea
             [id]="uid + '-reason'"
@@ -134,25 +134,25 @@ let nextProposalId = 0;
             (input)="reason.set($any($event.target).value)"
           ></textarea>
         </div>
-        <bx-button class="send" variant="primary" [disabled]="!answer()" (pressed)="send()">
+        <bx-button class="bx-proposal-card-send" variant="primary" [disabled]="!answer()" (pressed)="send()">
           {{ l.send }}
         </bx-button>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-proposal-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-proposal-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .summary {
+    .bx-proposal-card-summary {
       margin: 0;
       font-size: var(--bx-font-size-md);
     }
-    .diff {
+    .bx-proposal-card-diff {
       margin: 0;
       padding: var(--bx-space-2);
       list-style: none;
@@ -162,25 +162,25 @@ let nextProposalId = 0;
       font-size: var(--bx-font-size-sm);
       overflow-x: auto;
     }
-    .line {
+    .bx-proposal-card-line {
       padding-inline: var(--bx-space-1);
       border-inline-start: 3px solid transparent;
     }
-    .line.add {
+    .bx-proposal-card-line.bx-proposal-card-add {
       border-inline-start-color: var(--bx-ok);
     }
-    .line.remove {
+    .bx-proposal-card-line.bx-proposal-card-remove {
       border-inline-start-color: var(--bx-danger);
     }
-    .mark {
+    .bx-proposal-card-mark {
       color: var(--bx-text-muted);
     }
     code,
-    .preview {
+    .bx-proposal-card-preview {
       font-family: var(--bx-font-mono);
       white-space: pre-wrap;
     }
-    .preview {
+    .bx-proposal-card-preview {
       margin: 0;
       padding: var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-border);
@@ -202,7 +202,7 @@ let nextProposalId = 0;
       font-size: var(--bx-font-size-md);
       font-weight: var(--bx-font-weight-medium);
     }
-    .option {
+    .bx-proposal-card-option {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
@@ -214,7 +214,7 @@ let nextProposalId = 0;
       block-size: 18px;
       margin: 0;
     }
-    .field {
+    .bx-proposal-card-field {
       display: grid;
       gap: var(--bx-space-1);
       font-size: var(--bx-font-size-sm);
@@ -234,7 +234,7 @@ let nextProposalId = 0;
     input[type='date']:disabled {
       opacity: 0.5;
     }
-    .muted {
+    .bx-proposal-card-muted {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);

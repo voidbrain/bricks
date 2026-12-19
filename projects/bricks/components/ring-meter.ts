@@ -25,10 +25,10 @@ const optionalNumber = (v: unknown): number | null =>
   },
   template: `
     <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-      <circle class="track" cx="18" cy="18" r="15" />
+      <circle class="bx-ring-meter-track" cx="18" cy="18" r="15" />
       @if (fill() !== null) {
         <circle
-          class="arc"
+          class="bx-ring-meter-arc"
           cx="18"
           cy="18"
           r="15"
@@ -38,10 +38,10 @@ const optionalNumber = (v: unknown): number | null =>
         />
       }
       @if (mark() !== null) {
-        <line class="mark" x1="18" y1="0" x2="18" y2="6" [attr.transform]="'rotate(' + mark() + ' 18 18)'" />
+        <line class="bx-ring-meter-mark" x1="18" y1="0" x2="18" y2="6" [attr.transform]="'rotate(' + mark() + ' 18 18)'" />
       }
     </svg>
-    <span class="text" aria-hidden="true">{{ text() }}</span>
+    <span class="bx-ring-meter-text" aria-hidden="true">{{ text() }}</span>
   `,
   styles: `
     :host {
@@ -80,18 +80,18 @@ const optionalNumber = (v: unknown): number | null =>
       fill: none;
       stroke-width: 4;
     }
-    .track {
+    .bx-ring-meter-track {
       stroke: var(--bx-ring-meter-track);
     }
-    .arc {
+    .bx-ring-meter-arc {
       stroke: var(--tone);
       transition: stroke-dasharray var(--bx-duration-base) var(--bx-easing-standard);
     }
-    .mark {
+    .bx-ring-meter-mark {
       stroke: var(--bx-meter-mark);
       stroke-width: 2;
     }
-    .text {
+    .bx-ring-meter-text {
       position: relative;
       font-size: var(--bx-ring-meter-font-size);
       font-weight: 600;

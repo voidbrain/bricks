@@ -95,7 +95,7 @@ function range(f: FormField): string {
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-form-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
         @for (f of p.fields; track f.id) {
           <bx-form-field
@@ -104,7 +104,7 @@ function range(f: FormField): string {
             [required]="f.required"
             [error]="errors()[f.id] ? l[errors()[f.id]!] : ''"
           >
-            <span class="control">
+            <span class="bx-form-card-control">
               <input
                 [attr.data-field]="f.id"
                 [type]="f.kind === 'date' ? 'date' : 'text'"
@@ -116,24 +116,24 @@ function range(f: FormField): string {
                 (input)="set(f.id, $any($event.target).value)"
               />
               @if (f.kind === 'number' && f.unit) {
-                <span class="unit" aria-hidden="true">{{ f.unit }}</span>
+                <span class="bx-form-card-unit" aria-hidden="true">{{ f.unit }}</span>
               }
             </span>
           </bx-form-field>
         }
-        <bx-button class="send" variant="primary" (pressed)="send()">{{ l.send }}</bx-button>
+        <bx-button class="bx-form-card-send" variant="primary" (pressed)="send()">{{ l.send }}</bx-button>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-form-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-form-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .control {
+    .bx-form-card-control {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
@@ -154,11 +154,11 @@ function range(f: FormField): string {
     input[aria-invalid='true'] {
       border-color: var(--bx-form-field-error);
     }
-    .unit {
+    .bx-form-card-unit {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
-    .muted {
+    .bx-form-card-muted {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);

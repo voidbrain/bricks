@@ -339,16 +339,16 @@ export class BxTimeline {
         <div class="bx-tl-row"><ng-container [ngTemplateOutlet]="head" /></div>
       }
     } @else {
-    <span class="marker" aria-hidden="true"></span>
-    <div class="head">
-      <time class="time" [attr.datetime]="datetime() || null">{{ time() }}</time>
+    <span class="bx-timeline-item-marker" aria-hidden="true"></span>
+    <div class="bx-timeline-item-head">
+      <time class="bx-timeline-item-time" [attr.datetime]="datetime() || null">{{ time() }}</time>
       <ng-content select="[bx-timeline-meta]" />
     </div>
-    <div class="body"><ng-content /></div>
+    <div class="bx-timeline-item-body"><ng-content /></div>
     @if (detail()) {
-      <div class="detail">{{ detail() }}</div>
+      <div class="bx-timeline-item-detail">{{ detail() }}</div>
     }
-    <div class="actions"><ng-content select="[bx-timeline-actions]" /></div>
+    <div class="bx-timeline-item-actions"><ng-content select="[bx-timeline-actions]" /></div>
     }
   `,
   styles: `
@@ -378,7 +378,7 @@ export class BxTimeline {
     :host([data-tone='neutral']) {
       --tone: var(--bx-text-muted);
     }
-    .marker {
+    .bx-timeline-item-marker {
       position: absolute;
       inset-block-start: calc((1lh - var(--bx-timeline-marker-size)) / 2);
       inset-inline-start: calc(-1 * var(--bx-timeline-indent));
@@ -388,30 +388,30 @@ export class BxTimeline {
       border-radius: var(--bx-timeline-marker-radius);
       background: var(--tone);
     }
-    .head {
+    .bx-timeline-item-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
     }
-    .time {
+    .bx-timeline-item-time {
       font-weight: var(--bx-font-weight-bold);
     }
-    .body {
+    .bx-timeline-item-body {
       min-inline-size: 0;
       overflow-wrap: anywhere;
     }
-    .detail {
+    .bx-timeline-item-detail {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-xs);
       overflow-wrap: anywhere;
     }
-    .actions {
+    .bx-timeline-item-actions {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2);
     }
-    .actions:empty {
+    .bx-timeline-item-actions:empty {
       display: none;
     }
     /* F-058-T01: an action row: icon, title, problem word, result and time on one line that wraps at 390 px. */

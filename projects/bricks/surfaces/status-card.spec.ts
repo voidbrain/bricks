@@ -57,7 +57,7 @@ describe('bx-status-card labels (F-084-T01, for 𖣂 NERV:F-130-T19)', () => {
     const other = { version: 1, component: 'nerv-notice-card', props: {} };
     const en = await card(other);
     expect(en.querySelector('h3')?.textContent).toBe('Status');
-    expect(en.querySelector('.detail')?.textContent).toBe('Invalid surface');
+    expect(en.querySelector('.bx-status-card-detail')?.textContent).toBe('Invalid surface');
     expect(badge(en)).toBe('error');
     const itEl = await card(other, {
       status: 'Stato',
@@ -66,7 +66,7 @@ describe('bx-status-card labels (F-084-T01, for 𖣂 NERV:F-130-T19)', () => {
       invalid: 'Superficie non valida',
     });
     expect(itEl.querySelector('h3')?.textContent).toBe('Stato');
-    expect(itEl.querySelector('.detail')?.textContent).toBe('Superficie non valida');
+    expect(itEl.querySelector('.bx-status-card-detail')?.textContent).toBe('Superficie non valida');
     expect(badge(itEl)).toBe('Stato: errore');
   });
 });

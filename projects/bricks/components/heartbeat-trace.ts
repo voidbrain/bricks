@@ -27,15 +27,15 @@ const BASE = 12;
     '[attr.data-paused]': "hidden() ? '' : null",
   },
   template: `
-    <span class="line">
+    <span class="bx-heartbeat-trace-line">
       <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path class="trace" [attr.d]="path()" />
+        <path class="bx-heartbeat-trace-trace" [attr.d]="path()" />
       </svg>
       @if (state() !== 'stopped') {
-        <span class="sweep" aria-hidden="true" [style.animation-duration.ms]="window()"></span>
+        <span class="bx-heartbeat-trace-sweep" aria-hidden="true" [style.animation-duration.ms]="window()"></span>
       }
     </span>
-    <span class="state" aria-hidden="true">{{ word() }}</span>
+    <span class="bx-heartbeat-trace-state" aria-hidden="true">{{ word() }}</span>
   `,
   styles: `
     :host {
@@ -51,7 +51,7 @@ const BASE = 12;
     :host([data-state='stopped']) {
       --tone: var(--bx-danger);
     }
-    .line {
+    .bx-heartbeat-trace-line {
       position: relative;
       flex: 1 1 var(--bx-heartbeat-trace-inline-size);
       min-inline-size: 0;
@@ -64,14 +64,14 @@ const BASE = 12;
       inline-size: 100%;
       block-size: 100%;
     }
-    .trace {
+    .bx-heartbeat-trace-trace {
       fill: none;
       stroke: var(--tone);
       stroke-width: 1.5;
       stroke-linejoin: round;
       vector-effect: non-scaling-stroke;
     }
-    .sweep {
+    .bx-heartbeat-trace-sweep {
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
@@ -79,10 +79,10 @@ const BASE = 12;
       border-inline-start: var(--bx-line-width) solid var(--tone);
       animation: bx-heartbeat-sweep linear infinite;
     }
-    :host([data-paused]) .sweep {
+    :host([data-paused]) .bx-heartbeat-trace-sweep {
       animation-play-state: paused;
     }
-    .state {
+    .bx-heartbeat-trace-state {
       flex: none;
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text);
@@ -96,7 +96,7 @@ const BASE = 12;
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .sweep {
+      .bx-heartbeat-trace-sweep {
         display: none;
       }
     }

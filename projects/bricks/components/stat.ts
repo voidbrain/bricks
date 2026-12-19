@@ -24,17 +24,17 @@ let nextStatId = 0;
     '[attr.data-tone]': 'tone() ?? null',
   },
   template: `
-    <span class="label" [id]="labelId">{{ label() }}</span>
-    <span class="row">
-      <strong class="value">{{ value() }}</strong>
+    <span class="bx-stat-label" [id]="labelId">{{ label() }}</span>
+    <span class="bx-stat-row">
+      <strong class="bx-stat-value">{{ value() }}</strong>
       @if (tone(); as t) {
-        <bx-badge class="tone" [tone]="badgeTone()!">{{ toneWord() || t }}</bx-badge>
+        <bx-badge class="bx-stat-tone" [tone]="badgeTone()!">{{ toneWord() || t }}</bx-badge>
       }
     </span>
     @if (detail()) {
-      <span class="detail">{{ detail() }}</span>
+      <span class="bx-stat-detail">{{ detail() }}</span>
     }
-    <div class="action"><ng-content select="[bx-stat-action]" /></div>
+    <div class="bx-stat-action"><ng-content select="[bx-stat-action]" /></div>
   `,
   styles: `
     :host {
@@ -60,27 +60,27 @@ let nextStatId = 0;
     :host([data-tone]) {
       border-inline-start-width: 4px;
     }
-    .row {
+    .bx-stat-row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: var(--bx-space-2);
       min-inline-size: 0;
     }
-    .action {
+    .bx-stat-action {
       margin-block-start: var(--bx-space-1);
     }
-    .action:empty {
+    .bx-stat-action:empty {
       display: none;
     }
-    .label,
-    .detail {
+    .bx-stat-label,
+    .bx-stat-detail {
       color: var(--bx-stat-muted);
       font-size: var(--bx-font-size-sm);
       line-height: var(--bx-line-height-tight);
       overflow-wrap: anywhere;
     }
-    .value {
+    .bx-stat-value {
       font-size: var(--bx-font-size-xl);
       font-weight: var(--bx-font-weight-bold);
       line-height: var(--bx-line-height-tight);

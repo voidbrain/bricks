@@ -41,30 +41,32 @@ function setup() {
 describe('BxListRow (F-003-T02)', () => {
   it('a static row shows label, secondary text and the leading and trailing slots without a button', () => {
     const { el } = setup();
-    expect(el.querySelector('button.main')).toBeNull();
-    expect(el.querySelector('.label')?.textContent).toContain('Relay north');
-    expect(el.querySelector('.detail')?.textContent).toContain('online · 12 ms');
-    expect(el.querySelector('.leading bx-badge')).not.toBeNull();
-    expect(el.querySelector('.trailing bx-button')).not.toBeNull();
-    expect(el.querySelector('.row')?.classList.contains('active')).toBe(false);
+    expect(el.querySelector('button.bx-list-row-main')).toBeNull();
+    expect(el.querySelector('.bx-list-row-label')?.textContent).toContain('Relay north');
+    expect(el.querySelector('.bx-list-row-detail')?.textContent).toContain('online · 12 ms');
+    expect(el.querySelector('.bx-list-row-leading bx-badge')).not.toBeNull();
+    expect(el.querySelector('.bx-list-row-trailing bx-button')).not.toBeNull();
+    expect(el.querySelector('.bx-list-row-row')?.classList.contains('bx-list-row-active')).toBe(
+      false,
+    );
   });
 
   it('the secondary text and the icon are optional', () => {
     const { fixture, el } = setup();
-    expect(el.querySelector('.leading bx-icon')).toBeNull();
+    expect(el.querySelector('.bx-list-row-leading bx-icon')).toBeNull();
     fixture.componentInstance.detail.set('');
     fixture.detectChanges();
-    expect(el.querySelector('.detail')).toBeNull();
+    expect(el.querySelector('.bx-list-row-detail')).toBeNull();
     fixture.componentInstance.icon.set('check');
     fixture.detectChanges();
-    expect(el.querySelector('.leading bx-icon svg')).not.toBeNull();
+    expect(el.querySelector('.bx-list-row-leading bx-icon svg')).not.toBeNull();
   });
 
   it('an interactive row is a button that emits select on click and reports active with aria-pressed', () => {
     const { fixture, el } = setup();
     fixture.componentInstance.interactive.set(true);
     fixture.detectChanges();
-    const button = el.querySelector<HTMLButtonElement>('button.main')!;
+    const button = el.querySelector<HTMLButtonElement>('button.bx-list-row-main')!;
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(button.textContent).toContain('Relay north');
     button.click();
@@ -73,14 +75,16 @@ describe('BxListRow (F-003-T02)', () => {
     fixture.componentInstance.active.set(true);
     fixture.detectChanges();
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(el.querySelector('.row')?.classList.contains('active')).toBe(true);
+    expect(el.querySelector('.bx-list-row-row')?.classList.contains('bx-list-row-active')).toBe(
+      true,
+    );
   });
 
   it('an interactive row is reachable by keyboard', () => {
     const { fixture, el } = setup();
     fixture.componentInstance.interactive.set(true);
     fixture.detectChanges();
-    const button = el.querySelector<HTMLButtonElement>('button.main')!;
+    const button = el.querySelector<HTMLButtonElement>('button.bx-list-row-main')!;
     expect(button.disabled).toBe(false);
     expect(button.getAttribute('tabindex')).not.toBe('-1');
     button.focus();
@@ -91,7 +95,7 @@ describe('BxListRow (F-003-T02)', () => {
     const { fixture, el } = setup();
     fixture.componentInstance.interactive.set(true);
     fixture.detectChanges();
-    const trailing = el.querySelector<HTMLButtonElement>('.trailing button')!;
+    const trailing = el.querySelector<HTMLButtonElement>('.bx-list-row-trailing button')!;
     trailing.focus();
     expect(document.activeElement).toBe(trailing);
     trailing.click();
@@ -103,25 +107,27 @@ describe('BxListRow (F-003-T02)', () => {
     const { fixture, el } = setup();
     fixture.componentInstance.active.set(true);
     fixture.detectChanges();
-    expect(el.querySelector('.row')?.classList.contains('active')).toBe(true);
-    expect(el.querySelector('button.main')).toBeNull();
+    expect(el.querySelector('.bx-list-row-row')?.classList.contains('bx-list-row-active')).toBe(
+      true,
+    );
+    expect(el.querySelector('button.bx-list-row-main')).toBeNull();
   });
 
   it('F-017-T13: inView sets aria-current="location" and a distinct in-view mark on interactive and static rows', () => {
     const { fixture, el } = setup();
-    const row = el.querySelector('.row')!;
-    expect(row.classList.contains('in-view')).toBe(false);
+    const row = el.querySelector('.bx-list-row-row')!;
+    expect(row.classList.contains('bx-list-row-in-view')).toBe(false);
     expect(row.getAttribute('aria-current')).toBeNull();
 
     fixture.componentInstance.inView.set(true);
     fixture.detectChanges();
-    expect(row.classList.contains('in-view')).toBe(true);
-    expect(row.classList.contains('active')).toBe(false);
+    expect(row.classList.contains('bx-list-row-in-view')).toBe(true);
+    expect(row.classList.contains('bx-list-row-active')).toBe(false);
     expect(row.getAttribute('aria-current')).toBe('location');
 
     fixture.componentInstance.interactive.set(true);
     fixture.detectChanges();
-    const button = el.querySelector<HTMLButtonElement>('button.main')!;
+    const button = el.querySelector<HTMLButtonElement>('button.bx-list-row-main')!;
     expect(row.getAttribute('aria-current')).toBeNull();
     expect(button.getAttribute('aria-current')).toBe('location');
     expect(button.getAttribute('aria-pressed')).toBe('false');

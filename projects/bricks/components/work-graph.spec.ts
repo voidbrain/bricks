@@ -323,7 +323,7 @@ describe('BxWorkGraph (F-017-T03)', () => {
       '3',
     ]);
     expect(el.querySelectorAll('.bx-wg-edge').length).toBe(2);
-    expect(el.querySelectorAll('.bx-wg-edge.critical').length).toBe(1);
+    expect(el.querySelectorAll('.bx-wg-edge.bx-dependency-lines-critical').length).toBe(1);
     const rows = [...el.querySelectorAll('[data-testid="bx-wg-text-list"] li')];
     expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
     expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('critical');
@@ -442,9 +442,11 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.componentInstance.selectedIds.set(['B']);
     f.detectChanges();
     const card = el.querySelector('.bx-wg-node[data-node-id="B"]')!;
-    expect(card.classList).toContain('selected');
+    expect(card.classList).toContain('bx-work-graph-selected');
     expect((card.querySelector('input[type="checkbox"]') as HTMLInputElement).checked).toBe(true);
-    expect(el.querySelector('.bx-wg-node[data-node-id="A"]')!.classList).not.toContain('selected');
+    expect(el.querySelector('.bx-wg-node[data-node-id="A"]')!.classList).not.toContain(
+      'bx-work-graph-selected',
+    );
 
     (el.querySelector('.bx-wg-node[data-node-id="A"] .bx-wg-title') as HTMLButtonElement).click();
     expect(f.componentInstance.picked()).toBe('A');
@@ -576,7 +578,9 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.detectChanges();
     const layers = el.querySelectorAll('.bx-wg-svg');
     expect(layers.length).toBe(2);
-    expect(layers[1]!.querySelector('[data-line="B->C"]')?.classList).toContain('lit');
+    expect(layers[1]!.querySelector('[data-line="B->C"]')?.classList).toContain(
+      'bx-dependency-lines-lit',
+    );
     expect(layers[0]!.querySelector('[data-line="A->B"]')).not.toBeNull();
 
     const many = Array.from({ length: 200 }, (_, i) => mkNode(`N${i}`, { rank: i + 1 }));
@@ -1125,7 +1129,7 @@ describe('BxWorkGraph text list rows are step cards (B-021-T01)', () => {
     const b = rows[1]!;
     const card = b.querySelector('bx-step-card .bx-sc[data-size="row"]')!;
     expect(card).not.toBeNull();
-    expect(card.classList.contains('critical')).toBe(true);
+    expect(card.classList.contains('bx-step-card-critical')).toBe(true);
     const button = card.querySelector<HTMLButtonElement>('button')!;
     expect(button.querySelector('.bx-sc-mark')!.textContent!.trim()).toBe('🛰');
     expect(button.querySelector('.bx-sc-cat')).not.toBeNull();
