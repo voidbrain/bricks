@@ -3059,6 +3059,75 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('group panel row detail (F-045-T02): a show/hide control by keyboard, focus kept, no page scroll at 320 px, axe open in light and dark @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 320, height: 800 });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const scope = 'section[data-bx-theme="base"] [data-testid="group-panel-detail"]';
+    const demo = page.locator(scope);
+    await demo.scrollIntoViewIfNeeded();
+    const row = demo.locator('li').filter({ hasText: 'S-11' });
+    const toggle = row.locator('.bx-gp-detail-toggle button');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveAccessibleName('Details for S-11 Draw the river legend');
+    await expect(toggle).not.toHaveAttribute('aria-pressed', /.*/);
+    const detail = row.locator('.bx-gp-detail');
+    await expect(detail).toHaveCount(0);
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toBeFocused();
+    await expect(detail).toBeVisible();
+    await expect(detail).toHaveAttribute('id', (await toggle.getAttribute('aria-controls'))!);
+    // The long line scrolls inside the detail; the page gets no sideways scroll.
+    expect(await detail.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    for (const mode of ['light', 'dark']) {
+      await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+      const results = await new AxeBuilder({ page })
+        .include(scope)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        mode,
+      ).toEqual([]);
+    }
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+    await expect(detail).toHaveCount(0);
+  });
+
+  for (const width of [320, 1280])
+    test(`group panel row detail (F-045-T02): a long title keeps its ⋯ and detail buttons on its line at ${width} px @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      await page.setViewportSize({ width, height: 800 });
+      const row = page
+        .locator('section[data-bx-theme="base"] [data-testid="group-panel-detail"] li')
+        .filter({ hasText: 'S-19' });
+      await row.scrollIntoViewIfNeeded();
+      const card = (await row.locator('bx-step-card').boundingBox())!;
+      for (const sel of ['.bx-gp-item-menu button', '.bx-gp-detail-toggle button']) {
+        const b = (await row.locator(sel).boundingBox())!;
+        expect(b.y, sel).toBeLessThan(card.y + card.height);
+        expect(b.x, sel).toBeGreaterThanOrEqual(card.x + card.width - 1);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
+
   test('icon button tooltip (B-038-T01): at the inline end of a 320 px panel it stays inside, adds no scroll and has no button border @one-theme', async ({
     page,
   }) => {
