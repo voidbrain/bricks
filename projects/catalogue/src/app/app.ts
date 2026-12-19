@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, signal } from '@angular/core';
-import { BxThemeSwitch } from '@voidbrain/bricks/components';
+import { BxButton, BxThemeSwitch } from '@voidbrain/bricks/components';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { CATALOGUE_STYLES } from './catalogue-styles';
 import { pickSections } from './sections';
@@ -89,6 +89,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
 @Component({
   selector: 'cat-root',
   imports: [
+    BxButton,
     BxThemeSwitch,
     NgTemplateOutlet,
     CatSemanticTokensSection,
@@ -226,8 +227,15 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       @defer (on immediate) {
         <cat-terminal-section [key]="key" />
       }
-      @defer (on immediate) {
+      <!-- F-006-T11: Monaco is heavy (15 editors over the whole page slowed every full-page test on CI): the section
+           loads when its button is pressed, so only the code view's own tests load Monaco. -->
+      @defer (on interaction) {
         <cat-code-view-section [key]="key" />
+      } @placeholder {
+        <div>
+          <h3>Code view</h3>
+          <bx-button size="sm">Load the code view (Monaco, about 1 MB)</bx-button>
+        </div>
       }
       @defer (on immediate) {
         <cat-git-graph-section [key]="key" />

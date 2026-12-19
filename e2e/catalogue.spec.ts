@@ -692,6 +692,11 @@ test.describe('catalogue', () => {
     });
     for (const theme of THEMES) {
       await openTheme(page, theme);
+      // The section loads when its button is pressed, by pointer or keyboard.
+      await page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .getByRole('button', { name: /Load the code view/ })
+        .click();
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="code-view"]`);
       const [source, notes, change] = [0, 1, 2].map((i) => demo.locator('bx-code-view').nth(i));
       await expect(source).toHaveAttribute('aria-label', `Relay source (${theme})`);
