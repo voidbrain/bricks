@@ -439,14 +439,22 @@ if (ui.roles !== undefined) {
           `conventions.uiExceptions: ${e.file} builds no ${e.role} the role map lists: remove the exception`,
         );
   // F-139-T04: with docs/ui-baseline.json the hand-built roles, and --bx- token assignments outside
-  // conventions.uiTokenMap (the one token map), are counted per file and held to the baseline, which only goes down: a
+  // conventions.uiTokenMap (the token sources), are counted per file and held to the baseline, which only goes down: a
   // count above it fails, and a lower total fails until --baseline rewrites the file in the same PR. --baseline refuses
   // a role whose total rose, so hand-built code may move between files but never grow; without a file it writes the
-  // first one.
+  // first one. B-198-T01: uiTokenMap is a file or a list; an entry ending in / covers every file under that folder.
   if (ledger && roles) {
-    const tokenMap = conventions.uiTokenMap;
-    if (tokenMap !== undefined && (badPath(tokenMap) || !existsSync(join(root, tokenMap))))
-      problems.push('conventions.uiTokenMap must name a file inside the repository');
+    const raw = conventions.uiTokenMap;
+    const entries = raw === undefined ? [] : [raw].flat();
+    const tokenSource = (entry) => {
+      if (badPath(entry) || !existsSync(join(root, entry))) return false;
+      return entry.endsWith('/')
+        ? statSync(join(root, entry)).isDirectory()
+        : statSync(join(root, entry)).isFile();
+    };
+    if ((raw !== undefined && !entries.length) || !entries.every(tokenSource))
+      problems.push('conventions.uiTokenMap must name a file or folder inside the repository');
+    const tokenMap = entries.filter((entry) => typeof entry === 'string');
     const styled = SOURCE_DIRS.flatMap((dir) =>
       existsSync(join(root, dir))
         ? readdirSync(join(root, dir), { recursive: true })
@@ -463,7 +471,8 @@ if (ui.roles !== undefined) {
     );
     for (const file of styled) {
       const rel = relative(root, file).split(sep).join('/');
-      if (rel === tokenMap) continue;
+      if (tokenMap.some((entry) => (entry.endsWith('/') ? rel.startsWith(entry) : rel === entry)))
+        continue;
       const n = (readFileSync(file, 'utf8').match(/--bx-[\w-]+\s*:/g) ?? []).length;
       if (n) (counts[rel] ??= {}).tokens = { n, part: 'the token map (conventions.uiTokenMap)' };
     }
