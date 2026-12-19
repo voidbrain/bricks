@@ -79,14 +79,18 @@ describe('bx-message-log and bx-message', () => {
     expect(log.getAttribute('tabindex')).toBe('0');
     const [mine, theirs] = Array.from(log.querySelectorAll('bx-message'));
     expect(mine!.getAttribute('data-own')).toBe('true');
-    expect(mine!.querySelector('.head time')?.getAttribute('datetime')).toBe('2026-11-26T09:14:05');
-    expect(mine!.querySelector('.who')?.textContent).toBe('You');
+    expect(mine!.querySelector('.bx-message-head time')?.getAttribute('datetime')).toBe(
+      '2026-11-26T09:14:05',
+    );
+    expect(mine!.querySelector('.bx-message-who')?.textContent).toBe('You');
     expect(mine!.querySelector('bx-avatar')).not.toBeNull();
     expect(theirs!.hasAttribute('data-own')).toBe(false);
     expect(theirs!.getAttribute('data-tone')).toBe('danger');
-    expect(theirs!.querySelector('.head')?.textContent).toContain('T-0001');
-    expect(theirs!.querySelector('.body i')).toBeNull();
-    expect(theirs!.querySelector('.body')?.textContent?.trim()).toBe('<i>All nodes up</i>');
+    expect(theirs!.querySelector('.bx-message-head')?.textContent).toContain('T-0001');
+    expect(theirs!.querySelector('.bx-message-body i')).toBeNull();
+    expect(theirs!.querySelector('.bx-message-body')?.textContent?.trim()).toBe(
+      '<i>All nodes up</i>',
+    );
   });
 
   it('keeps the end in view for a new message unless the reader scrolled up or follow is off', async () => {
@@ -155,7 +159,7 @@ describe('bx-composer', () => {
     expect(listbox.getAttribute('aria-label')).toBe('Slash commands');
     expect(listbox.querySelectorAll('[role=option]').length).toBe(3);
     await type('/st');
-    const labels = Array.from(listbox.querySelectorAll('[role=option] .label')).map(
+    const labels = Array.from(listbox.querySelectorAll('[role=option] .bx-listbox-label')).map(
       (o) => o.textContent,
     );
     expect(labels).toEqual(['/status [node]', '/stop TASK']);
@@ -240,7 +244,7 @@ describe('bx-listbox', () => {
     await fixture.whenStable();
     const options = el.querySelectorAll('[role=option]');
     expect(options[1]!.getAttribute('aria-disabled')).toBe('true');
-    expect(options[2]!.querySelector('.description')?.textContent).toBe('third');
+    expect(options[2]!.querySelector('.bx-listbox-description')?.textContent).toBe('third');
     (options[1] as HTMLElement).click();
     expect(fixture.componentInstance.picked).toBe('');
     listbox.handleKey('Enter');

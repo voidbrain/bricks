@@ -64,7 +64,7 @@ describe('BxSearchPopover', () => {
     type('river');
     expect(box.getAttribute('aria-expanded')).toBe('true');
     expect(fixture.componentInstance.query()).toBe('river');
-    const groups = [...el.querySelectorAll('[role="group"] .group-heading')].map((g) =>
+    const groups = [...el.querySelectorAll('[role="group"] .bx-listbox-group-heading')].map((g) =>
       g.textContent?.trim(),
     );
     expect(groups).toEqual(['Records (1)', 'Steps (3)']);
@@ -83,7 +83,7 @@ describe('BxSearchPopover', () => {
     type('river');
     const options = () =>
       [...el.querySelectorAll('[role="option"]')].map((o) =>
-        o.querySelector('.label')?.textContent?.trim(),
+        o.querySelector('.bx-listbox-label')?.textContent?.trim(),
       );
     expect(options()).toEqual([
       '🧱 F-10 Search the river',

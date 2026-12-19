@@ -40,9 +40,9 @@ export interface NavBarNavigate {
               @if (isIcon(item.icon)) {
                 <bx-icon [name]="item.icon" aria-hidden="true" />
               } @else {
-                <span class="symbol" aria-hidden="true">{{ item.icon }}</span>
+                <span class="bx-nav-bar-symbol" aria-hidden="true">{{ item.icon }}</span>
               }
-              <span class="label">{{ item.label }}</span>
+              <span class="bx-nav-bar-label">{{ item.label }}</span>
             </a>
           </li>
         }
@@ -92,7 +92,7 @@ export interface NavBarNavigate {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
-    .symbol {
+    .bx-nav-bar-symbol {
       line-height: var(--bx-icon-size);
       font-size: var(--bx-icon-size);
     }

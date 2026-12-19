@@ -90,7 +90,7 @@ export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): 
     >
       @if (model(); as m) {
         <svg
-          class="svg"
+          class="bx-chart-svg"
           [attr.viewBox]="'0 0 ' + size + ' ' + size"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
@@ -102,7 +102,7 @@ export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): 
             @for (s of m.slices; track s.index) {
               @if (s.pattern) {
                 <pattern [id]="s.patternId" width="12" height="12" patternUnits="userSpaceOnUse">
-                  <path class="pattern-mark" [attr.d]="s.pattern" />
+                  <path class="bx-chart-pattern-mark" [attr.d]="s.pattern" />
                 </pattern>
               }
             }
@@ -111,7 +111,7 @@ export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): 
           @for (s of m.slices; track s.index) {
             <g
               #sliceEl
-              class="datum"
+              class="bx-chart-datum"
               role="button"
               [attr.tabindex]="roving.tabStop() === s.index ? 0 : -1"
               [attr.aria-label]="s.ariaLabel"
@@ -123,17 +123,17 @@ export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): 
               (click)="selectSlice(s)"
               (keydown)="onKey($event, s)"
             >
-              <path class="slice" [attr.d]="s.path" [style.fill]="s.color" />
+              <path class="bx-chart-slice" [attr.d]="s.path" [style.fill]="s.color" />
               @if (s.pattern) {
-                <path class="overlay" [attr.d]="s.path" [attr.fill]="'url(#' + s.patternId + ')'" />
+                <path class="bx-chart-overlay" [attr.d]="s.path" [attr.fill]="'url(#' + s.patternId + ')'" />
               }
             </g>
           }
 
-          <text class="total-label" [attr.x]="center" [attr.y]="center - 8" text-anchor="middle">
+          <text class="bx-chart-total-label" [attr.x]="center" [attr.y]="center - 8" text-anchor="middle">
             {{ totalLabel() }}
           </text>
-          <text class="total" [attr.x]="center" [attr.y]="center + 14" text-anchor="middle">
+          <text class="bx-chart-total" [attr.x]="center" [attr.y]="center + 14" text-anchor="middle">
             {{ m.totalText }}
           </text>
         </svg>
@@ -145,43 +145,43 @@ export function donutArc(a0: number, a1: number, outer = OUTER, inner = INNER): 
       display: block;
       min-inline-size: 0;
     }
-    .svg {
+    .bx-chart-svg {
       display: block;
       inline-size: 100%;
       max-inline-size: calc(var(--bx-space-4) * 15);
       block-size: auto;
       margin-inline: auto;
     }
-    .pattern-mark {
+    .bx-chart-pattern-mark {
       fill: var(--bx-chart-bg);
       stroke: var(--bx-chart-bg);
       stroke-width: 2;
     }
-    .slice {
+    .bx-chart-slice {
       stroke: var(--bx-chart-bg);
       stroke-width: 1.5;
     }
-    .total-label {
+    .bx-chart-total-label {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
     }
-    .total {
+    .bx-chart-total {
       fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-bold);
       font-family: var(--bx-font);
       font-variant-numeric: tabular-nums;
     }
-    .datum {
+    .bx-chart-datum {
       cursor: pointer;
       outline: none;
     }
-    .datum[data-hovered] .slice {
+    .bx-chart-datum[data-hovered] .bx-chart-slice {
       stroke: var(--bx-chart-axis);
     }
-    .datum:focus-visible .slice,
-    .datum:focus .slice {
+    .bx-chart-datum:focus-visible .bx-chart-slice,
+    .bx-chart-datum:focus .bx-chart-slice {
       stroke: var(--bx-focus);
       stroke-width: var(--bx-focus-width);
     }

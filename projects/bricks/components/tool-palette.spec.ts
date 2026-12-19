@@ -153,13 +153,13 @@ describe('bx-tool-palette (F-056-T02)', () => {
 
   it('shows the tooltip on hover', () => {
     const { fixture, el } = setup();
-    const tool = el.querySelectorAll<HTMLElement>('.tool')[2]!;
+    const tool = el.querySelectorAll<HTMLElement>('.bx-tool-palette-tool')[2]!;
     tool.dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(tool.querySelector<HTMLElement>('.tip')!.hidden).toBe(false);
+    expect(tool.querySelector<HTMLElement>('.bx-tool-palette-tip')!.hidden).toBe(false);
     tool.dispatchEvent(new MouseEvent('mouseleave'));
     fixture.detectChanges();
-    expect(tool.querySelector<HTMLElement>('.tip')!.hidden).toBe(true);
+    expect(tool.querySelector<HTMLElement>('.bx-tool-palette-tip')!.hidden).toBe(true);
   });
 
   it('lies horizontal when asked', () => {

@@ -124,7 +124,7 @@ export interface SurfaceLabels {
         }
       }
     } @else {
-      <div class="rejection" role="alert">
+      <div class="bx-surface-rejection" role="alert">
         <bx-badge tone="danger">{{ rejectedLabel() }}</bx-badge>
         <p>{{ rejectedText() }}</p>
       </div>
@@ -134,7 +134,7 @@ export interface SurfaceLabels {
     :host {
       display: block;
     }
-    .rejection {
+    .bx-surface-rejection {
       display: flex;
       align-items: center;
       gap: var(--bx-space-3);

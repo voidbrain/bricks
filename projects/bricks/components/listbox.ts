@@ -70,13 +70,13 @@ let nextListboxId = 0;
     @if (hasGroups()) {
       @for (section of sections(); track section.key; let s = $index) {
         @if (section.group !== undefined) {
-          <div class="group" role="group" [attr.aria-labelledby]="groupLabelId(s)">
-            <div class="group-heading" role="presentation" [id]="groupLabelId(s)">
+          <div class="bx-listbox-group" role="group" [attr.aria-labelledby]="groupLabelId(s)">
+            <div class="bx-listbox-group-heading" role="presentation" [id]="groupLabelId(s)">
               {{ section.group }}
             </div>
             @for (entry of section.items; track entry.option.value) {
               <div
-                class="option"
+                class="bx-listbox-option"
                 role="option"
                 [id]="optionId(entry.index)"
                 [attr.aria-selected]="entry.index === active()"
@@ -84,9 +84,9 @@ let nextListboxId = 0;
                 (pointerdown)="$event.preventDefault()"
                 (click)="choose(entry.index)"
               >
-                <span class="label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
+                <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
                 @if (entry.option.description) {
-                  <span class="description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
+                  <span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
                 }
               </div>
             }
@@ -94,7 +94,7 @@ let nextListboxId = 0;
         } @else {
           @for (entry of section.items; track entry.option.value) {
             <div
-              class="option"
+              class="bx-listbox-option"
               role="option"
               [id]="optionId(entry.index)"
               [attr.aria-selected]="entry.index === active()"
@@ -102,9 +102,9 @@ let nextListboxId = 0;
               (pointerdown)="$event.preventDefault()"
               (click)="choose(entry.index)"
             >
-              <span class="label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
+              <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.label }" /></span>
               @if (entry.option.description) {
-                <span class="description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
+                <span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: entry.option.description }" /></span>
               }
             </div>
           }
@@ -113,7 +113,7 @@ let nextListboxId = 0;
     } @else {
       @for (option of options(); track option.value; let i = $index) {
         <div
-          class="option"
+          class="bx-listbox-option"
           role="option"
           [id]="optionId(i)"
           [attr.aria-selected]="i === active()"
@@ -121,9 +121,9 @@ let nextListboxId = 0;
           (pointerdown)="$event.preventDefault()"
           (click)="choose(i)"
         >
-          <span class="label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.label }" /></span>
+          <span class="bx-listbox-label"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.label }" /></span>
           @if (option.description) {
-            <span class="description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.description }" /></span>
+            <span class="bx-listbox-description"><ng-container *ngTemplateOutlet="marked; context: { $implicit: option.description }" /></span>
           }
         </div>
       }
@@ -146,7 +146,7 @@ let nextListboxId = 0;
       font-size: var(--bx-font-size-sm);
     }
     /* An option never shrinks below its content (the list scrolls instead); the description on its own line. */
-    .option {
+    .bx-listbox-option {
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -156,21 +156,21 @@ let nextListboxId = 0;
       border-radius: var(--bx-radius);
       cursor: pointer;
     }
-    .option:hover,
-    .option[aria-selected='true'] {
+    .bx-listbox-option:hover,
+    .bx-listbox-option[aria-selected='true'] {
       border-color: var(--bx-listbox-active);
     }
-    .option[aria-selected='true'] {
+    .bx-listbox-option[aria-selected='true'] {
       background: color-mix(in srgb, var(--bx-listbox-active) 12%, var(--bx-listbox-bg));
     }
-    .option[aria-disabled='true'] {
+    .bx-listbox-option[aria-disabled='true'] {
       opacity: 0.6;
       cursor: not-allowed;
     }
-    .label {
+    .bx-listbox-label {
       font-weight: var(--bx-font-weight-bold);
     }
-    .description {
+    .bx-listbox-description {
       color: var(--bx-text-muted);
     }
     mark {
@@ -179,12 +179,12 @@ let nextListboxId = 0;
       font-weight: var(--bx-font-weight-bold);
       text-decoration: underline;
     }
-    .group {
+    .bx-listbox-group {
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
-    .group-heading {
+    .bx-listbox-group-heading {
       padding: var(--bx-space-1) var(--bx-space-2) 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-xs);

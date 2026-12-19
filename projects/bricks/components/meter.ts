@@ -20,9 +20,9 @@ export type MeterTone = (typeof METER_TONES)[number];
     '[attr.data-tone]': 'tone()',
   },
   template: `
-    <span class="fill" [style.inline-size.%]="fill()"></span>
+    <span class="bx-meter-fill" [style.inline-size.%]="fill()"></span>
     @if (mark() !== null) {
-      <span class="mark" [style.inset-inline-start.%]="mark()"></span>
+      <span class="bx-meter-mark" [style.inset-inline-start.%]="mark()"></span>
     }
   `,
   styles: `
@@ -48,14 +48,14 @@ export type MeterTone = (typeof METER_TONES)[number];
     :host([data-tone='accent']) {
       --tone: var(--bx-accent);
     }
-    .fill {
+    .bx-meter-fill {
       display: block;
       block-size: 100%;
       border-radius: var(--bx-meter-radius);
       background: var(--tone);
       transition: inline-size var(--bx-duration-base) var(--bx-easing-standard);
     }
-    .mark {
+    .bx-meter-mark {
       position: absolute;
       inset-block: -3px;
       inline-size: 2px;

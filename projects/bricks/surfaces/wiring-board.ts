@@ -130,9 +130,9 @@ let nextWiringId = 0;
   template: `
     @let l = words();
     <bx-card [label]="title()">
-      <h3 class="title">{{ title() }}</h3>
+      <h3 class="bx-wiring-board-title">{{ title() }}</h3>
       @if (state(); as b) {
-        <bx-toolbar class="toolbar" [label]="title()">
+        <bx-toolbar class="bx-wiring-board-toolbar" [label]="title()">
           @if (!b.readOnly) {
             <bx-button size="sm" (pressed)="addPart()">{{ l.addPart }}</bx-button>
           }
@@ -143,10 +143,10 @@ let nextWiringId = 0;
           <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
         </bx-toolbar>
         @if (editing(); as e) {
-          <label class="label-edit">
+          <label class="bx-wiring-board-label-edit">
             <span>{{ l.labelField }}</span>
             <input
-              class="label-field"
+              class="bx-wiring-board-label-field"
               type="text"
               maxlength="200"
               [value]="e.text"
@@ -156,7 +156,7 @@ let nextWiringId = 0;
           </label>
         }
         <svg
-          class="board"
+          class="bx-wiring-board-board"
           tabindex="0"
           role="group"
           [attr.aria-label]="title()"
@@ -169,17 +169,17 @@ let nextWiringId = 0;
           (pointercancel)="onPointerUp($event)"
         >
           @for (k of wires(); track k.id) {
-            <path class="wire" [attr.data-wire-id]="k.id" [attr.d]="k.d" />
+            <path class="bx-wiring-board-wire" [attr.data-wire-id]="k.id" [attr.d]="k.d" />
             @if (k.label) {
-              <text class="wire-label" [attr.x]="k.mx" [attr.y]="k.my - 6" text-anchor="middle" aria-hidden="true">
+              <text class="bx-wiring-board-wire-label" [attr.x]="k.mx" [attr.y]="k.my - 6" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
               </text>
             }
           }
           @for (i of b.items; track i.id) {
             <g
-              class="item"
-              [class.note]="i.kind === 'note'"
+              class="bx-wiring-board-item"
+              [class.bx-wiring-board-note]="i.kind === 'note'"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -188,14 +188,14 @@ let nextWiringId = 0;
               (pointerdown)="onPartDown($event, i)"
             >
               <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
-              <text class="part-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
+              <text class="bx-wiring-board-part-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
                 {{ i.label }}
               </text>
             </g>
           }
           @for (p of pads(); track p.key) {
             <g
-              class="pad"
+              class="bx-wiring-board-pad"
               [attr.data-pad]="p.key"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -205,15 +205,15 @@ let nextWiringId = 0;
               (pointerdown)="onPadDown($event, p.part, p.pad)"
             >
               <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" />
-              <text class="pad-label" [attr.x]="p.tx" [attr.y]="p.ty" [attr.text-anchor]="p.anchor" aria-hidden="true">
+              <text class="bx-wiring-board-pad-label" [attr.x]="p.tx" [attr.y]="p.ty" [attr.text-anchor]="p.anchor" aria-hidden="true">
                 {{ p.pad.label }}
               </text>
             </g>
           }
         </svg>
         <p class="bx-sr-only" [id]="helpId">{{ b.readOnly ? l.readOnlyInstructions : l.instructions }}</p>
-        <bx-disclosure class="wiring-panel" [summary]="l.wiringList">
-          <ul class="wiring-list">
+        <bx-disclosure class="bx-wiring-board-wiring-panel" [summary]="l.wiringList">
+          <ul class="bx-wiring-board-wiring-list">
             @for (i of parts(); track i.id) {
               <li>
                 <strong>{{ i.label || i.id }}</strong>
@@ -250,13 +250,13 @@ let nextWiringId = 0;
                     }
                   </li>
                 } @empty {
-                  <li class="muted">{{ l.noWires }}</li>
+                  <li class="bx-wiring-board-muted">{{ l.noWires }}</li>
                 }
               </ul>
             </li>
           </ul>
           @if (!b.readOnly) {
-            <fieldset class="wiring-form">
+            <fieldset class="bx-wiring-board-wiring-form">
               <legend>{{ l.addPad }}</legend>
               <label>
                 {{ l.padPart }}
@@ -280,7 +280,7 @@ let nextWiringId = 0;
               </label>
               <bx-button size="sm" [disabled]="!padPartId()" (pressed)="addPad()">{{ l.addPad }}</bx-button>
             </fieldset>
-            <fieldset class="wiring-form">
+            <fieldset class="bx-wiring-board-wiring-form">
               <legend>{{ l.addWire }}</legend>
               @for (end of ['from', 'to']; track end) {
                 <label>
@@ -299,34 +299,34 @@ let nextWiringId = 0;
           }
         </bx-disclosure>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-wiring-board-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-wiring-board-title {
       margin: 0;
       /* F-009-T05: a card title takes the display font. */
       font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .toolbar,
-    .wiring-form {
+    .bx-wiring-board-toolbar,
+    .bx-wiring-board-wiring-form {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
     }
-    .label-edit {
+    .bx-wiring-board-label-edit {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
       font-size: var(--bx-font-size-sm);
     }
-    .label-field,
-    .wiring-form input,
-    .wiring-form select {
+    .bx-wiring-board-label-field,
+    .bx-wiring-board-wiring-form input,
+    .bx-wiring-board-wiring-form select {
       min-block-size: 32px;
       padding: var(--bx-control-padding);
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -335,11 +335,11 @@ let nextWiringId = 0;
       color: var(--bx-control-fg);
       font: inherit;
     }
-    .label-field {
+    .bx-wiring-board-label-field {
       flex: 1 1 auto;
       min-inline-size: 0;
     }
-    .board {
+    .bx-wiring-board-board {
       display: block;
       inline-size: 100%;
       block-size: var(--bx-board-height);
@@ -349,73 +349,73 @@ let nextWiringId = 0;
       touch-action: none;
       user-select: none;
     }
-    .board:focus-visible,
-    .item:focus-visible,
-    .pad:focus-visible {
+    .bx-wiring-board-board:focus-visible,
+    .bx-wiring-board-item:focus-visible,
+    .bx-wiring-board-pad:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: 2px;
     }
-    .item rect {
+    .bx-wiring-board-item rect {
       fill: var(--bx-surface-raised);
       stroke: var(--bx-text-muted);
       stroke-width: 1.5;
     }
-    .item.note rect {
+    .bx-wiring-board-item.bx-wiring-board-note rect {
       fill: color-mix(in srgb, var(--bx-warn) 18%, var(--bx-surface-raised));
       stroke: var(--bx-border);
     }
-    .item text,
-    .wire-label {
+    .bx-wiring-board-item text,
+    .bx-wiring-board-wire-label {
       fill: var(--bx-text);
       font-size: var(--bx-font-size-sm);
     }
-    .wire {
+    .bx-wiring-board-wire {
       fill: none;
       stroke: var(--bx-text);
       stroke-width: 2;
       stroke-linecap: round;
     }
-    .pad circle {
+    .bx-wiring-board-pad circle {
       fill: var(--bx-surface);
       stroke: var(--bx-text);
       stroke-width: 1.5;
       cursor: crosshair;
     }
-    .pad[aria-pressed='true'] circle {
+    .bx-wiring-board-pad[aria-pressed='true'] circle {
       fill: var(--bx-accent);
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
-    .pad-label {
+    .bx-wiring-board-pad-label {
       fill: var(--bx-text-muted);
       font-size: var(--bx-font-size-xs);
       pointer-events: none;
     }
-    .wiring-panel {
+    .bx-wiring-board-wiring-panel {
       display: grid;
       gap: var(--bx-space-2);
       font-size: var(--bx-font-size-sm);
     }
-    .wiring-list,
-    .wiring-list ul {
+    .bx-wiring-board-wiring-list,
+    .bx-wiring-board-wiring-list ul {
       margin: var(--bx-space-1) 0;
       padding-inline-start: var(--bx-space-4);
     }
-    .wiring-list li {
+    .bx-wiring-board-wiring-list li {
       overflow-wrap: anywhere;
     }
-    .wiring-form {
+    .bx-wiring-board-wiring-form {
       margin: var(--bx-space-2) 0 0;
       padding: var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius);
     }
-    .wiring-form label {
+    .bx-wiring-board-wiring-form label {
       display: flex;
       align-items: center;
       gap: var(--bx-space-1);
     }
-    .muted {
+    .bx-wiring-board-muted {
       color: var(--bx-text-muted);
     }
   `,
@@ -538,7 +538,8 @@ export class BxWiringBoard {
   constructor() {
     afterRenderEffect({
       write: () => {
-        if (this.editing()) this.host.querySelector<HTMLInputElement>('input.label-field')?.focus();
+        if (this.editing())
+          this.host.querySelector<HTMLInputElement>('input.bx-wiring-board-label-field')?.focus();
       },
     });
   }
@@ -680,7 +681,7 @@ export class BxWiringBoard {
 
   /** Pointer position in board units, or null where the browser cannot tell (no layout). */
   private point(event: PointerEvent): Point | null {
-    const svg = this.host.querySelector<SVGSVGElement>('svg.board');
+    const svg = this.host.querySelector<SVGSVGElement>('svg.bx-wiring-board-board');
     const m = svg?.getScreenCTM?.();
     if (!svg || !m) return null;
     const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse());
@@ -720,7 +721,7 @@ export class BxWiringBoard {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     if (d.id === null) {
-      const svg = this.host.querySelector<SVGSVGElement>('svg.board')!;
+      const svg = this.host.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
       const scale = Number(this.viewBox().split(' ')[2]) / (svg.getBoundingClientRect().width || 1);
       this.pan.set({
         x: d.ox - (event.clientX - d.x) * scale,

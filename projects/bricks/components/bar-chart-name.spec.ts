@@ -64,7 +64,9 @@ describe('bx-bar-chart bar names contain their visible text (B-065)', () => {
         fixture.componentInstance.orientation.set(orientation);
         fixture.componentInstance.unit.set(unit);
         await fixture.whenStable();
-        const bars = [...(fixture.nativeElement as HTMLElement).querySelectorAll('g.datum')];
+        const bars = [
+          ...(fixture.nativeElement as HTMLElement).querySelectorAll('g.bx-chart-datum'),
+        ];
         expect(bars.length).toBe(3);
         for (const bar of bars) {
           const name = bar.getAttribute('aria-label')!;

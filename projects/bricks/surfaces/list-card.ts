@@ -36,9 +36,9 @@ const TONE: Record<ListRowStatus, BadgeTone> = { ok: 'ok', waiting: 'accent', er
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-list-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
-        <ul class="rows">
+        <ul class="bx-list-card-rows">
           @for (row of p.rows; track row.id) {
             <li>
               <bx-status-row
@@ -51,24 +51,24 @@ const TONE: Record<ListRowStatus, BadgeTone> = { ok: 'ok', waiting: 'accent', er
           }
         </ul>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-list-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-list-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .rows {
+    .bx-list-card-rows {
       display: grid;
       gap: var(--bx-space-1);
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    .muted {
+    .bx-list-card-muted {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);

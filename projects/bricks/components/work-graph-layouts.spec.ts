@@ -810,7 +810,9 @@ describe('BxWorkGraph matrix cells draw the full step card (F-017-T21)', () => {
     expect(item('A').querySelector('.host-body')?.textContent?.trim()).toBe('Step A body');
     expect(item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(false);
     expect(item('B').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(true);
-    expect(item('B').querySelector('.bx-sc')!.classList.contains('selected')).toBe(true);
+    expect(item('B').querySelector('.bx-sc')!.classList.contains('bx-step-card-selected')).toBe(
+      true,
+    );
     expect(item('A').querySelector('.bx-wg-node-meta')?.textContent).toContain('ready');
 
     item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.click();
