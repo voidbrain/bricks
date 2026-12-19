@@ -612,6 +612,65 @@ export class CatalogueState {
       ],
     },
   ];
+  /** F-033-T45: stacked bands that keep their note line (bx-river's stackedNote). */
+  readonly stackedNoteBatches: readonly RiverBatch[] = [
+    {
+      id: 'sn-1',
+      label: 'A·4',
+      queue: 'Queue A',
+      zone: 'running',
+      done: 1,
+      total: 3,
+      hoursLeft: 2,
+      status: 'running',
+      note: 'waiting for review · S-82 ~18:10',
+      steps: [
+        {
+          id: 'S-81',
+          state: 'done',
+          card: { id: 'S-81', title: 'Sketch the bracket', stateWord: 'code · done', meta: '1 h' },
+        },
+        {
+          id: 'S-82',
+          state: 'running',
+          card: {
+            id: 'S-82',
+            title: 'Print the bracket',
+            stateWord: 'code · running',
+            meta: '1 h',
+          },
+        },
+        {
+          id: 'S-83',
+          state: 'todo',
+          card: { id: 'S-83', title: 'Fit the bracket', stateWord: 'code · to do', meta: '1 h' },
+        },
+      ],
+    },
+    {
+      id: 'sn-2',
+      label: 'B·2',
+      queue: 'Queue B',
+      zone: 'running',
+      done: 2,
+      total: 2,
+      hoursLeft: 0,
+      status: 'done',
+      note: 'Steps finished · closing sweep next',
+      steps: [
+        {
+          id: 'S-84',
+          state: 'done',
+          card: { id: 'S-84', title: 'Write the guide', stateWord: 'docs · done', meta: '1 h' },
+        },
+        {
+          id: 'S-85',
+          state: 'done',
+          card: { id: 'S-85', title: 'Check the links', stateWord: 'docs · done', meta: '0.5 h' },
+        },
+      ],
+    },
+  ];
   readonly ownerKindBatchesIt: readonly RiverBatch[] = this.ownerKindBatches.map((b) => ({
     ...b,
     id: 'ok-it-1',

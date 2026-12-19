@@ -207,6 +207,8 @@ export const COMPONENT_TOKENS = [
   '--bx-code-type',
   '--bx-code-added',
   '--bx-code-removed',
+  '--bx-model-bg',
+  '--bx-model-color',
   '--bx-river-max-height',
   '--bx-scrollbar-thumb',
   '--bx-scrollbar-track',

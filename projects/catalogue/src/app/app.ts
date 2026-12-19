@@ -12,6 +12,7 @@ import { CatMenuSection } from './sections/menu';
 import { CatMockCompareSection } from './sections/mock-compare';
 import { CatTerminalSection } from './sections/terminal';
 import { CatCodeViewSection } from './sections/code-view';
+import { CatModelViewerSection } from './sections/model-viewer';
 import { CatGitGraphSection } from './sections/git-graph';
 import { CatWindowLayoutSection } from './sections/window-layout';
 import { CatCopyBlockSection } from './sections/copy-block';
@@ -54,6 +55,7 @@ import { CatFilterChipSection } from './sections/filter-chip';
 import { CatPopoverSection } from './sections/popover';
 import { CatRiverSection } from './sections/river';
 import { CatRiverOwnerKindsSection } from './sections/river-owner-kinds';
+import { CatRiverStackedNoteSection } from './sections/river-stacked-note';
 import { CatRiverAsTheApprovedMockSection } from './sections/river-as-the-approved-mock';
 import { CatTopologyMapSection } from './sections/topology-map';
 import { CatRiverWhatIfSection } from './sections/river-what-if';
@@ -100,6 +102,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatMockCompareSection,
     CatTerminalSection,
     CatCodeViewSection,
+    CatModelViewerSection,
     CatGitGraphSection,
     CatWindowLayoutSection,
     CatCopyBlockSection,
@@ -142,6 +145,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatPopoverSection,
     CatRiverSection,
     CatRiverOwnerKindsSection,
+    CatRiverStackedNoteSection,
     CatRiverAsTheApprovedMockSection,
     CatTopologyMapSection,
     CatRiverWhatIfSection,
@@ -236,6 +240,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
           <h3>Code view</h3>
           <bx-button size="sm" (pressed)="openCodeView(key)">Load the code view (Monaco, about 1 MB)</bx-button>
         </div>
+      }
+      @defer (on immediate) {
+        <cat-model-viewer-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-git-graph-section [key]="key" />
@@ -362,6 +369,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-river-owner-kinds-section />
+      }
+      @defer (on immediate) {
+        <cat-river-stacked-note-section />
       }
       @defer (on immediate) {
         <cat-river-as-the-approved-mock-section />
