@@ -8,7 +8,8 @@
   "acceptance": [
     "NERV owner 2026-12-04 in chat, on the future Coding page (nerv:F-174): \"can have code styles, suggestions, etc? can work on folders? can have tree view?\"; chose the full editor, starting with tree + viewer; \"tree view -> i mean git graph view\" (a VS Code-style commit graph), folder tree fine too",
     "Built on Monaco (the VS Code editor) loaded lazily: read-only by default, an editable input with a change event, a side-by-side or inline diff of two texts, language from the file name, colours from the theme tokens; the bundle stays out of pages that do not use it",
-    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first"
+    "Tokens only, every theme in light and dark; axe clean; keyboard and screen-reader labels; catalogue page with invented data; tests committed failing first",
+    "Owner 2026-12-19 in chat: \"add monaco-editor\": yes to the new dependency monaco-editor (MIT, 0.55.1 or newer), loaded lazily for bx-code-view"
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,10 @@
     {
       "pr": 95,
       "note": "recorded"
+    },
+    {
+      "pr": 531,
+      "note": "owner answer recorded"
     }
   ],
   "areas": [
