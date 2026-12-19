@@ -932,6 +932,7 @@ export function riverAllLinks(
         [showQueue]="false"
         [queued]="b.zone === 'queued'"
         [stacked]="isStacked(b.id)"
+        [stackedNote]="stackedNote()"
         [stackable]="true"
         (stackToggle)="stackToggle.emit($event)"
         [attr.data-changed]="changeOf(b.id) !== undefined ? '' : null"
@@ -1491,6 +1492,8 @@ export class BxRiver {
   readonly queues = input.required<readonly (string | RiverQueue)[]>();
   /** F-033-T31: the bands drawn stacked (`bx-batch-band`'s stacked look): every band, or the batch ids listed. */
   readonly stacked = input<boolean | readonly string[]>(false);
+  /** F-033-T45: every stacked band keeps its note line (`bx-batch-band`'s `stackedNote`). */
+  readonly stackedNote = input(false);
   readonly batches = input.required<readonly RiverBatch[]>();
   /** The present, for example "now 16:40". */
   readonly nowLabel = input.required<string>();
