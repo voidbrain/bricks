@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BxModelViewer, modelFormat, orbitKey, parseModel, type OrbitView } from './model-viewer';
 
 /** An invented binary STL of `triangles` copies of one triangle. */
@@ -19,6 +19,7 @@ function stl(triangles: number): ArrayBuffer {
   template: `<bx-model-viewer label="Bracket" [fileName]="fileName()" [data]="data()" />`,
 })
 class Host {
+  readonly viewer = viewChild.required(BxModelViewer);
   readonly fileName = signal('bracket.stl');
   readonly data = signal<ArrayBuffer | null>(null);
 }
@@ -63,6 +64,118 @@ describe('BxModelViewer (F-043-T02)', () => {
   it('a model it read but cannot draw (no WebGL here) says so, not a blank canvas', async () => {
     const { f, alert } = await setup('bracket.stl', stl(2));
     await vi.waitFor(() => expect(alert()).toContain('WebGL'), { timeout: 10_000 });
+    f.destroy();
+  });
+});
+
+/**
+ * A stand-in WebGL 2 context (jsdom has none): every call succeeds, constants are their own names, and the few
+ * queries three.js reads as numbers or strings answer plausibly. Enough for three.js to draw into nothing.
+ */
+const fakeGl: unknown = new Proxy(function () {}, {
+  get: (_, key) => {
+    if (key === Symbol.toPrimitive) return () => 1;
+    if (key === 'getParameter')
+      return (p: unknown) =>
+        p === 'VERSION'
+          ? 'WebGL 2.0'
+          : p === 'SHADING_LANGUAGE_VERSION'
+            ? 'WebGL GLSL ES 3.00'
+            : p === 'VIEWPORT' || p === 'SCISSOR_BOX'
+              ? [0, 0, 300, 150]
+              : 16;
+    if (key === 'getShaderPrecisionFormat')
+      return () => ({ precision: 23, rangeMin: 127, rangeMax: 127 });
+    if (key === 'getContextAttributes') return () => ({ alpha: true, antialias: true });
+    if (key === 'getSupportedExtensions') return () => [];
+    if (key === 'getExtension') return () => null;
+    if (key === 'getProgramInfoLog' || key === 'getShaderInfoLog') return () => '';
+    if (typeof key === 'string' && /^[A-Z_0-9]+$/.test(key)) return key;
+    return () => fakeGl;
+  },
+  apply: () => fakeGl,
+});
+
+interface StageView {
+  stage: {
+    camera: { position: { x: number; y: number; z: number; length(): number } };
+    material: { color: { getHexString(): string } };
+    model: object | null;
+  } | null;
+}
+
+describe('BxModelViewer drawing (F-043-T02, a stand-in WebGL context)', () => {
+  const real = HTMLCanvasElement.prototype.getContext;
+  beforeAll(() => {
+    HTMLCanvasElement.prototype.getContext = (() =>
+      fakeGl) as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  afterAll(() => {
+    HTMLCanvasElement.prototype.getContext = real;
+  });
+
+  async function drawn() {
+    const { f, el, alert } = await setup('bracket.stl', stl(2));
+    const view = f.componentInstance.viewer() as unknown as StageView;
+    await vi.waitFor(() => expect(view.stage?.model).toBeTruthy(), { timeout: 10_000 });
+    const camera = () => {
+      const { x, y, z } = view.stage!.camera.position;
+      return [x, y, z].map((n) => n.toFixed(6)).join(',');
+    };
+    return { f, el, alert, view, camera };
+  }
+
+  it('draws the model, with no error; arrow keys turn and + zooms the camera, 0 and the Reset view button bring it back', async () => {
+    const { f, el, alert, view, camera } = await drawn();
+    expect(alert()).toBe('');
+    const canvas = el.querySelector('canvas')!;
+    const home = camera();
+    const press = (key: string) =>
+      canvas.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    const distance = () => view.stage!.camera.position.length();
+    const far = distance();
+    expect(press('ArrowLeft')).toBe(false); // handled: the page does not scroll
+    expect(camera()).not.toBe(home);
+    press('+');
+    expect(distance()).toBeLessThan(far);
+    press('0');
+    expect(camera()).toBe(home);
+    press('ArrowUp');
+    expect(press('a')).toBe(true); // not a viewer key: left to the page
+    el.querySelector<HTMLButtonElement>('bx-button button')!.click();
+    expect(camera()).toBe(home);
+    f.destroy();
+  });
+
+  it("draws an STL in the theme's model colour and follows a theme change", async () => {
+    const style = document.createElement('style');
+    style.textContent = `
+      [data-bx-mode='light'] { --bx-model-color: rgb(255, 0, 0); }
+      [data-bx-mode='dark'] { --bx-model-color: rgb(0, 0, 255); }
+    `;
+    document.head.append(style);
+    document.body.setAttribute('data-bx-mode', 'light');
+    const { f, view } = await drawn();
+    expect(view.stage!.material.color.getHexString()).toBe('ff0000');
+    document.body.setAttribute('data-bx-mode', 'dark');
+    await vi.waitFor(() => expect(view.stage!.material.color.getHexString()).toBe('0000ff'));
+    document.body.removeAttribute('data-bx-mode');
+    style.remove();
+    f.destroy();
+  });
+
+  it('a new file replaces the model; null clears it', async () => {
+    const { f, view } = await drawn();
+    const first = view.stage!.model;
+    f.componentInstance.data.set(stl(4));
+    f.detectChanges();
+    // The old model goes at once, the new one once it is read.
+    await vi.waitFor(() =>
+      expect(view.stage!.model !== null && view.stage!.model !== first).toBe(true),
+    );
+    f.componentInstance.data.set(null);
+    f.detectChanges();
+    await vi.waitFor(() => expect(view.stage!.model).toBeNull());
     f.destroy();
   });
 });
