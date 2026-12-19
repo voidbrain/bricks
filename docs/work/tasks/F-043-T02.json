@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Serves blueprints:F-004-T02 (3D preview, old and new side by side before a replace); evaluation question 6: three.js (MIT) with its STLLoader, 3MFLoader and GLTFLoader",
-    "A separate entry point loaded only when used; orbit, zoom and reset by pointer and by keys; a file that does not parse shows an error, not a blank canvas; the licence check passes; a browser test with invented models and axe pass"
+    "A separate entry point loaded only when used; orbit, zoom and reset by pointer and by keys; a file that does not parse shows an error, not a blank canvas; the licence check passes; a browser test with invented models and axe pass",
+    "Owner 2026-12-19 in chat: \"yes\" to the new dependency three (MIT), as the 🏗️ Blueprints evaluation recommended (owner 2026-12-10 \"blueprints all yes\")"
   ],
   "dependsOn": [],
   "resources": [
