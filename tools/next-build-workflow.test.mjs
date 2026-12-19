@@ -76,3 +76,16 @@ test('old next-* prereleases and their tags are pruned, keeping the last 10; v* 
 test('runs are serialised and never cancelled mid-release', () => {
   assert.match(workflow, /^concurrency:\n {2}group: next-build\n {2}cancel-in-progress: false$/m);
 });
+
+test('pruning deletes only prereleases: a full release tagged next-<shortsha> is never deleted', () => {
+  const rel = job('release');
+  assert.match(rel, /--json tagName,createdAt,isPrerelease/);
+  assert.match(rel, /select\(\.isPrerelease and \(\.tagName \| test\(\$p\)\)\)/);
+});
+
+test('the build job checks the built package is @voidbrain/bricks and not private, as release.yml does', () => {
+  const build = job('build');
+  assert.match(build, /require\('\.\/dist\/bricks\/package\.json'\)/);
+  assert.match(build, /p\.name !== '@voidbrain\/bricks' \|\| p\.private/);
+  assert.ok(build.indexOf('dist/bricks/package.json') < build.indexOf('npm pack'), 'checked before it is packed');
+});
