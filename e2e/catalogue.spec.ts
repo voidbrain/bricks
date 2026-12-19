@@ -1,6 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { THEMES, THEME_COMBINATIONS } from '../projects/bricks/themes/themes';
+import {
+  MODES,
+  THEMES,
+  THEME_COMBINATIONS,
+  VARIANT_THEMES,
+} from '../projects/bricks/themes/themes';
 import { ICON_NAMES, iconPaths } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
 import { COMPONENT_TOKENS, SEMANTIC_TOKENS } from '../projects/bricks/tokens/tokens';
@@ -680,6 +685,94 @@ test.describe('catalogue', () => {
         theme,
       ).toEqual([]);
     }
+  });
+
+  test('F-006-T11: bx-code-view loads Monaco on its button, colours code from its theme tokens in every theme light and dark, edits, diffs, and passes axe @one-theme', async ({
+    page,
+  }) => {
+    // Monaco's stylesheet is linked by the first view on the page, once.
+    const stylesheets: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('/monaco-editor.css')) stylesheets.push(r.url());
+    });
+    await openTheme(page, 'variant');
+    const preview = page.locator('[data-testid="variant-preview"]');
+    expect(stylesheets).toEqual([]);
+    // The section loads only when its button is pressed; focus moves to its heading.
+    await preview.getByRole('button', { name: /Load the code view/ }).click();
+    await expect(preview.getByRole('heading', { name: 'Code view', exact: true })).toBeFocused();
+    const demo = preview.locator('[data-testid="code-view"]');
+    const [source, notes, change] = [0, 1, 2].map((i) => demo.locator('bx-code-view').nth(i));
+    await expect(source).toHaveAttribute('aria-label', 'Relay source (variant)');
+    await expect(source.getByRole('textbox', { name: 'Relay source (variant)' })).toHaveCount(1);
+    // Tokenized: the keyword is a span of its own.
+    await expect(source.locator('.view-line span span', { hasText: /^export$/ })).toHaveCount(1);
+    // Editable: a typed line reaches the host and comes back as the code.
+    await notes.locator('.view-lines').click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type('- typed here');
+    await expect(notes.locator('.view-lines')).toContainText('- typed here');
+    // The diff names both sides and marks the change.
+    await expect(
+      change.getByRole('textbox', { name: 'Relay change (variant), before' }),
+    ).toHaveCount(1);
+    await expect(
+      change.getByRole('textbox', { name: 'Relay change (variant), after' }),
+    ).toHaveCount(1);
+    await expect(change.locator('.char-insert, .line-insert').first()).toBeAttached();
+    for (const theme of VARIANT_THEMES)
+      for (const mode of MODES) {
+        const at = `${theme}·${mode}`;
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        await preview.evaluate((el) =>
+          Promise.all(
+            el
+              .getAnimations({ subtree: true })
+              .filter((a) => a instanceof CSSTransition)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
+        // Background and a keyword in this theme's own tokens, not Monaco's page-wide theme.
+        const colours = await source.evaluate((el) => {
+          const probe = document.createElement('span');
+          el.append(probe);
+          const token = (t: string) => {
+            probe.style.color = `var(${t})`;
+            return getComputedStyle(probe).color;
+          };
+          const want = { bg: token('--bx-code-bg'), keyword: token('--bx-code-keyword') };
+          probe.remove();
+          const keyword = [...el.querySelectorAll<HTMLElement>('.view-line span span')].find(
+            (s) => s.textContent === 'export',
+          )!;
+          return {
+            want,
+            got: {
+              bg: getComputedStyle(el.querySelector('.monaco-editor')!).backgroundColor,
+              keyword: getComputedStyle(keyword).color,
+            },
+          };
+        });
+        expect(colours.got, at).toEqual(colours.want);
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="variant-preview"] [data-testid="code-view"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) =>
+              `${v.id}: ${v.nodes
+                .map((n) => n.target.join(' '))
+                .slice(0, 3)
+                .join(' | ')}`,
+          ),
+          at,
+        ).toEqual([]);
+      }
+    expect(stylesheets.length).toBe(1);
   });
 
   test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
