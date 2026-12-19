@@ -215,3 +215,4 @@ Merge train #519: #511, #512, merged together from main and tested by one CI run
 ## 2026-12-18 — merge train #523
 
 Merge train #523: #521, #522, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+- Record viewer follow-ups F-043-T06 from the #535/#536 reviews (#537).
