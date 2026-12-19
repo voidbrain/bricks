@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import type * as MonacoApi from 'monaco-editor/editor/editor.api';
+import { loadOnce } from './load-once';
 
 type Monaco = typeof MonacoApi;
 
@@ -93,32 +94,30 @@ function linkStylesheet(): Promise<unknown> {
   return loaded;
 }
 
-let monacoLoad: Promise<Monaco> | undefined;
 /**
  * Monaco's code, loaded once on first use (a lazy chunk): the editor, its features and the language grammars, with
  * its stylesheet. Its editor worker (diffs, word suggestions) is the host's: an app that sets
  * `MonacoEnvironment.getWorker` gets it in a worker; otherwise Monaco runs that code on the main thread and warns once,
- * enough for a file or a diff.
+ * enough for a file or a diff. An app's own `MonacoEnvironment` is kept. Monaco's theme is page-wide: bricks sets
+ * its own (`bx-code`), so another Monaco editor on the page draws with it too.
  */
-function loadMonaco(): Promise<Monaco> {
-  return (monacoLoad ??= (async () => {
-    const env = globalThis as { MonacoEnvironment?: MonacoApi.Environment };
-    env.MonacoEnvironment ??= {
-      getWorker: () => {
-        throw new Error('bx-code-view: no editor worker set, so Monaco runs it on the main thread');
-      },
-    };
-    const [monaco] = await Promise.all([
-      import('monaco-editor/editor/editor.api'),
-      import('monaco-editor/features/register.all'),
-      import('monaco-editor/languages/definitions/register.all'),
-      linkStylesheet(),
-    ]);
-    monaco.editor.defineTheme('bx-code', THEME);
-    monaco.editor.setTheme('bx-code');
-    return monaco;
-  })());
-}
+const loadMonaco = loadOnce(async (): Promise<Monaco> => {
+  const env = globalThis as { MonacoEnvironment?: MonacoApi.Environment };
+  env.MonacoEnvironment ??= {
+    getWorker: () => {
+      throw new Error('bx-code-view: no editor worker set, so Monaco runs it on the main thread');
+    },
+  };
+  const [monaco] = await Promise.all([
+    import('monaco-editor/editor/editor.api'),
+    import('monaco-editor/features/register.all'),
+    import('monaco-editor/languages/definitions/register.all'),
+    linkStylesheet(),
+  ]);
+  monaco.editor.defineTheme('bx-code', THEME);
+  monaco.editor.setTheme('bx-code');
+  return monaco;
+});
 
 let tokenStyle: HTMLStyleElement | undefined;
 /** Adds the token rules once Monaco has written its colours (with the first view). */
@@ -148,7 +147,11 @@ interface Loaded {
 @Component({
   selector: 'bx-code-view',
   host: { role: 'group', '[attr.aria-label]': 'label()' },
-  template: '',
+  template: `
+    @if (error()) {
+      <p class="bx-code-view-error" role="alert">{{ error() }}</p>
+    }
+  `,
   // Monaco draws its own nodes, outside Angular's style scoping: these rules name the element instead.
   encapsulation: ViewEncapsulation.None,
   styles: `
@@ -160,6 +163,11 @@ interface Loaded {
       border-radius: var(--bx-radius-sm);
       background: var(--bx-code-bg);
       overflow: hidden;
+    }
+    .bx-code-view-error {
+      margin: 0;
+      padding: var(--bx-space-3);
+      color: var(--bx-danger);
     }
     bx-code-view:focus-within {
       outline: var(--bx-focus-width) solid var(--bx-focus);
@@ -203,21 +211,27 @@ export class BxCodeView {
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly loaded = signal<Loaded | null>(null);
+  protected readonly error = signal('');
 
   constructor() {
     let destroyed = false;
     let syncing = false;
     afterNextRender(async () => {
-      const monaco = await loadMonaco();
-      if (destroyed) return;
-      const loaded = this.create(monaco);
-      loaded.model.onDidChangeContent(() => {
-        if (!syncing) this.codeChange.emit(loaded.model.getValue());
-      });
-      this.applyLanguage(loaded);
-      this.applyOptions(loaded);
-      addTokenStyle();
-      this.loaded.set(loaded);
+      try {
+        const monaco = await loadMonaco();
+        if (destroyed) return;
+        const loaded = this.create(monaco);
+        loaded.model.onDidChangeContent(() => {
+          if (!syncing) this.codeChange.emit(loaded.model.getValue());
+        });
+        this.applyLanguage(loaded);
+        this.applyOptions(loaded);
+        addTokenStyle();
+        this.loaded.set(loaded);
+      } catch (e) {
+        // The next view to render loads again (loadOnce forgets a failure).
+        if (!destroyed) this.error.set(`The code view could not load (${(e as Error).message}).`);
+      }
     });
     effect(() => {
       const l = this.loaded();

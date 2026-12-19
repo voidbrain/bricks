@@ -36,7 +36,7 @@ npm install @xterm/xterm @xterm/addon-fit
 @import '@voidbrain/bricks/styles/terminal.css';
 ```
 
-The code view only: it comes from `@voidbrain/bricks/code-view`, and `monaco-editor` is an optional peer. The app serves Monaco's stylesheet beside its pages, out of its first load (`angular.json`, the build's options); the view links it when it first renders.
+The code view only: it comes from `@voidbrain/bricks/code-view`, and `monaco-editor` is an optional peer. The app serves Monaco's stylesheet beside its pages, out of its first load (`angular.json`, the build's options); the view links it when it first renders. Monaco keeps one theme for the whole page and the view sets it, so another Monaco editor on the same page takes the view's theme; an app's own `MonacoEnvironment` (its editor worker) is kept.
 
 ```sh
 npm install monaco-editor
