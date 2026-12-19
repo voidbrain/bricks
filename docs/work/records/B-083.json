@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-083",
+  "kind": "bug",
+  "title": "The catalogue app unit test renders the whole catalogue past vitest's 5 s on CI",
+  "priority": "P2",
+  "opened": "2026-12-18",
+  "reviewed": "2026-12-18"
+}

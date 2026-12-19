@@ -4,7 +4,7 @@
   "parent": "F-076",
   "title": "bx-heartbeat-trace: a live pulse line, states in words, axe in every theme",
   "goal": "bx-heartbeat-trace: a live pulse line, states in words, axe in every theme",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A bx-heartbeat-trace part (beats as timestamps or a rate, a state alive, late or stopped in words and tone, the trace not redrawn from scratch when a poll brings the same state), reduced motion and a hidden page stop the motion, named for screen readers, every theme, axe clean in every theme, catalogue demo with invented data, released; 𖣂 NERV:F-130-T31 can use it."
   ],
@@ -24,7 +24,7 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
     "agentHours": 3
@@ -34,6 +34,10 @@
     {
       "pr": 415,
       "note": "recorded"
+    },
+    {
+      "pr": 449,
+      "note": "PR (queue QB)"
     }
   ],
   "areas": [

@@ -76,24 +76,28 @@ async function card() {
   const fixture = TestBed.createComponent(CardHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const rows = () => [...el.querySelectorAll('ul.rows > li')];
+  const rows = () => [...el.querySelectorAll('ul.bx-list-card-rows > li')];
   return { fixture, el, host: fixture.componentInstance, rows };
 }
 
 describe('list card (F-066-T01)', () => {
   it('shows the title and one row per item with its label, detail and status in words', async () => {
     const { el, rows } = await card();
-    expect(el.querySelector('h3.title')?.textContent?.trim()).toBe('Pack for Saturday');
+    expect(el.querySelector('h3.bx-list-card-title')?.textContent?.trim()).toBe(
+      'Pack for Saturday',
+    );
     expect(el.querySelector('section')?.getAttribute('aria-label')).toBe('Pack for Saturday');
     const r = rows();
     expect(r.length).toBe(3);
-    expect(r.map((li) => li.querySelector('.label')?.textContent?.trim())).toEqual([
+    expect(r.map((li) => li.querySelector('.bx-list-row-label')?.textContent?.trim())).toEqual([
       'Battery 1',
       'Battery 2',
       'Battery 3',
     ]);
-    expect(r[0]!.querySelector('.detail')?.textContent?.trim()).toBe('4S 1500 mAh, 16.8 V');
-    expect(r[2]!.querySelector('.detail')).toBeNull();
+    expect(r[0]!.querySelector('.bx-list-row-detail')?.textContent?.trim()).toBe(
+      '4S 1500 mAh, 16.8 V',
+    );
+    expect(r[2]!.querySelector('.bx-list-row-detail')).toBeNull();
     expect(r.map((li) => li.querySelector('bx-badge')?.textContent?.trim())).toEqual([
       'ok',
       'waiting',
@@ -123,7 +127,9 @@ describe('list card (F-066-T01)', () => {
       'guasta',
     ]);
     expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('h3.title')?.textContent).toBe('<img src=x onerror=alert(1)>');
+    expect(el.querySelector('h3.bx-list-card-title')?.textContent).toBe(
+      '<img src=x onerror=alert(1)>',
+    );
     host.surface.set({
       version: 1,
       component: 'nerv-status-card',
@@ -132,7 +138,7 @@ describe('list card (F-066-T01)', () => {
     await fixture.whenStable();
     expect(rows().length).toBe(0);
     expect(el.textContent).toContain('Non valido');
-    expect(el.querySelector('h3.title')?.textContent).toBe('Elenco');
+    expect(el.querySelector('h3.bx-list-card-title')?.textContent).toBe('Elenco');
     expect(el.querySelector('section')?.getAttribute('aria-label')).toBe('Elenco');
   });
 });
@@ -150,7 +156,7 @@ describe('bx-surface list (F-066-T01)', () => {
     const fixture = TestBed.createComponent(RendererHost);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelectorAll('bx-list-card ul.rows > li').length).toBe(3);
+    expect(el.querySelectorAll('bx-list-card ul.bx-list-card-rows > li').length).toBe(3);
     expect(el.querySelector('bx-list-card bx-badge')?.textContent?.trim()).toBe('carica');
   });
 });

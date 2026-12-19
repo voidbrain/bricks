@@ -13,6 +13,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
+| `@voidbrain/bricks/terminal` | the terminal view on xterm.js, apart from `components` so a project without xterm builds; it needs the optional peers `@xterm/xterm` and `@xterm/addon-fit` and `@voidbrain/bricks/styles/terminal.css` |
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
 | `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
@@ -22,6 +23,16 @@ Using it in a project (once published on npm, F-004):
 ```css
 /* global styles: everything, or tokens.css + one theme (+ accents.css for simple or eva) + foundations.css */
 @import '@voidbrain/bricks/styles/bricks.css';
+```
+
+The terminal only: it comes from `@voidbrain/bricks/terminal`, and xterm.js is an optional peer, so an app using it installs xterm and imports its styles too.
+
+```sh
+npm install @xterm/xterm @xterm/addon-fit
+```
+
+```css
+@import '@voidbrain/bricks/styles/terminal.css';
 ```
 
 ```html

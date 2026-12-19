@@ -257,9 +257,9 @@ describe('nice chart ticks (B-003)', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const valueLabels = (chart: string) =>
-      [...el.querySelectorAll(`${chart} svg.svg > text.tick[text-anchor="end"]`)].map((t) =>
-        t.textContent?.trim(),
-      );
+      [
+        ...el.querySelectorAll(`${chart} svg.bx-chart-svg > text.bx-chart-tick[text-anchor="end"]`),
+      ].map((t) => t.textContent?.trim());
     // the line chart also labels its right end with x = 10 (text-anchor end)
     expect(valueLabels('bx-line-chart')).toEqual(['0', '200', '400', '600', '10']);
     expect(valueLabels('bx-bar-chart')).toEqual(['0', '200', '400', '600']);
@@ -270,14 +270,14 @@ describe('nice chart ticks (B-003)', () => {
     // the line chart's yScale is not clipped: the top tick sits at the plot top, and no point is above it
     const yTickEls = [
       ...el.querySelectorAll<SVGTextElement>(
-        'bx-line-chart svg.svg > text.tick[text-anchor="end"]',
+        'bx-line-chart svg.bx-chart-svg > text.bx-chart-tick[text-anchor="end"]',
       ),
     ];
     const tick600 = yTickEls.find((t) => t.textContent?.trim() === '600')!;
     expect(Number(tick600.getAttribute('y'))).toBeCloseTo(20, 1); // PAD.t 16 + 4
-    const cys = [...el.querySelectorAll<SVGCircleElement>('bx-line-chart g.datum circle')].map(
-      (c) => Number(c.getAttribute('cy')),
-    );
+    const cys = [
+      ...el.querySelectorAll<SVGCircleElement>('bx-line-chart g.bx-chart-datum circle'),
+    ].map((c) => Number(c.getAttribute('cy')));
     expect(Math.min(...cys)).toBeGreaterThanOrEqual(15.9);
   });
 });
@@ -326,12 +326,12 @@ describe('bx-line-chart', () => {
     expect(svg.querySelector('title')?.textContent).toBe('Internal resistance');
     expect(svg.querySelector('desc')?.textContent).toContain('Cell 1 (3 points, latest 16.5 mΩ)');
     expect(svg.querySelector('desc')?.textContent).toContain('Markers: Field event.');
-    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('16.5 mΩ');
-    expect(svg.querySelectorAll('rect.band')).toHaveLength(1);
-    expect(svg.querySelectorAll('line.marker')).toHaveLength(1);
-    expect(svg.querySelectorAll('path.line')).toHaveLength(1);
+    expect(el.querySelector('.bx-chart-frame-meta')?.textContent?.trim()).toBe('16.5 mΩ');
+    expect(svg.querySelectorAll('rect.bx-chart-band')).toHaveLength(1);
+    expect(svg.querySelectorAll('line.bx-chart-marker')).toHaveLength(1);
+    expect(svg.querySelectorAll('path.bx-chart-line')).toHaveLength(1);
 
-    const rows = [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+    const rows = [...el.querySelectorAll('table.bx-chart-frame-data-table tbody tr')].map((r) =>
       [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
     );
     expect(rows).toEqual([
@@ -354,26 +354,26 @@ describe('bx-line-chart', () => {
     await fixture.whenStable();
     expect(el.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 800 200');
     expect(el.querySelector('svg desc')?.textContent).toBe('Riepilogo resistenza celle');
-    expect(el.querySelector('svg path.line')).toBeNull();
+    expect(el.querySelector('svg path.bx-chart-line')).toBeNull();
     expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('g.datum')?.getAttribute('aria-label')).toContain(
+    expect(el.querySelector('g.bx-chart-datum')?.getAttribute('aria-label')).toContain(
       '<img src=x onerror=1>',
     );
 
     host.series.set([{ name: 'Bad', points: [{ x: Number.NaN, y: Number.POSITIVE_INFINITY }] }]);
     await fixture.whenStable();
     expect(el.querySelector('svg')).toBeNull();
-    expect(el.querySelector('.empty')?.textContent?.trim()).toBe('Nessun dato');
+    expect(el.querySelector('.bx-chart-frame-empty')?.textContent?.trim()).toBe('Nessun dato');
   });
 
   it('breaks the line at a null point, draws no marker for it and says no data in the table, in en and it (F-081-T01)', async () => {
     const segments = (el: Element) =>
-      (el.querySelector('path.line')?.getAttribute('d') ?? '')
+      (el.querySelector('path.bx-chart-line')?.getAttribute('d') ?? '')
         .split('M')
         .filter(Boolean)
         .map((s) => s.split('L').length);
     const rows = (el: Element) =>
-      [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+      [...el.querySelectorAll('table.bx-chart-frame-data-table tbody tr')].map((r) =>
         [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
       );
 
@@ -395,9 +395,9 @@ describe('bx-line-chart', () => {
     await fixture.whenStable();
     // Two runs of two points, no segment from x 2 to x 4.
     expect(segments(line)).toEqual([2, 2]);
-    expect(line.querySelectorAll('g.datum')).toHaveLength(4);
+    expect(line.querySelectorAll('g.bx-chart-datum')).toHaveLength(4);
     expect(
-      [...line.querySelectorAll('g.datum')].some((g) =>
+      [...line.querySelectorAll('g.bx-chart-datum')].some((g) =>
         /null|NaN/.test(g.getAttribute('aria-label')!),
       ),
     ).toBe(false);
@@ -408,7 +408,7 @@ describe('bx-line-chart', () => {
       ['4', '14'],
       ['5', '15'],
     ]);
-    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('15 mΩ');
+    expect(el.querySelector('.bx-chart-frame-meta')?.textContent?.trim()).toBe('15 mΩ');
 
     // A lone point between gaps keeps its marker but draws no line; a trailing gap keeps the last value as latest.
     host.series.set([
@@ -426,8 +426,8 @@ describe('bx-line-chart', () => {
     ]);
     await fixture.whenStable();
     expect(segments(line)).toEqual([2]);
-    expect(line.querySelectorAll('g.datum')).toHaveLength(3);
-    expect(el.querySelector('.meta')?.textContent?.trim()).toBe('15 mΩ');
+    expect(line.querySelectorAll('g.bx-chart-datum')).toHaveLength(3);
+    expect(el.querySelector('.bx-chart-frame-meta')?.textContent?.trim()).toBe('15 mΩ');
     expect(rows(line).filter((r) => r[1] === 'Nessun dato')).toHaveLength(3);
 
     // Only gaps: nothing to draw.
@@ -496,7 +496,7 @@ describe('bx-line-chart', () => {
     ]);
     await fixture.whenStable();
 
-    const paths = [...el.querySelectorAll('svg.svg path.line')];
+    const paths = [...el.querySelectorAll('svg.bx-chart-svg path.bx-chart-line')];
     expect(paths).toHaveLength(4);
     expect(paths.map((p) => p.getAttribute('stroke-dasharray'))).toEqual([
       null,
@@ -504,9 +504,9 @@ describe('bx-line-chart', () => {
       '2 3',
       '8 3 2 3',
     ]);
-    expect(el.querySelectorAll('.legend-item')).toHaveLength(5);
+    expect(el.querySelectorAll('.bx-chart-frame-legend-item')).toHaveLength(5);
 
-    const points = [...el.querySelectorAll<SVGGElement>('g.datum')];
+    const points = [...el.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
     expect(points).toHaveLength(8);
     expect(points[0]!.getAttribute('tabindex')).toBe('0');
     expect(points[1]!.getAttribute('tabindex')).toBe('-1');
@@ -514,7 +514,9 @@ describe('bx-line-chart', () => {
     points[0]!.focus();
     points[0]!.dispatchEvent(new FocusEvent('focus'));
     await fixture.whenStable();
-    expect(el.querySelector('.readout')?.textContent).toContain('Cell 1, 06:00: 11 mΩ');
+    expect(el.querySelector('.bx-chart-frame-readout')?.textContent).toContain(
+      'Cell 1, 06:00: 11 mΩ',
+    );
 
     points[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     await fixture.whenStable();
@@ -524,7 +526,9 @@ describe('bx-line-chart', () => {
     points[2]!.dispatchEvent(new MouseEvent('mouseenter'));
     points[2]!.dispatchEvent(new MouseEvent('mouseleave'));
     await fixture.whenStable();
-    expect(el.querySelector('.readout')?.textContent).toContain('Cell 1, 12:00: 12 mΩ');
+    expect(el.querySelector('.bx-chart-frame-readout')?.textContent).toContain(
+      'Cell 1, 12:00: 12 mΩ',
+    );
     expect(points[1]!.getAttribute('tabindex')).toBe('0');
 
     points[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -534,7 +538,7 @@ describe('bx-line-chart', () => {
     // Blurring clears the active readout text (the reserved .readout element stays mounted, B-008-T01) while preserving the roving tabStop at index 1.
     points[1]!.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
-    expect(el.querySelector('.readout')?.textContent?.trim()).toBe('');
+    expect(el.querySelector('.bx-chart-frame-readout')?.textContent?.trim()).toBe('');
     expect(points[1]!.getAttribute('tabindex')).toBe('0');
   });
 
@@ -560,22 +564,22 @@ describe('bx-line-chart', () => {
       await fixture.whenStable();
 
       const xTicks = () => {
-        const ticks = [...el.querySelectorAll('svg.svg > text.tick')];
+        const ticks = [...el.querySelectorAll('svg.bx-chart-svg > text.bx-chart-tick')];
         return ticks.slice(-3).map((t) => t.textContent?.trim());
       };
       expect(xTicks()).toEqual([localTime(t0), localTime(t1), localTime(t2)]);
       expect(xTicks()).toEqual(['07:00', '13:00', '19:00']); // Rome winter: UTC+1
 
-      const points = [...el.querySelectorAll<SVGGElement>('g.datum')];
+      const points = [...el.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
       expect(points[0]!.getAttribute('aria-label')).toBe(`Cell 1, ${localTime(t0)}: 11 mΩ`);
       points[0]!.focus();
       points[0]!.dispatchEvent(new FocusEvent('focus'));
       await fixture.whenStable();
-      expect(el.querySelector('.readout')?.textContent).toContain(
+      expect(el.querySelector('.bx-chart-frame-readout')?.textContent).toContain(
         `Cell 1, ${localTime(t0)}: 11 mΩ`,
       );
 
-      const rows = [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+      const rows = [...el.querySelectorAll('table.bx-chart-frame-data-table tbody tr')].map((r) =>
         [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
       );
       expect(rows).toEqual([
@@ -658,7 +662,7 @@ async function renderCharts() {
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
   const rows = (chart: string) =>
-    [...el.querySelectorAll(`${chart} table.data-table tbody tr`)].map((r) =>
+    [...el.querySelectorAll(`${chart} table.bx-chart-frame-data-table tbody tr`)].map((r) =>
       [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
     );
   return { fixture, host: fixture.componentInstance, el, rows };
@@ -710,7 +714,9 @@ describe('bx-stacked-bar-chart series past six (B-048-T01)', () => {
     );
     // Series 1 has no overlay; series 7 (index 6) has one, so it is not the first series again.
     expect(chartMarks).toContain(CHART_PATTERNS[1]);
-    const swatches = [...el.querySelectorAll('.legend svg.swatch')].map((s) => s.innerHTML);
+    const swatches = [
+      ...el.querySelectorAll('.bx-chart-frame-legend svg.bx-chart-frame-swatch'),
+    ].map((s) => s.innerHTML);
     expect(swatches.length).toBe(11);
     expect(swatches[6]).not.toBe(swatches[0]);
     expect(new Set(swatches).size).toBe(11);
@@ -726,16 +732,14 @@ describe('bx-bar-chart', () => {
     expect(svg.querySelector('desc')?.textContent).toBe(
       'Flights per month: Sep: 4 flights; Oct: 9 flights; Dec: 6 flights.',
     );
-    const bars = [...chart.querySelectorAll<SVGRectElement>('rect.bar')];
+    const bars = [...chart.querySelectorAll<SVGRectElement>('rect.bx-chart-bar')];
     expect(bars).toHaveLength(3);
     const heights = bars.map((r) => Number(r.getAttribute('height')));
     expect(heights[1]).toBeGreaterThan(heights[2]!);
     expect(heights[2]).toBeGreaterThan(heights[0]!);
-    expect([...chart.querySelectorAll('text.value')].map((t) => t.textContent?.trim())).toEqual([
-      '4 flights',
-      '9 flights',
-      '6 flights',
-    ]);
+    expect(
+      [...chart.querySelectorAll('text.bx-chart-value')].map((t) => t.textContent?.trim()),
+    ).toEqual(['4 flights', '9 flights', '6 flights']);
     expect(rows('bx-bar-chart')).toEqual([
       ['Sep', '4'],
       ['Oct', '9'],
@@ -745,17 +749,17 @@ describe('bx-bar-chart', () => {
 
     host.orientation.set('horizontal');
     await fixture.whenStable();
-    const wide = [...chart.querySelectorAll<SVGRectElement>('rect.bar')].map((r) =>
+    const wide = [...chart.querySelectorAll<SVGRectElement>('rect.bx-chart-bar')].map((r) =>
       Number(r.getAttribute('width')),
     );
     expect(wide[1]).toBeGreaterThan(wide[0]!);
 
-    const datums = [...chart.querySelectorAll<SVGGElement>('g.datum')];
+    const datums = [...chart.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
     datums[0]!.dispatchEvent(new FocusEvent('focus'));
     datums[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     await fixture.whenStable();
     expect(datums[2]!.getAttribute('tabindex')).toBe('0');
-    expect(chart.querySelector('.readout')?.textContent).toContain('Dec: 6 flights');
+    expect(chart.querySelector('.bx-chart-frame-readout')?.textContent).toContain('Dec: 6 flights');
     datums[2]!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     expect(host.pickedBar()).toEqual({ label: 'Dec', value: 6 });
 
@@ -767,14 +771,16 @@ describe('bx-bar-chart', () => {
     for (const orientation of ['horizontal', 'vertical'] as const) {
       host.orientation.set(orientation);
       await fixture.whenStable();
-      const base = chart.querySelector('line.baseline')!;
-      const [gain, loss] = [...chart.querySelectorAll<SVGRectElement>('rect.bar')].map((r) => ({
-        x: Number(r.getAttribute('x')),
-        y: Number(r.getAttribute('y')),
-        w: Number(r.getAttribute('width')),
-        h: Number(r.getAttribute('height')),
-      }));
-      const lossLabel = chart.querySelectorAll('text.value')[1]!;
+      const base = chart.querySelector('line.bx-chart-baseline')!;
+      const [gain, loss] = [...chart.querySelectorAll<SVGRectElement>('rect.bx-chart-bar')].map(
+        (r) => ({
+          x: Number(r.getAttribute('x')),
+          y: Number(r.getAttribute('y')),
+          w: Number(r.getAttribute('width')),
+          h: Number(r.getAttribute('height')),
+        }),
+      );
+      const lossLabel = chart.querySelectorAll('text.bx-chart-value')[1]!;
       if (orientation === 'horizontal') {
         const zero = Number(base.getAttribute('x1'));
         expect(gain!.x).toBeCloseTo(zero);
@@ -793,7 +799,7 @@ describe('bx-bar-chart', () => {
     host.bars.set([{ label: 'Bad', value: Number.POSITIVE_INFINITY }]);
     await fixture.whenStable();
     expect(chart.querySelector('svg')).toBeNull();
-    expect(chart.querySelector('.empty')?.textContent?.trim()).toBe('No data');
+    expect(chart.querySelector('.bx-chart-frame-empty')?.textContent?.trim()).toBe('No data');
   });
 });
 
@@ -802,21 +808,22 @@ describe('bx-stacked-bar-chart', () => {
     const { fixture, host, el, rows } = await renderCharts();
     const chart = el.querySelector('bx-stacked-bar-chart')!;
     // negative and non-finite parts count as nothing: alpha 3 + 5, beta 1 + 2
-    expect(chart.querySelectorAll('rect.segment')).toHaveLength(4);
-    expect([...chart.querySelectorAll('text.value')].map((t) => t.textContent?.trim())).toEqual([
-      '8',
-      '3',
-    ]);
+    expect(chart.querySelectorAll('rect.bx-chart-segment')).toHaveLength(4);
+    expect(
+      [...chart.querySelectorAll('text.bx-chart-value')].map((t) => t.textContent?.trim()),
+    ).toEqual(['8', '3']);
     expect(rows('bx-stacked-bar-chart')).toEqual([
       ['alpha', '3', '5', '0', '8'],
       ['beta', '1', '0', '2', '3'],
     ]);
     // series 2 and 3 carry a fill pattern in the bars and in their legend swatch: not colour alone
-    expect(chart.querySelectorAll('svg.svg pattern')).toHaveLength(2);
-    expect(chart.querySelectorAll('rect.overlay')).toHaveLength(2);
-    expect(chart.querySelectorAll('.legend-item')).toHaveLength(3);
-    expect(chart.querySelectorAll('.legend pattern')).toHaveLength(2);
-    const labels = [...chart.querySelectorAll('g.datum')].map((g) => g.getAttribute('aria-label'));
+    expect(chart.querySelectorAll('svg.bx-chart-svg pattern')).toHaveLength(2);
+    expect(chart.querySelectorAll('rect.bx-chart-overlay')).toHaveLength(2);
+    expect(chart.querySelectorAll('.bx-chart-frame-legend-item')).toHaveLength(3);
+    expect(chart.querySelectorAll('.bx-chart-frame-legend pattern')).toHaveLength(2);
+    const labels = [...chart.querySelectorAll('g.bx-chart-datum')].map((g) =>
+      g.getAttribute('aria-label'),
+    );
     expect(labels).toEqual([
       'Open, alpha: 3 (37.5 %)',
       'Done, alpha: 5 (62.5 %)',
@@ -827,7 +834,7 @@ describe('bx-stacked-bar-chart', () => {
     const ids = [...el.querySelectorAll('pattern')].map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
 
-    const datums = [...chart.querySelectorAll<SVGGElement>('g.datum')];
+    const datums = [...chart.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
     datums[3]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     await fixture.whenStable();
     expect(datums[0]!.getAttribute('tabindex')).toBe('0');
@@ -867,12 +874,18 @@ describe('readable bar charts (B-004)', () => {
       host.stacks.set([{ name: 'Open', values: [1, 2] }]);
       await fixture.whenStable();
       const side = orientation === 'vertical' ? 'width' : 'height';
-      for (const r of [...el.querySelectorAll<SVGRectElement>('rect.bar, rect.segment')]) {
+      for (const r of [
+        ...el.querySelectorAll<SVGRectElement>('rect.bx-chart-bar, rect.bx-chart-segment'),
+      ]) {
         expect(Number(r.getAttribute(side)), orientation).toBeLessThanOrEqual(CHART_BAR_MAX);
       }
       const labels = [
-        ...bar.querySelectorAll<SVGTextElement>('g.datum text.cat, g.datum text.tick'),
-        ...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat, svg.svg > text.tick'),
+        ...bar.querySelectorAll<SVGTextElement>(
+          'g.bx-chart-datum text.bx-chart-cat, g.bx-chart-datum text.bx-chart-tick',
+        ),
+        ...stacked.querySelectorAll<SVGTextElement>(
+          'svg.bx-chart-svg > text.bx-chart-cat, svg.bx-chart-svg > text.bx-chart-tick',
+        ),
       ].filter((t) => t.querySelector('title'));
       expect(labels, orientation).toHaveLength(4);
       for (const t of labels) {
@@ -906,7 +919,7 @@ describe('column charts (F-019)', () => {
   it('orients the bar chart as columns: horizontal bands, whole value ticks at the left, 45° category labels', async () => {
     const { fixture, host, el } = await renderCharts();
     const chart = el.querySelector('bx-bar-chart')!;
-    const bars = [...chart.querySelectorAll<SVGRectElement>('rect.bar')];
+    const bars = [...chart.querySelectorAll<SVGRectElement>('rect.bx-chart-bar')];
     expect(bars).toHaveLength(3);
     // the bands run left to right, one equal slot per category
     const xs = bars.map((r) => Number(r.getAttribute('x')));
@@ -914,26 +927,30 @@ describe('column charts (F-019)', () => {
     expect(xs[2]!).toBeGreaterThan(xs[1]!);
     expect(new Set(bars.map((r) => Number(r.getAttribute('width')))).size).toBe(1);
     // short labels in wide bands rotate 45° and end-anchor under their bar
-    const cats = [...chart.querySelectorAll<SVGTextElement>('g.datum text.cat')];
+    const cats = [...chart.querySelectorAll<SVGTextElement>('g.bx-chart-datum text.bx-chart-cat')];
     expect(cats.map((t) => t.textContent?.trim())).toEqual(['Sep', 'Oct', 'Dec']);
     expect(cats.map((t) => t.getAttribute('text-anchor'))).toEqual(['end', 'end', 'end']);
     for (const t of cats) expect(t.getAttribute('transform')).toMatch(/^rotate\(-45 /);
     // the value axis is the left tick column: untransformed, whole numbers on a counts axis
-    const ticks = [...chart.querySelectorAll<SVGTextElement>('svg.svg > text.tick')];
+    const ticks = [
+      ...chart.querySelectorAll<SVGTextElement>('svg.bx-chart-svg > text.bx-chart-tick'),
+    ];
     expect(ticks.length).toBeGreaterThan(0);
     expect(ticks.every((t) => t.getAttribute('transform') === null)).toBe(true);
     expect(ticks.map((t) => t.textContent?.trim())).toEqual(['0', '2', '4', '6', '8', '10']);
     // horizontal bars keep their unrotated left-hand category labels
     host.orientation.set('horizontal');
     await fixture.whenStable();
-    expect(chart.querySelector('text.cat')).toBeNull();
+    expect(chart.querySelector('text.bx-chart-cat')).toBeNull();
     // an invalid orientation reads as the default column, like the other input guards
     host.orientation.set('sideways' as 'vertical');
     await fixture.whenStable();
-    expect(chart.querySelector('g.datum text.cat')?.getAttribute('transform')).toMatch(
-      /^rotate\(-45 /,
+    expect(
+      chart.querySelector('g.bx-chart-datum text.bx-chart-cat')?.getAttribute('transform'),
+    ).toMatch(/^rotate\(-45 /);
+    const xAfter = Number(
+      chart.querySelector<SVGRectElement>('rect.bx-chart-bar')!.getAttribute('x'),
     );
-    const xAfter = Number(chart.querySelector<SVGRectElement>('rect.bar')!.getAttribute('x'));
     expect(xAfter).toBeCloseTo(xs[0]!);
   });
 
@@ -942,9 +959,11 @@ describe('column charts (F-019)', () => {
     const chart = el.querySelector('bx-bar-chart')!;
     host.bars.set(MANY_LONG_LABELS.map((label) => ({ label, value: 3 })));
     await fixture.whenStable();
-    const cats = [...chart.querySelectorAll<SVGTextElement>('g.datum text.cat')];
+    const cats = [...chart.querySelectorAll<SVGTextElement>('g.bx-chart-datum text.bx-chart-cat')];
     expect(cats).toHaveLength(12);
-    const h = Number(chart.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]);
+    const h = Number(
+      chart.querySelector('svg.bx-chart-svg')!.getAttribute('viewBox')!.split(' ')[3],
+    );
     for (const t of cats) {
       const m = /^rotate\(-90 ([\d.]+) ([\d.]+)\)$/.exec(t.getAttribute('transform')!);
       expect(m, t.textContent?.trim()).not.toBeNull();
@@ -963,39 +982,47 @@ describe('column charts (F-019)', () => {
   it('orients the stacked chart as columns with 45° category labels, totals above the stacks, and flips to 90° for long names', async () => {
     const { fixture, host, el } = await renderCharts();
     const stacked = el.querySelector('bx-stacked-bar-chart')!;
-    const segments = [...stacked.querySelectorAll<SVGRectElement>('rect.segment')];
+    const segments = [...stacked.querySelectorAll<SVGRectElement>('rect.bx-chart-segment')];
     expect(segments).toHaveLength(4);
     // alpha's stack sits left of beta's: the bands run horizontally with equal slot widths
     expect(Number(segments[2]!.getAttribute('x'))).toBeGreaterThan(
       Number(segments[0]!.getAttribute('x')),
     );
     expect(new Set(segments.map((r) => Number(r.getAttribute('width')))).size).toBe(1);
-    const cats = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat')];
+    const cats = [
+      ...stacked.querySelectorAll<SVGTextElement>('svg.bx-chart-svg > text.bx-chart-cat'),
+    ];
     expect(cats.map((t) => t.textContent?.trim())).toEqual(['alpha', 'beta']);
     expect(cats.map((t) => t.getAttribute('text-anchor'))).toEqual(['end', 'end']);
     for (const t of cats) expect(t.getAttribute('transform')).toMatch(/^rotate\(-45 /);
     // the value axis stays the untransformed left tick column; totals keep sitting above their stack
-    const ticks = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.tick')];
+    const ticks = [
+      ...stacked.querySelectorAll<SVGTextElement>('svg.bx-chart-svg > text.bx-chart-tick'),
+    ];
     expect(ticks.every((t) => t.getAttribute('transform') === null)).toBe(true);
     expect(
-      [...stacked.querySelectorAll('svg.svg > text.value')].map((t) => t.textContent?.trim()),
+      [...stacked.querySelectorAll('svg.bx-chart-svg > text.bx-chart-value')].map((t) =>
+        t.textContent?.trim(),
+      ),
     ).toEqual(['8', '3']);
     // long category names flip the rotation branch to 90°
     host.categories.set(MANY_LONG_LABELS);
     host.stacks.set([{ name: 'Open', values: [1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6] }]);
     await fixture.whenStable();
-    const upright = [...stacked.querySelectorAll<SVGTextElement>('svg.svg > text.cat')];
+    const upright = [
+      ...stacked.querySelectorAll<SVGTextElement>('svg.bx-chart-svg > text.bx-chart-cat'),
+    ];
     expect(upright).toHaveLength(12);
     for (const t of upright) expect(t.getAttribute('transform')).toMatch(/^rotate\(-90 /);
     // an invalid orientation reads as the default column; horizontal keeps no rotated labels
     host.orientation.set('diagonal' as 'vertical');
     await fixture.whenStable();
-    expect(stacked.querySelector('svg.svg > text.cat')?.getAttribute('transform')).toMatch(
-      /^rotate\(-90 /,
-    );
+    expect(
+      stacked.querySelector('svg.bx-chart-svg > text.bx-chart-cat')?.getAttribute('transform'),
+    ).toMatch(/^rotate\(-90 /);
     host.orientation.set('horizontal');
     await fixture.whenStable();
-    expect(stacked.querySelector('text.cat')).toBeNull();
+    expect(stacked.querySelector('text.bx-chart-cat')).toBeNull();
   });
 
   it('keeps the data table, aria labels, readout and desc identical between the orientations', async () => {
@@ -1005,8 +1032,10 @@ describe('column charts (F-019)', () => {
     const snapshot = () => ({
       barRows: rows('bx-bar-chart'),
       stackedRows: rows('bx-stacked-bar-chart'),
-      barLabels: [...chart.querySelectorAll('g.datum')].map((g) => g.getAttribute('aria-label')),
-      segmentLabels: [...stacked.querySelectorAll('g.datum')].map((g) =>
+      barLabels: [...chart.querySelectorAll('g.bx-chart-datum')].map((g) =>
+        g.getAttribute('aria-label'),
+      ),
+      segmentLabels: [...stacked.querySelectorAll('g.bx-chart-datum')].map((g) =>
         g.getAttribute('aria-label'),
       ),
       barDesc: chart.querySelector('svg desc')?.textContent,
@@ -1014,20 +1043,20 @@ describe('column charts (F-019)', () => {
     });
     host.orientation.set('vertical');
     await fixture.whenStable();
-    const datums = [...chart.querySelectorAll<SVGGElement>('g.datum')];
+    const datums = [...chart.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
     datums[0]!.dispatchEvent(new FocusEvent('focus'));
     await fixture.whenStable();
-    expect(chart.querySelector('.readout')?.textContent).toContain('Sep: 4 flights');
+    expect(chart.querySelector('.bx-chart-frame-readout')?.textContent).toContain('Sep: 4 flights');
     const vertical = snapshot();
-    const verticalReadout = chart.querySelector('.readout')?.textContent;
+    const verticalReadout = chart.querySelector('.bx-chart-frame-readout')?.textContent;
 
     host.orientation.set('horizontal');
     await fixture.whenStable();
     expect(snapshot()).toEqual(vertical);
-    const horizontalDatums = [...chart.querySelectorAll<SVGGElement>('g.datum')];
+    const horizontalDatums = [...chart.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
     horizontalDatums[0]!.dispatchEvent(new FocusEvent('focus'));
     await fixture.whenStable();
-    expect(chart.querySelector('.readout')?.textContent).toBe(verticalReadout);
+    expect(chart.querySelector('.bx-chart-frame-readout')?.textContent).toBe(verticalReadout);
   });
 });
 
@@ -1035,12 +1064,14 @@ describe('bx-donut-chart', () => {
   it('draws shares with percentages and a centre total, and groups the smallest into Other past maxSlices', async () => {
     const { fixture, host, el, rows } = await renderCharts();
     const chart = el.querySelector('bx-donut-chart')!;
-    expect(chart.querySelectorAll('path.slice')).toHaveLength(3);
-    expect(chart.querySelector('text.total')?.textContent?.trim()).toBe('10 packs');
-    expect(chart.querySelector('text.total-label')?.textContent?.trim()).toBe('Totale');
-    expect([...chart.querySelectorAll('.legend-detail')].map((d) => d.textContent?.trim())).toEqual(
-      ['6 packs · 60 %', '3 packs · 30 %', '1 packs · 10 %'],
-    );
+    expect(chart.querySelectorAll('path.bx-chart-slice')).toHaveLength(3);
+    expect(chart.querySelector('text.bx-chart-total')?.textContent?.trim()).toBe('10 packs');
+    expect(chart.querySelector('text.bx-chart-total-label')?.textContent?.trim()).toBe('Totale');
+    expect(
+      [...chart.querySelectorAll('.bx-chart-frame-legend-detail')].map((d) =>
+        d.textContent?.trim(),
+      ),
+    ).toEqual(['6 packs · 60 %', '3 packs · 30 %', '1 packs · 10 %']);
     expect(rows('bx-donut-chart')).toEqual([
       ['Ready', '6', '60 %'],
       ['Storage', '3', '30 %'],
@@ -1063,8 +1094,10 @@ describe('bx-donut-chart', () => {
     // one slice is a whole ring, drawn as two half arcs
     host.slices.set([{ label: 'Only', value: 4 }]);
     await fixture.whenStable();
-    expect(chart.querySelector('path.slice')?.getAttribute('d')?.match(/M/g)).toHaveLength(2);
-    const only = chart.querySelector<SVGGElement>('g.datum')!;
+    expect(chart.querySelector('path.bx-chart-slice')?.getAttribute('d')?.match(/M/g)).toHaveLength(
+      2,
+    );
+    const only = chart.querySelector<SVGGElement>('g.bx-chart-datum')!;
     only.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(host.pickedSlice()).toEqual({ label: 'Only', value: 4, tone: 'accent' });
 
@@ -1088,8 +1121,9 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     ] as const;
     for (const [selector, text, picked] of cases) {
       const chart = el.querySelector(selector)!;
-      const item = chart.querySelectorAll<SVGGElement>('g.datum')[1]!;
-      const readout = () => chart.querySelector('.readout')?.textContent?.trim() || null;
+      const item = chart.querySelectorAll<SVGGElement>('g.bx-chart-datum')[1]!;
+      const readout = () =>
+        chart.querySelector('.bx-chart-frame-readout')?.textContent?.trim() || null;
       item.dispatchEvent(new MouseEvent('mouseenter'));
       await fixture.whenStable();
       expect(readout(), selector).toBe(text);
@@ -1113,34 +1147,38 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     const { fixture, el } = await renderCharts();
     // Donut chart: hide first slice -> total decreases and legend button marks aria-pressed="false"
     const donut = el.querySelector('bx-donut-chart')!;
-    const donutBtns = () => [...donut.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    const donutBtns = () => [
+      ...donut.querySelectorAll<HTMLButtonElement>('.bx-chart-frame-legend-btn'),
+    ];
     expect(donutBtns().length).toBe(3);
-    const initialTotal = donut.querySelector('text.total')?.textContent?.trim();
+    const initialTotal = donut.querySelector('text.bx-chart-total')?.textContent?.trim();
     donutBtns()[0]!.click();
     await fixture.whenStable();
     expect(donutBtns()[0]!.getAttribute('aria-pressed')).toBe('false');
-    expect(donut.querySelector('text.total')?.textContent?.trim()).not.toBe(initialTotal);
+    expect(donut.querySelector('text.bx-chart-total')?.textContent?.trim()).not.toBe(initialTotal);
     // Hiding all slices shows empty state while keeping legend buttons clickable to restore
     donutBtns()[1]!.click();
     donutBtns()[2]!.click();
     await fixture.whenStable();
-    expect(donut.querySelector('svg.svg')).toBeNull();
+    expect(donut.querySelector('svg.bx-chart-svg')).toBeNull();
     expect(donutBtns().length).toBe(3);
     donutBtns()[0]!.click();
     await fixture.whenStable();
-    expect(donut.querySelector('svg.svg')).not.toBeNull();
+    expect(donut.querySelector('svg.bx-chart-svg')).not.toBeNull();
 
     // Stacked bar chart: hide first series -> segments decrease and restore on second click
     const stacked = el.querySelector('bx-stacked-bar-chart')!;
-    const stackedBtns = () => [...stacked.querySelectorAll<HTMLButtonElement>('.legend-btn')];
-    const beforeSegs = stacked.querySelectorAll('g.datum').length;
+    const stackedBtns = () => [
+      ...stacked.querySelectorAll<HTMLButtonElement>('.bx-chart-frame-legend-btn'),
+    ];
+    const beforeSegs = stacked.querySelectorAll('g.bx-chart-datum').length;
     stackedBtns()[0]!.click();
     await fixture.whenStable();
     expect(stackedBtns()[0]!.getAttribute('aria-pressed')).toBe('false');
-    expect(stacked.querySelectorAll('g.datum').length).toBeLessThan(beforeSegs);
+    expect(stacked.querySelectorAll('g.bx-chart-datum').length).toBeLessThan(beforeSegs);
     stackedBtns()[0]!.click();
     await fixture.whenStable();
-    expect(stacked.querySelectorAll('g.datum').length).toBe(beforeSegs);
+    expect(stacked.querySelectorAll('g.bx-chart-datum').length).toBe(beforeSegs);
   });
 
   it('toggles multi-series line chart legends on and off without affecting bands (F-028-T02)', async () => {
@@ -1163,21 +1201,21 @@ describe('bar, stacked bar and donut pointer and focus', () => {
     ]);
     host.bands.set([{ min: 1, max: 3, label: 'Target' }]);
     await fixture.whenStable();
-    const btns = () => [...el.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    const btns = () => [...el.querySelectorAll<HTMLButtonElement>('.bx-chart-frame-legend-btn')];
     expect(btns().length).toBe(3);
-    expect(el.querySelectorAll('path.line').length).toBe(2);
+    expect(el.querySelectorAll('path.bx-chart-line').length).toBe(2);
     // Hide series A
     btns()[0]!.click();
     await fixture.whenStable();
-    expect(el.querySelectorAll('path.line').length).toBe(1);
+    expect(el.querySelectorAll('path.bx-chart-line').length).toBe(1);
     // Clicking the band legend entry is a no-op
     btns()[2]!.click();
     await fixture.whenStable();
-    expect(el.querySelectorAll('path.line').length).toBe(1);
+    expect(el.querySelectorAll('path.bx-chart-line').length).toBe(1);
     // Restore series A
     btns()[0]!.click();
     await fixture.whenStable();
-    expect(el.querySelectorAll('path.line').length).toBe(2);
+    expect(el.querySelectorAll('path.bx-chart-line').length).toBe(2);
   });
 });
 
@@ -1198,9 +1236,9 @@ describe('BxLineChart fullPointTime (F-069-T01)', () => {
       },
     ]);
     await fixture.whenStable();
-    const label = () => el.querySelector('g.datum')!.getAttribute('aria-label');
+    const label = () => el.querySelector('g.bx-chart-datum')!.getAttribute('aria-label');
     const rows = () =>
-      [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+      [...el.querySelectorAll('table.bx-chart-frame-data-table tbody tr')].map((r) =>
         [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
       );
     expect(label()).toBe('Cell 1, 11-20: 11 mΩ');
@@ -1212,7 +1250,9 @@ describe('BxLineChart fullPointTime (F-069-T01)', () => {
       ['2026-11-20 09:05', '11'],
       ['2026-11-27 18:30', '12'],
     ]);
-    const ticks = [...el.querySelectorAll('svg.svg > text.tick')].map((t) => t.textContent?.trim());
+    const ticks = [...el.querySelectorAll('svg.bx-chart-svg > text.bx-chart-tick')].map((t) =>
+      t.textContent?.trim(),
+    );
     expect(ticks.some((t) => t === '11-20')).toBe(true);
     expect(ticks.some((t) => t?.includes('09:05'))).toBe(false);
   });

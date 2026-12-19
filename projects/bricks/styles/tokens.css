@@ -91,6 +91,8 @@
   --bx-ring-meter-size-sm: 24px;
   --bx-ring-meter-font-size: var(--bx-font-size-xs);
   --bx-ring-meter-track: var(--bx-border);
+  --bx-heartbeat-trace-inline-size: 120px;
+  --bx-heartbeat-trace-block-size: 24px;
   --bx-disclosure-fg: var(--bx-text);
   --bx-disclosure-indent: var(--bx-space-5);
   --bx-alert-fg: var(--bx-text);
@@ -200,7 +202,29 @@
   --bx-data-table-padding: var(--bx-space-2) var(--bx-space-3);
   --bx-data-table-sort: var(--bx-accent);
   --bx-filter-bar-gap: var(--bx-space-3);
+  --bx-terminal-bg: var(--bx-surface-sunken);
+  --bx-terminal-fg: var(--bx-text);
+  --bx-terminal-cursor: var(--bx-accent);
+  --bx-terminal-selection: var(--bx-border);
+  --bx-terminal-font: var(--bx-font-mono);
+  --bx-terminal-black: var(--bx-border);
+  --bx-terminal-red: var(--bx-danger);
+  --bx-terminal-green: var(--bx-ok);
+  --bx-terminal-yellow: var(--bx-warn);
+  --bx-terminal-blue: var(--bx-series-blue);
+  --bx-terminal-magenta: var(--bx-series-violet);
+  --bx-terminal-cyan: var(--bx-info);
+  --bx-terminal-white: var(--bx-text-muted);
+  --bx-terminal-bright-black: var(--bx-text-muted);
+  --bx-terminal-bright-red: var(--bx-danger);
+  --bx-terminal-bright-green: var(--bx-ok);
+  --bx-terminal-bright-yellow: var(--bx-warn);
+  --bx-terminal-bright-blue: var(--bx-series-blue);
+  --bx-terminal-bright-magenta: var(--bx-series-violet);
+  --bx-terminal-bright-cyan: var(--bx-info);
+  --bx-terminal-bright-white: var(--bx-text);
   --bx-river-max-height: 70vh;
   --bx-river-column: 16.5rem;
   --bx-river-gap: 2.5rem;
+  --bx-topology-map-height: 16rem;
 }

@@ -12,21 +12,21 @@ let nextFieldId = 0;
 @Component({
   selector: 'bx-form-field',
   template: `
-    <div class="field">
-      <label class="label">
-        <span class="text">
+    <div class="bx-form-field-field">
+      <label class="bx-form-field-label">
+        <span class="bx-form-field-text">
           {{ label() }}
           @if (required()) {
-            <span class="required" aria-hidden="true">*</span>
+            <span class="bx-form-field-required" aria-hidden="true">*</span>
           }
         </span>
         <ng-content />
       </label>
       @if (hint()) {
-        <p class="hint" [id]="hintId">{{ hint() }}</p>
+        <p class="bx-form-field-hint" [id]="hintId">{{ hint() }}</p>
       }
       @if (error()) {
-        <p class="error" [id]="errorId" role="alert">{{ error() }}</p>
+        <p class="bx-form-field-error" [id]="errorId" role="alert">{{ error() }}</p>
       }
     </div>
   `,
@@ -35,31 +35,31 @@ let nextFieldId = 0;
       display: block;
       min-inline-size: 0;
     }
-    .field,
-    .label {
+    .bx-form-field-field,
+    .bx-form-field-label {
       display: flex;
       flex-direction: column;
       gap: var(--bx-form-field-gap);
       min-inline-size: 0;
     }
-    .text {
+    .bx-form-field-text {
       color: var(--bx-form-field-label);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
     }
-    .required {
+    .bx-form-field-required {
       color: var(--bx-form-field-required);
     }
-    .hint,
-    .error {
+    .bx-form-field-hint,
+    .bx-form-field-error {
       margin: 0;
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
     }
-    .hint {
+    .bx-form-field-hint {
       color: var(--bx-form-field-hint);
     }
-    .error {
+    .bx-form-field-error {
       color: var(--bx-form-field-error);
     }
   `,

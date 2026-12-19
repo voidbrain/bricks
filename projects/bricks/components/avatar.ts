@@ -30,7 +30,7 @@ function initialsOf(name: string): string {
   template: `
     @if (showImage()) {
       <img
-        class="image"
+        class="bx-avatar-image"
         [src]="src()"
         [alt]="decorative() ? '' : name()"
         width="32"
@@ -40,7 +40,7 @@ function initialsOf(name: string): string {
         (error)="failed.set(true)"
       />
     } @else {
-      <span class="initials" aria-hidden="true">{{ initials() }}</span>
+      <span class="bx-avatar-initials" aria-hidden="true">{{ initials() }}</span>
     }
   `,
   styles: `
@@ -63,16 +63,16 @@ function initialsOf(name: string): string {
     :host([data-size='md']) {
       --size: var(--bx-avatar-size-md);
     }
-    .image {
+    .bx-avatar-image {
       display: block;
       inline-size: 100%;
       block-size: 100%;
       object-fit: cover;
     }
-    :host([data-pixelated]) .image {
+    :host([data-pixelated]) .bx-avatar-image {
       image-rendering: pixelated;
     }
-    .initials {
+    .bx-avatar-initials {
       font-size: calc(var(--size) * 0.45);
       font-weight: var(--bx-font-weight-bold);
       line-height: 1;

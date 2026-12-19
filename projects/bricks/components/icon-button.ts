@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { BxIcon } from './icon';
+import { clipBounds } from './clip-bounds';
 import type { ButtonSize } from './button';
 
 export const ICON_BUTTON_KINDS = ['button', 'toggle', 'switch'] as const;
@@ -38,7 +39,7 @@ let nextId = 0;
   template: `
     <button
       type="button"
-      class="icon-button"
+      class="bx-icon-button"
       [attr.data-size]="size()"
       [attr.data-on]="kind() !== 'button' && on() ? '' : null"
       [attr.role]="kind() === 'switch' ? 'switch' : null"
@@ -53,7 +54,7 @@ let nextId = 0;
     </button>
     <span
       #tip
-      class="tip"
+      class="bx-icon-button-tip"
       role="tooltip"
       [id]="tipId"
       [hidden]="!tipShown()"
@@ -67,7 +68,7 @@ let nextId = 0;
       position: relative;
       display: inline-block;
     }
-    .icon-button {
+    .bx-icon-button {
       box-sizing: border-box;
       position: relative;
       display: inline-flex;
@@ -83,24 +84,24 @@ let nextId = 0;
       font: inherit;
       cursor: pointer;
     }
-    .icon-button[data-size='sm'] {
+    .bx-icon-button[data-size='sm'] {
       min-inline-size: 24px;
       min-block-size: 24px;
       --bx-icon-size: 16px;
     }
     @media (pointer: coarse) {
-      .icon-button,
-      .icon-button[data-size='sm'] {
+      .bx-icon-button,
+      .bx-icon-button[data-size='sm'] {
         min-inline-size: 44px;
         min-block-size: 44px;
       }
     }
-    .icon-button[data-on] {
+    .bx-icon-button[data-on] {
       background: var(--bx-accent);
       border-color: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .icon-button[data-on]::after {
+    .bx-icon-button[data-on]::after {
       content: '';
       position: absolute;
       inset-inline: 25%;
@@ -109,11 +110,11 @@ let nextId = 0;
       border-radius: 1px;
       background: currentColor;
     }
-    .icon-button[aria-disabled='true'] {
+    .bx-icon-button[aria-disabled='true'] {
       opacity: 0.5;
       cursor: not-allowed;
     }
-    .tip {
+    .bx-icon-button-tip {
       position: absolute;
       z-index: 1;
       inset-block-start: calc(100% + var(--bx-space-1));
@@ -127,7 +128,7 @@ let nextId = 0;
       font-size: var(--bx-font-size-sm);
       line-height: var(--bx-line-height-tight);
     }
-    .tip[hidden] {
+    .bx-icon-button-tip[hidden] {
       display: none;
     }
   `,
@@ -163,15 +164,7 @@ export class BxIconButton {
 
   /** Puts the tooltip inside the nearest clipping container and the screen (B-038). */
   private place(tip: HTMLElement): void {
-    let start = 0;
-    let end = document.documentElement.clientWidth;
-    for (let el = this.host.parentElement; el; el = el.parentElement) {
-      if (getComputedStyle(el).overflowX === 'visible') continue;
-      const r = el.getBoundingClientRect();
-      start = Math.max(start, r.left + el.clientLeft);
-      end = Math.min(end, r.left + el.clientLeft + el.clientWidth);
-      break;
-    }
+    const { start, end } = clipBounds(this.host);
     const host = this.host.getBoundingClientRect();
     const width = Math.min(tip.offsetWidth, end - start);
     const atEnd = host.left + host.width / 2 > (start + end) / 2;

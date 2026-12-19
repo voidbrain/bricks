@@ -13,7 +13,7 @@ export type BadgeAppearance = (typeof BADGE_APPEARANCES)[number];
 @Component({
   selector: 'bx-badge',
   host: { '[attr.data-tone]': 'tone()', '[attr.data-appearance]': 'appearance()' },
-  template: `<span class="badge" [attr.role]="live() ? 'status' : null"><ng-content /></span>`,
+  template: `<span class="bx-badge" [attr.role]="live() ? 'status' : null"><ng-content /></span>`,
   styles: `
     :host {
       display: inline-block;
@@ -41,10 +41,10 @@ export type BadgeAppearance = (typeof BADGE_APPEARANCES)[number];
       --on-tone: var(--bx-text);
       --outline-tone: var(--bx-text-muted);
     }
-    :host([data-tone='neutral']) .badge {
+    :host([data-tone='neutral']) .bx-badge {
       border-color: var(--bx-border);
     }
-    .badge {
+    .bx-badge {
       display: inline-block;
       padding: var(--bx-badge-padding);
       border-radius: var(--bx-badge-radius);
@@ -55,13 +55,13 @@ export type BadgeAppearance = (typeof BADGE_APPEARANCES)[number];
       letter-spacing: 0.5px;
       border: var(--bx-line-width) solid transparent;
     }
-    :host([data-appearance='outline']) .badge,
-    :host([data-appearance='dashed']) .badge {
+    :host([data-appearance='outline']) .bx-badge,
+    :host([data-appearance='dashed']) .bx-badge {
       background: var(--bx-badge-outline-bg);
       border-color: var(--outline-tone, var(--tone));
       color: var(--outline-tone, var(--tone));
     }
-    :host([data-appearance='dashed']) .badge {
+    :host([data-appearance='dashed']) .bx-badge {
       border-style: dashed;
     }
   `,

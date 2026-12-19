@@ -53,9 +53,9 @@ function sortBucket(
   selector: 'bx-combobox',
   imports: [BxListbox],
   template: `
-    <div class="field">
+    <div class="bx-combobox-field">
       <input
-        class="input"
+        class="bx-combobox-input"
         type="text"
         role="combobox"
         autocomplete="off"
@@ -76,12 +76,12 @@ function sortBucket(
         (blur)="onBlur()"
       />
       @if (open()) {
-        <div class="popup">
+        <div class="bx-combobox-popup">
           @if (sortable()) {
-            <div class="sort-bar" role="group" [attr.aria-label]="sortLabel()">
+            <div class="bx-combobox-sort-bar" role="group" [attr.aria-label]="sortLabel()">
               <button
                 type="button"
-                class="sort-btn"
+                class="bx-combobox-sort-btn"
                 [attr.aria-pressed]="sort() === 'given'"
                 (pointerdown)="$event.preventDefault()"
                 (click)="setSort('given')"
@@ -90,7 +90,7 @@ function sortBucket(
               </button>
               <button
                 type="button"
-                class="sort-btn"
+                class="bx-combobox-sort-btn"
                 [attr.aria-pressed]="sort() === 'alpha'"
                 (pointerdown)="$event.preventDefault()"
                 (click)="setSort('alpha')"
@@ -100,7 +100,7 @@ function sortBucket(
               @if (hasRanks()) {
                 <button
                   type="button"
-                  class="sort-btn"
+                  class="bx-combobox-sort-btn"
                   [attr.aria-pressed]="sort() === 'rank'"
                   (pointerdown)="$event.preventDefault()"
                   (click)="setSort('rank')"
@@ -119,7 +119,7 @@ function sortBucket(
               (pick)="pickOption($event)"
             />
           } @else {
-            <p class="empty" role="status">{{ emptyText() }}</p>
+            <p class="bx-combobox-empty" role="status">{{ emptyText() }}</p>
           }
         </div>
       }
@@ -131,14 +131,14 @@ function sortBucket(
       min-inline-size: 0;
       max-inline-size: 100%;
     }
-    .field {
+    .bx-combobox-field {
       position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--bx-space-1);
       min-inline-size: 0;
     }
-    .input {
+    .bx-combobox-input {
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
@@ -152,19 +152,19 @@ function sortBucket(
       font-size: var(--bx-font-size-md);
       line-height: var(--bx-line-height-tight);
     }
-    .input::placeholder {
+    .bx-combobox-input::placeholder {
       color: var(--bx-text-muted);
       opacity: 1;
     }
-    .input[aria-invalid='true'] {
+    .bx-combobox-input[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
-    .input:disabled {
+    .bx-combobox-input:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
     /* An overlay, never in flow: opening the popup moves nothing below it (B-002). */
-    .popup {
+    .bx-combobox-popup {
       position: absolute;
       inset-block-start: calc(100% + var(--bx-space-1));
       inset-inline: 0;
@@ -179,12 +179,12 @@ function sortBucket(
       border-radius: var(--bx-radius);
       background: var(--bx-listbox-bg);
     }
-    .sort-bar {
+    .bx-combobox-sort-bar {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-1);
     }
-    .sort-btn {
+    .bx-combobox-sort-btn {
       min-block-size: 24px;
       padding: var(--bx-control-padding-sm);
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -196,12 +196,12 @@ function sortBucket(
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
-    .sort-btn[aria-pressed='true'] {
+    .bx-combobox-sort-btn[aria-pressed='true'] {
       border-color: var(--bx-accent);
       background: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .empty {
+    .bx-combobox-empty {
       margin: 0;
       padding: var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-listbox-border);

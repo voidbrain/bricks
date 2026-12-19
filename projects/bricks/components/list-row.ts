@@ -13,15 +13,15 @@ import { BxIcon } from './icon';
   imports: [BxIcon, NgTemplateOutlet],
   template: `
     <div
-      class="row"
-      [class.active]="active()"
-      [class.in-view]="inView()"
+      class="bx-list-row-row"
+      [class.bx-list-row-active]="active()"
+      [class.bx-list-row-in-view]="inView()"
       [attr.aria-current]="!interactive() && inView() ? 'location' : null"
     >
       @if (interactive()) {
         <button
           type="button"
-          class="main"
+          class="bx-list-row-main"
           [attr.aria-pressed]="active()"
           [attr.aria-current]="inView() ? 'location' : null"
           (click)="rowSelect.emit()"
@@ -29,16 +29,16 @@ import { BxIcon } from './icon';
           <ng-container *ngTemplateOutlet="body" />
         </button>
       } @else {
-        <div class="main"><ng-container *ngTemplateOutlet="body" /></div>
+        <div class="bx-list-row-main"><ng-container *ngTemplateOutlet="body" /></div>
       }
-      <span class="trailing"><ng-content select="[bx-list-row-trailing]" /></span>
+      <span class="bx-list-row-trailing"><ng-content select="[bx-list-row-trailing]" /></span>
     </div>
     <ng-template #body>
-      <span class="leading"><ng-content select="[bx-list-row-leading]" />@if (icon()) {<bx-icon [name]="icon()" />}</span>
-      <span class="text">
-        <span class="label">{{ label() }}</span>
+      <span class="bx-list-row-leading"><ng-content select="[bx-list-row-leading]" />@if (icon()) {<bx-icon [name]="icon()" />}</span>
+      <span class="bx-list-row-text">
+        <span class="bx-list-row-label">{{ label() }}</span>
         @if (detail()) {
-          <span class="detail">{{ detail() }}</span>
+          <span class="bx-list-row-detail">{{ detail() }}</span>
         }
       </span>
     </ng-template>
@@ -48,7 +48,7 @@ import { BxIcon } from './icon';
       display: block;
       min-inline-size: 0;
     }
-    .row {
+    .bx-list-row-row {
       display: flex;
       align-items: center;
       gap: var(--bx-list-row-gap);
@@ -58,14 +58,14 @@ import { BxIcon } from './icon';
       background: var(--bx-list-row-bg);
       transition: border-color var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .row.active {
+    .bx-list-row-row.bx-list-row-active {
       border-color: var(--bx-list-row-active);
       background: color-mix(in srgb, var(--bx-list-row-active) 12%, var(--bx-list-row-bg));
     }
-    .row.in-view {
+    .bx-list-row-row.bx-list-row-in-view {
       box-shadow: inset 3px 0 0 var(--bx-accent);
     }
-    .main {
+    .bx-list-row-main {
       flex: 1;
       min-inline-size: 0;
       display: flex;
@@ -78,43 +78,43 @@ import { BxIcon } from './icon';
       font: inherit;
       text-align: start;
     }
-    button.main {
+    button.bx-list-row-main {
       cursor: pointer;
     }
-    .leading {
+    .bx-list-row-leading {
       display: inline-flex;
       align-items: center;
       flex: none;
       color: var(--bx-text-muted);
     }
-    .leading:empty {
+    .bx-list-row-leading:empty {
       display: none;
     }
-    .text {
+    .bx-list-row-text {
       display: grid;
       gap: 2px;
       min-inline-size: 0;
     }
-    .label {
+    .bx-list-row-label {
       font-weight: var(--bx-font-weight-medium);
       overflow-wrap: anywhere;
     }
-    .detail {
+    .bx-list-row-detail {
       color: var(--bx-list-row-detail);
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
     }
-    .trailing {
+    .bx-list-row-trailing {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-2);
       flex: none;
     }
-    .trailing:empty {
+    .bx-list-row-trailing:empty {
       display: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .row {
+      .bx-list-row-row {
         transition: none;
       }
     }

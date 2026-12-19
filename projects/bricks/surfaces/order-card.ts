@@ -44,34 +44,34 @@ export function orderAnswer(
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-order-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
-        <p class="prompt">{{ p.prompt }}</p>
+        <p class="bx-order-card-prompt">{{ p.prompt }}</p>
         <bx-sortable-list
           [label]="p.prompt"
           [items]="p.items"
           [labels]="l.list"
           (orderChange)="current.set($event)"
         />
-        <bx-button class="send" variant="primary" [disabled]="!answer()" (pressed)="send()">
+        <bx-button class="bx-order-card-send" variant="primary" [disabled]="!answer()" (pressed)="send()">
           {{ l.send }}
         </bx-button>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-order-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-order-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .prompt {
+    .bx-order-card-prompt {
       margin: 0;
       font-size: var(--bx-font-size-md);
     }
-    .muted {
+    .bx-order-card-muted {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);

@@ -21,14 +21,16 @@ let nextDialogId = 0;
  * `side` makes it a non-modal side sheet for a detail beside the page (F-006-T21): opened with `show`, so the page
  * stays usable; docked to the inline end, `--bx-dialog-side-width` wide, with a resize handle (a vertical separator
  * named `resizeLabel`: drag it, or the arrow keys, Home and End); full width at phone width; Escape inside it closes it.
+ * `sideWidth` tells the host the sheet's width in px when it opens and on each change of the handle (F-006-T26), so
+ * the host can make room beside it; at phone width the sheet is drawn full width whatever the value.
  */
 @Component({
   selector: 'bx-dialog',
   template: `
     <dialog
       #dlg
-      class="dialog"
-      [class.side]="side()"
+      class="bx-dialog"
+      [class.bx-dialog-side]="side()"
       [style.--bx-dialog-side-width.px]="width()"
       [attr.aria-labelledby]="heading() ? headingId : null"
       [attr.aria-label]="heading() ? null : label()"
@@ -38,7 +40,7 @@ let nextDialogId = 0;
     >
       @if (side()) {
         <div
-          class="handle"
+          class="bx-dialog-handle"
           role="separator"
           tabindex="0"
           aria-orientation="vertical"
@@ -51,12 +53,12 @@ let nextDialogId = 0;
           (pointermove)="onHandleMove($event)"
         ></div>
       }
-      <div class="box">
+      <div class="bx-dialog-box">
         @if (heading()) {
-          <h2 class="heading" [id]="headingId">{{ heading() }}</h2>
+          <h2 class="bx-dialog-heading" [id]="headingId">{{ heading() }}</h2>
         }
-        <div class="body"><ng-content /></div>
-        <div class="actions"><ng-content select="[bx-dialog-actions]" /></div>
+        <div class="bx-dialog-body"><ng-content /></div>
+        <div class="bx-dialog-actions"><ng-content select="[bx-dialog-actions]" /></div>
       </div>
     </dialog>
   `,
@@ -64,7 +66,7 @@ let nextDialogId = 0;
     :host {
       display: contents;
     }
-    .dialog {
+    .bx-dialog {
       padding: 0;
       border: 0;
       background: transparent;
@@ -72,7 +74,7 @@ let nextDialogId = 0;
       inline-size: min(var(--bx-dialog-width), calc(100vw - 2 * var(--bx-space-4)));
       max-inline-size: none;
     }
-    .dialog.side {
+    .bx-dialog.bx-dialog-side {
       position: fixed;
       inset-block: 0;
       inset-inline: auto 0;
@@ -82,7 +84,7 @@ let nextDialogId = 0;
       block-size: 100%;
       max-block-size: none;
     }
-    .side .box {
+    .bx-dialog-side .bx-dialog-box {
       box-sizing: border-box;
       block-size: 100%;
       overflow: auto;
@@ -91,7 +93,7 @@ let nextDialogId = 0;
       border-inline-end: 0;
       border-radius: 0;
     }
-    .handle {
+    .bx-dialog-handle {
       position: absolute;
       inset-block: 0;
       inset-inline-start: calc(-1 * var(--bx-space-3));
@@ -99,22 +101,22 @@ let nextDialogId = 0;
       cursor: col-resize;
       touch-action: none;
     }
-    .handle:focus-visible {
+    .bx-dialog-handle:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
     @media (max-width: 479.98px) {
-      .dialog.side {
+      .bx-dialog.bx-dialog-side {
         inline-size: 100%;
       }
-      .handle {
+      .bx-dialog-handle {
         display: none;
       }
     }
-    .dialog::backdrop {
+    .bx-dialog::backdrop {
       background: var(--bx-dialog-backdrop);
     }
-    .box {
+    .bx-dialog-box {
       display: grid;
       gap: var(--bx-dialog-gap);
       padding: var(--bx-dialog-padding);
@@ -122,23 +124,23 @@ let nextDialogId = 0;
       border-radius: var(--bx-dialog-radius);
       background: var(--bx-dialog-bg);
     }
-    .heading {
+    .bx-dialog-heading {
       margin: 0;
       font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-lg);
       line-height: var(--bx-line-height-tight);
     }
-    .body {
+    .bx-dialog-body {
       min-inline-size: 0;
       overflow-wrap: anywhere;
     }
-    .actions {
+    .bx-dialog-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--bx-space-2);
     }
-    .actions:empty {
+    .bx-dialog-actions:empty {
       display: none;
     }
   `,
@@ -151,6 +153,8 @@ export class BxDialog {
   readonly side = input(false, { transform: booleanAttribute });
   readonly resizeLabel = input('Resize');
   readonly closed = output<void>();
+  /** The side sheet's width in px, when it opens and on each change; a modal dialog never emits it. */
+  readonly sideWidth = output<number>();
 
   protected readonly minWidth = 280;
   protected readonly width = signal<number | null>(null);
@@ -171,7 +175,10 @@ export class BxDialog {
           this.maxWidth.set(
             Math.max(this.minWidth, (el.ownerDocument.defaultView?.innerWidth ?? 0) - 48),
           );
-          this.width.set(this.clamp(el.getBoundingClientRect().width));
+          // Opening always tells the width, even the one it had when it last closed.
+          const width = this.clamp(el.getBoundingClientRect().width);
+          this.width.set(width);
+          this.sideWidth.emit(width);
         } else {
           el.showModal();
         }
@@ -206,7 +213,7 @@ export class BxDialog {
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    this.width.set(this.clamp(next));
+    this.setWidth(next);
   }
 
   protected onHandleDown(event: PointerEvent): void {
@@ -217,7 +224,7 @@ export class BxDialog {
     const handle = event.target as HTMLElement;
     if (!handle.hasPointerCapture?.(event.pointerId)) return;
     const box = this.dialog().nativeElement.getBoundingClientRect();
-    this.width.set(this.clamp(this.rtl() ? event.clientX - box.left : box.right - event.clientX));
+    this.setWidth(this.rtl() ? event.clientX - box.left : box.right - event.clientX);
   }
 
   private rtl(): boolean {
@@ -226,6 +233,13 @@ export class BxDialog {
 
   private clamp(width: number): number {
     return Math.round(Math.min(this.maxWidth(), Math.max(this.minWidth, width)));
+  }
+
+  private setWidth(width: number): void {
+    const next = this.clamp(width);
+    if (next === this.width()) return;
+    this.width.set(next);
+    this.sideWidth.emit(next);
   }
 
   protected onClose(): void {

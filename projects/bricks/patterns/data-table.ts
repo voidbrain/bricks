@@ -39,7 +39,10 @@ export interface TableLinkCell {
 
 export interface TableActionItem {
   readonly id: string;
+  /** The button's visible text, and its accessible name unless `name` gives one. */
   readonly label: string;
+  /** F-044-T04: the button's accessible name when the short `label` does not say what it acts on ("Open Local core"); start it with the label. */
+  readonly name?: string;
   readonly tone?: 'accent' | 'danger' | 'neutral';
 }
 
@@ -76,8 +79,27 @@ export interface TableMeterCell {
   readonly colorToken?: string;
 }
 
+/** F-044-T05: a mark after a text cell's text: a short glyph or word, named by `name` for screen readers and on hover. */
+export interface TableTextMark {
+  readonly glyph: string;
+  readonly name: string;
+}
+
+/**
+ * F-044-T05: text that keeps a longer form: `label` is the visible text (it sorts the cell unless the row's `sort`
+ * says otherwise), `hint` the full form as its title and a visually hidden line, `marks` follow the text, each
+ * named. Without a hint or marks it draws as a string cell does.
+ */
+export interface TableTextCell {
+  readonly kind: 'text';
+  readonly label: string;
+  readonly hint?: string;
+  readonly marks?: readonly TableTextMark[];
+}
+
 export type TableCell =
   | string
+  | TableTextCell
   | TableIconCell
   | TableMarkCell
   | TableLinkCell
@@ -139,12 +161,19 @@ function cellSortText(cell: TableCell | undefined): string {
   if (typeof cell === 'string') return cell;
   if (cell.kind === 'icon') return cell.name;
   if (cell.kind === 'mark') return cell.label ?? cell.state;
-  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter') return cell.label;
+  if (cell.kind === 'link' || cell.kind === 'area' || cell.kind === 'meter' || cell.kind === 'text')
+    return cell.label;
   return cell.actions.map((a) => a.label).join(' ');
 }
 
 function cellSortKey(cell: TableCell | undefined): string | number {
   return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
+}
+
+/** The text of a cell that draws as a string: a string, or a text cell with no hint and no marks; else null. */
+function plainText(cell: TableCell | undefined): string | null {
+  if (cell === undefined || typeof cell === 'string') return cell ?? '';
+  return cell.kind === 'text' && cell.hint === undefined && !cell.marks?.length ? cell.label : null;
 }
 
 function tokenColor(token: string | undefined): string | null {
@@ -162,8 +191,8 @@ function tokenColor(token: string | undefined): string | null {
   imports: [BxIcon, BxMeter, NgTemplateOutlet],
   template: `
     <!-- B-009: focusable so a keyboard user can scroll a table wider than its box -->
-    <div class="scroll" tabindex="0" role="region" [attr.aria-label]="label()">
-      <table class="table" [attr.aria-label]="label()">
+    <div class="bx-data-table-scroll" tabindex="0" role="region" [attr.aria-label]="label()">
+      <table class="bx-data-table-table" [attr.aria-label]="label()">
         <thead>
           <tr>
             @for (column of columns(); track column.id) {
@@ -181,7 +210,7 @@ function tokenColor(token: string | undefined): string | null {
                 @if (column.sortable || column.order) {
                   <button
                     type="button"
-                    class="sort"
+                    class="bx-data-table-sort"
                     [attr.title]="column.icon ? null : (column.hint ?? null)"
                     [attr.aria-describedby]="column.hint ? hintId(column.id) : null"
                     (click)="cycleSort(column)"
@@ -198,7 +227,7 @@ function tokenColor(token: string | undefined): string | null {
                 } @else if (column.hint || column.icon) {
                   <!-- F-044-T06: an icon head takes focus, so its tooltip shows from the keyboard too. -->
                   <span
-                    class="hint-head"
+                    class="bx-data-table-hint-head"
                     tabindex="0"
                     [attr.title]="column.icon ? null : column.hint"
                     [attr.aria-describedby]="column.hint ? hintId(column.id) : null"
@@ -209,7 +238,7 @@ function tokenColor(token: string | undefined): string | null {
                   <ng-container *ngTemplateOutlet="headLabel; context: { $implicit: column }" />
                 }
                 @if (column.hint) {
-                  <span class="sr-only" [id]="hintId(column.id)">{{ column.hint }}</span>
+                  <span class="bx-data-table-sr-only" [id]="hintId(column.id)">{{ column.hint }}</span>
                 }
               </th>
             }
@@ -228,7 +257,7 @@ function tokenColor(token: string | undefined): string | null {
                     <!-- F-003-T09: a group row folds the rows under it. -->
                     <button
                       type="button"
-                      class="fold"
+                      class="bx-data-table-fold"
                       [attr.aria-label]="foldName(row)"
                       [attr.aria-expanded]="!isFolded(row.id)"
                       (click)="toggleFold(row.id)"
@@ -236,39 +265,54 @@ function tokenColor(token: string | undefined): string | null {
                       <bx-icon [name]="isFolded(row.id) ? 'chevron-right' : 'chevron-down'" />
                     </button>
                   }
-                  @if (cell && typeof cell !== 'string') {
+                  @let plain = plainText(cell);
+                  @if (cell && typeof cell !== 'string' && plain === null) {
                     @switch (cell.kind) {
+                      @case ('text') {
+                        <span class="bx-data-table-text-cell" [attr.title]="cell.hint ?? null">
+                          {{ cell.label }}
+                          @if (cell.hint) {
+                            <span class="bx-data-table-sr-only">{{ cell.hint }}</span>
+                          }
+                          @for (m of cell.marks ?? []; track $index) {
+                            <span class="bx-data-table-text-mark" [attr.title]="m.name">
+                              <span aria-hidden="true">{{ m.glyph }}</span>
+                              <span class="bx-data-table-sr-only">{{ m.name }}</span>
+                            </span>
+                          }
+                        </span>
+                      }
                       @case ('icon') {
                         @if (row.expandable && $first && rowPanel()) {
                           <!-- F-006-T16: a first-column icon opens the row panel, as a text first cell does. -->
                           <button
                             type="button"
-                            class="select icon-cell"
+                            class="bx-data-table-select bx-data-table-icon-cell"
                             [attr.title]="cell.name"
                             [attr.aria-expanded]="isPanelOpen(row.id, null)"
                             (click)="togglePanel(row.id, null, $event)"
                           >
                             @if (cell.tone) {
                               <span
-                                class="icon-tone"
+                                class="bx-data-table-icon-tone"
                                 aria-hidden="true"
                                 [style.background]="toneColor(cell.tone)"
                               ></span>
                             }
                             <span aria-hidden="true">{{ cell.icon }}</span>
-                            <span class="sr-only">{{ cell.name }}</span>
+                            <span class="bx-data-table-sr-only">{{ cell.name }}</span>
                           </button>
                         } @else {
-                          <span class="icon-cell" [attr.title]="cell.name">
+                          <span class="bx-data-table-icon-cell" [attr.title]="cell.name">
                             @if (cell.tone) {
                               <span
-                                class="icon-tone"
+                                class="bx-data-table-icon-tone"
                                 aria-hidden="true"
                                 [style.background]="toneColor(cell.tone)"
                               ></span>
                             }
                             <span aria-hidden="true">{{ cell.icon }}</span>
-                            <span class="sr-only">{{ cell.name }}</span>
+                            <span class="bx-data-table-sr-only">{{ cell.name }}</span>
                           </span>
                         }
                       }
@@ -276,29 +320,29 @@ function tokenColor(token: string | undefined): string | null {
                         @if (cell.expandable || row.expandable) {
                           <button
                             type="button"
-                            class="mark-btn"
+                            class="bx-data-table-mark-btn"
                             [attr.data-state]="cell.state"
                             [attr.title]="cell.hint ?? cell.label ?? cell.state"
                             [attr.aria-expanded]="isPanelOpen(row.id, column.id)"
                             (click)="togglePanel(row.id, column.id, $event)"
                           >
                             <span aria-hidden="true">{{ glyph(cell.state) }}</span>
-                            <span class="sr-only">{{ cell.label ?? cell.state }}</span>
+                            <span class="bx-data-table-sr-only">{{ cell.label ?? cell.state }}</span>
                           </button>
                         } @else {
                           <span
-                            class="mark"
+                            class="bx-data-table-mark"
                             [attr.data-state]="cell.state"
                             [attr.title]="cell.hint ?? cell.label ?? cell.state"
                           >
                             <span aria-hidden="true">{{ glyph(cell.state) }}</span>
-                            <span class="sr-only">{{ cell.label ?? cell.state }}</span>
+                            <span class="bx-data-table-sr-only">{{ cell.label ?? cell.state }}</span>
                           </span>
                         }
                       }
                       @case ('link') {
                         <a
-                          class="link"
+                          class="bx-data-table-link"
                           [href]="cell.href"
                           [attr.target]="cell.external ? '_blank' : null"
                           [attr.rel]="cell.external ? 'noopener noreferrer' : null"
@@ -307,9 +351,9 @@ function tokenColor(token: string | undefined): string | null {
                         </a>
                       }
                       @case ('area') {
-                        <span class="area-cell">
+                        <span class="bx-data-table-area-cell">
                           <span
-                            class="area-square"
+                            class="bx-data-table-area-square"
                             aria-hidden="true"
                             [style.background]="areaColor(cell)"
                           ></span>
@@ -317,24 +361,25 @@ function tokenColor(token: string | undefined): string | null {
                         </span>
                       }
                       @case ('meter') {
-                        <span class="meter-cell">
+                        <span class="bx-data-table-meter-cell">
                           <bx-meter
-                            class="meter-bar"
+                            class="bx-data-table-meter-bar"
                             [label]="cell.words"
                             [value]="cell.value"
                             [max]="cell.max"
                             [style.--tone]="meterColor(cell)"
                           />
-                          <span class="meter-number">{{ cell.label }}</span>
+                          <span class="bx-data-table-meter-number">{{ cell.label }}</span>
                         </span>
                       }
                       @case ('actions') {
-                        <span class="actions">
+                        <span class="bx-data-table-actions">
                           @for (a of cell.actions; track a.id) {
                             <button
                               type="button"
-                              class="action"
+                              class="bx-data-table-action"
                               [attr.data-tone]="a.tone ?? 'neutral'"
+                              [attr.aria-label]="a.name ?? null"
                               (click)="
                                 cellAction.emit({
                                   rowId: row.id,
@@ -350,20 +395,20 @@ function tokenColor(token: string | undefined): string | null {
                       }
                     }
                   } @else if (selectable() && $first) {
-                    <button type="button" class="select" (click)="rowSelect.emit(row.id)">
-                      {{ cell ?? '' }}
+                    <button type="button" class="bx-data-table-select" (click)="rowSelect.emit(row.id)">
+                      {{ plain }}
                     </button>
                   } @else if (row.expandable && $first && rowPanel()) {
                     <button
                       type="button"
-                      class="select"
+                      class="bx-data-table-select"
                       [attr.aria-expanded]="isPanelOpen(row.id, null)"
                       (click)="togglePanel(row.id, null, $event)"
                     >
-                      {{ cell ?? '' }}
+                      {{ plain }}
                     </button>
                   } @else {
-                    {{ cell ?? '' }}
+                    {{ plain }}
                   }
                 </td>
               }
@@ -371,7 +416,7 @@ function tokenColor(token: string | undefined): string | null {
             @if (rowPanel(); as tpl) {
               @if (panelOpen()?.rowId === row.id) {
                 <tr
-                  class="panel-row"
+                  class="bx-data-table-panel-row"
                   data-testid="bx-dt-panel"
                   (keydown.escape)="closePanel()"
                 >
@@ -395,12 +440,12 @@ function tokenColor(token: string | undefined): string | null {
     <ng-template #headLabel let-column>
       @if (column.icon) {
         @if (isIcon(column.icon)) {
-          <bx-icon class="head-icon" [name]="column.icon" />
+          <bx-icon class="bx-data-table-head-icon" [name]="column.icon" />
         } @else {
-          <span class="head-icon" aria-hidden="true">{{ column.icon }}</span>
+          <span class="bx-data-table-head-icon" aria-hidden="true">{{ column.icon }}</span>
         }
-        <span class="sr-only">{{ column.label }}</span>
-        <span class="head-tip" aria-hidden="true">
+        <span class="bx-data-table-sr-only">{{ column.label }}</span>
+        <span class="bx-data-table-head-tip" aria-hidden="true">
           <strong>{{ column.label }}</strong>
           @if (column.hint) {
             <span>{{ column.hint }}</span>
@@ -416,16 +461,16 @@ function tokenColor(token: string | undefined): string | null {
       display: block;
       min-inline-size: 0;
     }
-    .scroll {
+    .bx-data-table-scroll {
       /* B-011-T01: the box holds the sr-only header hints, so hints of columns past it never widen the page. */
       position: relative;
       overflow-x: auto;
     }
-    .scroll:focus-visible {
+    .bx-data-table-scroll:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .table {
+    .bx-data-table-table {
       inline-size: 100%;
       border-collapse: collapse;
       background: var(--bx-data-table-bg);
@@ -456,7 +501,7 @@ function tokenColor(token: string | undefined): string | null {
     th {
       position: relative;
     }
-    .head-icon {
+    .bx-data-table-head-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -464,10 +509,10 @@ function tokenColor(token: string | undefined): string | null {
       min-block-size: 24px;
     }
     /* A symbol head as large as an icon head. */
-    span.head-icon {
+    span.bx-data-table-head-icon {
       font-size: var(--bx-icon-size);
     }
-    .head-tip {
+    .bx-data-table-head-tip {
       display: none;
       position: absolute;
       inset-block-start: 100%;
@@ -484,15 +529,15 @@ function tokenColor(token: string | undefined): string | null {
       text-align: start;
       white-space: normal;
     }
-    .head-tip strong {
+    .bx-data-table-head-tip strong {
       display: block;
       font-weight: var(--bx-font-weight-medium);
     }
-    th:hover .head-tip,
-    th:focus-within .head-tip {
+    th:hover .bx-data-table-head-tip,
+    th:focus-within .bx-data-table-head-tip {
       display: block;
     }
-    th[data-tip-hidden] .head-tip {
+    th[data-tip-hidden] .bx-data-table-head-tip {
       display: none;
     }
     /* F-044-T07: the selected row: a tinted surface and an accent bar at its start, so colour is never the only cue. */
@@ -506,16 +551,16 @@ function tokenColor(token: string | undefined): string | null {
       box-shadow: inset -4px 0 0 var(--bx-accent);
     }
     /* The last column's tooltip opens towards the start, so it stays inside the table. */
-    th:last-child .head-tip {
+    th:last-child .bx-data-table-head-tip {
       inset-inline-start: auto;
       inset-inline-end: 0;
     }
-    .hint-head {
+    .bx-data-table-hint-head {
       text-decoration: underline dotted;
       text-underline-offset: 2px;
       cursor: help;
     }
-    .sort {
+    .bx-data-table-sort {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-1);
@@ -527,11 +572,11 @@ function tokenColor(token: string | undefined): string | null {
       cursor: pointer;
       transition: color var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    th[aria-sort='ascending'] .sort,
-    th[aria-sort='descending'] .sort {
+    th[aria-sort='ascending'] .bx-data-table-sort,
+    th[aria-sort='descending'] .bx-data-table-sort {
       color: var(--bx-data-table-sort);
     }
-    .select {
+    .bx-data-table-select {
       padding: 0;
       border: 0;
       background: none;
@@ -540,7 +585,7 @@ function tokenColor(token: string | undefined): string | null {
       text-align: start;
       cursor: pointer;
     }
-    .fold {
+    .bx-data-table-fold {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -555,31 +600,39 @@ function tokenColor(token: string | undefined): string | null {
       vertical-align: middle;
       cursor: pointer;
     }
-    .fold:focus-visible {
+    .bx-data-table-fold:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .icon-cell {
+    .bx-data-table-icon-cell {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-1);
       white-space: nowrap;
     }
+    .bx-data-table-text-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-data-table-text-mark {
+      flex: none;
+    }
     /* F-042-T02: a tone swatch before the icon, bordered as the area square so it keeps 3:1 on the surface. */
-    .icon-tone {
+    .bx-data-table-icon-tone {
       flex: none;
       inline-size: 0.5rem;
       block-size: 0.75rem;
       border: 1px solid var(--bx-text-muted);
       border-radius: 2px;
     }
-    .area-cell {
+    .bx-data-table-area-cell {
       display: inline-flex;
       align-items: center;
       gap: var(--bx-space-2);
     }
     /* F-044-T01: the square's border keeps 3:1 against the table surface whatever the area colour. */
-    .area-square {
+    .bx-data-table-area-square {
       flex: none;
       inline-size: 0.75rem;
       block-size: 0.75rem;
@@ -587,26 +640,26 @@ function tokenColor(token: string | undefined): string | null {
       border-radius: 2px;
     }
     /* F-044-T03: at a narrow width the bar shrinks before the number wraps. */
-    .meter-cell {
+    .bx-data-table-meter-cell {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
     }
-    .meter-bar {
+    .bx-data-table-meter-bar {
       flex: 0 1 5rem;
       min-inline-size: 1.5rem;
     }
-    .meter-number {
+    .bx-data-table-meter-number {
       flex: none;
       white-space: nowrap;
     }
-    .select.icon-cell {
+    .bx-data-table-select.bx-data-table-icon-cell {
       justify-content: center;
       min-inline-size: 24px;
       min-block-size: 24px;
     }
-    .mark,
-    .mark-btn {
+    .bx-data-table-mark,
+    .bx-data-table-mark-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -615,13 +668,13 @@ function tokenColor(token: string | undefined): string | null {
       white-space: nowrap;
       font-weight: var(--bx-font-weight-bold);
     }
-    .mark-btn {
+    .bx-data-table-mark-btn {
       border: var(--bx-line-width) solid transparent;
       border-radius: var(--bx-radius-sm);
       background: transparent;
       cursor: pointer;
     }
-    .mark-btn[aria-expanded='true'] {
+    .bx-data-table-mark-btn[aria-expanded='true'] {
       border-color: var(--bx-accent);
       background: var(--bx-surface-sunken);
     }
@@ -637,17 +690,17 @@ function tokenColor(token: string | undefined): string | null {
     [data-state='unknown'] {
       color: var(--bx-text-muted);
     }
-    .link {
+    .bx-data-table-link {
       color: var(--bx-accent);
       text-decoration: underline;
       white-space: nowrap;
     }
-    .actions {
+    .bx-data-table-actions {
       display: inline-flex;
       flex-wrap: nowrap;
       gap: var(--bx-space-1);
     }
-    .action {
+    .bx-data-table-action {
       min-inline-size: 24px;
       min-block-size: 24px;
       padding: 2px var(--bx-space-2);
@@ -658,19 +711,19 @@ function tokenColor(token: string | undefined): string | null {
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
     }
-    .action[data-tone='accent'] {
+    .bx-data-table-action[data-tone='accent'] {
       background: var(--bx-accent);
       border-color: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .action[data-tone='danger'] {
+    .bx-data-table-action[data-tone='danger'] {
       border-color: var(--bx-danger);
       color: var(--bx-danger);
     }
-    .panel-row td {
+    .bx-data-table-panel-row td {
       background: var(--bx-surface-sunken);
     }
-    .sr-only {
+    .bx-data-table-sr-only {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -682,7 +735,7 @@ function tokenColor(token: string | undefined): string | null {
       border: 0;
     }
     @media (prefers-reduced-motion: reduce) {
-      .sort {
+      .bx-data-table-sort {
         transition: none;
       }
     }
@@ -781,6 +834,10 @@ export class BxDataTable {
 
   protected cellText(cell: TableCell | undefined): string {
     return cellSortText(cell);
+  }
+
+  protected plainText(cell: TableCell | undefined): string | null {
+    return plainText(cell);
   }
 
   /** B-071-T01: never unnamed: groupLabel, the configured column, the first cell, then the row id. */
