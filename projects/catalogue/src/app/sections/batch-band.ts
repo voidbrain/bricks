@@ -1,0 +1,62 @@
+import { Component, inject } from '@angular/core';
+import { BxBatchBand } from '@voidbrain/bricks/components';
+import { CATALOGUE_STYLES } from '../catalogue-styles';
+import { CatalogueState } from '../catalogue-state';
+
+/** The catalogue's "Batch band" section, loaded lazily with the page (B-020). */
+@Component({
+  selector: 'cat-batch-band-section',
+  imports: [BxBatchBand],
+  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  template: `
+    <h3>Batch band</h3>
+    <div class="bx-stack bx-gap-2" data-testid="batch-bands">
+      @for (b of s.batchBands; track b.id) {
+        <bx-batch-band [batch]="b" (open)="s.batchEvent.set('open: ' + $event.id)" />
+      }
+      <bx-batch-band [batch]="s.batchBands[0]" [genes]="true" />
+      <bx-batch-band
+        [batch]="s.batchBands[2]"
+        [genes]="true"
+        colourBy="category"
+        [statusLabels]="{ waiting: 'in attesa' }"
+        doneLabel="fatti"
+        hoursLeftLabel="h rimaste"
+      />
+    </div>
+    <div class="bx-stack bx-gap-2" data-testid="batch-bands-steps">
+      <bx-batch-band
+        [batch]="s.steppedBand"
+        [stacked]="true"
+        [openCards]="2"
+        (stepOpen)="s.batchEvent.set('step: ' + $event)"
+      />
+      <bx-batch-band
+        [batch]="s.steppedBand"
+        [queued]="true"
+        [statusLabels]="{ running: 'in corso' }"
+        [labels]="{ steps: 'Passi', done: 'fatto', running: 'in corso', todo: 'da fare', owner: 'tuo', waitsOnOwner: 'aspetta te', you: 'tu' }"
+      />
+      <bx-batch-band
+        [batch]="s.movedBand"
+        (stepOpen)="s.batchEvent.set('step: ' + $event)"
+      />
+      <bx-batch-band
+        [batch]="s.movedBand"
+        [labels]="{ todo: 'da fare', running: 'in corso', done: 'fatto', skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'portato da', to: 'portato a' }"
+        doneLabel="fatti"
+        (stepOpen)="s.batchEvent.set('passo: ' + $event)"
+      />
+      <!-- F-033-T34: a stacked band whose steps have no cards (a past band) still draws each step's state. -->
+      <bx-batch-band
+        [batch]="s.pastBand"
+        [stacked]="true"
+        (stepOpen)="s.batchEvent.set('step: ' + $event)"
+      />
+    </div>
+    <p class="hint" data-testid="batch-events">{{ s.batchEvent() || 'no event yet' }}</p>
+  `,
+})
+export class CatBatchBandSection {
+  protected readonly s = inject(CatalogueState);
+}
