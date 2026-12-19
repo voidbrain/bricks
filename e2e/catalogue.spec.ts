@@ -4011,6 +4011,45 @@ test.describe('catalogue', () => {
   });
 
   // F-033-T30, F-033-T31, B-061 (owner 2026-12-14 on NERV's River against mock2-1440.png).
+  // F-033-T45 (owner 2026-12-19, "keep the band notes"): a host that stacks by default keeps each band's note line.
+  test('river stacked notes (F-033-T45): each stacked band keeps its note between the head and the cards, no meter; axe clean in base, light and dark @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const river = section.locator('[data-testid="river-stacked-note"]');
+    await river.scrollIntoViewIfNeeded();
+    const band = river.locator('bx-batch-band[data-batch-id="sn-1"]');
+    const note = band.locator('.bx-bb-note');
+    await expect(note).toHaveText('waiting for review · S-82 ~18:10');
+    await expect(river.locator('bx-batch-band[data-batch-id="sn-2"] .bx-bb-note')).toHaveText(
+      'Steps finished · closing sweep next',
+    );
+    await expect(band.locator('bx-meter')).toHaveCount(0);
+    // Laid out in the stacked band: one line under the head, above the cards, inside the frame.
+    const head = (await band.locator('.bx-bb-head').boundingBox())!;
+    const line = (await note.boundingBox())!;
+    const stack = (await band.locator('.bx-bb-stack').boundingBox())!;
+    const frame = (await band.locator('.bx-bb-frame').boundingBox())!;
+    expect(line.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+    expect(stack.y).toBeGreaterThanOrEqual(line.y + line.height - 1);
+    expect(line.x).toBeGreaterThanOrEqual(frame.x);
+    expect(line.x + line.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+    expect(await note.evaluate((n) => getComputedStyle(n).whiteSpace)).toBe('nowrap');
+    for (const mode of ['light', 'dark']) {
+      await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+      const results = await new AxeBuilder({ page })
+        .include('section[data-bx-theme="base"] [data-testid="river-stacked-note"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        mode,
+      ).toEqual([]);
+    }
+  });
+
   test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
