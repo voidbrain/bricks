@@ -8,6 +8,14 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-19
+
+### Added
+- `bx-batch-band` and `bx-river` take `stackedNote` (F-033-T45, for 𖣂 NERV:F-181, owner 2026-12-19 "keep the band notes"): a stacked band keeps its note line, one muted line under its head and above its cards (still no meter), for a host that stacks every band by default. Off (the default), a stacked band draws no note, as in 0.37.0. Nothing breaks.
+
+### Fixed
+- The `@voidbrain/bricks/components` entry point no longer keeps every component in an app's first load (B-020-T01): its one named re-export (`moveGanttItem`, `moveGanttGroup` and their types) moved to a file of its own that `public-api.ts` re-exports with `export *`, as every other line there, and an app's build drops the components it does not import again. The exported names do not change: a patch. The catalogue's first load went from 1.01 MB to 207.10 kB with its sections loaded lazily.
+
 ## [0.37.0] - 2026-12-19
 
 ### Added
