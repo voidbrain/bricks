@@ -4,9 +4,10 @@
   "parent": "B-084",
   "title": "Close the review notes of #518: a guard for @one-theme tests, the variant overflow check, the swipe axe message, the median",
   "goal": "Close the review notes of #518: a guard for @one-theme tests, the variant overflow check, the swipe axe message, the median",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "From the review of #518 (2026-12-18): (1) a test tagged @one-theme that forgets openTheme runs on a blank page and passes on absence checks: the global beforeEach fails a tagged test that touches the page before openTheme (or openTheme is the tag's only way in); (2) on converted tests the 320 px overflow check no longer covers the variant preview: add it once; (3) swipe-confirm's batched axe failure message names the theme again; item (4), the CI median and ten train runs, moved to B-084-T04 on 2026-12-19"
+    "From the review of #518 (2026-12-18): (1) a test tagged @one-theme that forgets openTheme runs on a blank page and passes on absence checks: the global beforeEach fails a tagged test that touches the page before openTheme (or openTheme is the tag's only way in); (2) on converted tests the 320 px overflow check no longer covers the variant preview: add it once; (3) swipe-confirm's batched axe failure message names the theme again; item (4), the CI median and ten train runs, moved to B-084-T04 on 2026-12-19",
+    "2026-12-20, closed (derived closing, F-034-T02): #520 merged 2026-12-18 and #524 merged 2026-12-19, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
     "reviewed": "2026-12-18",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
