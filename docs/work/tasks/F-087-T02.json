@@ -6,7 +6,8 @@
   "goal": "areas.md: how a consumer pins a next build",
   "status": "planned",
   "acceptance": [
-    "docs/agents/areas.md, Consumers and releases, says how a consumer pins a next build (the tarball URL of next-<shortsha>, exact commit) and that the npm release stays the reconcile step; moved out of F-087-T01 (#525) on 2026-12-19 because areas.md is a maintenance input and the receipt needs a timed sample from the last 7 days (newest 2026-12-11): lands with or after the next timed harness reconciliation, or once the owner decides on requireMeasurement"
+    "docs/agents/areas.md, Consumers and releases, says how a consumer pins a next build (the tarball URL of next-<shortsha>, exact commit) and that the npm release stays the reconcile step; moved out of F-087-T01 (#525) on 2026-12-19 because areas.md is a maintenance input and the receipt needs a timed sample from the last 7 days (newest 2026-12-11): lands with or after the next timed harness reconciliation, or once the owner decides on requireMeasurement",
+    "Owner 2026-12-19 in chat: let it land with the next 🦺 Harness reconcile of Bricks (which takes the timed sample); requireMeasurement stays on"
   ],
   "dependsOn": [
     "F-087-T01"
@@ -32,7 +33,12 @@
     "agentHours": 0.5
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 531,
+      "note": "owner answer recorded"
+    }
+  ],
   "areas": [
     "adoption"
   ]
