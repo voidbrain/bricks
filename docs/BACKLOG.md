@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 281 h agent + 0.25 h owner across 177 open steps of 48 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 284 h agent + 0.25 h owner across 179 open steps of 48 features and 32 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1732,7 +1732,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-045-T01 — bx-group-panel: a group of steps with its kind, times, step rows and actions (Implemented; verification pending).
 
@@ -1747,7 +1747,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-045-t01"></a>F-045-T01 — bx-group-panel: a group of steps with its kind, times, step rows and actions | 2 h | 0 h | 2 h | Implemented; verification pending | library | [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+| 🟡 Medium | <a id="f-045-t02"></a>F-045-T02 — bx-group-panel: an expandable detail on a step's own row | — | 0 h | 1.5 h | Planned | library | [PR #544](https://github.com/voidbrain/bricks/pull/544) recorded |
+| 🟡 Medium | **Total** | 2 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -1756,7 +1757,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-045-T01: [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile. — |
+| PR / evidence | Steps: F-045-T01: [PR #234](https://github.com/voidbrain/bricks/pull/234) recorded; [PR #235](https://github.com/voidbrain/bricks/pull/235) Queue A batch 15; [PR #241](https://github.com/voidbrain/bricks/pull/241) Queue A batch 22 reconcile · F-045-T02: [PR #544](https://github.com/voidbrain/bricks/pull/544) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-11 |
@@ -2365,7 +2366,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6.5 h | — | [F-080-T01](#f-080-t01) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 8 h | — | [F-080-T01](#f-080-t01) | 🤖 | — | — |
 
 💻 **→** Next: F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe (Implemented; verification pending).
 
@@ -2380,11 +2381,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — bx-file-drop: drop or pick files, keyboard and axe | 1 h | 0 h | 1 h | Implemented; verification pending | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented |
-| 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 2 h | 0 h | 2 h | Planned | — | — | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #531](https://github.com/voidbrain/bricks/pull/531) owner answer recorded |
+| 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys | 2 h | 0 h | 2 h | Planned | — | [F-043-T06](#f-043-t06) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #531](https://github.com/voidbrain/bricks/pull/531) owner answer recorded |
 | 🟡 Medium | <a id="f-043-t03"></a>F-043-T03 — Wiring board: pads and pad-to-pad wires | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-043-T04](#f-043-t04), [F-080-T01](#f-080-t01) | adoption | [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15; [PR #442](https://github.com/voidbrain/bricks/pull/442) implemented |
 | 🟢 Small | <a id="f-043-t05"></a>F-043-T05 — Split queue/ba-1215: its parts other than the board go out in their own PRs from main | — | 0 h | 1 h | Planned | — | — | adoption | [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
 | 🟢 Small | <a id="f-043-t04"></a>F-043-T04 — Wiring board: a tone per part, pad or wire | — | 0 h | 0.5 h | Planned | [F-043-T03](#f-043-t03) | — | adoption | [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 |
-| 🔴 Large | **Total** | 5 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 6.5 h | 0 of 5 completed | | | | |
+| 🟡 Medium | <a id="f-043-t06"></a>F-043-T06 — Viewer follow-ups: tests for the 3MF size cap and GLB texture disposal, axe on the error lines, Italian text | — | 0 h | 1.5 h | Planned | [F-043-T02](#f-043-t02) | — | library | [PR #537](https://github.com/voidbrain/bricks/pull/537) step recorded |
+| 🔴 Large | **Total** | 5 h (3 of 6 steps) | 0 h (0 of 6 steps recorded) | 8 h | 0 of 6 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -2393,7 +2395,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #531](https://github.com/voidbrain/bricks/pull/531) owner answer recorded · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15; [PR #442](https://github.com/voidbrain/bricks/pull/442) implemented · F-043-T04: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T05: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15. — |
+| PR / evidence | Steps: F-043-T01: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #350](https://github.com/voidbrain/bricks/pull/350) implemented · F-043-T02: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #531](https://github.com/voidbrain/bricks/pull/531) owner answer recorded · F-043-T03: [PR #227](https://github.com/voidbrain/bricks/pull/227) planned; [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15; [PR #442](https://github.com/voidbrain/bricks/pull/442) implemented · F-043-T04: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T05: [PR #437](https://github.com/voidbrain/bricks/pull/437) owner answer 2026-12-15 · F-043-T06: [PR #537](https://github.com/voidbrain/bricks/pull/537) step recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
