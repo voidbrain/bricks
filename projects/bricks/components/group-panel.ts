@@ -1,4 +1,5 @@
-import { Component, input, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input, output, signal, type TemplateRef } from '@angular/core';
 import { BxButton, type ButtonVariant } from './button';
 import { BxIconButton } from './icon-button';
 import { BxMenu, type MenuItem } from './menu';
@@ -17,6 +18,8 @@ export interface GroupPanelLabels {
   readonly close: string;
   /** The start of an item's actions button and menu name, before the step's id and title; "Actions for" when left out. */
   readonly itemActions?: string;
+  /** The start of a row detail's toggle name, before the step's id and title; "Details for" when left out. */
+  readonly detail?: string;
 }
 
 /** An action chosen in one item's menu (F-072-T01). */
@@ -35,7 +38,7 @@ let nextGroupPanelId = 0;
  */
 @Component({
   selector: 'bx-group-panel',
-  imports: [BxButton, BxIconButton, BxMenu, BxStepCard],
+  imports: [BxButton, BxIconButton, BxMenu, BxStepCard, NgTemplateOutlet],
   host: { '(keydown.escape)': 'onEscape($event)' },
   template: `
     <section class="bx-gp" role="region" [attr.aria-labelledby]="headingId">
@@ -74,6 +77,22 @@ let nextGroupPanelId = 0;
                 [label]="itemLabel(s)"
                 (pressed)="openMenu(s, $event)"
               />
+            }
+            @if (details()[s.id]; as detail) {
+              <bx-icon-button
+                class="bx-gp-detail-toggle"
+                kind="toggle"
+                [icon]="isOpen(s.id) ? 'chevron-up' : 'chevron-down'"
+                size="sm"
+                [label]="detailLabel(s)"
+                [on]="isOpen(s.id)"
+                (onChange)="setOpen(s.id, $event)"
+              />
+              @if (isOpen(s.id)) {
+                <div class="bx-gp-detail" role="group" [attr.aria-label]="detailLabel(s)">
+                  <ng-container *ngTemplateOutlet="detail; context: { $implicit: s }" />
+                </div>
+              }
             }
           </li>
         }
@@ -143,8 +162,19 @@ let nextGroupPanelId = 0;
     }
     .bx-gp-step {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-1);
+    }
+    .bx-gp-detail {
+      flex: 1 1 100%;
+      min-inline-size: 0;
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      padding: var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
     }
     .bx-gp-step > bx-step-card {
       flex: 1 1 auto;
@@ -175,12 +205,36 @@ export class BxGroupPanel {
   /** F-072-T01: each step's own actions, by step id; a step with none has no menu button. */
   readonly itemActions = input<Readonly<Record<string, readonly MenuItem[]>>>({});
 
+  /**
+   * F-045-T02: a step's own content on its row, by step id: an `<ng-template>` that gets the step as its implicit
+   * context. A step with one has a toggle that opens it under the row, closed by default; a step with none is unchanged.
+   */
+  readonly details = input<Readonly<Record<string, TemplateRef<{ $implicit: StepCardItem }>>>>({});
+
   readonly stepOpen = output<string>();
   readonly action = output<string>();
   readonly closed = output<void>();
   readonly itemAction = output<GroupPanelItemAction>();
 
   protected readonly headingId = `bx-group-panel-${nextGroupPanelId++}-heading`;
+  private readonly openDetails = signal<ReadonlySet<string>>(new Set());
+
+  protected isOpen(id: string): boolean {
+    return this.openDetails().has(id);
+  }
+
+  protected setOpen(id: string, open: boolean): void {
+    this.openDetails.update((s) => {
+      const next = new Set(s);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  protected detailLabel(step: StepCardItem): string {
+    return `${this.labels().detail ?? 'Details for'} ${step.id} ${step.title}`;
+  }
   protected readonly menuFor = signal<{ step: StepCardItem; anchor: HTMLElement } | null>(null);
 
   protected itemLabel(step: StepCardItem): string {

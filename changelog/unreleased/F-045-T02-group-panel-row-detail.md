@@ -1,0 +1,2 @@
+### Added
+- `bx-group-panel` row detail (F-045-T02, for 𖣂 NERV:F-207-T01): `details` (step id → an `<ng-template>` that gets the step as its implicit context) gives those steps a chevron toggle named `labels.detail` (default "Details for") plus the step's id and title; the detail opens closed-by-default under its own row, inside the row's width, and scrolls sideways within itself. A step without one is unchanged. Nothing breaks.

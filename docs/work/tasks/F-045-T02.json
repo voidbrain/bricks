@@ -4,7 +4,7 @@
   "parent": "F-045",
   "title": "bx-group-panel: an expandable detail on a step's own row",
   "goal": "A host can put a step's own content (NERV's text to paste) on that step's row, not under the panel",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "𖣂 NERV:F-207-T01 (review of NERV PR #2079, 2026-12-19) needs an owner step's 'To paste' code blocks on that step's row in the calendar session's panel; bx-group-panel takes rows as StepCardItem only, with no place for row content, so NERV shows them under the whole panel",
     "A row can carry an expandable detail the host fills (a content slot or template keyed by step id, or an optional detail field), closed by default, inside the row's width and scrolling sideways within itself on a 320 px phone; nothing changes for a row without one",

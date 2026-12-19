@@ -7,7 +7,11 @@ import { CatalogueState } from '../catalogue-state';
 @Component({
   selector: 'cat-group-panel-section',
   imports: [BxGroupPanel],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  styles: [
+    ':host { display: contents; }',
+    '.group-detail-code { margin: 0; font-family: var(--bx-font-mono, monospace); font-size: var(--bx-font-size-sm); }',
+    CATALOGUE_STYLES,
+  ],
   template: `
     <h3>Group panel</h3>
     <div class="group-panel-demo" data-testid="group-panel">
@@ -34,6 +38,17 @@ import { CatalogueState } from '../catalogue-state';
       />
     </div>
     <p class="hint" data-testid="group-item-events">{{ s.groupItemEvent() || 'no event yet' }}</p>
+    <ng-template #paste let-step>
+      <pre class="group-detail-code">node tools/run.mjs --step {{ step.id }} --note "a long line of text to paste that scrolls sideways inside the row"</pre>
+    </ng-template>
+    <div class="group-panel-demo" data-testid="group-panel-detail">
+      <bx-group-panel
+        [heading]="'Session, row detail (' + key() + ')'"
+        kind="Session"
+        [steps]="s.groupSteps"
+        [details]="{ 'S-1': paste }"
+      />
+    </div>
   `,
 })
 export class CatGroupPanelSection {
