@@ -122,7 +122,7 @@ describe('BxGroupPanel row detail (F-045-T02)', () => {
     const rows = el.querySelectorAll('ul.bx-gp-steps > li');
     expect(rows[0]!.querySelector('.bx-gp-detail-toggle')).toBeNull();
     const toggle = rows[1]!.querySelector('.bx-gp-detail-toggle button') as HTMLButtonElement;
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-label')).toBe('Details for S-2 Check the phone');
     expect(el.querySelector('.paste')).toBeNull();
   });
@@ -133,14 +133,14 @@ describe('BxGroupPanel row detail (F-045-T02)', () => {
     const toggle = row.querySelector('.bx-gp-detail-toggle button') as HTMLButtonElement;
     toggle.click();
     fixture.detectChanges();
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
     const detail = row.querySelector('.bx-gp-detail')!;
-    expect(detail.getAttribute('aria-label')).toBe('Details for S-2 Check the phone');
+    expect(detail.id).toBe(toggle.getAttribute('aria-controls'));
     expect(detail.textContent?.trim()).toBe('paste for S-2');
     toggle.click();
     fixture.detectChanges();
     expect(row.querySelector('.bx-gp-detail')).toBeNull();
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 });
 
