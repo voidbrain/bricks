@@ -38,7 +38,7 @@ export type InputValue = string | number | null;
   selector: 'bx-input',
   template: `
     <input
-      class="input"
+      class="bx-input"
       [type]="type()"
       [value]="value() ?? ''"
       [placeholder]="placeholder()"
@@ -63,7 +63,7 @@ export type InputValue = string | number | null;
       min-inline-size: 0;
       max-inline-size: 100%;
     }
-    .input {
+    .bx-input {
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
@@ -77,14 +77,14 @@ export type InputValue = string | number | null;
       font-size: var(--bx-font-size-md);
       line-height: var(--bx-line-height-tight);
     }
-    .input::placeholder {
+    .bx-input::placeholder {
       color: var(--bx-text-muted);
       opacity: 1;
     }
-    .input[aria-invalid='true'] {
+    .bx-input[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
-    .input:disabled {
+    .bx-input:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }

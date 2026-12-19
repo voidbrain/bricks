@@ -87,8 +87,8 @@ describe('bx-meter', () => {
 
   it('fills by value, clamps to the range and places the threshold mark', async () => {
     const { fixture, el } = await render();
-    const fill = () => (el.querySelector('#meter .fill') as HTMLElement).style.inlineSize;
-    const mark = () => el.querySelector('#meter .mark') as HTMLElement | null;
+    const fill = () => (el.querySelector('#meter .bx-meter-fill') as HTMLElement).style.inlineSize;
+    const mark = () => el.querySelector('#meter .bx-meter-mark') as HTMLElement | null;
     expect(fill()).toBe('25%');
     expect(mark()?.style.insetInlineStart).toBe('75%');
     fixture.componentInstance.value.set(500);
@@ -118,7 +118,7 @@ describe('bx-disclosure', () => {
     details.dispatchEvent(new Event('toggle'));
     await fixture.whenStable();
     expect(fixture.componentInstance.open()).toBe(false);
-    expect(details.querySelector('.content p')?.textContent).toBe('Inside');
+    expect(details.querySelector('.bx-disclosure-content p')?.textContent).toBe('Inside');
   });
 });
 
@@ -128,8 +128,8 @@ describe('bx-alert', () => {
     const alert = el.querySelector('#alert')!;
     expect(alert.getAttribute('role')).toBe('note');
     expect(alert.getAttribute('data-tone')).toBe('warn');
-    expect(alert.querySelector('.actions bx-button')?.textContent?.trim()).toBe('Dismiss');
-    expect(alert.querySelector('.message')?.textContent).toContain('Shadow mode');
+    expect(alert.querySelector('.bx-alert-actions bx-button')?.textContent?.trim()).toBe('Dismiss');
+    expect(alert.querySelector('.bx-alert-message')?.textContent).toContain('Shadow mode');
     expect(alert.querySelector('bx-icon svg')?.getAttribute('aria-hidden')).toBe('true');
     fixture.componentInstance.announce.set('assertive');
     fixture.componentInstance.tone.set('danger');
@@ -138,5 +138,18 @@ describe('bx-alert', () => {
     fixture.componentInstance.announce.set('polite');
     await fixture.whenStable();
     expect(alert.getAttribute('role')).toBe('status');
+  });
+});
+
+// F-033-T30 (owner 2026-12-14, NERV's mock mock2-1440.png: "✓ 6 done ▸"): the marker may follow the summary text.
+describe('BxDisclosure marker at the end (F-033-T30)', () => {
+  it('puts the chevron after the text with markerEnd', () => {
+    const f = TestBed.createComponent(BxDisclosure);
+    f.componentRef.setInput('summary', '✓ 6 done');
+    f.componentRef.setInput('markerEnd', true);
+    f.detectChanges();
+    const summary = f.nativeElement.querySelector('summary') as HTMLElement;
+    expect(summary.lastElementChild?.classList.contains('bx-disclosure-chevron')).toBe(true);
+    f.destroy();
   });
 });

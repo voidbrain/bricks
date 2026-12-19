@@ -186,3 +186,32 @@ Merge train #473: #451, #435, #449, merged together from main and tested by one 
 ## 2026-12-17 — merge train #479
 
 Merge train #479: #474, #478, #453, #452, #466, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+- 2026-12-17: release 0.36.0 ([#472](https://github.com/voidbrain/bricks/pull/472)): version bump and changelog only; owner's standing release OK (2026-12-15).
+
+## 2026-12-17 — merge train #482
+
+Merge train #482: #481, #422, #430, #382, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #491
+
+Merge train #491: #486, #485, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #495
+
+Merge train #495: #488, #489, #487, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #500
+
+Merge train #500: #499, #496, #498, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #513
+
+Merge train #513: #502, #506, #331, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #519
+
+Merge train #519: #511, #512, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-18 — merge train #523
+
+Merge train #523: #521, #522, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

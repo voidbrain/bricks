@@ -108,7 +108,7 @@ async function card() {
   const fixture = TestBed.createComponent(CardHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const send = () => el.querySelector<HTMLButtonElement>('bx-button.send button')!;
+  const send = () => el.querySelector<HTMLButtonElement>('bx-button.bx-choice-card-send button')!;
   return { fixture, el, host: fixture.componentInstance, send };
 }
 
@@ -133,7 +133,7 @@ describe('choice card (F-021-T02)', () => {
 
   it('takes an Other answer typed in its field', async () => {
     const { fixture, el, host, send } = await card();
-    const other = el.querySelector<HTMLInputElement>('input.other-text')!;
+    const other = el.querySelector<HTMLInputElement>('input.bx-choice-card-other-text')!;
     expect(other.disabled).toBe(true);
     el.querySelector<HTMLInputElement>('input[type=radio][value="__other"]')!.click();
     await fixture.whenStable();
@@ -166,7 +166,7 @@ describe('choice card (F-021-T02)', () => {
     await fixture.whenStable();
     expect(send().textContent?.trim()).toBe('Invia');
     expect(el.textContent).toContain('Altro');
-    expect(el.querySelector('input.other-text')?.getAttribute('aria-label')).toBe(
+    expect(el.querySelector('input.bx-choice-card-other-text')?.getAttribute('aria-label')).toBe(
       'La tua risposta',
     );
     expect(el.querySelector('img')).toBeNull();
@@ -197,7 +197,7 @@ describe('bx-surface choice (F-021-T02)', () => {
     const el: HTMLElement = fixture.nativeElement;
     el.querySelector<HTMLInputElement>('input[type=radio]')!.click();
     await fixture.whenStable();
-    const send = el.querySelector<HTMLButtonElement>('bx-button.send button')!;
+    const send = el.querySelector<HTMLButtonElement>('bx-button.bx-choice-card-send button')!;
     expect(send.textContent?.trim()).toBe('Invia');
     send.click();
     expect(fixture.componentInstance.answers).toEqual([

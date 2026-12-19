@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal, viewChildren } from '@angular/core';
 import {
   BADGE_TONES,
   BUTTON_VARIANTS,
@@ -42,6 +42,8 @@ import {
   type EditRow,
   BxTabPanel,
   BxLanguageSwitch,
+  BxToolPalette,
+  type PaletteTool,
   BxNavBar,
   type NavBarItem,
   BxTabs,
@@ -57,6 +59,15 @@ import {
   BxCopyBlock,
   BxThemeSwitch,
   BxMockCompare,
+  BxFloatingPanel,
+  BxSparkline,
+  BxGitGraph,
+  type GitCommit,
+  BxTimelineDetail,
+  type TimelineAction,
+  BxWindowLayout,
+  BxWindow,
+  type WindowRect,
   type MockPicture,
   BxFileTree,
   type FileTreeEntry,
@@ -75,6 +86,7 @@ import {
   BxTopologyMap,
   BxSearchPopover,
   BxFilterChip,
+  BxPopover,
   BxWorkGraph,
   STEP_CARD_SIZES,
   type BatchBandItem,
@@ -94,6 +106,8 @@ import {
   type CalendarNightSlot,
   type CalendarSession,
   type GanttItem,
+  type GanttLabels,
+  type GanttNavLabels,
   moveGanttGroup,
   moveGanttItem,
   type GanttMarker,
@@ -118,6 +132,7 @@ import {
   type WorkGraphTreemapSizeBy,
   type WorkGraphNode,
 } from '@voidbrain/bricks/components';
+import { BxTerminal } from '@voidbrain/bricks/terminal';
 import {
   BxApprovalCard,
   BxDataTable,
@@ -131,11 +146,12 @@ import {
 import { ICON_NAMES } from '@voidbrain/bricks/foundations';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { SEMANTIC_TOKENS } from '@voidbrain/bricks/tokens';
-import { BxStatusCard, BxSurface } from '@voidbrain/bricks/surfaces';
+import { BxStatusCard, BxSurface, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import { ChatDemo } from './chat-demo';
+import { pickSections } from './sections';
 import { CommsDemo } from './comms-demo';
 import { LiveDemo } from './live-demo';
-import { placeholder, samples, status as statusSample } from './samples';
+import { placeholder, samples, status as statusSample, wiringSample } from './samples';
 
 /** Invented relay rows for the data-table demo; the filter bar narrows them, the table sorts them. */
 const TABLE_ROWS: readonly TableRow[] = [
@@ -211,6 +227,7 @@ const SPRITE =
     BxStat,
     BxSwipeConfirm,
     BxFileDrop,
+    BxWiringBoard,
     BxPhotoStrip,
     BxEditTable,
     BxMarkdownEditor,
@@ -219,6 +236,7 @@ const SPRITE =
     BxStatusCard,
     BxTabPanel,
     BxLanguageSwitch,
+    BxToolPalette,
     BxNavBar,
     BxTabs,
     BxToolbar,
@@ -233,6 +251,13 @@ const SPRITE =
     BxCopyBlock,
     BxThemeSwitch,
     BxMockCompare,
+    BxFloatingPanel,
+    BxSparkline,
+    BxTerminal,
+    BxGitGraph,
+    BxTimelineDetail,
+    BxWindowLayout,
+    BxWindow,
     BxGantt,
     BxCalendar,
     BxStepCard,
@@ -241,6 +266,7 @@ const SPRITE =
     BxGroupPanel,
     BxSearchPopover,
     BxFilterChip,
+    BxPopover,
     BxRiver,
     BxTrainPanel,
     BxTopologyMap,
@@ -253,7 +279,7 @@ const SPRITE =
   template: `
     <header class="page-head">
       <h1>Bricks catalogue</h1>
-      <p>Every foundation, component and genUI surface in every theme. Themes: {{ themes.join(', ') }}.</p>
+      <p>Every foundation, component and genUI surface in every theme. Themes: {{ allThemes.join(', ') }}.</p>
     </header>
     <main class="bx-safe-area">
       @for (theme of themes; track theme) {
@@ -263,26 +289,28 @@ const SPRITE =
         </section>
       }
 
-      <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
-        <h2 id="theme-variants">Theme · Mode · Accent</h2>
-        <p class="flush">
-          Every theme takes a mode and an accent, and simple and eva also take mono (greys only): 44 combinations. Pick one to see every component in it.
-        </p>
-        <bx-theme-switch
-          class="controls"
-          data-testid="theme-switcher"
-          idPrefix="variant"
-          [(choice)]="variant"
-          [target]="previewEl"
-        />
-        <div
-          class="variant"
-          data-testid="variant-preview"
-          #previewEl
-        >
-          <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
-        </div>
-      </section>
+      @if (variants) {
+        <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
+          <h2 id="theme-variants">Theme · Mode · Accent</h2>
+          <p class="flush">
+            Every theme takes a mode and an accent, simple and eva also take mono (greys only), and blueprint draws in its own blue ink: 46 combinations. Pick one to see every component in it.
+          </p>
+          <bx-theme-switch
+            class="controls"
+            data-testid="theme-switcher"
+            idPrefix="variant"
+            [(choice)]="variant"
+            [target]="previewEl"
+          />
+          <div
+            class="variant"
+            data-testid="variant-preview"
+            #previewEl
+          >
+            <ng-container *ngTemplateOutlet="body; context: { $implicit: 'variant' }" />
+          </div>
+        </section>
+      }
     </main>
 
     <ng-template #body let-key>
@@ -384,6 +412,51 @@ const SPRITE =
       </div>
       <div data-testid="mock-compare-empty">
         <bx-mock-compare [pictures]="[mockPictures[0]]" state="Not yet: no screenshot of the build" />
+      </div>
+
+      <h3>Terminal</h3>
+      <p class="hint">
+        Typed keys and pastes come back as the host's echo; no shell behind it. An app using it installs
+        <code>&#64;xterm/xterm</code> and <code>&#64;xterm/addon-fit</code>, imports it from
+        <code>&#64;voidbrain/bricks/terminal</code> and its styles from
+        <code>&#64;voidbrain/bricks/styles/terminal.css</code>.
+      </p>
+      <div data-testid="terminal">
+        <bx-terminal
+          #term
+          [label]="'Relay shell (' + key + ')'"
+          (key)="term.write($event === '\r' ? '\r\n' : $event)"
+          (pasted)="term.write($event)"
+          (resized)="terminalSize.set($event.cols + ' × ' + $event.rows)"
+        />
+        <span class="hint" data-testid="terminal-size">{{ terminalSize() }}</span>
+      </div>
+
+      <h3>Git graph</h3>
+      <p class="hint">An invented history of {{ gitHistory.length }} commits; only the rows in view are drawn.</p>
+      <div class="git-demo" data-testid="git-graph">
+        <bx-git-graph
+          [label]="'Relay history (' + key + ')'"
+          [commits]="gitHistory"
+          [(selected)]="gitSelected"
+        />
+      </div>
+      <p class="hint" data-testid="git-selected">selected: {{ gitSelected() ?? 'none' }}</p>
+
+      <h3>Window layout</h3>
+      <p class="hint">
+        Drag a title bar or an edge: edges snap within 12 px, a shared edge resizes both windows. Focus a window:
+        Alt+arrows move it, Alt+Shift+arrows resize it, Alt+1, 2, 3 tile one column, side by side, two by two. Below 720
+        px, tabs.
+      </p>
+      <div class="window-demo" data-testid="window-layout">
+        <bx-window-layout [label]="'Windows (' + key + ')'" [layout]="windowLayouts()[key] ?? windowStart"
+          (layoutChange)="setWindowLayout(key, $event)"
+        >
+          <ng-template bxWindow="build" bxWindowTitle="Build log"><p class="hint">npm run build · done in 4 s</p></ng-template>
+          <ng-template bxWindow="tests" bxWindowTitle="Tests"><p class="hint">42 passed, 1 failed</p></ng-template>
+          <ng-template bxWindow="notes" bxWindowTitle="Notes"><p class="hint">Relay north answers again.</p></ng-template>
+        </bx-window-layout>
       </div>
 
       <h3>Copy block</h3>
@@ -572,6 +645,12 @@ const SPRITE =
         <bx-file-drop [disabled]="true" [labels]="{ choose: 'Choose files (disabled)' }" />
       </div>
 
+      <h3>Wiring board</h3>
+      <div class="wiring-demo" data-testid="wiring-board">
+        <bx-wiring-board [board]="wiringFor(key)" (changed)="wiringEvent.set($event.op)" />
+        <p class="hint" aria-live="polite">Last edit: {{ wiringEvent() || 'none' }}</p>
+      </div>
+
       <h3>Photo strip</h3>
       <div class="photo-strip-demo" data-testid="photo-strip">
         <bx-photo-strip
@@ -645,6 +724,14 @@ const SPRITE =
         <bx-meter label="Storage" [value]="92" tone="danger" />
       </div>
 
+      <h3>Sparkline</h3>
+      <div class="bx-stack bx-gap-2" data-testid="sparklines">
+        <span class="hint">CPU over the last minute, 0 to 100 %, one sample missing</span>
+        <bx-sparkline label="CPU, last minute" [values]="sparkCpu" [min]="0" [max]="100" />
+        <span class="hint">Memory, filled, 40 px high</span>
+        <bx-sparkline label="Memory, last minute" [values]="sparkMemory" tone="warn" [fill]="true" [height]="40" />
+      </div>
+
       <h3>Ring meter</h3>
       <div class="bx-cluster bx-gap-2" data-testid="ring-meters">
         <bx-ring-meter label="Session 64% used, resets 14:00" text="S" [value]="64" />
@@ -698,6 +785,15 @@ const SPRITE =
           Second relay joined the mesh.
         </bx-timeline-item>
       </bx-timeline>
+
+      <h4>A coding job as action rows</h4>
+      <div class="job-demo" data-testid="timeline-actions">
+        <bx-timeline [label]="'Coding job F-141-T02 (' + key + ')'" [actions]="jobActions">
+          <ng-template bxTimelineDetail let-action>
+            <pre class="job-detail">{{ jobDetail(action.id) }}</pre>
+          </ng-template>
+        </bx-timeline>
+      </div>
 
       <h3>Avatar</h3>
       <div class="row" data-testid="avatars">
@@ -781,6 +877,40 @@ const SPRITE =
             }
           </ul>
         </bx-card>
+      </div>
+
+      <!-- F-033-T29: a side panel as NERV's River mock: a quiet head (sentence case, meta on the right, no rule) over
+           slot cards that size to their one line of chips. -->
+      <bx-card [heading]="'Planned (' + key + ')'" [headingLevel]="4" quiet data-testid="card-quiet">
+        <span bx-card-meta>2 slots</span>
+        @for (slot of slotCards; track slot.id) {
+          <bx-step-card size="full" fit [item]="slot" [bodyTemplate]="slotBody" [bodyContext]="slot" />
+        }
+      </bx-card>
+      <ng-template #slotBody let-slot>
+        <span class="bx-cluster bx-gap-2">
+          <span>{{ slot.title }}</span>
+          <bx-tag>{{ slot.time }}</bx-tag>
+        </span>
+      </ng-template>
+
+      <h3>Floating panel</h3>
+      <p class="hint">
+        Drag it by its title bar, or focus the title and use the arrow keys; a click on the title minimises it. Its place
+        is kept in this browser.
+      </p>
+      <div class="panel-stage" data-testid="floating-stage">
+        <bx-floating-panel
+          [heading]="'Layers (' + key + ')'"
+          [storageKey]="'bricks-catalogue-panel-' + key"
+          [x]="16"
+          [y]="16"
+          resizable
+          data-testid="floating-panel"
+        >
+          <button type="button" class="demo-button" bx-floating-panel-actions>Tips</button>
+          <p class="flush">Sector north, three layers on.</p>
+        </bx-floating-panel>
       </div>
 
       <h3>Live-view helper</h3>
@@ -936,6 +1066,19 @@ const SPRITE =
         (resultOpen)="searchEvent.set('open: ' + $event.kind + ' ' + $event.id)"
       />
       <p class="hint" data-testid="search-events">{{ searchEvent() || 'no event yet' }}</p>
+      <p class="hint">Project toggles whose icon is letters (OB) and an emoji (🛰): each named by its project.</p>
+      <bx-search-popover
+        data-testid="search-popover-marks"
+        ariaLabel="Search with marks"
+        [kinds]="searchKinds"
+        [results]="searchResults()"
+        [projects]="[
+          { id: 'a', label: 'Orbit', icon: 'OB' },
+          { id: 'b', label: 'Relay', icon: '🛰' },
+        ]"
+        [projectsOn]="['a', 'b']"
+        placeholder="Search records, steps, areas"
+      />
 
       <h3>Filter chip</h3>
       <div class="bx-cluster bx-gap-2">
@@ -952,6 +1095,17 @@ const SPRITE =
         />
       </div>
       <p class="hint" data-testid="filter-chip-on">on: {{ filterOn().join(' ') }}</p>
+      <h3>Popover</h3>
+      <!-- F-061-T02: the panel under bx-toolbar-overflow and bx-filter-chip. -->
+      <span class="popover-demo" data-testid="popover">
+        <bx-button size="sm" variant="ghost" [controls]="'popover-' + key" [expanded]="pop.open()" (pressed)="pop.open.set(!pop.open())">
+          Sort
+        </bx-button>
+        <bx-popover [id]="'popover-' + key" label="Sort by" #pop>
+          <bx-button size="sm" variant="ghost">Newest first</bx-button>
+          <bx-button size="sm" variant="ghost">Oldest first</bx-button>
+        </bx-popover>
+      </span>
       <h3>River</h3>
       <bx-river
         data-testid="river"
@@ -1026,7 +1180,8 @@ const SPRITE =
         ]"
         [queueMenus]="true"
         (queueMenu)="riverMockEvent.set('queue menu: ' + $event.id)"
-        [stacked]="['Queue B']"
+        [stacked]="mockStacked()"
+        (stackToggle)="toggleMockStack($event)"
         [batches]="mockBatches"
         [trains]="mockTrains"
         (trainOpen)="mockOpenTrain.set($event)"
@@ -1049,9 +1204,31 @@ const SPRITE =
         [labels]="{
           past: 'Past: scroll up for earlier trains',
           pool: 'Not in a batch yet · Workshop order · each queue picks from the top',
+          done: '',
         }"
       />
       <p class="hint" data-testid="river-mock-events">{{ riverMockEvent() || 'no event yet' }}</p>
+      <h3>River with a Next band</h3>
+      <!-- F-033-T41: the running bands alone under the now line; the timed bands after them under Next. -->
+      <div class="bx-stack bx-gap-2" data-testid="river-next">
+        <bx-river
+          [queues]="['Queue A', 'Queue B', 'Queue C']"
+          [batches]="mockBatches"
+          nowLabel="now 22:30"
+          nowTime="22:30"
+          next="Next"
+          [labels]="{ done: '' }"
+        />
+        <bx-river
+          lang="it"
+          [queues]="['Queue A', 'Queue B', 'Queue C']"
+          [batches]="mockBatches"
+          nowLabel="ora 22:30"
+          nowTime="22:30"
+          next="Prossimi"
+          [labels]="{ done: '', now: 'Ora', river: 'Fiume', queues: 'Code' }"
+        />
+      </div>
       <h3>Train panel</h3>
       <p class="hint">A train's head in the river above opens its panel; Close and Escape put focus back on the head.</p>
       <div class="train-panel-demo" data-testid="train-panel">
@@ -1186,7 +1363,10 @@ const SPRITE =
         [highlight]="workGraphLineage()"
         (nodeFocus)="workGraphFocus.set($event)"
       />
-      <p class="hint">Matrix rows by lane; each card and row names its queue with a runner icon.</p>
+      <p class="hint">
+        Matrix rows by lane; each card and row names its queue with a runner icon. In the List layout each row is the
+        step's row card, with its project, area and queue in words under it.
+      </p>
       <bx-work-graph
         data-testid="work-graph-lanes"
         layoutMode="matrix"
@@ -1282,6 +1462,19 @@ const SPRITE =
         [menu]="false"
       />
 
+      <h4>Treemap by project and area</h4>
+      <p class="hint">
+        A project head opens its areas, an area head its steps; the crumbs lead back. Each box names its step on hover.
+      </p>
+      <bx-work-graph
+        data-testid="work-graph-drill"
+        layoutMode="treemap"
+        [treemapDrill]="true"
+        [label]="'Work by project (' + key + ')'"
+        [nodes]="workGraphDrillNodes"
+        [edges]="[]"
+      />
+
       <h3>Gantt timeline</h3>
       <bx-gantt
         [label]="'Forecast (' + key + ')'"
@@ -1311,6 +1504,23 @@ const SPRITE =
         dropTestId="gantt-discard"
         (commit)="ganttConfirm()"
         (dropDraft)="ganttDiscard()"
+      />
+      <p class="hint">
+        In Italian: its own words from the host, dates in the locale's words; a queue row draws no area
+        colour.
+      </p>
+      <bx-gantt
+        data-testid="gantt-it"
+        lang="it"
+        [label]="'Previsione (' + key + ')'"
+        locale="it-IT"
+        [labels]="ganttItalian"
+        [navLabels]="ganttItalianNav"
+        [items]="ganttItalianItems"
+        [areaOrder]="ganttAreas"
+        emptyText="Nessuna voce in programma."
+        endLabel="finisce"
+        today="2026-12-07"
       />
 
       <h3>Calendar</h3>
@@ -1518,6 +1728,23 @@ const SPRITE =
         {{ demoLanguage() === 'it' ? 'Lingua scelta: italiano' : 'Language chosen: English' }}
       </p>
 
+      <h3>Tool palette</h3>
+      <div class="bx-cluster bx-gap-4">
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti' : 'Tools'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          data-testid="tool-palette"
+        />
+        <bx-tool-palette
+          [label]="demoLanguage() === 'it' ? 'Strumenti in riga' : 'Tools in a row'"
+          [tools]="demoTools()"
+          [(value)]="demoTool"
+          orientation="horizontal"
+          data-testid="tool-palette-row"
+        />
+      </div>
+      <p class="hint" data-testid="tool-palette-value">Active tool: {{ demoTool() }}</p>
       <h3>Nav bar</h3>
       <!-- F-009-T04: a bottom route bar for phone apps; its words follow the language switch above. -->
       <bx-nav-bar
@@ -1984,6 +2211,24 @@ const SPRITE =
     .group-panel-demo bx-group-panel {
       block-size: 220px;
     }
+    .job-demo {
+      max-inline-size: 40rem;
+    }
+    .job-detail {
+      margin: 0;
+      font-size: var(--bx-font-size-xs);
+      white-space: pre-wrap;
+      color: var(--bx-text-muted);
+    }
+    .git-demo {
+      block-size: 16rem;
+    }
+    .window-demo {
+      block-size: 22rem;
+    }
+    .window-demo .hint {
+      margin: var(--bx-space-2);
+    }
     .markdown-editor-demo {
       max-inline-size: 48rem;
     }
@@ -1998,6 +2243,10 @@ const SPRITE =
       display: grid;
       gap: var(--bx-space-2);
       max-inline-size: 28rem;
+    }
+    .popover-demo {
+      position: relative;
+      display: inline-block;
     }
     .title-line-panel {
       border: var(--bx-line-width) solid var(--bx-border);
@@ -2039,6 +2288,12 @@ const SPRITE =
       overflow: hidden;
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
+    }
+    .panel-stage {
+      position: relative;
+      block-size: 220px;
+      border: var(--bx-line-width) dashed var(--bx-border);
+      border-radius: var(--bx-radius);
     }
     .card-room {
       display: flex;
@@ -2094,7 +2349,10 @@ const SPRITE =
   `,
 })
 export class App {
-  protected readonly themes = THEMES;
+  protected readonly allThemes = THEMES;
+  private readonly picked = pickSections(globalThis.location?.search ?? '');
+  protected readonly themes = this.picked.themes;
+  protected readonly variants = this.picked.variant;
   protected readonly swipeConfirmed = signal(0);
   protected readonly fileDropLabels = { hint: 'STL, 3MF or GLB, up to 1 MB' };
   /** The names of the files the file drop took last, comma separated. */
@@ -2682,13 +2940,29 @@ export class App {
     },
   ];
   protected readonly riverStacked = signal<readonly string[]>([]);
-  protected toggleRiverStack(queue: string): void {
+  protected toggleRiverStack(batch: string): void {
     this.riverStacked.update((list) =>
-      list.includes(queue) ? list.filter((q) => q !== queue) : [...list, queue],
+      list.includes(batch) ? list.filter((q) => q !== batch) : [...list, batch],
+    );
+  }
+  /** F-033-T31: the mock's Queue B bands start stacked; each band's own toggle changes it. */
+  protected readonly mockStacked = signal<readonly string[]>(['m-b7', 'm-b8']);
+  protected toggleMockStack(batch: string): void {
+    this.mockStacked.update((list) =>
+      list.includes(batch) ? list.filter((q) => q !== batch) : [...list, batch],
     );
   }
   protected readonly riverBatches: readonly RiverBatch[] = [
     { ...this.batchBands[0]!, id: 'r-1', zone: 'past', train: 't-1' },
+    // F-033-T28: a past batch in no train, under its day line after that day's train.
+    {
+      ...this.batchBands[0]!,
+      id: 'r-8',
+      label: 'A·0',
+      queue: 'Queue A',
+      zone: 'past',
+      day: 'Tue 9 Dec',
+    },
     { ...this.batchBands[1]!, id: 'r-2', zone: 'running' },
     { ...this.batchBands[2]!, id: 'r-3', zone: 'running', dependsOn: ['r-2'] },
     { ...this.batchBands[3]!, id: 'r-4', zone: 'queued', dependsOn: ['r-3'] },
@@ -2838,6 +3112,21 @@ export class App {
         state,
         owner: i === 5,
         waitsOnOwner: i === 6,
+        // F-033-T31: cards too, so the band's own Stack toggle can show them.
+        card: {
+          id: `F-181-T${10 + i}`,
+          title: `River step ${i + 1}`,
+          projectMark: '𖣂',
+          projectLabel: 'NERV',
+          owner: i === 5,
+          stateWord:
+            state === 'done'
+              ? 'code · done'
+              : state === 'running'
+                ? 'code · runs now'
+                : 'code · to do',
+          meta: '1 h',
+        },
       })),
     },
     {
@@ -2881,18 +3170,23 @@ export class App {
         id,
         state,
         owner: id === 'F-171-T05',
+        // F-033-T30: as the mock, each card's edge in its kind's colour: code blue, docs green, an owner check violet.
+        category: {
+          area: 'kind',
+          colorSlot:
+            id === 'F-171-T05'
+              ? ('series-violet' as const)
+              : id === 'F-033-T07'
+                ? ('series-green' as const)
+                : ('series-blue' as const),
+          pattern: 'solid' as const,
+        },
         card: {
           id,
           title,
           projectMark: '𖣂',
           projectLabel: 'NERV',
-          // As the mock: the step now outlined in the accent, the others plain.
-          state:
-            state === 'done'
-              ? ('done' as const)
-              : state === 'running'
-                ? ('available' as const)
-                : undefined,
+          owner: id === 'F-171-T05',
           stateWord: stateWord ?? 'done',
           meta: meta ?? '',
         },
@@ -3044,6 +3338,11 @@ export class App {
       meta: '1 h · ▶ running now · claimed · 15:18',
     },
   ];
+  /** F-033-T29: one-line slot cards for the quiet card demo. */
+  protected readonly slotCards: readonly (StepCardItem & { readonly time: string })[] = [
+    { id: 'SL-1', title: 'Evening session', time: '19:00 · 2 h' },
+    { id: 'SL-2', title: 'Night run', time: '23:00 · 6 h' },
+  ];
   protected readonly stepCardItem: StepCardItem = {
     id: 'S-02',
     title: 'Build core',
@@ -3062,6 +3361,140 @@ export class App {
     categoryIcon: 'code',
     categoryLabel: 'Code',
   };
+  /** F-006-T12: an invented history, newest first: a feature branch forked and merged back every few commits. */
+  protected readonly gitHistory: readonly GitCommit[] = (() => {
+    const out: GitCommit[] = [];
+    const authors = ['Robin Vale', 'Sam Okafor', 'Kit'];
+    let head: string;
+    const add = (subject: string, parents: string[]) => {
+      const n = out.length;
+      const hash = (0x1000000 + n * 7919).toString(16).padStart(7, '0') + 'abc';
+      out.push({
+        hash,
+        parents,
+        subject,
+        author: authors[n % 3]!,
+        date: `2026-${String(1 + (Math.floor(n / 180) % 12)).padStart(2, '0')}-${String(1 + (n % 28)).padStart(2, '0')}`,
+      });
+      return hash;
+    };
+    head = add('Start the relay project', []);
+    for (let block = 1; block <= 250; block++) {
+      const f1 = add(`Feature ${block}: first part`, [head]);
+      const main = add(`Fix relay queue ${block}`, [head]);
+      const f2 = add(`Feature ${block}: tests`, [f1]);
+      head = add(`Merge feature ${block}`, [main, f2]);
+      head = add(`Bump the relay to 0.${block}`, [head]);
+      if (block % 25 === 0)
+        out[out.length - 1] = {
+          ...out[out.length - 1]!,
+          refs: [{ name: `v0.${block}`, kind: 'tag' }],
+        };
+    }
+    const newest = out[out.length - 1]!;
+    out[out.length - 1] = {
+      ...newest,
+      refs: [
+        { name: 'HEAD', kind: 'head' },
+        { name: 'main', kind: 'branch' },
+      ],
+    };
+    return out.reverse();
+  })();
+  protected readonly gitSelected = signal<string | null>(null);
+  /** F-058-T01: an invented coding job: reads fold into one row, the failed test starts open. */
+  protected readonly jobActions: readonly TimelineAction[] = [
+    {
+      id: 'j1',
+      kind: 'thinking',
+      title: 'Plan: add a queue column to the relay panel',
+      time: '09:00',
+    },
+    { id: 'j2', kind: 'read', title: 'src/relay-panel.ts', time: '09:01' },
+    { id: 'j3', kind: 'read', title: 'src/relay-queue.ts', time: '09:01' },
+    { id: 'j4', kind: 'read', title: 'test/relay-panel.spec.ts', time: '09:01' },
+    { id: 'j5', kind: 'search', title: 'queueDepth', result: '4 files', time: '09:02' },
+    { id: 'j6', kind: 'edit', title: 'src/relay-panel.ts', result: '+18 −2', time: '09:04' },
+    { id: 'j7', kind: 'run', title: 'npm test', result: 'exit 1', time: '09:05' },
+    {
+      id: 'j8',
+      kind: 'test-fail',
+      title: 'relay-panel.spec.ts',
+      result: '12 passed, 1 failed',
+      time: '09:05',
+    },
+    { id: 'j9', kind: 'edit', title: 'src/relay-panel.ts', result: '+1 −1', time: '09:06' },
+    { id: 'j10', kind: 'test-pass', title: 'npm test', result: '13 passed', time: '09:07' },
+    {
+      id: 'j11',
+      kind: 'commit',
+      title: 'Relay panel: queue column',
+      result: 'a1b2c3d',
+      time: '09:08',
+    },
+    {
+      id: 'j12',
+      kind: 'pull-request',
+      title: 'Relay panel: queue column',
+      result: 'opened #42',
+      time: '09:09',
+    },
+    {
+      id: 'j13',
+      kind: 'waiting',
+      title: 'Owner check: the column reads well at 390 px',
+      time: '09:10',
+    },
+  ];
+  protected jobDetail(id: string): string {
+    return id === 'j8'
+      ? 'relay-panel.spec.ts › shows the queue depth\n  expected "4" to be "5"'
+      : id === 'j7'
+        ? '$ npm test\n  12 passed, 1 failed (exit 1)'
+        : 'No details recorded.';
+  }
+  /** F-037-T02: three windows; each theme section keeps its own layout. */
+  protected readonly windowLayouts = signal<Readonly<Record<string, readonly WindowRect[]>>>({});
+  protected setWindowLayout(key: string, layout: readonly WindowRect[]): void {
+    this.windowLayouts.update((all) => ({ ...all, [key]: layout }));
+  }
+  protected readonly windowStart: readonly WindowRect[] = [
+    { id: 'build', x: 0, y: 0, width: 0.5, height: 1 },
+    { id: 'tests', x: 0.5, y: 0, width: 0.5, height: 0.5 },
+    { id: 'notes', x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+  ];
+  /** F-037-T01: each theme's terminal starts with invented output in the ANSI colours. */
+  private readonly terminals = viewChildren(BxTerminal);
+  protected readonly terminalSize = signal('');
+  private readonly terminalDemo = effect(() => {
+    for (const t of this.terminals())
+      void t.write(
+        'relay@base:~$ npm test\r\n\x1b[32m✓\x1b[0m 42 passed  \x1b[31m✗\x1b[0m 1 failed  \x1b[33m! 2 skipped\x1b[0m\r\n' +
+          '\x1b[34mblue\x1b[0m \x1b[35mmagenta\x1b[0m \x1b[36mcyan\x1b[0m \x1b[1mbold\x1b[0m\r\nrelay@base:~$ ',
+      );
+  });
+  /** F-057-T01: invented usage samples, oldest first; a null is a missed sample. */
+  protected readonly sparkCpu: readonly (number | null)[] = [
+    12,
+    18,
+    15,
+    40,
+    62,
+    55,
+    null,
+    38,
+    30,
+    44,
+    71,
+    66,
+    48,
+    35,
+    22,
+    28,
+  ];
+  protected readonly sparkMemory: readonly number[] = [
+    52, 53, 53, 55, 58, 58, 60, 61, 61, 63, 66, 68, 69, 70, 72, 74,
+  ];
   protected readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
       id: 'S-01',
@@ -3105,10 +3538,18 @@ export class App {
       critical: true,
     },
   ];
-  /** F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks. */
+  /**
+   * F-017-T16: who runs each step (lane) and which queue, for the Matrix by lane and the queue marks.
+   * B-021-T01: with project, area and category, so the List layout's step-card rows show them.
+   */
   protected readonly workGraphLaneNodes: readonly WorkGraphNode[] = [
     {
       id: 'L-01',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Parser',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
       label: 'Port the parser',
       rank: 1,
       remainingHours: 2,
@@ -3121,6 +3562,11 @@ export class App {
     },
     {
       id: 'L-02',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Parser',
+      categoryIcon: 'code',
+      categoryLabel: 'Code',
       label: 'Long test run',
       rank: 2,
       remainingHours: 6,
@@ -3133,6 +3579,11 @@ export class App {
     },
     {
       id: 'L-03',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Look',
+      categoryIcon: 'docs',
+      categoryLabel: 'Docs',
       label: 'Pick a colour',
       rank: 3,
       remainingHours: 0.5,
@@ -3144,6 +3595,11 @@ export class App {
     },
     {
       id: 'L-04',
+      project: 'Relay',
+      projectIcon: '🛰',
+      area: 'Docs',
+      categoryIcon: 'docs',
+      categoryLabel: 'Docs',
       label: 'Write the guide',
       rank: 4,
       remainingHours: 1,
@@ -3242,6 +3698,51 @@ export class App {
     'Forms',
     'Charts',
     'Docs',
+  ];
+  // F-029-T12: the Gantt in Italian, and a queue row (a key in no areaOrder) beside an area row.
+  protected readonly ganttItalian: Partial<GanttLabels> = {
+    zoomLevels: {
+      day: 'Giorno',
+      week: 'Settimana',
+      month: 'Mese',
+      '3m': '3 mesi',
+      '6m': '6 mesi',
+      all: 'Tutto',
+    },
+    zoom: 'ingrandimento',
+    navigation: 'navigazione',
+    view: 'vista',
+    timeline: 'Cronologia',
+    table: 'Tabella',
+    axis: 'Gruppo / Voce',
+    group: 'Gruppo',
+    item: 'Voce',
+    start: 'Inizio',
+    end: 'Fine',
+  };
+  protected readonly ganttItalianNav: Partial<GanttNavLabels> = {
+    previous: 'Precedente',
+    today: 'Oggi',
+    next: 'Successivo',
+  };
+  protected readonly ganttItalianItems: GanttItem[] = [
+    {
+      id: 'G-11',
+      label: 'Gettoni di base',
+      group: 'Library',
+      groupLabel: 'Libreria',
+      start: '2026-12-07T09:00',
+      end: '2026-12-10',
+    },
+    {
+      id: 'G-12',
+      label: 'Revisione della guida',
+      group: 'Q1',
+      groupLabel: 'Coda 1',
+      colorKey: 'Docs',
+      start: '2026-12-11',
+      end: '2026-12-14',
+    },
   ];
   protected readonly ganttMarkers: GanttMarker[] = [
     { id: 'M-1', label: 'Beta', date: '2026-12-14', kind: 'milestone' },
@@ -3389,6 +3890,25 @@ export class App {
   ];
   protected readonly workGraphSizeBy = signal<WorkGraphTreemapSizeBy>('hours');
   protected readonly workGraphFold = signal<WorkGraphMatrixFold>({ rows: [], columns: [] });
+  /** F-017-T24: steps across two projects and their areas, for the drilled treemap. */
+  protected readonly workGraphDrillNodes: readonly WorkGraphNode[] = [
+    ['D-01', 'Draft the form', 'Relay', 'ui', 3],
+    ['D-02', 'Check the import', 'Relay', 'core', 2],
+    ['D-03', 'Name the colours', 'Relay', 'ui', 1],
+    ['D-04', 'Write the help page', 'Beacon', 'docs', 2],
+    ['D-05', 'Sort the list', 'Beacon', 'core', 1],
+  ].map(([id, label, project, area, hours], i) => ({
+    id: id as string,
+    label: label as string,
+    rank: i + 1,
+    remainingHours: hours as number,
+    actualHours: null,
+    slack: null,
+    state: 'available',
+    critical: false,
+    project: project as string,
+    area: area as string,
+  }));
   protected readonly workGraphBoardNodes: readonly WorkGraphNode[] = [
     ['K-01', 'Draft the form', 'ui', 'in-progress', 3, 'Code'],
     ['K-02', 'Check the import', 'core', 'in-pr', 1, 'Code'],
@@ -3468,6 +3988,22 @@ export class App {
   protected readonly listRow = signal('');
   protected readonly demoTab = signal('status');
   protected readonly demoLanguage = signal('en');
+  /** F-056-T02: 🗿 Clay's drawing tools, named in the language the switch above picks. */
+  protected readonly demoTools = computed<readonly PaletteTool[]>(() => {
+    const it = this.demoLanguage() === 'it';
+    return [
+      { id: 'select', icon: 'pointer', label: it ? 'Seleziona' : 'Select', shortcut: 'V' },
+      { id: 'line', icon: 'line', label: it ? 'Linea' : 'Line', shortcut: 'L' },
+      { id: 'arrow', icon: 'arrow', label: it ? 'Freccia' : 'Arrow', shortcut: 'A' },
+      { id: 'rectangle', icon: 'rectangle', label: it ? 'Rettangolo' : 'Rectangle', shortcut: 'R' },
+      { id: 'ellipse', icon: 'ellipse', label: it ? 'Ellisse' : 'Ellipse', shortcut: 'O' },
+      { id: 'text', icon: 'text', label: it ? 'Testo' : 'Text', shortcut: 'T' },
+      { id: 'lasso', icon: 'lasso', label: 'Lasso', shortcut: 'Q' },
+      { id: 'pan', icon: 'pan', label: it ? 'Sposta la vista' : 'Pan', shortcut: 'H' },
+      { id: 'zoom', icon: 'zoom', label: 'Zoom', shortcut: 'Z' },
+    ];
+  });
+  protected readonly demoTool = signal('select');
   /** F-009-T04: the nav bar sample's routes, in English or Italian. */
   protected readonly navItems = computed<readonly NavBarItem[]>(() =>
     this.demoLanguage() === 'it'
@@ -3568,6 +4104,8 @@ export class App {
    * F-006-T16: a first-column icon opens the row panel of an expandable row. F-044-T01: an area cell's colour square,
    * from a slot (Radio) or, F-044-T02, any colour token (Mast). F-042-T02: Relay's icon cell takes a chart tone.
    * F-003-T08: "Checked" is a day in words, sorted by each row's sort value, so 1 Jan comes after 11 Dec.
+   * F-044-T05: "Due" is a coarse range with the full dates in its tooltip and hidden line; Relay's end waits on a
+   * check, a mark named in the cell.
    */
   /** F-044-T06: icon heads, their names and hints in a tooltip, mark columns centred. */
   protected readonly healthColumns: readonly TableColumn[] = [
@@ -3640,6 +4178,7 @@ export class App {
     { id: 'area', label: 'Area' },
     { id: 'steps', label: 'Steps', align: 'end' },
     { id: 'checked', label: 'Checked', sortable: true },
+    { id: 'due', label: 'Due', sortable: true },
   ];
   protected readonly projectRows: readonly TableRow[] = [
     {
@@ -3650,8 +4189,14 @@ export class App {
         area: { kind: 'area', label: 'Radio', colorSlot: 'series-blue' },
         steps: '3',
         checked: '1 Jan',
+        due: {
+          kind: 'text',
+          label: 'late Dec – early Jan',
+          hint: '28 Dec 2026 – 3 Jan 2027, 7 days',
+          marks: [{ glyph: '⧗', name: 'end waits on a check' }],
+        },
       },
-      sort: { checked: '2027-01-01' },
+      sort: { checked: '2027-01-01', due: '2026-12-28' },
     },
     {
       id: 'antenna',
@@ -3660,13 +4205,15 @@ export class App {
         area: { kind: 'area', label: 'Mast', colorToken: '--bx-warn' },
         steps: '1',
         checked: '11 Dec',
+        due: { kind: 'text', label: 'mid Dec', hint: '15 Dec – 17 Dec 2026, 3 days' },
       },
-      sort: { checked: '2026-12-11' },
+      sort: { checked: '2026-12-11', due: '2026-12-15' },
     },
   ];
   /**
    * B-046-T01: short cells (ID with its icon, count, day, state, actions) stay on one line; only Title wraps.
    * B-047-T01: the rows come in the host's order, shown and sortable in the # column, the default sort.
+   * F-044-T04: each action shows a short word and names its record for screen readers ("Open F-141").
    */
   protected readonly recordColumns: readonly TableColumn[] = [
     { id: 'rank', label: '#', order: true, align: 'end' },
@@ -3714,8 +4261,8 @@ export class App {
       act: {
         kind: 'actions',
         actions: [
-          { id: 'open', label: 'Open' },
-          { id: 'check', label: 'Check' },
+          { id: 'open', label: 'Open', name: `Open ${id}` },
+          { id: 'check', label: 'Check', name: `Check ${id}` },
         ],
       },
     },
@@ -3895,4 +4442,10 @@ export class App {
   protected samplesFor(key: string) {
     return this.byKey.get(key) ?? [];
   }
+  /** F-043-T03: one wiring sample per section, so each board's title names its section. */
+  private readonly wiringByKey = new Map([...THEMES, 'variant'].map((k) => [k, wiringSample(k)]));
+  protected wiringFor(key: string) {
+    return this.wiringByKey.get(key);
+  }
+  protected readonly wiringEvent = signal('');
 }

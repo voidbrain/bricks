@@ -211,7 +211,8 @@ describe('BxWorkGraph step category (F-006-T18)', () => {
   it('passes each node category icon to its card', () => {
     const f = TestBed.createComponent(CategoryHost);
     f.detectChanges();
-    const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-sc-cat')];
+    const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-wg-node .bx-sc-cat')];
+    // B-021-T01: the (hidden) text list's row cards carry it too; this counts the graph's cards.
     expect(cats.map((c) => c.getAttribute('title'))).toEqual(['Docs']);
   });
 });
@@ -809,7 +810,9 @@ describe('BxWorkGraph matrix cells draw the full step card (F-017-T21)', () => {
     expect(item('A').querySelector('.host-body')?.textContent?.trim()).toBe('Step A body');
     expect(item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(false);
     expect(item('B').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(true);
-    expect(item('B').querySelector('.bx-sc')!.classList.contains('selected')).toBe(true);
+    expect(item('B').querySelector('.bx-sc')!.classList.contains('bx-step-card-selected')).toBe(
+      true,
+    );
     expect(item('A').querySelector('.bx-wg-node-meta')?.textContent).toContain('ready');
 
     item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.click();
@@ -897,5 +900,86 @@ describe('BxWorkGraph host content in a matrix head and a folded cell (F-017-T23
     expect(f.componentInstance.changes).toEqual([{ rows: [], columns: [] }]);
     expect(cell('core', 'done').querySelector('.bx-wg-recap')).toBeNull();
     expect(cell('core', 'done').querySelectorAll('.bx-wg-cell-item').length).toBe(2);
+  });
+});
+
+// F-017-T24 (for 𖣂 NERV:F-164-T48): the treemap drills down by project, then area, then the steps; a crumb leads back.
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      layoutMode="treemap"
+      [treemapDrill]="true"
+      label="Work"
+      [nodes]="nodes"
+      [edges]="[]"
+    />
+  `,
+})
+class DrillTreemapHost {
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, project: 'bricks', area: 'ui', remainingHours: 3 }),
+    node('B', { rank: 2, project: 'bricks', area: 'core' }),
+    node('C', { rank: 3, project: 'bricks', area: 'ui' }),
+    node('D', { rank: 4, project: 'nerv', area: 'core' }),
+    node('E', { rank: 5 }),
+  ];
+}
+
+describe('BxWorkGraph treemap drill-down by project and area (F-017-T24)', () => {
+  function drill() {
+    const f = TestBed.createComponent(DrillTreemapHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const heads = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('.bx-wg-tm-head')].map((b) => b.dataset['group']);
+    const tiles = () =>
+      [...el.querySelectorAll<HTMLElement>('.bx-wg-tm-tile')]
+        .map((t) => t.dataset['nodeId'])
+        .sort();
+    const crumbs = () =>
+      [...el.querySelectorAll('[data-testid="bx-wg-tm-crumbs"] li')].map((li) =>
+        li.textContent?.trim(),
+      );
+    const open = (key: string) => {
+      el.querySelector<HTMLButtonElement>(`.bx-wg-tm-head[data-group="${key}"]`)!.click();
+      f.detectChanges();
+    };
+    return { f, el, heads, tiles, crumbs, open };
+  }
+
+  it('groups the tiles under project heads, each group a named region inside the treemap', () => {
+    const { el, heads, tiles, crumbs } = drill();
+    expect(heads()).toEqual(['bricks', 'nerv', 'Other']);
+    expect(tiles()).toEqual(['A', 'B', 'C', 'D', 'E']);
+    const group = el.querySelector('.bx-wg-tm-group[data-group="bricks"]')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('bricks');
+    expect([...group.querySelectorAll('.bx-wg-tm-tile')].length).toBe(3);
+    expect(crumbs()).toEqual(['All']);
+  });
+
+  it('a project head opens its areas, an area head its steps, and the crumbs lead back', () => {
+    const { el, heads, tiles, crumbs, open, f } = drill();
+    open('bricks');
+    expect(heads()).toEqual(['ui', 'core']);
+    expect(tiles()).toEqual(['A', 'B', 'C']);
+    expect(crumbs()).toEqual(['All', 'bricks']);
+    open('ui');
+    expect(heads()).toEqual([]);
+    expect(tiles()).toEqual(['A', 'C']);
+    expect(crumbs()).toEqual(['All', 'bricks', 'ui']);
+    const current = el.querySelector('[data-testid="bx-wg-tm-crumbs"] [aria-current="page"]');
+    expect(current?.textContent?.trim()).toBe('ui');
+    el.querySelector<HTMLButtonElement>('[data-testid="bx-wg-tm-crumbs"] button')!.click();
+    f.detectChanges();
+    expect(heads()).toEqual(['bricks', 'nerv', 'Other']);
+  });
+
+  it('names each tile its step in a hover title', () => {
+    const { el } = drill();
+    expect(el.querySelector('.bx-wg-tm-tile[data-node-id="A"]')?.getAttribute('title')).toBe(
+      'A · Step A',
+    );
   });
 });

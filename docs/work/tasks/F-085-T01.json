@@ -4,9 +4,10 @@
   "parent": "F-085",
   "title": "Copy the changed files from v14.8.1, carry the adapted diffs, move the stamp",
   "goal": "Copy the changed files from v14.8.1, carry the adapted diffs, move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "check-harness --strict matches v14.8.1; worktree-sweep.mjs and parallel-work-tasks.md copied, records-json.md adapted; AGENTS (style guide line, push-guard line), BACKLOG-RULES, STYLE-GUIDE (style-entries marker), records.md, angular.md and ci.yml (concurrency, F-149-T02) carried; conventions.uiReconciled records the uiRoles baseline (F-062-T01, #421) once that lands; checks and CI green"
+    "check-harness --strict matches v14.8.1; worktree-sweep.mjs and parallel-work-tasks.md copied, records-json.md adapted; AGENTS (style guide line, push-guard line), BACKLOG-RULES, STYLE-GUIDE (style-entries marker), records.md, angular.md and ci.yml (concurrency, F-149-T02) carried; conventions.uiReconciled records the uiRoles baseline (F-062-T01, #421) once that lands; checks and CI green",
+    "2026-12-18, closed (derived closing, F-034-T02): #452 merged 2026-12-17, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,12 +28,16 @@
     "estimate": "0 remaining",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 1
+    "agentHours": 0
   },
   "prs": [
     {
       "pr": 452,
       "note": "recorded"
+    },
+    {
+      "pr": 485,
+      "note": "derived closing 2026-12-18"
     }
   ],
   "areas": [

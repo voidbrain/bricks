@@ -28,9 +28,9 @@ const ICON: Record<AlertTone, IconName> = {
   imports: [BxIcon],
   host: { '[attr.role]': 'role()', '[attr.data-tone]': 'tone()' },
   template: `
-    <bx-icon class="icon" [name]="icon()" />
-    <div class="message"><ng-content /></div>
-    <div class="actions"><ng-content select="[bx-alert-actions]" /></div>
+    <bx-icon class="bx-alert-icon" [name]="icon()" />
+    <div class="bx-alert-message"><ng-content /></div>
+    <div class="bx-alert-actions"><ng-content select="[bx-alert-actions]" /></div>
   `,
   styles: `
     :host {
@@ -56,20 +56,20 @@ const ICON: Record<AlertTone, IconName> = {
     :host([data-tone='danger']) {
       --tone: var(--bx-danger);
     }
-    .icon {
+    .bx-alert-icon {
       color: var(--tone);
     }
-    .message {
+    .bx-alert-message {
       flex: 1 1 12rem;
       min-inline-size: 0;
       overflow-wrap: anywhere;
     }
-    .actions {
+    .bx-alert-actions {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2);
     }
-    .actions:empty {
+    .bx-alert-actions:empty {
       display: none;
     }
   `,

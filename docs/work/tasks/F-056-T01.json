@@ -4,11 +4,12 @@
   "parent": "F-056",
   "title": "bx-floating-panel: drag by the title bar, minimise by clicking it, position kept",
   "goal": "bx-floating-panel: drag by the title bar, minimise by clicking it, position kept",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-13 ~22:30 (via the coordinator): 'a floating panel you can drag and minimize by clicking its title bar, keeping its position'; 🗺️ OpenBando's app-panel (src/app/ui/panel/panel.ts) is the model and its first adopter (openbando:F-059-T01)",
     "bx-floating-panel: projected content; dragged by its title bar (pointer, and arrow keys on the focused title bar); a click on the title bar (not a drag) minimises and restores it; its position and minimised state kept under a storage key the caller names and restored on load, kept inside the window when the window shrinks; a slot for header actions and an optional resize, so OpenBando's transparent and tips buttons fit",
-    "Unit and browser tests, axe clean in every theme, catalogue demo; released"
+    "Unit and browser tests, axe clean in every theme, catalogue demo; released",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, unit spec committed failing first (34c5cc43, floating-panel.spec.ts: no ./floating-panel on main). bx-floating-panel (BxFloatingPanel, clampFloatingPanel): projected content over its positioned area; dragged by its title bar with a 4 px threshold (a drag is not a click) or by arrow keys on the focused title bar (10 px, 50 px with Shift); a click on the title bar minimises and restores it ([(minimized)], aria-expanded); place and minimised state kept as JSON under the caller's storageKey and restored on load (an unreadable value is ignored); clamped inside its area after load, on a drag and when the window resizes; a bx-floating-panel-actions slot on the title bar and an optional resizable. Unit spec 8 of 8; catalogue 'Floating panel' in every theme; browser test drags, moves by key, clamps at the stage edge, minimises, reloads to the kept place and runs axe in every theme (passes twice in a row). CHANGELOG under Unreleased; style guide row and UI families. Not released: the release is the owner's (the record's 'released' part stays open)."
   ],
   "dependsOn": [],
   "resources": [
@@ -36,6 +37,10 @@
     {
       "pr": 319,
       "note": "recorded"
+    },
+    {
+      "pr": 459,
+      "note": "PR (Queue BRK)"
     }
   ],
   "areas": [

@@ -38,7 +38,7 @@ describe('bx-heartbeat-trace', () => {
     expect(t.getAttribute('role')).toBe('img');
     expect(t.getAttribute('aria-label')).toBe('EVA-01 heartbeat: Alive');
     expect(t.getAttribute('data-state')).toBe('alive');
-    expect(t.querySelector('.state')?.textContent?.trim()).toBe('Alive');
+    expect(t.querySelector('.bx-heartbeat-trace-state')?.textContent?.trim()).toBe('Alive');
   });
 
   it("says the state in the host's words", async () => {
@@ -50,9 +50,13 @@ describe('bx-heartbeat-trace', () => {
 
   it('draws one spike a beat, from timestamps or from a rate over the window', async () => {
     const { el } = await render();
-    expect(spikes(el.querySelector('#beats path.trace')!.getAttribute('d'))).toBe(4);
+    expect(
+      spikes(el.querySelector('#beats path.bx-heartbeat-trace-trace')!.getAttribute('d')),
+    ).toBe(4);
     // 60 a minute over the default 10 s window: a beat at 0 s and every second back to -10 s.
-    expect(spikes(el.querySelector('#rate path.trace')!.getAttribute('d'))).toBe(11);
+    expect(spikes(el.querySelector('#rate path.bx-heartbeat-trace-trace')!.getAttribute('d'))).toBe(
+      11,
+    );
   });
 
   it('a stopped heartbeat draws a flat line and no sweep', async () => {
@@ -61,15 +65,15 @@ describe('bx-heartbeat-trace', () => {
     await fixture.whenStable();
     const t = el.querySelector('#beats')!;
     expect(t.getAttribute('aria-label')).toBe('EVA-01 heartbeat: Stopped');
-    expect(spikes(t.querySelector('path.trace')!.getAttribute('d'))).toBe(0);
-    expect(t.querySelector('.sweep')).toBeNull();
+    expect(spikes(t.querySelector('path.bx-heartbeat-trace-trace')!.getAttribute('d'))).toBe(0);
+    expect(t.querySelector('.bx-heartbeat-trace-sweep')).toBeNull();
   });
 
   it('a poll bringing the same beats leaves the trace and its sweep untouched', async () => {
     const { fixture, el } = await render();
     const t = el.querySelector('#beats')!;
-    const path = t.querySelector('path.trace')!;
-    const sweep = t.querySelector('.sweep')!;
+    const path = t.querySelector('path.bx-heartbeat-trace-trace')!;
+    const sweep = t.querySelector('.bx-heartbeat-trace-sweep')!;
     const changes: MutationRecord[] = [];
     const observer = new MutationObserver((m) => changes.push(...m));
     observer.observe(t, { attributes: true, childList: true, subtree: true });
@@ -77,8 +81,8 @@ describe('bx-heartbeat-trace', () => {
     await fixture.whenStable();
     observer.disconnect();
     expect(changes).toEqual([]);
-    expect(t.querySelector('path.trace')).toBe(path);
-    expect(t.querySelector('.sweep')).toBe(sweep);
+    expect(t.querySelector('path.bx-heartbeat-trace-trace')).toBe(path);
+    expect(t.querySelector('.bx-heartbeat-trace-sweep')).toBe(sweep);
   });
 
   it('a hidden page pauses the sweep, and showing the page again resumes it', async () => {

@@ -21,6 +21,11 @@
                 "glob": "**/*.css",
                 "input": "projects/bricks/styles",
                 "output": "styles"
+              },
+              {
+                "glob": "fonts/*",
+                "input": "projects/bricks/styles",
+                "output": "styles"
               }
             ]
           },
@@ -61,6 +66,7 @@
             ],
             "styles": [
               "projects/bricks/styles/bricks.css",
+              "projects/bricks/styles/terminal.css",
               "projects/catalogue/src/styles.css"
             ]
           },
@@ -70,7 +76,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumError": "1.05MB"
                 },
                 {
                   "type": "anyComponentStyle",

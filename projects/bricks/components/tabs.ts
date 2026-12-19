@@ -42,12 +42,12 @@ let nextTabsId = 0;
   selector: 'bx-tabs',
   imports: [NgTemplateOutlet],
   template: `
-    <div class="tablist" role="tablist" [attr.aria-label]="label()">
+    <div class="bx-tabs-tablist" role="tablist" [attr.aria-label]="label()">
       @for (tab of tabs(); track tab.id) {
         <button
           type="button"
           role="tab"
-          class="tab"
+          class="bx-tabs-tab"
           [id]="tabId(tab.id)"
           [attr.aria-selected]="tab.id === selected()"
           [attr.aria-controls]="tablistOnly() ? (tab.controls ?? null) : panelId(tab.id)"
@@ -65,7 +65,7 @@ let nextTabsId = 0;
       @for (tab of tabs(); track tab.id) {
         <div
           role="tabpanel"
-          class="panel"
+          class="bx-tabs-panel"
           [id]="panelId(tab.id)"
           [attr.aria-labelledby]="tabId(tab.id)"
           [hidden]="tab.id !== selected()"
@@ -81,12 +81,12 @@ let nextTabsId = 0;
       display: block;
       min-inline-size: 0;
     }
-    .tablist {
+    .bx-tabs-tablist {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-tabs-gap);
     }
-    .tab {
+    .bx-tabs-tab {
       padding: var(--bx-tabs-tab-padding);
       border: var(--bx-line-width) solid var(--bx-tabs-tab-border);
       border-radius: var(--bx-tabs-tab-radius);
@@ -98,22 +98,22 @@ let nextTabsId = 0;
       cursor: pointer;
       transition: background var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .tab[aria-selected='true'] {
+    .bx-tabs-tab[aria-selected='true'] {
       background: var(--bx-tabs-active-bg);
       border-color: var(--bx-tabs-active-border);
       color: var(--bx-tabs-active-fg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .tab:disabled {
+    .bx-tabs-tab:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
-    .panel {
+    .bx-tabs-panel {
       padding: var(--bx-tabs-panel-padding);
       min-inline-size: 0;
     }
     @media (prefers-reduced-motion: reduce) {
-      .tab {
+      .bx-tabs-tab {
         transition: none;
       }
     }

@@ -3,11 +3,11 @@
  * `base` and `plain` are single palettes; `simple` and `eva` also take a mode and an accent (NERV's Theme · Mode ·
  * Accent selector, F-006-T02).
  */
-export const THEMES = ['base', 'plain', 'eva', 'simple'] as const;
+export const THEMES = ['base', 'plain', 'eva', 'simple', 'blueprint'] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 /** The themes that take a mode and an accent (F-025-T01: every theme supports light and dark). */
-export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva'] as const;
+export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva', 'blueprint'] as const;
 export type VariantTheme = (typeof VARIANT_THEMES)[number];
 
 export const MODES = ['dark', 'light'] as const;
@@ -26,6 +26,8 @@ export const THEME_ACCENTS: Readonly<Record<VariantTheme, readonly Accent[]>> = 
   plain: HUES,
   simple: ACCENTS,
   eva: ACCENTS,
+  /** F-053-T01: the Blueprint theme draws in its own ink, so it takes one accent. */
+  blueprint: ['blue'],
 };
 
 /** The attribute a theme's CSS is scoped to: `<body data-bx-theme="eva">`. */
@@ -47,11 +49,12 @@ export const VARIANT_DEFAULTS: Readonly<Record<VariantTheme, { mode: Mode; accen
   plain: { mode: 'dark', accent: 'blue' },
   simple: { mode: 'dark', accent: 'orange' },
   eva: { mode: 'dark', accent: 'orange' },
+  blueprint: { mode: 'light', accent: 'blue' },
 };
 
 /**
- * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva = 44 (the catalogue and the
- * browser suite check each).
+ * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint's 2 modes with
+ * its one accent = 46 (the catalogue and the browser suite check each).
  */
 export const THEME_COMBINATIONS: readonly { theme: VariantTheme; mode: Mode; accent: Accent }[] =
   VARIANT_THEMES.flatMap((theme) =>

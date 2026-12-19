@@ -37,9 +37,13 @@ function setup() {
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
   const ids = () =>
-    Array.from(el.querySelectorAll('.item')).map((row) => row.getAttribute('data-item-id'));
+    Array.from(el.querySelectorAll('.bx-sortable-list-item')).map((row) =>
+      row.getAttribute('data-item-id'),
+    );
   const handle = (id: string) =>
-    el.querySelector<HTMLButtonElement>(`.item[data-item-id="${id}"] .handle`)!;
+    el.querySelector<HTMLButtonElement>(
+      `.bx-sortable-list-item[data-item-id="${id}"] .bx-sortable-list-handle`,
+    )!;
   const key = (target: HTMLElement, k: string) =>
     target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
   const status = () => el.querySelector('[role="status"]')!;
@@ -69,16 +73,28 @@ describe('BxSortableList (F-015-T01)', () => {
     const { el, ids } = setup();
     expect(ids()).toEqual(['a', 'b', 'c']);
     expect(el.querySelector('ul')?.getAttribute('aria-label')).toBe('Build order');
-    expect(el.querySelector('.item[data-item-id="a"] .label')?.textContent).toContain('Alpha');
-    expect(el.querySelector('.item[data-item-id="a"] .detail')?.textContent).toContain(
-      'first step',
-    );
-    expect(el.querySelector('.item[data-item-id="b"] .detail')).toBeNull();
-    expect(el.querySelector('.item[data-item-id="a"] .handle')?.getAttribute('aria-label')).toBe(
-      'Reorder Alpha',
-    );
-    const up = el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .move-up')!;
-    const down = el.querySelector<HTMLButtonElement>('.item[data-item-id="c"] .move-down')!;
+    expect(
+      el.querySelector('.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-label')
+        ?.textContent,
+    ).toContain('Alpha');
+    expect(
+      el.querySelector('.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-detail')
+        ?.textContent,
+    ).toContain('first step');
+    expect(
+      el.querySelector('.bx-sortable-list-item[data-item-id="b"] .bx-sortable-list-detail'),
+    ).toBeNull();
+    expect(
+      el
+        .querySelector('.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-handle')
+        ?.getAttribute('aria-label'),
+    ).toBe('Reorder Alpha');
+    const up = el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-move-up',
+    )!;
+    const down = el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="c"] .bx-sortable-list-move-down',
+    )!;
     expect(up.getAttribute('aria-label')).toBe('Move Alpha up');
     expect(up.disabled).toBe(true);
     expect(down.disabled).toBe(true);
@@ -86,7 +102,9 @@ describe('BxSortableList (F-015-T01)', () => {
 
   it('a move button reorders at once, emits orderChange and announces the move politely', () => {
     const { fixture, el, ids, status } = setup();
-    el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .move-down')!.click();
+    el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-move-down',
+    )!.click();
     fixture.detectChanges();
     expect(ids()).toEqual(['b', 'a', 'c']);
     expect(fixture.componentInstance.emitted()).toEqual(['b', 'a', 'c']);
@@ -163,7 +181,7 @@ describe('BxSortableList (F-015-T01)', () => {
 
 describe('bx-sortable-list pointer drag (F-015-T01)', () => {
   function rects(el: HTMLElement, tops: number[]) {
-    const rows = Array.from(el.querySelectorAll<HTMLElement>('.item'));
+    const rows = Array.from(el.querySelectorAll<HTMLElement>('.bx-sortable-list-item'));
     rows.forEach((row, i) => {
       row.getBoundingClientRect = () =>
         ({ top: tops[i]!, height: 40, bottom: tops[i]! + 40 }) as DOMRect;
@@ -176,8 +194,9 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     target.dispatchEvent(event);
   }
   function arm(el: HTMLElement) {
-    for (const row of Array.from(el.querySelectorAll<HTMLElement>('.item')))
-      row.querySelector<HTMLButtonElement>('.handle')!.setPointerCapture = () => {};
+    for (const row of Array.from(el.querySelectorAll<HTMLElement>('.bx-sortable-list-item')))
+      row.querySelector<HTMLButtonElement>('.bx-sortable-list-handle')!.setPointerCapture =
+        () => {};
   }
 
   it('drags a row to the drop position and emits on pointer up', () => {
@@ -227,20 +246,21 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('a'), 'pointerdown', 10);
     pointer(handle('a'), 'pointermove', 70);
     fixture.detectChanges();
-    const row = (id: string) => el.querySelector<HTMLElement>(`.item[data-item-id="${id}"]`)!;
+    const row = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-sortable-list-item[data-item-id="${id}"]`)!;
     expect(ids()).toEqual(['a', 'b', 'c']);
     expect(row('a').style.transform).toBe('translateY(60px)');
-    expect(row('a').classList).toContain('dragging');
+    expect(row('a').classList).toContain('bx-sortable-list-dragging');
     expect(row('b').style.transform).toBe('translateY(-40px)');
     expect(row('c').style.transform).toBe('');
-    const slot = el.querySelector<HTMLElement>('.placeholder')!;
+    const slot = el.querySelector<HTMLElement>('.bx-sortable-list-placeholder')!;
     expect(slot.style.top).toBe('40px');
     expect(slot.style.height).toBe('40px');
     pointer(handle('a'), 'pointerup', 70);
     fixture.detectChanges();
     expect(ids()).toEqual(['b', 'a', 'c']);
     expect(fixture.componentInstance.emitted()).toEqual(['b', 'a', 'c']);
-    expect(el.querySelector('.placeholder')).toBeNull();
+    expect(el.querySelector('.bx-sortable-list-placeholder')).toBeNull();
     expect(row('b').style.transform).toBe('');
   });
 
@@ -251,7 +271,8 @@ describe('bx-sortable-list pointer drag (F-015-T01)', () => {
     pointer(handle('a'), 'pointerdown', 10);
     pointer(handle('a'), 'pointermove', 65);
     fixture.detectChanges();
-    const b = () => el.querySelector<HTMLElement>('.item[data-item-id="b"]')!.style.transform;
+    const b = () =>
+      el.querySelector<HTMLElement>('.bx-sortable-list-item[data-item-id="b"]')!.style.transform;
     expect(b()).toBe('translateY(-40px)');
     // Row b now sits 40 px higher while it slides: its live midpoint (20) must not move the slot back.
     rects(el, [55, 0, 80]);
@@ -296,14 +317,20 @@ describe('BxSortableList words (F-021-T03)', () => {
     const fixture = TestBed.createComponent(ItalianHost);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const grip = el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .handle')!;
+    const grip = el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-handle',
+    )!;
     expect(grip.getAttribute('aria-label')).toBe('Riordina Alpha');
-    expect(el.querySelector('.item[data-item-id="a"] .move-up')?.getAttribute('aria-label')).toBe(
-      'Sposta Alpha su',
-    );
-    expect(el.querySelector('.item[data-item-id="a"] .move-down')?.getAttribute('aria-label')).toBe(
-      'Sposta Alpha giù',
-    );
+    expect(
+      el
+        .querySelector('.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-move-up')
+        ?.getAttribute('aria-label'),
+    ).toBe('Sposta Alpha su');
+    expect(
+      el
+        .querySelector('.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-move-down')
+        ?.getAttribute('aria-label'),
+    ).toBe('Sposta Alpha giù');
     expect(el.textContent).toContain('Spazio afferra');
     const key = (k: string) =>
       grip.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
@@ -343,16 +370,16 @@ describe('BxSortableList trailing actions (F-007-T04)', () => {
     const fixture = TestBed.createComponent(ActionsHost);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const rows = Array.from(el.querySelectorAll('.item'));
-    expect(rows.map((r) => r.querySelector('.actions .remove')?.textContent?.trim())).toEqual([
-      'Remove Alpha',
-      'Remove Beta',
-      'Remove Gamma',
-    ]);
+    const rows = Array.from(el.querySelectorAll('.bx-sortable-list-item'));
+    expect(
+      rows.map((r) => r.querySelector('.bx-sortable-list-actions .remove')?.textContent?.trim()),
+    ).toEqual(['Remove Alpha', 'Remove Beta', 'Remove Gamma']);
     // after the move buttons, outside the drag handle
-    expect(rows[0]!.lastElementChild?.classList.contains('actions')).toBe(true);
-    expect(rows[0]!.querySelector('.handle .remove')).toBeNull();
-    el.querySelector<HTMLButtonElement>('.item[data-item-id="b"] .remove')!.click();
+    expect(rows[0]!.lastElementChild?.classList.contains('bx-sortable-list-actions')).toBe(true);
+    expect(rows[0]!.querySelector('.bx-sortable-list-handle .remove')).toBeNull();
+    el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="b"] .remove',
+    )!.click();
     expect(fixture.componentInstance.removed()).toBe('b@1');
   });
 
@@ -360,20 +387,24 @@ describe('BxSortableList trailing actions (F-007-T04)', () => {
     const fixture = TestBed.createComponent(ActionsHost);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .move-down')!.click();
+    el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="a"] .bx-sortable-list-move-down',
+    )!.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.emitted()).toEqual(['b', 'a', 'c']);
     fixture.componentInstance.emitted.set(null);
-    el.querySelector<HTMLButtonElement>('.item[data-item-id="a"] .remove')!.click();
+    el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="a"] .remove',
+    )!.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.removed()).toBe('a@1');
     expect(fixture.componentInstance.emitted()).toBeNull();
-    expect(el.querySelector('.handle[aria-pressed="true"]')).toBeNull();
+    expect(el.querySelector('.bx-sortable-list-handle[aria-pressed="true"]')).toBeNull();
   });
 
   it('renders no actions container without the template', () => {
     const { el } = setup();
-    expect(el.querySelector('.actions')).toBeNull();
+    expect(el.querySelector('.bx-sortable-list-actions')).toBeNull();
   });
 });
 
@@ -409,11 +440,15 @@ describe('BxSortableList grab and removed rows (F-007-T04 review)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const ids = () =>
-      Array.from(el.querySelectorAll('.item')).map((row) => row.getAttribute('data-item-id'));
+      Array.from(el.querySelectorAll('.bx-sortable-list-item')).map((row) =>
+        row.getAttribute('data-item-id'),
+      );
     const handle = (id: string) =>
-      el.querySelector<HTMLButtonElement>(`.item[data-item-id="${id}"] .handle`)!;
+      el.querySelector<HTMLButtonElement>(
+        `.bx-sortable-list-item[data-item-id="${id}"] .bx-sortable-list-handle`,
+      )!;
     const remove = (id: string) =>
-      el.querySelector<HTMLButtonElement>(`.item[data-item-id="${id}"] .remove`)!;
+      el.querySelector<HTMLButtonElement>(`.bx-sortable-list-item[data-item-id="${id}"] .remove`)!;
     const key = (target: HTMLElement, k: string) =>
       target.dispatchEvent(
         new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
@@ -437,7 +472,7 @@ describe('BxSortableList grab and removed rows (F-007-T04 review)', () => {
     fixture.detectChanges();
     expect(ids()).toEqual(['a', 'c']);
     expect(document.activeElement).not.toBe(handle('a'));
-    expect(el.querySelector('.handle[aria-pressed="true"]')).toBeNull();
+    expect(el.querySelector('.bx-sortable-list-handle[aria-pressed="true"]')).toBeNull();
     expect(fixture.componentInstance.cancelled()).toBe(1);
     expect(fixture.componentInstance.emitted()).toBeNull();
   });
@@ -456,7 +491,7 @@ describe('BxSortableList grab and removed rows (F-007-T04 review)', () => {
     expect(ids()).toEqual(['b', 'c']);
     expect(fixture.componentInstance.cancelled()).toBe(1);
     expect(fixture.componentInstance.emitted()).toBeNull();
-    expect(el.querySelector('.handle[aria-pressed="true"]')).toBeNull();
+    expect(el.querySelector('.bx-sortable-list-handle[aria-pressed="true"]')).toBeNull();
 
     // the next grab starts clean and drops normally
     handle('c').focus();

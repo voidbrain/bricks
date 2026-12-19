@@ -1,8 +1,9 @@
-/* Everything at once: tokens, the four themes with their accent shades, and the foundations. A project may import the files one by one instead. */
+/* Everything at once: tokens, the five themes with their accent shades, and the foundations. A project may import the files one by one instead. A project using bx-terminal also imports terminal.css (it needs the optional @xterm/xterm peer). */
 @import './tokens.css';
 @import './themes/base.css';
 @import './themes/plain.css';
 @import './themes/eva.css';
 @import './themes/simple.css';
+@import './themes/blueprint.css';
 @import './themes/accents.css';
 @import './foundations.css';

@@ -43,9 +43,9 @@ describe('bx-ring-meter', () => {
 
   it('fills the arc by value, out of the full circle, and shows the short text inside', async () => {
     const { el, fixture } = await render();
-    const arc = () => el.querySelector('#week .arc') as SVGCircleElement;
+    const arc = () => el.querySelector('#week .bx-ring-meter-arc') as SVGCircleElement;
     expect(arc().getAttribute('stroke-dasharray')).toBe('27 100');
-    expect(el.querySelector('#week .text')?.textContent?.trim()).toBe('W');
+    expect(el.querySelector('#week .bx-ring-meter-text')?.textContent?.trim()).toBe('W');
     fixture.componentInstance.value.set(140);
     await fixture.whenStable();
     expect(arc().getAttribute('stroke-dasharray')).toBe('100 100');
@@ -54,7 +54,7 @@ describe('bx-ring-meter', () => {
 
   it('marks the threshold with a tick across the ring, and drops it when unset', async () => {
     const { el, fixture } = await render();
-    const tick = () => el.querySelector('#week .mark') as SVGLineElement | null;
+    const tick = () => el.querySelector('#week .bx-ring-meter-mark') as SVGLineElement | null;
     expect(tick()).not.toBeNull();
     expect(tick()!.getAttribute('transform')).toBe('rotate(108 18 18)');
     fixture.componentInstance.threshold.set(null);
@@ -65,8 +65,8 @@ describe('bx-ring-meter', () => {
   it('draws an unknown value as an empty ring, never as zero', async () => {
     const { el } = await render();
     const m = el.querySelector('#unknown')!;
-    expect(m.querySelector('.arc')).toBeNull();
-    expect(m.querySelector('.track')).not.toBeNull();
+    expect(m.querySelector('.bx-ring-meter-arc')).toBeNull();
+    expect(m.querySelector('.bx-ring-meter-track')).not.toBeNull();
     expect(m.getAttribute('aria-valuetext')).toBe('unknown');
     expect(m.getAttribute('data-size')).toBe('sm');
   });

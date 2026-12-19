@@ -38,7 +38,7 @@ describe('BxStatusRow (F-003-T05)', () => {
   it('names a thing and says its status in a badge, on the list-row surface', () => {
     const { el } = setup();
     expect(el.querySelector('bx-list-row')).not.toBeNull();
-    expect(el.querySelector('.label')?.textContent).toContain('Relay north');
+    expect(el.querySelector('.bx-list-row-label')?.textContent).toContain('Relay north');
     const badge = el.querySelector('bx-badge')!;
     expect(badge.textContent).toContain('ok');
     expect(badge.getAttribute('data-tone')).toBe('neutral');
@@ -56,27 +56,27 @@ describe('BxStatusRow (F-003-T05)', () => {
 
   it('shows optional meta as secondary text and omits it when empty', () => {
     const { fixture, el } = setup();
-    expect(el.querySelector('.detail')?.textContent).toContain('online · 12 ms');
+    expect(el.querySelector('.bx-list-row-detail')?.textContent).toContain('online · 12 ms');
     fixture.componentInstance.detail.set('');
     fixture.detectChanges();
-    expect(el.querySelector('.detail')).toBeNull();
+    expect(el.querySelector('.bx-list-row-detail')).toBeNull();
   });
 
   it('projects actions beside the badge, and the badge stands alone without them', () => {
     const { fixture, el } = setup();
-    const trailing = el.querySelector('.trailing')!;
+    const trailing = el.querySelector('.bx-list-row-trailing')!;
     expect(trailing.querySelector('bx-badge')).not.toBeNull();
     expect(trailing.querySelector('[bx-status-row-actions] button')).not.toBeNull();
     fixture.componentInstance.actions.set(false);
     fixture.detectChanges();
     expect(el.querySelector('[bx-status-row-actions]')).toBeNull();
-    expect(el.querySelector('.trailing bx-badge')).not.toBeNull();
+    expect(el.querySelector('.bx-list-row-trailing bx-badge')).not.toBeNull();
   });
 
   it('is not interactive: the row itself is no button and emits nothing', () => {
     const { el } = setup();
-    expect(el.querySelector('button.main')).toBeNull();
-    expect(el.querySelector('.row')?.getAttribute('aria-pressed')).toBeNull();
+    expect(el.querySelector('button.bx-list-row-main')).toBeNull();
+    expect(el.querySelector('.bx-list-row-row')?.getAttribute('aria-pressed')).toBeNull();
   });
 
   it('renders label and status as text, never markup', () => {
@@ -84,8 +84,10 @@ describe('BxStatusRow (F-003-T05)', () => {
     fixture.componentInstance.label.set('<img src=x onerror=alert(1)>');
     fixture.componentInstance.status.set('<b>ok</b>');
     fixture.detectChanges();
-    expect(el.querySelector('.label img')).toBeNull();
-    expect(el.querySelector('.label')?.textContent).toContain('<img src=x onerror=alert(1)>');
+    expect(el.querySelector('.bx-list-row-label img')).toBeNull();
+    expect(el.querySelector('.bx-list-row-label')?.textContent).toContain(
+      '<img src=x onerror=alert(1)>',
+    );
     expect(el.querySelector('bx-badge b')).toBeNull();
     expect(el.querySelector('bx-badge')?.textContent).toContain('<b>ok</b>');
   });

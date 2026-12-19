@@ -57,12 +57,12 @@ let nextChoiceId = 0;
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-choice-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
         <fieldset>
           <legend>{{ p.prompt }}</legend>
           @for (o of p.options; track o.id; let i = $index) {
-            <div class="option">
+            <div class="bx-choice-card-option">
               <input
                 [type]="p.multiple ? 'checkbox' : 'radio'"
                 [id]="uid + '-' + i"
@@ -74,13 +74,13 @@ let nextChoiceId = 0;
               <label [for]="uid + '-' + i">
                 <span>{{ o.label }}</span>
                 @if (o.hint) {
-                  <span class="hint">{{ o.hint }}</span>
+                  <span class="bx-choice-card-hint">{{ o.hint }}</span>
                 }
               </label>
             </div>
           }
           @if (p.allowOther) {
-            <div class="option">
+            <div class="bx-choice-card-option">
               <input
                 [type]="p.multiple ? 'checkbox' : 'radio'"
                 [id]="uid + '-other'"
@@ -91,7 +91,7 @@ let nextChoiceId = 0;
               />
               <label [for]="uid + '-other'">{{ l.other }}</label>
               <input
-                class="other-text"
+                class="bx-choice-card-other-text"
                 type="text"
                 maxlength="500"
                 [attr.aria-label]="l.otherField"
@@ -102,14 +102,14 @@ let nextChoiceId = 0;
             </div>
           }
         </fieldset>
-        <bx-button class="send" variant="primary" [disabled]="!answer()" (pressed)="send()">{{ l.send }}</bx-button>
+        <bx-button class="bx-choice-card-send" variant="primary" [disabled]="!answer()" (pressed)="send()">{{ l.send }}</bx-button>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-choice-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-choice-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
@@ -127,7 +127,7 @@ let nextChoiceId = 0;
       margin-block-end: var(--bx-space-2);
       font-size: var(--bx-font-size-md);
     }
-    .option {
+    .bx-choice-card-option {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -146,7 +146,7 @@ let nextChoiceId = 0;
       block-size: 18px;
       margin: 0;
     }
-    .other-text {
+    .bx-choice-card-other-text {
       flex: 1 1 12rem;
       min-inline-size: 0;
       min-block-size: 32px;
@@ -157,15 +157,15 @@ let nextChoiceId = 0;
       color: var(--bx-control-fg);
       font: inherit;
     }
-    .other-text:disabled {
+    .bx-choice-card-other-text:disabled {
       opacity: 0.5;
     }
-    .hint,
-    .muted {
+    .bx-choice-card-hint,
+    .bx-choice-card-muted {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
-    .muted {
+    .bx-choice-card-muted {
       margin: 0;
     }
   `,
