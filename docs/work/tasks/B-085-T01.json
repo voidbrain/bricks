@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-085-T01",
+  "parent": "B-085",
+  "title": "Bring step-card.ts styles under the 8 kB budget (shared tokens or a split), or raise its budget with the reason",
+  "goal": "Bring step-card.ts styles under the 8 kB budget (shared tokens or a split), or raise its budget with the reason",
+  "status": "planned",
+  "acceptance": [
+    "The build shows no style budget warning for step-card.ts, with the budget unchanged or raised with its reason recorded"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-19",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 534,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
