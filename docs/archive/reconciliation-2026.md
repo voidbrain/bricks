@@ -215,4 +215,5 @@ Merge train #519: #511, #512, merged together from main and tested by one CI run
 ## 2026-12-18 — merge train #523
 
 Merge train #523: #521, #522, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+- Record viewer follow-ups F-043-T06 from the #535/#536 reviews (#537).
 - 2026-12-19: release 0.37.0 ([#533](https://github.com/voidbrain/bricks/pull/533)): version bump and changelog only; owner's standing release OK (2026-12-15 "ok release all"). Ships F-033-T31 (Stack toggle on each band; breaking for bx-river stacked, allowed in a 0.x minor), F-033-T30, F-033-T41 and the fragments since 0.36.0.
