@@ -496,7 +496,7 @@ const HOVER_GRACE_MS = 150;
               [attr.data-node-id]="r.node.id"
               [attr.data-tone]="r.tone"
               [attr.data-project-tone]="r.projectTone"
-              [attr.title]="r.node.id + ' · ' + r.node.label"
+              [attr.title]="r.node.tooltip || r.node.id + ' · ' + r.node.label"
               [style.--bx-wg-tone]="toneVar(r.tone)"
               [style.left.%]="(r.x / w) * 100"
               [style.top.%]="(r.y / h) * 100"
@@ -1600,6 +1600,7 @@ export class BxWorkGraph {
       categoryIcon: node.categoryIcon,
       categoryLabel: node.categoryLabel,
       waiting: node.waiting,
+      tooltip: node.tooltip,
     };
   }
 
@@ -1634,6 +1635,7 @@ export class BxWorkGraph {
       projectMark: node.projectIcon,
       projectLabel: node.project,
       area: node.area,
+      tooltip: node.tooltip,
       ...(this.treemapColorBy() === 'category'
         ? { categoryIcon: node.categoryIcon, categoryLabel: node.categoryLabel }
         : {}),

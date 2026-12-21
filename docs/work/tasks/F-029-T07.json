@@ -10,7 +10,8 @@
     "Expected: the release run publishes @voidbrain/bricks 0.20.0",
     "Owner 2026-12-08 in chat (\"one release\", twice): one release carries bx-batch-band (F-033-T01), bx-river (F-033-T02), the search popover (F-035-T01), lasso and modifier clicks (F-017-T15) and the card category field (F-006-T18) together with the Gantt changes; it waits for the last of them to merge, then the owner approves it once",
     "2026-12-09: renumbered from 0.19.0, which shipped bx-river by day alone (owner OK in chat)",
-    "2026-12-21, closed as superseded (closing sweep): the Gantt work it waited on shipped in releases the owner approved: v0.20.0 onward, F-029-T05 (the last prerequisite) in Bricks v0.35.0 (release run 49809278850), approved by the owner in chat; no separate 0.20.0 approval remains"
+    "2026-12-21, closed as superseded (closing sweep): the Gantt work it waited on shipped in releases the owner approved: v0.20.0 onward, F-029-T05 (the last prerequisite) in Bricks v0.35.0 (release run 49809278850), approved by the owner in chat; no separate 0.20.0 approval remains",
+    "2026-12-21 (owner-step triage): closed: 0.20.0 shipped on 2026-12-10 through release PR #220 (tag v0.20.0, @voidbrain/bricks 0.20.0 on npm 2026-12-10T10:15Z, CHANGELOG [0.20.0]); Bricks is at 0.38.0 since, and the owner gave a standing release OK on 2026-12-15 (\"ok release all\"), so no approval is left to ask"
   ],
   "dependsOn": [
     "F-029-T01",
@@ -45,9 +46,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-21.",
-    "reviewed": "2026-12-07",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. 2026-12-21: closed, the release it approved shipped on 2026-12-10 (#220). No actual: owner time not measured.",
+    "reviewed": "2026-12-21",
     "agentHours": 0,
     "baselineAgentHours": 0,
     "estimateAgentHours": 0,
@@ -65,6 +66,14 @@
     {
       "pr": 359,
       "note": "recorded"
+    },
+    {
+      "pr": 220,
+      "note": "0.20.0 release"
+    },
+    {
+      "pr": 570,
+      "note": "closed (owner-step triage)"
     },
     {
       "pr": 568,

@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "bx-step-card and bx-work-graph: a host tooltip on a card and a row",
   "goal": "bx-step-card and bx-work-graph: a host tooltip on a card and a row",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: NERV's cards and rows show a hover tooltip (what the step waits on and its forecast start); StepCardItem and WorkGraphNode have no tooltip",
     "An optional StepCardItem.tooltip (WorkGraphNode.tooltip passed through) is the title of the full card, the row and the box; with none, the card keeps its present titles",
@@ -36,6 +36,10 @@
     {
       "pr": 521,
       "note": "recorded"
+    },
+    {
+      "pr": 559,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
