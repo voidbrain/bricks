@@ -1040,9 +1040,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-083-T01 — Give the catalogue app unit test a 30 s budget, every assertion kept (Planned).
+💻 **→** Next: B-083-T01 — Give the catalogue app unit test a 30 s budget, every assertion kept (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1054,7 +1054,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-083-t01"></a>B-083-T01 — Give the catalogue app unit test a 30 s budget, every assertion kept | — | 0 h | 0.25 h | Planned | library | [PR #496](https://github.com/voidbrain/bricks/pull/496) recorded |
+| 🟢 Small | <a id="b-083-t01"></a>B-083-T01 — Give the catalogue app unit test a 30 s budget, every assertion kept | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #496](https://github.com/voidbrain/bricks/pull/496) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: app.spec.ts carries the 30&#95;000 budget with every assertion kept (verified on main in queue/q3-b30); 'verify passes on the next trains' is for CI to show, so the step stays implemented; [PR #583](https://github.com/voidbrain/bricks/pull/583) opened by NERV |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -1064,7 +1064,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-083-T01: [PR #496](https://github.com/voidbrain/bricks/pull/496) recorded. — |
+| PR / evidence | Steps: B-083-T01: [PR #496](https://github.com/voidbrain/bricks/pull/496) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: app.spec.ts carries the 30&#95;000 budget with every assertion kept (verified on main in queue/q3-b30); 'verify passes on the next trains' is for CI to show, so the step stays implemented; [PR #583](https://github.com/voidbrain/bricks/pull/583) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -3312,7 +3312,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-078-T01 — Two focus rings name a --bx-focus-ring token no theme defines (Planned).
+💻 **→** Next: B-078-T01 — Two focus rings name a --bx-focus-ring token no theme defines (Ready).
 
 | | |
 |---|---|
@@ -3324,7 +3324,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-078-t01"></a>B-078-T01 — Two focus rings name a --bx-focus-ring token no theme defines | — | 0 h | 0.5 h | Planned | library | [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded |
+| 🟢 Small | <a id="b-078-t01"></a>B-078-T01 — Two focus rings name a --bx-focus-ring token no theme defines | — | 0 h | 0.5 h | Ready | library | [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded; [PR #582](https://github.com/voidbrain/bricks/pull/582) fix; [PR #586](https://github.com/voidbrain/bricks/pull/586) records |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -3334,7 +3334,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-078-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded. — |
+| PR / evidence | Steps: B-078-T01: [PR #470](https://github.com/voidbrain/bricks/pull/470) recorded; [PR #582](https://github.com/voidbrain/bricks/pull/582) fix; [PR #586](https://github.com/voidbrain/bricks/pull/586) records. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-17 |
