@@ -167,17 +167,6 @@ describe('BxFormField (F-003-T02)', () => {
     expect(label.justifyContent).toBe('space-between');
   });
 
-  it('a select and an input share one control height (F-003-T11)', () => {
-    const inputFixture = TestBed.createComponent(Host);
-    inputFixture.detectChanges();
-    const selectFixture = TestBed.createComponent(SelectHost);
-    selectFixture.detectChanges();
-    const input = getComputedStyle(inputFixture.nativeElement.querySelector('input'));
-    const select = getComputedStyle(selectFixture.nativeElement.querySelector('select'));
-    expect(input.getPropertyValue('block-size')).toBe('36px');
-    expect(select.getPropertyValue('block-size')).toBe('36px');
-  });
-
   it('renders label and hint without wiring when no control is projected', () => {
     const fixture = TestBed.createComponent(ControllessHost);
     fixture.detectChanges();

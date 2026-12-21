@@ -7845,6 +7845,24 @@ test.describe('catalogue', () => {
     expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
   });
 
+  test('F-003-T11: a select and an input in form fields share one control height, in every theme at 1440 and 390 px @one-theme', async ({
+    page,
+  }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        await openTheme(page, theme);
+        const fields = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="form-fields"]`,
+        );
+        const input = await fields.getByRole('textbox', { name: 'Station code' }).boundingBox();
+        const select = await fields.getByRole('combobox', { name: 'Channel' }).boundingBox();
+        expect(select!.height, `${theme} ${width}`).toBe(input!.height);
+        expect(input!.height, `${theme} ${width}`).toBe(36);
+      }
+    }
+  });
+
   test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003)', async ({
     page,
   }) => {
