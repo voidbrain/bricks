@@ -772,6 +772,50 @@ describe('BxRiver', () => {
       '1 di 3 uniti',
     );
   });
+  // F-033-T40: the CI jobs as a segmented meter beside the merged-PRs meter.
+  it('shows the CI jobs in a segmented meter beside the merged meter, with words from the host', () => {
+    const jobs = [
+      { name: 'lint', state: 'passed' },
+      { name: 'unit', state: 'passed' },
+      { name: 'e2e', state: 'running' },
+      { name: 'build', state: 'queued' },
+    ] as const;
+    const t = trains.map((x) => (x.landed ? x : { ...x, jobs }));
+    const { el } = make({ batches: trainBatches, trains: t });
+    const row = el.querySelector('[data-zone="landing"] .bx-rv-train')!;
+    const meters = row.querySelectorAll('bx-meter');
+    expect(meters.length).toBe(2);
+    expect(meters[0]!.getAttribute('aria-label')).toBe('1 of 3 merged');
+    const ci = row.querySelector('bx-meter.bx-rv-train-jobs')!;
+    expect(ci.getAttribute('role')).toBe('meter');
+    expect(ci.getAttribute('aria-valuemin')).toBe('0');
+    expect(ci.getAttribute('aria-valuemax')).toBe('4');
+    expect(ci.getAttribute('aria-valuenow')).toBe('2');
+    expect(ci.getAttribute('aria-label')).toBe('2/4 done · running: e2e');
+    expect(
+      Array.from(ci.querySelectorAll('.bx-meter-seg')).map((s) => s.getAttribute('data-state')),
+    ).toEqual(['ok', 'ok', 'running', 'neutral']);
+
+    const failed = trains.map((x) =>
+      x.landed ? x : { ...x, jobs: [jobs[0], { name: 'unit', state: 'failed' }] as const },
+    );
+    const f = make({
+      batches: trainBatches,
+      trains: failed,
+      labels: {
+        jobsDone: '{done}/{total} fatti',
+        jobsFailed: 'fallito: {job}',
+      },
+    }).el;
+    expect(f.querySelector('bx-meter.bx-rv-train-jobs')?.getAttribute('aria-label')).toBe(
+      '1/2 fatti · fallito: unit',
+    );
+    expect(f.querySelector('bx-meter.bx-rv-train-jobs .bx-meter-cross')).not.toBeNull();
+    // No jobs, no CI meter.
+    expect(
+      make({ batches: trainBatches, trains }).el.querySelector('.bx-rv-train-jobs'),
+    ).toBeNull();
+  });
   // F-033-T27: NERV's mock (docs/design/river-v2/mock2-1440.png, Landing zone).
   it('heads the zone with the train and its merged count, the train with started and expected time, the meter optional', () => {
     const t = trains.map((x) =>

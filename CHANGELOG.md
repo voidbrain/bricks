@@ -9,7 +9,7 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 ## [Unreleased]
 
 ### Added
-- `WorkGraphNode` takes an optional `ariaLabel` (F-017-T34, for 𖣂 NERV:F-235-T01): `bx-work-graph` passes it to the `bx-step-card` of that node in every layout (full, matrix, treemap box, list and tree rows), so a host's screen-reader line reaches the card. The full-size `bx-step-card` now honours its `ariaLabel` input too. A node without one keeps its card's own name. Nothing breaks.
+- `StepCardItem.tooltip` and `WorkGraphNode.tooltip` (F-017-T31, for 𖣂 NERV:F-235-T01): the host's hover text (what a step waits on, its forecast start) is the title of the full card, the row and the box. With none, the card keeps its present titles. Nothing breaks.
 
 ## [0.38.0] - 2026-12-19
 

@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-meter takes optional segments (ok, danger with a cross, running animated, neutral); bx-river's train head shows CI jobs with it",
   "goal": "Extend the existing bx-meter with an optional segments input; no new progress-bar component",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner asked 2026-12-18 in chat: should the train say 7/8 done, running this, or a progress bar like GitHub's (green done, red failed, running)? Not a duplicate: NERV F-191-T03/T13 (closed) give the train band each job's state in words, NERV F-181-T46 (#1949) gives a PR chip 'checks 4 of 6', NERV F-238 is nearby. Reuse what exists: bx-river's train head already has a bx-meter (river.ts:858, bx-rv-train-progress, merged PRs of total, one tone, single fill; projects/bricks/components/meter.ts). No new progress-bar component",
     "bx-meter gets an optional segments input: each segment has a state (ok green; danger red with a cross mark, never colour alone; running animated, none under prefers-reduced-motion; neutral grey for queued or waiting) and a count or weight. The single-value API is unchanged and its existing specs pass untouched",
@@ -37,6 +37,10 @@
     {
       "pr": 506,
       "note": "recorded"
+    },
+    {
+      "pr": 538,
+      "note": "implementation"
     }
   ],
   "areas": [

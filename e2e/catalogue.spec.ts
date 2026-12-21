@@ -1217,6 +1217,8 @@ test.describe('catalogue', () => {
       await expect(bar.locator('bx-icon-button')).toHaveCount(9);
       const first = bar.locator('bx-icon-button button').first();
       await first.focus();
+      // The tooltip follows keyboard focus (a key-up on the button), not focus by script (F-033-T39).
+      await page.keyboard.press('Shift');
       const tip = bar.locator('bx-icon-button [role="tooltip"]').first();
       await expect(tip).toBeVisible();
       await expect(tip).toHaveText('Collapse all');
@@ -2436,6 +2438,16 @@ test.describe('catalogue', () => {
       });
       expect(geo.fill).toBeCloseTo(0.25, 2);
       expect(geo.mark).toBeCloseTo(0.75, 2);
+      // F-033-T40: a segmented meter counts its ok segments, and danger carries a cross, never colour alone.
+      const jobs = page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .getByRole('meter', { name: 'CI jobs' });
+      await expect(jobs).toHaveAttribute('aria-valuenow', '3');
+      await expect(jobs).toHaveAttribute('aria-valuemax', '6');
+      await expect(jobs.locator('.bx-meter-seg')).toHaveCount(4);
+      await expect(jobs.locator('.bx-meter-seg[data-state="danger"] .bx-meter-cross')).toHaveCount(
+        1,
+      );
     }
   });
 
@@ -2826,6 +2838,52 @@ test.describe('catalogue', () => {
           italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
         ).toHaveAttribute('target', '_blank');
       });
+    test('Close focused by script shows no tooltip over the facts; Tab shows it clear of them (F-033-T39) @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 1036 });
+        const section = page.locator('section[data-bx-theme="base"]');
+        const demo = section.locator('[data-testid="train-panel"]');
+        await section.locator('[data-testid="river-mock"]').scrollIntoViewIfNeeded();
+        const head = section.locator(
+          '[data-testid="river-mock"] [data-zone="landing"] button.bx-rv-train-open',
+        );
+        await head.click();
+        const panel = demo.getByRole('region', { name: 'Train #1478' });
+        const close = panel.getByRole('button', { name: 'Close' });
+        const tip = panel.locator('[role="tooltip"]');
+        await close.focus();
+        await expect(tip).toBeHidden();
+        const axe = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="train-panel"]')
+          .withRules(['color-contrast'])
+          .analyze();
+        expect(
+          axe.incomplete.map((v) => v.id),
+          `${width}`,
+        ).toEqual([]);
+        expect(
+          axe.violations.map((v) => v.id),
+          `${width}`,
+        ).toEqual([]);
+        await close.blur();
+        await panel.locator('a').first().focus();
+        await page.keyboard.press('Shift+Tab');
+        await expect(close).toBeFocused();
+        await expect(tip).toBeVisible();
+        const clear = await panel.evaluate((el) => {
+          const t = el.querySelector('[role="tooltip"]')!.getBoundingClientRect();
+          return [...el.querySelectorAll('.bx-tp-fact')].every((f) => {
+            const r = f.getBoundingClientRect();
+            return t.bottom <= r.top || t.top >= r.bottom || t.right <= r.left || t.left >= r.right;
+          });
+        });
+        expect(clear, `${width}`).toBe(true);
+        await page.keyboard.press('Escape');
+      }
+    });
     test('fits 320 px', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const italian = page.locator('section[data-bx-theme="base"] [data-testid="train-panel-it"]');
@@ -3230,6 +3288,7 @@ test.describe('catalogue', () => {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
       const close = demo.getByRole('button', { name: 'Close' });
       await close.focus();
+      await page.keyboard.press('Shift');
       const tip = demo.locator('bx-icon-button [role="tooltip"]');
       await expect(tip).toBeVisible();
       const [panel, box] = await Promise.all([
@@ -4113,7 +4172,11 @@ test.describe('catalogue', () => {
         const queues = page.locator(
           `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
         );
-        await expect(queues.locator('.bx-rv-train bx-meter')).toHaveCount(1);
+        // F-033-T40: the merged meter stays, and the CI jobs meter sits beside it (a second bx-meter).
+        await expect(queues.locator('.bx-rv-train bx-meter.bx-rv-train-progress')).toHaveCount(1);
+        const jobs = queues.locator('.bx-rv-train bx-meter.bx-rv-train-jobs');
+        await expect(jobs).toHaveCount(1);
+        await expect(jobs).toHaveAttribute('aria-label', /^\d+\/\d+ done · (failed|running): /);
         const results = await new AxeBuilder({ page })
           .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
@@ -6089,7 +6152,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
-    test.setTimeout(90_000);
+    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
     for (const theme of THEMES) {
       await openTheme(page, theme);
       const card = page
@@ -6906,6 +6969,32 @@ test.describe('catalogue', () => {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(results.violations, theme).toEqual([]);
+      });
+  });
+
+  test.describe('bx-work-graph (B-062-T01): each treemap step card fills its tile in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`the card's box matches its tile's in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        const board = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`,
+        );
+        await board.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+        const tiles = board.locator('.bx-wg-tm-tile');
+        const count = await tiles.count();
+        expect(count).toBeGreaterThan(1);
+        for (let i = 0; i < count; i++) {
+          const tile = (await tiles.nth(i).boundingBox())!;
+          const card = (await tiles.nth(i).locator('.bx-sc').boundingBox())!;
+          expect(Math.abs(card.width - tile.width), `${theme} tile ${i} width`).toBeLessThanOrEqual(
+            1,
+          );
+          expect(
+            Math.abs(card.height - tile.height),
+            `${theme} tile ${i} height`,
+          ).toBeLessThanOrEqual(1);
+        }
       });
   });
 

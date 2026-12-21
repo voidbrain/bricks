@@ -38,6 +38,10 @@
       "note": "recorded"
     },
     {
+      "pr": 580,
+      "note": "records 2026-12-21: set ready (no open dependencies or owner decisions) so a Claude agent can claim and fix job PR #561"
+    },
+    {
       "pr": 561,
       "note": "opened by NERV"
     }
