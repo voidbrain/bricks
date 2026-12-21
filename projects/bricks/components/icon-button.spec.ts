@@ -73,6 +73,22 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(true);
   });
 
+  it('shows no tooltip when a script focuses the button (F-033-T39), and shows it when Tab reaches it', async () => {
+    const { fixture, button, tip } = await render();
+    button('plain').focus();
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+    button('plain').blur();
+    await fixture.whenStable();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    button('plain').focus();
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    button('plain').blur();
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+  });
+
   it('marks the size for its target: 24 px in sm', async () => {
     const { button } = await render();
     expect(button('sm').getAttribute('data-size')).toBe('sm');
