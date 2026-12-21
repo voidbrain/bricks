@@ -4,9 +4,10 @@
   "parent": "B-077",
   "title": "Two-line step card: a wrap option so the meta line ends visible",
   "goal": "A host can let the two-line row's meta wrap instead of being cut, so its end (hours and finish) stays visible",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "After B-077-T01. A failing spec first: bx-step-card (size row, twoLines) takes an input that wraps the second line instead of cutting it with an ellipsis, and bx-batch-band passes it to its stacked cards; a long meta then ends visible inside a 300 px band at 390 and 1440 px, en and it; the default stays the ellipsis. 𖣂 NERV:B-458-T01 (NERV#2062) drops its CSS override of .bx-sc-meta-text in web/src/river-view.ts on adoption"
+    "After B-077-T01. A failing spec first: bx-step-card (size row, twoLines) takes an input that wraps the second line instead of cutting it with an ellipsis, and bx-batch-band passes it to its stacked cards; a long meta then ends visible inside a 300 px band at 390 and 1440 px, en and it; the default stays the ellipsis. 𖣂 NERV:B-458-T01 (NERV#2062) drops its CSS override of .bx-sc-meta-text in web/src/river-view.ts on adoption",
+    "2026-12-21 (closing sweep): status reconciled to implemented: #562 merged 2026-12-21 with every PR check green (wrapMeta on bx-step-card and bx-batch-band, specs committed failing first); in no release yet, so it closes with the release that carries it"
   ],
   "dependsOn": [],
   "resources": [
