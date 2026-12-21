@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-090-T01",
+  "parent": "B-090",
+  "title": "Decide who enforces readOnly for board operations and write it in the contract",
+  "goal": "Decide who enforces readOnly for board operations and write it in the contract",
+  "status": "planned",
+  "acceptance": [
+    "Decided and written in the contract's doc comment: applyBoardOps refuses every operation on a readOnly board (with a failing test first and a changelog line), or readOnly is the consumer's to enforce, said in the applyBoardOps comment"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0.5
+  },
+  "category": "research",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
