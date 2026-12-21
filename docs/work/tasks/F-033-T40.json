@@ -10,7 +10,7 @@
     "bx-meter gets an optional segments input: each segment has a state (ok green; danger red with a cross mark, never colour alone; running animated, none under prefers-reduced-motion; neutral grey for queued or waiting) and a count or weight. The single-value API is unchanged and its existing specs pass untouched",
     "bx-river's train head shows the CI jobs with the segmented meter BESIDE the existing merged-PRs meter, which stays visible: merged count and CI jobs answer different questions. Label 'N/M done · running: <job>' or '· failed: <job>', words from the host (en/it)",
     "Accessible: role=progressbar or an equivalent accessible name with value now, min and max; spec failing first, axe clean in every theme, readable at 320 px; the PR and a Bricks release are named for NERV to adopt",
-    "2026-12-21: ships in the 0.39.0 release (release PR named on merge)."
+    "2026-12-21: ships in the 0.39.0 release, PR #574."
   ],
   "dependsOn": [],
   "resources": [
