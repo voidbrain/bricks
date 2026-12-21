@@ -38,6 +38,10 @@
     {
       "pr": 500,
       "note": "implemented: 120 s on CI in the config and the overrides; the board shapes test's last 90_000 override fixed in batch 30 (queue/q3-b30)"
+    },
+    {
+      "pr": 560,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
