@@ -25,7 +25,10 @@ describe('BxStepCard', () => {
   it('titles the full card, the row and the box with the item tooltip (F-017-T31)', () => {
     for (const size of ['full', 'row', 'box'] as const) {
       const fixture = TestBed.createComponent(BxStepCard);
-      fixture.componentRef.setInput('item', { ...SAMPLE, tooltip: 'Waits on B-001 · starts 2026-12-22' });
+      fixture.componentRef.setInput('item', {
+        ...SAMPLE,
+        tooltip: 'Waits on B-001 · starts 2026-12-22',
+      });
       fixture.componentRef.setInput('size', size);
       fixture.detectChanges();
       const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;

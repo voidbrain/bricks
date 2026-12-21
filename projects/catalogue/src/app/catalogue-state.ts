@@ -1312,6 +1312,7 @@ export class CatalogueState {
       slack: 0,
       state: 'available',
       critical: true,
+      tooltip: 'Waits on S-01 · forecast start 2026-12-22',
     },
     {
       id: 'S-03',
