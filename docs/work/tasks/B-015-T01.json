@@ -49,6 +49,10 @@
     {
       "pr": 358,
       "note": "fix; awaiting CI"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

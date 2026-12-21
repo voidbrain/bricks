@@ -60,6 +60,10 @@
     {
       "pr": 241,
       "note": "Queue A batch 22 reconcile"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

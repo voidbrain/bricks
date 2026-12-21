@@ -72,6 +72,10 @@
     {
       "pr": 505,
       "note": "implemented, one job"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

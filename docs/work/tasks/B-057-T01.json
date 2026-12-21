@@ -31,7 +31,16 @@
     "reviewed": "2026-12-13",
     "agentHours": 0
   },
-  "prs": [],
+  "prs": [
+    {
+      "pr": 321,
+      "note": "implementation"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
   "areas": [
     "maintenance"
   ]

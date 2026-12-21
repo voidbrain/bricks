@@ -36,6 +36,10 @@
     {
       "pr": 364,
       "note": "recorded and implemented: F-052-T01 and F-052-T02 split per theme"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

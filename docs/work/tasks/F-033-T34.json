@@ -52,6 +52,10 @@
     {
       "pr": 435,
       "note": "recorded and implemented (Bricks lane CA)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

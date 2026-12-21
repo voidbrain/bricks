@@ -234,3 +234,7 @@ Full audit 2026-12-21 ([#553](https://github.com/voidbrain/bricks/pull/553)) on 
 ## 2026-12-21 — merge train #566
 
 Merge train #566: #538, #562, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — closing sweep #568
+
+Closing sweep ([#568](https://github.com/voidbrain/bricks/pull/568)) against main `1d3ba61`: 86 implemented steps closed on green PR CI, each in a release tag (release run named per step), with 22 consecutive first-attempt green main CI runs as flake evidence; F-029-T07 closed as superseded; 35 kept implemented with a reason (30 mock or visual, F-033-T28 owner visual check, F-006-T11 and F-045-T02 unreleased, F-017-T29 flake with B-072-T02, F-056-T02 unchecked fit); B-077-T02, B-020-T01 and B-080-T01 reconciled to implemented. The 64 records with every step closed stay in place, as Harness 14.9.0 (F-154) keeps them; reconciling to 14.9.0 is separate.

@@ -37,6 +37,10 @@
     {
       "pr": 335,
       "note": "Harness v14.0.0 reconcile"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

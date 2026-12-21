@@ -60,6 +60,10 @@
     {
       "pr": 429,
       "note": "recorded"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

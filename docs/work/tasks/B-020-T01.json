@@ -50,6 +50,10 @@
     {
       "pr": 532,
       "note": "redo of #380 on 2026-12-19 main: 74 lazy sections, one shared CatalogueState, gantt-move re-export file; initial 1.01 MB -> 207.10 kB (draft, owner review)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

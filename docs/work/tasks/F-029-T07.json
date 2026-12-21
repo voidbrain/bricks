@@ -65,6 +65,10 @@
     {
       "pr": 359,
       "note": "recorded"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

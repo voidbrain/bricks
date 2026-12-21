@@ -49,6 +49,10 @@
     {
       "pr": 350,
       "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

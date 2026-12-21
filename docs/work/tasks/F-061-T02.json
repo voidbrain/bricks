@@ -58,6 +58,10 @@
     {
       "pr": 430,
       "note": "implemented (Queue BT2)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

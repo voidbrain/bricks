@@ -35,6 +35,10 @@
     {
       "pr": 402,
       "note": "implementation: null points break the line, table says emptyText; unit and browser axe tests"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

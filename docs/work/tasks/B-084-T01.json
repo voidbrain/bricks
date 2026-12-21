@@ -39,6 +39,10 @@
     {
       "pr": 518,
       "note": "axe batched in the calendar tests; cause measured"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

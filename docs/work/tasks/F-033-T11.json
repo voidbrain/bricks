@@ -69,6 +69,10 @@
     {
       "pr": 252,
       "note": "owner: six levels"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

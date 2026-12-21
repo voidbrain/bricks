@@ -36,6 +36,10 @@
     {
       "pr": 424,
       "note": "recorded, then implemented on branch records/f033-t32-train-head (queue BS 2026-12-15)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

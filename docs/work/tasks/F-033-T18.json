@@ -47,6 +47,10 @@
     {
       "pr": 305,
       "note": "released in 0.31.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

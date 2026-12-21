@@ -39,6 +39,10 @@
     {
       "pr": 327,
       "note": "Bricks queue batch 2"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [
