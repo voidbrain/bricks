@@ -22,6 +22,39 @@ const SAMPLE: StepCardItem = {
 };
 
 describe('BxStepCard', () => {
+  it('titles the full card, the row and the box with the item tooltip (F-017-T31)', () => {
+    for (const size of ['full', 'row', 'box'] as const) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', {
+        ...SAMPLE,
+        tooltip: 'Waits on B-001 · starts 2026-12-22',
+      });
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      expect(btn.getAttribute('title'), size).toBe('Waits on B-001 · starts 2026-12-22');
+      fixture.destroy();
+    }
+  });
+
+  it('keeps the present titles when the item has no tooltip (F-017-T31)', () => {
+    const titles: Record<string, string | null> = {};
+    for (const size of STEP_CARD_SIZES) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', SAMPLE);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      titles[size] = btn.getAttribute('title');
+      fixture.destroy();
+    }
+    expect(titles['full']).toBeNull();
+    expect(titles['row']).toBeNull();
+    expect(titles['box']).toBeNull();
+    expect(titles['block']).toContain(SAMPLE.title);
+    expect(titles['bar']).toContain(SAMPLE.title);
+  });
+
   it('marks a waiting step only on its full card (F-017-T25)', () => {
     for (const size of STEP_CARD_SIZES) {
       const fixture = TestBed.createComponent(BxStepCard);
@@ -216,6 +249,36 @@ describe('BxStepCard two-line row (F-033-T26)', () => {
     const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
     const span = button.querySelector('.bx-sc-meta-text') as HTMLElement;
     expect(span.getAttribute('title')).toBe(meta);
+    expect(button.getAttribute('aria-label')).toContain(meta);
+    f.destroy();
+  });
+});
+
+// B-077-T02 (for 𖣂 NERV:B-458-T01): a host lets the two-line row's meta wrap so its end (hours, finish) stays visible.
+describe('BxStepCard two-line row, wrapMeta (B-077-T02)', () => {
+  const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 1 h · ~12:00';
+  const make = (wrapMeta?: boolean) => {
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', { ...SAMPLE, meta });
+    f.componentRef.setInput('size', 'row');
+    f.componentRef.setInput('twoLines', true);
+    if (wrapMeta !== undefined) f.componentRef.setInput('wrapMeta', wrapMeta);
+    f.detectChanges();
+    return f;
+  };
+
+  it('keeps the ellipsis by default', () => {
+    const f = make();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
+    expect(button.hasAttribute('data-wrap-meta')).toBe(false);
+    f.destroy();
+  });
+
+  it('wraps the second line when asked, with the whole meta still in its tooltip and the name', () => {
+    const f = make(true);
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
+    expect(button.hasAttribute('data-wrap-meta')).toBe(true);
+    expect(button.querySelector('.bx-sc-meta-text')?.getAttribute('title')).toBe(meta);
     expect(button.getAttribute('aria-label')).toContain(meta);
     f.destroy();
   });

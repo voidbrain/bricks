@@ -540,6 +540,21 @@ describe('BxWorkGraph (F-017-T03)', () => {
     ).toBe(false);
   });
 
+  it('passes a node tooltip to its card and its list row as their title (F-017-T31)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) =>
+      ns.map((n) => (n.id === 'A' ? { ...n, tooltip: 'Waits on nothing · starts 2026-12-22' } : n)),
+    );
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const card = el.querySelector('.bx-wg-node[data-node-id="A"] button.bx-sc-btn') as HTMLElement;
+    expect(card.getAttribute('title')).toBe('Waits on nothing · starts 2026-12-22');
+    const row = el.querySelector('.bx-wg-item[data-node-id="A"] button.bx-sc-btn') as HTMLElement;
+    expect(row.getAttribute('title')).toBe('Waits on nothing · starts 2026-12-22');
+    const other = el.querySelector('.bx-wg-node[data-node-id="B"] button.bx-sc-btn') as HTMLElement;
+    expect(other.hasAttribute('title')).toBe(false);
+  });
+
   it('shows an Eva glyph per state beside the state word, and the consumer handle (F-017-T06)', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { rank: 4, state: 'blocked' })]);
