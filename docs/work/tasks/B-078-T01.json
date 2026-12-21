@@ -6,7 +6,8 @@
   "goal": "Two focus rings name a --bx-focus-ring token no theme defines",
   "status": "implemented",
   "acceptance": [
-    "A failing spec first: both rings compute to the theme's --bx-focus in every theme"
+    "A failing spec first: both rings compute to the theme's --bx-focus in every theme",
+    "2026-12-22: ships in the 0.40.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
