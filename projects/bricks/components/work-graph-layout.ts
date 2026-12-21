@@ -891,7 +891,9 @@ export interface WorkGraphTreemapGroup {
   y: number;
   width: number;
   height: number;
-  /** Tiles placed inside the group's box, below a head `head` units tall. */
+  /** The head's height: the asked head, shrunk to half the box when the box is shorter than twice the head. */
+  head: number;
+  /** Tiles placed inside the group's box, below the head. */
   rects: WorkGraphTreemapRect[];
 }
 
@@ -929,16 +931,21 @@ export function layoutTreemapLevel(
     }))
     .sort((a, b) => b.weight - a.weight || a.key.localeCompare(b.key));
   return {
-    groups: sliceAndDice(groups, width, height).map(({ item, x, y, w, h }) => ({
-      key: item.key,
-      x,
-      y,
-      width: w,
-      height: h,
-      rects: layoutTreemap(item.members, w, Math.max(0, h - options.head), tileOptions).map(
-        (r) => ({ ...r, y: r.y + options.head }),
-      ),
-    })),
+    groups: sliceAndDice(groups, width, height).map(({ item, x, y, w, h }) => {
+      const head = Math.min(options.head, h / 2);
+      return {
+        key: item.key,
+        x,
+        y,
+        width: w,
+        height: h,
+        head,
+        rects: layoutTreemap(item.members, w, h - head, tileOptions).map((r) => ({
+          ...r,
+          y: r.y + head,
+        })),
+      };
+    }),
     rects: [],
   };
 }

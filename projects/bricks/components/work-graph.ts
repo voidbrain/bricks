@@ -471,6 +471,7 @@ const HOVER_GRACE_MS = 150;
                       type="button"
                       class="bx-wg-tm-head"
                       [attr.data-group]="g.key"
+                      [style.block-size.%]="(g.head / g.height) * 100"
                       [title]="g.key"
                       (click)="treemapPath.set([...treemapPath(), g.key])"
                     >
