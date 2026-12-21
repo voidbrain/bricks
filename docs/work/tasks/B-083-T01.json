@@ -4,7 +4,7 @@
   "parent": "B-083",
   "title": "Give the catalogue app unit test a 30 s budget, every assertion kept",
   "goal": "Give the catalogue app unit test a 30 s budget, every assertion kept",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The test has a budget that fits the whole catalogue on CI (30 s) with every assertion kept, and verify passes on the next trains"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 496,
       "note": "recorded"
+    },
+    {
+      "pr": 500,
+      "note": "implemented: app.spec.ts carries the 30_000 budget with every assertion kept (verified on main in queue/q3-b30); 'verify passes on the next trains' is for CI to show, so the step stays implemented"
     }
   ],
   "areas": [
