@@ -4317,6 +4317,48 @@ test.describe('catalogue', () => {
     }
   });
 
+  // F-033-T43 (owner layout 2026-12-18): landers over trains, one column per repository.
+  test('landing board (F-033-T43): a train card under its lander at 1440, stacked at 390; axe clean in base, light and dark @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const board = section.locator('[data-testid="landing-board"] bx-landing-board').first();
+    await board.scrollIntoViewIfNeeded();
+    const lander = board.locator('[data-repo="two"] [data-row="landers"]');
+    const trains = board.locator('[data-repo="two"] [data-row="trains"]');
+    const above = (await lander.boundingBox())!;
+    const below = (await trains.boundingBox())!;
+    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+    expect(Math.abs(below.x - above.x)).toBeLessThan(1);
+    await expect(board.locator('[data-repo="two"] [data-train-id]')).toHaveCount(2);
+    await expect(board.locator('[data-repo="none"] [data-row="trains"]')).toContainText(
+      'no train yet: 2 PRs waiting on checks',
+    );
+    await expect(board.locator('.bx-lb-arrows line')).toHaveCount(3);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(board.locator('.bx-lb-arrows')).toBeHidden();
+    const narrowLander = (await lander.boundingBox())!;
+    const narrowTrains = (await trains.boundingBox())!;
+    expect(narrowTrains.y).toBeGreaterThanOrEqual(narrowLander.y + narrowLander.height);
+    expect(narrowTrains.x + narrowTrains.width).toBeLessThanOrEqual(390 + 0.5);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const mode of ['light', 'dark']) {
+        await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+        const results = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="landing-board"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${mode} at ${width}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
   test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
