@@ -3892,9 +3892,19 @@ test.describe('catalogue', () => {
   }) => {
     for (const theme of THEMES) {
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
+      // F-033-T42 (deliberate change): the Landing zone also holds a train showing every review state, so the
+      // Train 4 checks look inside its own card.
       const landing = river.getByRole('group', { name: 'Landing' });
-      await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
-      await expect(landing.locator('.bx-rv-pr')).toHaveText([
+      const train4 = landing.locator('[data-train-id="t-2"]');
+      await expect(train4.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
+      await expect(landing.locator('[data-train-id="t-3"] .bx-rv-pr')).toHaveText([
+        /#51\s*·\s*passed\s*·\s*needs review/,
+        /#52\s*·\s*passed\s*·\s*review running/,
+        /#53\s*·\s*passed\s*·\s*✓\s*approved/,
+        /#54\s*·\s*passed\s*·\s*✋\s*changes requested/,
+        /#55\s*·\s*passed\s*·\s*review outdated/,
+      ]);
+      await expect(train4.locator('.bx-rv-pr')).toHaveText([
         // F-033-T36 (deliberate change): a middle dot before the state; #42 counts its checks.
         /#41\s*opens in a new tab\s*·\s*passed/,
         /#42\s*·\s*controlli 2 di 5/,
@@ -3903,7 +3913,7 @@ test.describe('catalogue', () => {
       ]);
       await expect(landing.getByRole('link', { name: '#41' })).toBeVisible();
       // Owner 2026-12-11: the train's progress bar, PRs merged out of its PRs, in words.
-      const merged = landing.getByRole('meter', { name: '1 of 4 merged' });
+      const merged = train4.getByRole('meter', { name: '1 of 4 merged' });
       await expect(merged).toHaveAttribute('aria-valuenow', '1');
       await expect(merged).toHaveAttribute('aria-valuemax', '4');
       const past = river.locator('[data-zone="past"]');
