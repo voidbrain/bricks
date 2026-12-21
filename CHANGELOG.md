@@ -8,6 +8,9 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+### Added
+- `StepCardItem.tooltip` and `WorkGraphNode.tooltip` (F-017-T31, for 𖣂 NERV:F-235-T01): the host's hover text (what a step waits on, its forecast start) is the title of the full card, the row and the box. With none, the card keeps its present titles. Nothing breaks.
+
 ## [0.38.0] - 2026-12-19
 
 ### Added

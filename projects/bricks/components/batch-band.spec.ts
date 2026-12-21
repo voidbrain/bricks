@@ -654,6 +654,30 @@ describe('BxBatchBand Stack toggle (F-033-T31)', () => {
   });
 });
 
+// B-077-T02 (for 𖣂 NERV:B-458-T01): the band passes wrapMeta to its stacked cards; the default stays the ellipsis.
+describe('BxBatchBand wrapMeta (B-077-T02)', () => {
+  const steps = [
+    {
+      id: 'S-1',
+      state: 'todo' as const,
+      card: {
+        id: 'S-1',
+        title: 'One',
+        stateWord: 'code · to do',
+        meta: 'waits on a design · 1 h · ~12:00',
+      },
+    },
+  ];
+  const twoLine = (el: HTMLElement) =>
+    el.querySelector('.bx-bb-stack bx-step-card button.bx-sc-two') as HTMLElement;
+
+  it('keeps the cards ellipsis by default and wraps their meta when asked', () => {
+    const base = { batch: { ...batch, steps }, stacked: true };
+    expect(twoLine(make(base).el).hasAttribute('data-wrap-meta')).toBe(false);
+    expect(twoLine(make({ ...base, wrapMeta: true }).el).hasAttribute('data-wrap-meta')).toBe(true);
+  });
+});
+
 // F-033-T30 (found by 𖣂 NERV:F-181-T45): a host that drops the head's count word ("6/10", as the mock) still gets
 // "✓ 6 done" on the done fold: the fold says the step word.
 describe('BxBatchBand done fold word (F-033-T30)', () => {

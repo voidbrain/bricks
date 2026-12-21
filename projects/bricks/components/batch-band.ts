@@ -278,6 +278,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       <bx-step-card
         size="row"
         [twoLines]="true"
+        [wrapMeta]="wrapMeta()"
         [item]="s.card"
         [attr.title]="s.card.id + ' ' + s.card.title"
         [style.--bx-sc-edge]="s.edge"
@@ -549,6 +550,8 @@ export class BxBatchBand {
    * for a host that stacks by default. Off, a stacked band draws no note (F-033-T30).
    */
   readonly stackedNote = input(false);
+  /** B-077-T02: the stacked cards' second line wraps instead of being cut, so a long meta ends visible. */
+  readonly wrapMeta = input(false);
   /** F-033-T26: how many open steps a stacked band shows as cards. */
   readonly openCards = input(4);
   /** F-033-T31: a Stack toggle beside the head, which emits `stackToggle`; the host changes `stacked`. */
