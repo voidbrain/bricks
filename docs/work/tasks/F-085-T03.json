@@ -39,6 +39,10 @@
     {
       "pr": 572,
       "note": "reconcile v14.9.1 (from 14.8.2, with 14.9.0)"
+    },
+    {
+      "pr": 594,
+      "note": "derived closing 2026-12-22"
     }
   ],
   "areas": [

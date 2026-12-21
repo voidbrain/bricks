@@ -48,6 +48,10 @@
     {
       "pr": 574,
       "note": "0.39.0 release"
+    },
+    {
+      "pr": 594,
+      "note": "derived closing 2026-12-22"
     }
   ],
   "areas": [
