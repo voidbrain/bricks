@@ -397,6 +397,37 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(tick.getAttribute('title')).toBe(name);
   });
 
+  // F-033-T47 (for 𖣂 NERV:F-238-T03): an optional detail in the host's words ends the tick's name and title.
+  describe('a tick detail (F-033-T47)', () => {
+    const tickOf = (step: BatchBandItem['steps'][number]) => {
+      const { el } = make({ batch: { ...moved, steps: [...moved.steps.slice(0, 6), step] } });
+      return el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick')[6]!;
+    };
+    it('appends the detail after the state', () => {
+      const tick = tickOf({ id: 'S-7', state: 'running', detail: 'PR #18: checks 9/14' });
+      const name = 'S-7: running, PR #18: checks 9/14';
+      expect(tick.getAttribute('aria-label')).toBe(name);
+      expect(tick.getAttribute('title')).toBe(name);
+    });
+    it('leaves the name as before without one', () => {
+      const tick = tickOf({ id: 'S-7', state: 'running' });
+      expect(tick.getAttribute('aria-label')).toBe('S-7: running');
+      expect(tick.getAttribute('title')).toBe('S-7: running');
+    });
+    it('comes after the reason and the carry on a carried step', () => {
+      const tick = tickOf({
+        id: 'S-7',
+        state: 'todo',
+        reason: 'context ran out',
+        carriedFrom: { id: 'q1-6', label: 'Q1·6' },
+        detail: 'PR #19: bozza',
+      });
+      const name = 'S-7: to do, skipped: context ran out, carried from Q1·6, PR #19: bozza';
+      expect(tick.getAttribute('aria-label')).toBe(name);
+      expect(tick.getAttribute('title')).toBe(name);
+    });
+  });
+
   it('takes the words through its labels input', () => {
     const { el } = make({
       batch: moved,
