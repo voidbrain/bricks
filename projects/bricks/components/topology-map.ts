@@ -106,15 +106,17 @@ export function topologyNeighbour(
           />
         }
       </svg>
-      @for (p of drawnPackets(); track p.id) {
-        <span
-          class="bx-tm-packet"
-          aria-hidden="true"
-          [style.--x0]="p.a.x + '%'"
-          [style.--y0]="p.a.y + '%'"
-          [style.--x1]="p.b.x + '%'"
-          [style.--y1]="p.b.y + '%'"
-        ></span>
+      @if (moving()) {
+        @for (p of drawnPackets(); track p.id) {
+          <span
+            class="bx-tm-packet"
+            aria-hidden="true"
+            [style.--x0]="p.a.x + '%'"
+            [style.--y0]="p.a.y + '%'"
+            [style.--x1]="p.b.x + '%'"
+            [style.--y1]="p.b.y + '%'"
+          ></span>
+        }
       }
       @for (n of nodes(); track n.id) {
         <button
@@ -258,11 +260,6 @@ export function topologyNeighbour(
       pointer-events: none;
       animation: bx-tm-travel 1.4s ease-in-out forwards;
     }
-    /* Stopped, not removed: a packet drawn once is never drawn again when motion resumes. */
-    :host([data-moving='false']) .bx-tm-packet {
-      animation-play-state: paused;
-      visibility: hidden;
-    }
     @keyframes bx-tm-travel {
       from {
         left: var(--x0);
@@ -304,11 +301,13 @@ export class BxTopologyMap {
       return a && b ? [{ ...l, a, b }] : [];
     }),
   );
+  /** Ids of packets drawn while moving and then stopped: they travelled once and are not drawn again. */
+  private readonly spent = signal<ReadonlySet<string>>(new Set());
   protected readonly drawnPackets = computed(() =>
     this.packets().flatMap((p) => {
       const a = this.byId().get(p.from);
       const b = this.byId().get(p.to);
-      return a && b ? [{ id: p.id, a, b }] : [];
+      return a && b && !this.spent().has(p.id) ? [{ id: p.id, a, b }] : [];
     }),
   );
 
@@ -327,16 +326,25 @@ export class BxTopologyMap {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
-    const onVisibility = () => this.hidden.set(document.hidden);
+    const onVisibility = () => this.stopping(() => this.hidden.set(document.hidden));
     document.addEventListener('visibilitychange', onVisibility);
     const query = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const onMotion = () => this.reduced.set(!!query?.matches);
+    const onMotion = () => this.stopping(() => this.reduced.set(!!query?.matches));
     onMotion();
     query?.addEventListener('change', onMotion);
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('visibilitychange', onVisibility);
       query?.removeEventListener('change', onMotion);
     });
+  }
+
+  /** Applies a motion change; when it stops the motion, the packets on screen are spent. */
+  private stopping(change: () => void): void {
+    const was = this.moving();
+    const onScreen = this.drawnPackets().map((p) => p.id);
+    change();
+    if (was && !this.moving() && onScreen.length > 0)
+      this.spent.update((ids) => new Set([...ids, ...onScreen]));
   }
 
   protected choose(id: string): void {
