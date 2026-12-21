@@ -62,7 +62,12 @@ let nextTrainPanelId = 0;
           }
           <h2 class="bx-tp-title" [id]="headingId">{{ train().label }}</h2>
         </div>
-        <bx-icon-button icon="close" [label]="words().close" (pressed)="closed.emit()" />
+        <bx-icon-button
+          icon="close"
+          tipSide="start"
+          [label]="words().close"
+          (pressed)="closed.emit()"
+        />
       </header>
       <div class="bx-tp-facts">
         <div>
