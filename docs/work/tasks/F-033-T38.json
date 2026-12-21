@@ -4,9 +4,10 @@
   "parent": "F-033",
   "title": "bx-calendar: a night slot carries named icon-button actions (for example Pause, Stop, Resume) and emits the chosen action with the slot",
   "goal": "bx-calendar: a night slot carries named icon-button actions (for example Pause, Stop, Resume) and emits the chosen action with the slot",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
-    "For 𖣂 NERV:F-221-T03 (its job found CalendarNightSlot in 0.36.0 has no actions, only nightSelect): a CalendarNightSlot takes an optional list of actions, each a named icon button (id, icon, label as its accessible name and tooltip); bx-calendar draws them on the slot and emits nightAction with the action id and the slot; a slot without actions looks and behaves as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian"
+    "For 𖣂 NERV:F-221-T03 (its job found CalendarNightSlot in 0.36.0 has no actions, only nightSelect): a CalendarNightSlot takes an optional list of actions, each a named icon button (id, icon, label as its accessible name and tooltip); bx-calendar draws them on the slot and emits nightAction with the action id and the slot; a slot without actions looks and behaves as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian",
+    "2026-12-18: implemented on queue branch queue/q2-b23 (job worktree commits: spec first 589dd4df, then the change; pushed by NERV, PR number to be named once opened). `CalendarNightSlot.actions` (`CalendarNightAction`: id, icon, label) draws `bx-icon-button`s (sm) after the night in the week, month and planner; `nightAction` emits `{ action, slot }`; new icons pause, stop, play; catalogue shows them in English (calendar) and Italian (draft nights). Not run in this job: the Angular unit run (the sandbox cannot read the Angular CLI config), the browser axe and 320 px runs (CI); check:fast passed. Waits on the next release after the owner's OK."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 581,
       "note": "ready (River close-out)"
+    },
+    {
+      "pr": 503,
+      "note": "opened by NERV"
     }
   ],
   "areas": [

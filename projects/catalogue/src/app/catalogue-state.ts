@@ -1607,6 +1607,12 @@ export class CatalogueState {
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+      // F-033-T38: named icon-button actions on a night, English.
+      actions: [
+        { id: 'pause', icon: 'pause', label: 'Pause' },
+        { id: 'stop', icon: 'stop', label: 'Stop' },
+        { id: 'resume', icon: 'play', label: 'Resume' },
+      ],
     },
   ];
   /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
@@ -1620,6 +1626,12 @@ export class CatalogueState {
       ],
       hours: 4,
       model: 'locale',
+      // F-033-T38: the same actions in Italian.
+      actions: [
+        { id: 'pause', icon: 'pause', label: 'Pausa' },
+        { id: 'stop', icon: 'stop', label: 'Ferma' },
+        { id: 'resume', icon: 'play', label: 'Riprendi' },
+      ],
     },
   ];
   readonly calendarMarks = signal<readonly CalendarDayMark[]>([
