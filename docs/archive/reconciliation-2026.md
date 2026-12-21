@@ -242,3 +242,7 @@ F-085-T03: reconciled to Harness 14.9.1, taking 14.9.0 with it. Copied from the 
 ## 2026-12-21 — merge train #578
 
 Merge train #578: #572, #569, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #579
+
+Merge train #579: #557, #554, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
