@@ -4,7 +4,7 @@
   "parent": "B-085",
   "title": "Bring step-card.ts styles under the 8 kB budget (shared tokens or a split), or raise its budget with the reason",
   "goal": "Bring step-card.ts styles under the 8 kB budget (shared tokens or a split), or raise its budget with the reason",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The build shows no style budget warning for step-card.ts, with the budget unchanged or raised with its reason recorded"
   ],
