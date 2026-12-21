@@ -247,6 +247,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
         <button
           type="button"
           class="bx-sc-btn bx-sc-row-btn bx-sc-two"
+          [attr.data-wrap-meta]="wrapMeta() ? '' : null"
           [attr.data-testid]="buttonTestId()"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
@@ -671,6 +672,17 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       margin-inline-start: auto;
       white-space: nowrap;
     }
+    /* B-077-T02: with wrapMeta the meta wraps inside the card instead of being cut, so its end stays visible. */
+    .bx-sc-two[data-wrap-meta] .bx-sc-line:last-child {
+      align-items: flex-start;
+    }
+    .bx-sc-two[data-wrap-meta] .bx-sc-meta-text {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: end;
+    }
     .bx-sc-row-state {
       display: inline-flex;
       align-items: center;
@@ -847,6 +859,8 @@ export class BxStepCard {
   readonly size = input<StepCardSize>('full');
   /** F-033-T26: a row on two lines (mark, ID and title cut with an ellipsis; then `stateWord` and `meta`). */
   readonly twoLines = input(false);
+  /** B-077-T02: in a two-line row the second line wraps instead of being cut with an ellipsis (the meta's end stays visible). */
+  readonly wrapMeta = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectable = input(false);
   readonly menu = input(false);
