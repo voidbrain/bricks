@@ -343,7 +343,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       color: var(--bx-accent);
     }
     .bx-bb-stack-toggle:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 2px;
     }
     .bx-bb {
@@ -365,7 +365,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       border-color: var(--bx-accent);
     }
     .bx-bb:focus-visible {
-      outline: var(--bx-focus-width, 2px) solid var(--bx-focus-ring, var(--bx-accent));
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
       outline-offset: 2px;
     }
     :host([data-status='blocked']) .bx-bb-frame {
