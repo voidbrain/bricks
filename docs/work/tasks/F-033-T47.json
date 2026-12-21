@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-033-T47",
+  "parent": "F-033",
+  "title": "bx-batch-band tick: an optional detail line in the host's words, added to the tick's name and title",
+  "goal": "bx-batch-band tick: an optional detail line in the host's words, added to the tick's name and title",
+  "status": "ready",
+  "acceptance": [
+    "Asked by 𖣂 NERV:F-238-T03 (2026-12-21, River close-out): BatchBandStep takes an optional `detail` string (the host's words, such as 'PR #1868: checks 9/14' or 'PR #1858: bozza'); bx-batch-band appends it to the tick's name (icons().name, after state, reason and carry) so it reaches the tick's title and aria-label, said to screen readers. Today the band builds the name itself ('id: state', reason, owner word, carried from/to) and has no field for host words; passing it as `reason` would be worded 'skipped: …' on a carried step. Host words only, no new tokens; spec first (detail present, absent, with a carried step); catalogue story; axe; 390 and 1440 px"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 575,
+      "note": "record"
+    },
+    {
+      "pr": 581,
+      "note": "ready (River close-out); supersedes #575"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

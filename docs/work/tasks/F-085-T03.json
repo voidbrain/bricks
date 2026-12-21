@@ -2,11 +2,11 @@
   "version": 1,
   "id": "F-085-T03",
   "parent": "F-085",
-  "title": "Reconcile Harness v14.9.0 once the queue batch is quiet",
-  "goal": "Reconcile Harness v14.9.0 once the queue batch is quiet",
-  "status": "planned",
+  "title": "Reconcile Harness v14.9.1 (with 14.9.0) from 14.8.2",
+  "goal": "Reconcile Harness v14.9.1 (with 14.9.0) from 14.8.2",
+  "status": "implemented",
   "acceptance": [
-    "check-harness --strict matches v14.9.0 (from 14.8.2): the nine copied files check:freshness names re-copied (merge-when-green, work-items, check-conventions, audit pages, session-start, architecture-review, parallel-work-landing); checks and CI green. Deferred on purpose (2026-12-21 full audit, FD-T): the bricks queue is landing in this repository tonight; take it when that batch is quiet"
+    "check-harness --strict matches v14.9.1 (from 14.8.2, taking 14.9.0): the eleven copied files re-copied byte for byte (merge-when-green, work-items, task-claims, check-conventions, audit, audit-findings, audit-outputs, session-start, architecture-review, parallel-work-landing, parallel-work-tasks); the eleven adapted docs reconciled from the template diff (BACKLOG-RULES, the layout Closed row for the git-ignored BACKLOG.md, archive README, angular.md, closure, ledger-header, ordering, records-json, records, review, steps); maintenance review recorded; checks and CI green. Was deferred by the 2026-12-21 full audit (FD-T) until the bricks queue batch was quiet; taken 2026-12-21 on the coordinator order so the B-201 claims fix reaches parallel agents"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +34,10 @@
     {
       "pr": 553,
       "note": "recorded by the 2026-12-21 full audit"
+    },
+    {
+      "pr": 572,
+      "note": "reconcile v14.9.1 (from 14.8.2, with 14.9.0)"
     }
   ],
   "areas": [
