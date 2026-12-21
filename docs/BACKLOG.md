@@ -178,7 +178,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-073-t01"></a>B-073-T01 — Give browser tests a 90 s budget on CI, where each axe pass reads the whole catalogue | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded |
-| 🟢 Small | <a id="b-073-t02"></a>B-073-T02 — The four every-theme axe tests outside the catalogue keep CI's 90 s budget instead of their own 60 s | — | 0 h | 0.25 h | Planned | — | — | library | [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded |
+| 🟢 Small | <a id="b-073-t02"></a>B-073-T02 — The four every-theme axe tests outside the catalogue keep CI's 90 s budget instead of their own 60 s | — | 0 h | 0.25 h | Implemented; verification pending | — | — | library | [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded; [PR #555](https://github.com/voidbrain/bricks/pull/555) opened by NERV |
 | 🟢 Small | <a id="b-073-t03"></a>B-073-T03 — CI's per-test browser budget rises from 90 s to 120 s, with the explicit 90 s overrides; local runs unchanged | — | 0 h | 0.25 h | Implemented; verification pending | — | [B-073-T04](#b-073-t04) | library | [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: 120 s on CI in the config and the overrides; the board shapes test's last 90&#95;000 override fixed in batch 30 (queue/q3-b30); [PR #560](https://github.com/voidbrain/bricks/pull/560) opened by NERV |
 | 🟢 Small | <a id="b-073-t04"></a>B-073-T04 — Measure the slowest every-theme browser tests after #331 and split them per theme | — | 0 h | 1 h | Planned | [B-073-T03](#b-073-t03) | — | library | [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 2 h | 0 of 4 completed | | | | |
@@ -190,7 +190,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded · B-073-T02: [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded · B-073-T03: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: 120 s on CI in the config and the overrides; the board shapes test's last 90&#95;000 override fixed in batch 30 (queue/q3-b30); [PR #560](https://github.com/voidbrain/bricks/pull/560) opened by NERV · B-073-T04: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded. — |
+| PR / evidence | Steps: B-073-T01: [PR #462](https://github.com/voidbrain/bricks/pull/462) recorded · B-073-T02: [PR #486](https://github.com/voidbrain/bricks/pull/486) recorded; [PR #555](https://github.com/voidbrain/bricks/pull/555) opened by NERV · B-073-T03: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded; [PR #500](https://github.com/voidbrain/bricks/pull/500) implemented: 120 s on CI in the config and the overrides; the board shapes test's last 90&#95;000 override fixed in batch 30 (queue/q3-b30); [PR #560](https://github.com/voidbrain/bricks/pull/560) opened by NERV · B-073-T04: [PR #499](https://github.com/voidbrain/bricks/pull/499) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-16 |
