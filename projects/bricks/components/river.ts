@@ -16,7 +16,7 @@ import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxBadge } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
-import { BxMeter } from './meter';
+import { BxMeter, type MeterSegment } from './meter';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
@@ -316,6 +316,10 @@ export interface RiverLabels {
   readonly checksOf: string;
   /** A train's meter in words, `{merged}` and `{total}` filled in (owner 2026-12-11). */
   readonly merged: string;
+  /** F-033-T40: the CI jobs meter in words: "{done}/{total} done", then "running: {job}" or "failed: {job}". */
+  readonly jobsDone: string;
+  readonly jobsRunning: string;
+  readonly jobsFailed: string;
   /** F-033-T27: before a landing train's `started` time, "started 22:10". */
   readonly started: string;
   /** Names the pool under the queues (F-033-T08). */
@@ -392,6 +396,9 @@ const DEFAULT_LABELS: RiverLabels = {
   newTab: 'opens in a new tab',
   checksOf: 'checks {done} of {total}',
   merged: '{merged} of {total} merged',
+  jobsDone: '{done}/{total} done',
+  jobsRunning: 'running: {job}',
+  jobsFailed: 'failed: {job}',
   started: 'started',
   pool: 'Not in a batch yet',
   poolView: 'View',
@@ -865,6 +872,10 @@ export function riverAllLinks(
           <!-- Owner 2026-12-11: a train's progress bar, its PRs merged out of its PRs; the words are in the zone head. -->
           <bx-meter class="bx-rv-train-progress" [label]="mergedText(t)" [value]="mergedCount(t)" [max]="t.prs.length" tone="ok" />
         }
+        @if (t.jobs?.length && trainMeter()) {
+          <!-- F-033-T40: beside the merged meter, not instead: merged PRs and CI jobs answer different questions. -->
+          <bx-meter class="bx-rv-train-jobs" [label]="jobsText(t)" [segments]="jobSegments(t)" />
+        }
         <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
         @if (t.jobs?.length) {
           <!-- F-033-T17: each CI job by name with its state in words; a failed job links to its run. -->
@@ -1214,8 +1225,12 @@ export function riverAllLinks(
     .bx-rv-train-label {
       font-weight: var(--bx-font-weight-bold);
     }
-    .bx-rv-train-progress {
+    .bx-rv-train-progress,
+    .bx-rv-train-jobs {
       max-inline-size: 12rem;
+    }
+    .bx-rv-train-jobs {
+      inline-size: 100%;
     }
     /* F-033-T27: the train as one compact box, as NERV's mock. */
     .bx-rv-train {
@@ -1723,6 +1738,35 @@ export class BxRiver {
     return this.words()
       .merged.replace('{merged}', String(this.mergedCount(t)))
       .replace('{total}', String(t.prs.length));
+  }
+  /** F-033-T40: one segment per CI job: passed ok, failed danger, running (or rerun) running, the rest neutral. */
+  protected jobSegments(t: RiverTrain): MeterSegment[] {
+    return (t.jobs ?? []).map((j) => ({
+      state:
+        j.state === 'passed'
+          ? 'ok'
+          : j.state === 'failed'
+            ? 'danger'
+            : j.state === 'running' || j.state === 'rerun'
+              ? 'running'
+              : 'neutral',
+    }));
+  }
+  /** F-033-T40: "2/4 done · running: e2e" or "· failed: unit" (a failed job is named before a running one). */
+  protected jobsText(t: RiverTrain): string {
+    const jobs = t.jobs ?? [];
+    const w = this.words();
+    const done = w.jobsDone
+      .replace('{done}', String(jobs.filter((j) => j.state === 'passed').length))
+      .replace('{total}', String(jobs.length));
+    const failed = jobs.find((j) => j.state === 'failed');
+    const running = jobs.find((j) => j.state === 'running' || j.state === 'rerun');
+    const tail = failed
+      ? w.jobsFailed.replace('{job}', failed.name)
+      : running
+        ? w.jobsRunning.replace('{job}', running.name)
+        : null;
+    return tail ? `${done} · ${tail}` : done;
   }
   protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
   /** F-033-T27: the zone head's right end, "train #1478 · 1 of 3 merged" for each landing train (F-033-T32). */

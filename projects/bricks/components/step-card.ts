@@ -62,6 +62,11 @@ export interface StepCardItem {
    * shows these words before the title, so the dash is never the only cue.
    */
   readonly draft?: string;
+  /**
+   * F-017-T31: the host's hover text (what the step waits on, its forecast start): the title of the full card, the row
+   * and the box; none keeps the card's present titles.
+   */
+  readonly tooltip?: string;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -222,6 +227,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           class="bx-sc-btn bx-sc-box-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
           [attr.aria-label]="ariaLabel() || boxAriaLabel()"
+          [attr.title]="item().tooltip || null"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -247,7 +253,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
         <button
           type="button"
           class="bx-sc-btn bx-sc-row-btn bx-sc-two"
+          [attr.data-wrap-meta]="wrapMeta() ? '' : null"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
@@ -278,6 +286,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-row-btn"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
@@ -309,6 +318,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-full-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -671,6 +681,17 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       margin-inline-start: auto;
       white-space: nowrap;
     }
+    /* B-077-T02: with wrapMeta the meta wraps inside the card instead of being cut, so its end stays visible. */
+    .bx-sc-two[data-wrap-meta] .bx-sc-line:last-child {
+      align-items: flex-start;
+    }
+    .bx-sc-two[data-wrap-meta] .bx-sc-meta-text {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: end;
+    }
     .bx-sc-row-state {
       display: inline-flex;
       align-items: center;
@@ -847,6 +868,8 @@ export class BxStepCard {
   readonly size = input<StepCardSize>('full');
   /** F-033-T26: a row on two lines (mark, ID and title cut with an ellipsis; then `stateWord` and `meta`). */
   readonly twoLines = input(false);
+  /** B-077-T02: in a two-line row the second line wraps instead of being cut with an ellipsis (the meta's end stays visible). */
+  readonly wrapMeta = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectable = input(false);
   readonly menu = input(false);

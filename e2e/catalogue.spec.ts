@@ -2436,6 +2436,16 @@ test.describe('catalogue', () => {
       });
       expect(geo.fill).toBeCloseTo(0.25, 2);
       expect(geo.mark).toBeCloseTo(0.75, 2);
+      // F-033-T40: a segmented meter counts its ok segments, and danger carries a cross, never colour alone.
+      const jobs = page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .getByRole('meter', { name: 'CI jobs' });
+      await expect(jobs).toHaveAttribute('aria-valuenow', '3');
+      await expect(jobs).toHaveAttribute('aria-valuemax', '6');
+      await expect(jobs.locator('.bx-meter-seg')).toHaveCount(4);
+      await expect(jobs.locator('.bx-meter-seg[data-state="danger"] .bx-meter-cross')).toHaveCount(
+        1,
+      );
     }
   });
 
@@ -4113,7 +4123,11 @@ test.describe('catalogue', () => {
         const queues = page.locator(
           `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
         );
-        await expect(queues.locator('.bx-rv-train bx-meter')).toHaveCount(1);
+        // F-033-T40: the merged meter stays, and the CI jobs meter sits beside it (a second bx-meter).
+        await expect(queues.locator('.bx-rv-train bx-meter.bx-rv-train-progress')).toHaveCount(1);
+        const jobs = queues.locator('.bx-rv-train bx-meter.bx-rv-train-jobs');
+        await expect(jobs).toHaveCount(1);
+        await expect(jobs).toHaveAttribute('aria-label', /^\d+\/\d+ done · (failed|running): /);
         const results = await new AxeBuilder({ page })
           .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
@@ -6089,7 +6103,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
-    test.setTimeout(90_000);
+    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
     for (const theme of THEMES) {
       await openTheme(page, theme);
       const card = page
