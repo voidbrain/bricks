@@ -1,2 +1,0 @@
-### Changed
-- `bx-icon-button` tooltip (F-033-T39, for 𖣂 NERV:B-356-T01): it shows on hover and on keyboard focus (a key-up on the button, as after Tab), no longer on focus by script, so a host that focuses a button on open sees no tooltip over its content. A new `tipSide` input (`below`, the default, or `start`) places it beside the button; `bx-train-panel`'s Close uses `start`, so the tooltip never covers `.bx-tp-fact`. Nothing breaks for a host that does not focus by script.
