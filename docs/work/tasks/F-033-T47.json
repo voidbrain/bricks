@@ -39,6 +39,10 @@
     {
       "pr": 581,
       "note": "ready (River close-out); supersedes #575"
+    },
+    {
+      "pr": 588,
+      "note": "implemented (River close-out)"
     }
   ],
   "areas": [
