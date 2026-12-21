@@ -141,6 +141,22 @@ describe('BxTopologyMap (F-075-T01)', () => {
     expect(still.querySelector('.bx-tm-packet')).toBeNull();
   });
 
+  it('keeps a packet already drawn: a hidden then shown page does not draw it again (F-075-T02)', () => {
+    const packets = [{ id: 'p1', from: 'north', to: 'hub' }];
+    const { fixture, el } = make({ packets });
+    const dot = el.querySelector('.bx-tm-packet');
+    expect(dot).not.toBeNull();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    fixture.detectChanges();
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    fixture.detectChanges();
+    hidden.mockRestore();
+    expect(el.querySelectorAll('.bx-tm-packet')).toHaveLength(1);
+    expect(el.querySelector('.bx-tm-packet')).toBe(dot);
+  });
+
   it('takes the link words from labels, in Italian too', () => {
     const { el } = make({ labels: { linkTo: 'verso', links: 'Collegamenti' } });
     expect(flat(el.querySelector('.bx-tm-links li'))).toBe('North verso Hub: up');
