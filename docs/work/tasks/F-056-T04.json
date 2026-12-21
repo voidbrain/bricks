@@ -4,7 +4,7 @@
   "parent": "F-056",
   "title": "bx-floating-panel: a cancelled drag does not swallow the next key on the title bar",
   "goal": "Fix the SHOULD finding of #459's review on F-056-T01",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "After a drag that ends in pointercancel, Enter or Space on the title bar minimises the panel; unit test committed failing first",
     "The title button names what it controls (aria-controls) and tells that arrow keys move the panel"
