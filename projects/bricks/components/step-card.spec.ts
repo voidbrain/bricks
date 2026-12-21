@@ -254,6 +254,36 @@ describe('BxStepCard two-line row (F-033-T26)', () => {
   });
 });
 
+// B-077-T02 (for 𖣂 NERV:B-458-T01): a host lets the two-line row's meta wrap so its end (hours, finish) stays visible.
+describe('BxStepCard two-line row, wrapMeta (B-077-T02)', () => {
+  const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 1 h · ~12:00';
+  const make = (wrapMeta?: boolean) => {
+    const f = TestBed.createComponent(BxStepCard);
+    f.componentRef.setInput('item', { ...SAMPLE, meta });
+    f.componentRef.setInput('size', 'row');
+    f.componentRef.setInput('twoLines', true);
+    if (wrapMeta !== undefined) f.componentRef.setInput('wrapMeta', wrapMeta);
+    f.detectChanges();
+    return f;
+  };
+
+  it('keeps the ellipsis by default', () => {
+    const f = make();
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
+    expect(button.hasAttribute('data-wrap-meta')).toBe(false);
+    f.destroy();
+  });
+
+  it('wraps the second line when asked, with the whole meta still in its tooltip and the name', () => {
+    const f = make(true);
+    const button: HTMLElement = f.nativeElement.querySelector('button.bx-sc-two');
+    expect(button.hasAttribute('data-wrap-meta')).toBe(true);
+    expect(button.querySelector('.bx-sc-meta-text')?.getAttribute('title')).toBe(meta);
+    expect(button.getAttribute('aria-label')).toContain(meta);
+    f.destroy();
+  });
+});
+
 // B-033-T01 (found by 𖣂 NERV:F-181-T10): a word or letter mark is read apart from the ID ("Alpha Alpha:F-001-T21",
 // not "AlphaAlpha:F-001-T21"), so the row's text stays a run of its name (axe label-content-name-mismatch).
 describe('BxStepCard row mark (B-033-T01)', () => {
