@@ -87,10 +87,10 @@ describe('bx-wiring-board (F-043-T03)', () => {
       '80',
     ]);
     expect(dot(pad('fc', 'm1')).getAttribute('cx')).toBe('160');
-    const wire = el.querySelector('path.wire[data-wire-id="w1"]')!;
+    const wire = el.querySelector('path.bx-wiring-board-wire[data-wire-id="w1"]')!;
     expect(wire.getAttribute('d')).toMatch(/^M160 40 /);
     expect(wire.getAttribute('d')).toMatch(/ 300 40$/);
-    expect(el.querySelector('.wiring-list')?.textContent).toContain(
+    expect(el.querySelector('.bx-wiring-board-wiring-list')?.textContent).toContain(
       'Flight controller M1 → ESC S1',
     );
   });
@@ -99,7 +99,7 @@ describe('bx-wiring-board (F-043-T03)', () => {
     const { el, part, key, host } = await render();
     await key(part('fc'), 'ArrowDown');
     expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'fc', x: 0, y: 10 }]);
-    expect(el.querySelector('path.wire')!.getAttribute('d')).toMatch(/^M160 50 /);
+    expect(el.querySelector('path.bx-wiring-board-wire')!.getAttribute('d')).toMatch(/^M160 50 /);
   });
 
   it('wires two pads by keys: Enter picks a pad, Enter on a pad of another part connects them', async () => {
@@ -114,7 +114,7 @@ describe('bx-wiring-board (F-043-T03)', () => {
         link: { id: 'wire-1', from: 'fc', to: 'esc', fromPad: 'gnd', toPad: 'gnd' },
       },
     ]);
-    expect(el.querySelectorAll('path.wire')).toHaveLength(2);
+    expect(el.querySelectorAll('path.bx-wiring-board-wire')).toHaveLength(2);
     expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -155,7 +155,7 @@ describe('bx-wiring-board (F-043-T03)', () => {
     button('Remove wire Flight controller M1 → ESC S1').click();
     await fixture.whenStable();
     expect(host.ops.at(-1)).toEqual({ op: 'disconnect', by: 'owner', id: 'w1' });
-    expect(el.querySelectorAll('path.wire')).toHaveLength(1);
+    expect(el.querySelectorAll('path.bx-wiring-board-wire')).toHaveLength(1);
   });
 
   it('removes an unwired pad from the list, and a wired pad stays', async () => {

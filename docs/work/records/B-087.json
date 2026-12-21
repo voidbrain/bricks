@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-087",
+  "kind": "bug",
+  "title": "The app shell page names ^0.34.0 as the latest published version; npm's latest is 0.38.0",
+  "priority": "P3",
+  "opened": "2026-12-20",
+  "reviewed": "2026-12-20"
+}

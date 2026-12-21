@@ -23,7 +23,7 @@ const options = (values: readonly string[]): SelectOption[] =>
   selector: 'bx-theme-switch',
   imports: [BxSelect],
   template: `
-    <div class="field">
+    <div class="bx-theme-switch-field">
       <label [for]="idPrefix() + '-theme'">{{ themeLabel() }}</label>
       <bx-select
         [selectId]="idPrefix() + '-theme'"
@@ -32,7 +32,7 @@ const options = (values: readonly string[]): SelectOption[] =>
         (valueChange)="set({ theme: $event })"
       />
     </div>
-    <div class="field">
+    <div class="bx-theme-switch-field">
       <label [for]="idPrefix() + '-mode'">{{ modeLabel() }}</label>
       <bx-select
         [selectId]="idPrefix() + '-mode'"
@@ -41,7 +41,7 @@ const options = (values: readonly string[]): SelectOption[] =>
         (valueChange)="set({ mode: $event })"
       />
     </div>
-    <div class="field">
+    <div class="bx-theme-switch-field">
       <label [for]="idPrefix() + '-accent'">{{ accentLabel() }}</label>
       <bx-select
         [selectId]="idPrefix() + '-accent'"
@@ -58,7 +58,7 @@ const options = (values: readonly string[]): SelectOption[] =>
       gap: var(--bx-space-3);
       align-items: end;
     }
-    .field {
+    .bx-theme-switch-field {
       display: grid;
       gap: var(--bx-space-1);
       font-size: var(--bx-font-size-sm);

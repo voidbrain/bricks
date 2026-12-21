@@ -23,6 +23,16 @@ import { BxMeter } from './meter';
       tone="warn"
     />
     <bx-meter id="words" label="Sync" [value]="40" valueText="40 percent, below threshold" />
+    <bx-meter
+      id="segs"
+      label="CI jobs"
+      [segments]="[
+        { state: 'ok', count: 2 },
+        { state: 'danger' },
+        { state: 'running', count: 1 },
+        { state: 'neutral', count: 4 },
+      ]"
+    />
     <bx-disclosure id="disc" summary="Show tools" [(open)]="open">
       <p>Inside</p>
     </bx-disclosure>
@@ -85,10 +95,39 @@ describe('bx-meter', () => {
     );
   });
 
+  // F-033-T40: optional segments; the single-value API above is unchanged.
+  it('with segments is a meter of the segments counted, ok ones as the value', async () => {
+    const { el } = await render();
+    const m = el.querySelector('#segs')!;
+    expect(m.getAttribute('role')).toBe('meter');
+    expect(m.getAttribute('aria-label')).toBe('CI jobs');
+    expect(m.getAttribute('aria-valuemin')).toBe('0');
+    expect(m.getAttribute('aria-valuemax')).toBe('8');
+    expect(m.getAttribute('aria-valuenow')).toBe('2');
+    expect(m.getAttribute('aria-valuetext')).toBe('2 of 8');
+    expect(m.querySelector('.bx-meter-fill')).toBeNull();
+  });
+
+  it('draws each segment by state, weighted by count, the danger one with a cross mark', async () => {
+    const { el } = await render();
+    const segs = Array.from(el.querySelectorAll<HTMLElement>('#segs .bx-meter-seg'));
+    expect(segs.map((s) => s.getAttribute('data-state'))).toEqual([
+      'ok',
+      'danger',
+      'running',
+      'neutral',
+    ]);
+    expect(segs.map((s) => s.style.flexGrow)).toEqual(['2', '1', '1', '4']);
+    const cross = segs[1]!.querySelector('.bx-meter-cross');
+    expect(cross?.textContent?.trim()).toBe('✕');
+    expect(cross?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelectorAll('#segs .bx-meter-cross').length).toBe(1);
+  });
+
   it('fills by value, clamps to the range and places the threshold mark', async () => {
     const { fixture, el } = await render();
-    const fill = () => (el.querySelector('#meter .fill') as HTMLElement).style.inlineSize;
-    const mark = () => el.querySelector('#meter .mark') as HTMLElement | null;
+    const fill = () => (el.querySelector('#meter .bx-meter-fill') as HTMLElement).style.inlineSize;
+    const mark = () => el.querySelector('#meter .bx-meter-mark') as HTMLElement | null;
     expect(fill()).toBe('25%');
     expect(mark()?.style.insetInlineStart).toBe('75%');
     fixture.componentInstance.value.set(500);
@@ -118,7 +157,7 @@ describe('bx-disclosure', () => {
     details.dispatchEvent(new Event('toggle'));
     await fixture.whenStable();
     expect(fixture.componentInstance.open()).toBe(false);
-    expect(details.querySelector('.content p')?.textContent).toBe('Inside');
+    expect(details.querySelector('.bx-disclosure-content p')?.textContent).toBe('Inside');
   });
 });
 
@@ -128,8 +167,8 @@ describe('bx-alert', () => {
     const alert = el.querySelector('#alert')!;
     expect(alert.getAttribute('role')).toBe('note');
     expect(alert.getAttribute('data-tone')).toBe('warn');
-    expect(alert.querySelector('.actions bx-button')?.textContent?.trim()).toBe('Dismiss');
-    expect(alert.querySelector('.message')?.textContent).toContain('Shadow mode');
+    expect(alert.querySelector('.bx-alert-actions bx-button')?.textContent?.trim()).toBe('Dismiss');
+    expect(alert.querySelector('.bx-alert-message')?.textContent).toContain('Shadow mode');
     expect(alert.querySelector('bx-icon svg')?.getAttribute('aria-hidden')).toBe('true');
     fixture.componentInstance.announce.set('assertive');
     fixture.componentInstance.tone.set('danger');
@@ -149,7 +188,7 @@ describe('BxDisclosure marker at the end (F-033-T30)', () => {
     f.componentRef.setInput('markerEnd', true);
     f.detectChanges();
     const summary = f.nativeElement.querySelector('summary') as HTMLElement;
-    expect(summary.lastElementChild?.classList.contains('chevron')).toBe(true);
+    expect(summary.lastElementChild?.classList.contains('bx-disclosure-chevron')).toBe(true);
     f.destroy();
   });
 });

@@ -125,6 +125,21 @@ describe('BxTrainPanel (F-033-T37)', () => {
     expect(closed()).toBe(2);
   });
 
+  // F-033-T39 (for 𖣂 NERV:B-356-T01): a host that focuses Close on open must not cover the facts with its tooltip.
+  it('shows the Close tooltip on keyboard focus, not on focus by script', async () => {
+    const { fixture, el } = make();
+    const close = el.querySelector<HTMLButtonElement>('bx-icon-button button')!;
+    const tip = el.querySelector<HTMLElement>('.bx-icon-button-tip')!;
+    document.body.append(el);
+    close.focus();
+    await fixture.whenStable();
+    expect(tip.hasAttribute('hidden')).toBe(true);
+    close.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+    await fixture.whenStable();
+    expect(tip.hasAttribute('hidden')).toBe(false);
+    el.remove();
+  });
+
   it('takes every word from labels, in Italian too', () => {
     const { el } = make({
       labels: {

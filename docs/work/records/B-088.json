@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-088",
+  "kind": "bug",
+  "title": "AGENTS and README name four themes and eight entry points; the package ships five themes (blueprint) and eleven entry points (terminal, code-view, model-viewer); the coverage table is the 2026-12-09 figure",
+  "priority": "P3",
+  "opened": "2026-12-21",
+  "reviewed": "2026-12-21"
+}

@@ -37,7 +37,12 @@
       "note": "records PR"
     },
     {
-      "pr": 503
+      "pr": 581,
+      "note": "ready (River close-out)"
+    },
+    {
+      "pr": 503,
+      "note": "opened by NERV"
     }
   ],
   "areas": [

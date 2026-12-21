@@ -24,9 +24,9 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
     <bx-card [heading]="heading()" [headingLevel]="headingLevel()">
       <ng-content />
       @if (effect()) {
-        <p class="effect">{{ effect() }}</p>
+        <p class="bx-approval-card-effect">{{ effect() }}</p>
       }
-      <div class="actions">
+      <div class="bx-approval-card-actions">
         <bx-button variant="primary" (pressed)="approved.emit()">{{ approveLabel() }}</bx-button>
         <bx-button variant="ghost" (pressed)="rejected.emit()">{{ rejectLabel() }}</bx-button>
       </div>
@@ -37,13 +37,13 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       display: block;
       min-inline-size: 0;
     }
-    .effect {
+    .bx-approval-card-effect {
       margin: 0;
       color: var(--bx-approval-card-effect);
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
     }
-    .actions {
+    .bx-approval-card-actions {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-approval-card-gap);

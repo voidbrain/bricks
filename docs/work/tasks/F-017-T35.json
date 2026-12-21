@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-017-T35",
+  "parent": "F-017",
+  "title": "bx-work-graph tree: group rows that move and rows that drag",
+  "goal": "bx-work-graph tree: group rows that move and rows that drag",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: NERV's Tree has group rows (a queue or an area) whose move buttons move the whole group, and rows dragged onto another group; F-017-T22 gives one row its move and menu, not a group row or drag",
+    "Tree group rows (a host-given group per node) with move earlier and later for the whole group (a groupMove output), and drag and drop of a row onto a group or between rows with a keyboard path (a rowMove output); builds on F-017-T22",
+    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased"
+  ],
+  "dependsOn": [
+    "F-017-T22"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 521,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

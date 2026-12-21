@@ -98,7 +98,7 @@ let nextBarChartId = 0;
       @if (model(); as m) {
         <svg
           #svgEl
-          class="svg"
+          class="bx-chart-svg"
           [attr.viewBox]="'0 0 ' + m.w + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
@@ -108,8 +108,8 @@ let nextBarChartId = 0;
           <desc [id]="svgDescId">{{ descText() }}</desc>
 
           @for (t of m.ticks; track $index) {
-            <line class="grid" [attr.x1]="t.x1" [attr.x2]="t.x2" [attr.y1]="t.y1" [attr.y2]="t.y2" />
-            <text class="tick" [attr.x]="t.tx" [attr.y]="t.ty" [attr.text-anchor]="t.anchor">
+            <line class="bx-chart-grid" [attr.x1]="t.x1" [attr.x2]="t.x2" [attr.y1]="t.y1" [attr.y2]="t.y2" />
+            <text class="bx-chart-tick" [attr.x]="t.tx" [attr.y]="t.ty" [attr.text-anchor]="t.anchor">
               {{ t.text }}
             </text>
           }
@@ -117,7 +117,7 @@ let nextBarChartId = 0;
           @for (b of m.bars; track b.index) {
             <g
               #barEl
-              class="datum"
+              class="bx-chart-datum"
               role="button"
               [attr.tabindex]="roving.tabStop() === b.index ? 0 : -1"
               [attr.aria-label]="b.name"
@@ -130,7 +130,7 @@ let nextBarChartId = 0;
               (keydown)="onKey($event, b)"
             >
               <rect
-                class="bar"
+                class="bx-chart-bar"
                 [attr.x]="b.x"
                 [attr.y]="b.y"
                 [attr.width]="b.w"
@@ -138,13 +138,13 @@ let nextBarChartId = 0;
                 [style.fill]="color()"
               />
               @if (b.icon) {
-                <text class="icon" [attr.x]="b.cx" [attr.y]="b.cy" text-anchor="middle">
+                <text class="bx-chart-icon" [attr.x]="b.cx" [attr.y]="b.cy" text-anchor="middle">
                   {{ b.icon }}
                   <title>{{ b.datum.label }}</title>
                 </text>
               } @else {
                 <text
-                  [attr.class]="m.horizontal ? 'tick' : 'cat'"
+                  [attr.class]="m.horizontal ? 'bx-chart-tick' : 'bx-chart-cat'"
                   [attr.x]="b.cx"
                   [attr.y]="b.cy"
                   text-anchor="end"
@@ -157,14 +157,14 @@ let nextBarChartId = 0;
                 </text>
               }
               <!-- after the category, so the drawn text reads in the name's order (B-065) -->
-              <text class="value" [attr.x]="b.vx" [attr.y]="b.vy" [attr.text-anchor]="b.vAnchor">
+              <text class="bx-chart-value" [attr.x]="b.vx" [attr.y]="b.vy" [attr.text-anchor]="b.vAnchor">
                 {{ b.valueText }}
               </text>
             </g>
           }
 
           <line
-            class="baseline"
+            class="bx-chart-baseline"
             [attr.x1]="m.base.x1"
             [attr.x2]="m.base.x2"
             [attr.y1]="m.base.y1"
@@ -179,7 +179,7 @@ let nextBarChartId = 0;
       display: block;
       min-inline-size: 0;
     }
-    .svg {
+    .bx-chart-svg {
       display: block;
       inline-size: 100%;
       block-size: auto;
@@ -187,46 +187,46 @@ let nextBarChartId = 0;
       border: var(--bx-line-width) solid var(--bx-chart-border);
       border-radius: var(--bx-chart-radius);
     }
-    .grid {
+    .bx-chart-grid {
       stroke: var(--bx-chart-grid);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .baseline {
+    .bx-chart-baseline {
       stroke: var(--bx-chart-axis);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick {
+    .bx-chart-tick {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-sm);
       font-family: var(--bx-font);
     }
-    .cat {
+    .bx-chart-cat {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
     }
-    .icon {
+    .bx-chart-icon {
       fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-lg);
       font-family: var(--bx-font);
     }
-    .value {
+    .bx-chart-value {
       fill: var(--bx-chart-fg);
       font-size: var(--bx-font-size-md);
       font-family: var(--bx-font);
       font-variant-numeric: tabular-nums;
     }
-    .datum {
+    .bx-chart-datum {
       cursor: pointer;
       outline: none;
     }
-    .datum[data-hovered] .bar {
+    .bx-chart-datum[data-hovered] .bx-chart-bar {
       fill-opacity: var(--bx-chart-hover-opacity);
     }
-    .datum:focus-visible .bar,
-    .datum:focus .bar {
+    .bx-chart-datum:focus-visible .bx-chart-bar,
+    .bx-chart-datum:focus .bx-chart-bar {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }

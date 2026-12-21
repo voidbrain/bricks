@@ -12,7 +12,7 @@ import { BxBadge, BxListRow, type BadgeTone } from '@voidbrain/bricks/components
   imports: [BxListRow, BxBadge],
   template: `
     <bx-list-row [label]="label()" [detail]="detail()">
-      <span bx-list-row-trailing class="end">
+      <span bx-list-row-trailing class="bx-status-row-end">
         <bx-badge [tone]="tone()">{{ status() }}</bx-badge>
         <ng-content select="[bx-status-row-actions]" />
       </span>
@@ -23,7 +23,7 @@ import { BxBadge, BxListRow, type BadgeTone } from '@voidbrain/bricks/components
       display: block;
       min-inline-size: 0;
     }
-    .end {
+    .bx-status-row-end {
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;

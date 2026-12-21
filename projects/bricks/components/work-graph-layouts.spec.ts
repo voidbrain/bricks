@@ -11,6 +11,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  layoutTreemapLevel,
   layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
@@ -146,6 +147,28 @@ describe('Work graph pure layouts (F-017-T11)', () => {
     }
     const totalArea = rects.reduce((s, r) => s + r.width * r.height, 0);
     expect(Math.round(totalArea)).toBe(400 * 200);
+  });
+
+  it('F-017-T30: layoutTreemapLevel keeps the tiles of a light group visible and its head inside the group', () => {
+    const heavy = Array.from({ length: 14 }, (_, i) =>
+      node(`H${i}`, { project: 'big', remainingHours: 1 }),
+    );
+    const light = node('L1', { project: 'small', remainingHours: 1 });
+    // 100 x 300: the groups stack, and the 1 h group of 15 h gets a 20-unit slice, shorter than the 24-unit head.
+    const { groups } = layoutTreemapLevel([...heavy, light], [], 100, 300, {
+      other: 'other',
+      head: 24,
+    });
+    const small = groups!.find((g) => g.key === 'small')!;
+    expect(small.height).toBeLessThan(24);
+    expect(small.head).toBeLessThanOrEqual(small.height);
+    expect(small.rects.length).toBe(1);
+    for (const r of small.rects) {
+      expect(r.height).toBeGreaterThan(0);
+      expect(r.y).toBeGreaterThanOrEqual(small.head);
+      expect(r.y + r.height).toBeLessThanOrEqual(small.height + 0.01);
+    }
+    for (const g of groups!) expect(g.head).toBeLessThanOrEqual(g.height);
   });
 
   it('layoutTreeRows builds indented rows to a goal (prerequisites) and from roots', () => {
@@ -810,7 +833,9 @@ describe('BxWorkGraph matrix cells draw the full step card (F-017-T21)', () => {
     expect(item('A').querySelector('.host-body')?.textContent?.trim()).toBe('Step A body');
     expect(item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(false);
     expect(item('B').querySelector<HTMLInputElement>('.bx-sc-check')!.checked).toBe(true);
-    expect(item('B').querySelector('.bx-sc')!.classList.contains('selected')).toBe(true);
+    expect(item('B').querySelector('.bx-sc')!.classList.contains('bx-step-card-selected')).toBe(
+      true,
+    );
     expect(item('A').querySelector('.bx-wg-node-meta')?.textContent).toContain('ready');
 
     item('A').querySelector<HTMLInputElement>('.bx-sc-check')!.click();

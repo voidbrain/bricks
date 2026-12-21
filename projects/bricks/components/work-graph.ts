@@ -202,7 +202,7 @@ const HOVER_GRACE_MS = 150;
             <button
               type="button"
               class="bx-wg-btn"
-              [class.active]="display() === 'draw'"
+              [class.bx-work-graph-active]="display() === 'draw'"
               [attr.aria-pressed]="display() === 'draw'"
               data-testid="bx-wg-view-draw"
               (click)="display.set('draw')"
@@ -212,7 +212,7 @@ const HOVER_GRACE_MS = 150;
             <button
               type="button"
               class="bx-wg-btn"
-              [class.active]="display() === 'text'"
+              [class.bx-work-graph-active]="display() === 'text'"
               [attr.aria-pressed]="display() === 'text'"
               data-testid="bx-wg-view-text"
               (click)="display.set('text')"
@@ -267,8 +267,8 @@ const HOVER_GRACE_MS = 150;
                   part="node"
                   role="group"
                   [attr.aria-label]="p.node.id + ' ' + p.node.label"
-                  [class.critical]="p.node.critical"
-                  [class.selected]="isSelected(p.node.id)"
+                  [class.bx-work-graph-critical]="p.node.critical"
+                  [class.bx-work-graph-selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
                   [attr.data-kind]="p.node.kind ?? null"
                   [attr.data-state]="p.node.state"
@@ -471,6 +471,7 @@ const HOVER_GRACE_MS = 150;
                       type="button"
                       class="bx-wg-tm-head"
                       [attr.data-group]="g.key"
+                      [style.block-size.%]="(g.head / g.height) * 100"
                       [title]="g.key"
                       (click)="treemapPath.set([...treemapPath(), g.key])"
                     >
@@ -496,7 +497,7 @@ const HOVER_GRACE_MS = 150;
               [attr.data-node-id]="r.node.id"
               [attr.data-tone]="r.tone"
               [attr.data-project-tone]="r.projectTone"
-              [attr.title]="r.node.id + ' · ' + r.node.label"
+              [attr.title]="r.node.tooltip || r.node.id + ' · ' + r.node.label"
               [style.--bx-wg-tone]="toneVar(r.tone)"
               [style.left.%]="(r.x / w) * 100"
               [style.top.%]="(r.y / h) * 100"
@@ -512,7 +513,7 @@ const HOVER_GRACE_MS = 150;
             </div>
           </ng-template>
         } @else if (display() === 'draw' && layoutMode() === 'tree') {
-          <ul class="bx-wg-list shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
+          <ul class="bx-wg-list bx-work-graph-shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
             @for (row of treeRows(); track row.node.id) {
               <li
                 class="bx-wg-item"
@@ -537,7 +538,7 @@ const HOVER_GRACE_MS = 150;
 
         <ul
           class="bx-wg-list"
-          [class.shown]="display() === 'text' || layoutMode() === 'list'"
+          [class.bx-work-graph-shown]="display() === 'text' || layoutMode() === 'list'"
           data-testid="bx-wg-text-list"
         >
           @for (row of orderedRows(); track row.node.id) {
@@ -874,7 +875,7 @@ const HOVER_GRACE_MS = 150;
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
     }
-    .bx-wg-btn.active {
+    .bx-wg-btn.bx-work-graph-active {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
@@ -937,7 +938,7 @@ const HOVER_GRACE_MS = 150;
       padding: 0;
       gap: var(--bx-space-2);
     }
-    .bx-wg-list.shown {
+    .bx-wg-list.bx-work-graph-shown {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1600,6 +1601,7 @@ export class BxWorkGraph {
       categoryIcon: node.categoryIcon,
       categoryLabel: node.categoryLabel,
       waiting: node.waiting,
+      tooltip: node.tooltip,
     };
   }
 
@@ -1634,6 +1636,7 @@ export class BxWorkGraph {
       projectMark: node.projectIcon,
       projectLabel: node.project,
       area: node.area,
+      tooltip: node.tooltip,
       ...(this.treemapColorBy() === 'category'
         ? { categoryIcon: node.categoryIcon, categoryLabel: node.categoryLabel }
         : {}),

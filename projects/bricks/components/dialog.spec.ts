@@ -94,7 +94,7 @@ describe('BxDialog (F-003-T04)', () => {
     const { fixture, el, dialog } = setup();
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
-    const heading = el.querySelector('.heading')!;
+    const heading = el.querySelector('.bx-dialog-heading')!;
     expect(dialog().tagName).toBe('DIALOG');
     expect(dialog().open).toBe(true);
     expect(dialog().getAttribute('aria-labelledby')).toBe(heading.id);
@@ -179,7 +179,7 @@ describe('BxDialog (F-003-T04)', () => {
     fixture.detectChanges();
     expect(dialog().getAttribute('aria-label')).toBe('Relay settings');
     expect(dialog().hasAttribute('aria-labelledby')).toBe(false);
-    expect(el.querySelector('.heading')).toBeNull();
+    expect(el.querySelector('.bx-dialog-heading')).toBeNull();
   });
 
   it('opening does not emit closed', () => {
@@ -193,7 +193,7 @@ describe('BxDialog (F-003-T04)', () => {
     const fixture = TestBed.createComponent(PairHost);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const ids = Array.from(el.querySelectorAll('.heading')).map((node) => node.id);
+    const ids = Array.from(el.querySelectorAll('.bx-dialog-heading')).map((node) => node.id);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
   });
@@ -235,7 +235,7 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     }
     expect(dialog().open).toBe(true);
     expect(modal).toBe(0);
-    expect(dialog().classList.contains('side')).toBe(true);
+    expect(dialog().classList.contains('bx-dialog-side')).toBe(true);
   });
 
   it('Escape closes it, emits closed once and returns focus to the opener', () => {
@@ -311,7 +311,7 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
     expect(el.querySelector('[role="separator"]')).toBeNull();
-    expect(dialog().classList.contains('side')).toBe(false);
+    expect(dialog().classList.contains('bx-dialog-side')).toBe(false);
     dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     expect(dialog().open).toBe(true);

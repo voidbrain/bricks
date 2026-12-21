@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-089-T01",
+  "parent": "B-089",
+  "title": "Remove the unused @angular/router dependency",
+  "goal": "Remove the unused @angular/router dependency",
+  "status": "planned",
+  "acceptance": [
+    "@angular/router removed from package.json and package-lock.json; npm ci, build, npm test and test:browser pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-21",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 553,
+      "note": "recorded by the 2026-12-21 full audit"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -133,7 +133,7 @@ let nextGraphId = 0;
             [attr.aria-selected]="r.row.commit.hash === selected()"
             [attr.aria-setsize]="rows().length"
             [attr.aria-posinset]="r.index + 1"
-            [class.active]="r.index === active()"
+            [class.bx-git-graph-active]="r.index === active()"
             [style.top.px]="r.index * rowHeight()"
             [style.height.px]="rowHeight()"
             (click)="choose(r.index)"
@@ -212,7 +212,7 @@ let nextGraphId = 0;
       background: var(--bx-surface-sunken);
       box-shadow: inset 3px 0 0 var(--bx-accent);
     }
-    .bx-gg-scroll:focus-visible .bx-gg-row.active {
+    .bx-gg-scroll:focus-visible .bx-gg-row.bx-git-graph-active {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: calc(-1 * var(--bx-focus-width));
     }

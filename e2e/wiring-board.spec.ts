@@ -15,8 +15,8 @@ async function axe(page: Page, selector: string): Promise<string[]> {
 
 /** Opens the wiring list, so axe also checks its forms. */
 async function openList(demo: Locator): Promise<void> {
-  await demo.locator('.wiring-panel details > summary').click();
-  await expect(demo.locator('.wiring-panel details')).toHaveAttribute('open', '');
+  await demo.locator('.bx-wiring-board-wiring-panel details > summary').click();
+  await expect(demo.locator('.bx-wiring-board-wiring-panel details')).toHaveAttribute('open', '');
 }
 
 test.describe('bx-wiring-board (F-043-T03)', () => {
@@ -30,7 +30,7 @@ test.describe('bx-wiring-board (F-043-T03)', () => {
   }) => {
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="wiring-board"]');
     const event = demo.locator('p.hint');
-    const wires = demo.locator('path.wire');
+    const wires = demo.locator('path.bx-wiring-board-wire');
     await expect(wires).toHaveCount(5);
     const pad = (name: string) => demo.getByRole('button', { name, exact: true });
 
