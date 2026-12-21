@@ -8,8 +8,15 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-21
+
 ### Added
 - `StepCardItem.tooltip` and `WorkGraphNode.tooltip` (F-017-T31, for 𖣂 NERV:F-235-T01): the host's hover text (what a step waits on, its forecast start) is the title of the full card, the row and the box. With none, the card keeps its present titles. Nothing breaks.
+- `bx-code-view` in the new entry point `@voidbrain/bricks/code-view` (F-006-T11, for 𖣂 NERV:F-174's Coding page): code on Monaco, the VS Code editor, loaded lazily on first render. Read-only by default; `editable` with a `codeChange` output; with `original`, a side-by-side or inline diff; the language from `fileName`; colours from the new `--bx-code-*` tokens of the theme each view sits in. `monaco-editor` (0.58) is a new optional peer; an app using the view installs it and serves Monaco's stylesheet as `monaco-editor.css` (style guide, `bx-code-view`). Nothing changes for an app that does not use it.
+- `bx-meter` `segments` (F-033-T40, for 𖣂 NERV): an optional list of `MeterSegment` (`state` ok, danger, running or neutral; `count`, default 1) in place of the single fill. Ok is green, danger is red with a cross mark (never colour alone), running is animated (still under `prefers-reduced-motion`), neutral is the empty track. The meter's range is 0 to the sum of the counts and its value the ok ones; `valueText` still says it in words. The single-value API is unchanged.
+- `bx-river` CI jobs meter (F-033-T40, for 𖣂 NERV): a train with `jobs` shows a segmented `bx-meter` beside its merged-PRs meter, one segment per job, named "2/4 done · running: e2e" or "· failed: unit" from the new `labels.jobsDone`, `jobsRunning` and `jobsFailed` (host words, en/it). Off with `trainMeter`, as the merged meter. Nothing breaks.
+- `bx-model-viewer` in the new entry point `@voidbrain/bricks/model-viewer` (F-043-T02, for 🏗️ Blueprints:F-004-T02): a 3D preview of an STL, 3MF or GLB file's bytes on three.js, loaded lazily on first render; orbit, zoom and reset by pointer and by keys; a file that does not parse, or a browser without WebGL, shows an error, not a blank picture. New tokens `--bx-model-bg` and `--bx-model-color`. `three` (0.187) is a new optional peer an app using the viewer installs. Nothing changes for an app that does not use it.
+- `bx-group-panel` row detail (F-045-T02, for 𖣂 NERV:F-207-T01): `details` (step id → an `<ng-template>` that gets the step as its implicit context) gives those steps a show/hide button with a chevron (`aria-expanded`, `aria-controls`) named `labels.detail` (default "Details for") plus the step's id and title; the detail opens closed-by-default under its own row, inside the row's width, and scrolls sideways within itself. A step without one is unchanged. Nothing breaks.
 
 ## [0.38.0] - 2026-12-19
 
