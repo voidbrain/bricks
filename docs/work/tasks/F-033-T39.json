@@ -4,9 +4,10 @@
   "parent": "F-033",
   "title": "bx-train-panel: the close button's tooltip shows only on hover or :focus-visible, never on programmatic focus, and never covers the panel's facts",
   "goal": "bx-train-panel: the close button's tooltip shows only on hover or :focus-visible, never on programmatic focus, and never covers the panel's facts",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "For 𖣂 NERV:B-356-T01 (review of NERV#1925): a host that focuses the panel's close button on open (programmatic focus, no keyboard) made its bx-icon-button tooltip appear over .bx-tp-fact, so axe could not decide the facts' colour; NERV now focuses the panel heading as an interim fix. The tooltip shows only on hover or :focus-visible, never on programmatic focus, and is placed so it does not cover .bx-tp-fact; spec committed failing first (focus the close button by script: no tooltip, axe decides .bx-tp-fact with no blur; Tab to it: the tooltip shows clear of the facts); axe clean in every theme; 320 px"
+    "For 𖣂 NERV:B-356-T01 (review of NERV#1925): a host that focuses the panel's close button on open (programmatic focus, no keyboard) made its bx-icon-button tooltip appear over .bx-tp-fact, so axe could not decide the facts' colour; NERV now focuses the panel heading as an interim fix. The tooltip shows only on hover or :focus-visible, never on programmatic focus, and is placed so it does not cover .bx-tp-fact; spec committed failing first (focus the close button by script: no tooltip, axe decides .bx-tp-fact with no blur; Tab to it: the tooltip shows clear of the facts); axe clean in every theme; 320 px",
+    "2026-12-21: ships in the 0.39.0 release, PR #574."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,18 @@
     {
       "pr": 502,
       "note": "records PR"
+    },
+    {
+      "pr": 513,
+      "note": "merge train that landed the records PR; the implementation is not in it"
+    },
+    {
+      "pr": 569,
+      "note": "opened by NERV"
+    },
+    {
+      "pr": 574,
+      "note": "0.39.0 release"
     }
   ],
   "areas": [

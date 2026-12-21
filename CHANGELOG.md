@@ -18,6 +18,9 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 - `bx-model-viewer` in the new entry point `@voidbrain/bricks/model-viewer` (F-043-T02, for 🏗️ Blueprints:F-004-T02): a 3D preview of an STL, 3MF or GLB file's bytes on three.js, loaded lazily on first render; orbit, zoom and reset by pointer and by keys; a file that does not parse, or a browser without WebGL, shows an error, not a blank picture. New tokens `--bx-model-bg` and `--bx-model-color`. `three` (0.187) is a new optional peer an app using the viewer installs. Nothing changes for an app that does not use it.
 - `bx-group-panel` row detail (F-045-T02, for 𖣂 NERV:F-207-T01): `details` (step id → an `<ng-template>` that gets the step as its implicit context) gives those steps a show/hide button with a chevron (`aria-expanded`, `aria-controls`) named `labels.detail` (default "Details for") plus the step's id and title; the detail opens closed-by-default under its own row, inside the row's width, and scrolls sideways within itself. A step without one is unchanged. Nothing breaks.
 
+### Changed
+- `bx-icon-button` tooltip (F-033-T39, for 𖣂 NERV:B-356-T01): it shows on hover and on keyboard focus (a key-up on the button, as after Tab), no longer on focus by script, so a host that focuses a button on open sees no tooltip over its content. A new `tipSide` input (`below`, the default, or `start`) places it beside the button; `bx-train-panel`'s Close uses `start`, so the tooltip never covers `.bx-tp-fact`. Nothing breaks for a host that does not focus by script.
+
 ## [0.38.0] - 2026-12-19
 
 ### Added

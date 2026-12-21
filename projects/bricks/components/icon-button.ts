@@ -20,7 +20,7 @@ export type IconButtonKind = (typeof ICON_BUTTON_KINDS)[number];
 let nextId = 0;
 
 /**
- * An icon-only button whose `label` is its accessible name and its tooltip on hover and focus (Escape hides it).
+ * An icon-only button whose `label` is its accessible name and its tooltip on hover and keyboard focus (never on focus by script; Escape hides it).
  * `kind` `toggle` reports `aria-pressed`, `switch` reports `role="switch"` with `aria-checked`; both bind `[(on)]`,
  * and the on state shows as a filled box with a bar under the icon, not by colour alone. Disabled stays in place
  * and focusable (`aria-disabled`), so its name can still be read. The tooltip starts at the button's start, or at
@@ -33,7 +33,7 @@ let nextId = 0;
   host: {
     '(mouseenter)': 'show()',
     '(mouseleave)': 'hide()',
-    '(focusin)': 'show()',
+    '(keyup)': 'onKeyup($event)',
     '(focusout)': 'hide()',
   },
   template: `
@@ -57,6 +57,7 @@ let nextId = 0;
       class="bx-icon-button-tip"
       role="tooltip"
       [id]="tipId"
+      [attr.data-side]="tipSide()"
       [hidden]="!tipShown()"
       [style.left.px]="tipLeft()"
       [style.max-inline-size.px]="tipMax()"
@@ -128,6 +129,11 @@ let nextId = 0;
       font-size: var(--bx-font-size-sm);
       line-height: var(--bx-line-height-tight);
     }
+    .bx-icon-button-tip[data-side='start'] {
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      margin-inline-start: calc(-1 * var(--bx-space-1));
+    }
     .bx-icon-button-tip[hidden] {
       display: none;
     }
@@ -144,6 +150,8 @@ export class BxIconButton {
   /** Pressed (`toggle`) or checked (`switch`); ignored for `button`. */
   readonly on = model(false);
   readonly disabled = input(false);
+  /** Where the tooltip sits: `below` the button, or at its `start` side where the space below holds content. */
+  readonly tipSide = input<'below' | 'start'>('below');
   readonly pressed = output<MouseEvent>();
 
   protected readonly tipId = `bx-icon-button-tip-${nextId++}`;
@@ -168,13 +176,22 @@ export class BxIconButton {
     const host = this.host.getBoundingClientRect();
     const width = Math.min(tip.offsetWidth, end - start);
     const atEnd = host.left + host.width / 2 > (start + end) / 2;
-    const want = atEnd ? host.right - width : host.left;
+    const want =
+      this.tipSide() === 'start' ? host.left - width : atEnd ? host.right - width : host.left;
     this.tipMax.set(end - start);
     this.tipLeft.set(Math.min(Math.max(want, start), end - width) - host.left);
   }
 
   protected show(): void {
     this.tipShown.set(true);
+  }
+
+  /**
+   * Keyboard focus shows the tooltip: Tab's key-up lands on the newly focused button. Focus by script (a host
+   * focusing Close on open) shows nothing, so the tooltip never covers the content it opened over.
+   */
+  protected onKeyup(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' && event.key !== 'Enter' && event.key !== ' ') this.show();
   }
 
   protected hide(): void {
