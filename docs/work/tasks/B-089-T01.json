@@ -4,9 +4,10 @@
   "parent": "B-089",
   "title": "Remove the unused @angular/router dependency",
   "goal": "Remove the unused @angular/router dependency",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "@angular/router removed from package.json and package-lock.json; npm ci, build, npm test and test:browser pass"
+    "@angular/router removed from package.json and package-lock.json; npm ci, build, npm test and test:browser pass",
+    "2026-12-21: implemented for queue branch queue/q3-b30 (job worktree commits: failing test first 83f36786, then the removal; pushed by NERV, PR number to be named once opened). The router is gone from package.json and package-lock.json, and tools/root-manifest.test.mjs fails if either names it again; npm ci --offline --ignore-scripts passes on the new lockfile. Open: build, npm test and test:browser were not run, because the Angular CLI cannot read its global config in the job sandbox and browser tests run in CI only; the PR's CI runs all three."
   ],
   "dependsOn": [],
   "resources": [
