@@ -4,12 +4,13 @@
   "parent": "F-067",
   "title": "Markdown editor: write notes in Markdown with a preview",
   "goal": "A page takes notes in Markdown and shows them rendered, safely",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Serves blueprints:F-004-T01 (BOM edited row by row or pasted from a spreadsheet; notes in Markdown); Bricks first (owner rule): the blueprint page uses Bricks parts, not page-local ones",
     "A text area with a rendered preview (raw HTML in the input is not rendered); labelled, keyboard reachable; a browser test and axe in every theme pass",
     "A new npm dependency for Markdown rendering, if any, is named in the PR with its licence and size",
-    "2026-12-16: no step carried the release of F-067; F-067-T03 added. 0.35.0 (PR #439, open) carries both components."
+    "2026-12-16: no step carried the release of F-067; F-067-T03 added. 0.35.0 (PR #439, open) carries both components.",
+    "2026-12-21, closed (closing sweep): #370 (CI run 49320271822), #432 (CI run 49624584237), #439 (CI run 49727159763) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,10 +32,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 from new-component steps (F-043-T01 re-estimate, 2026-12-13). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 from new-component steps (F-043-T01 re-estimate, 2026-12-13). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

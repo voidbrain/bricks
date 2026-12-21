@@ -4,7 +4,7 @@
   "parent": "B-016",
   "title": "Prefix components' internal class names so a host's global CSS cannot reach them",
   "goal": "A project's own global styles never restyle a Bricks component's inner parts",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV B-291 (bx-tabs' class=\"panel\" took NERV's global .panel frame)",
     "Every component's internal class names carry its bx- prefix (bx-tabs-panel, bx-tabs-tab, bx-tabs-tablist and the like across components); component styles updated with them",
@@ -14,7 +14,8 @@
     "Owner 2026-12-15 in chat: \"ok anyway\" = approved, all components",
     "Owner 2026-12-18 in chat, asked which split (generic names first, one family per PR, or the whole sweep as one job): \"all in one job\". The whole sweep runs as a single job.",
     "2026-12-18: implemented in #505 as one PR: 377 class names in 66 components prefixed by their selector (the chart family shares bx-chart-), host state classes too; the hostile-rule browser test failed on main and passes on the branch; unit tests and check:fast pass; the full browser suite runs in CI only; the catalogue's initial budget error raised from 1 MB to 1.05 MB (the longer names add about 14 kB)",
-    "Owner 2026-12-18 in chat: \"catalogue fine\". The catalogue budget raise to 1.05 MB is accepted."
+    "Owner 2026-12-18 in chat: \"catalogue fine\". The catalogue budget raise to 1.05 MB is accepted.",
+    "2026-12-21, closed (closing sweep): #205 (CI run 48361395051), #415 (CI run 49581562585), #504 (CI run 50272036561), #505 (CI run 50415738462) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -44,10 +45,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-09",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0

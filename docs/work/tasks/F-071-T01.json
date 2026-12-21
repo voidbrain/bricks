@@ -4,10 +4,11 @@
   "parent": "F-071",
   "title": "Copy the changed files from v14.2.2 and move the stamp",
   "goal": "Copy the changed files from v14.2.2 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.2.2; checks and CI green",
-    "2026-12-14, implemented: 14.2.1 -> 14.2.2; check-harness --strict matches v14.2.2. Copied byte for byte from the tag: tools/check-conventions.mjs, tools/merge-when-green.mjs; .harness.json version moved; maintenance review unchanged (check:maintenance passes; none of its inputs changed)"
+    "2026-12-14, implemented: 14.2.1 -> 14.2.2; check-harness --strict matches v14.2.2. Copied byte for byte from the tag: tools/check-conventions.mjs, tools/merge-when-green.mjs; .harness.json version moved; maintenance review unchanged (check:maintenance passes; none of its inputs changed)",
+    "2026-12-21, closed (closing sweep): #371 (CI run 49629058949) merged with every PR check green on the final head; #392 merged into #371's branch (its red check was the stacked base only), and #371 landed on green CI; the harness is now 14.8.2 (F-085-T02); main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

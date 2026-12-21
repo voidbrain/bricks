@@ -4,12 +4,13 @@
   "parent": "F-061",
   "title": "A pressed toggle with an icon and a name (aria-pressed)",
   "goal": "A Bricks toggle button that shows an icon and its name and reports aria-pressed, so a toggle list is not a list of switches",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by F-061-T01 (#345): its record's Check asks for aria-pressed toggles with icon and name; Bricks has none (bx-icon-button toggle takes a set icon only, bx-toggle is a switch, bx-search-popover's toggles are private markup), so F-061-T01 chose bx-toggle switches (aria-checked). Searched Bricks' records, steps and open PRs 2026-12-14: no toggle step fits",
     "A pressed toggle (bx-button gains a pressed state, or a new part; decided in the step): a text icon aria-hidden, the name as text (B-024), aria-pressed, [(on)], on shown by more than colour",
     "bx-filter-chip's list moves to it, as the record's Check said; bx-search-popover's private toggles may follow under B-024-T01",
-    "Unit tests failing first; axe in every theme; catalogue, style-guide line, CHANGELOG under Unreleased"
+    "Unit tests failing first; axe in every theme; catalogue, style-guide line, CHANGELOG under Unreleased",
+    "2026-12-21, closed (closing sweep): #429 (CI run 49626258324), #439 (CI run 49727159763) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,10 +38,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed, against F-061-T01 (2 h). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed, against F-061-T01 (2 h). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0

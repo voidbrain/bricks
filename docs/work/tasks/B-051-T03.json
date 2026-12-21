@@ -4,11 +4,12 @@
   "parent": "B-051",
   "title": "Split the two bx-work-graph catalogue tests that pass half their CI budget on main (F-017-T23, F-017-T27) per theme",
   "goal": "Split the two bx-work-graph catalogue tests that pass half their CI budget on main (F-017-T23, F-017-T27) per theme",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-13 by the coordinator: records-only PRs #310 and #311 failed CI on main code (#311 passed on a rerun): failPastHalfBudget trips on bx-work-graph F-017-T23 (\"a matrix head shows host content …\", 1280 and 320 px, over half of 30 000 ms) and F-017-T27 (\"a host card body wraps its title …\", 1440 px). Split per theme or width as B-051-T02, never a bigger budget; every assertion kept; CI green",
     "2026-12-13 (Queue A river mock 2, #314): implemented: both tests split per width and theme (16 tests, about 2 s each locally), each assertion run in every part, axe on the part's theme. Closure needs 3 green CI runs.",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, closed (closing sweep): #314 (CI run 49151926588) merged with every PR check green on the final head; the split F-017-T23/T27 tests have not failed on main since #314; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.33.0 (release run 49183276673)"
   ],
   "dependsOn": [
     "B-051-T02"
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

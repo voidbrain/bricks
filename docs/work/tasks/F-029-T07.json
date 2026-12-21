@@ -4,12 +4,13 @@
   "parent": "F-029",
   "title": "Owner: approve the 0.20.0 release and its npm publish",
   "goal": "The owner says yes to releasing 0.20.0",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Paste in chat: \"release 0.20.0 ok\", then approve the npm environment when GitHub asks (Actions → the release run → Review deployments → Approve)",
     "Expected: the release run publishes @voidbrain/bricks 0.20.0",
     "Owner 2026-12-08 in chat (\"one release\", twice): one release carries bx-batch-band (F-033-T01), bx-river (F-033-T02), the search popover (F-035-T01), lasso and modifier clicks (F-017-T15) and the card category field (F-006-T18) together with the Gantt changes; it waits for the last of them to merge, then the owner approves it once",
-    "2026-12-09: renumbered from 0.19.0, which shipped bx-river by day alone (owner OK in chat)"
+    "2026-12-09: renumbered from 0.19.0, which shipped bx-river by day alone (owner OK in chat)",
+    "2026-12-21, closed as superseded (closing sweep): the Gantt work it waited on shipped in releases the owner approved: v0.20.0 onward, F-029-T05 (the last prerequisite) in Bricks v0.35.0 (release run 49809278850), approved by the owner in chat; no separate 0.20.0 approval remains"
   ],
   "dependsOn": [
     "F-029-T01",
@@ -44,13 +45,13 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-07",
     "agentHours": 0,
     "baselineAgentHours": 0,
     "estimateAgentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "areas": [

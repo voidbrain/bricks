@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "One rail label when the now time and the first later row's time coincide; spec failing first",
-    "2026-12-14: implemented, specs first (batch-band, step-card and river specs; e2e 'river as the mock, second look' in every theme with axe). Catalogue River mock sample shows it; screenshots beside mock2-1440.png in NERV:F-181-T45. Waits on the next release after the owner's OK."
+    "2026-12-14: implemented, specs first (batch-band, step-card and river specs; e2e 'river as the mock, second look' in every theme with axe). Catalogue River mock sample shows it; screenshots beside mock2-1440.png in NERV:F-181-T45. Waits on the next release after the owner's OK.",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [

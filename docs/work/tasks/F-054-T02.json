@@ -4,11 +4,12 @@
   "parent": "F-054",
   "title": "Board: a project card item (icon, title, description field)",
   "goal": "A schema of projects is drawn from ready-made cards",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
     "A 'project' item kind: icon (an emoji or Bricks icon), title, and an editable description field; validated by the board schema (lengths within BOARD_LIMITS) and added through the add operation; movable and resizable like a box; named for screen readers by title",
-    "Unit and browser tests, axe clean in every theme, catalogue demo"
+    "Unit and browser tests, axe clean in every theme, catalogue demo",
+    "2026-12-21, closed (closing sweep): #317 (CI run 49165892242), #327 (CI run 49511444435) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.34.0 (release run 49539932497)"
   ],
   "dependsOn": [
     "F-054-T01"
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

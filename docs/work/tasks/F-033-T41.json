@@ -4,10 +4,11 @@
   "parent": "F-033",
   "title": "bx-river: an optional Next band, under the running bands, for the timed batches after them",
   "goal": "bx-river: an optional Next band, under the running bands, for the timed batches after them",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "For 𖣂 NERV:B-451 (owner 2026-12-18 on the River: 'now should be now, what we have now on the table, working or stuck. the following are just not now'): with the host's next words, the running zone holds only the running bands at the now time; every timed band after them (queued and future) sits under a Next heading in their queue columns, with the same rail times and day lines; without the words the river draws one flow as before; spec committed failing first; axe clean in every theme; 320 px; catalogue words in English and Italian",
-    "2026-12-18: implemented in #507, spec first (river.spec.ts 'BxRiver Next band (F-033-T41)', committed failing); catalogue sample 'River with a Next band' in English and Italian; e2e in every theme with axe and 320 px. 𖣂 NERV:B-451-T01 adopts it once released."
+    "2026-12-18: implemented in #507, spec first (river.spec.ts 'BxRiver Next band (F-033-T41)', committed failing); catalogue sample 'River with a Next band' in English and Italian; e2e in every theme with axe and 320 px. 𖣂 NERV:B-451-T01 adopts it once released.",
+    "2026-12-21, closed (closing sweep): #507 (CI run 50348853426) merged with every PR check green on the final head; its test timed out once on main (50400528063, shard load), none since; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-18",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

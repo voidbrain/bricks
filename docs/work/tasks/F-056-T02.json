@@ -11,7 +11,8 @@
     "Unit and browser tests, axe clean in every theme, catalogue demo",
     "2026-12-15, implemented on queue/bn2-1215: bx-tool-palette (projects/bricks/components/tool-palette.ts) with 8 unit tests, a Playwright check in the catalogue (column layout, arrow key and shortcut choose, a letter in a text field stays a letter, tooltip on focus and hover, axe clean; the every-theme axe tests cover it in each theme), catalogue demo vertical and horizontal with English and Italian labels, nine drawing-tool icons, STYLE-GUIDE row, changelog fragment. Remaining: the fit in a bx-floating-panel is checked when F-056-T01 builds that panel (it does not exist yet). Not yet released.",
     "2026-12-15, #422 review fixes: the tooltip uses bx-icon-button's clip-aware placement (shared clipBounds, B-038), so a vertical strip at the end of a clipping container shows it at the strip's start (Playwright check); shortcuts ignore keys in an open dialog that does not hold the palette, in another widget (listbox, menu, toolbar, grid, contenteditable) and in another palette; a shortcut moves focus to its tool when focus is already in the strip; PaletteTool.icon is IconName. 11 unit tests.",
-    "2026-12-15 ~22:00, owner in chat on the icon set cap (56 icons with the drawing tools, over the test cap of 48): \"icons cap 64\". projects/bricks/foundations/icons.spec.ts caps the set at 64"
+    "2026-12-15 ~22:00, owner in chat on the icon set cap (56 icons with the drawing tools, over the test cap of 48): \"icons cap 64\". projects/bricks/foundations/icons.spec.ts caps the set at 64",
+    "2026-12-21, kept implemented (closing sweep): acceptance 'fits in a bx-floating-panel' still unchecked: F-056-T01's panel now exists but no test or note shows the palette inside it"
   ],
   "dependsOn": [],
   "resources": [

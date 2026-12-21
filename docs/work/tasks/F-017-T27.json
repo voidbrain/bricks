@@ -13,7 +13,8 @@
     "The meta line does not repeat the state word when the slack is unknown (today a ready card reads \"ready · 1h · ready\")",
     "Lines can be told apart by kind: an edge kind the host names (NERV's order lines, kind flow, and dependencies through hidden steps) can be drawn dashed, so order lines do not read as dependencies",
     "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [

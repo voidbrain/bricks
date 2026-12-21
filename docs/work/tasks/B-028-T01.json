@@ -4,12 +4,13 @@
   "parent": "B-028",
   "title": "The whole-page axe test passes as the first browser test in CI",
   "goal": "Measure the first test's cold load and axe time in CI, then warm the page or split the axe run by section",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-11 on bricks#232 (Queue A batch 13): the whole-page axe test timed out at 30 s as the first test of the browser suite in CI, then passed on rerun",
     "Measure first: the cold page load and the axe run, in CI, logged in the PR; then the least change that fits (a warm-up load, or axe per catalogue section); the timeout is raised only with that measure",
     "Five CI runs in a row pass with the test first, without a rerun",
-    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented by B-051-T02's split, no code change here. B-051-T02 split the whole-page axe test by theme section plus the page around them, with a 90 s limit and failPastHalfBudget (fails past 45 s). Measured in CI from the line reporter's timestamps (the whole-page tests run 2nd to 6th, right after the one-line package spec): on runs 49258241905, 49300469338 and 49338605218 the first section (cold page load plus axe) took 13.2 to 14.4 s, the next sections 11.3 to 12.6 s, the page around them 14.0 to 15.3 s. The last 12 main CI runs (49197494216 to 49353024613, 2026-12-14) all passed the whole-page tests in that first position at attempt 1; the 3 failed runs failed on other tests (F-052-T02 mock compare twice, F-033-T25 calendar planner once), not this one. No timeout raised."
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented by B-051-T02's split, no code change here. B-051-T02 split the whole-page axe test by theme section plus the page around them, with a 90 s limit and failPastHalfBudget (fails past 45 s). Measured in CI from the line reporter's timestamps (the whole-page tests run 2nd to 6th, right after the one-line package spec): on runs 49258241905, 49300469338 and 49338605218 the first section (cold page load plus axe) took 13.2 to 14.4 s, the next sections 11.3 to 12.6 s, the page around them 14.0 to 15.3 s. The last 12 main CI runs (49197494216 to 49353024613, 2026-12-14) all passed the whole-page tests in that first position at attempt 1; the 3 failed runs failed on other tests (F-052-T02 mock compare twice, F-033-T25 calendar planner once), not this one. No timeout raised.",
+    "2026-12-21, closed (closing sweep): #233 (CI run 48680818814), #459 (CI run 50234343882) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +34,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-11 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 0.5,
     "ownerHours": 0

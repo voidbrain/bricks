@@ -4,11 +4,12 @@
   "parent": "F-043",
   "title": "bx-file-drop: drop or pick files, keyboard and axe",
   "goal": "A page takes files by drop or by a file picker, with the same events either way",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Serves blueprints:F-004-T02 (drop zone and 3D preview on the blueprint page)",
-    "Drop or pick one or more files; an accept list and a size limit refuse a file with a visible reason; the picker opens from the keyboard; a browser test and axe in every theme pass"
+    "Drop or pick one or more files; an accept list and a size limit refuse a file with a visible reason; the picker opens from the keyboard; a browser test and axe in every theme pass",
+    "2026-12-21, closed (closing sweep): #227 (CI run 48614777936), #350 (CI run 49491608387) merged with every PR check green on the final head; its axe test timed out once on main (50155904755, shard load fixed by B-084-T01 #518), none since; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.34.0 (release run 49539932497)"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 1.5 h to 1 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 1.5 h to 1 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1
   },

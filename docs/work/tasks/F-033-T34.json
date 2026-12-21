@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "bx-batch-band stacked: a band whose steps have no cards (a past band) draws each step's state",
   "goal": "bx-batch-band stacked: a band whose steps have no cards (a past band) draws each step's state",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by 𖣂 NERV:F-185-T19 (2026-12-15, NERV#1798, NERV docs/design/F-185-T19/river-stacked-en.png); consumer 𖣂 NERV:F-185-T19: a stacked band (the default) draws no per-step state, so a past band shows only '1 done, 1 skipped of 2'; the ↷, its reason and the 'to A·1'/'from A·0' links show only when the queue is folded.",
     "A stacked band draws its step icons, ↷ with the reason and the carried links when none of its steps has a card; with cards it is unchanged (the approved mock mock2-1440.png: stacked bands list cards, a band without cards shows its ticks, as C·1 and A·15)",
-    "2026-12-15 (Bricks lane CA, branch queue/ca-1215b): implemented, specs committed failing first (unit and Playwright, axe in every theme, 320 px); screenshots before and after at 2x, Simple dark and light. Closes with the release that carries it (the owner's OK): icons() is empty when stacked only if a step has a card"
+    "2026-12-15 (Bricks lane CA, branch queue/ca-1215b): implemented, specs committed failing first (unit and Playwright, axe in every theme, 320 px); screenshots before and after at 2x, Simple dark and light. Closes with the release that carries it (the owner's OK): icons() is empty when stacked only if a step has a card",
+    "2026-12-21, closed (closing sweep): #435 (CI run 50026055069) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.36.0 (release run 50164163994)"
   ],
   "dependsOn": [
     "F-033-T14"
@@ -35,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5,
     "ownerHours": 0

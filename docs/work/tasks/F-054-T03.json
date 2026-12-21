@@ -4,12 +4,13 @@
   "parent": "F-054",
   "title": "Board: arrow styles (solid, dashed, dotted) and ends snapped to a card's N, S, E or W side",
   "goal": "Arrows read as kinds of relation and leave cards from a chosen side",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-13 ~22:00 (via the coordinator): 'when Clay is working, I want to create a schema of the NERV ecosystem', on 🗿 Clay's board (Clay:F-002-T05)",
     "A link gains style (solid, dashed or dotted; solid by default, old boards valid) and optional fromSide and toSide (n, s, e or w); dragging an arrow end near a side snaps to its midpoint; a keyboard path chooses the style and each side; the ends follow when a card moves or resizes",
     "The style is told in the connections list (not by line pattern alone); unit and browser tests, axe clean in every theme, catalogue demo",
-    "Relates to F-043-T03 (pads on a box, wires pad to pad): a side end is a fixed anchor, a pad a named one; whichever lands second reuses the first one's anchor geometry"
+    "Relates to F-043-T03 (pads on a box, wires pad to pad): a side end is a fixed anchor, a pad a named one; whichever lands second reuses the first one's anchor geometry",
+    "2026-12-21, closed (closing sweep): #317 (CI run 49165892242), #328 (CI run 49511514227) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.34.0 (release run 49539932497)"
   ],
   "dependsOn": [
     "F-054-T01"
@@ -29,10 +30,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

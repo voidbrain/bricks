@@ -4,9 +4,10 @@
   "parent": "F-076",
   "title": "bx-heartbeat-trace: a live pulse line, states in words, axe in every theme",
   "goal": "bx-heartbeat-trace: a live pulse line, states in words, axe in every theme",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A bx-heartbeat-trace part (beats as timestamps or a rate, a state alive, late or stopped in words and tone, the trace not redrawn from scratch when a poll brings the same state), reduced motion and a hidden page stop the motion, named for screen readers, every theme, axe clean in every theme, catalogue demo with invented data, released; 𖣂 NERV:F-130-T31 can use it."
+    "A bx-heartbeat-trace part (beats as timestamps or a rate, a state alive, late or stopped in words and tone, the trace not redrawn from scratch when a poll brings the same state), reduced motion and a hidden page stop the motion, named for screen readers, every theme, axe clean in every theme, catalogue demo with invented data, released; 𖣂 NERV:F-130-T31 can use it.",
+    "2026-12-21, closed (closing sweep): #415 (CI run 49581562585), #449 (CI run 49738096505) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.36.0 (release run 50164163994)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,9 +26,9 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-15",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

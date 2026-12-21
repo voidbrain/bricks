@@ -4,11 +4,12 @@
   "parent": "F-044",
   "title": "bx-data-table: a text cell with a tooltip and screen-reader line, and marks of its own",
   "goal": "A short value (a coarse date) keeps its full form for hover and screen readers, and carries marks named in its accessible name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "From NERV F-166-T39 (queue 2 batch 15, 2026-12-13): the Summary's areas table says its forecast start and end coarser the farther away ('late Dec – early Jan'); the full dates and the range in days must stay in the tooltip and the screen-reader line, and an end that waits on the owner's session is a mark of its own named in the cell's accessible name, not text in the date; a string cell has neither a hint nor marks",
     "A test committed failing first: a text cell kind takes label (the visible text, which also sorts it unless the row's sort says otherwise), an optional hint (title and a visually hidden line) and optional marks (each a short glyph or word with its own name, in the cell after the text); without hint and marks it draws as a string cell does; catalogue sample; axe in every theme; CHANGELOG under Unreleased",
-    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (with F-044-T04), spec committed failing first: `TableTextCell` (`label`, optional `hint`, `marks` of `TableTextMark` `glyph` and `name`) shows the label (sorts by it unless the row sort says otherwise), the hint as title and a visually hidden line, each mark after the text with its name hidden and in its title; without hint or marks it draws byte for byte as a string cell (same row HTML); catalogue: the projects table's Due column; axe in every theme (table-panel-demo); CHANGELOG under Unreleased; style guide"
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (with F-044-T04), spec committed failing first: `TableTextCell` (`label`, optional `hint`, `marks` of `TableTextMark` `glyph` and `name`) shows the label (sorts by it unless the row sort says otherwise), the hint as title and a visually hidden line, each mark after the text with its name hidden and in its title; without hint or marks it draws byte for byte as a string cell (same row HTML); catalogue: the projects table's Due column; axe in every theme (table-panel-demo); CHANGELOG under Unreleased; style guide",
+    "2026-12-21, closed (closing sweep): #313 (CI run 49157731561), #416 (CI run 50230674113) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
