@@ -309,6 +309,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-full-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
+          [attr.aria-label]="ariaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >

@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "bx-work-graph: pass a host's accessible name to each card and row",
   "goal": "bx-work-graph: pass a host's accessible name to each card and row",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: bx-step-card has an ariaLabel input, but bx-work-graph never sets it, so NERV's screen-reader line (title, state, macro, queue, start, slack, working) cannot reach the card",
     "An optional WorkGraphNode.ariaLabel (or a host label function) is passed to every bx-step-card the graph draws (full, matrix, treemap box, list and tree rows); axe label-content-name-mismatch stays clean",
