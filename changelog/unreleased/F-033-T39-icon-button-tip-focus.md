@@ -1,0 +1,2 @@
+### Changed
+- `bx-icon-button` tooltip (F-033-T39, for 𖣂 NERV:B-356-T01): it shows on hover and on focus reached by Tab, no longer on focus a script moved (a host that focuses the button on open); a new `tipSide` input (`below`, the default, or `start`, beside the button) keeps the tooltip off what lies under the button. `bx-train-panel`'s close button uses `start`, so its tooltip no longer covers the facts. Nothing breaks.

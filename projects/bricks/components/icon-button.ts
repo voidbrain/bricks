@@ -19,8 +19,24 @@ export type IconButtonKind = (typeof ICON_BUTTON_KINDS)[number];
 
 let nextId = 0;
 
+/** True between a Tab key press and its release: focus that lands then came from the keyboard, not from a script. */
+let tabbing = false;
+let tracking = false;
+
+function trackTab(): void {
+  if (tracking || typeof document === 'undefined') return;
+  tracking = true;
+  document.addEventListener('keydown', (e) => (tabbing = e.key === 'Tab'), true);
+  document.addEventListener('keyup', () => (tabbing = false), true);
+  document.addEventListener('pointerdown', () => (tabbing = false), true);
+}
+
+export const ICON_BUTTON_TIP_SIDES = ['below', 'start'] as const;
+/** `below` puts the tooltip under the button; `start` puts it beside the button, on its inline-start side. */
+export type IconButtonTipSide = (typeof ICON_BUTTON_TIP_SIDES)[number];
+
 /**
- * An icon-only button whose `label` is its accessible name and its tooltip on hover and focus (Escape hides it).
+ * An icon-only button whose `label` is its accessible name and its tooltip on hover and on keyboard focus reached by Tab, never on focus a script moved (Escape hides it).
  * `kind` `toggle` reports `aria-pressed`, `switch` reports `role="switch"` with `aria-checked`; both bind `[(on)]`,
  * and the on state shows as a filled box with a bar under the icon, not by colour alone. Disabled stays in place
  * and focusable (`aria-disabled`), so its name can still be read. The tooltip starts at the button's start, or at
@@ -33,7 +49,7 @@ let nextId = 0;
   host: {
     '(mouseenter)': 'show()',
     '(mouseleave)': 'hide()',
-    '(focusin)': 'show()',
+    '(focusin)': 'onFocusIn()',
     '(focusout)': 'hide()',
   },
   template: `
@@ -57,6 +73,7 @@ let nextId = 0;
       class="bx-icon-button-tip"
       role="tooltip"
       [id]="tipId"
+      [attr.data-side]="tipSide()"
       [hidden]="!tipShown()"
       [style.left.px]="tipLeft()"
       [style.max-inline-size.px]="tipMax()"
@@ -128,6 +145,11 @@ let nextId = 0;
       font-size: var(--bx-font-size-sm);
       line-height: var(--bx-line-height-tight);
     }
+    .bx-icon-button-tip[data-side='start'] {
+      inset-block-start: 0;
+      inset-inline-end: calc(100% + var(--bx-space-1));
+      left: auto;
+    }
     .bx-icon-button-tip[hidden] {
       display: none;
     }
@@ -144,6 +166,8 @@ export class BxIconButton {
   /** Pressed (`toggle`) or checked (`switch`); ignored for `button`. */
   readonly on = model(false);
   readonly disabled = input(false);
+  /** Where the tooltip sits: under the button, or beside it when what lies under the button must stay uncovered. */
+  readonly tipSide = input<IconButtonTipSide>('below');
   readonly pressed = output<MouseEvent>();
 
   protected readonly tipId = `bx-icon-button-tip-${nextId++}`;
@@ -158,8 +182,14 @@ export class BxIconButton {
     afterRenderEffect(() => {
       const shown = this.tipShown();
       const tip = this.tip().nativeElement;
-      if (shown) this.place(tip);
+      if (shown && this.tipSide() === 'below') this.place(tip);
     });
+    trackTab();
+  }
+
+  /** Focus shows the tooltip only when Tab brought it, never when a script moved focus here (F-033-T39). */
+  protected onFocusIn(): void {
+    if (tabbing) this.show();
   }
 
   /** Puts the tooltip inside the nearest clipping container and the screen (B-038). */

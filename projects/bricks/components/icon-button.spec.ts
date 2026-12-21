@@ -12,6 +12,7 @@ import { BxIconButton, type IconButtonKind } from './icon-button';
       [disabled]="disabled()"
       (pressed)="clicks.set(clicks() + 1)"
     />
+    <bx-icon-button id="side" icon="close" label="Close" tipSide="start" />
     <bx-icon-button id="sm" icon="list" label="List" size="sm" />
     <bx-icon-button id="toggle" icon="dependency-lines" label="Dependency lines" kind="toggle" [(on)]="lines" />
     <bx-icon-button id="switch" icon="show-done" label="Show done" [kind]="kind()" [(on)]="done" />
@@ -65,6 +66,7 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(true);
     host.dispatchEvent(new MouseEvent('mouseleave'));
     await fixture.whenStable();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     button('plain').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     await fixture.whenStable();
     expect(tip('plain').hasAttribute('hidden')).toBe(false);
@@ -87,6 +89,13 @@ describe('bx-icon-button', () => {
     button('plain').blur();
     await fixture.whenStable();
     expect(tip('plain').hasAttribute('hidden')).toBe(true);
+  });
+
+  it('puts the tooltip below by default and beside the button with tipSide start', async () => {
+    const { fixture, tip } = await render();
+    expect(tip('plain').getAttribute('data-side')).toBe('below');
+    expect(tip('side').getAttribute('data-side')).toBe('start');
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('marks the size for its target: 24 px in sm', async () => {
