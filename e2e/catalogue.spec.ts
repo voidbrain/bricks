@@ -1217,6 +1217,8 @@ test.describe('catalogue', () => {
       await expect(bar.locator('bx-icon-button')).toHaveCount(9);
       const first = bar.locator('bx-icon-button button').first();
       await first.focus();
+      // The tooltip follows keyboard focus (a key-up on the button), not focus by script (F-033-T39).
+      await page.keyboard.press('Shift');
       const tip = bar.locator('bx-icon-button [role="tooltip"]').first();
       await expect(tip).toBeVisible();
       await expect(tip).toHaveText('Collapse all');
@@ -2836,6 +2838,52 @@ test.describe('catalogue', () => {
           italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
         ).toHaveAttribute('target', '_blank');
       });
+    test('Close focused by script shows no tooltip over the facts; Tab shows it clear of them (F-033-T39) @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 1036 });
+        const section = page.locator('section[data-bx-theme="base"]');
+        const demo = section.locator('[data-testid="train-panel"]');
+        await section.locator('[data-testid="river-mock"]').scrollIntoViewIfNeeded();
+        const head = section.locator(
+          '[data-testid="river-mock"] [data-zone="landing"] button.bx-rv-train-open',
+        );
+        await head.click();
+        const panel = demo.getByRole('region', { name: 'Train #1478' });
+        const close = panel.getByRole('button', { name: 'Close' });
+        const tip = panel.locator('[role="tooltip"]');
+        await close.focus();
+        await expect(tip).toBeHidden();
+        const axe = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="train-panel"]')
+          .withRules(['color-contrast'])
+          .analyze();
+        expect(
+          axe.incomplete.map((v) => v.id),
+          `${width}`,
+        ).toEqual([]);
+        expect(
+          axe.violations.map((v) => v.id),
+          `${width}`,
+        ).toEqual([]);
+        await close.blur();
+        await panel.locator('a').first().focus();
+        await page.keyboard.press('Shift+Tab');
+        await expect(close).toBeFocused();
+        await expect(tip).toBeVisible();
+        const clear = await panel.evaluate((el) => {
+          const t = el.querySelector('[role="tooltip"]')!.getBoundingClientRect();
+          return [...el.querySelectorAll('.bx-tp-fact')].every((f) => {
+            const r = f.getBoundingClientRect();
+            return t.bottom <= r.top || t.top >= r.bottom || t.right <= r.left || t.left >= r.right;
+          });
+        });
+        expect(clear, `${width}`).toBe(true);
+        await page.keyboard.press('Escape');
+      }
+    });
     test('fits 320 px', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const italian = page.locator('section[data-bx-theme="base"] [data-testid="train-panel-it"]');
@@ -3240,6 +3288,7 @@ test.describe('catalogue', () => {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
       const close = demo.getByRole('button', { name: 'Close' });
       await close.focus();
+      await page.keyboard.press('Shift');
       const tip = demo.locator('bx-icon-button [role="tooltip"]');
       await expect(tip).toBeVisible();
       const [panel, box] = await Promise.all([
