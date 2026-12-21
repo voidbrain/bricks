@@ -62,6 +62,11 @@ export interface StepCardItem {
    * shows these words before the title, so the dash is never the only cue.
    */
   readonly draft?: string;
+  /**
+   * F-017-T31: the host's hover text (what the step waits on, its forecast start): the title of the full card, the row
+   * and the box; none keeps the card's present titles.
+   */
+  readonly tooltip?: string;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -222,6 +227,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           class="bx-sc-btn bx-sc-box-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
           [attr.aria-label]="ariaLabel() || boxAriaLabel()"
+          [attr.title]="item().tooltip || null"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -249,6 +255,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           class="bx-sc-btn bx-sc-row-btn bx-sc-two"
           [attr.data-wrap-meta]="wrapMeta() ? '' : null"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
@@ -279,6 +286,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-row-btn"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
@@ -310,6 +318,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-full-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
