@@ -8,8 +8,9 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 
 | Entry point | Holds |
 |---|---|
+| `@voidbrain/bricks` | the framework-free pieces in one import: tokens, themes, foundations and live, re-exported |
 | `@voidbrain/bricks/tokens` | the token names (`SEMANTIC_TOKENS`, `COMPONENT_TOKENS`, `cssVar`); CSS in `@voidbrain/bricks/styles/tokens.css` |
-| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
+| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`, `blueprint`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
 | `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
@@ -19,6 +20,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
 | `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
+| `@voidbrain/bricks/styles/*` | the CSS: `bricks.css` (everything), `tokens.css`, `themes/<name>.css`, `themes/accents.css`, `foundations.css`, `terminal.css` |
 
 Using it in a project (once published on npm, F-004):
 
@@ -71,7 +73,7 @@ Node 24 or later.
 ## Where things are
 
 ```
-projects/bricks/          the library: tokens/, themes/, foundations/, components/, contract/, surfaces/, styles/ (CSS)
+projects/bricks/          the library: one folder per entry point (src/, tokens/, themes/, ...), styles/ (CSS)
 projects/catalogue/       the catalogue app, a demo page for visual and accessibility checks
 e2e/                      the browser suite (Playwright and axe on the built catalogue)
 docs/                     backlog, rules, style guide, audits, archives
