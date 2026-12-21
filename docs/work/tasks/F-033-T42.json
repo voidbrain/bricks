@@ -4,7 +4,7 @@
   "parent": "F-033",
   "title": "bx-river PR cell: an optional review state (needs review, running, approved, changes, outdated) in the host's words",
   "goal": "bx-river PR cell: an optional review state (needs review, running, approved, changes, outdated) in the host's words",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "For NERV:F-241-T03: RiverPrCell gains an optional review field (needs, running, approved, changes, outdated) with host-supplied words; the chip shows it beside the checks words, approved with ✓ and changes with ✋, said to screen readers; absent, the cell is unchanged",
     "Component tests for each state and for its absence; the catalogue shows a train with every review state; axe clean at 390 and 1440 px"
