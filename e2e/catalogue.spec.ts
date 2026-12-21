@@ -6909,6 +6909,32 @@ test.describe('catalogue', () => {
       });
   });
 
+  test.describe('bx-work-graph (B-062-T01): each treemap step card fills its tile in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`the card's box matches its tile's in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        const board = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`,
+        );
+        await board.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+        const tiles = board.locator('.bx-wg-tm-tile');
+        const count = await tiles.count();
+        expect(count).toBeGreaterThan(1);
+        for (let i = 0; i < count; i++) {
+          const tile = (await tiles.nth(i).boundingBox())!;
+          const card = (await tiles.nth(i).locator('.bx-sc').boundingBox())!;
+          expect(Math.abs(card.width - tile.width), `${theme} tile ${i} width`).toBeLessThanOrEqual(
+            1,
+          );
+          expect(
+            Math.abs(card.height - tile.height),
+            `${theme} tile ${i} height`,
+          ).toBeLessThanOrEqual(1);
+        }
+      });
+  });
+
   test.describe('bx-work-graph (F-017-T24): the treemap drills down by project and area, crumbs lead back, axe clean in every theme and at 320 px', () => {
     failPastHalfBudget();
     for (const theme of THEMES)
