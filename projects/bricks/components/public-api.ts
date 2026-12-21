@@ -49,6 +49,7 @@ export * from './group-panel';
 export * from './search-popover';
 export * from './filter-chip';
 export * from './popover';
+export * from './landing-board';
 export * from './river';
 export * from './train-panel';
 export * from './topology-map';
