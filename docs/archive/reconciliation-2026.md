@@ -254,3 +254,7 @@ Merge train #585: #580, #581, merged together from main and tested by one CI run
 ## 2026-12-21 — merge train #587
 
 Merge train #587: #586, #583, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #589
+
+Merge train #589: #584, #574, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
