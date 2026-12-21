@@ -38,6 +38,10 @@
     {
       "pr": 500,
       "note": "implemented: app.spec.ts carries the 30_000 budget with every assertion kept (verified on main in queue/q3-b30); 'verify passes on the next trains' is for CI to show, so the step stays implemented"
+    },
+    {
+      "pr": 583,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
