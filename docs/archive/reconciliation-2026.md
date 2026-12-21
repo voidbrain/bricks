@@ -234,3 +234,7 @@ Full audit 2026-12-21 ([#553](https://github.com/voidbrain/bricks/pull/553)) on 
 ## 2026-12-21 — merge train #566
 
 Merge train #566: #538, #562, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #571
+
+Merge train #571: #559, #560, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
