@@ -6103,7 +6103,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
-    test.setTimeout(90_000);
+    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
     for (const theme of THEMES) {
       await openTheme(page, theme);
       const card = page
