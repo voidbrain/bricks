@@ -1150,3 +1150,58 @@ describe('BxWorkGraph text list rows are step cards (B-021-T01)', () => {
     expect(f.componentInstance.picked()).toBe('B');
   });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      label="Pick plan"
+      [nodes]="nodes()"
+      [selectedIds]="selectedIds()"
+      [pickOrder]="true"
+      [labels]="{ picked: 'picked as' }"
+    />
+  `,
+})
+class PickHost {
+  readonly nodes = signal<WorkGraphNode[]>([
+    mkNode('A', { rank: 1, state: 'done', selectable: false, menu: false }),
+    mkNode('B', { rank: 2 }),
+    mkNode('C', { rank: 3 }),
+    mkNode('D', { rank: 4, menu: false }),
+  ]);
+  readonly selectedIds = signal<readonly string[]>(['C', 'B']);
+}
+
+describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () => {
+  const card = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+
+  it('shows the pick number beside the checkbox, in the order of selectedIds, and says it in the checkbox name', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(card(el, 'C').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');
+    expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('2');
+    expect(card(el, 'D').querySelector('.bx-sc-pick')).toBeNull();
+    expect(
+      card(el, 'C').querySelector('.bx-sc-check')!.getAttribute('aria-label'),
+    ).toBe('Select C Task C, picked as 1');
+    f.componentInstance.selectedIds.set(['B']);
+    f.detectChanges();
+    expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');
+    expect(card(el, 'C').querySelector('.bx-sc-pick')).toBeNull();
+  });
+
+  it('leaves out the checkbox or the menu of a card whose node turns it off', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(card(el, 'A').querySelector('.bx-sc-check')).toBeNull();
+    expect(card(el, 'A').querySelector('.bx-sc-more')).toBeNull();
+    expect(card(el, 'B').querySelector('.bx-sc-check')).not.toBeNull();
+    expect(card(el, 'B').querySelector('.bx-sc-more')).not.toBeNull();
+    expect(card(el, 'D').querySelector('.bx-sc-check')).not.toBeNull();
+    expect(card(el, 'D').querySelector('.bx-sc-more')).toBeNull();
+  });
+});
