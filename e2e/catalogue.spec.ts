@@ -3065,6 +3065,48 @@ test.describe('catalogue', () => {
     }
   });
 
+  test('batch band (F-033-T47): a tick detail in the host words ends its name and title; axe in every theme, 390 and 1440 px @one-theme', async ({
+    page,
+  }) => {
+    const names = [
+      'S-61: done, PR #71: merged',
+      'S-62: running, PR #72: checks 9/14',
+      'S-63: to do, skipped: context ran out, carried from Q2·5, PR #73: draft',
+      'S-64: to do',
+    ];
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const ticks = box
+        .locator('bx-batch-band')
+        .nth(5)
+        .locator('ul.bx-bb-steps')
+        .getByRole('button');
+      await expect(ticks).toHaveCount(names.length);
+      for (const [i, name] of names.entries()) {
+        await expect(ticks.nth(i)).toHaveAccessibleName(name);
+        await expect(ticks.nth(i)).toHaveAttribute('title', name);
+      }
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await openTheme(page, 'base');
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const band = page.locator('[data-testid="batch-bands-steps"] bx-batch-band').nth(5);
+      await expect(band.locator('ul.bx-bb-steps').getByRole('button')).toHaveCount(names.length);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('batch band (F-033-T33, F-033-T34, F-033-T35): a long card meta is cut inside its card, its text in the tooltip; a stacked band with no step cards draws its steps; a carried step says why it was skipped; axe in every theme, 320 px @one-theme', async ({
     page,
   }) => {

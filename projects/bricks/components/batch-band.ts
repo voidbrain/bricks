@@ -43,6 +43,11 @@ export interface BatchBandStep {
   readonly carriedFrom?: BatchBandLink;
   /** F-033-T14: the later batch a skipped step was carried to. */
   readonly carriedTo?: BatchBandLink;
+  /**
+   * F-033-T47: a detail in the host's words, such as "PR #18: checks 9/14", at the end of the tick's name and title,
+   * after its state, reason and carry.
+   */
+  readonly detail?: string;
 }
 
 /** F-033-T14: another batch a step moved from or to: its id and its label. */
@@ -616,7 +621,7 @@ export class BxBatchBand {
             : s.owner && state !== 'done'
               ? 'owner-check'
               : STEP_ICON[state],
-        name: [`${s.id}: ${w[state]}`, extra, carry].filter(Boolean).join(', '),
+        name: [`${s.id}: ${w[state]}`, extra, carry, s.detail].filter(Boolean).join(', '),
       };
     });
   });

@@ -554,6 +554,28 @@ export class CatalogueState {
       s.id === 'S-38' ? { ...s, reason: 'context ran out' } : s,
     ),
   };
+  // F-033-T47: a tick's detail in the host's words ends its name and title; a step without one is unchanged.
+  readonly detailBand: BatchBandItem = {
+    id: 'q2-6',
+    label: 'Q2·6',
+    queue: 'Queue 2',
+    done: 1,
+    total: 4,
+    hoursLeft: 3,
+    status: 'running',
+    steps: [
+      { id: 'S-61', state: 'done', detail: 'PR #71: merged' },
+      { id: 'S-62', state: 'running', detail: 'PR #72: checks 9/14' },
+      {
+        id: 'S-63',
+        state: 'todo',
+        reason: 'context ran out',
+        carriedFrom: { id: 'q2-5', label: 'Q2·5' },
+        detail: 'PR #73: draft',
+      },
+      { id: 'S-64', state: 'todo' },
+    ],
+  };
   readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
