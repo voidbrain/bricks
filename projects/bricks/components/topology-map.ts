@@ -106,17 +106,15 @@ export function topologyNeighbour(
           />
         }
       </svg>
-      @if (moving()) {
-        @for (p of drawnPackets(); track p.id) {
-          <span
-            class="bx-tm-packet"
-            aria-hidden="true"
-            [style.--x0]="p.a.x + '%'"
-            [style.--y0]="p.a.y + '%'"
-            [style.--x1]="p.b.x + '%'"
-            [style.--y1]="p.b.y + '%'"
-          ></span>
-        }
+      @for (p of drawnPackets(); track p.id) {
+        <span
+          class="bx-tm-packet"
+          aria-hidden="true"
+          [style.--x0]="p.a.x + '%'"
+          [style.--y0]="p.a.y + '%'"
+          [style.--x1]="p.b.x + '%'"
+          [style.--y1]="p.b.y + '%'"
+        ></span>
       }
       @for (n of nodes(); track n.id) {
         <button
@@ -167,10 +165,12 @@ export function topologyNeighbour(
       stroke: var(--tone);
       stroke-width: 2px;
       vector-effect: non-scaling-stroke;
+      stroke-dasharray: 10 3;
       --tone: var(--bx-accent);
     }
     .bx-tm-link[data-tone='ok'] {
       --tone: var(--bx-ok);
+      stroke-dasharray: none;
     }
     .bx-tm-link[data-tone='warn'] {
       --tone: var(--bx-warn);
@@ -183,6 +183,7 @@ export function topologyNeighbour(
     }
     .bx-tm-link[data-tone='info'] {
       --tone: var(--bx-info);
+      stroke-dasharray: 6 2 1 2;
     }
     .bx-tm-link[data-tone='neutral'] {
       --tone: var(--bx-text-muted);
@@ -256,6 +257,11 @@ export function topologyNeighbour(
       background: var(--bx-info);
       pointer-events: none;
       animation: bx-tm-travel 1.4s ease-in-out forwards;
+    }
+    /* Stopped, not removed: a packet drawn once is never drawn again when motion resumes. */
+    :host([data-moving='false']) .bx-tm-packet {
+      animation-play-state: paused;
+      visibility: hidden;
     }
     @keyframes bx-tm-travel {
       from {

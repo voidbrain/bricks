@@ -4,7 +4,7 @@
   "parent": "F-075",
   "title": "bx-topology-map: every link tone told apart without colour, and a packet travels once",
   "goal": "Fix the two SHOULD findings of #451's fresh-context review",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "ok, info and the default accent links each have their own dash or weight (colour never carries meaning alone), or the style guide and changelog stop claiming a dash of its own for every tone",
     "A packet already drawn is not drawn again when the page is hidden and shown or reduced motion is turned off (packet ids remembered, or the animation stopped rather than the packets removed); unit test committed failing first"

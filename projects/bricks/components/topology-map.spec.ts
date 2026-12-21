@@ -124,7 +124,6 @@ describe('BxTopologyMap (F-075-T01)', () => {
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     const { fixture, el } = make({ packets });
     expect(el.getAttribute('data-moving')).toBe('false');
-    expect(el.querySelector('.bx-tm-packet')).toBeNull();
     hidden.mockReturnValue(false);
     document.dispatchEvent(new Event('visibilitychange'));
     fixture.detectChanges();
@@ -138,7 +137,6 @@ describe('BxTopologyMap (F-075-T01)', () => {
     }));
     const still = make({ packets }).el;
     expect(still.getAttribute('data-moving')).toBe('false');
-    expect(still.querySelector('.bx-tm-packet')).toBeNull();
   });
 
   it('keeps a packet already drawn: a hidden then shown page does not draw it again (F-075-T02)', () => {
