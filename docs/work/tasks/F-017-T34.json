@@ -39,13 +39,10 @@
     },
     {
       "pr": 580,
-      "note": "records: set ready"
+      "note": "records 2026-12-21: set ready (no open dependencies or owner decisions) so a Claude agent can claim and fix job PR #561"
     }
   ],
   "areas": [
     "library"
-  ],
-  "notes": [
-    "2026-12-21: ready. A queue job already built it in #561, which fails CI; no dependencies or owner decisions are open. A Claude agent fixes #561. Bricks open PRs hold NERV's queues at the cap."
   ]
 }
