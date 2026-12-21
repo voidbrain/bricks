@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `38e1af5` ([log](archive/reconciliation-2026.md); health sweep #320: PRs #221–#314 green). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 290 h agent + 0.25 h owner across 184 open steps of 48 features and 33 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 295.25 h agent + 0.5 h owner across 191 open steps of 48 features and 39 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -94,7 +94,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-051.md)
+[Full notes & evidence](work/records/B-051.md) · [Notes](work/notes/B-051/)
 
 | Field | Value |
 |---|---|
@@ -1377,55 +1377,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-085"></a>[✨ F-085](#top)
-
-**Reconcile harness v14.8.1 (from 14.2.2)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-085-T02 — Reconcile v14.8.2 and list Bricks' token sources (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v14.8.1 (2026-12-16) is out; this repository is on 14.2.2: 33 copied tools and pages changed, worktree-sweep.mjs and parallel-work-tasks.md are new, records-json.md is a new adapted page, and AGENTS, BACKLOG-RULES, STYLE-GUIDE, records.md, angular.md and ci.yml changed in the template |
-| **Reproduce** | node tools/check-harness.mjs lists the files to update and reconcile |
-| **Check** | check-harness --strict matches v14.8.1; uiRoles baseline recorded in conventions.uiReconciled; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-085-t02"></a>F-085-T02 — Reconcile v14.8.2 and list Bricks' token sources | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #475](https://github.com/voidbrain/bricks/pull/475) reconcile v14.8.2, uiTokenMap |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-085-t01"></a>F-085-T01 — Copy the changed files from v14.8.1, carry the adapted diffs, move the stamp | — | 0 h | Completed | [PR #452](https://github.com/voidbrain/bricks/pull/452) recorded; [PR #485](https://github.com/voidbrain/bricks/pull/485) derived closing 2026-12-18 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-085.md) · [Notes](work/notes/F-085/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-085-T01: [PR #452](https://github.com/voidbrain/bricks/pull/452) recorded; [PR #485](https://github.com/voidbrain/bricks/pull/485) derived closing 2026-12-18 · F-085-T02: [PR #475](https://github.com/voidbrain/bricks/pull/475) reconcile v14.8.2, uiTokenMap. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-16 |
-| Verification | Pending |
-| Reviewed | 2026-12-16 |
-
-</details>
-
----
-
 ### <a id="b-049"></a>[🐞 B-049](#top)
 
 **bx-river lines cross cards, chips and the column beside the river, and share paths**
@@ -1725,6 +1676,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-091"></a>[🐞 B-091](#top)
+
+**code-view unit tests fail intermittently under coverage: Monaco's diff editor throws 'AbstractContextKeyService has been disposed' after the view is destroyed**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-091-T01 — Destroying a code-view diff leaves no Monaco error after dispose (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-S): on eaaf892e, npx ng test bricks with --coverage (the CI verify step) ended exit 1 in 2 of 3 local runs: 1124 tests pass, then Vitest reports an unhandled 'Error: AbstractContextKeyService has been disposed' from monaco-editor's diffEditor gutterFeature.js:51 (MenuImpl.getActions after dispose), originating in projects/bricks/code-view/code-view.spec.ts. Without coverage, 0 of 3 runs failed. CI's 'Test, with coverage' step failed the same way on the code-view branch (runs 50479613537, 50487967470, 2026-12-19); main has been green since. code-view.ts:255 disposes the view, then the models, while the diff editor's gutter still reads its menu: an app that destroys a diff view soon after it opens may log the same uncaught error (not checked in a browser). |
+| **Reproduce** | Run npx ng test bricks --watch=false --coverage --coverage-reporters=json-summary --coverage-include='projects/bricks/**/*.ts' --coverage-exclude='**/*.spec.ts' --coverage-exclude='**/public-api.ts' three times: 'AbstractContextKeyService has been disposed' in at least one |
+| **Check** | A test that destroys a diff view right after it renders fails first with the unhandled error; the fix (teardown order or waiting for the editor's pending work) makes ten coverage runs in a row exit 0; CI green |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-091-t01"></a>B-091-T01 — Destroying a code-view diff leaves no Monaco error after dispose | — | 0 h | 1.5 h | Planned | library | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-091.md) · [Notes](work/notes/B-091/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-091-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="f-040"></a>[✨ F-040](#top)
 
 **Reconcile Bricks with project-harness v12.4.0, and bring the backlog ledger up to main**
@@ -1968,6 +1960,56 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-085"></a>[✨ F-085](#top)
+
+**Reconcile harness v14.8.1 (from 14.2.2)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-085-T02 — Reconcile v14.8.2 and list Bricks' token sources (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.8.1 (2026-12-16) is out; this repository is on 14.2.2: 33 copied tools and pages changed, worktree-sweep.mjs and parallel-work-tasks.md are new, records-json.md is a new adapted page, and AGENTS, BACKLOG-RULES, STYLE-GUIDE, records.md, angular.md and ci.yml changed in the template |
+| **Reproduce** | node tools/check-harness.mjs lists the files to update and reconcile |
+| **Check** | check-harness --strict matches v14.8.1; uiRoles baseline recorded in conventions.uiReconciled; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-085-t02"></a>F-085-T02 — Reconcile v14.8.2 and list Bricks' token sources | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #475](https://github.com/voidbrain/bricks/pull/475) reconcile v14.8.2, uiTokenMap |
+| 🟢 Small | <a id="f-085-t03"></a>F-085-T03 — Reconcile Harness v14.9.0 once the queue batch is quiet | — | 0 h | 1 h | Planned | maintenance | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2 h | 1 of 3 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-085-t01"></a>F-085-T01 — Copy the changed files from v14.8.1, carry the adapted diffs, move the stamp | — | 0 h | Completed | [PR #452](https://github.com/voidbrain/bricks/pull/452) recorded; [PR #485](https://github.com/voidbrain/bricks/pull/485) derived closing 2026-12-18 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-085.md) · [Notes](work/notes/F-085/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-085-T01: [PR #452](https://github.com/voidbrain/bricks/pull/452) recorded; [PR #485](https://github.com/voidbrain/bricks/pull/485) derived closing 2026-12-18 · F-085-T02: [PR #475](https://github.com/voidbrain/bricks/pull/475) reconcile v14.8.2, uiTokenMap · F-085-T03: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 
@@ -2403,6 +2445,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-092"></a>[🐞 B-092](#top)
+
+**Dependabot alerts 6 and 7 (dompurify 3.4.17, SAFE_FOR_TEMPLATES bypass) have no fix: monaco-editor 0.58.0 pins and vendors the vulnerable copy**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/B-092.md) B-092-T01 — Owner decision: dismiss Dependabot alerts 6 and 7 as not used, or wait for a monaco-editor release with dompurify 3.5 (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-P): npm audit --omit=dev exit 1, 1 high and 1 moderate (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j), both dompurify <= 3.4.18 through monaco-editor 0.58.0 (the latest stable; its package.json pins dompurify 3.4.17 exactly, and its ESM build vendors the same copy at esm/vs/base/browser/dompurify/dompurify.js). Dependabot opened alerts 6 and 7 on 2026-12-19 and its security update run 50525673896 failed: no fixable version while monaco pins it. Both advisories need SAFE_FOR_TEMPLATES; in the installed monaco ESM tree the option is named only inside the vendored dompurify.js itself, so no Monaco call site sets it (a grep, not a proof). monaco-editor is an optional peer of @voidbrain/bricks (code-view entry point, F-006-T11); consumers install their own copy. |
+| **Reproduce** | npm audit --omit=dev; gh api repos/voidbrain/bricks/dependabot/alerts; grep -rln SAFE_FOR_TEMPLATES node_modules/monaco-editor/esm |
+| **Check** | Either monaco-editor moves to a release whose dompurify is >= 3.5.0 (npm audit --omit=dev clean, alerts closed by Dependabot), or the owner dismisses alerts 6 and 7 as vulnerable code not used, with the grep evidence in the dismissal; the outcome is written in this record |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="b-092-t01"></a>B-092-T01 — Owner decision: dismiss Dependabot alerts 6 and 7 as not used, or wait for a monaco-editor release with dompurify 3.5 | — | 0 h | 0 h agent + 0.25 h owner | Planned | maintenance | [🤔](work/records/B-092.md) | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h owner | 0 of 1 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-092.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-092-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="f-043"></a>[✨ F-043](#top)
 
 **Blueprints adoption: what bricks ships for 🏗️ Blueprints**
@@ -2623,7 +2706,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-020.md)
+[Full notes & evidence](work/records/B-020.md) · [Notes](work/notes/B-020/)
 
 | Field | Value |
 |---|---|
@@ -3393,6 +3476,170 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-19 |
 | Verification | Pending |
 | Reviewed | 2026-12-19 |
+
+</details>
+
+---
+
+### <a id="b-087"></a>[🐞 B-087](#top)
+
+**The app shell page names ^0.34.0 as the latest published version; npm's latest is 0.38.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-087-T01 — Raise the app shell page's range to the current release and check its start example against it (Planned).
+
+| | |
+|---|---|
+| **Issue** | docs/adoption/app-shell.md (section 1, Version) says the range ^0.34.0 is 'the latest published version', but npm has published 0.35.0 to 0.38.0 since. Harness's Angular add-on (project-harness:F-142-T06, project-harness#629) installs the shell at the page's range, so every new project starts on 0.34.x. |
+| **Reproduce** | Read docs/adoption/app-shell.md section 1, then run: npm view @voidbrain/bricks version (prints 0.38.0) |
+| **Check** | app-shell.md names the current published minor as its range (install line included), its file blocks still render against that version, and the changelog notes the change |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-087-t01"></a>B-087-T01 — Raise the app shell page's range to the current release and check its start example against it | — | 0 h | 1 h | Planned | adoption | [PR #552](https://github.com/voidbrain/bricks/pull/552) |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-087.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-087-T01: [PR #552](https://github.com/voidbrain/bricks/pull/552). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### <a id="b-088"></a>[🐞 B-088](#top)
+
+**AGENTS and README name four themes and eight entry points; the package ships five themes (blueprint) and eleven entry points (terminal, code-view, model-viewer); the coverage table is the 2026-12-09 figure**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-088-T01 — AGENTS, README and the coverage table name every entry point and theme, with a check (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-O): AGENTS.md:7 lists the entry points tokens, themes (base, plain, eva, simple), foundations, live, components, patterns, contract and surfaces, and AGENTS.md:113 the themes base, plain, eva and simple; README.md:12 says THEMES is base, plain, eva, simple and README.md:74 lists the library folders without live/, patterns/, terminal/, code-view/ and model-viewer/. projects/bricks/package.json exports ./terminal, ./code-view and ./model-viewer, and themes/themes.ts:6 THEMES has blueprint (styles/themes/blueprint.css, since 2026-12-17). docs/agents/coverage.md still shows 70 files at 96.9 % lines (written 2026-12-09); the unit run on eaaf892e covers 113 files at 95.4 % lines, 88.1 % branches. B-018-T01 fixed the same kind of drift on 2026-12-15; new entry points and a theme landed after it without the docs. |
+| **Reproduce** | Compare AGENTS.md:7 and :113 and README.md:12 and :74 with the exports in projects/bricks/package.json and THEMES in projects/bricks/themes/themes.ts; npm run coverage rewrites docs/agents/coverage.md with the current figures |
+| **Check** | AGENTS.md and README name every entry point in projects/bricks/package.json exports and every name in THEMES; docs/agents/coverage.md regenerated by npm run coverage; a check (test:tools, like the B-059 docs-index test) fails when an export or a theme is missing from README; check:fast passes |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-088-t01"></a>B-088-T01 — AGENTS, README and the coverage table name every entry point and theme, with a check | — | 0 h | 1 h | Planned | library | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-088.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-088-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="b-089"></a>[🐞 B-089](#top)
+
+**@angular/router is a root dependency nothing imports**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-089-T01 — Remove the unused @angular/router dependency (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-Q): package.json dependencies list @angular/router ^22.3.0 since the first commit (54e9258f); git grep finds no import of it in projects/, e2e/, angular.json or the tsconfigs (bx-nav-bar is router-agnostic on purpose, F-009-T04). check:conventions reports unused exports, not unused dependencies. |
+| **Reproduce** | git grep -n "from '@angular/router" -- projects e2e |
+| **Check** | @angular/router removed from package.json and package-lock.json; npm ci, build, npm test and test:browser pass |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-089-t01"></a>B-089-T01 — Remove the unused @angular/router dependency | — | 0 h | 0.25 h | Planned | library | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-089.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-089-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
+### <a id="b-090"></a>[🐞 B-090](#top)
+
+**Investigate: applyBoardOps applies operations to a readOnly board, which the card keeps to pan and zoom**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-090-T01 — Decide who enforces readOnly for board operations and write it in the contract (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-21 full audit (FD-R), a hypothesis: board-card.ts:148 says a model changes a board only through applyBoardOps in the consumer and readOnly (a generated view such as a code graph) keeps pan and zoom only; the card hides its editing for readOnly, but applyBoardOps (contract/surface.ts:1570) applies a move to a board whose props have readOnly: true and returns ok (probe on eaaf892e). Unknown: whether the contract is meant to refuse it or each consumer checks readOnly before calling it (NERV's caller is another repository and was not read). |
+| **Reproduce** | applyBoardOps({title:'t', readOnly:true, items:[{id:'a',kind:'box',x:0,y:0,w:40,h:40,label:'a'}], links:[]}, [{op:'move',by:'x',id:'a',x:5,y:5}], 1) returns ok: true with the item moved |
+| **Check** | Decided and written in the contract's doc comment: applyBoardOps refuses every operation on a readOnly board (with a failing test first and a changelog line), or readOnly is the consumer's to enforce, said in the applyBoardOps comment |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-090-t01"></a>B-090-T01 — Decide who enforces readOnly for board operations and write it in the contract | — | 0 h | 0.5 h | Planned | library | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-090.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-090-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
 
 </details>
 
