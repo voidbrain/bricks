@@ -240,6 +240,35 @@ describe('BxWorkGraph step category (F-006-T18)', () => {
   });
 });
 
+@Component({
+  imports: [BxWorkGraph],
+  template: `<bx-work-graph [nodes]="nodes" [edges]="[]" [layoutMode]="mode()" />`,
+})
+class AriaLabelHost {
+  readonly mode = signal<WorkGraphLayoutMode>('situation');
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, queue: 'Q1', area: 'core', kanban: 'planned', ariaLabel: 'Spoken A' }),
+    node('B', { rank: 2, queue: 'Q1', area: 'core', kanban: 'planned' }),
+  ];
+}
+
+describe('BxWorkGraph host accessible name on each card (F-017-T34)', () => {
+  it('passes a node ariaLabel to the card in every layout and leaves other cards as they were', () => {
+    const f = TestBed.createComponent(AriaLabelHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    for (const mode of ['situation', 'matrix', 'treemap', 'tree', 'list'] as const) {
+      f.componentInstance.mode.set(mode);
+      f.detectChanges();
+      const named = [...el.querySelectorAll('[data-node-id="A"] [aria-label="Spoken A"]')];
+      expect(named.length, mode).toBeGreaterThan(0);
+      expect(el.querySelectorAll('[data-node-id="B"] [aria-label="Spoken A"]').length, mode).toBe(
+        0,
+      );
+    }
+  });
+});
+
 describe('BxWorkGraph layout modes and sticky controls (F-017-T11)', () => {
   it('renders situation, matrix (with queue rows), treemap, tree, list and queue mark on cards', () => {
     const f = TestBed.createComponent(LayoutHost);

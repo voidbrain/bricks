@@ -1660,6 +1660,8 @@ export class CatalogueState {
     id: `alpha:${id}`,
     shortName: id,
     label,
+    // F-017-T34: the host's own spoken line, starting with the words the card shows (its id and title).
+    ariaLabel: `${id} ${label}, ${i === 2 ? 'locked' : 'available'}, step ${i + 1} in the queue`,
     rank: i + 1,
     remainingHours: i + 1,
     actualHours: null,
