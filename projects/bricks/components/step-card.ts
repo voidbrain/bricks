@@ -511,7 +511,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       );
     }
     .bx-sc[data-size='box'] {
-      min-block-size: 72px;
+      /* B-062-T01: the box fills its host (a treemap tile); alone it stays at its content or 72px. */
+      block-size: 100%;
+      min-block-size: min(72px, 100%);
       padding: var(--bx-space-1);
       align-items: end;
       justify-items: start;
