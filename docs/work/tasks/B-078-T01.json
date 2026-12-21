@@ -4,7 +4,7 @@
   "parent": "B-078",
   "title": "Two focus rings name a --bx-focus-ring token no theme defines",
   "goal": "Two focus rings name a --bx-focus-ring token no theme defines",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "A failing spec first: both rings compute to the theme's --bx-focus in every theme"
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 470,
       "note": "recorded"
+    },
+    {
+      "pr": 582,
+      "note": "fix"
     }
   ],
   "areas": [
