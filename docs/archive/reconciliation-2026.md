@@ -226,3 +226,7 @@ Merge train #545: #537, #544, merged together from main and tested by one CI run
 ## 2026-12-19 — merge train #549
 
 Merge train #549: #548, #541, #535, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — full audit #553
+
+Full audit 2026-12-21 ([#553](https://github.com/voidbrain/bricks/pull/553)) on baseline `eaaf892e`: report `docs/audits/2026-12-21-full.md`; new B-088, B-089, B-090, B-091, B-092 and F-085-T03; notes on B-020, B-051 and B-091. Audit only: no reconcile while the bricks queue lands (the backlog stays 90 merged PRs behind main, F-040-T02).
