@@ -4,7 +4,7 @@
   "parent": "F-003",
   "title": "bx-data-table column options: no wrap, emphasis, muted; an action keeps its label on one line",
   "goal": "bx-data-table column options: no wrap, emphasis, muted; an action keeps its label on one line",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Found by 𖣂 NERV:F-181-T52 (#2090): NERV's gap table styles bx-data-table cells with ::ng-deep on tbody td: no wrap on two columns and on each action's label, one column as the row's title (emphasis), one muted. A failing spec first: a column takes no-wrap, emphasis and muted options, and an action cell's button wraps as a whole, never mid-label; check what B-046-T01 (short cells stay on one line) already covers; en and it at 390 and 1440 px, axe clean; NERV then drops its rules in web/src/summary-panel.ts"
   ],
@@ -38,6 +38,10 @@
     {
       "pr": 580,
       "note": "records 2026-12-21: set ready (no open dependencies or owner decisions) so a Claude agent can claim and fix job PR #558"
+    },
+    {
+      "pr": 558,
+      "note": "opened by NERV"
     }
   ],
   "areas": [

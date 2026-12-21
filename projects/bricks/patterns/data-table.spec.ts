@@ -782,6 +782,61 @@ describe('BxDataTable short cells stay on one line (B-046-T01)', () => {
   });
 });
 
+describe('BxDataTable column options: nowrap, emphasis, muted (F-003-T12)', () => {
+  const OPTION_COLUMNS = [
+    { id: 'id', label: 'ID', nowrap: true },
+    { id: 'title', label: 'Title', emphasis: true },
+    { id: 'note', label: 'Note', muted: true },
+    { id: 'act', label: 'Actions', nowrap: true },
+  ] as readonly TableColumn[];
+  const OPTION_ROWS: readonly TableRow[] = [
+    {
+      id: 'r1',
+      cells: {
+        id: 'F-181',
+        title: 'Gap in the summary',
+        note: 'seen twice',
+        act: { kind: 'actions', actions: [{ id: 'open', label: 'Open the full gap record' }] },
+      },
+    },
+  ];
+
+  function setupOptions() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.columns.set(OPTION_COLUMNS);
+    fixture.componentInstance.rows.set(OPTION_ROWS);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    return { el, cells: [...el.querySelectorAll<HTMLElement>('tbody td')] };
+  }
+
+  it('a column takes nowrap, emphasis and muted, marked on its head and its cells', () => {
+    const { el, cells } = setupOptions();
+    expect(cells.map((td) => td.hasAttribute('data-nowrap'))).toEqual([true, false, false, true]);
+    expect(cells.map((td) => td.hasAttribute('data-emphasis'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(cells.map((td) => td.hasAttribute('data-muted'))).toEqual([false, false, true, false]);
+    const heads = [...el.querySelectorAll<HTMLElement>('thead th')];
+    expect(heads.map((th) => th.hasAttribute('data-emphasis'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('a nowrap cell never breaks, and an action button keeps its label on one line', () => {
+    const { cells } = setupOptions();
+    expect(getComputedStyle(cells[0]!).whiteSpace).toBe('nowrap');
+    const button = cells[3]!.querySelector<HTMLElement>('.bx-data-table-action')!;
+    expect(getComputedStyle(button).whiteSpace).toBe('nowrap');
+  });
+});
+
 describe('BxDataTable order column and the default order (B-047-T01)', () => {
   const ORDER_COLUMNS: readonly TableColumn[] = [
     { id: 'rank', label: '#', order: true, align: 'end' },
