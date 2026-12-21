@@ -1877,6 +1877,38 @@ test.describe('catalogue', () => {
         });
   });
 
+  test('F-003-T12: the emphasis column draws bolder in the main text colour, the muted column in muted text, in every theme @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const cells = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"] tbody tr:first-child td`,
+      );
+      // Columns: #, ID, Title (emphasis), Steps, Updated (muted), State, Actions.
+      const style = await cells.evaluateAll((tds) =>
+        tds.map((td) => {
+          const s = getComputedStyle(td);
+          return { weight: Number(s.fontWeight), color: s.color };
+        }),
+      );
+      const probe = await cells.nth(0).evaluate((td) => {
+        const span = document.createElement('span');
+        td.append(span);
+        span.style.color = 'var(--bx-text)';
+        const text = getComputedStyle(span).color;
+        span.style.color = 'var(--bx-text-muted)';
+        const muted = getComputedStyle(span).color;
+        span.remove();
+        return { text, muted };
+      });
+      expect(style[2]!.weight, theme).toBeGreaterThan(style[1]!.weight);
+      expect(style[2]!.color, theme).toBe(probe.text);
+      expect(style[4]!.color, theme).toBe(probe.muted);
+      expect(probe.muted, theme).not.toBe(probe.text);
+    }
+  });
+
   test('B-047-T01: the order column is the default sort and a third click on another header returns to it, in every theme @one-theme', async ({
     page,
   }) => {

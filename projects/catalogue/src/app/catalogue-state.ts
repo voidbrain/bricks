@@ -2003,15 +2003,16 @@ export class CatalogueState {
    * B-046-T01: short cells (ID with its icon, count, day, state, actions) stay on one line; only Title wraps.
    * B-047-T01: the rows come in the host's order, shown and sortable in the # column, the default sort.
    * F-044-T04: each action shows a short word and names its record for screen readers ("Open F-141").
+   * F-003-T12: Title is the row's title (emphasis), Updated is muted, ID and Actions never wrap (nowrap).
    */
   readonly recordColumns: readonly TableColumn[] = [
     { id: 'rank', label: '#', order: true, align: 'end' },
-    { id: 'id', label: 'ID', sortable: true },
-    { id: 'title', label: 'Title', wrap: true, sortable: true },
+    { id: 'id', label: 'ID', sortable: true, nowrap: true },
+    { id: 'title', label: 'Title', wrap: true, sortable: true, emphasis: true },
     { id: 'steps', label: 'Steps', align: 'end' },
-    { id: 'updated', label: 'Updated', sortable: true },
+    { id: 'updated', label: 'Updated', sortable: true, muted: true },
     { id: 'state', label: 'State' },
-    { id: 'act', label: 'Actions' },
+    { id: 'act', label: 'Actions', nowrap: true },
   ];
   readonly recordRows: readonly TableRow[] = [
     [

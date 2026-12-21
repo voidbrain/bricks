@@ -829,13 +829,6 @@ describe('BxDataTable column options: nowrap, emphasis, muted (F-003-T12)', () =
     ]);
   });
 
-  it('emphasis draws the cell as the row title (bolder, primary text); muted draws it in muted text', () => {
-    const { cells } = setupOptions();
-    const style = cells.map((td) => getComputedStyle(td));
-    expect(style[1]!.fontWeight).not.toBe(style[0]!.fontWeight);
-    expect(style[2]!.color).not.toBe(style[0]!.color);
-  });
-
   it('a nowrap cell never breaks, and an action button keeps its label on one line', () => {
     const { cells } = setupOptions();
     expect(getComputedStyle(cells[0]!).whiteSpace).toBe('nowrap');
