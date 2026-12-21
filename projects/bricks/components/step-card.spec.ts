@@ -22,6 +22,36 @@ const SAMPLE: StepCardItem = {
 };
 
 describe('BxStepCard', () => {
+  it('titles the full card, the row and the box with the item tooltip (F-017-T31)', () => {
+    for (const size of ['full', 'row', 'box'] as const) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', { ...SAMPLE, tooltip: 'Waits on B-001 · starts 2026-12-22' });
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      expect(btn.getAttribute('title'), size).toBe('Waits on B-001 · starts 2026-12-22');
+      fixture.destroy();
+    }
+  });
+
+  it('keeps the present titles when the item has no tooltip (F-017-T31)', () => {
+    const titles: Record<string, string | null> = {};
+    for (const size of STEP_CARD_SIZES) {
+      const fixture = TestBed.createComponent(BxStepCard);
+      fixture.componentRef.setInput('item', SAMPLE);
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const btn = fixture.nativeElement.querySelector('button.bx-sc-btn') as HTMLButtonElement;
+      titles[size] = btn.getAttribute('title');
+      fixture.destroy();
+    }
+    expect(titles['full']).toBeNull();
+    expect(titles['row']).toBeNull();
+    expect(titles['box']).toBeNull();
+    expect(titles['block']).toContain(SAMPLE.title);
+    expect(titles['bar']).toContain(SAMPLE.title);
+  });
+
   it('marks a waiting step only on its full card (F-017-T25)', () => {
     for (const size of STEP_CARD_SIZES) {
       const fixture = TestBed.createComponent(BxStepCard);
