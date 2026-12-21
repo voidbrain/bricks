@@ -69,6 +69,10 @@
     {
       "pr": 220,
       "note": "0.20.0 release"
+    },
+    {
+      "pr": 570,
+      "note": "closed (owner-step triage)"
     }
   ]
 }
