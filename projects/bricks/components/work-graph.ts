@@ -59,6 +59,8 @@ export interface WorkGraphLabels {
   /** After the graph's label, naming the Graph / Text list group. */
   view: string;
   select: string;
+  /** F-017-T32: in a checkbox's name, before the number the card was picked in. */
+  picked: string;
   moreActionsFor: string;
   lineFrom: string;
   lineTo: string;
@@ -104,6 +106,7 @@ const ENGLISH: WorkGraphLabels = {
   textList: 'Text list',
   view: 'view',
   select: 'Select',
+  picked: 'picked as',
   moreActionsFor: 'More actions for',
   lineFrom: 'Line from',
   lineTo: 'to',
@@ -294,8 +297,10 @@ const HOVER_GRACE_MS = 150;
                     size="full"
                     [item]="stepCard(p.node, p.index)"
                     [selected]="isSelected(p.node.id)"
-                    [selectable]="selectable()"
-                    [menu]="menu()"
+                    [selectable]="selectable() && p.node.selectable !== false"
+                    [menu]="hasMenu(p.node)"
+                    [pickNumber]="pickNumber(p.node.id)"
+                    [pickLabel]="words().picked"
                     [highlight]="cardHighlight(p.node.id)"
                     [role]="roles().get(p.node.id) ?? null"
                     [selectLabel]="words().select"
@@ -386,8 +391,10 @@ const HOVER_GRACE_MS = 150;
                                 size="full"
                                 [item]="stepCard(n, n.rank - 1)"
                                 [selected]="isSelected(n.id)"
-                                [selectable]="selectable()"
-                                [menu]="menu()"
+                                [selectable]="selectable() && n.selectable !== false"
+                                [menu]="hasMenu(n)"
+                                [pickNumber]="pickNumber(n.id)"
+                                [pickLabel]="words().picked"
                                 [selectLabel]="words().select"
                                 [menuLabel]="words().moreActionsFor"
                                 [handleTemplate]="handleTemplate()"
@@ -1014,6 +1021,8 @@ export class BxWorkGraph {
   readonly selectable = input(true);
   /** Show each card's ⋯ menu button. */
   readonly menu = input(true);
+  /** F-017-T32: show, beside each selected card's checkbox, the place it holds in `selectedIds` (1 first). */
+  readonly pickOrder = input(false);
   /** The hovered or focused card's id, or null when the pointer or focus leaves it. */
   readonly nodeFocus = output<string | null>();
   /** The kept focus: a clicked card, kept while the view scrolls; Escape or a click on the empty stage clears it. */
@@ -1398,7 +1407,7 @@ export class BxWorkGraph {
   protected pressStart(ev: PointerEvent, id: string): void {
     this.pressEnd();
     this.pressed = false;
-    if (!this.menu() || ev.pointerType !== 'touch') return;
+    if (!this.menuOf(id) || ev.pointerType !== 'touch') return;
     const timer = setTimeout(() => {
       this.press = null;
       this.pressed = true;
@@ -1420,7 +1429,7 @@ export class BxWorkGraph {
 
   /** F-017-T26: a right click (or the browser's long press) asks for the card's menu when the menu is on. */
   protected contextMenu(ev: MouseEvent, id: string): void {
-    if (!this.menu()) return;
+    if (!this.menuOf(id)) return;
     ev.preventDefault();
     this.pressEnd();
     if (this.pressed) {
@@ -1648,6 +1657,23 @@ export class BxWorkGraph {
     return this.selectedIds().includes(id);
   }
 
+  /** F-017-T32: the card's place in `selectedIds` when `pickOrder` is on, else null. */
+  protected pickNumber(id: string): number | null {
+    if (!this.pickOrder()) return null;
+    const at = this.selectedIds().indexOf(id);
+    return at < 0 ? null : at + 1;
+  }
+
+  /** F-017-T32: the graph's menu is on and the node has not turned its own off. */
+  protected hasMenu(node: WorkGraphNode): boolean {
+    return this.menu() && node.menu !== false;
+  }
+
+  private menuOf(id: string): boolean {
+    const node = this.nodes().find((n) => n.id === id);
+    return !!node && this.hasMenu(node);
+  }
+
   protected toggle(ev: MouseEvent, id: string): void {
     this.selectionToggle.emit({ id, range: ev.shiftKey });
   }
@@ -1655,6 +1681,7 @@ export class BxWorkGraph {
   /** The Menu key or Shift+F10 on a card asks for its menu; true when it did. */
   protected menuKey(ev: KeyboardEvent, id: string): boolean {
     if (ev.key !== 'ContextMenu' && !(ev.key === 'F10' && ev.shiftKey)) return false;
+    if (this.nodes().some((n) => n.id === id && n.menu === false)) return false;
     ev.preventDefault();
     this.menuRequest.emit(id);
     return true;

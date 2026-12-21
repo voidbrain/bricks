@@ -1184,9 +1184,9 @@ describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () =
     expect(card(el, 'C').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');
     expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('2');
     expect(card(el, 'D').querySelector('.bx-sc-pick')).toBeNull();
-    expect(
-      card(el, 'C').querySelector('.bx-sc-check')!.getAttribute('aria-label'),
-    ).toBe('Select C Task C, picked as 1');
+    expect(card(el, 'C').querySelector('.bx-sc-check')!.getAttribute('aria-label')).toBe(
+      'Select C Task C, picked as 1',
+    );
     f.componentInstance.selectedIds.set(['B']);
     f.detectChanges();
     expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');

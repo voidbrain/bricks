@@ -145,9 +145,19 @@ export function areaColor(style: WorkGraphAreaStyle): string {
               type="checkbox"
               class="bx-sc-check"
               [checked]="selected()"
-              [attr.aria-label]="selectLabel() + ' ' + item().id + ' ' + item().title"
+              [attr.aria-label]="
+                selectLabel() +
+                ' ' +
+                item().id +
+                ' ' +
+                item().title +
+                (pickNumber() ? ', ' + pickLabel() + ' ' + pickNumber() : '')
+              "
               (click)="onToggle($event)"
             />
+            @if (pickNumber()) {
+              <span class="bx-sc-pick" aria-hidden="true">{{ pickNumber() }}</span>
+            }
           }
           @if (menu()) {
             <button
@@ -573,6 +583,17 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       accent-color: var(--bx-accent);
       cursor: pointer;
     }
+    .bx-sc-pick {
+      display: inline-block;
+      min-inline-size: 1.5em;
+      padding: 0 var(--bx-space-1);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-accent);
+      color: var(--bx-on-accent);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      text-align: center;
+    }
     .bx-sc-more {
       display: inline-grid;
       place-items: center;
@@ -853,6 +874,9 @@ export class BxStepCard {
   readonly highlight = input<WorkGraphHighlight | null>(null);
   readonly role = input<WorkGraphRole | null>(null);
   readonly selectLabel = input('Select');
+  /** F-017-T32: the place the host picked this card in (1 first), shown beside the checkbox; null shows none. */
+  readonly pickNumber = input<number | null>(null);
+  readonly pickLabel = input('picked as');
   readonly menuLabel = input('More actions for');
   readonly buttonTestId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);

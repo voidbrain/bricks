@@ -1302,6 +1302,8 @@ export class CatalogueState {
       state: 'done',
       critical: false,
       waiting: 'to verify',
+      selectable: false,
+      menu: false,
     },
     {
       id: 'S-02',
