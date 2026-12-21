@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-043-T06",
+  "parent": "F-043",
+  "title": "Viewer follow-ups: tests for the 3MF size cap and GLB texture disposal, axe on the error lines, Italian text",
+  "goal": "Viewer follow-ups: tests for the 3MF size cap and GLB texture disposal, axe on the error lines, Italian text",
+  "status": "planned",
+  "acceptance": [
+    "bx-model-viewer has tests for a 3MF refused over 256 MB unpacked and for GLB materials and textures disposed on replace and destroy",
+    "axe passes on the error line of bx-model-viewer and bx-code-view in every theme",
+    "Both viewers' user-facing text has Italian strings"
+  ],
+  "dependsOn": [
+    "F-043-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-19",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 537,
+      "note": "step recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

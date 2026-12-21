@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, signal } from '@angular/core';
-import { BxThemeSwitch } from '@voidbrain/bricks/components';
+import { BxButton, BxThemeSwitch } from '@voidbrain/bricks/components';
 import { THEMES, themeChoice } from '@voidbrain/bricks/themes';
 import { CATALOGUE_STYLES } from './catalogue-styles';
 import { pickSections } from './sections';
@@ -11,6 +11,8 @@ import { CatFileTreeSection } from './sections/file-tree';
 import { CatMenuSection } from './sections/menu';
 import { CatMockCompareSection } from './sections/mock-compare';
 import { CatTerminalSection } from './sections/terminal';
+import { CatCodeViewSection } from './sections/code-view';
+import { CatModelViewerSection } from './sections/model-viewer';
 import { CatGitGraphSection } from './sections/git-graph';
 import { CatWindowLayoutSection } from './sections/window-layout';
 import { CatCopyBlockSection } from './sections/copy-block';
@@ -53,6 +55,7 @@ import { CatFilterChipSection } from './sections/filter-chip';
 import { CatPopoverSection } from './sections/popover';
 import { CatRiverSection } from './sections/river';
 import { CatRiverOwnerKindsSection } from './sections/river-owner-kinds';
+import { CatRiverStackedNoteSection } from './sections/river-stacked-note';
 import { CatRiverAsTheApprovedMockSection } from './sections/river-as-the-approved-mock';
 import { CatTopologyMapSection } from './sections/topology-map';
 import { CatRiverWhatIfSection } from './sections/river-what-if';
@@ -88,6 +91,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
 @Component({
   selector: 'cat-root',
   imports: [
+    BxButton,
     BxThemeSwitch,
     NgTemplateOutlet,
     CatSemanticTokensSection,
@@ -97,6 +101,8 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatMenuSection,
     CatMockCompareSection,
     CatTerminalSection,
+    CatCodeViewSection,
+    CatModelViewerSection,
     CatGitGraphSection,
     CatWindowLayoutSection,
     CatCopyBlockSection,
@@ -139,6 +145,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatPopoverSection,
     CatRiverSection,
     CatRiverOwnerKindsSection,
+    CatRiverStackedNoteSection,
     CatRiverAsTheApprovedMockSection,
     CatTopologyMapSection,
     CatRiverWhatIfSection,
@@ -223,6 +230,19 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-terminal-section [key]="key" />
+      }
+      <!-- F-006-T11: Monaco is heavy (15 editors over the whole page slowed every full-page test on CI): the section
+           loads when its button is pressed, so only the code view's own tests load Monaco. -->
+      @defer (when codeViewOpen().has(key)) {
+        <cat-code-view-section [key]="key" />
+      } @placeholder {
+        <div>
+          <h3>Code view</h3>
+          <bx-button size="sm" (pressed)="openCodeView(key)">Load the code view (Monaco, about 1 MB)</bx-button>
+        </div>
+      }
+      @defer (on immediate) {
+        <cat-model-viewer-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-git-graph-section [key]="key" />
@@ -351,6 +371,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <cat-river-owner-kinds-section />
       }
       @defer (on immediate) {
+        <cat-river-stacked-note-section />
+      }
+      @defer (on immediate) {
         <cat-river-as-the-approved-mock-section />
       }
       @defer (on immediate) {
@@ -434,6 +457,11 @@ export class App {
   private readonly picked = pickSections(globalThis.location?.search ?? '');
   protected readonly themes = this.picked.themes;
   protected readonly variants = this.picked.variant;
+  /** F-006-T11: the sections (by key) whose code view button was pressed. */
+  protected readonly codeViewOpen = signal<ReadonlySet<string>>(new Set());
+  protected openCodeView(key: string): void {
+    this.codeViewOpen.update((open) => new Set([...open, key]));
+  }
   /** The switcher's choice, set on the preview's data-bx-theme, -mode and -accent by bx-theme-switch (F-056-T03). */
   protected readonly variant = signal(
     themeChoice({ theme: 'simple', mode: 'dark', accent: 'orange' }),

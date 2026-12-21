@@ -548,6 +548,24 @@ describe('BxBatchBand stacked, second look (F-033-T30)', () => {
     expect(flat.querySelector('.bx-bb-note')).not.toBeNull();
   });
 
+  // F-033-T45 (owner 2026-12-19, "keep the band notes"): a host that stacks by default keeps the note line.
+  it('keeps the note line when stacked with stackedNote, under the head and above the cards, still no meter', () => {
+    const { el } = make({ batch: b7, stacked: true, stackedNote: true });
+    const note = el.querySelector('.bx-bb-note')!;
+    expect(note.textContent?.trim()).toBe('F-185-T06 now · F-033-T07 ~00:00');
+    expect(note.getAttribute('title')).toBe('F-185-T06 now · F-033-T07 ~00:00');
+    expect(note.previousElementSibling?.classList.contains('bx-bb-top')).toBe(true);
+    expect(note.nextElementSibling?.classList.contains('bx-bb-stack')).toBe(true);
+    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(
+      make({
+        batch: { ...b7, note: undefined },
+        stacked: true,
+        stackedNote: true,
+      }).el.querySelector('.bx-bb-note'),
+    ).toBeNull();
+  });
+
   it("marks the step now's card, and only it, for the accent outline", () => {
     const { el } = make({ batch: b7, stacked: true });
     const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
@@ -633,6 +651,30 @@ describe('BxBatchBand Stack toggle (F-033-T31)', () => {
   it('draws no toggle unless stackable, nor for a band without cards', () => {
     expect(make({ batch: carded }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
     expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+  });
+});
+
+// B-077-T02 (for 𖣂 NERV:B-458-T01): the band passes wrapMeta to its stacked cards; the default stays the ellipsis.
+describe('BxBatchBand wrapMeta (B-077-T02)', () => {
+  const steps = [
+    {
+      id: 'S-1',
+      state: 'todo' as const,
+      card: {
+        id: 'S-1',
+        title: 'One',
+        stateWord: 'code · to do',
+        meta: 'waits on a design · 1 h · ~12:00',
+      },
+    },
+  ];
+  const twoLine = (el: HTMLElement) =>
+    el.querySelector('.bx-bb-stack bx-step-card button.bx-sc-two') as HTMLElement;
+
+  it('keeps the cards ellipsis by default and wraps their meta when asked', () => {
+    const base = { batch: { ...batch, steps }, stacked: true };
+    expect(twoLine(make(base).el).hasAttribute('data-wrap-meta')).toBe(false);
+    expect(twoLine(make({ ...base, wrapMeta: true }).el).hasAttribute('data-wrap-meta')).toBe(true);
   });
 });
 
