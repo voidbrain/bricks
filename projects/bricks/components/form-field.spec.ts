@@ -153,6 +153,31 @@ describe('BxFormField (F-003-T02)', () => {
     expect(controls[1]!.getAttribute('aria-describedby')).toBe(hints[1]);
   });
 
+  it('fills the height of its row: label on top, control at the bottom (F-003-T11)', () => {
+    const fixture = TestBed.createComponent(PairHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const host = getComputedStyle(el.querySelector('bx-form-field')!);
+    expect(host.display).toBe('flex');
+    expect(host.flexDirection).toBe('column');
+    const field = getComputedStyle(el.querySelector('.bx-form-field-field')!);
+    expect(field.flexGrow).toBe('1');
+    const label = getComputedStyle(el.querySelector('.bx-form-field-label')!);
+    expect(label.flexGrow).toBe('1');
+    expect(label.justifyContent).toBe('space-between');
+  });
+
+  it('a select and an input share one control height (F-003-T11)', () => {
+    const inputFixture = TestBed.createComponent(Host);
+    inputFixture.detectChanges();
+    const selectFixture = TestBed.createComponent(SelectHost);
+    selectFixture.detectChanges();
+    const input = getComputedStyle(inputFixture.nativeElement.querySelector('input'));
+    const select = getComputedStyle(selectFixture.nativeElement.querySelector('select'));
+    expect(input.getPropertyValue('block-size')).toBe('36px');
+    expect(select.getPropertyValue('block-size')).toBe('36px');
+  });
+
   it('renders label and hint without wiring when no control is projected', () => {
     const fixture = TestBed.createComponent(ControllessHost);
     fixture.detectChanges();
