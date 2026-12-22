@@ -2639,7 +2639,10 @@ export class BxRiver {
     return { x, y };
   }
   /** B-106-T03: the page or the river scrolled: the pointer is on another place, the keyboard's line has moved. */
-  private readonly moved = () => {
+  private readonly moved = ({ target }: Event) => {
+    // Another panel that scrolls by itself moves nothing here.
+    if (!(target instanceof Node && (target.contains(this.host) || this.host.contains(target))))
+      return;
     if (this.lineAt()) this.offLines();
     else if (this.keyLine && this.tipAt()) this.tipAt.set(this.keyPlace());
   };

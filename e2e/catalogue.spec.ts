@@ -4331,6 +4331,17 @@ test.describe('catalogue', () => {
         await expect(up).toHaveAttribute('data-look', 'lit');
         await expect(board.locator('.bx-rv-return[data-quiet]')).toHaveCount(3);
 
+        // A line with the keyboard's focus: the arrows step back as for the pointer.
+        await page.mouse.move(1, 1);
+        await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '1');
+        await board
+          .locator('.bx-wg-line[data-edge-kind="queue"]')
+          .first()
+          .evaluate((l: SVGElement) => l.focus({ focusVisible: true } as FocusOptions));
+        await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '0.25');
+        await page.keyboard.press('Escape');
+        await expect(said).toHaveCount(0);
+
         // Inside its edge a card is under no line: a press on it is the card's.
         const covered = await board.evaluate((el) =>
           [...el.querySelectorAll('bx-batch-band .bx-bb-frame, .bx-lb-card')].flatMap((c) => {
@@ -4392,10 +4403,27 @@ test.describe('catalogue', () => {
             out.textContent = 'Outside';
             out.style.cssText = 'position: fixed; inset: 0 auto auto 0; margin: 0; z-index: 9';
             document.body.append(out);
+            // A panel beside the river, that scrolls by itself.
+            const log = document.createElement('div');
+            log.id = 'log';
+            log.style.cssText =
+              'position: fixed; inset: auto auto 0 0; block-size: 20px; inline-size: 40px; overflow: auto';
+            log.append(document.createElement('p'));
+            (log.firstChild as HTMLElement).style.blockSize = '400px';
+            document.body.append(log);
           });
           await tap(10, 10);
           await expect(tip).toHaveCount(0);
           await say();
+          await page.evaluate(
+            () =>
+              new Promise((done) => {
+                const log = document.querySelector('#log')!;
+                log.addEventListener('scroll', () => requestAnimationFrame(done), { once: true });
+                log.scrollTop = 100;
+              }),
+          );
+          await expect(tip).toHaveText(said);
           await page.evaluate(() => scrollBy(0, 150));
           await expect(tip).toHaveCount(0);
 
