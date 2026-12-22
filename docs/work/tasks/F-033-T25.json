@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "Planner day cells as the mock: night and session side by side in one row, equal cells, the face icon for a session",
   "goal": "Planner day cells as the mock: night and session side by side in one row, equal cells, the face icon for a session",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Seen 2026-12-13 comparing F-033-T23 (bricks#314) with NERV's approved mock mock2-1440.png: the mock's Week cells show the night and the owner's session side by side in one row inside each day, every cell the same height, the session as the face icon; bx-calendar stacks session over night in two rows (narrow cells), so rows run past the cells and heights differ, and the session uses a person glyph. Make the Week cells match at 1440 and keep a readable fallback at 390; a catalogue spec measures equal cell heights and one icon row; side-by-side picture beside the mock in the evidence",
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded; not in a Bricks release tag yet",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #333 merged 2026-12-14; released in Bricks v0.34.0 (Release run 49539932497), so also in 0.40.0. The F-033-T25 test measures equal cells and one icon row at 1440 and 390 px in every theme: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). 𖣂 NERV's side by side with the approved mock on Bricks 0.39.0 (NERV docs/design/river-v2/side-by-side-2026-12-21-sweep-en-dark-1440.png beside mock2-1440.png), looked at again in this sweep: night and face side by side in one row, cells of one height"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +49,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

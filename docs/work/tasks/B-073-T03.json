@@ -4,9 +4,10 @@
   "parent": "B-073",
   "title": "CI's per-test browser budget rises from 90 s to 120 s, with the explicit 90 s overrides; local runs unchanged",
   "goal": "Every-theme tests passed 90 s on CI one at a time across shards (copy block, search popover, calendar planner, board surface and arrows, batch band), breaking trains; #331's fifth theme adds a quarter more work",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "playwright.config.ts sets 120 s on CI (30 s locally, unchanged); the explicit 90_000 overrides read CI ? 120_000 : 90_000; CI job and shard timeouts unchanged; no assertion changed. Coordinator OK 2026-12-18 (90 s was an agent choice, not an owner decision). The half-budget guard (failPastHalfBudget) scales with it: 60 s on CI instead of 45 s."
+    "playwright.config.ts sets 120 s on CI (30 s locally, unchanged); the explicit 90_000 overrides read CI ? 120_000 : 90_000; CI job and shard timeouts unchanged; no assertion changed. Coordinator OK 2026-12-18 (90 s was an agent choice, not an owner decision). The half-budget guard (failPastHalfBudget) scales with it: 60 s on CI instead of 45 s.",
+    "2026-12-22, closed (closing sweep): #500 merged 2026-12-18 (#560 the record). playwright.config.ts gives 120 s on CI and 30 s locally, and each explicit override reads CI ? 120_000 : 90_000. main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). Tests that still come near the limit belong to B-084"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
     "reviewed": "2026-12-18",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -42,6 +43,10 @@
     {
       "pr": 560,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

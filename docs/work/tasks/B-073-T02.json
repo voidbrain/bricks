@@ -4,9 +4,10 @@
   "parent": "B-073",
   "title": "The four every-theme axe tests outside the catalogue keep CI's 90 s budget instead of their own 60 s",
   "goal": "B-073-T01 set 90 s on CI, but edit-table, file-drop, markdown-editor and photo-strip set 60 s per test and time out on PRs that add catalogue weight",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "e2e/edit-table, file-drop, markdown-editor and photo-strip set 90 s (like catalogue.spec.ts's every-theme groups); no assertion skipped or loosened. Evidence: the 'browser (other spec files)' job of #459 (run 50169835071, twice) and #410 (run 50179660091) timed out at 60 s in file-drop, markdown-editor and photo-strip; main passed the same job in 4.1 min."
+    "e2e/edit-table, file-drop, markdown-editor and photo-strip set 90 s (like catalogue.spec.ts's every-theme groups); no assertion skipped or loosened. Evidence: the 'browser (other spec files)' job of #459 (run 50169835071, twice) and #410 (run 50179660091) timed out at 60 s in file-drop, markdown-editor and photo-strip; main passed the same job in 4.1 min.",
+    "2026-12-22, closed (closing sweep): the four specs (edit-table, file-drop, markdown-editor, photo-strip) set the longer budget in the code; #555 verified it and changed only the record, so no assertion changed. B-073-T03 then raised it to 120 s on CI. main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs), 'browser (other spec files)' in under 10 min"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-17 at agent speed. Not a measurement. Verified 2026-12-21 on main: the four specs set the timeout in beforeEach (90 s, since raised to CI ? 120_000 : 90_000 by B-073-T03, #499); no assertion skipped or loosened (PR #486, commit 4734f612).",
     "reviewed": "2026-12-17",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 555,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

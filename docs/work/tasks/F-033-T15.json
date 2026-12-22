@@ -11,7 +11,8 @@
     "2026-12-13 (Queue B batch 24): decided by the main session (cheap to undo): a folded group's hours are the sum of its chips' hours (bx-river reads them from each chip's `meta`; no new host field); a milestone carries the step ids it waits on (new optional `steps`), folded it reads \"Milestone: area core complete · 5 steps · 7 h\" and unfolded lists those steps as chips (the milestone's chips carry no data-pool-step, so lines keep ending at the group's chips); the open groups are `[(openGroups)]` (openGroups and openGroupsChange). Implemented: specs committed failing first (river.spec.ts, F-033-T15), browser test in every theme at 1440 and 320 px with axe (e2e/catalogue.spec.ts, river folds). Deliberate change: a fold's name keeps its count and hours open or folded (a stable accessible name), so the flow test's group labels now read \"~22:00 today · 2 steps · 3 h\". No release.",
     "2026-12-13 (Queue B batch 24, queue item 3): the river's component CSS back under the 8 kB budget warning (8.22 kB before this step, 8.38 kB with the fold styles, now under 8 kB) by merging rules with the same declarations (one focus rule, the chip and PR lists, the muted words, the milestone with the day line, the chip title with the heads' ellipsis); no visual change: the catalogue's 26 river screenshots (every river, 1440 and 320 px, the folds) are byte-identical before and after.",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: device; earlier sweep kept it: (NERV Queue B batch 23, skipped): open question before work: a milestone today is one label row under a pool g; UI against an approved mock/visual: no accepted screenshot comparison recorded",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, kept implemented (closing sweep): open bug B-076 contradicts it: a folded group still shows its milestone rows; closes with B-076-T01"
   ],
   "dependsOn": [],
   "resources": [
@@ -55,6 +56,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

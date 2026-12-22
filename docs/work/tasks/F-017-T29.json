@@ -12,7 +12,8 @@
     "The existing kinds still apply (dashedKinds dotted); an edge without a tone draws and reads exactly as before",
     "A unit spec and a browser test committed failing first; the browser test checks the four tones and runs axe in light and dark of every theme; a catalogue demo shows the four tones; style-guide row; changelog fragment",
     "2026-12-15, implemented in #433: tone on WorkGraphEdge and the shared dependency lines; unit and browser tests (axe in light and dark of every theme) committed failing first; catalogue Route map demo; no release",
-    "2026-12-21, kept implemented (closing sweep): its edge-tones browser test failed on main 4 times (runs 49734115397, 49828228220, 50234085301, 50248441172: the decision line missing, not a timeout), cause unexplained; closes with 🧱 Bricks:B-072-T02"
+    "2026-12-21, kept implemented (closing sweep): its edge-tones browser test failed on main 4 times (runs 49734115397, 49828228220, 50234085301, 50248441172: the decision line missing, not a timeout), cause unexplained; closes with 🧱 Bricks:B-072-T02",
+    "2026-12-22, kept implemented (closing sweep): still waits for B-072-T02 (the decision line missing on CI, cause unexplained)"
   ],
   "dependsOn": [],
   "resources": [
@@ -58,6 +59,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }
