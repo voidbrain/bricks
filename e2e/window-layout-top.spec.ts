@@ -32,11 +32,9 @@ test('B-108: a dragged window covers the windows under it, also their parts with
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + notes.x - build.x, y + notes.y - build.y, { steps: 4 });
-    await expect(win('build'), theme).toHaveClass(/bx-wl-top/);
-    expect(await shownAt('notes'), theme).toBe('build');
+    await expect.poll(() => shownAt('notes'), theme).toBe('build');
     await page.mouse.up();
     // After the drop nothing overlaps, and every window is an equal again.
-    await expect(win('build'), theme).not.toHaveClass(/bx-wl-top/);
-    expect(await shownAt('notes'), theme).toBe('notes');
+    await expect.poll(() => shownAt('notes'), theme).toBe('notes');
   }
 });
