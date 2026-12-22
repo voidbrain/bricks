@@ -4858,6 +4858,61 @@ test.describe('catalogue', () => {
       }
     });
 
+  // F-033-T54: a number on a title line is never cut; the word for done, the hours or the status gives way first.
+  for (const theme of LAYOUT_THEMES)
+    test(`river compact (F-033-T54): a batch's count of steps is never cut, nor a train's checks beside five digits, with return lines and without, stacked or in full, in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river-fit"] bx-river');
+      const click = (at: string) => section.locator(at).evaluate((b: HTMLElement) => b.click());
+      for (const width of [1440, 1366, 1280, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const lines of ['without lines', 'with lines']) {
+          for (const look of ['one look', 'other look']) {
+            await page.waitForTimeout(150);
+            const seen = await river.evaluate((el) => {
+              const cut: string[] = [];
+              const counts = [...el.querySelectorAll('.bx-bb-count')].filter(
+                (n) => n.getClientRects().length,
+              );
+              for (const n of counts) {
+                const head = n.closest('.bx-bb-head')!;
+                const right = head.getBoundingClientRect().right;
+                const end = right - parseFloat(getComputedStyle(head).paddingInlineEnd);
+                for (const part of [n, head.querySelector('.bx-bb-hours')])
+                  if (
+                    part &&
+                    (part.scrollWidth > part.clientWidth ||
+                      part.getBoundingClientRect().right > end + 0.5)
+                  )
+                    cut.push(
+                      `${part.className} ${part.scrollWidth}/${part.clientWidth} ${head.textContent}`,
+                    );
+              }
+              for (const head of el.querySelectorAll('.bx-lb-train .bx-lb-head')) {
+                const words = [...head.querySelector('.bx-lb-name')!.childNodes].find((n) =>
+                  n.textContent!.includes('Train #'),
+                )!;
+                const own = words.textContent!;
+                words.textContent = own.replace(/#\d+/, '#10969');
+                for (const n of head.querySelectorAll('.bx-lb-name, .bx-lb-checks, .bx-lb-time'))
+                  if (n.scrollWidth > n.clientWidth)
+                    cut.push(`${n.className} ${n.scrollWidth}/${n.clientWidth}`);
+                words.textContent = own;
+              }
+              return { counts: counts.length, cut };
+            });
+            expect(seen.counts).toBeGreaterThanOrEqual(width === 390 ? 1 : 6);
+            expect.soft(seen.cut, `${width} ${lines} ${look}`).toEqual([]);
+            await click('[data-stack-all]');
+          }
+          await click('[data-return-lines]');
+        }
+      }
+    });
+
   test('river compact (F-033-T54): no line runs through the head of the steps in no batch, stacked or in full, at 1440 and 390 px @one-theme', async ({
     page,
   }) => {
