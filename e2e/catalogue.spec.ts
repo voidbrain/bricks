@@ -5509,6 +5509,32 @@ test.describe('catalogue', () => {
     expect(lost).toEqual([]);
   });
 
+  test('batch band: on a card under 200 px the count is whole, its first digit never under the status @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const river = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="river-live-size"]`,
+      );
+      await river.evaluate((e: HTMLElement) => (e.style.inlineSize = '1000px'));
+      await river.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      const cut = await river.evaluate((el) =>
+        [...el.querySelectorAll('.bx-bb-count')]
+          .map((c) => ({
+            id: c.closest('[data-batch-id]')!.getAttribute('data-batch-id'),
+            by:
+              c.closest('.bx-bb-meta')!.getBoundingClientRect().left -
+              c.getBoundingClientRect().left,
+          }))
+          .filter((c) => c.by > 0.1),
+      );
+      expect(cut, theme).toEqual([]);
+    }
+  });
+
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
   for (const theme of LAYOUT_THEMES)
     test(`river return lines (F-033-T55): from the card's edge to the batch's, in the gaps and over the now line, off every card and text; words at both ends, on a phone words only; axe in ${theme} @one-theme`, async ({
