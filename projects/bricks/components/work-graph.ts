@@ -59,6 +59,8 @@ export interface WorkGraphLabels {
   /** After the graph's label, naming the Graph / Text list group. */
   view: string;
   select: string;
+  /** F-017-T32: in a checkbox's name, before the number the card was picked in. */
+  picked: string;
   moreActionsFor: string;
   lineFrom: string;
   lineTo: string;
@@ -104,6 +106,7 @@ const ENGLISH: WorkGraphLabels = {
   textList: 'Text list',
   view: 'view',
   select: 'Select',
+  picked: 'picked as',
   moreActionsFor: 'More actions for',
   lineFrom: 'Line from',
   lineTo: 'to',
@@ -295,8 +298,10 @@ const HOVER_GRACE_MS = 150;
                     [item]="stepCard(p.node, p.index)"
                     [ariaLabel]="p.node.ariaLabel ?? null"
                     [selected]="isSelected(p.node.id)"
-                    [selectable]="selectable()"
-                    [menu]="menu()"
+                    [selectable]="selectable() && p.node.selectable !== false"
+                    [menu]="hasMenu(p.node)"
+                    [pickNumber]="pickNumber(p.node.id)"
+                    [pickLabel]="words().picked"
                     [highlight]="cardHighlight(p.node.id)"
                     [role]="roles().get(p.node.id) ?? null"
                     [selectLabel]="words().select"
@@ -388,8 +393,10 @@ const HOVER_GRACE_MS = 150;
                                 [item]="stepCard(n, n.rank - 1)"
                                 [ariaLabel]="n.ariaLabel ?? null"
                                 [selected]="isSelected(n.id)"
-                                [selectable]="selectable()"
-                                [menu]="menu()"
+                                [selectable]="selectable() && n.selectable !== false"
+                                [menu]="hasMenu(n)"
+                                [pickNumber]="pickNumber(n.id)"
+                                [pickLabel]="words().picked"
                                 [selectLabel]="words().select"
                                 [menuLabel]="words().moreActionsFor"
                                 [handleTemplate]="handleTemplate()"
@@ -1020,6 +1027,8 @@ export class BxWorkGraph {
   readonly selectable = input(true);
   /** Show each card's ⋯ menu button. */
   readonly menu = input(true);
+  /** F-017-T32: show, beside each selected card's checkbox, the place it holds in `selectedIds` (1 first). */
+  readonly pickOrder = input(false);
   /** The hovered or focused card's id, or null when the pointer or focus leaves it. */
   readonly nodeFocus = output<string | null>();
   /** The kept focus: a clicked card, kept while the view scrolls; Escape or a click on the empty stage clears it. */
@@ -1404,7 +1413,7 @@ export class BxWorkGraph {
   protected pressStart(ev: PointerEvent, id: string): void {
     this.pressEnd();
     this.pressed = false;
-    if (!this.menu() || ev.pointerType !== 'touch') return;
+    if (!this.menuOf(id) || ev.pointerType !== 'touch') return;
     const timer = setTimeout(() => {
       this.press = null;
       this.pressed = true;
@@ -1426,7 +1435,7 @@ export class BxWorkGraph {
 
   /** F-017-T26: a right click (or the browser's long press) asks for the card's menu when the menu is on. */
   protected contextMenu(ev: MouseEvent, id: string): void {
-    if (!this.menu()) return;
+    if (!this.menuOf(id)) return;
     ev.preventDefault();
     this.pressEnd();
     if (this.pressed) {
@@ -1449,7 +1458,7 @@ export class BxWorkGraph {
       this.focus.set(id);
       return;
     }
-    this.selectionToggle.emit({ id, range: ev.shiftKey });
+    if (this.pickable(id)) this.selectionToggle.emit({ id, range: ev.shiftKey });
   }
 
   /** The stage point under the pointer, in layout pixels whatever the zoom. */
@@ -1487,7 +1496,8 @@ export class BxWorkGraph {
           p.x < box.x + box.width &&
           p.x + p.width > box.x &&
           p.y < box.y + box.height &&
-          p.y + p.height > box.y,
+          p.y + p.height > box.y &&
+          p.node.selectable !== false,
       )
       .map((p) => p.node.id);
     this.lassoSelect.emit({ ids, add: ev.shiftKey });
@@ -1656,6 +1666,28 @@ export class BxWorkGraph {
     return this.selectedIds().includes(id);
   }
 
+  /** F-017-T32: the card's place in `selectedIds` when `pickOrder` is on, else null. */
+  protected pickNumber(id: string): number | null {
+    if (!this.pickOrder()) return null;
+    const at = this.selectedIds().indexOf(id);
+    return at < 0 ? null : at + 1;
+  }
+
+  /** F-017-T32: the graph's menu is on and the node has not turned its own off. */
+  protected hasMenu(node: WorkGraphNode): boolean {
+    return this.menu() && node.menu !== false;
+  }
+
+  /** F-017-T32: false for a card whose node leaves its checkbox out: no click and no lasso picks it. */
+  private pickable(id: string): boolean {
+    return this.nodes().find((n) => n.id === id)?.selectable !== false;
+  }
+
+  private menuOf(id: string): boolean {
+    const node = this.nodes().find((n) => n.id === id);
+    return !!node && this.hasMenu(node);
+  }
+
   protected toggle(ev: MouseEvent, id: string): void {
     this.selectionToggle.emit({ id, range: ev.shiftKey });
   }
@@ -1663,6 +1695,7 @@ export class BxWorkGraph {
   /** The Menu key or Shift+F10 on a card asks for its menu; true when it did. */
   protected menuKey(ev: KeyboardEvent, id: string): boolean {
     if (ev.key !== 'ContextMenu' && !(ev.key === 'F10' && ev.shiftKey)) return false;
+    if (this.nodes().some((n) => n.id === id && n.menu === false)) return false;
     ev.preventDefault();
     this.menuRequest.emit(id);
     return true;

@@ -18,6 +18,7 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
         [threshold]="30"
         tone="warn"
       />
+      <bx-ring-meter label="Week 90% used, 50% expected" text="W" [value]="90" [threshold]="50" tone="warn" />
       <bx-ring-meter label="Month 91% used" text="M" [value]="91" tone="danger" size="sm" />
       <bx-ring-meter label="Opus week usage unknown" text="O" [value]="null" size="sm" />
     </div>

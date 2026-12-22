@@ -101,6 +101,55 @@ test.describe('bx-edit-table (F-067-T01)', () => {
       }
   });
 
+  test('F-067-T04: text and link columns share the free width, number and yes/no columns stay narrow; a phone scrolls the table, not the page', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="edit-table"]').first();
+    // The catalogue gives a sample one narrow column; here it has a page's width, as in a host.
+    await demo.evaluate((el) => (el.style.cssText = 'inline-size: 1360px; max-inline-size: none'));
+    const link = 'https://parts.example/fasteners/bolts/m3x8-button-head-stainless';
+    await demo.getByRole('textbox', { name: 'Source, row 1' }).fill(link);
+    await demo.getByRole('spinbutton', { name: 'Quantity, row 1' }).fill('12345');
+    const read = () =>
+      demo.evaluate((el) => {
+        const table = el.querySelector('table')!;
+        const box = table.parentElement!;
+        const cut = [...table.querySelectorAll<HTMLInputElement>('tbody tr:first-child input')];
+        return {
+          host: el.getBoundingClientRect().width,
+          table: table.getBoundingClientRect().width,
+          columns: [...table.querySelectorAll('th')].map((c) => c.getBoundingClientRect().width),
+          cut: cut.filter((i) => i.scrollWidth > i.clientWidth).length,
+          scrolls: box.scrollWidth > box.clientWidth,
+          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+    const wide = await read();
+    expect(wide.host).toBeGreaterThan(1000);
+    expect(Math.abs(wide.table - wide.host)).toBeLessThan(2);
+    const [part, quantity, source, printed, remove] = wide.columns as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    expect(Math.max(quantity, printed, remove)).toBeLessThan(120);
+    expect(Math.min(part, source)).toBeGreaterThan(300);
+    expect(Math.abs(part - source)).toBeLessThan(20);
+    expect(wide.cut).toBe(0);
+    await demo.evaluate((el) => el.removeAttribute('style'));
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const phone = await read();
+      // A name or a link shows some 20 letters.
+      expect(Math.min(phone.columns[0]!, phone.columns[2]!), `${width}`).toBeGreaterThan(190);
+      expect(phone.scrolls, `${width}`).toBe(true);
+      expect(phone.page, `${width}`).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('fits a 320 px phone: the table scrolls inside its box', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.locator('[data-testid="edit-table"]').first().scrollIntoViewIfNeeded();
