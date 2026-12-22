@@ -13,3 +13,4 @@ export * from './form-card';
 export * from './board-card';
 export * from './list-card';
 export * from './surface-renderer';
+export * from './wiring-board';

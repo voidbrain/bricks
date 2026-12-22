@@ -60,25 +60,25 @@ let nextCheckId = 0;
     @let v = view();
     @let l = words();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
+      <h3 class="bx-owner-check-card-title">{{ v.title }}</h3>
       @if (v.props; as p) {
-        <h4 class="heading">{{ l.commands }}</h4>
-        <ol class="commands">
+        <h4 class="bx-owner-check-card-heading">{{ l.commands }}</h4>
+        <ol class="bx-owner-check-card-commands">
           @for (c of p.commands; track $index; let i = $index) {
             <li>
               <code>{{ c }}</code>
-              <bx-button class="copy" size="sm" [ariaLabel]="copyName(i)" (pressed)="copy(c)">
+              <bx-button class="bx-owner-check-card-copy" size="sm" [ariaLabel]="copyName(i)" (pressed)="copy(c)">
                 {{ l.copy }}
               </bx-button>
             </li>
           }
         </ol>
-        <h4 class="heading">{{ l.expected }}</h4>
-        <p class="expected">{{ p.expected }}</p>
+        <h4 class="bx-owner-check-card-heading">{{ l.expected }}</h4>
+        <p class="bx-owner-check-card-expected">{{ p.expected }}</p>
         <fieldset>
           <legend>{{ l.result }}</legend>
           @for (r of results; track r) {
-            <div class="option">
+            <div class="bx-owner-check-card-option">
               <input
                 type="radio"
                 [id]="uid + '-' + r"
@@ -91,7 +91,7 @@ let nextCheckId = 0;
             </div>
           }
         </fieldset>
-        <div class="field">
+        <div class="bx-owner-check-card-field">
           <label [for]="uid + '-note'">{{ l.note }}</label>
           <textarea
             [id]="uid + '-note'"
@@ -101,33 +101,33 @@ let nextCheckId = 0;
             (input)="note.set($any($event.target).value)"
           ></textarea>
         </div>
-        <bx-button class="send" variant="primary" [disabled]="!answer()" (pressed)="send()">
+        <bx-button class="bx-owner-check-card-send" variant="primary" [disabled]="!answer()" (pressed)="send()">
           {{ l.send }}
         </bx-button>
       } @else {
-        <p class="muted">{{ l.invalid }}</p>
+        <p class="bx-owner-check-card-muted">{{ l.invalid }}</p>
       }
     </bx-card>
   `,
   styles: `
-    .title {
+    .bx-owner-check-card-title {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .heading {
+    .bx-owner-check-card-heading {
       margin: 0;
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-medium);
       color: var(--bx-text-muted);
     }
-    .commands {
+    .bx-owner-check-card-commands {
       display: grid;
       gap: var(--bx-space-2);
       margin: 0;
       padding-inline-start: var(--bx-space-5);
     }
-    .commands li {
+    .bx-owner-check-card-commands li {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -145,7 +145,7 @@ let nextCheckId = 0;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-    .expected {
+    .bx-owner-check-card-expected {
       margin: 0;
       font-size: var(--bx-font-size-md);
     }
@@ -164,7 +164,7 @@ let nextCheckId = 0;
       font-size: var(--bx-font-size-md);
       font-weight: var(--bx-font-weight-medium);
     }
-    .option {
+    .bx-owner-check-card-option {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
@@ -176,7 +176,7 @@ let nextCheckId = 0;
       block-size: 18px;
       margin: 0;
     }
-    .field {
+    .bx-owner-check-card-field {
       display: grid;
       gap: var(--bx-space-1);
       font-size: var(--bx-font-size-sm);
@@ -191,7 +191,7 @@ let nextCheckId = 0;
       color: var(--bx-control-fg);
       font: inherit;
     }
-    .muted {
+    .bx-owner-check-card-muted {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);

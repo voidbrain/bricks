@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-017-T30",
+  "parent": "F-017",
+  "title": "bx-work-graph treemap: a light group keeps its steps visible",
+  "goal": "Fix the SHOULD finding of #459's review on F-017-T24's treemapDrill",
+  "status": "closed",
+  "acceptance": [
+    "A group whose slice is shorter than its 24-unit head still shows its tiles (a minimum group height or a head that shrinks); the head never spills past the group box; unit test with a 1 h group out of 15 h in a horizontal split, committed failing first",
+    "2026-12-22, closed (derived closing, F-034-T02): #478 merged 2026-12-17 and #557 merged 2026-12-21, on green CI; validation automated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 478,
+      "note": "recorded"
+    },
+    {
+      "pr": 557,
+      "note": "opened by NERV"
+    },
+    {
+      "pr": 594,
+      "note": "derived closing 2026-12-22"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-062",
+  "kind": "bug",
+  "title": "bx-work-graph treemap: each step card fills only the top of its tile",
+  "priority": "P3",
+  "opened": "2026-12-15",
+  "reviewed": "2026-12-15"
+}

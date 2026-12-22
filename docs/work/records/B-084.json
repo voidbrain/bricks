@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-084",
+  "kind": "bug",
+  "title": "Browser catalogue shards time out under load: 9 different tests failed across 4 PRs on 2026-12-18",
+  "priority": "P2",
+  "opened": "2026-12-18",
+  "reviewed": "2026-12-18"
+}

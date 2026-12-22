@@ -65,6 +65,10 @@ export const ICONS = {
     'M15 11l2 2 4-4',
   ],
   'night-run': ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+  // F-033-T38: a night slot's actions in bx-calendar (𖣂 NERV F-221-T03): Pause, Stop, Resume.
+  pause: ['M8 5v14', 'M16 5v14'],
+  stop: ['M6 6h12v12H6z'],
+  play: ['M7 4l13 8-13 8z'],
   // F-033-T25: the owner's session in bx-calendar's planner, a face as NERV's approved mock.
   face: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M9 10h.01', 'M15 10h.01', 'M9 15h6'],
   'day-off': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M5.6 5.6l12.8 12.8'],
@@ -97,6 +101,49 @@ export const ICONS = {
   // F-033-T24: a band's step ticks (𖣂 NERV F-181-T33's mock): the step now a filled dot, a step to do an empty circle.
   dot: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z', 'M12 12h.01'],
   circle: ['M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z'],
+  // F-058-T01: action rows on bx-timeline, one icon per agent action kind (𖣂 NERV:F-216's job panel).
+  read: ['M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z', 'M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+  write: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M12 11v6', 'M9 14h6'],
+  terminal: ['M3 5h18v14H3z', 'M7 10l3 2-3 2', 'M12 15h5'],
+  'test-pass': [
+    'M9 3h6',
+    'M10 3v5l-5 10a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-10V3',
+    'M9 15l2 2 4-4',
+  ],
+  'test-fail': [
+    'M9 3h6',
+    'M10 3v5l-5 10a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-10V3',
+    'M10 13l4 4',
+    'M14 13l-4 4',
+  ],
+  commit: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M3 12h5', 'M16 12h5'],
+  'pull-request': [
+    'M6 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M6 7v10',
+    'M6 17a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M18 17a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+    'M18 17V9a2 2 0 0 0-2-2h-4',
+    'M14 5l-2 2 2 2',
+  ],
+  thinking: ['M7 15a4 4 0 0 1 0-8a5 5 0 0 1 9.6-1.2A4 4 0 0 1 17 15z', 'M8 19h.01', 'M5 21h.01'],
+  waiting: [
+    'M6 3h12',
+    'M6 21h12',
+    'M7 3c0 5 10 5 10 9s-10 4-10 9',
+    'M17 3c0 5-10 5-10 9s10 4 10 9',
+  ],
+  // F-056-T02: the drawing tools of bx-tool-palette (🗿 Clay's board, owner 2026-12-13); lasso is F-054-T05's, below.
+  pointer: ['M5 3l5 17 2.5-7.5L20 10z'],
+  line: ['M5 19L19 5'],
+  arrow: ['M5 19L19 5', 'M10 5h9v9'],
+  rectangle: ['M4 6h16v12H4z'],
+  ellipse: ['M12 6c4.4 0 8 2.7 8 6s-3.6 6-8 6-8-2.7-8-6 3.6-6 8-6z'],
+  text: ['M5 5h14', 'M12 5v14', 'M9 19h6'],
+  pan: ['M12 3v18', 'M3 12h18', 'M9 6l3-3 3 3', 'M9 18l3 3 3-3', 'M6 9l-3 3 3 3', 'M18 9l3 3-3 3'],
+  zoom: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z', 'M20 20l-4-4', 'M11 8v6', 'M8 11h6'],
+  // F-033-T36: a waiting PR cell on the river (𖣂 NERV F-181-T46's mock): a clock face.
+  clock: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7v5l3 2'],
   // F-054-T05: the board's freehand lasso tool (🗿 Clay's tool palette): a loop of rope with its tail.
   lasso: [
     'M12 4c4.4 0 8 2.2 8 5s-3.6 5-8 5s-8-2.2-8-5s3.6-5 8-5z',

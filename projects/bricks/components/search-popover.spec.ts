@@ -64,7 +64,7 @@ describe('BxSearchPopover', () => {
     type('river');
     expect(box.getAttribute('aria-expanded')).toBe('true');
     expect(fixture.componentInstance.query()).toBe('river');
-    const groups = [...el.querySelectorAll('[role="group"] .group-heading')].map((g) =>
+    const groups = [...el.querySelectorAll('[role="group"] .bx-listbox-group-heading')].map((g) =>
       g.textContent?.trim(),
     );
     expect(groups).toEqual(['Records (1)', 'Steps (3)']);
@@ -83,7 +83,7 @@ describe('BxSearchPopover', () => {
     type('river');
     const options = () =>
       [...el.querySelectorAll('[role="option"]')].map((o) =>
-        o.querySelector('.label')?.textContent?.trim(),
+        o.querySelector('.bx-listbox-label')?.textContent?.trim(),
       );
     expect(options()).toEqual([
       '🧱 F-10 Search the river',
@@ -142,8 +142,12 @@ describe('BxSearchPopover', () => {
     expect(fieldButtons[0]!.getAttribute('aria-pressed')).toBe('false');
 
     const projectButtons = el.querySelectorAll('[role="group"][aria-label="Projects"] button');
-    expect(projectButtons[1]!.textContent?.trim()).toBe('🧱');
-    expect(projectButtons[1]!.getAttribute('aria-label')).toBe('Bricks');
+    // B-024-T01 (requirement changed): the icon is hidden and the name is visually hidden text, no aria-label.
+    expect(projectButtons[1]!.querySelector('[aria-hidden="true"]')!.textContent?.trim()).toBe(
+      '🧱',
+    );
+    expect(projectButtons[1]!.querySelector('.bx-sr-only')!.textContent?.trim()).toBe('Bricks');
+    expect(projectButtons[1]!.hasAttribute('aria-label')).toBe(false);
     expect(projectButtons[1]!.getAttribute('title')).toBe('Bricks');
     (projectButtons[1] as HTMLButtonElement).click();
     fixture.detectChanges();

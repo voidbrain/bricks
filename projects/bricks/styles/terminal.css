@@ -1,0 +1,8 @@
+/* F-037-T01: the xterm.js emulator's own layout rules (its helper textarea, rows, cursor and scroll area), for bx-terminal. */
+@import '@xterm/xterm/css/xterm.css';
+/* The emulator's helper textarea is invisible (opacity 0, off screen) but keeps the browser's field colours, light in
+   a dark scheme: it takes the terminal's own instead, so no light control sits in a dark theme (B-037-T01). */
+bx-terminal .xterm .xterm-helper-textarea {
+  background: transparent;
+  color: inherit;
+}

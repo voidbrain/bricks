@@ -56,7 +56,7 @@ function setup() {
 describe('BxDataTable (F-003-T06)', () => {
   it('B-009: the scroll region takes keyboard focus and carries the table label', () => {
     const { el } = setup();
-    const scroll = el.querySelector<HTMLElement>('.scroll')!;
+    const scroll = el.querySelector<HTMLElement>('.bx-data-table-scroll')!;
     expect(scroll.getAttribute('tabindex')).toBe('0');
     expect(scroll.getAttribute('role')).toBe('region');
     expect(scroll.getAttribute('aria-label')).toBe('Relays');
@@ -277,22 +277,24 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     );
 
     // Icon cell: icon + accessible name + hover title
-    const iconCell = el.querySelector<HTMLElement>('.icon-cell')!;
+    const iconCell = el.querySelector<HTMLElement>('.bx-data-table-icon-cell')!;
     expect(iconCell.getAttribute('title')).toBe('Bricks');
     expect(iconCell.textContent).toContain('Bricks');
 
     // Mark cell: ✓ for fine, ✗ for overdue, with accessible word
-    const marks = [...el.querySelectorAll<HTMLButtonElement>('.mark-btn')];
+    const marks = [...el.querySelectorAll<HTMLButtonElement>('.bx-data-table-mark-btn')];
     expect(marks[0].textContent).toContain('✓');
     expect(marks[0].textContent).toContain('fine');
     expect(marks[1].textContent).toContain('✗');
     expect(marks[1].textContent).toContain('Overdue');
 
     // Link cell
-    expect(el.querySelector<HTMLAnchorElement>('a.link')?.getAttribute('href')).toBe('#bricks');
+    expect(el.querySelector<HTMLAnchorElement>('a.bx-data-table-link')?.getAttribute('href')).toBe(
+      '#bricks',
+    );
 
     // Action cell emits { rowId, columnId, actionId }
-    el.querySelector<HTMLButtonElement>('.action')!.click();
+    el.querySelector<HTMLButtonElement>('.bx-data-table-action')!.click();
     expect(f.componentInstance.actions).toEqual([
       { rowId: 'bricks', columnId: 'act', actionId: 'accept' },
     ]);
@@ -331,7 +333,7 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     expect(el.querySelector('[data-testid="bx-dt-panel"]')).toBeNull();
     el.querySelector<HTMLButtonElement>('thead th:first-child button')!.click();
     f.detectChanges();
-    expect(el.querySelector('.icon-cell')?.getAttribute('title')).toBe('Bricks');
+    expect(el.querySelector('.bx-data-table-icon-cell')?.getAttribute('title')).toBe('Bricks');
     // Cover sorting on mark, link, actions columns
     for (const i of [2, 3, 4]) {
       el.querySelector<HTMLButtonElement>(`thead th:nth-child(${i}) button`)!.click();
@@ -372,11 +374,13 @@ describe('BxDataTable rich cells, header hints and in-place row panel (F-006-T15
     const ef = TestBed.createComponent(ExtraHost);
     ef.detectChanges();
     const eel: HTMLElement = ef.nativeElement;
-    expect(eel.querySelector('.hint-head')?.getAttribute('title')).toBe('Plain hinted header');
-    expect(eel.querySelector('.mark')?.textContent).toContain('?');
-    expect(eel.querySelector('.mark-btn')?.textContent).toContain('•');
-    expect(eel.querySelector('a.link')?.getAttribute('target')).toBe('_blank');
-    eel.querySelector<HTMLButtonElement>('button.select')!.click();
+    expect(eel.querySelector('.bx-data-table-hint-head')?.getAttribute('title')).toBe(
+      'Plain hinted header',
+    );
+    expect(eel.querySelector('.bx-data-table-mark')?.textContent).toContain('?');
+    expect(eel.querySelector('.bx-data-table-mark-btn')?.textContent).toContain('•');
+    expect(eel.querySelector('a.bx-data-table-link')?.getAttribute('target')).toBe('_blank');
+    eel.querySelector<HTMLButtonElement>('button.bx-data-table-select')!.click();
     ef.detectChanges();
     expect(eel.querySelector('[data-testid="bx-dt-panel"]')?.textContent).toContain('r1');
   });
@@ -412,7 +416,7 @@ describe('BxDataTable icon first cell opens the row panel (F-006-T16)', () => {
     expect(button).not.toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(button.getAttribute('title')).toBe('Relay');
-    expect(button.querySelector('.sr-only')!.textContent!.trim()).toBe('Relay');
+    expect(button.querySelector('.bx-data-table-sr-only')!.textContent!.trim()).toBe('Relay');
     expect(button.querySelector('[aria-hidden="true"]')!.textContent).toBe('🛰');
     button.click();
     f.detectChanges();
@@ -423,7 +427,7 @@ describe('BxDataTable icon first cell opens the row panel (F-006-T16)', () => {
     expect(el.querySelector('[data-testid="bx-dt-panel"]')).toBeNull();
     // A row that is not expandable keeps its icon cell plain.
     expect(rows[1].querySelector('td button')).toBeNull();
-    expect(rows[1].querySelector('.icon-cell')).not.toBeNull();
+    expect(rows[1].querySelector('.bx-data-table-icon-cell')).not.toBeNull();
   });
 });
 
@@ -477,19 +481,19 @@ describe('BxDataTable area cell (F-044-T01)', () => {
     ]);
     fixture.detectChanges();
     const cell = el.querySelector('tbody tr td')!;
-    const square = cell.querySelector<HTMLElement>('.area-square')!;
+    const square = cell.querySelector<HTMLElement>('.bx-data-table-area-square')!;
     expect(square).not.toBeNull();
     expect(square.getAttribute('aria-hidden')).toBe('true');
     expect(square.style.background).toContain('--bx-series-orange');
     expect(cell.textContent!.trim()).toBe('Web');
     // The square comes before the text.
-    expect(cell.firstElementChild?.classList.contains('area-cell')).toBe(true);
-    expect(cell.querySelector('.area-cell')!.firstElementChild).toBe(square);
+    expect(cell.firstElementChild?.classList.contains('bx-data-table-area-cell')).toBe(true);
+    expect(cell.querySelector('.bx-data-table-area-cell')!.firstElementChild).toBe(square);
     headerButton('Relay').click();
     fixture.detectChanges();
     expect(names()).toEqual(['Core', 'Web']);
     // Other cells stay plain text.
-    expect(el.querySelectorAll('tbody .area-square').length).toBe(2);
+    expect(el.querySelectorAll('tbody .bx-data-table-area-square').length).toBe(2);
     expect(el.querySelector('tbody tr td:nth-child(3)')!.textContent!.trim()).toBe('2');
   });
 });
@@ -521,7 +525,7 @@ describe('BxDataTable group rows that fold (F-003-T09)', () => {
     const names = () =>
       [...el.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td')!.textContent!.trim());
     const chevron = (name: string) =>
-      el.querySelector<HTMLButtonElement>(`tbody button.fold[aria-label="${name}"]`)!;
+      el.querySelector<HTMLButtonElement>(`tbody button.bx-data-table-fold[aria-label="${name}"]`)!;
     const headerButton = (label: string) =>
       [...el.querySelectorAll<HTMLButtonElement>('thead button')].find((b) =>
         b.textContent!.includes(label),
@@ -531,7 +535,7 @@ describe('BxDataTable group rows that fold (F-003-T09)', () => {
 
   it('a group row gets a named chevron button with aria-expanded; other rows get none', () => {
     const { el, chevron } = setupGroups();
-    expect(el.querySelectorAll('tbody button.fold').length).toBe(2);
+    expect(el.querySelectorAll('tbody button.bx-data-table-fold').length).toBe(2);
     const hill = chevron('Hill');
     expect(hill.getAttribute('type')).toBe('button');
     expect(hill.getAttribute('aria-expanded')).toBe('true');
@@ -608,7 +612,9 @@ describe('BxDataTable group row fold names (B-071-T01)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const names = () =>
-      [...el.querySelectorAll('tbody button.fold')].map((b) => b.getAttribute('aria-label'));
+      [...el.querySelectorAll('tbody button.bx-data-table-fold')].map((b) =>
+        b.getAttribute('aria-label'),
+      );
     return { fixture, names };
   }
 
@@ -634,7 +640,7 @@ describe('BxDataTable area cell colour token (F-044-T02)', () => {
       { id: 'c', cells: { name: { kind: 'area', label: 'Bad', colorToken: 'red; x: y' } } },
     ]);
     fixture.detectChanges();
-    const squares = [...el.querySelectorAll<HTMLElement>('tbody .area-square')];
+    const squares = [...el.querySelectorAll<HTMLElement>('tbody .bx-data-table-area-square')];
     expect(squares.length).toBe(3);
     expect(squares[0]!.style.background).toBe('var(--app-area-3)');
     expect(squares[1]!.style.background).toContain('--bx-series-blue');
@@ -687,7 +693,9 @@ describe('BxDataTable meter cell (F-044-T03)', () => {
     expect(meter.getAttribute('aria-valuemax')).toBe('10');
     expect(cell.textContent!.trim()).toBe('90 %');
     // The number comes after the bar, as text.
-    expect(cell.querySelector('.meter-cell')!.lastElementChild!.textContent!.trim()).toBe('90 %');
+    expect(
+      cell.querySelector('.bx-data-table-meter-cell')!.lastElementChild!.textContent!.trim(),
+    ).toBe('90 %');
     const colored = el.querySelectorAll<HTMLElement>('tbody bx-meter')[2]!;
     expect(colored.style.getPropertyValue('--tone')).toBe('var(--app-area-2)');
     expect(
@@ -714,7 +722,7 @@ describe('BxDataTable meter cell (F-044-T03)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const groupRow = el.querySelector('tbody tr')!;
-    expect(groupRow.querySelector('button.fold')).not.toBeNull();
+    expect(groupRow.querySelector('button.bx-data-table-fold')).not.toBeNull();
     expect(groupRow.querySelector('bx-meter')!.getAttribute('aria-label')).toBe(
       'Hill: 2 of 4 done',
     );
@@ -770,7 +778,62 @@ describe('BxDataTable short cells stay on one line (B-046-T01)', () => {
     const space = cells.map((td) => getComputedStyle(td).whiteSpace);
     expect(space).toEqual(['nowrap', 'normal', 'nowrap', 'nowrap', 'nowrap']);
     expect(getComputedStyle(cells[1]!).inlineSize).toBe('100%');
-    expect(getComputedStyle(el.querySelector('.actions')!).flexWrap).toBe('nowrap');
+    expect(getComputedStyle(el.querySelector('.bx-data-table-actions')!).flexWrap).toBe('nowrap');
+  });
+});
+
+describe('BxDataTable column options: nowrap, emphasis, muted (F-003-T12)', () => {
+  const OPTION_COLUMNS = [
+    { id: 'id', label: 'ID', nowrap: true },
+    { id: 'title', label: 'Title', emphasis: true },
+    { id: 'note', label: 'Note', muted: true },
+    { id: 'act', label: 'Actions', nowrap: true },
+  ] as readonly TableColumn[];
+  const OPTION_ROWS: readonly TableRow[] = [
+    {
+      id: 'r1',
+      cells: {
+        id: 'F-181',
+        title: 'Gap in the summary',
+        note: 'seen twice',
+        act: { kind: 'actions', actions: [{ id: 'open', label: 'Open the full gap record' }] },
+      },
+    },
+  ];
+
+  function setupOptions() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.columns.set(OPTION_COLUMNS);
+    fixture.componentInstance.rows.set(OPTION_ROWS);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    return { el, cells: [...el.querySelectorAll<HTMLElement>('tbody td')] };
+  }
+
+  it('a column takes nowrap, emphasis and muted, marked on its head and its cells', () => {
+    const { el, cells } = setupOptions();
+    expect(cells.map((td) => td.hasAttribute('data-nowrap'))).toEqual([true, false, false, true]);
+    expect(cells.map((td) => td.hasAttribute('data-emphasis'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(cells.map((td) => td.hasAttribute('data-muted'))).toEqual([false, false, true, false]);
+    const heads = [...el.querySelectorAll<HTMLElement>('thead th')];
+    expect(heads.map((th) => th.hasAttribute('data-emphasis'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('a nowrap cell never breaks, and an action button keeps its label on one line', () => {
+    const { cells } = setupOptions();
+    expect(getComputedStyle(cells[0]!).whiteSpace).toBe('nowrap');
+    const button = cells[3]!.querySelector<HTMLElement>('.bx-data-table-action')!;
+    expect(getComputedStyle(button).whiteSpace).toBe('nowrap');
   });
 });
 
@@ -844,6 +907,103 @@ describe('BxDataTable order column and the default order (B-047-T01)', () => {
   });
 });
 
+describe('BxDataTable action accessible name (F-044-T04)', () => {
+  it('an action with a name keeps its label as the visible text and takes the name as its accessible name; without one nothing changes', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'radio',
+        cells: {
+          name: 'Radio',
+          queue: {
+            kind: 'actions',
+            actions: [
+              { id: 'open', label: 'Open', name: 'Open Radio' },
+              { id: 'check', label: 'Check' },
+            ],
+          },
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const [open, check] = [
+      ...el.querySelectorAll<HTMLButtonElement>('tbody .bx-data-table-action'),
+    ];
+    expect(open!.textContent!.trim()).toBe('Open');
+    expect(open!.getAttribute('aria-label')).toBe('Open Radio');
+    expect(check!.textContent!.trim()).toBe('Check');
+    expect(check!.hasAttribute('aria-label')).toBe(false);
+  });
+});
+
+describe('BxDataTable text cell with a hint and marks (F-044-T05)', () => {
+  it('shows its label, keeps the hint as its title and a hidden line, and names each mark after the text', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.rows.set([
+      {
+        id: 'radio',
+        cells: {
+          name: 'Radio',
+          channel: {
+            kind: 'text',
+            label: 'late Dec – early Jan',
+            hint: '28 Dec 2026 – 3 Jan 2027, 7 days',
+            marks: [{ glyph: '🧑', name: 'waits on the owner' }],
+          },
+          queue: '1',
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const cell = el.querySelector<HTMLElement>('tbody tr td:nth-child(2)')!;
+    const text = cell.querySelector<HTMLElement>('.bx-data-table-text-cell')!;
+    expect(text.getAttribute('title')).toBe('28 Dec 2026 – 3 Jan 2027, 7 days');
+    const hidden = [...cell.querySelectorAll('.bx-data-table-sr-only')].map((s) =>
+      s.textContent!.trim(),
+    );
+    expect(hidden).toEqual(['28 Dec 2026 – 3 Jan 2027, 7 days', 'waits on the owner']);
+    const mark = cell.querySelector<HTMLElement>('.bx-data-table-text-mark')!;
+    expect(mark.getAttribute('title')).toBe('waits on the owner');
+    expect(mark.querySelector('[aria-hidden="true"]')!.textContent!.trim()).toBe('🧑');
+    // The mark comes after the text, not inside the date.
+    expect(text.textContent!.trim().startsWith('late Dec – early Jan')).toBe(true);
+    expect(text.lastElementChild).toBe(mark);
+  });
+
+  it('without a hint or marks draws as a string cell does', () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.selectable.set(true);
+    fixture.componentInstance.rows.set([
+      {
+        id: 'a',
+        cells: { name: { kind: 'text', label: 'Pine' }, channel: { kind: 'text', label: 'ch-1' } },
+      },
+      { id: 'b', cells: { name: 'Pine', channel: 'ch-1' } },
+    ]);
+    fixture.detectChanges();
+    const [a, b] = [...el.querySelectorAll('tbody tr')];
+    expect(a!.innerHTML).toBe(b!.innerHTML);
+  });
+
+  it('sorts by its label unless the row sort says otherwise', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: { kind: 'text', label: 'early Jan' } } },
+      {
+        id: 'b',
+        cells: { name: { kind: 'text', label: 'late Dec' } },
+        sort: { name: '2026-12-28' },
+      },
+      { id: 'c', cells: { name: { kind: 'text', label: 'mid Dec', hint: '14 Dec' } } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    // The hidden hint follows the label in the cell's text.
+    expect(names()).toEqual(['late Dec', 'early Jan', 'mid Dec 14 Dec']);
+  });
+});
+
 describe('BxDataTable icon cell tone (F-042-T02)', () => {
   it('an icon cell with a chart tone draws a hidden swatch before the icon; the name stays its words', () => {
     const { fixture, el } = setup();
@@ -855,14 +1015,16 @@ describe('BxDataTable icon cell tone (F-042-T02)', () => {
       { id: 'b', cells: { name: { kind: 'icon', icon: '📡', name: 'Antenna' }, queue: '2' } },
     ]);
     fixture.detectChanges();
-    const [toned, plain] = [...el.querySelectorAll('tbody tr td:first-child .icon-cell')];
-    const swatch = toned!.querySelector<HTMLElement>('.icon-tone')!;
+    const [toned, plain] = [
+      ...el.querySelectorAll('tbody tr td:first-child .bx-data-table-icon-cell'),
+    ];
+    const swatch = toned!.querySelector<HTMLElement>('.bx-data-table-icon-tone')!;
     expect(swatch).not.toBeNull();
     expect(swatch.getAttribute('aria-hidden')).toBe('true');
     expect(swatch.style.background).toBe('var(--bx-series-neutral)');
     expect(toned!.firstElementChild).toBe(swatch);
     expect(toned!.textContent!.replace('🛰', '').trim()).toBe('Relay');
-    expect(plain!.querySelector('.icon-tone')).toBeNull();
+    expect(plain!.querySelector('.bx-data-table-icon-tone')).toBeNull();
   });
 });
 
@@ -920,15 +1082,20 @@ describe('BxDataTable icon column heads and centred marks (F-044-T06)', () => {
     const { th } = setupIcons();
     const rules = th(1);
     expect(rules.querySelector('bx-icon svg')).not.toBeNull();
-    expect(rules.querySelector('.sr-only')!.textContent!.trim()).toBe('Keep the rules working');
+    expect(rules.querySelector('.bx-data-table-sr-only')!.textContent!.trim()).toBe(
+      'Keep the rules working',
+    );
     const ci = th(2);
     expect(ci.querySelector('bx-icon')).toBeNull();
-    expect(ci.querySelector('.head-icon')!.textContent!.trim()).toBe('⚙');
-    expect(ci.querySelector('.head-icon')!.getAttribute('aria-hidden')).toBe('true');
+    expect(ci.querySelector('.bx-data-table-head-icon')!.textContent!.trim()).toBe('⚙');
+    expect(ci.querySelector('.bx-data-table-head-icon')!.getAttribute('aria-hidden')).toBe('true');
     // No visible label text outside the screen-reader and tooltip parts.
     for (const head of [rules, ci]) {
       const shown = [...head.querySelectorAll('*')]
-        .filter((n) => !n.closest('.sr-only, .head-tip, [aria-hidden="true"]'))
+        .filter(
+          (n) =>
+            !n.closest('.bx-data-table-sr-only, .bx-data-table-head-tip, [aria-hidden="true"]'),
+        )
         .flatMap((n) => [...n.childNodes].filter((c) => c.nodeType === 3))
         .map((t) => t.textContent!.trim())
         .join('');
@@ -938,17 +1105,19 @@ describe('BxDataTable icon column heads and centred marks (F-044-T06)', () => {
 
   it("the head's name and hint show in a tooltip on hover and focus, and the hint describes it", () => {
     const { el, th } = setupIcons();
-    const tip = th(1).querySelector<HTMLElement>('.head-tip')!;
+    const tip = th(1).querySelector<HTMLElement>('.bx-data-table-head-tip')!;
     expect(tip.getAttribute('aria-hidden')).toBe('true');
     expect(tip.textContent).toContain('Keep the rules working');
     expect(tip.textContent).toContain('still catch what they should');
-    const button = th(1).querySelector<HTMLButtonElement>('button.sort')!;
+    const button = th(1).querySelector<HTMLButtonElement>('button.bx-data-table-sort')!;
     const hint = el.querySelector(`#${button.getAttribute('aria-describedby')}`)!;
     expect(hint.textContent!.trim()).toContain('still catch what they should');
     // A head that does not sort takes focus itself, so the tooltip shows from the keyboard too.
-    const ciHead = th(2).querySelector<HTMLElement>('.hint-head')!;
+    const ciHead = th(2).querySelector<HTMLElement>('.bx-data-table-hint-head')!;
     expect(ciHead.getAttribute('tabindex')).toBe('0');
-    expect(ciHead.querySelector('.head-tip')!.textContent).toContain('The last run on main');
+    expect(ciHead.querySelector('.bx-data-table-head-tip')!.textContent).toContain(
+      'The last run on main',
+    );
   });
 
   it('Escape anywhere hides a shown tooltip until the head loses focus or the pointer leaves', () => {
@@ -970,16 +1139,16 @@ describe('BxDataTable icon column heads and centred marks (F-044-T06)', () => {
     fixture.componentInstance.columns = [{ id: 'name', label: 'Project', icon: 'record' }];
     fixture.detectChanges();
     const head = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-      'thead .hint-head',
+      'thead .bx-data-table-hint-head',
     )!;
     expect(head.getAttribute('tabindex')).toBe('0');
     expect(head.hasAttribute('aria-describedby')).toBe(false);
-    expect(head.querySelector('.head-tip')!.textContent!.trim()).toBe('Project');
+    expect(head.querySelector('.bx-data-table-head-tip')!.textContent!.trim()).toBe('Project');
   });
 
   it('an icon head still sorts', () => {
     const { fixture, el, th } = setupIcons();
-    th(1).querySelector<HTMLButtonElement>('button.sort')!.click();
+    th(1).querySelector<HTMLButtonElement>('button.bx-data-table-sort')!.click();
     fixture.detectChanges();
     expect(th(1).getAttribute('aria-sort')).toBe('ascending');
     const names = [...el.querySelectorAll('tbody tr')].map((tr) =>

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-092",
+  "kind": "bug",
+  "title": "Dependabot alerts 6 and 7 (dompurify 3.4.17, SAFE_FOR_TEMPLATES bypass) have no fix: monaco-editor 0.58.0 pins and vendors the vulnerable copy",
+  "priority": "P2",
+  "opened": "2026-12-21",
+  "reviewed": "2026-12-21"
+}

@@ -101,6 +101,42 @@ export interface GanttNavLabels {
 const NAV_LABELS: GanttNavLabels = { previous: 'Previous', today: 'Today', next: 'Next' };
 
 /**
+ * F-029-T12: the Gantt's own words, English by default, so a page in another language shows none of them in English.
+ * `zoom`, `navigation` and `view` follow `label` in the names of the control groups.
+ */
+export interface GanttLabels {
+  /** Each zoom level's word; `GANTT_ZOOMS`' English word when absent. */
+  readonly zoomLevels: Partial<Record<GanttZoom, string>>;
+  readonly zoom: string;
+  readonly navigation: string;
+  readonly view: string;
+  /** The view switch: the chart and its table fallback. */
+  readonly timeline: string;
+  readonly table: string;
+  /** The head of the label column over the chart. */
+  readonly axis: string;
+  /** The table's column heads. */
+  readonly group: string;
+  readonly item: string;
+  readonly start: string;
+  readonly end: string;
+}
+
+const LABELS: GanttLabels = {
+  zoomLevels: {},
+  zoom: 'zoom',
+  navigation: 'navigation',
+  view: 'view',
+  timeline: 'Timeline',
+  table: 'Table',
+  axis: 'Group / Item',
+  group: 'Group',
+  item: 'Item',
+  start: 'Start',
+  end: 'End',
+};
+
+/**
  * F-029-T05: the words of a move; English by default. `{item}` is the moving bar's label or group's name, `{target}`
  * the bar or group it lands before, or the group it lands at the end of.
  */
@@ -189,22 +225,23 @@ function formatDay(day: number): string {
           <span class="bx-gantt-title">{{ label() }}</span>
         }
         <div class="bx-gantt-controls">
-          <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' zoom'">
+          <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' ' + words().zoom">
             @for (z of zooms; track z.id) {
               <button
                 type="button"
                 class="bx-gantt-btn"
-                [class.active]="zoom() === z.id"
+                [class.bx-gantt-active]="zoom() === z.id"
                 [attr.aria-pressed]="zoom() === z.id"
                 [attr.data-gantt-zoom]="z.id"
                 (click)="zoom.set(z.id)"
               >
-                {{ z.label }}
+                {{ words().zoomLevels[z.id] ?? z.label }}
               </button>
             }
           </div>
           @if (zoom() !== 'all') {
-            <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' navigation'">
+            <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' ' + words().navigation"
+            >
               @for (key of navKeys; track key) {
                 <button type="button" class="bx-gantt-btn" [attr.data-gantt-nav]="key" (click)="move(key)">
                   {{ navWords()[key] }}
@@ -212,26 +249,26 @@ function formatDay(day: number): string {
               }
             </div>
           }
-          <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' view'">
+          <div class="bx-gantt-group" role="group" [attr.aria-label]="label() + ' ' + words().view">
             <button
               type="button"
               class="bx-gantt-btn"
-              [class.active]="display() === 'chart'"
+              [class.bx-gantt-active]="display() === 'chart'"
               [attr.aria-pressed]="display() === 'chart'"
               data-testid="bx-gantt-view-chart"
               (click)="display.set('chart')"
             >
-              Timeline
+              {{ words().timeline }}
             </button>
             <button
               type="button"
               class="bx-gantt-btn"
-              [class.active]="display() === 'table'"
+              [class.bx-gantt-active]="display() === 'table'"
               [attr.aria-pressed]="display() === 'table'"
               data-testid="bx-gantt-view-table"
               (click)="display.set('table')"
             >
-              Table
+              {{ words().table }}
             </button>
           </div>
           <ng-content select="[bx-gantt-actions]" />
@@ -250,7 +287,7 @@ function formatDay(day: number): string {
             [class.bx-gantt-dragging]="!!moving()"
           >
             <div class="bx-gantt-axis">
-              <span class="bx-gantt-axis-label">Group / Item</span>
+              <span class="bx-gantt-axis-label">{{ words().axis }}</span>
               <div class="bx-gantt-track bx-gantt-ticks">
                 @for (tick of ticks(); track tick.day) {
                   <span class="bx-gantt-tick" [style.left.%]="tick.pct">{{ tick.label }}</span>
@@ -308,14 +345,14 @@ function formatDay(day: number): string {
                 <div class="bx-gantt-track">
                   @if (isCollapsed(g.name)) {
                     <span
-                      class="bx-gantt-bar summary"
+                      class="bx-gantt-bar bx-gantt-summary"
                       data-testid="bx-gantt-summary"
                       [class.bx-gantt-area]="!!g.area"
                       [attr.data-area-pattern]="g.area?.pattern ?? null"
                       [style.--bx-gantt-area]="g.area ? areaColor(g.area) : null"
                       [style.left.%]="barLeft(g.from)"
                       [style.width.%]="barWidth(g.from, g.to)"
-                      [attr.title]="g.label + ': ' + g.start + ' – ' + g.end"
+                      [attr.title]="g.label + ': ' + dateText(g.start) + ' – ' + dateText(g.end)"
                     >
                       {{ g.label }} ({{ g.items.length }})
                     </span>
@@ -411,7 +448,8 @@ function formatDay(day: number): string {
                             [style.left.%]="barLeft(item.from)"
                           >
                             <span class="bx-gantt-popover-text">{{ item.detail || item.label }}</span>
-                            <span class="bx-gantt-popover-dates">{{ item.start }} – {{ item.end }}</span>
+                            <span class="bx-gantt-popover-dates">{{ dateText(item.start) }} – {{ dateText(item.end) }}</span
+                            >
                           </span>
                         }
                       }
@@ -444,7 +482,7 @@ function formatDay(day: number): string {
                     data-testid="bx-gantt-marker"
                     [attr.data-kind]="m.kind ?? 'milestone'"
                   >
-                    {{ m.kind === 'goal' ? '◆' : '●' }} {{ m.label }} ({{ m.date }})
+                    {{ m.kind === 'goal' ? '◆' : '●' }} {{ m.label }} ({{ dateText(m.date) }})
                   </span>
                 }
               </div>
@@ -456,10 +494,10 @@ function formatDay(day: number): string {
           <table class="bx-gantt-table" data-testid="bx-gantt-table" [attr.aria-label]="label()">
             <thead>
               <tr>
-                <th scope="col">Group</th>
-                <th scope="col">Item</th>
-                <th scope="col">Start</th>
-                <th scope="col">End</th>
+                <th scope="col">{{ words().group }}</th>
+                <th scope="col">{{ words().item }}</th>
+                <th scope="col">{{ words().start }}</th>
+                <th scope="col">{{ words().end }}</th>
               </tr>
             </thead>
             <tbody>
@@ -475,8 +513,8 @@ function formatDay(day: number): string {
                       {{ item.label }}
                     </button>
                   </td>
-                  <td>{{ item.start }}</td>
-                  <td>{{ item.end }}</td>
+                  <td>{{ dateText(item.start) }}</td>
+                  <td>{{ dateText(item.end) }}</td>
                 </tr>
               }
             </tbody>
@@ -524,7 +562,7 @@ function formatDay(day: number): string {
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
     }
-    .bx-gantt-btn.active {
+    .bx-gantt-btn.bx-gantt-active {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
@@ -659,7 +697,7 @@ function formatDay(day: number): string {
       background: var(--bx-gantt-area);
     }
     .bx-gantt-swatch[data-area-pattern='stripe'],
-    .bx-gantt-bar.summary.bx-gantt-area[data-area-pattern='stripe'] {
+    .bx-gantt-bar.bx-gantt-summary.bx-gantt-area[data-area-pattern='stripe'] {
       background-image: repeating-linear-gradient(
         0deg,
         transparent 0 4px,
@@ -667,19 +705,19 @@ function formatDay(day: number): string {
       );
     }
     .bx-gantt-swatch[data-area-pattern='diag'],
-    .bx-gantt-bar.summary.bx-gantt-area[data-area-pattern='diag'] {
+    .bx-gantt-bar.bx-gantt-summary.bx-gantt-area[data-area-pattern='diag'] {
       background-image: repeating-linear-gradient(
         45deg,
         transparent 0 4px,
         color-mix(in srgb, var(--bx-surface) 25%, transparent) 4px 6px
       );
     }
-    .bx-gantt-bar.summary.bx-gantt-area {
+    .bx-gantt-bar.bx-gantt-summary.bx-gantt-area {
       border-color: var(--bx-gantt-area);
       background-color: var(--bx-gantt-area);
       color: var(--bx-on-status, var(--bx-on-accent));
     }
-    .bx-gantt-bar.summary {
+    .bx-gantt-bar.bx-gantt-summary {
       position: absolute;
       top: 4px;
       min-block-size: 24px;
@@ -919,6 +957,9 @@ export class BxGantt {
   readonly navLabels = input<Partial<GanttNavLabels>>({});
   protected readonly navWords = computed(() => ({ ...NAV_LABELS, ...this.navLabels() }));
   protected readonly navKeys = NAV_KEYS;
+  /** F-029-T12: the Gantt's other words (zoom levels, view switch, axis and table heads). */
+  readonly labels = input<Partial<GanttLabels>>({});
+  protected readonly words = computed(() => ({ ...LABELS, ...this.labels() }));
   /** Sideways scroll not yet worth a whole day. */
   private wheelRest = 0;
 
@@ -1002,7 +1043,11 @@ export class BxGantt {
         map.set(item.group, {
           name: item.group,
           label: item.groupLabel ?? item.group,
-          area: order ? withToken(workGraphAreaStyle(item.group, order), item) : null,
+          // F-029-T12: only a group that is an area (its key in areaOrder) draws an area colour, taken from its
+          // item's colorKey (the group key when absent); a queue, step or Now row draws none.
+          area: order?.includes(item.group)
+            ? withToken(workGraphAreaStyle(item.colorKey ?? item.group, order), item)
+            : null,
           items: [{ ...item, startDay, endDay, from, to }],
           startDay,
           endDay,
@@ -1127,6 +1172,21 @@ export class BxGantt {
       timeZone: 'UTC',
     });
     return `${group} ${this.endLabel()} ${date}`;
+  }
+
+  /** F-029-T12: a date in the locale's words, with its time when it has one ("7 dic 2026, 09:00"). */
+  protected dateText(iso: string): string {
+    const time = timeOfDay(iso);
+    return new Date(parseDay(iso) * DAY_MS + Math.round((time ?? 0) * DAY_MS)).toLocaleString(
+      this.locale(),
+      {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        ...(time === null ? {} : { hour: '2-digit', minute: '2-digit' }),
+        timeZone: 'UTC',
+      },
+    );
   }
 
   /** The end of the group's last day, on the track. */

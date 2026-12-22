@@ -23,7 +23,7 @@ export interface FilterDefinition {
   selector: 'bx-filter-bar',
   imports: [BxFormField, BxInput, BxSelect],
   template: `
-    <div class="filters">
+    <div class="bx-filter-bar-filters">
       @for (filter of filters(); track filter.id) {
         <bx-form-field [label]="filter.label">
           @if (filter.kind === 'select') {
@@ -48,7 +48,7 @@ export interface FilterDefinition {
       display: block;
       min-inline-size: 0;
     }
-    .filters {
+    .bx-filter-bar-filters {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
       gap: var(--bx-filter-bar-gap);

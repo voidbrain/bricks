@@ -65,7 +65,7 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(true);
     host.dispatchEvent(new MouseEvent('mouseleave'));
     await fixture.whenStable();
-    button('plain').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    button('plain').dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
     await fixture.whenStable();
     expect(tip('plain').hasAttribute('hidden')).toBe(false);
     button('plain').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
