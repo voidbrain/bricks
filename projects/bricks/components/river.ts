@@ -1604,6 +1604,13 @@ export function riverAllLinks(
       flex: none;
       margin-inline-start: auto;
     }
+    /* F-033-T44: as the approved drawing, the runner stands at the right end, right before the ⋯. */
+    .bx-rv-head-meta {
+      margin-inline-start: auto;
+    }
+    .bx-rv-head .bx-rv-head-meta ~ .bx-rv-more {
+      margin-inline-start: 0;
+    }
     /* F-033-T44: the status is a second line of the head. It stands in the room already under the head, so a head
        with a status is as tall as one without and no card moves; the ⋯ keeps its own place on the first line. */
     .bx-rv-head:has(.bx-rv-status) {
