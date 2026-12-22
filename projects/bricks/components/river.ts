@@ -2779,8 +2779,9 @@ export class BxRiver {
   protected backQuiet(l: LineEnds): boolean {
     return this.looked(l).quiet;
   }
+  /** Only the line itself, not every line of a card: all are as thick else (F-033-T55). */
   protected backLit(l: LineEnds): boolean {
-    return this.looked(l).lit;
+    return this.lineAt().split('\n').includes(this.lineId(l));
   }
   /** B-106-T03: a line of the river is pointed at: every arrow of the landing board steps back. */
   readonly arrowsQuiet = computed(() => {
