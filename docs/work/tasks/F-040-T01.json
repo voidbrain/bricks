@@ -4,7 +4,7 @@
   "parent": "F-040",
   "title": "The UI baseline (project-harness F-139-T04) once a harness release carries it",
   "goal": "Bricks runs the current harness rules and tools",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-D): 34 copied or adapted files behind v12.4.0; code-scanning alert #1 in the copied tools/work-usage.mjs is project-harness:B-142",
     "APPLY.md, \"Reconciling\": copied files from the the current release tag (12.7.0 or later) tag, adapted files reconciled by hand from the template diff, project overrides kept and marked; .harness.json version of that release",
@@ -14,7 +14,8 @@
     "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (hand-built controls and token maps outside the library's own parts); its check runs in CI and the counts can only go down",
     "The lander lands in trains by default (project-harness:B-152, 12.7.0)",
     "2026-12-11: narrowed (review of bricks#260): the reconcile to 13.0.0 with built views, landing in trains and the code-scanning alert #1 fix landed in B-032-T01 (bricks#260); what remains is the UI baseline, project-harness F-139-T04, not in v13.0.0",
-    "2026-12-13: project-harness:F-140-T01 met (externalMet): closed and shipped in Harness 13.0.0, which bricks runs (2026-12-13 gap review proposal 4, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))"
+    "2026-12-13: project-harness:F-140-T01 met (externalMet): closed and shipped in Harness 13.0.0, which bricks runs (2026-12-13 gap review proposal 4, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))",
+    "2026-12-22, implemented with the reconcile to 14.13.0 (F-092-T01, content of #620): project-harness:B-205-T01 stops counting roles in comments and selectors, so node tools/check-conventions.mjs --baseline wrote docs/ui-baseline.json at 6 instead of 12 (tool-palette.ts 4 and icon-button.ts 2 were only text) and conventions.uiReconciled says 14.13.0, total 6, previous 12. An old baseline file fails check:conventions; a missing or old uiReconciled is reported by check:freshness"
   ],
   "dependsOn": [
     "project-harness:F-140-T01"
