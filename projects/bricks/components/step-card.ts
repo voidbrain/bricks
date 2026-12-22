@@ -12,7 +12,6 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
-import { BxBadge } from './badge';
 import { BxIcon } from './icon';
 import type { WorkGraphAreaStyle, WorkGraphNodeState } from './work-graph-layout';
 import type { WorkGraphHighlight, WorkGraphRole } from './work-graph';
@@ -104,7 +103,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
  */
 @Component({
   selector: 'bx-step-card',
-  imports: [BxBadge, NgTemplateOutlet, BxIcon],
+  imports: [NgTemplateOutlet, BxIcon],
   template: `
     <div
       class="bx-sc"
@@ -162,7 +161,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
               (click)="onToggle($event)"
             />
             @if (pickNumber()) {
-              <bx-badge class="bx-sc-pick" aria-hidden="true">{{ pickNumber() }}</bx-badge>
+              <span class="bx-sc-pick" aria-hidden="true">{{ pickNumber() }}</span>
             }
           }
           @if (menu()) {
@@ -596,6 +595,11 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       margin: 0;
       accent-color: var(--bx-accent);
       cursor: pointer;
+    }
+    .bx-sc-pick {
+      padding-inline: 2px;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-sc-more {
       display: inline-grid;

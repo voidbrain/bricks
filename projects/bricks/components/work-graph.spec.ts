@@ -1212,12 +1212,13 @@ describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () =
     expect(card(el, 'C').querySelector('.bx-sc-pick')).toBeNull();
   });
 
-  it('draws the pick number as a bx-badge, hidden from screen readers (the checkbox says it)', () => {
+  // 𖣂 NERV's look, the one the owner knows: plain bold text, no badge.
+  it('draws the pick number as plain text beside the checkbox, hidden from screen readers (the checkbox says it)', () => {
     const f = TestBed.createComponent(PickHost);
     f.detectChanges();
-    const badge = card(f.nativeElement, 'C').querySelector('bx-badge.bx-sc-pick')!;
-    expect(badge).not.toBeNull();
-    expect(badge.getAttribute('aria-hidden')).toBe('true');
+    const number = card(f.nativeElement, 'C').querySelector('.bx-sc-check + .bx-sc-pick')!;
+    expect(number.tagName).toBe('SPAN');
+    expect(number.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('never selects a card whose checkbox is off: not by a Ctrl or Shift click, not by the lasso', () => {

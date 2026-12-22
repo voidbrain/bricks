@@ -7397,8 +7397,8 @@ test.describe('catalogue', () => {
         const card = (id: string) => graph.locator(`.bx-wg-node[data-node-id="${id}"]`);
         await card('S-03').getByRole('checkbox').check();
         await card('S-02').getByRole('checkbox').check();
-        await expect(card('S-03').locator('bx-badge.bx-sc-pick')).toHaveText('1');
-        await expect(card('S-02').locator('bx-badge.bx-sc-pick')).toHaveText('2');
+        await expect(card('S-03').locator('.bx-sc-pick')).toHaveText('1');
+        await expect(card('S-02').locator('.bx-sc-pick')).toHaveText('2');
         await expect(card('S-02').getByRole('checkbox')).toHaveAccessibleName(
           'Select S-02 Build core, picked as 2',
         );
