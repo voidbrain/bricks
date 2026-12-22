@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "After a drag that ends in pointercancel, Enter or Space on the title bar minimises the panel; unit test committed failing first",
-    "The title button names what it controls (aria-controls) and tells that arrow keys move the panel"
+    "The title button names what it controls (aria-controls) and tells that arrow keys move the panel",
+    "2026-12-22: ships in the 0.40.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -39,6 +40,10 @@
     {
       "pr": 593,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 595,
+      "note": "0.40.0 release"
     }
   ],
   "areas": [
