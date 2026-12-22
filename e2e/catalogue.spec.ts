@@ -225,6 +225,9 @@ async function openTheme(page: Page, theme: string): Promise<void> {
   ).toHaveCount(1);
 }
 
+/** The variant preview: every sample once more, in the switcher's choice. */
+const PREVIEW = '[data-testid="variant-preview"]';
+
 /** B-084-T02: the tag, in the title, of a test that opens its own themes with `openTheme`. */
 const ONE_THEME = '@one-theme';
 
@@ -264,7 +267,9 @@ test.describe('catalogue', () => {
         'best-practice',
       ]);
       const results = await (
-        section === null ? builder.exclude('section.theme') : builder.include(section)
+        section === null
+          ? builder.exclude('section.theme').exclude(PREVIEW)
+          : builder.include(section)
       ).analyze();
       return results.violations.map(
         (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -280,8 +285,22 @@ test.describe('catalogue', () => {
         const section = page.locator(`section[data-bx-theme="${theme}"]`);
         expect(await section.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS])).toEqual([]);
       });
+    // B-084-T12: the variant preview is a sixth set of samples: with it the page around took 63.9 s of its 120 s on CI
+    // (run 51126596971). It opens alone here; the whole page below still compares its ids and landmarks with the rest.
+    test('the variant preview @one-theme', async ({ page }) => {
+      await openTheme(page, 'variant');
+      await expect(
+        page.locator(`${PREVIEW} cat-status-card-in-the-pages-words-section`),
+      ).toHaveCount(1);
+      expect(await wholePageViolations(page, PREVIEW)).toEqual([]);
+    });
     test('the page around the theme sections', async ({ page }) => {
       expect(await wholePageViolations(page, null)).toEqual([]);
+      const across = await new AxeBuilder({ page })
+        .include(PREVIEW)
+        .withRules(['duplicate-id-aria', 'landmark-unique', 'landmark-no-duplicate-main'])
+        .analyze();
+      expect(across.violations.map((v) => v.id)).toEqual([]);
     });
   });
 
