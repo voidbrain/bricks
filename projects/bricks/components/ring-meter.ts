@@ -90,7 +90,7 @@ const optionalNumber = (v: unknown): number | null =>
     }
     /* B-098-T01: the surface shows on both sides of the tick, so it reads on the arc in any tone. */
     .bx-ring-meter-gap {
-      stroke: var(--bx-surface);
+      stroke: var(--bx-meter-gap, var(--bx-surface));
       stroke-width: 5;
     }
     .bx-ring-meter-mark {
