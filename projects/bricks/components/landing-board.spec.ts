@@ -1,37 +1,60 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { landingArrows } from './landing-arrows';
 import { BxLandingBoard, type LandingLander } from './landing-board';
+import { BxRiver, type RiverTrain } from './river';
 
-// F-033-T43: the landing board: a lander row and a train row, one card per repository, trains under their lander.
+// F-033-T43, reworked by F-033-T49 to the layout the owner approved 2026-12-22: one lander card per repository, its
+// trains stacked above it, arrows up from the river's own queue columns.
+const words = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
 function train(id: string, label: string): LandingLander['trains'][number] {
   return {
     id,
     label,
     state: 'running',
+    expectedMerge: '~11:20',
     prs: [
-      { label: '#1', state: 'passed' },
+      { label: '#1', state: 'passed', from: 'Queue A' },
       { label: '#2', state: 'running', checksDone: 2, checksTotal: 5 },
     ],
-    jobs: [{ name: 'check', state: 'running' }],
+    jobs: [
+      { name: 'check', state: 'passed' },
+      { name: 'build', state: 'running' },
+    ],
   };
 }
 
 const landers: readonly LandingLander[] = [
   {
-    id: 'ra',
-    repository: 'repo-a',
-    queues: ['Queue A', 'Queue B'],
-    waiting: [{ label: '#9', why: 'checks running' }],
-    trains: [train('t1', 'train #1'), train('t2', 'train #2')],
-    noTrain: 'no train yet',
+    id: 'red',
+    repository: 'repo-red',
+    mark: '◆',
+    queues: ['Queue A', 'Queue B', 'Queue D'],
+    waiting: [
+      { label: '#9', why: 'checks 9 of 14', state: 'running', from: 'Queue A' },
+      { label: '#8', why: 'in review' },
+    ],
+    trains: [train('t1', 'Train 1'), train('t2', 'Train 2')],
+    noTrain: 'No train yet',
   },
   {
-    id: 'rb',
-    repository: 'repo-b',
+    id: 'blue',
+    repository: 'repo-blue',
     queues: ['Queue B'],
     waiting: [],
+    trains: [{ ...train('t3', 'Train 3'), state: 'failed', jobs: [], expectedMerge: undefined }],
+    noTrain: 'No train yet',
+  },
+  {
+    id: 'green',
+    repository: 'repo-green',
+    queues: ['Queue A', 'Queue C'],
+    waiting: [{ label: '#5', why: 'sent back', state: 'failed' }],
     trains: [],
-    noTrain: 'no train yet: 5 PRs waiting on checks',
+    noTrain: 'No train yet',
+    noTrainReason: '1 PR waits for its checks',
   },
 ];
 
@@ -43,90 +66,186 @@ function make(inputs: Record<string, unknown>) {
 }
 
 describe('BxLandingBoard', () => {
-  it('draws one lander card and one train card per repository, the trains under their lander', () => {
-    const el: HTMLElement = make({ queues: ['Queue A', 'Queue B'], landers }).nativeElement;
-    const repos = el.querySelectorAll('.bx-lb-repo');
-    expect(repos.length).toBe(2);
-    for (const repo of Array.from(repos)) {
-      const rows = Array.from(repo.querySelectorAll('section')).map((s) => s.dataset['row']);
-      expect(rows).toEqual(['landers', 'trains']);
-    }
+  it('draws one lander per repository with its trains above it, the nearest landing first', () => {
+    const el: HTMLElement = make({ landers }).nativeElement;
+    const repos = [...el.querySelectorAll('[data-repo]')];
+    expect(repos.map((r) => r.getAttribute('data-repo'))).toEqual(['red', 'blue', 'green']);
+    for (const repo of repos)
+      expect([...repo.querySelectorAll('section')].map((s) => s.dataset['row'])).toEqual([
+        'trains',
+        'landers',
+      ]);
+    expect(
+      [...repos[0]!.querySelectorAll('[data-train-id]')].map((t) =>
+        t.getAttribute('data-train-id'),
+      ),
+    ).toEqual(['t1', 't2']);
   });
 
-  it('holds 0, 1 or n trains in a repository card, with its PRs and checks in words', () => {
-    const el: HTMLElement = make({ queues: ['Queue A', 'Queue B'], landers }).nativeElement;
-    expect(el.querySelectorAll('[data-repo="ra"] [data-train-id]').length).toBe(2);
-    const text = el.querySelector('[data-repo="ra"]')?.textContent ?? '';
-    expect(text).toContain('checks 2 of 5');
-    expect(text).toContain('check');
-    expect(text).toContain('checks running');
+  it("says a lander's PRs, where each comes from and why it waits, and how many wait", () => {
+    const el: HTMLElement = make({ landers }).nativeElement;
+    const lander = el.querySelector('[data-repo="red"] [data-row="landers"]')!;
+    expect(words(lander.querySelector('.bx-lb-head'))).toBe('◆ repo-red 2 waiting');
+    expect([...lander.querySelectorAll('li')].map(words)).toEqual([
+      '#9 Queue A checks 9 of 14',
+      '#8 in review',
+    ]);
+    expect([...lander.querySelectorAll('li')].map((r) => r.getAttribute('data-state'))).toEqual([
+      'running',
+      'waiting',
+    ]);
+    expect(words(el.querySelector('[data-repo="blue"] [data-row="landers"] .bx-lb-head'))).toBe(
+      'repo-blue',
+    );
+  });
+
+  it("says a train's checks and merge time beside its name, with a meter of its jobs", () => {
+    const el: HTMLElement = make({ landers }).nativeElement;
+    const t1 = el.querySelector('[data-train-id="t1"]')!;
+    expect(words(t1.querySelector('.bx-lb-head'))).toBe('Train 1 checks 1 of 2 · ~11:20');
+    expect(t1.querySelector('bx-meter')?.getAttribute('aria-valuetext')).toBe('checks 1 of 2');
+    expect([...t1.querySelectorAll('li')].map(words)).toEqual([
+      '#1 Queue A passed',
+      '#2 checks 2 of 5',
+    ]);
+    const t3 = el.querySelector('[data-train-id="t3"]')!;
+    expect(words(t3.querySelector('.bx-lb-head'))).toBe('Train 3 failed');
+    expect(t3.querySelector('bx-meter')).toBeNull();
   });
 
   it('says why a repository has no train, in the host words', () => {
-    const el: HTMLElement = make({ queues: ['Queue A', 'Queue B'], landers }).nativeElement;
-    const empty = el.querySelector('[data-repo="rb"] [data-row="trains"]');
-    expect(empty?.getAttribute('data-empty')).toBe('');
-    expect(empty?.textContent).toContain('no train yet: 5 PRs waiting on checks');
+    const el: HTMLElement = make({ landers }).nativeElement;
+    const none = el.querySelector('[data-repo="green"] [data-empty]');
+    expect(words(none)).toBe('No train yet 1 PR waits for its checks');
   });
 
-  it('draws an arrow from each queue to each lander its PRs went to (many to many)', () => {
-    const el: HTMLElement = make({ queues: ['Queue A', 'Queue B'], landers }).nativeElement;
-    // A to repo-a; B to repo-a and repo-b.
-    expect(el.querySelectorAll('.bx-lb-arrows line').length).toBe(3);
-  });
-
-  it('shows neither card for a repository with no lander, and nothing with no landers', () => {
-    const el: HTMLElement = make({ queues: ['Queue A'], landers: [] }).nativeElement;
-    expect(el.querySelector('.bx-lb-card')).toBeNull();
-    expect(el.querySelector('svg')).toBeNull();
-  });
-
-  it('says "fed by" the queues in words, and uses the host labels', () => {
+  it('has no row of queue names; outside a river it says the queues in words, with no queue arrow', () => {
     const el: HTMLElement = make({
-      queues: ['Queue A', 'Queue B'],
       landers,
       labels: { fedBy: 'riceve da', board: 'Bacheca' },
     }).nativeElement;
-    expect(el.querySelector('[data-repo="ra"] .bx-lb-from')?.textContent).toContain(
-      'riceve da Queue A, Queue B',
-    );
+    const from = el.querySelector('[data-repo="red"] .bx-lb-from')!;
+    expect(words(from)).toBe('riceve da Queue A, Queue B, Queue D');
+    expect(from.classList.contains('bx-sr-only')).toBe(false);
+    expect(el.querySelector('[data-arrow="queue"]')).toBeNull();
     expect(el.getAttribute('aria-label')).toBe('Bacheca');
   });
 
-  // B-093 (for 𖣂 NERV:F-238-T04): the repository name is a heading at the level the host's page needs.
-  it('names each repository in a heading, level 4 unless the host sets another', () => {
-    const f = make({ queues: ['Queue A', 'Queue B'], landers });
-    const el: HTMLElement = f.nativeElement;
-    const levels = () =>
-      [...el.querySelectorAll('.bx-lb-name')].map((h) => [
-        h.getAttribute('role'),
-        h.getAttribute('aria-level'),
-        h.textContent?.trim(),
-      ]);
-    expect(levels()).toEqual([
-      ['heading', '4', 'repo-a'],
-      ['heading', '4', 'repo-b'],
-    ]);
-    f.componentRef.setInput('headingLevel', 2);
-    f.detectChanges();
-    expect(levels().map((l) => l[1])).toEqual(['2', '2']);
-    expect(el.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
+  it('draws nothing with no landers', () => {
+    const el: HTMLElement = make({ landers: [] }).nativeElement;
+    expect(el.children.length).toBe(0);
   });
 
-  it('puts a space on each side of the middle dot in every line, and after its icon (B-093)', () => {
-    const el: HTMLElement = make({ queues: ['Queue A', 'Queue B'], landers }).nativeElement;
-    const lines = (sel: string) =>
-      [...el.querySelectorAll(`[data-repo="ra"] ${sel}`)].map((n) =>
-        n.textContent?.replace(/\s+/g, ' ').trim(),
-      );
-    expect(lines('[data-row="landers"] li')).toEqual(['#9 · checks running']);
-    expect(lines('[data-train-id="t1"] .bx-lb-train-head')).toEqual(['train #1 · running']);
-    expect(lines('[data-train-id="t1"] li')).toEqual([
-      '#1 · passed',
-      '#2 · checks 2 of 5',
-      'check · running',
+  // B-093 (for 𖣂 NERV:F-238-T04): the repository name is a heading at the level the host's page needs.
+  it('names each repository in a heading, level 4 unless the host sets another from 2 to 6', () => {
+    const f = make({ landers });
+    const levels = () =>
+      [...(f.nativeElement as HTMLElement).querySelectorAll('[role="heading"]')].map((h) => [
+        h.getAttribute('aria-level'),
+        words(h),
+      ]);
+    expect(levels()).toEqual([
+      ['4', '◆ repo-red'],
+      ['4', 'repo-blue'],
+      ['4', 'repo-green'],
     ]);
-    const icon = el.querySelector('[data-train-id="t1"] li bx-icon')!;
-    expect(icon.nextSibling?.textContent).toMatch(/^\s+$/);
+    for (const [given, drawn] of [
+      [2, '2'],
+      ['5', '5'],
+      [9, '4'],
+      ['x', '4'],
+      [undefined, '4'],
+    ] as const) {
+      f.componentRef.setInput('headingLevel', given);
+      f.detectChanges();
+      expect(levels()[0]![0], String(given)).toBe(drawn);
+    }
+  });
+});
+
+@Component({
+  imports: [BxLandingBoard, BxRiver],
+  template: `
+    <bx-river [queues]="queues" [batches]="[]" [trains]="trains" nowLabel="now">
+      <bx-landing-board bx-river-landing [landers]="landers()" />
+    </bx-river>
+  `,
+})
+class RiverHost {
+  readonly queues = ['Queue A', { name: 'Queue B', start: 'tomorrow' }, 'Queue C', 'Queue D'];
+  readonly trains: readonly RiverTrain[] = [train('t1', 'Train 1')];
+  readonly landers = signal(landers);
+}
+
+// F-033-T49: the board replaces the river's Landing zone, and stands between the past and the now line.
+describe('BxLandingBoard in a river (F-033-T49)', () => {
+  it('takes the place of the Landing zone while it has a lander, and gives it back', () => {
+    const f = TestBed.createComponent(RiverHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const slot = () => el.querySelector<HTMLElement>('.bx-rv-landing-slot')!;
+    expect(el.querySelector('[data-zone="landing"]')).toBeNull();
+    expect(getComputedStyle(slot()).display).not.toBe('none');
+    f.componentInstance.landers.set([]);
+    f.detectChanges();
+    expect(el.querySelector('[data-zone="landing"]')).not.toBeNull();
+    expect(getComputedStyle(slot()).display).toBe('none');
+  });
+
+  it('says "fed by" to a screen reader only where the arrows show it', () => {
+    const f = TestBed.createComponent(RiverHost);
+    f.componentInstance.landers.set([landers[0]!, { ...landers[1]!, queues: ['Queue Z'] }]);
+    f.detectChanges();
+    const hidden = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-lb-from')].map((p) =>
+      p.classList.contains('bx-sr-only'),
+    );
+    expect(hidden).toEqual([true, false]);
+  });
+});
+
+describe('landingArrows (F-033-T49)', () => {
+  const heads = new Map(
+    ['A', 'B', 'C', 'D'].map((q, i) => [q, { x: 100 + 300 * i, width: 200, top: 200 }] as const),
+  );
+  const at = (i: number, queues: string[]) => ({ x: 100 + 300 * i, bottom: 100, queues });
+
+  it('goes straight up from the queue below a lander, and over a lane of its own from the others', () => {
+    const arrows = landingArrows([at(0, ['A', 'C']), at(1, ['B']), at(2, ['A'])], heads);
+    expect(arrows.map((a) => [a.lander, a.queue])).toEqual([
+      [0, 'A'],
+      [0, 'C'],
+      [1, 'B'],
+      [2, 'A'],
+    ]);
+    expect(arrows[0]!.points).toEqual([
+      [100, 200],
+      [100, 100],
+    ]);
+    expect(arrows[2]!.points).toEqual([
+      [400, 200],
+      [400, 100],
+    ]);
+    const lane = (i: number) => arrows[i]!.points[1]![1];
+    for (const i of [1, 3]) {
+      expect(lane(i)).toBeGreaterThan(100);
+      expect(lane(i)).toBeLessThan(200);
+      expect(arrows[i]!.points[0]![1]).toBe(200);
+      expect(arrows[i]!.points.at(-1)![1]).toBe(100);
+    }
+    expect(lane(1)).not.toBe(lane(3));
+  });
+
+  it('never leaves a column on the centre line another lander is entered by, nor two landers on one x', () => {
+    const all = [0, 1, 2, 3].map((i) => at(i, ['A', 'B', 'C', 'D']));
+    const starts = landingArrows(all, heads).map((a) => [a.queue, a.points[0]![0]] as const);
+    for (const q of heads.keys()) {
+      const xs = starts.filter(([name]) => name === q).map(([, x]) => x);
+      expect(new Set(xs).size).toBe(4);
+      for (const x of xs) expect(Math.abs(x - heads.get(q)!.x)).toBeLessThan(100);
+    }
+  });
+
+  it('leaves out a queue the river has no column for', () => {
+    expect(landingArrows([at(0, ['Z'])], heads)).toEqual([]);
   });
 });

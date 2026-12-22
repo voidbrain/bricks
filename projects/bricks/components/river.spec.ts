@@ -2194,18 +2194,19 @@ class LandingSlotHost {
   readonly whatIf = signal<RiverWhatIf | null>(null);
 }
 
-// F-033-T49 (for 𖣂 NERV:F-238-T04): a host's landing board under the queues, before "Not in a batch yet".
+// F-033-T49 (for 𖣂 NERV:F-238-T04): a host's landing board between the past and the now line (owner 2026-12-22).
 describe('BxRiver landing slot (F-033-T49)', () => {
-  it('places the content after every queue band and before the pool', () => {
+  it('places the content above the now line, in no zone of its own', () => {
     const f = TestBed.createComponent(LandingSlotHost);
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     const slot = el.querySelector('[bx-river-landing]')!;
     const follows = (a: Element, b: Element) =>
       !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    for (const id of ['r', 'f'])
-      expect(follows(el.querySelector(`[data-batch-id="${id}"]`)!, slot), id).toBe(true);
-    expect(follows(slot, el.querySelector('bx-river-pool')!)).toBe(true);
+    expect(follows(el.querySelector('[data-zone="past"]')!, slot)).toBe(true);
+    expect(follows(slot, el.querySelector('.bx-rv-now')!)).toBe(true);
+    // A screen reader does not hear it as part of the past or the future.
+    expect(slot.closest('[data-zone]')).toBeNull();
   });
 
   it('draws the board once in the what-if side by side, on the what-if side', () => {
