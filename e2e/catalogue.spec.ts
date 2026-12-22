@@ -3940,10 +3940,14 @@ test.describe('catalogue', () => {
       );
     };
 
-    test('river lines (B-040, B-049, F-033-T16): side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths, every theme, 1440 and 320 px', async ({
-      page,
-    }) => {
-      for (const theme of LAYOUT_THEMES) {
+    const LINES =
+      'side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths';
+    // One test per theme, and the narrow one apart: together they took 18.7 s under load.
+    for (const theme of LAYOUT_THEMES)
+      test(`river lines (B-040, B-049, F-033-T16): ${LINES}, in ${theme} at 1440 px @one-theme`, async ({
+        page,
+      }) => {
+        await openTheme(page, theme);
         const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await river.scrollIntoViewIfNeeded();
         await check(river);
@@ -3952,12 +3956,19 @@ test.describe('catalogue', () => {
         await expect(
           river.locator('.bx-wg-line.bx-dependency-lines-lit .bx-wg-edge').first(),
         ).toHaveCSS('stroke-width', '2.5px');
-      }
+      });
+
+    test(`river lines (B-040, B-049, F-033-T16): ${LINES}, at 320 px, axe @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, THEMES[0]!);
+      const river = page.locator(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`);
+      await river.scrollIntoViewIfNeeded();
+      await river.getByRole('button', { name: /^B·1, in attesa, .*Queue B$/ }).click();
       await page.setViewportSize({ width: 320, height: 800 });
-      const narrow = page.locator(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`);
-      await narrow.scrollIntoViewIfNeeded();
-      await expect(narrow.locator('.bx-wg-line').first()).toBeAttached();
-      await check(narrow);
+      await river.scrollIntoViewIfNeeded();
+      await expect(river.locator('.bx-wg-line').first()).toBeAttached();
+      await check(river);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${THEMES[0]}"] [data-testid="river"]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
