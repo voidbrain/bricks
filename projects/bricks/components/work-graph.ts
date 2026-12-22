@@ -680,14 +680,14 @@ const HOVER_GRACE_MS = 150;
 
     <!-- F-017-T22: a tree or list row offers the card menu and, on an open row, the move buttons, like a card. -->
     <ng-template #rowActions let-node>
-      @if (menu() || (movable() && node.state !== 'done')) {
+      @if (hasMenu(node) || (movable() && node.state !== 'done')) {
         <span class="bx-wg-row-actions">
-          @if (menu()) {
+          @if (hasMenu(node)) {
             <button
               type="button"
               class="bx-sc-more bx-wg-row-more"
               aria-haspopup="menu"
-              [attr.aria-label]="words().moreActionsFor + ' ' + node.id + ' ' + nameOf(node)"
+              [attr.aria-label]="words().moreActionsFor + ' ' + node.id + ' ' + node.label"
               (click)="menuRequest.emit(node.id)"
             >
               <bx-icon name="more" />

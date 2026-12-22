@@ -89,16 +89,9 @@ import { CatalogueState } from '../catalogue-state';
       [label]="'Work by lane (' + key() + ')'"
       [nodes]="s.workGraphLaneNodes"
       [edges]="[]"
-      [movable]="true"
-      [rowTemplate]="workGraphRowBody"
-      (move)="s.workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
-      (menuRequest)="s.workGraphBoardEvent.set('menuRequest: ' + $event)"
     />
-    <ng-template #workGraphRowBody let-n>
-      <span>{{ n.remainingHours }} h left</span>
-    </ng-template>
     <p class="hint">
-      A board: each head shows the host's hours after its words; fold a row or column head to its count (the fold is kept by the host), each folded cell a recap that unfolds it; merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; each card is the full step card, with its checkbox, menu and move buttons.
+      A board: each head shows the host's hours after its words; fold a row or column head to its count (the fold is kept by the host), each folded cell a recap that unfolds it; merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; each card is the full step card, with its checkbox, menu and move buttons; as a list or a tree, each row has the host's words, its menu and its move buttons.
     </p>
     <p>
       <button
@@ -140,7 +133,9 @@ import { CatalogueState } from '../catalogue-state';
       (selectionToggle)="s.workGraphBoardEvent.set('selectionToggle: ' + $event.id)"
       [matrixHeadTemplate]="workGraphBoardHead"
       [matrixFoldTemplate]="workGraphBoardRecap"
+      [rowTemplate]="workGraphRowBody"
     />
+    <ng-template #workGraphRowBody let-n>{{ n.remainingHours }} h left</ng-template>
     <ng-template #workGraphBoardHead let-nodes>
       <span class="hint">{{ s.workGraphHours(nodes) }} h</span>
     </ng-template>
