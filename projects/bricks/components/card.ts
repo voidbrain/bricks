@@ -16,7 +16,8 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
  * comes from component tokens (`--bx-card-title`, `--bx-card-header-bg`, `--bx-card-header-fg`); eva fills it as a bar.
  * With `fill` the card takes its parent's height, its body scrolls inside it, and a child marked `bx-card-grow` comes
  * after the rest of the body and takes the height left (F-006-T19). With `quiet` the head is a plain line: the title in
- * sentence case, its meta on the right, no bar, no rule, the page's letter spacing reset (F-033-T29).
+ * sentence case, its meta on the right, no bar, no rule, the page's letter spacing reset (F-033-T29). A page sets the
+ * title's size with `--bx-card-title-size` on the card or an ancestor; it defaults to `--bx-font-size-sm` (F-033-T46).
  */
 @Component({
   selector: 'bx-card',
@@ -85,7 +86,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       margin: 0;
       color: var(--bx-card-title);
       font-family: var(--bx-font-display);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-card-title-size, var(--bx-font-size-sm));
       font-weight: var(--bx-font-weight-bold);
       letter-spacing: 0.08em;
       line-height: var(--bx-line-height-tight);
