@@ -1175,6 +1175,8 @@ describe('BxWorkGraph text list rows are step cards (B-021-T01)', () => {
       [selectedIds]="selectedIds()"
       [pickOrder]="true"
       [labels]="{ picked: 'picked as' }"
+      (selectionToggle)="toggled.push($event.id)"
+      (lassoSelect)="lassoed = $event.ids"
     />
   `,
 })
@@ -1186,6 +1188,8 @@ class PickHost {
     mkNode('D', { rank: 4, menu: false }),
   ]);
   readonly selectedIds = signal<readonly string[]>(['C', 'B']);
+  readonly toggled: string[] = [];
+  lassoed: readonly string[] = [];
 }
 
 describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () => {
@@ -1206,6 +1210,38 @@ describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () =
     f.detectChanges();
     expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');
     expect(card(el, 'C').querySelector('.bx-sc-pick')).toBeNull();
+  });
+
+  it('draws the pick number as a bx-badge, hidden from screen readers (the checkbox says it)', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const badge = card(f.nativeElement, 'C').querySelector('bx-badge.bx-sc-pick')!;
+    expect(badge).not.toBeNull();
+    expect(badge.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('never selects a card whose checkbox is off: not by a Ctrl or Shift click, not by the lasso', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const click = (id: string, mods: MouseEventInit) => {
+      card(el, id).dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods }));
+      f.detectChanges();
+    };
+    click('A', { ctrlKey: true });
+    click('A', { shiftKey: true });
+    expect(f.componentInstance.toggled).toEqual([]);
+    click('D', { ctrlKey: true });
+    expect(f.componentInstance.toggled).toEqual(['D']);
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    const at = (type: string, x: number) =>
+      stage.dispatchEvent(
+        new PointerEvent(type, { button: 0, pointerType: 'mouse', clientX: x, clientY: x }),
+      );
+    at('pointerdown', 0);
+    at('pointermove', 10000);
+    at('pointerup', 10000);
+    expect(f.componentInstance.lassoed).toEqual(['B', 'C', 'D']);
   });
 
   it('leaves out the checkbox or the menu of a card whose node turns it off', () => {
