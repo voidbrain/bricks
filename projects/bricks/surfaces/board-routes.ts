@@ -60,6 +60,7 @@ function facing(a: BoardItem, b: BoardItem): BoardSide {
 export function boardRoutes(
   items: readonly BoardItem[],
   all: readonly BoardLink[],
+  steps = STEPS,
 ): Map<string, RoutePoint[]> {
   const byId = new Map(items.map((i) => [i.id, i]));
   const allEnds = all.flatMap((link) => {
@@ -86,10 +87,10 @@ export function boardRoutes(
   };
   // The finer grid when a side needs it and the map is small enough for it.
   let links = fitting(TRACK);
-  let grid = new Grid(items, links, TRACK);
+  let grid = new Grid(items, links, TRACK, steps);
   if (links.length < all.length) {
     const more = fitting(FINE);
-    const fine = new Grid(items, more, FINE);
+    const fine = new Grid(items, more, FINE, steps);
     if (more.length > links.length && fine.points <= POINTS) [links, grid] = [more, fine];
   }
   const { track } = grid;
@@ -274,7 +275,7 @@ export class Grid {
   private readonly h: number;
   readonly points: number;
   readonly track: number;
-  /** The search steps taken so far, of `STEPS`. */
+  /** The search steps taken so far, of `most`. */
   private steps = 0;
   private readonly cards: readonly BoardItem[];
   /** Per point: 0 free, 1 too near a card, 2 on a card. */
@@ -288,7 +289,12 @@ export class Grid {
   private from!: Int32Array;
   private done!: Uint8Array;
 
-  constructor(items: readonly BoardItem[], links: readonly BoardLink[], track: number) {
+  constructor(
+    items: readonly BoardItem[],
+    links: readonly BoardLink[],
+    track: number,
+    private readonly most = STEPS,
+  ) {
     this.track = track;
     const cards = items.filter((i) => i.kind !== 'group' && i.kind !== 'line');
     // A frame is no obstacle, but one an arrow meets is on the grid.
@@ -399,7 +405,7 @@ export class Grid {
 
   /** The cheapest way (A*) from one end to the other, as grid points; null when the steps run out. */
   private search(w: Wire): number[] | null {
-    if (this.steps > STEPS) return null;
+    if (this.steps > this.most) return null;
     const start = this.outside(w.from, w.out);
     const goal = this.outside(w.to, w.into ^ 1);
     // Its own ways out are free for it.
@@ -437,7 +443,7 @@ export class Grid {
       const p = (k - m) / 4;
       if (done[k]) continue;
       done[k] = 1;
-      if (++this.steps > STEPS) break;
+      if (++this.steps > this.most) break;
       if (p === goal && m === w.into) {
         end = k;
         break;

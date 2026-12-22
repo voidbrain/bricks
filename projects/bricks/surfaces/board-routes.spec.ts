@@ -264,7 +264,7 @@ describe('boardRoutes (F-054-T07)', () => {
     }
   });
 
-  it('gives up on a map that takes too long to route, so the page does not wait for it', () => {
+  it('gives up once a map has taken its search steps, so the page does not wait for it', () => {
     const grid = Array.from({ length: 60 }, (_, i) =>
       card(`n${i}`, (i % 10) * 240, Math.floor(i / 10) * 160),
     );
@@ -273,7 +273,9 @@ describe('boardRoutes (F-054-T07)', () => {
       from: `n${i % 60}`,
       to: `n${(i * 7 + 13 + Math.floor(i / 60)) % 60}`,
     })).filter((l) => l.from !== l.to);
-    expect(boardRoutes(grid, some).size).toBe(0);
+    // Counted steps, not seconds: this map needs far more than 20,000, on any machine.
+    expect(boardRoutes(grid, some, 20_000).size).toBe(0);
+    expect(boardRoutes(grid, some.slice(0, 1), 20_000).size).toBe(1);
   });
 
   it('routes nothing on a map too large to do quickly', () => {
