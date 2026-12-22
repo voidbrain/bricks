@@ -49,6 +49,10 @@
     {
       "pr": 595,
       "note": "recorded"
+    },
+    {
+      "pr": 597,
+      "note": "closed on the 0.40.0 release"
     }
   ],
   "areas": [
