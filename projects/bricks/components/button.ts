@@ -1,4 +1,4 @@
-import { Component, input, model, output } from '@angular/core';
+import { booleanAttribute, Component, input, model, output } from '@angular/core';
 
 export const BUTTON_VARIANTS = ['primary', 'secondary', 'danger', 'ghost'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
@@ -30,9 +30,17 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       <ng-content />
     </button>
   `,
+  host: { '[attr.data-block]': "block() ? '' : null" },
   styles: `
     :host {
       display: inline-block;
+    }
+    /* F-009-T03: a block button takes its container's width, host and button both. */
+    :host([data-block]) {
+      display: block;
+    }
+    :host([data-block]) .bx-button {
+      inline-size: 100%;
     }
     .bx-button {
       display: inline-flex;
@@ -101,6 +109,8 @@ export class BxButton {
   readonly type = input<ButtonType>('button');
   /** `sm` is the compact size for dense rows and table cells; it keeps a 24 px target. */
   readonly size = input<ButtonSize>('md');
+  /** F-009-T03: the host and its button take the container's width. Unset: sized to its content, as before. */
+  readonly block = input(false, { transform: booleanAttribute });
   readonly disabled = input(false);
   readonly ariaLabel = input<string>('');
   /** F-006-T13: for a button that shows or hides a panel: its state as aria-expanded (unset: not rendered). */
