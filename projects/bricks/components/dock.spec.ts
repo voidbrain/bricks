@@ -299,6 +299,12 @@ describe('bx-dock (F-056-T05)', () => {
     expect(title('calendar').textContent).toContain('Week');
   });
 
+  it('a hover on the bar gives the whole heading and summary, which a narrow column cuts', async () => {
+    const { title } = await render();
+    expect(title('run').title).toBe('Run · 4 agents');
+    expect(title('planned').title).toBe('Planned');
+  });
+
   it('the arrow-key hints describe the titles and are not read on their own', async () => {
     const { title } = await render();
     const hint = document.getElementById(title('run').getAttribute('aria-describedby')!)!;

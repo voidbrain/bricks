@@ -328,17 +328,67 @@ test.describe('bx-dock (F-056-T05)', () => {
     await expect(d.body('run')).toBeHidden();
   });
 
-  test('dragged out, a long panel keeps the height it had', async ({ page }) => {
+  test('dragged out of a full column a panel shows all its content; a long one is capped, its top where it was dropped', async ({
+    page,
+  }) => {
     const d = await open(page);
-    await d.title('notes').click();
-    await expect(d.body('notes')).toBeVisible();
-    await d.title('notes').hover();
-    const was = (await box(d.panel('notes'))).height;
-    await dragTo(page, d.title('notes'), 600, 300);
+    await d.beside.getByRole('button', { name: 'Open the batch' }).click();
+    await d.beside.getByRole('button', { name: /S-106/ }).first().click();
+    await expect(d.panel('step')).toBeVisible();
+    const cut = (id: string) => d.body(id).evaluate((b) => b.scrollHeight - b.clientHeight);
+    await expect.poll(() => cut('planned')).toBeGreaterThan(50);
+    await dragTo(page, d.title('planned'), 700, 330);
+    const held = await box(d.panel('planned'));
     await page.mouse.up();
-    await expect(d.panel('notes')).toHaveClass(/bx-dock-floating/);
-    expect(Math.round((await box(d.panel('notes'))).height)).toBe(Math.round(was));
-    expect((await box(d.panel('notes'))).y).toBeGreaterThan(200);
+    await expect.poll(() => cut('planned')).toBeLessThanOrEqual(0);
+    expect((await box(d.panel('planned'))).y).toBeCloseTo(held.y, 0);
+
+    await d.title('notes').click();
+    await dragTo(page, d.title('notes'), 300, 120);
+    const top = (await box(d.panel('notes'))).y;
+    await page.mouse.up();
+    await expect.poll(async () => Math.round((await box(d.panel('notes'))).height)).toBe(630);
+    expect((await box(d.panel('notes'))).y).toBeCloseTo(top, 0);
+    // Lower down it ends at the window's edge, and its top still follows the drag.
+    await dragTo(page, d.title('notes'), 300, 500);
+    await page.mouse.up();
+    const low = await box(d.panel('notes'));
+    expect(low.y).toBeGreaterThan(470);
+    expect(Math.round(low.y + low.height)).toBe(900);
+  });
+
+  test('a panel the reader resized keeps its height when dragged out', async ({ page }) => {
+    const d = await open(page);
+    const edge = d.panel('planned').getByRole('separator', { name: 'Planned height' });
+    await edge.focus();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowUp');
+    const was = Math.round((await box(d.panel('planned'))).height);
+    expect(await d.body('planned').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
+    await dragTo(page, d.title('planned'), 700, 300);
+    await page.mouse.up();
+    await expect(d.panel('planned')).toHaveClass(/bx-dock-floating/);
+    expect(Math.round((await box(d.panel('planned'))).height)).toBe(was);
+  });
+
+  test('a long heading ends in an ellipsis before the arrow and the close button', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    await d.beside.getByRole('button', { name: /S-106/ }).first().click();
+    await d.stage.locator('.bx-dock-width').focus();
+    await page.keyboard.press('Home');
+    await expect.poll(async () => (await box(d.panel('step'))).width).toBe(240);
+    const heading = d.panel('step').locator('.bx-dock-heading');
+    await heading.evaluate((h) => (h.textContent = 'Pianificazione settimanale dei turni'));
+    const h = await box(heading);
+    const arrow = await box(d.panel('step').locator('.bx-dock-bar > bx-icon'));
+    expect(h.x + h.width).toBeLessThanOrEqual(arrow.x);
+    expect(
+      await heading.evaluate(
+        (el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow,
+      ),
+    ).toBe('ellipsis');
+    await expect(d.title('step')).toHaveAccessibleName(/^Pianificazione settimanale dei turni/);
   });
 
   test('Escape cancels a drag: the panel stays open where it was, and the drop place goes', async ({
