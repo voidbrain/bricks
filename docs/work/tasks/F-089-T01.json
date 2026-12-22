@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "F-088-T01",
-  "parent": "F-088",
+  "id": "F-089-T01",
+  "parent": "F-089",
   "title": "bx-proposal-card: a line diff from two texts, and one answer refused with its reason",
   "goal": "bx-proposal-card: a line diff from two texts, and one answer refused with its reason",
   "status": "planned",
