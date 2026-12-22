@@ -525,31 +525,37 @@ export function riverLinks(
 
 /**
  * F-033-T05: every line, with no selection: each batch or pool step from what it needs, and each batch (not past)
- * from the one before it in its queue, unless a dependency already joins them.
+ * from the one before it in its queue. B-105: a dependency between those two is the same line, not a second one.
  */
 export function riverAllLinks(
   batches: readonly RiverBatch[],
   pool: readonly Pick<RiverPoolStep, 'id' | 'dependsOn'>[] = [],
 ): RiverLink[] {
   const known = new Set([...batches, ...pool].map((b) => b.id));
-  const out = [...batches, ...pool].flatMap((b) =>
-    (b.dependsOn ?? [])
-      .filter((id) => known.has(id))
-      .map((id): RiverLink => ({ from: id, to: b.id, kind: 'needs' })),
-  );
-  const joined = new Set(out.map((l) => `${l.from}>${l.to}`));
   const order: readonly RiverZone[] = RIVER_ZONES;
-  const flowing = batches
-    .filter((b) => b.zone !== 'past')
-    .sort((a, b) => order.indexOf(a.zone) - order.indexOf(b.zone));
+  const later = batches.filter((b) => b.zone === 'queued' || b.zone === 'future');
+  // As they are drawn: by start once each later one has it (`timed`), else zone by zone.
+  const timed = later.every((b) => b.start !== undefined);
+  const flowing = [
+    ...batches.filter((b) => b.zone === 'running'),
+    ...later.sort((a, b) =>
+      timed ? a.start! - b.start! : order.indexOf(a.zone) - order.indexOf(b.zone),
+    ),
+  ];
   const last = new Map<string, string>();
+  const follows: RiverLink[] = [];
   for (const b of flowing) {
     const before = last.get(b.queue);
-    if (before !== undefined && !joined.has(`${before}>${b.id}`))
-      out.push({ from: before, to: b.id, kind: 'queue' });
+    if (before !== undefined) follows.push({ from: before, to: b.id, kind: 'queue' });
     last.set(b.queue, b.id);
   }
-  return out;
+  const joined = new Set(follows.map((l) => `${l.from}>${l.to}`));
+  const needs = [...batches, ...pool].flatMap((b) =>
+    (b.dependsOn ?? [])
+      .filter((id) => known.has(id) && !joined.has(`${id}>${b.id}`))
+      .map((id): RiverLink => ({ from: id, to: b.id, kind: 'needs' })),
+  );
+  return [...follows, ...needs];
 }
 
 /**
@@ -558,8 +564,8 @@ export function riverAllLinks(
  * `bx-batch-band`s; narrower than a phone, one queue shows at a time, chosen with `bx-tabs`. The future zone also
  * holds incoming work in lanes (dashed when planned, dotted when not, and the word) and blocked work as one folded
  * Blocked (N) group of step rows that say what each waits on (F-033-T06; red only for a problem). A band's click selects it (`[(selected)]`)
- * and emits `open`; every dependency line is drawn thin (F-033-T05: needs, and consecutive batches in a queue), the
- * selection's stronger, solid to what it needs and dashed to what waits on it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
+ * and emits `open`; a line joins each batch to the next of its queue, always (B-105); the dependency lines are thin, all of
+ * them with `allLines`, else those of the card picked, focused or pointed at (F-033-T05, F-033-T55), the selection's stronger, solid to what it needs and dashed to what waits on it, and those bands are marked. Every word is an input (English by default), the bands' words too (F-033-T04).
  *
  * F-033-T08 (owner decision 2026-12-11: a flow): under the queues the future flows on as the `pool` of work in no
  * batch yet, its estimate labels as positions on a line that continues the now line, crossed by day lines; each
@@ -1884,6 +1890,8 @@ export function riverAllLinks(
     .bx-rv-lines {
       /* F-033-T55 (owner 2026-12-22): every line of the river is as thick; the lit ones stay thicker. */
       --bx-dependency-line-width: calc(var(--bx-line-width) * 2);
+      /* B-105: plain to see without a pointer; the border's colour is too faint. */
+      --bx-dependency-line-color: var(--bx-text-muted);
       position: absolute;
       inset: 0;
       inline-size: 100%;
@@ -2410,8 +2418,8 @@ export class BxRiver {
     riverLinks(this.batches(), this.selected(), this.poolSteps()),
   );
   /**
-   * F-033-T55 (the owner's picture has no grey lines): every dependency line and every line between a queue's batches,
-   * for a host with a switch; else only those of the card picked, focused or under the pointer.
+   * F-033-T55: every dependency line, for a host with a switch; else only those of the card picked, focused or under
+   * the pointer. B-105: the line between a queue's batches always shows.
    */
   readonly allLines = input(false);
   protected readonly pointed = signal<string | null>(null);
@@ -2432,17 +2440,21 @@ export class BxRiver {
     if (id !== undefined) this.focused.set(id);
   }
 
-  /** F-033-T05: the selection's lines, strong, then the others, thin. */
+  /** B-105: the lines between a queue's batches; F-033-T05: the selection's, strong, then the others, thin. */
   private readonly drawn = computed(() => {
-    const strong = this.links();
-    const keys = new Set(strong.map((l) => `${l.from}>${l.to}`));
-    const thin = riverAllLinks(this.batches(), this.poolSteps()).filter(
-      (l) => !keys.has(`${l.from}>${l.to}`),
-    );
+    const picked = this.links();
+    const key = (l: RiverLink) => `${l.from}>${l.to}`;
+    const keys = new Set(picked.map(key));
+    const all = riverAllLinks(this.batches(), this.poolSteps());
+    const follows = all.filter((l) => l.kind === 'queue');
+    const following = new Set(follows.map(key));
+    const strong = picked.filter((l) => !following.has(key(l)));
+    const thin = all.filter((l) => l.kind !== 'queue' && !keys.has(key(l)));
     const of = (id: string | null) => thin.filter((l) => l.from === id || l.to === id);
     // The pointer's come last, so a line that has the focus keeps its place.
     const looked = new Set([...of(this.selected()), ...of(this.focused()), ...of(this.pointed())]);
     return [
+      ...follows.map((l) => ({ ...l, strong: keys.has(key(l)) })),
       ...strong.map((l) => ({ ...l, strong: true })),
       ...(this.allLines() ? thin : [...looked]).map((l) => ({ ...l, strong: false })),
     ];
@@ -2814,11 +2826,11 @@ export class BxRiver {
         r.kind === 'carry' && routes[i] ? [`${r.from.id}>${r.to!.id}`] : [],
       ),
     );
-    // A line inside one folded group would start and end at its head: it is not drawn. F-033-T55: nor beside the line
-    // of a step carried between the same two batches.
+    // A line inside one folded group would start and end at its head: it is not drawn. F-033-T55: nor a dependency
+    // beside the line of a step carried between the same two batches.
     const shown = links.filter(
       (l) =>
-        !carried.has(`${l.from}>${l.to}`) &&
+        (l.kind === 'queue' || !carried.has(`${l.from}>${l.to}`)) &&
         (!foldOf.has(l.from) || foldOf.get(l.from) !== foldOf.get(l.to)),
     );
     const texts = [...this.host.querySelectorAll(RIVER_TEXTS)]
@@ -2878,7 +2890,7 @@ export class BxRiver {
           d,
           kind: l.kind,
           lit: l.strong,
-          role: l.kind === 'waits' ? 'waits' : l.strong ? 'needs' : null,
+          role: l.kind === 'waits' ? 'waits' : l.strong && l.kind !== 'queue' ? 'needs' : null,
         },
       ];
     });
@@ -2970,7 +2982,7 @@ const RIVER_CARDS =
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head > *, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-status, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
+  '.bx-rv-now > span, .bx-rv-change, .bx-rv-head, .bx-rv-status, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {

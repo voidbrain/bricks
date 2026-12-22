@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 177.5 h agent + 0.25 h owner across 109 open steps of 31 features and 19 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 188.5 h agent + 0.25 h owner across 112 open steps of 31 features and 21 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -41,6 +41,89 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-096-T01: [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-106"></a>[🐞 B-106](#top)
+
+**bx-river: with every dependency line on, a real plan is a grey slab**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🔴 Large | 8 h | [B-105-T01](#b-105-t01) | [B-105-T02](#b-105-t02) | ⏳ | — | — |
+
+💻 **→** Next: B-106-T01 — Metro lines for dependencies: one per batch waited for (Ready).
+
+| | |
+|---|---|
+| **Issue** | With allLines on each dependency takes a rail lane of its own, 4 px from the next, so a plan of tens of batches with ten steps each fills the gaps with grey. The NERV owner, on the live River 2026-12-22, asked for the train or metro style, lateral. F-033-T55 built that style for the return lines only; its samples were too small to show this. |
+| **Reproduce** | bx-river, 4 queues of 5 batches of 10 steps with many dependencies across queues, allLines true: parallel lines 4 px apart fill the gaps between the columns |
+| **Check** | One line per batch waited for, splitting to its targets (ring at the start, dot at a split, arrow at the end), 2 px, rounded corners, a gap at a crossing; parallel lines at least 10 px apart; no line for a dependency implied by the queue's order or by another line; when a gap is full, words on the card and no line; seen by the owner on a real NERV screenshot at 1440 with a plan of the live size |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
+|---|---|---|---|---|---|---|---|---|
+| 🔴 Large | <a id="b-106-t01"></a>B-106-T01 — Metro lines for dependencies: one per batch waited for | — | 0 h | 8 h | Ready | [B-105-T01](#b-105-t01) | [B-105-T02](#b-105-t02) | library |
+| 🔴 Large | **Total** | — | 0 h (0 of 1 steps recorded) | 8 h | 0 of 1 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-106.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-105"></a>[🐞 B-105](#top)
+
+**bx-river: the line from a batch to the next one of its queue does not show**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟡 Medium | 3 h | [B-106-T01](#b-106-t01) | [B-106-T01](#b-106-t01) | 🤖 | — | — |
+
+💻 **→** Next: B-105-T01 — Always draw the line between a queue's batches (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The line from each batch to the next of the same queue shows only for the card picked, focused or under the pointer (F-033-T55's review), and never when the later batch also waits on the earlier one, as a dependency takes its place. The NERV owner, on the live River 2026-12-22: 'where are the follow lines?'; decided 2026-12-13: 'keep just the subsequent lines'. |
+| **Reproduce** | bx-river with two queued batches of one queue and allLines false: no line between them. With the second depending on the first: a side dependency line only, with allLines true. |
+| **Check** | Every batch (not past) has its line to the next of its queue, bottom edge to top edge, with allLines on or off, also where the later one depends on the earlier; on a plan of 4 queues, 20 batches of 10 steps |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-105-t01"></a>B-105-T01 — Always draw the line between a queue's batches | — | 0 h | 0 h | Implemented; verification pending | — | [B-106-T01](#b-106-t01) | library | [PR #630](https://github.com/voidbrain/bricks/pull/630) recorded |
+| 🟡 Medium | <a id="b-105-t02"></a>B-105-T02 — One keyboard stop for a card, its lines read from there | — | 0 h | 3 h | Planned | [B-106-T01](#b-106-t01) | — | library | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 3 h | 0 of 2 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-105.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-105-T01: [PR #630](https://github.com/voidbrain/bricks/pull/630) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

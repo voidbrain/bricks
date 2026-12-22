@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-106-T01",
+  "parent": "B-106",
+  "title": "Metro lines for dependencies: one per batch waited for",
+  "goal": "Metro lines for dependencies: one per batch waited for",
+  "status": "ready",
+  "acceptance": [
+    "One line per batch waited for, splitting to its targets (ring at the start, dot at a split, arrow at the end), 2 px, rounded corners, a gap at a crossing; parallel lines at least 10 px apart; no line for a dependency implied by the queue's order or by another line; when a gap is full, words on the card and no line; seen by the owner on a real NERV screenshot at 1440 with a plan of the live size"
+  ],
+  "dependsOn": [
+    "B-105-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river-lines.ts",
+    "projects/bricks/components/river-returns.ts",
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "large",
+    "estimate": "8 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 8
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
