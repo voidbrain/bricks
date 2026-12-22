@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-106-T05",
+  "parent": "B-106",
+  "title": "A picked card says what it waits on when its line has no room",
+  "goal": "A picked card says what it waits on when its line has no room",
+  "status": "planned",
+  "acceptance": [
+    "Review of B-106-T01: with the lines off, a picked card whose need finds no room even at the closer distance shows neither a line nor words",
+    "Unit test first: a full gap, the switch off, the card picked: its words name the batch it waits on, and go with the pick"
+  ],
+  "dependsOn": [
+    "B-106-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
