@@ -109,6 +109,12 @@ test('the change is read from the merge commit: its files, both names of a renam
     git('commit', '-qm', 'other');
     git('merge', '-q', '--no-ff', '-m', 'merge', 'work');
     assert.equal(readChange(dir).mergedHead, null);
+    // main held it only while the pull request ran, and took it back: the same tree, but tested together with b.ts
+    git('reset', '-q', '--hard', 'HEAD^1');
+    git('revert', '--no-edit', 'HEAD');
+    git('merge', '-q', '--no-ff', '-m', 'merge', 'work');
+    assert.equal(git('rev-parse', 'HEAD^{tree}'), git('rev-parse', `${head}^{tree}`));
+    assert.equal(readChange(dir).mergedHead, null, 'main moved on beside the head');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
