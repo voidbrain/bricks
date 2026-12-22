@@ -110,6 +110,14 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
     expect(atEnd()).toBe(true);
   });
 
+  it('notices a reader who scrolls up before the browser has reported the jump to the end', () => {
+    const { list, add, scroll, latest } = setup();
+    add(NEXT);
+    // Up 30 px from the new end, still below where the end was before.
+    scroll(list.scrollTop - 30);
+    expect(latest()).not.toBeNull();
+  });
+
   it('shows the way back without a count while nothing is new', () => {
     const { scroll, latest } = setup();
     scroll(20);

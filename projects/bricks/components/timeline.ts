@@ -84,10 +84,13 @@ export interface TimelineActionLabels {
   readonly running: string;
   /** The button back to the newest row, with how many actions came meanwhile (0: none). */
   readonly latest: (count: number) => string;
-  /** What a screen reader hears of `count` new actions; `last` is the newest, "Edit src/a.ts". */
-  readonly added: (count: number, last: string) => string;
-  /** The words of a compact tick strip: its rows, and how many of them failed. */
-  readonly summary: (count: number, failed: number) => string;
+  /** What a screen reader hears of `count` updates; `what` names the failures and questions, else the newest. */
+  readonly added: (count: number, what: string) => string;
+  /** The words of a compact tick strip: how many actions, and how many of them failed, wait or run. */
+  readonly summary: (
+    count: number,
+    of: { readonly failed: number; readonly waiting: number; readonly running: number },
+  ) => string;
 }
 
 export const TIMELINE_ACTION_LABELS: TimelineActionLabels = {
@@ -128,8 +131,16 @@ export const TIMELINE_ACTION_LABELS: TimelineActionLabels = {
   collapseAll: 'Collapse all',
   running: 'running',
   latest: (n) => (n ? `Jump to latest (${n} new)` : 'Jump to latest'),
-  added: (n, last) => (n === 1 ? last : `${n} new actions, latest: ${last}`),
-  summary: (n, failed) => `${n} actions${failed ? `, ${failed} failed` : ''}`,
+  added: (n, what) => (n === 1 ? what : `${n} updates: ${what}`),
+  summary: (n, { failed, waiting, running }) =>
+    [
+      `${n} ${n === 1 ? 'action' : 'actions'}`,
+      failed && `${failed} failed`,
+      waiting && `${waiting} waiting`,
+      running && `${running} running`,
+    ]
+      .filter(Boolean)
+      .join(', '),
 };
 
 /** New actions are said at most this often. */
@@ -137,7 +148,8 @@ const SAY_EVERY_MS = 5000;
 /** This close to the end of the list counts as being there. */
 const AT_END_PX = 24;
 
-const isProblem = (kind: TimelineActionKind) => kind === 'error' || kind === 'test-fail';
+export const isProblem = (kind: TimelineActionKind): boolean =>
+  kind === 'error' || kind === 'test-fail';
 
 /** One row of the timeline's action list: an action, or a fold of a run of actions of one kind. */
 type ActionEntry =
@@ -171,6 +183,40 @@ export function foldTimelineActions(actions: readonly TimelineAction[]): ActionE
   return out;
 }
 
+/** The ids of an entry's actions. */
+const idsOf = (entry: ActionEntry): readonly string[] =>
+  entry.fold ? entry.actions.map((a) => a.id) : [entry.action.id];
+
+/**
+ * Keeps the focus on an action whose row or tick is replaced by its fold's: the focused element leaves the page, and
+ * `moved` then names the entry that holds one of its actions now.
+ */
+export class TimelineFocus {
+  private element: HTMLElement | null = null;
+  private ids: readonly string[] = [];
+
+  /** `id`: the entry, or the action inside a fold, that got the focus. */
+  on(element: EventTarget | null, id: string, entries: readonly ActionEntry[]): void {
+    const entry = entries.find((e) => timelineEntryId(e) === id);
+    this.element = element as HTMLElement | null;
+    this.ids = entry ? idsOf(entry) : [id];
+  }
+
+  /** The focus went elsewhere, unless its element is being taken off the page. */
+  off(): void {
+    const element = this.element;
+    queueMicrotask(() => {
+      if (this.element === element && element?.isConnected) this.element = null;
+    });
+  }
+
+  moved(entries: readonly ActionEntry[]): ActionEntry | undefined {
+    if (!this.element || this.element.isConnected) return undefined;
+    this.element = null;
+    return entries.find((e) => idsOf(e).some((id) => this.ids.includes(id)));
+  }
+}
+
 /** An action's details, drawn when its row opens: `<ng-template bxTimelineDetail let-action>…</ng-template>`. */
 @Directive({ selector: 'ng-template[bxTimelineDetail]' })
 export class BxTimelineDetail {
@@ -202,7 +248,9 @@ export class BxTimelineDetail {
         [class.bx-tl-follow]="follow()"
         [attr.tabindex]="follow() ? 0 : null"
         [attr.aria-label]="label() || null"
-        (scroll)="onScroll($event)"
+        (scroll)="onScroll()"
+        (focusin)="onFocus($event)"
+        (focusout)="focus.off()"
       >
         @for (entry of entries(); track entryId(entry)) {
           @if (entry.fold) {
@@ -299,10 +347,19 @@ export class BxTimelineDetail {
     .bx-tl-follow {
       max-block-size: var(--bx-log-max-height);
       overflow-y: auto;
+      /* A row brought into view stays clear of the button laid over the end. */
+      scroll-padding-block-end: calc(24px + 2 * var(--bx-space-2));
     }
     .bx-tl-latest {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: var(--bx-space-2);
       display: flex;
       justify-content: center;
+      pointer-events: none;
+    }
+    .bx-tl-latest > * {
+      pointer-events: auto;
     }
   `,
 })
@@ -329,23 +386,29 @@ export class BxTimeline {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  /** Following: the reader is at the end, and has not opened a row that needs the room. */
   protected readonly atEnd = signal(true);
+  protected readonly focus = new TimelineFocus();
   protected readonly said = signal('');
   /** The actions the reader has had in view at the end. */
   private readonly seen = signal<ReadonlySet<string>>(new Set());
   protected readonly fresh = computed(
     () => (this.actions() ?? []).filter((a) => !this.seen().has(a.id)).length,
   );
-  /** The ids of the last list drawn; the actions not said yet; the pause between two announcements. */
-  private known: ReadonlySet<string> = new Set();
-  private unsaid: TimelineAction[] = [];
+  /** The last list drawn, by id (null before the first); what is not said yet; the pause between two announcements. */
+  private known: ReadonlyMap<string, TimelineAction> | null = null;
+  private readonly unsaid = new Map<string, TimelineAction>();
   private pause: ReturnType<typeof setTimeout> | null = null;
   private lastTop = 0;
+  private lastHeight = 0;
 
   constructor() {
     afterRenderEffect(() => {
       const actions = this.actions();
-      if (this.follow() && actions) untracked(() => this.onActions(actions));
+      untracked(() => {
+        this.keepFocus();
+        if (this.follow() && actions) this.onActions(actions);
+      });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.pause ?? undefined));
   }
@@ -356,73 +419,127 @@ export class BxTimeline {
       (e) => this.entryId(e) === id || (e.fold && e.actions.some((a) => a.id === id)),
     );
     if (!entry) return;
-    this.setOpen(this.entryId(entry), true);
-    this.setOpen(id, true);
+    this.open([this.entryId(entry), id], true);
     afterNextRender(
       () => {
-        const row = [...this.host.querySelectorAll<HTMLElement>('bx-timeline-item')].find(
-          (r) => r.dataset['actionId'] === id || r.dataset['fold'] === id,
-        );
-        const target = row?.querySelector<HTMLElement>('summary') ?? row;
-        if (!target) return;
-        if (target === row) target.tabIndex = -1;
-        target.focus({ preventScroll: true });
-        target.scrollIntoView?.({ block: 'nearest' });
+        this.focusRow(id)?.scrollIntoView?.({ block: 'nearest' });
+        const list = this.list();
+        if (!list) return;
+        // Reading an older row: the list stays there. The newest one leaves it following, if its end shows.
+        this.atEnd.set(entry === this.entries().at(-1) && this.endShows(list));
+        this.lastTop = list.scrollTop;
       },
       { injector: this.injector },
     );
   }
 
+  private list(): HTMLElement | null {
+    return this.host.querySelector<HTMLElement>('.bx-tl-list');
+  }
+
+  private endShows(list: HTMLElement): boolean {
+    return list.scrollHeight - list.scrollTop - list.clientHeight <= AT_END_PX;
+  }
+
+  /** Focuses a row by its action's or fold's id, without scrolling. */
+  private focusRow(id: string): HTMLElement | undefined {
+    const row = [...this.host.querySelectorAll<HTMLElement>('bx-timeline-item')].find(
+      (r) => r.dataset['actionId'] === id || r.dataset['fold'] === id,
+    );
+    const target = row?.querySelector<HTMLElement>('summary') ?? row;
+    if (target && target === row) target.tabIndex = -1;
+    target?.focus({ preventScroll: true });
+    return target;
+  }
+
+  protected onFocus(event: FocusEvent): void {
+    const row = (event.target as HTMLElement).closest<HTMLElement>('bx-timeline-item');
+    const id = row?.dataset['actionId'] ?? row?.dataset['fold'];
+    if (id) this.focus.on(event.target, id, this.entries());
+  }
+
+  /** The focused row has just folded into a run, or a run grew a new one: the focus goes with it. */
+  private keepFocus(): void {
+    const entry = this.focus.moved(this.entries());
+    if (entry) this.focusRow(this.entryId(entry));
+  }
+
   /** New actions, or a new result: keep the end in view for a reader who is there, and say what is new. */
   private onActions(actions: readonly TimelineAction[]): void {
-    const added = actions.filter((a) => !this.known.has(a.id));
-    // Nothing in common with the last list: the first draw, or another job.
-    const other = added.length === actions.length;
-    this.known = new Set(actions.map((a) => a.id));
+    const before = this.known;
+    // The first draw, or nothing in common with the last list: another job.
+    const other = !before || (before.size > 0 && !actions.some((a) => before.has(a.id)));
+    this.known = new Map(actions.map((a) => [a.id, a]));
     if (other) {
-      this.unsaid = [];
+      this.unsaid.clear();
       this.said.set('');
-    } else if (added.length) {
-      this.unsaid.push(...added);
-      if (!this.pause) this.say();
+    } else {
+      for (const a of actions) {
+        const was = before.get(a.id);
+        // Worth saying: a new action, and one that has just failed or come to wait for an answer.
+        if (!was || (was.kind !== a.kind && this.matters(a))) this.unsaid.set(a.id, a);
+        else if (this.unsaid.has(a.id)) this.unsaid.set(a.id, a);
+      }
+      if (this.unsaid.size && !this.pause) this.say();
     }
-    if (other || this.atEnd()) this.scrollToEnd(!other);
+    const height = this.list()?.scrollHeight ?? 0;
+    if (other || (this.atEnd() && height !== this.lastHeight)) this.scrollToEnd(!other);
+    this.lastHeight = height;
+  }
+
+  private matters(a: TimelineAction): boolean {
+    return isProblem(a.kind) || a.kind === 'waiting';
   }
 
   private say(): void {
     this.pause = null;
-    const last = this.unsaid.at(-1);
-    if (!last) return;
-    this.said.set(
-      this.words().added(this.unsaid.length, `${this.kindWord(last.kind)} ${last.title}`),
+    const all = [...this.unsaid.values()];
+    if (!all.length) return;
+    const matter = all.filter((a) => this.matters(a));
+    const what = (matter.length ? matter : all.slice(-1)).map((a) =>
+      [`${this.kindWord(a.kind)} ${a.title}`, a.running ? '' : a.result].filter(Boolean).join(', '),
     );
-    this.unsaid = [];
+    const text = this.words().added(all.length, what.join('; '));
+    // The same words twice would change nothing, and so not be said: a space no one hears makes them differ.
+    this.said.update((was) => (was === text ? text + '\u00a0' : text));
+    this.unsaid.clear();
     this.pause = setTimeout(() => this.say(), SAY_EVERY_MS);
   }
 
   private scrollToEnd(smooth: boolean): void {
     this.atEnd.set(true);
-    this.seen.set(this.known);
-    const list = this.host.querySelector<HTMLElement>('.bx-tl-list');
+    this.markSeen();
+    const list = this.list();
     if (!list) return;
     const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
     if (smooth && !still) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
-    else list.scrollTop = list.scrollHeight;
+    else {
+      list.scrollTop = list.scrollHeight;
+      // The browser reports this scroll a moment later; the reader may scroll up before.
+      this.lastTop = list.scrollTop;
+    }
   }
 
   protected toLatest(): void {
     this.scrollToEnd(true);
     // The button goes away: the focus stays with the list.
-    this.host.querySelector<HTMLElement>('.bx-tl-list')?.focus({ preventScroll: true });
+    this.list()?.focus({ preventScroll: true });
+  }
+
+  private markSeen(): void {
+    this.seen.set(new Set(this.known?.keys()));
   }
 
   /** Only a move up leaves the end: a list that grows, or is still scrolling down to its end, has not left it. */
-  protected onScroll(event: Event): void {
-    const list = event.target as HTMLElement;
+  protected onScroll(): void {
+    const list = this.list()!;
     const top = list.scrollTop;
-    if (list.scrollHeight - top - list.clientHeight <= AT_END_PX) {
+    this.lastHeight = list.scrollHeight;
+    // The scroll of `reveal`, which has already decided.
+    if (top === this.lastTop) return;
+    if (this.endShows(list)) {
       this.atEnd.set(true);
-      this.seen.set(this.known);
+      this.markSeen();
     } else if (top < this.lastTop) this.atEnd.set(false);
     this.lastTop = top;
   }
@@ -449,8 +566,28 @@ export class BxTimeline {
     return !!action && isProblem(action.kind) && !!this.detail();
   }
 
+  /** The reader opened or closed a row. */
   protected setOpen(id: string, open: boolean): void {
-    this.opened.update((m) => new Map(m).set(id, open));
+    this.open([id], open);
+    this.afterReader();
+  }
+
+  private open(ids: readonly string[], open: boolean): void {
+    this.opened.update((m) => new Map([...m, ...ids.map((id) => [id, open] as const)]));
+  }
+
+  /** Rows the reader opened may push the end out of view: the list then stays where they read. */
+  private afterReader(): void {
+    if (!this.follow()) return;
+    afterNextRender(
+      () => {
+        const list = this.list();
+        if (!list) return;
+        this.lastHeight = list.scrollHeight;
+        if (!this.endShows(list)) this.atEnd.set(false);
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Expand all (true) or Collapse all (false): every row and every fold. */
@@ -459,6 +596,7 @@ export class BxTimeline {
       e.fold ? [e.id, ...e.actions.map((a) => a.id)] : [e.action.id],
     );
     this.opened.set(new Map(ids.map((id) => [id, open])));
+    this.afterReader();
   }
 }
 

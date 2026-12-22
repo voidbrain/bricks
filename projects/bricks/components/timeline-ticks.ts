@@ -11,7 +11,9 @@ import {
 } from '@angular/core';
 import {
   TIMELINE_ACTION_LABELS,
+  TimelineFocus,
   foldTimelineActions,
+  isProblem,
   timelineEntryId,
   type TimelineAction,
   type TimelineActionKind,
@@ -33,8 +35,8 @@ const KIND_STATE: Partial<Record<TimelineActionKind, TimelineTickState>> = {
 /**
  * F-058-T02: the actions of a job at a glance: one tick per row of its `bx-timeline` (a folded run is one tick), the
  * oldest first, on one line whose ticks get narrower as they grow in number; past that it scrolls, the newest in view.
- * The state sets the colour and the shape: a failure is tallest, a good result is taller than a plain action, waiting
- * is round, a running action is an outline. Each tick is named in words (kind, title, result, time) and is a button:
+ * The state sets the colour and the height, from a plain action, a running one (an outline), a good result and waiting
+ * (round) up to a failure. Each tick is named in words (kind, title, result, time) and is a button:
  * `picked` gives its row's id, for the timeline's `reveal(id)`. The strip is one tab stop, on the newest tick at
  * first, with the arrow keys, Home and End inside. `compact` draws one small picture named by `label` and the counts,
  * with nothing to press, for a place that is a button itself (a step of the River).
@@ -59,7 +61,8 @@ const KIND_STATE: Partial<Record<TimelineActionKind, TimelineTickState>> = {
             [attr.aria-label]="t.name"
             [title]="t.name"
             [tabindex]="t.id === stop() ? 0 : -1"
-            (focus)="focused.set(t.id)"
+            (focus)="onFocus($event, t.id)"
+            (blur)="focus.off()"
             (click)="picked.emit(t.id)"
           ></button>
         }
@@ -77,7 +80,7 @@ const KIND_STATE: Partial<Record<TimelineActionKind, TimelineTickState>> = {
     :host(.bx-tk-compact) {
       --tick-block: 12px;
       --tick-inline: 8px;
-      --tick-min: 3px;
+      --tick-min: 5px;
       display: inline-block;
       max-inline-size: 100%;
       vertical-align: middle;
@@ -118,7 +121,7 @@ const KIND_STATE: Partial<Record<TimelineActionKind, TimelineTickState>> = {
       content: '';
       box-sizing: border-box;
       inline-size: 100%;
-      block-size: 33%;
+      block-size: 25%;
       border: 0 solid var(--tone);
       border-radius: 1px;
       background: var(--tone);
@@ -133,7 +136,7 @@ const KIND_STATE: Partial<Record<TimelineActionKind, TimelineTickState>> = {
       --tone: var(--bx-warn);
     }
     [data-state='warn']::before {
-      block-size: 60%;
+      block-size: 80%;
       border-radius: 999px;
     }
     [data-state='danger'] {
@@ -146,9 +149,21 @@ const KIND_STATE: Partial<Record<TimelineActionKind, TimelineTickState>> = {
       --tone: var(--bx-accent);
     }
     [data-state='running']::before {
-      block-size: 60%;
+      block-size: 45%;
       border-width: var(--bx-line-width);
       background: none;
+    }
+    /* Forced colours paint over backgrounds: the marks take the system's text colour, their height says the state. */
+    @media (forced-colors: active) {
+      .bx-tk-tick[data-state] {
+        --tone: CanvasText;
+      }
+      button.bx-tk-tick[data-state] {
+        --tone: ButtonText;
+      }
+      .bx-tk-tick::before {
+        forced-color-adjust: none;
+      }
     }
   `,
 })
@@ -164,11 +179,13 @@ export class BxTimelineTicks {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly focused = signal('');
+  protected readonly focus = new TimelineFocus();
   private readonly words = computed(() => ({ ...TIMELINE_ACTION_LABELS, ...this.labels() }));
 
+  private readonly entries = computed(() => foldTimelineActions(this.actions()));
   protected readonly ticks = computed(() => {
     const words = this.words();
-    return foldTimelineActions(this.actions()).map((entry) => {
+    return this.entries().map((entry) => {
       const id = timelineEntryId(entry);
       if (entry.fold) {
         const name = `${words.fold(entry.kind, entry.actions.length)}, ${entry.actions[0]!.time}`;
@@ -191,16 +208,29 @@ export class BxTimelineTicks {
   });
 
   protected readonly summary = computed(() => {
-    const failed = this.ticks().filter((t) => t.state === 'danger').length;
-    return `${this.label()}: ${this.words().summary(this.ticks().length, failed)}`;
+    const actions = this.actions();
+    const count = (test: (a: TimelineAction) => boolean) => actions.filter(test).length;
+    const of = {
+      failed: count((a) => !a.running && isProblem(a.kind)),
+      waiting: count((a) => !a.running && a.kind === 'waiting'),
+      running: count((a) => !!a.running),
+    };
+    return `${this.label()}: ${this.words().summary(actions.length, of)}`;
   });
 
   constructor() {
     afterRenderEffect(() => {
-      this.ticks();
+      const at = this.focus.moved(this.entries());
       const strip = this.host.querySelector<HTMLElement>('div.bx-tk');
+      // The focused tick has just folded into a run: the focus goes with it.
+      if (at) strip?.querySelectorAll('button')[this.entries().indexOf(at)]?.focus();
       if (strip && !strip.contains(document.activeElement)) strip.scrollLeft = strip.scrollWidth;
     });
+  }
+
+  protected onFocus(event: FocusEvent, id: string): void {
+    this.focused.set(id);
+    this.focus.on(event.target, id, this.entries());
   }
 
   protected onKey(event: KeyboardEvent): void {
