@@ -4753,6 +4753,55 @@ test.describe('catalogue', () => {
             expect((await during(river, late, '.bx-rv-now')).moved, late).toBeLessThanOrEqual(1);
         });
 
+    // Review of #607, 2026-12-22: with the area not full yet, there was nothing to scroll the now line back by.
+    for (const [width, height] of [
+      [1440, 900],
+      [1440, 1100],
+      [390, 844],
+    ] as const)
+      test(`late landers and past in an area with room to spare at ${width} x ${height} px: the now line stays, no empty gap, and scrolling up grows the area again`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/?theme=base');
+        const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
+        for (const room of [`${height - 90}px`, '2000px']) {
+          await page.reload();
+          await river.evaluate(
+            (el, room) => (el as HTMLElement).style.setProperty('--bx-river-max-height', room),
+            room,
+          );
+          await river.scrollIntoViewIfNeeded();
+          await expect(river.locator('[data-zone="running"] bx-batch-band').first()).toBeVisible();
+          await page.waitForTimeout(300);
+          /** How far the river's end is under the area's, and whether all of it shows. */
+          const end = () =>
+            area(river).evaluate((el) => ({
+              gap:
+                el.getBoundingClientRect().bottom -
+                el.querySelector('.bx-rv')!.getBoundingClientRect().bottom,
+              whole: el.scrollHeight <= el.clientHeight + 1,
+              full: el.clientHeight,
+            }));
+          const before = await end();
+          for (const late of ['landers', 'past', 'more'])
+            expect(
+              (await during(river, late, '.bx-rv-now')).moved,
+              `${late}, ${room}`,
+            ).toBeLessThanOrEqual(1);
+          expect((await end()).gap).toBeLessThanOrEqual(Math.max(before.gap, 0) + 1);
+          // The reader scrolls up to what arrived: the area takes the room it has again.
+          await area(river).evaluate((el) => (el.scrollTop = 0));
+          await page.waitForTimeout(200);
+          await area(river).evaluate((el) => (el.scrollTop = 0));
+          await page.waitForTimeout(200);
+          const after = await end();
+          expect(after.gap).toBeLessThanOrEqual(1);
+          if (room === '2000px') expect(after.whole).toBe(true);
+          else expect(after.full).toBeGreaterThan(before.full);
+        }
+      });
+
     test('the past is one line and its last train at one height from the first paint; "open" shows the rest', async ({
       page,
     }) => {
