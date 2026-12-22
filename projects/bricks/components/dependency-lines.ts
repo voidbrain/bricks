@@ -118,7 +118,7 @@ let nextId = 0;
     }
     .bx-wg-edge {
       fill: none;
-      stroke: var(--bx-border);
+      stroke: var(--bx-dependency-line-color, var(--bx-border));
       stroke-width: var(--bx-dependency-line-width, 1.5);
     }
     .bx-wg-edge.bx-dependency-lines-critical {
@@ -126,7 +126,7 @@ let nextId = 0;
       stroke-width: 3;
     }
     .bx-wg-arrow {
-      fill: var(--bx-border);
+      fill: var(--bx-dependency-line-color, var(--bx-border));
     }
     .bx-wg-arrow-crit {
       fill: var(--bx-accent);

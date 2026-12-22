@@ -1003,12 +1003,76 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
 
   it('links every batch and pool step to what it needs, and joins consecutive batches in a queue', () => {
     expect(riverAllLinks(more, steps)).toEqual([
-      { from: 'a2', to: 'b1', kind: 'needs' },
-      { from: 'a2', to: 'a3', kind: 'needs' },
-      { from: 'b1', to: 'b2', kind: 'needs' },
-      { from: 'a3', to: 'S-1', kind: 'needs' },
+      // B-105 (deliberate change): the queue's order is its own line, also where the later batch needs the earlier.
+      { from: 'a2', to: 'a3', kind: 'queue' },
+      { from: 'b1', to: 'b2', kind: 'queue' },
       { from: 'a3', to: 'a4', kind: 'queue' },
+      { from: 'a2', to: 'b1', kind: 'needs' },
+      { from: 'a3', to: 'S-1', kind: 'needs' },
     ]);
+  });
+
+  it('joins the batches of a queue in the order they start, as they are drawn, not as the host lists them', () => {
+    const at = (id: string, zone: RiverBatch['zone'], start: number) => ({
+      ...batch(id, 'Queue A', zone),
+      start,
+    });
+    const now = batch('now', 'Queue A', 'running');
+    const joined = (list: readonly RiverBatch[]) =>
+      riverAllLinks(list).map((l) => `${l.from}->${l.to}`);
+    expect(joined([at('21:00', 'queued', 21), at('19:00', 'future', 19), now])).toEqual([
+      'now->19:00',
+      '19:00->21:00',
+    ]);
+    // One batch with no start: they are drawn zone by zone, in the host's order.
+    const loose = batch('loose', 'Queue A', 'queued');
+    expect(joined([at('21:00', 'queued', 21), loose, at('19:00', 'queued', 19), now])).toEqual([
+      'now->21:00',
+      '21:00->loose',
+      'loose->19:00',
+    ]);
+  });
+
+  // B-105: the owner of the first host, on a real plan: "where are the follow lines?".
+  it('always joins each batch to the next of its queue, also where the later one needs the earlier (4 queues, 20 batches)', () => {
+    const queues = ['A', 'B', 'C', 'D'];
+    const plan = queues.flatMap((q, c) =>
+      Array.from({ length: 5 }, (_, i) =>
+        batch(
+          `${q}${i}`,
+          q,
+          i ? 'queued' : 'running',
+          i ? [...(i % 2 ? [`${q}${i - 1}`] : []), `${queues[(c + 1) % 4]}${i - 1}`] : [],
+        ),
+      ),
+    );
+    const follow = queues.flatMap((q) => [1, 2, 3, 4].map((i) => `${q}${i - 1}->${q}${i}`));
+    const { fixture, el } = make({ queues, batches: plan });
+    const drawn = (kind: string) => {
+      fixture.detectChanges();
+      fixture.detectChanges();
+      return [...el.querySelectorAll(`.bx-wg-line[data-edge-kind="${kind}"]`)]
+        .map((l) => l.getAttribute('data-line')!)
+        .sort();
+    };
+    expect(drawn('queue')).toEqual(follow);
+    expect(drawn('needs')).toEqual([]);
+    fixture.componentRef.setInput('allLines', true);
+    expect(drawn('queue')).toEqual(follow);
+    // The queue's order says it already: no second line between the same two batches.
+    expect(drawn('needs').filter((l) => follow.includes(l))).toEqual([]);
+    expect(drawn('needs').length).toBe(16);
+    // Picked, a card's line to its neighbour is the same one, lit.
+    fixture.componentRef.setInput('selected', 'A1');
+    expect(drawn('queue')).toEqual(follow);
+    expect(
+      [...el.querySelectorAll('.bx-wg-line')].filter(
+        (l) => l.getAttribute('data-line') === 'A0->A1',
+      ).length,
+    ).toBe(1);
+    expect(
+      el.querySelector('[data-line="A0->A1"]')!.classList.contains('bx-dependency-lines-lit'),
+    ).toBe(true);
   });
 
   // F-033-T55 (deliberate change, the picture the owner approved 2026-12-22 has no grey lines): a line shows for the
@@ -1021,16 +1085,19 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     const lines = () => {
       fixture.detectChanges();
       fixture.detectChanges();
-      return [...el.querySelectorAll('.bx-wg-line')].map((l) => l.getAttribute('data-line'));
+      const all = [...el.querySelectorAll('.bx-wg-line')].map((l) => l.getAttribute('data-line')!);
+      // B-105 (deliberate change): the lines between a queue's batches always show; the rest follow the card.
+      expect(all.slice(0, 3)).toEqual(['a2->a3', 'b1->b2', 'a3->a4']);
+      return all.slice(3);
     };
     const on = (selector: string, type: string, init: object = {}) =>
       el.querySelector(selector)!.dispatchEvent(new PointerEvent(type, { bubbles: true, ...init }));
     expect(lines()).toEqual([]);
     on('[data-batch-id="a3"] button', 'pointerover', { pointerType: 'mouse' });
-    expect(lines()).toEqual(['a2->a3', 'a3->S-1', 'a3->a4']);
+    expect(lines()).toEqual(['a3->S-1']);
     // On the line itself they stay; over empty space they go.
     on('.bx-wg-line[data-line="a3->S-1"]', 'pointerover', { pointerType: 'mouse' });
-    expect(lines().length).toBe(3);
+    expect(lines()).toEqual(['a3->S-1']);
     on('.bx-rv-now', 'pointerover', { pointerType: 'mouse' });
     expect(lines()).toEqual([]);
     // A finger does not hover.
@@ -1042,16 +1109,16 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     expect(lines()).toEqual(['a3->S-1']);
     focus('.bx-wg-line');
     // The line with the focus stays first, as others come with the pointer.
-    on('[data-batch-id="b2"] button', 'pointerover', { pointerType: 'mouse' });
-    expect(lines()).toEqual(['a3->S-1', 'b1->b2']);
+    on('[data-batch-id="b1"] button', 'pointerover', { pointerType: 'mouse' });
+    expect(lines()).toEqual(['a3->S-1', 'a2->b1']);
     (document.activeElement as HTMLElement).blur();
-    expect(lines()).toEqual(['b1->b2']);
+    expect(lines()).toEqual(['a2->b1']);
     on('.bx-rv', 'pointerleave');
     expect(lines()).toEqual([]);
     (el.querySelector('[data-batch-id="a3"] button') as HTMLButtonElement).click();
-    expect(lines()).toEqual(['a2->a3', 'a3->S-1', 'a3->a4']);
+    expect(lines()).toEqual(['a3->S-1']);
     fixture.componentRef.setInput('allLines', true);
-    expect(lines().length).toBe(5);
+    expect(lines()).toEqual(['a3->S-1', 'a2->b1']);
     el.remove();
   });
 
@@ -1066,13 +1133,14 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     const lines = () => [...el.querySelectorAll('.bx-wg-line')];
     expect(lines().length).toBe(5);
     expect(lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'))).toEqual([]);
-    expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(1);
+    // B-105 (deliberate change): every batch to the next of its queue, also where it needs it.
+    expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(3);
     (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
     fixture.detectChanges();
     expect(lines().length).toBe(5);
     const strong = lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'));
-    expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['needs', 'waits']);
+    expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['queue', 'needs']);
   });
 
   // B-053: a route before the river's width is known is thrown away at once; it waits for the width.
@@ -1135,8 +1203,9 @@ describe('BxRiver dependency lines (B-040)', () => {
     fixture.detectChanges();
     fixture.detectChanges();
     const lit = [...el.querySelectorAll('.bx-wg-line.bx-dependency-lines-lit')];
-    expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->b1', 'a2->a3']);
-    expect(lit.map((l) => l.getAttribute('data-role'))).toEqual(['waits', 'waits']);
+    expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->a3', 'a2->b1']);
+    // B-105 (deliberate change): the queue's order is a solid line, only what waits on it is dashed.
+    expect(lit.map((l) => l.getAttribute('data-role'))).toEqual([null, 'waits']);
   });
 });
 
