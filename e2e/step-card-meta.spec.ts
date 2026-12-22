@@ -36,6 +36,8 @@ test('B-077-T01: a step card row keeps its state word and meta inside the card, 
       expect.soft(card.cutWithoutTitle, about).toBe(0);
       // The hours and the finish stay readable beside a long state word.
       if (n < 6) expect.soft(card.cut, about).not.toContain('bx-sc-meta-text');
+      // By default the second line stays one line: the long state word is cut.
+      if (n === 0 || n === 3) expect.soft(card.cut, about).toEqual(['bx-sc-row-state']);
       // Asked to wrap, nothing is cut.
       if (n % 3 === 1) expect.soft(card.cut, about).toEqual([]);
     }
