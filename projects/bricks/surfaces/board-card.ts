@@ -185,6 +185,8 @@ function freeId(props: Props, prefix: string): string {
 const READABLE = 0.7;
 /** The room a letter of a group's title takes, in board units, with some to spare. */
 const TITLE_LETTER = 9;
+/** The room kept between a group's title and an arrow or a card. */
+const TITLE_ROOM = 8;
 
 /** F-054-T07: each arrow's route on a board with the diagram look; none on any other board. */
 function routesOf(b: Props | null): ReadonlyMap<string, Point[]> {
@@ -685,8 +687,19 @@ function clampSize(i: BoardItem, v: number): number {
     }
     .bx-board-card-swatch {
       flex: none;
-      inline-size: 24px;
-      border-block-start: 2px solid var(--bx-board-arrow);
+      position: relative;
+      inline-size: 32px;
+      margin-inline-end: 6px;
+      border-block-start: 2px solid;
+      color: var(--bx-board-arrow);
+    }
+    .bx-board-card-swatch::after {
+      content: '';
+      position: absolute;
+      inset-block-start: -6px;
+      inset-inline-start: 100%;
+      border-block: 5px solid transparent;
+      border-inline-start: 8px solid;
     }
     .bx-board-card-swatch[data-style='dashed'] {
       border-block-start-style: dashed;
@@ -760,8 +773,11 @@ function clampSize(i: BoardItem, v: number): number {
       margin: 0;
     }
     .bx-board-card-diagram .bx-board-card-item.bx-board-card-group rect {
-      stroke: var(--bx-border);
+      fill: color-mix(in srgb, var(--bx-surface-raised) 60%, var(--bx-surface));
+      stroke: color-mix(in srgb, var(--bx-text-muted) 55%, var(--bx-surface));
       stroke-dasharray: none;
+      /* Its inside is the board: a press there pans, as on an unfilled frame. */
+      pointer-events: stroke;
     }
     .bx-board-card-diagram .bx-board-card-group text {
       fill: var(--bx-text-muted);
@@ -942,7 +958,11 @@ export class BxBoardCard {
       const width = g.label.length * TITLE_LETTER;
       const free = (x: number) =>
         taken.every(
-          (t) => t.x > x + width || t.x + t.w < x || t.y > g.y + 26 || t.y + t.h < g.y + 2,
+          (t) =>
+            t.x >= x + width + TITLE_ROOM ||
+            t.x + t.w <= x - TITLE_ROOM ||
+            t.y >= g.y + 22 + TITLE_ROOM ||
+            t.y + t.h <= g.y + 8 - TITLE_ROOM,
         );
       for (let x = g.x + 8; x + width < g.x + g.w; x += 10)
         if (free(x)) {

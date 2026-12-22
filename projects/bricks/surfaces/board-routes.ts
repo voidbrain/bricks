@@ -13,6 +13,8 @@ const TURN = 40;
 const CROSS = 20;
 const NEAR = 60;
 const NEVER = 1e6;
+/** A step between the cards of the rows a long arrow skips: enough that it goes around them. */
+const INSIDE = 100;
 /** Above this many grid points, or points times arrows, routing takes too long to wait for (about a second). */
 const POINTS = 100_000;
 const WORK = 8_000_000;
@@ -71,6 +73,7 @@ export function boardRoutes(
     ends.map((e) => [e, level(e) ? e.other.y + e.other.h / 2 : e.other.x + e.other.w / 2]),
   );
   let routes = new Map<string, RoutePoint[]>();
+  const skipped = links.map((l) => skippedRows(byId.get(l.from)!, byId.get(l.to)!, items));
   const grid = new Grid(items);
   if (grid.points > POINTS || grid.points * links.length > WORK) return routes;
   grid.prepare();
@@ -83,6 +86,7 @@ export function boardRoutes(
         to: places.get(ends[2 * n + 1]!)!,
         out: OUT[ends[2 * n]!.side],
         into: OUT[ends[2 * n + 1]!.side] ^ 1,
+        around: skipped[n]!,
       })),
     );
     aim = new Map(
@@ -151,6 +155,35 @@ function placesOf<E extends { item: BoardItem; side: BoardSide }>(
   return places;
 }
 
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** The box of the cards between two others, when they stand in two or more rows: a link that skips them goes around. */
+function skippedRows(a: BoardItem, b: BoardItem, items: readonly BoardItem[]): Box | null {
+  const [high, low] = a.y < b.y ? [a, b] : [b, a];
+  const between = items
+    .filter((i) => i.kind !== 'group' && i.kind !== 'line')
+    .filter((i) => i.y >= high.y + high.h && i.y + i.h <= low.y)
+    .sort((p, q) => p.y - q.y);
+  let rows = 0;
+  let bottom = -Infinity;
+  for (const i of between) {
+    if (i.y >= bottom) rows++;
+    bottom = Math.max(bottom, i.y + i.h);
+  }
+  if (rows < 2) return null;
+  return {
+    left: Math.min(...between.map((i) => i.x)),
+    right: Math.max(...between.map((i) => i.x + i.w)),
+    top: between[0]!.y,
+    bottom,
+  };
+}
+
 interface Wire {
   id: string;
   from: RoutePoint;
@@ -158,6 +191,8 @@ interface Wire {
   /** The move it leaves with, and the move it arrives with. */
   out: number;
   into: number;
+  /** The rows of cards it goes around. */
+  around: Box | null;
 }
 
 /** The tracks, what each step costs beside the cards, and what the routes already drawn use. */
@@ -278,6 +313,13 @@ class Grid {
     // Its own ways out are free for it.
     this.mark([start], w.out, -1);
     this.mark([goal], w.into, -1);
+    const a = w.around;
+    const box = a && {
+      left: this.col(a.left),
+      right: this.col(a.right),
+      top: this.row(a.top),
+      bottom: this.row(a.bottom),
+    };
     const [gx, gy] = [goal % this.w, Math.floor(goal / this.w)];
     const cost = this.cost.fill(Infinity);
     const from = this.from.fill(-1);
@@ -331,7 +373,11 @@ class Grid {
         const np = ny * this.w + nx;
         const nk = np * 4 + t;
         const near = this.near[np]!;
-        const c = cost[k]! + here + TRACK + (near === 2 ? NEVER : near ? NEAR : 0);
+        const inside =
+          box && nx >= box.left && nx <= box.right && ny >= box.top && ny <= box.bottom
+            ? INSIDE
+            : 0;
+        const c = cost[k]! + here + TRACK + inside + (near === 2 ? NEVER : near ? NEAR : 0);
         if (c < cost[nk]!) {
           cost[nk] = c;
           from[nk] = k;

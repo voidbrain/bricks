@@ -308,7 +308,7 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     map({
       look: 'diagram',
       items: [
-        { id: 'g', kind: 'group', x: -20, y: 100, w: 400, h: 140, label: 'Shared' },
+        { id: 'g', kind: 'group', x: -22, y: 100, w: 400, h: 140, label: 'Shared parts' },
         { id: 'a', kind: 'project', x: 0, y: 0, w: 120, h: 56, label: 'Rules', color: 'green' },
         {
           id: 'b',
@@ -350,12 +350,11 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     const arrow = Number(
       /^M(\d+)/.exec(el.querySelector('path[data-link-id]')!.getAttribute('d')!)![1],
     );
-    // The title starts at the left edge without an arrow there; this one runs through that place.
-    // Clear of it by 8 units at least.
-    expect(x >= arrow + 8 || x + 60 <= arrow - 8).toBe(true);
+    // Without an arrow the title starts at the left edge; this one runs through it. Clear of it by 8 units at least.
+    expect(x).toBeGreaterThanOrEqual(arrow + 8);
     const old = diagram({ links: [], legend: [] });
     delete (old.props as Record<string, unknown>)['look'];
-    expect(mount(old).el.querySelector('.bx-board-card-group text')!.getAttribute('x')).toBe('-12');
+    expect(mount(old).el.querySelector('.bx-board-card-group text')!.getAttribute('x')).toBe('-14');
   });
 
   it('gives the diagram look its own shape, at a size that can be read (F-054-T08)', () => {
