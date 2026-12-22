@@ -662,10 +662,14 @@ function path(
         clip-path: inset(50%);
       }
     }
-    /* F-033-T55: narrower still beside a Stack button, the bar says the checks and the title counts them. */
+    /* F-033-T55: narrower still beside a Stack button: the count and the finish time closer together, with no dot. */
     @container (max-width: 13.6rem) {
-      .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks:has(+ .bx-lb-time)::before {
-        content: none;
+      .bx-lb-head:has(.bx-lb-stack) {
+        gap: 2px;
+      }
+      .bx-lb-head:has(.bx-lb-stack) > .bx-lb-meta {
+        gap: var(--bx-space-1);
+        font-size: var(--bx-font-size-xs);
       }
       .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks + .bx-lb-time > .bx-lb-dot {
         display: none;

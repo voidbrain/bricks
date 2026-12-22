@@ -7,3 +7,7 @@
 ### Changed
 
 - `bx-river`, `bx-landing-board`: every line is 2 px; the arrows up to a lander have rounded corners, a dot where its lines join and a gap where two landers' lines cross. While a line goes back, the gaps between queues are at least 26 px, `--bx-river-gap-return` (F-033-T55).
+
+### Breaking
+
+- `bx-river`: a dependency line, and the line between two batches of one queue, shows only for the card picked, focused or under the pointer. Migration: a host that wants them all sets `allLines`, and one with a switch binds it (`[allLines]="on"`) and always passes `dependsOn`, instead of emptying it (F-033-T55).

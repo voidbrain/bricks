@@ -600,6 +600,7 @@ export function riverAllLinks(
             [parked]="parked()"
             [trains]="trains()"
             [labels]="labels()"
+            [allLines]="allLines()"
             [tools]="tools()"
             [(groupBy)]="groupBy"
           />
@@ -653,6 +654,10 @@ export function riverAllLinks(
         [attr.data-rail]="rail() && !phoneBoard() ? '' : null"
         [attr.data-returns]="goesBack() ? '' : null"
         [attr.data-phone-board]="phoneBoard() ? '' : null"
+        (pointerover)="pointAt($event)"
+        (pointerleave)="pointed.set(null)"
+        (focusin)="focusAt($event.target)"
+        (focusout)="focusAt($event.relatedTarget)"
       >
         @for (half of halves; track $index; let queues = $last) {
           @if (queues && landing().length) {
@@ -2204,16 +2209,42 @@ export class BxRiver {
   private readonly links = computed(() =>
     riverLinks(this.batches(), this.selected(), this.poolSteps()),
   );
-  /** F-033-T05: the selection's lines, strong, then every other line, thin. */
+  /**
+   * F-033-T55 (the owner's picture has no grey lines): every dependency line and every line between a queue's batches,
+   * for a host with a switch; else only those of the card picked, focused or under the pointer.
+   */
+  readonly allLines = input(false);
+  protected readonly pointed = signal<string | null>(null);
+  private readonly focused = signal<string | null>(null);
+  /** The card an event is on, null beside every card; undefined on a line, which keeps the card it is drawn for. */
+  private cardAt(target: EventTarget | null): string | null | undefined {
+    const at = target instanceof Element && this.host.contains(target) ? target : null;
+    if (at?.closest('.bx-wg-line')) return undefined;
+    const card = at?.closest('[data-batch-id], [data-pool-step]');
+    return card?.getAttribute('data-batch-id') ?? card?.getAttribute('data-pool-step') ?? null;
+  }
+  protected pointAt(event: PointerEvent): void {
+    const id = event.pointerType === 'touch' ? null : this.cardAt(event.target);
+    if (id !== undefined) this.pointed.set(id);
+  }
+  protected focusAt(target: EventTarget | null): void {
+    const id = this.cardAt(target);
+    if (id !== undefined) this.focused.set(id);
+  }
+
+  /** F-033-T05: the selection's lines, strong, then the others, thin. */
   private readonly drawn = computed(() => {
     const strong = this.links();
     const keys = new Set(strong.map((l) => `${l.from}>${l.to}`));
     const thin = riverAllLinks(this.batches(), this.poolSteps()).filter(
       (l) => !keys.has(`${l.from}>${l.to}`),
     );
+    const of = (id: string | null) => thin.filter((l) => l.from === id || l.to === id);
+    // The pointer's come last, so a line that has the focus keeps its place.
+    const looked = new Set([...of(this.selected()), ...of(this.focused()), ...of(this.pointed())]);
     return [
       ...strong.map((l) => ({ ...l, strong: true })),
-      ...thin.map((l) => ({ ...l, strong: false })),
+      ...(this.allLines() ? thin : [...looked]).map((l) => ({ ...l, strong: false })),
     ];
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
@@ -2403,7 +2434,7 @@ export class BxRiver {
           ? 0
           : by - (this.pastHeight(river) - this.place.past);
       const moved = Math.abs(by) >= 0.5;
-      if (moved || area.style.maxBlockSize) this.fit(moved ? by : 0);
+      if (moved || area.style.blockSize) this.fit(moved ? by : 0);
       this.room(moved ? by : 0);
       if (moved) {
         area.scrollTop += by;
@@ -2424,8 +2455,8 @@ export class BxRiver {
     const top = area.scrollTop + by;
     const frame = area.offsetHeight - area.clientHeight;
     const height = Math.floor(river.getBoundingClientRect().height - top) + frame;
-    area.style.maxBlockSize =
-      top > 0 && height > frame ? `min(var(--bx-river-max-height), ${height}px)` : '';
+    // Its `max-block-size` still caps it, whatever the host sets, `none` too.
+    area.style.blockSize = top > 0 && height > frame ? `${height}px` : '';
   }
 
   /**
@@ -2454,7 +2485,7 @@ export class BxRiver {
     const from = this.held;
     if (Math.abs(top - from) >= 1) {
       this.scrolledTo = true;
-      if (this.scrollArea()?.nativeElement.style.maxBlockSize) this.fit(0);
+      if (this.scrollArea()?.nativeElement.style.blockSize) this.fit(0);
       this.room(0);
       const upTo =
         top <= 0 && from > 0 && !this.pastPressed && !this.pastShown() && this.hasOlder();
@@ -2600,6 +2631,12 @@ export class BxRiver {
         ),
       )
       .filter((x) => tracks.every((t) => Math.abs(t - x) > 3));
+    // F-033-T54: and between the title and the switches of the pool's head, for a line on its way to a chip.
+    const head = [...this.host.querySelectorAll('.bx-rv-pool-head > *')].map((e) =>
+      local(e.getBoundingClientRect()),
+    );
+    for (const [i, h] of head.slice(1).entries())
+      if (h.left - head[i]!.right > 8) gutters.push(head[i]!.right + 4, h.left - 4);
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
@@ -2714,7 +2751,7 @@ const RIVER_CARDS =
 
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
-  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head, .bx-rv-flow-label, ' +
+  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head > *, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
   '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 

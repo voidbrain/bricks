@@ -3946,6 +3946,10 @@ test.describe('catalogue', () => {
       await page.setViewportSize({ width: 1440, height: 1100 });
       const demo = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"]');
       const river = demo.locator('bx-river');
+      // F-033-T55 (deliberate change): the lines of every card, by the host's switch.
+      await page
+        .locator('section[data-bx-theme="base"] [data-all-lines]')
+        .evaluate((b: HTMLElement) => b.click());
       await river.scrollIntoViewIfNeeded();
       const measure = () =>
         river.evaluate((el) => {
@@ -4829,6 +4833,48 @@ test.describe('catalogue', () => {
       }
     });
 
+  test('river compact (F-033-T54): no line runs through the head of the steps in no batch, stacked or in full, at 1440 and 390 px @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"] bx-river');
+    // F-033-T55 (deliberate change): the lines of every card, by the host's switch.
+    await page
+      .locator('section[data-bx-theme="base"] [data-all-lines]')
+      .evaluate((b: HTMLElement) => b.click());
+    for (const width of [1440, 390])
+      for (const look of ['one', 'other']) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page
+          .locator('section[data-bx-theme="base"] [data-stack-all]')
+          .evaluate((b: HTMLElement) => b.click());
+        await river.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        const seen = await river.evaluate((el) => {
+          const origin = el.querySelector('.bx-rv')!.getBoundingClientRect();
+          const texts = [...el.querySelectorAll('.bx-rv-pool-head > *')].map((n) =>
+            n.getBoundingClientRect(),
+          );
+          return [...el.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+            const p = g.querySelector<SVGPathElement>('.bx-wg-edge')!;
+            let hits = 0;
+            for (let at = 0; at < p.getTotalLength(); at += 2) {
+              const q = p.getPointAtLength(at);
+              const [x, y] = [origin.left + q.x, origin.top + q.y];
+              if (texts.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) hits++;
+            }
+            return `${g.getAttribute('data-line')} ${hits}`;
+          });
+        });
+        // On a phone a card fills the width: no line leaves its side.
+        if (width === 1440) expect(seen, look).toContain('lb-a->S-91 0');
+        expect(
+          seen.filter((s) => !s.endsWith(' 0')),
+          `${width} ${look}`,
+        ).toEqual([]);
+      }
+  });
+
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
   for (const theme of THEMES)
     test(`river return lines (F-033-T55): from the card's edge to the batch's, in the gaps and over the now line, off every card and text; words at both ends, on a phone words only; axe in ${theme} @one-theme`, async ({
@@ -4850,6 +4896,17 @@ test.describe('catalogue', () => {
       await toggle.evaluate((b: HTMLElement) => b.click());
       const lines = river.locator('.bx-rv-return');
       await expect(lines).toHaveCount(3);
+      // As in the approved picture: no grey line until the reader points at a card, or has the focus on it.
+      const needs = river.locator('.bx-wg-line');
+      await expect(needs).toHaveCount(0);
+      const band = river.locator('[data-batch-id="lb-c"]');
+      await band.hover({ position: { x: 20, y: 12 } });
+      await expect(needs).toHaveCount(1);
+      await expect(needs).toHaveAttribute('data-line', 'lb-c->lb-a2');
+      await page.mouse.move(1, 1);
+      await expect(needs).toHaveCount(0);
+      await band.locator('button').first().focus();
+      await expect(needs).toHaveCount(1);
       await page.waitForTimeout(200);
       // The gaps and one lane more: the reader's now line stays.
       expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
@@ -4905,6 +4962,10 @@ test.describe('catalogue', () => {
                 ].map(width),
               ),
             ],
+            // The approved picture keeps the count beside the finish time.
+            checks: [...el.querySelectorAll('.bx-lb-train .bx-lb-checks:has(+ .bx-lb-time)')].map(
+              (n) => getComputedStyle(n, '::before').content.split(' / ')[0],
+            ),
             // Nothing cut on a train's title line.
             cut: [...el.querySelectorAll('.bx-lb-train .bx-lb-head *')].some(
               (n) =>
@@ -4924,6 +4985,7 @@ test.describe('catalogue', () => {
         expect(seen.over, look).toEqual([0, 0, 0]);
         expect(seen.widths).toEqual([2]);
         expect(seen.cut).toBe(false);
+        expect(seen.checks).toEqual(['"12/14"', '"3/14"']);
         expect(seen.dots).toBeGreaterThan(0);
         expect(seen.gap).toBeGreaterThanOrEqual(25.5);
         expect(seen.sideways).toBe(false);
@@ -5015,7 +5077,7 @@ test.describe('catalogue', () => {
         await page.setViewportSize({ width, height });
         await page.goto('/?theme=base');
         const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
-        for (const room of [`${height - 90}px`, '2000px']) {
+        for (const room of [`${height - 90}px`, '2000px', 'none']) {
           await page.reload();
           await river.evaluate(
             (el, room) => (el as HTMLElement).style.setProperty('--bx-river-max-height', room),
@@ -5047,7 +5109,7 @@ test.describe('catalogue', () => {
           await page.waitForTimeout(200);
           const after = await end();
           expect(after.gap).toBeLessThanOrEqual(1);
-          if (room === '2000px') expect(after.whole).toBe(true);
+          if (room !== `${height - 90}px`) expect(after.whole).toBe(true);
           else expect(after.full).toBeGreaterThan(before.full);
         }
       });
