@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-054-T07",
+  "parent": "F-054",
+  "title": "Board: right-angle arrows that share one line per kind",
+  "goal": "Board: right-angle arrows that share one line per kind",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-22 (chat, via the coordinator), for the ecosystem board in 🗿 Clay: 'blocks should be smaller and placed so: harness an arrow to all the other proj, bricks too, another color, for who adopts it, nerv to all other to operate'",
+    "Waits on the owner's answer to the drawing shown on 2026-12-22 (nerv-ecosystem.png, not in this repository): 2 px arrows with right angles and rounded corners, arrows of one kind on a shared line with a dot where it splits",
+    "A version 2 board asks for right-angle routes by an optional field (straight stays the default; old boards valid); arrows from one item in one colour share a line, with a dot at each split; no route crosses an item it does not join; routes follow a move or a resize",
+    "First search the routing already here (bx-wiring-board's wires, bx-work-graph's right-angle lines, the river's rails) and reuse it",
+    "Unit tests on the routes with invented boards; browser test in every theme, axe, 1440 and 390 px, screenshots beside the drawing the owner approves"
+  ],
+  "dependsOn": [
+    "F-054-T06"
+  ],
+  "resources": [
+    "projects/bricks/surfaces/board-lines.ts",
+    "projects/bricks/surfaces/board-card.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "6 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 6
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
