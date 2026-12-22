@@ -2,12 +2,13 @@
   "version": 1,
   "id": "F-033-T49",
   "parent": "F-033",
-  "title": "bx-river: a slot for the host's landing board, under the queues and before 'Not in a batch yet'",
-  "goal": "bx-river: a slot for the host's landing board, under the queues and before 'Not in a batch yet'",
+  "title": "bx-river and bx-landing-board: landers as wide as a queue column above the now line, trains stacked above them, arrows up from the queues",
+  "goal": "bx-river and bx-landing-board: landers as wide as a queue column above the now line, trains stacked above them, arrows up from the queues",
   "status": "implemented",
   "acceptance": [
-    "Content marked bx-river-landing is drawn after every queue band and before the pool, once in the narrow, wide and what-if views; nothing is drawn and no space is taken while it is empty; dependency lines pass behind it and are routed again when it grows; catalogue sample with bx-landing-board in the slot, axe at 390 and 1440 px in every theme; style-guide row and changelog fragment. For 𖣂 NERV:F-238-T04 (owner layout 2026-12-18: lander cards under the queues, train cards under their lander)",
-    "2026-12-22: implemented: the slot is as wide as the river, so a line from a queue to the pool cannot go around the board: it passes behind it."
+    "Layout the owner approved 2026-12-22 (for 𖣂 NERV:F-238-T04), from the bottom up: queues with their batches, the now line, one row of lander cards, trains, past. A lander card is as wide as a queue column, one per repository, side by side, never stretched, one alone too; a repository's trains stack right above its lander, the one nearest landing on top; without a train the card says why. Arrows go up from each of the river's own queue columns across the now line to every lander it feeds, then from the lander to its trains; no second row of queue names. The board replaces the Landing zone. Browser test at 1440 px in every theme with three repositories and four queues, and one repository alone: places, widths, no arrow across a text, opaque cards; axe",
+    "2026-12-22: the first version (7645b757: the slot under the queues, full-width rows, a second row of queue names) was sent back by its review and rejected by the owner the same day. Reworked to the approved picture; specs committed before the code (8e2b45f4).",
+    "The phone (under 480 px) keeps the Landing zone and does not draw the board; the phone drawing the owner approved later the same day is a step of its own."
   ],
   "dependsOn": [],
   "resources": [

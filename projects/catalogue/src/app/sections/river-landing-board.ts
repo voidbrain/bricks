@@ -1,74 +1,244 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   BxLandingBoard,
   BxRiver,
+  BxTrainPanel,
   type LandingLander,
+  type LandingTrain,
   type RiverPoolGroup,
+  type RiverTrain,
 } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
+/** `passed` of `total` CI jobs passed, the rest running. */
+function jobs(passed: number, total: number): NonNullable<LandingTrain['jobs']> {
+  return Array.from({ length: total }, (_, i) => ({
+    name: `job ${i + 1}`,
+    state: i < passed ? 'passed' : 'running',
+  }));
+}
+
+const RED: LandingLander = {
+  id: 'red',
+  repository: 'Red lander',
+  mark: '🍎',
+  queues: ['Queue A', 'Queue B', 'Queue C', 'Queue D'],
+  waiting: [
+    {
+      label: '#941',
+      href: 'https://git.example.test/pull/941',
+      from: 'Queue A',
+      why: 'checks 9 of 14',
+      state: 'running',
+    },
+    {
+      label: '#965',
+      href: 'https://git.example.test/pull/965',
+      from: 'Queue C',
+      why: 'sent back',
+      state: 'failed',
+      failedChecks: ['lint'],
+    },
+    { label: '#967', href: 'https://git.example.test/pull/967', from: 'Queue D', why: 'in review' },
+  ],
+  trains: [
+    {
+      id: 'lb-969',
+      label: 'Train #969',
+      state: 'passed',
+      expectedMerge: '~11:20',
+      jobs: jobs(12, 14),
+      prs: [
+        {
+          label: '#964',
+          href: 'https://git.example.test/pull/964',
+          from: 'Queue A',
+          state: 'passed',
+        },
+        {
+          label: '#968',
+          href: 'https://git.example.test/pull/968',
+          from: 'records',
+          state: 'passed',
+        },
+      ],
+    },
+    {
+      id: 'lb-970',
+      label: 'Train #970',
+      state: 'running',
+      expectedMerge: '~11:45',
+      jobs: jobs(3, 14),
+      prs: [
+        {
+          label: '#907',
+          href: 'https://git.example.test/pull/907',
+          from: 'Queue B',
+          state: 'running',
+        },
+        {
+          label: '#944',
+          href: 'https://git.example.test/pull/944',
+          from: 'Queue D',
+          state: 'running',
+        },
+        {
+          label: '#948',
+          href: 'https://git.example.test/pull/948',
+          from: 'Queue C',
+          state: 'running',
+        },
+      ],
+    },
+  ],
+  noTrain: 'No train yet',
+};
+
+const BLUE: LandingLander = {
+  id: 'blue',
+  repository: 'Blue lander',
+  mark: '🫐',
+  queues: ['Queue B'],
+  waiting: [
+    {
+      label: '#511',
+      href: 'https://git.example.test/pull/511',
+      from: 'Queue B',
+      why: 'checks 5 of 11',
+      state: 'running',
+    },
+    { label: '#513', href: 'https://git.example.test/pull/513', from: 'Queue B', why: 'in review' },
+  ],
+  trains: [
+    {
+      id: 'lb-512',
+      label: 'Train #512',
+      state: 'failed',
+      failedChecks: ['browser 3'],
+      jobs: jobs(7, 11),
+      prs: [
+        {
+          label: '#506',
+          href: 'https://git.example.test/pull/506',
+          from: 'Queue B',
+          state: 'passed',
+        },
+        {
+          label: '#507',
+          href: 'https://git.example.test/pull/507',
+          from: 'Queue B',
+          state: 'failed',
+          failedChecks: ['browser 3'],
+        },
+      ],
+    },
+  ],
+  noTrain: 'No train yet',
+};
+
+const GREEN: LandingLander = {
+  id: 'green',
+  repository: 'Green lander',
+  mark: '🍏',
+  queues: ['Queue A', 'Queue C'],
+  waiting: [
+    {
+      label: '#668',
+      href: 'https://git.example.test/pull/668',
+      from: 'Queue C',
+      why: 'checks 2 of 4',
+      state: 'running',
+    },
+    {
+      label: '#670',
+      href: 'https://git.example.test/pull/670',
+      from: 'Queue A',
+      why: 'checks 1 of 4',
+      state: 'running',
+    },
+  ],
+  trains: [],
+  noTrain: 'No train yet',
+  noTrainReason: '2 PRs wait for their checks',
+};
+
 /** The catalogue's "River with a landing board" section (F-033-T49), loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-river-landing-board-section',
-  imports: [BxLandingBoard, BxRiver],
+  imports: [BxLandingBoard, BxRiver, BxTrainPanel],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>River with a landing board</h3>
-    <!-- F-033-T49: the board sits under the queues, before the work in no batch yet; the lines pass behind it. -->
+    <!-- F-033-T49: from the bottom up the queues, the now line, one lander per repository, its trains, the past. -->
     <bx-river
       data-testid="river-landing-board"
       [queues]="queues"
-      [batches]="s.stackedNoteBatches"
+      [batches]="s.landingBatches"
+      [trains]="trains"
       [pool]="pool"
-      nowLabel="now 16:40"
+      nowLabel="now 11:00"
+      nowTime="11:00"
+      [stacked]="true"
+      [labels]="{ done: '' }"
     >
-      <bx-landing-board bx-river-landing [queues]="queues" [landers]="landers" />
+      <bx-landing-board
+        #board
+        bx-river-landing
+        [landers]="landers"
+        trainDetails
+        (trainOpen)="openTrain.set($event)"
+      />
+    </bx-river>
+    <p class="hint">A train's name opens its panel; Close and Escape put focus back on the name.</p>
+    <div class="train-panel-demo" data-testid="river-landing-board-panel">
+      @if (openTrain(); as t) {
+        <bx-train-panel [train]="t" (closed)="openTrain.set(null); board.focusTrain(t.id)" />
+      }
+    </div>
+    <h4>One repository</h4>
+    <!-- Its card stays as wide as a queue's column. -->
+    <bx-river
+      data-testid="river-landing-board-one"
+      [queues]="queues"
+      [batches]="s.landingBatches"
+      nowLabel="now 11:00"
+    >
+      <bx-landing-board bx-river-landing [landers]="one" [headingLevel]="5" />
     </bx-river>
   `,
 })
 export class CatRiverLandingBoardSection {
   protected readonly s = inject(CatalogueState);
-  protected readonly queues = ['Queue A', 'Queue B'];
+  protected readonly queues = [
+    { name: 'Queue A', meta: 'runner 1' },
+    { name: 'Queue B', meta: 'runner 2' },
+    { name: 'Queue C', meta: 'runner 3' },
+    { name: 'Queue D', meta: 'runner 4' },
+  ];
+  protected readonly landers = [RED, BLUE, GREEN];
+  protected readonly one = [BLUE];
+  protected readonly openTrain = signal<LandingTrain | null>(null);
+  /** The river's own trains: the landed one is the past; the others show in its Landing zone on a phone. */
+  protected readonly trains: readonly RiverTrain[] = [
+    {
+      id: 'lb-963',
+      label: 'Train #963',
+      state: 'passed',
+      landed: true,
+      prs: [{ label: '#961', state: 'passed', merged: true }],
+    },
+    ...RED.trains,
+    ...BLUE.trains,
+  ];
   protected readonly pool: readonly RiverPoolGroup[] = [
     {
       id: 'lb-g',
-      label: '~22:00 today',
+      label: '~16:00',
       steps: [
-        { id: 'S-91', title: 'Paint the bracket', meta: '1 h', dependsOn: ['sn-1'] },
+        { id: 'S-91', title: 'Paint the bracket', meta: '1 h', dependsOn: ['lb-a'] },
         { id: 'S-92', title: 'Label the shelf', meta: '1 h' },
       ],
-    },
-  ];
-  protected readonly landers: readonly LandingLander[] = [
-    {
-      id: 'green',
-      repository: 'repo-green',
-      queues: ['Queue A', 'Queue B'],
-      waiting: [
-        { label: '#9 Queue A batch 14', why: 'sent back' },
-        { label: '#82 Queue B batch 7', why: 'checks 9 of 14' },
-      ],
-      trains: [
-        {
-          id: 'lb-78',
-          label: 'train #78',
-          state: 'running',
-          prs: [
-            { label: '#73', state: 'passed' },
-            { label: '#76', state: 'running', checksDone: 2, checksTotal: 5 },
-          ],
-        },
-      ],
-      noTrain: 'no train yet',
-    },
-    {
-      id: 'blue',
-      repository: 'repo-blue',
-      queues: ['Queue B'],
-      waiting: [{ label: '#31', why: 'checks running' }],
-      trains: [],
-      noTrain: 'no train yet: 1 PR waiting on checks',
     },
   ];
 }

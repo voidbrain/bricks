@@ -2,12 +2,12 @@
   "version": 1,
   "id": "B-093-T02",
   "parent": "B-093",
-  "title": "bx-landing-board: a space on each side of the middle dot, and after a row's icon",
-  "goal": "bx-landing-board: a space on each side of the middle dot, and after a row's icon",
+  "title": "bx-landing-board: the words of a row are apart, on screen and as text",
+  "goal": "bx-landing-board: the words of a row are apart, on screen and as text",
   "status": "implemented",
   "acceptance": [
-    "Waiting PR rows, train heads, train PR rows and job rows read 'label · words' with a drawn space on each side of the dot, and a space after the icon; spec failing first; browser test measures the gaps at 390 and 1440 px in every theme",
-    "2026-12-22: implemented: unit spec committed failing first (3de1edf8); &ngsp; around each separator, as in bx-river's PR rows."
+    "In every row the PR, where it comes from and its state are apart, drawn and in the text a screen reader reads; spec failing first",
+    "2026-12-22: the middle dot got its spaces in 3078ae1a; F-033-T49's approved layout then took the dot away: the state stands at the row's right end, with a space in the text between the parts. The specs of the rows' words cover it."
   ],
   "dependsOn": [],
   "resources": [

@@ -4,4 +4,4 @@
 
 ### Fixed
 
-- `bx-landing-board`: a space on each side of the middle dot between a PR, train or job and its words, and after a row's icon (B-093-T02).
+- `bx-landing-board`: the parts of a row (a PR, where it comes from, its state) no longer run together (B-093-T02).
