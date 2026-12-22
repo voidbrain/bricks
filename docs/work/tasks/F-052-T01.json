@@ -4,11 +4,12 @@
   "parent": "F-052",
   "title": "bx-mock-compare with catalogue demo and e2e (axe, every theme)",
   "goal": "bx-mock-compare with catalogue demo and e2e (axe, every theme)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "bx-mock-compare: pictures (src, alt, caption, date) and one built screenshot or an empty slot, a match line in words (matches or not yet); grid that wraps at 320 px; catalogue demo, e2e with axe in every theme; NERV replaces its interim",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock, screenshot; not in a Bricks release tag yet",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #325 merged 2026-12-14; released in Bricks v0.34.0 (Release run 49539932497), so also in 0.40.0. The F-052-T01 browser tests (axe in every theme, wrap at 320 px) pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). The earlier 'visual' reason came from the component's name: the acceptance names no mock of its own"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +49,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

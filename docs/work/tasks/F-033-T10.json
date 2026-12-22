@@ -4,13 +4,14 @@
   "parent": "F-033",
   "title": "bx-calendar: the same cell size in week and month, nights and sessions side by side in a cell, and a day or slot that takes a dropped step",
   "goal": "NERV's river plans nights and owner sessions from one small calendar beside it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): the river's side column holds one calendar with a Week and a Month view whose day cells are the same size; nights and sessions are two layers the host shows or hides (two toggles, both on by default), side by side in a day cell; a step dragged from the river drops on a day or a slot; a click on a day selects it (no dialog)",
     "A spec committed failing first: in week and month the day cells keep one size (squares, the month's); a cell shows a night and a session side by side, each with its kept or planned state in words for screen readers; inputs hide either layer; a day and a slot accept a dropped step id and emit stepDrop (step id, day, slot id when on a slot), with a dashed accent outline while a step is over them; a day click emits daySelect and marks the day selected",
     "Every theme and mode, axe clean, 320 px; keyboard: the drop has no keyboard path here, the host offers Assign to… (a menu); a catalogue sample; CHANGELOG; released only with the owner's OK",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: side by side; UI against an approved mock/visual: no accepted screenshot comparison recorded",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #245 merged 2026-12-11, in every release since 0.23.0. The F-033-T10 browser tests (same square cells in week and month, layers, drop on a day or slot, day picked, 320 px, axe in every theme) pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). 𖣂 NERV's side by side with the approved mock on Bricks 0.39.0 (NERV docs/design/river-v2/side-by-side-2026-12-21-sweep-en-dark-1440.png beside mock2-1440.png), looked at again in this sweep: a night and a session stand side by side in the day cell, Nights and Me on the head row"
   ],
   "dependsOn": [],
   "resources": [
@@ -41,7 +42,7 @@
     "estimate": "2.5 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 2.5,
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5,
     "ownerHours": 0
@@ -61,6 +62,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-006-T28",
+  "parent": "F-006",
+  "title": "A busy state for bx-button, bx-icon-button and a bx-menu item",
+  "goal": "A button shows that its action is running, in place and without moving anything",
+  "status": "planned",
+  "acceptance": [
+    "Demand: nerv:F-266. Owner 2026-12-22 in chat: \"a loader when something doing, like buttons, a feedback if failed, done etc\"",
+    "`bx-button` and `bx-icon-button` take `busy`: a small spinner takes the place of the words or the icon, and the width and height stay the same (the words keep their room)",
+    "Busy, it emits no press and a submit button sends no form; it keeps the focus and stays in the tab order (aria-disabled, not `disabled`), and a toggle does not flip",
+    "`aria-busy`, and `busyLabel` (\"Saving\") announced once as a polite status; the button keeps its accessible name",
+    "A `bx-menu` item takes `busy`: a spinner beside its words, not choosable, announced as disabled and busy. The menu closes on a choice as today, so the button that opened it shows the busy state",
+    "It shares the ring of `bx-spinner`, no second one; no motion under `prefers-reduced-motion`, where the ring still reads as busy",
+    "Failing tests first; every theme and mode, contrast of the ring on each button variant, 320 px; without the input nothing changes (existing tests unchanged); catalogue examples, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/button.ts",
+    "projects/bricks/components/icon-button.ts",
+    "projects/bricks/components/menu.ts",
+    "projects/bricks/components/spinner.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Four components read for this step. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 622,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ],
+  "relates": [
+    {
+      "step": "F-006-T27",
+      "kind": "distinct",
+      "why": "F-006-T27 adds a 44 px size to bx-button; F-006-T28 adds the busy state. Both edit button.ts: build one after the other"
+    }
+  ]
+}
