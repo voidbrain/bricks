@@ -261,6 +261,19 @@ describe('BxTabs (F-003-T02)', () => {
     expect(new Set(tabs.map((t) => t.id)).size).toBe(2);
     el.remove();
   });
+  it("draws a tab's icon before its label, and its note in the tooltip (F-033-T44)", () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.tabs.set([
+      { id: 'status', label: 'Status', icon: 'warning', note: 'stuck since 12:54' },
+      { id: 'queue', label: 'Queue' },
+    ]);
+    fixture.detectChanges();
+    const tabs = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]')];
+    expect(tabs.map((t) => t.querySelectorAll('bx-icon svg[aria-hidden]').length)).toEqual([1, 0]);
+    expect(tabs[0]!.firstElementChild?.tagName).toBe('BX-ICON');
+    expect(tabs.map((t) => t.getAttribute('title'))).toEqual(['Status stuck since 12:54', null]);
+  });
+
   describe('tablist only (F-003-T10)', () => {
     function only() {
       const fixture = TestBed.createComponent(TablistOnlyHost);

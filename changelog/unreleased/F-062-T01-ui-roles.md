@@ -1,0 +1,2 @@
+### Added
+- `ui-roles.json` at the package root (F-062-T01, for 🦺 Harness:F-139-T02 and 🗺️ Hobo:F-024-T02): the role map `{ version: 1, roles: [{ role, part, match }] }` of the roles a part builds (tablist `bx-tabs`, switch `bx-toggle`, dialog `bx-dialog`, disclosure `bx-disclosure`, menu `bx-menu`, listbox `bx-listbox`, combobox `bx-combobox`, toolbar `bx-toolbar`), each matched by a tag or an ARIA role. A consumer's `check:conventions` reads it from `node_modules/@voidbrain/bricks/ui-roles.json` (`conventions.uiRoles`). Nothing breaks.

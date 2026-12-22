@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "total": 12,
+  "files": {
+    "projects/bricks/components/chat.ts": {
+      "dialog": 1
+    },
+    "projects/bricks/components/git-graph.ts": {
+      "listbox": 1
+    },
+    "projects/bricks/components/icon-button.ts": {
+      "switch": 2
+    },
+    "projects/bricks/components/search-popover.ts": {
+      "combobox": 1
+    },
+    "projects/bricks/components/tool-palette.ts": {
+      "dialog": 1,
+      "listbox": 1,
+      "menu": 1,
+      "toolbar": 1
+    },
+    "projects/bricks/surfaces/board-card.ts": {
+      "disclosure": 1,
+      "toolbar": 1
+    },
+    "projects/catalogue/src/app/sections/icon-buttons.ts": {
+      "toolbar": 1
+    }
+  }
+}

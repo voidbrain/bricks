@@ -4,10 +4,11 @@
   "parent": "B-079",
   "title": "ci.yml sets a time limit on the check job",
   "goal": "The browser suite can hang for hours: CI has no time limit, so a stuck run blocks the landing lane",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "ci.yml sets timeout-minutes on the check job (about 1.5x main's slowest run) and on the browser step; a hung run fails and reports instead of waiting; the cause of the hang is found (the Browser report on failure step saves the trace).",
-    "2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains: ci.yml has no timeout-minutes, so a real hang would wait up to 6 h."
+    "2026-12-17 correction: neither run was hung. Both cancels (#472 run 50033288637, #473 run 50050213782) came from reading GitHub's UTC start times as local CET time; #473 was at test 413 of 510 after 57 min. What remains: ci.yml has no timeout-minutes, so a real hang would wait up to 6 h.",
+    "2026-12-22, closed (closing sweep): done by #480 (B-080-T01, merged 2026-12-17): ci.yml sets timeout-minutes on every job, verify 15, browser 40 (about 1.5 times a catalogue shard's 16 to 26 min) and check 5. The limit is on the browser job, not its step: the job is mostly that step, and a run that hangs fails there; Playwright writes a trace and the report is uploaded on failure. No hang to explain: the 2026-12-17 correction above found both runs healthy"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,17 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
     "reviewed": "2026-12-17",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 474,
       "note": "record"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

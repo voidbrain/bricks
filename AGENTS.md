@@ -4,7 +4,7 @@ The project is **bricks** 🧱, the shared Angular UI library for the voidbrain 
 
 ### Architecture
 
-- Secondary entry points, one folder each under `projects/bricks/`, listed in its `package.json` `exports`: `tokens` (primitive → semantic → component CSS custom properties), `themes` (base, plain, eva, simple), `foundations` (type, spacing, layout, icons, focus, motion), `live` (framework-free live-view helpers), `components` (primitives and components), `patterns`, `contract` (the genUI surface contract: schemas and validation), `surfaces` (the genUI cards and `bx-surface`). CSS lives in `projects/bricks/styles/` and ships as `@voidbrain/bricks/styles/*`. An entry point imports another only by its package name (`@voidbrain/bricks/components`), never by a relative path across folders.
+- Entry points, one folder each under `projects/bricks/`, listed in its `package.json` `exports` (README, "What is in it", says what each holds; `tools/docs-index.test.mjs` fails when one is missing here or there): `@voidbrain/bricks` (`src/`, re-exports tokens, themes, foundations and live), `@voidbrain/bricks/tokens` (primitive → semantic → component CSS custom properties), `@voidbrain/bricks/themes` (`THEMES`: `base`, `plain`, `eva`, `simple`, `blueprint`), `@voidbrain/bricks/foundations` (type, spacing, layout, icons, focus, motion), `@voidbrain/bricks/live` (framework-free live-view helpers), `@voidbrain/bricks/components` (primitives and components), `@voidbrain/bricks/terminal` (xterm.js, optional peer), `@voidbrain/bricks/code-view` (Monaco, optional peer), `@voidbrain/bricks/model-viewer` (three.js, optional peer), `@voidbrain/bricks/patterns`, `@voidbrain/bricks/contract` (the genUI surface contract: schemas and validation), `@voidbrain/bricks/surfaces` (the genUI cards and `bx-surface`). CSS lives in `projects/bricks/styles/` and ships as `@voidbrain/bricks/styles/*`. An entry point imports another only by its package name (`@voidbrain/bricks/components`), never by a relative path across folders.
 - `tokens/`, `themes/`, `foundations/`, `live/` and `contract/` are plain TypeScript with no framework imports (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`): the surface contract stays testable and portable.
 - **Components use semantic and component tokens only, never a literal colour.** A literal colour lives only in `styles/themes/*.css`.
 - **Projects restyle by theme, not by overriding components.** A look a project needs becomes a theme (or a token), never a `::ng-deep` or a selector into a bricks component.
@@ -110,7 +110,7 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 
 | Area | Covers |
 |---|---|
-| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain, eva and simple |
+| Tokens and themes | `styles/`, `tokens/`, `themes/`, `foundations/`: the three token layers, base, plain, eva, simple and blueprint |
 | Components and patterns | `components/`, `patterns/`: primitives, components, patterns, the live-view helper |
 | genUI surfaces | `contract/` (schemas, validation) and `surfaces/` (the cards) |
 | Catalogue and accessibility | `projects/catalogue/`, `e2e/`: every component in every theme, axe |
