@@ -27,6 +27,7 @@
     "projects/bricks/surfaces/board-arrows.spec.ts",
     "projects/bricks/surfaces/board-card.ts",
     "projects/bricks/surfaces/board-view.ts",
+    "projects/catalogue/src/app/app.spec.ts",
     "projects/catalogue/src/app/samples.ts"
   ],
   "capabilities": [
