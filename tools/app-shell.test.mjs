@@ -21,3 +21,8 @@ test('the page names every theme', () => {
   assert.ok(page.includes(`themes (${themes})`), `themes (${themes})`);
   assert.ok(page.includes(`| \`data-bx-theme\` | ${themes} |`), `data-bx-theme: ${themes}`);
 });
+
+// The app element carries the theme and its page ground; an inline one paints none, so dark mode stays white.
+test('the start example draws the page ground: its root is a block', () => {
+  assert.match(page, /:host \{\n\s+display: block;/);
+});
