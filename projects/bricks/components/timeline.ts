@@ -410,6 +410,20 @@ export class BxTimeline {
         if (this.follow() && actions) this.onActions(actions);
       });
     });
+    // A hidden tab has no size to scroll in: the list goes to its end once the tab opens.
+    const live = computed(() => this.follow() && !!this.actions());
+    afterRenderEffect((onCleanup) => {
+      const list = live() ? this.list() : null;
+      if (!list || typeof ResizeObserver === 'undefined') return;
+      let hidden = !list.clientHeight;
+      const observer = new ResizeObserver(() => {
+        const was = hidden;
+        hidden = !list.clientHeight;
+        if (was && !hidden && this.atEnd()) this.scrollToEnd(false);
+      });
+      observer.observe(list);
+      onCleanup(() => observer.disconnect());
+    });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.pause ?? undefined));
   }
 

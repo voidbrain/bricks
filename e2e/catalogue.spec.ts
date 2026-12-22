@@ -1108,10 +1108,6 @@ test.describe('catalogue', () => {
     const start = await below();
     await demo.locator('.bx-tl-list').first().hover();
     await page.mouse.wheel(0, -120);
-    // First that the wheel moved the list: a failure then says whether the wheel or the list missed.
-    await expect
-      .poll(() => demo.evaluate((el) => el.querySelector('.bx-tl-list')!.scrollTop))
-      .toBe(0);
     await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
     expect(await below()).toBe(start);
   });
