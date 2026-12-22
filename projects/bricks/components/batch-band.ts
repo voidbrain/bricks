@@ -187,15 +187,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         }
         <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>&ngsp;
         @if (!genes()) {
-          <!-- F-033-T54: with less room the start time gives way first, then the count, never the hours left. -->
+          <!-- F-033-T54: with less room the start time gives way first, then words; the count of steps is never cut. -->
           <span class="bx-bb-meta">
             @if (batch().time; as time) {
               <span class="bx-bb-time">{{ time }} ·</span>&ngsp;
             }
-            <span class="bx-bb-count">{{ doneText() }}</span>
+            <span
+              class="bx-bb-count"
+              [attr.data-short]="batch().done + '/' + batch().total"
+              [attr.data-skipped]="skipped() ? '' : null"
+              ><span>{{ doneText() }}</span></span
+            >
             @if (hoursText(); as hours) {
               &ngsp;<span class="bx-bb-hours"
-                >· <span [attr.data-short]="batch().hoursLeft + ' ' + words().hours"><span>{{ hours }}</span></span></span
+                ><span class="bx-bb-dot">· </span><span [attr.data-short]="batch().hoursLeft + ' ' + words().hours"><span>{{ hours }}</span></span></span
               >
             }
           </span>
@@ -457,7 +462,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       gap: var(--bx-space-1);
     }
     .bx-bb-time,
-    .bx-bb-count {
+    .bx-bb-hours {
       min-inline-size: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -465,8 +470,17 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-time {
       flex-shrink: 1000;
     }
-    .bx-bb-hours {
+    .bx-bb-count {
       flex: none;
+    }
+    /* "4 done, 2 skipped of 6" is long: "4/6", and the ticks say which were skipped. */
+    @container (max-width: 20rem) {
+      .bx-bb-count[data-skipped]::before {
+        content: attr(data-short);
+      }
+      .bx-bb-count[data-skipped] > span {
+        display: none;
+      }
     }
     /* In a narrow column the count and "3 h": the river's rail shows the start, the band's name says it all. */
     @container (max-width: 14.5rem) {
@@ -482,6 +496,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
       .bx-bb-hours [data-short] > span {
         display: none;
+      }
+    }
+    /* Narrower still: "3/6" without its word, no dot, a smaller status word. */
+    @container (max-width: 12.5rem) {
+      .bx-bb-count::before {
+        content: attr(data-short);
+      }
+      .bx-bb-count > span,
+      .bx-bb-dot {
+        display: none;
+      }
+      .bx-bb-head > bx-badge {
+        --bx-badge-padding: 0 3px;
+        --bx-badge-font-size: var(--bx-font-size-xs);
       }
     }
     .bx-bb-note {
@@ -740,10 +768,13 @@ export class BxBatchBand {
     const s = this.batch().status;
     return this.statusLabels()[s] ?? s;
   });
+  protected readonly skipped = computed(
+    () => this.batch().steps.filter((s) => s.state === 'skipped').length,
+  );
   /** F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". */
   protected readonly doneText = computed(() => {
-    const { done, total, steps } = this.batch();
-    const skipped = steps.filter((s) => s.state === 'skipped').length;
+    const { done, total } = this.batch();
+    const skipped = this.skipped();
     if (!skipped) return `${done}/${total} ${this.doneLabel()}`.trim();
     const w = this.words();
     return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
