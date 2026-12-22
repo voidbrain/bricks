@@ -1,4 +1,5 @@
 import {
+  imageChoiceSurfaceSchema,
   REGISTERED_COMPONENTS,
   SURFACE_SCHEMAS,
   validateSurface,
@@ -251,6 +252,39 @@ describe('surface contract', () => {
       prompt: 'P',
       candidates: [{ id: 'c1', imageUrl: 'images/c1.png', alt: 'a' }],
     });
+  });
+
+  // B-101: a browser reads a backslash as a slash and drops control characters, so each of these is another site.
+  const elsewhere = [
+    '/\\evil.test/p.png',
+    '\\\\evil.test/p.png',
+    '\\/evil.test/p.png',
+    '//evil.test/p.png',
+    '\u0001//evil.test/p.png',
+    '/\t/evil.test/p.png',
+    '\u0000https://evil.test/p.png',
+  ];
+  const withImage = (imageUrl: string) => ({
+    ...imageChoice,
+    props: { ...imageChoice.props, candidates: [{ id: 'c1', imageUrl, alt: 'a' }] },
+  });
+
+  it.each(elsewhere)('refuses the image address %j, which leads to another site (B-101)', (url) => {
+    expect(new URL(url, 'https://page.test/a/').origin).toBe('https://evil.test');
+    expect(validateSurfaceResult(withImage(url)).ok).toBe(false);
+    const schema =
+      imageChoiceSurfaceSchema.properties.props.properties.candidates.items.properties.imageUrl;
+    expect(new RegExp(schema.pattern).test(url)).toBe(false);
+    // Nor with a host's own pattern that is wider than it meant to be.
+    expect(validateSurfaceResult(withImage(url), { imageUrlPattern: /./ }).ok).toBe(false);
+  });
+
+  it('still takes a path of the page, and another scheme only when the host allows it (B-101)', () => {
+    for (const url of ['/api/photos/c1', 'images/c1.png', '../c1.png?w=2#a', '/a//b.png'])
+      expect(validateSurfaceResult(withImage(url)).ok, url).toBe(true);
+    const data = withImage('data:image/svg+xml,%3Csvg%3E');
+    expect(validateSurfaceResult(data).ok).toBe(false);
+    expect(validateSurfaceResult(data, { imageUrlPattern: /^data:image\// }).ok).toBe(true);
   });
 
   it('accepts a relative image url by default and honours a consumer pattern', () => {
