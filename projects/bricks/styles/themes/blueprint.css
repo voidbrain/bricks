@@ -80,21 +80,27 @@
  * the generated marks are decorative: their alternative text is empty, so a screen reader skips them.
  */
 
-/* Title block: a ruled grid of cells, the title across the top, then revision, date and sheet. Markup: dl > div > dt + dd. */
+/*
+ * Title block: ruled cells, the title across the top, then revision, date and sheet. Markup: dl > div > dt + dd. The
+ * cells of a row grow to fill it, so the ruling colour behind them shows only as hairlines.
+ */
 [data-bx-theme='blueprint'] .bx-title-block {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--bx-line-width);
   margin: 0;
   border: calc(var(--bx-line-width) * 2) solid var(--bx-border);
   background: var(--bx-border);
 }
 [data-bx-theme='blueprint'] .bx-title-block > div {
+  flex: 1 1 9rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   padding: var(--bx-space-2) var(--bx-space-3);
   background: var(--bx-surface);
 }
 [data-bx-theme='blueprint'] .bx-title-block > div:first-child {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
 }
 [data-bx-theme='blueprint'] .bx-title-block dt {
   color: var(--bx-text-muted);
@@ -117,6 +123,7 @@
 }
 [data-bx-theme='blueprint'] .bx-report .bx-report-heading::before {
   content: counter(bx-section, decimal-leading-zero) '.\00a0';
+  content: counter(bx-section, decimal-leading-zero) '.\00a0' / '';
   color: var(--bx-accent);
 }
 
@@ -176,11 +183,13 @@
 [data-bx-theme='blueprint'] .bx-dimension::after {
   content: attr(data-bx-measure);
   content: attr(data-bx-measure) / '';
-  inset-inline: 25%;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding-inline: var(--bx-space-2);
   block-size: var(--bx-space-4);
   line-height: var(--bx-space-4);
   text-align: center;
   font-size: var(--bx-font-size-sm);
-  background: radial-gradient(closest-side, var(--bx-surface) 70%, transparent) center / 100% 100%
-    no-repeat;
+  background: var(--bx-surface);
 }

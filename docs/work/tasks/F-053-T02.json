@@ -14,7 +14,13 @@
     "F-053-T01"
   ],
   "resources": [
-    "AGENTS.md"
+    "changelog/unreleased/F-053-T02-blueprint-report.md",
+    "docs/work/records/F-053.md",
+    "docs/work/tasks/F-053-T02.json",
+    "e2e/blueprint-pages.spec.ts",
+    "projects/bricks/styles/themes/blueprint.css",
+    "projects/catalogue/src/app/app.ts",
+    "projects/catalogue/src/app/sections/blueprint-pages.ts"
   ],
   "capabilities": [
     "bounded-edit"
