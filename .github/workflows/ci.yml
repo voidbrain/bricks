@@ -190,10 +190,11 @@ jobs:
             node tools/backlog-queue.mjs --check
           fi
 
-  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in seven shards
-  # split by test (--fully-parallel), and the other spec files in a fifth job on a fresh browser, as they ran on main: at
-  # the end of a 20 min catalogue shard their eight-axe tests passed their 60 s budget (twice in a row). Both lists come
-  # from the same file, so a new spec file runs in the fifth job; each job builds its own catalogue.
+  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in seven shards,
+  # its tests dealt in turn (B-084-T10, tools/deal-tests.mjs) and run by test (--fully-parallel). The other spec files
+  # have their own job on a fresh browser, as they ran on main: at the end of a 20 min catalogue shard their eight-axe
+  # tests passed their 60 s budget (twice in a row). That job leaves out catalogue.spec.ts alone, so a new spec file runs
+  # in it; each job builds its own catalogue.
   browser:
     needs: plan
     if: needs.plan.outputs.browser != 'none'
@@ -225,11 +226,12 @@ jobs:
           PART: ${{ matrix.part }}
           PLAYWRIGHT_HTML_OPEN: never
         run: |
-          echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
           if [ "$PART" = other ]; then
+            echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
             select=(--test-list-invert "$RUNNER_TEMP/catalogue.list")
           else
-            select=(--test-list "$RUNNER_TEMP/catalogue.list" --fully-parallel "--shard=$PART/7")
+            node tools/deal-tests.mjs "$PART" 7 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
+            select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
           fi
           npm run test:browser -- "${select[@]}" --reporter=line,html --trace=retain-on-failure
 
