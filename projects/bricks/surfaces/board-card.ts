@@ -182,7 +182,7 @@ function freeId(props: Props, prefix: string): string {
   return `${prefix}-${n}`;
 }
 
-/** F-054-T08: the diagram look is never drawn smaller than this; a narrow screen shows its middle and pans. */
+/** F-054-T08: the diagram look is never drawn smaller than this; a narrow screen opens at its top middle and pans. */
 const READABLE = 0.7;
 /** How long the arrow keys rest before the arrows are routed again. */
 const KEYS_REST = 200;
@@ -757,8 +757,6 @@ function clampSize(i: BoardItem, v: number): number {
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
     .bx-board-card-diagram-frame {
-      display: grid;
-      align-content: center;
       overflow: clip;
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius);

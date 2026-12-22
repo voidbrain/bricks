@@ -138,8 +138,8 @@ describe('boardRoutes (F-054-T07)', () => {
     const map = [
       card('top', 0, 0, size.w, size.h),
       ...far,
-      card('x', 0, 2000),
-      card('y', 500, 2300),
+      card('x', 0, 1300),
+      card('y', 300, 1500),
     ];
     const routes = boardRoutes(map, [
       ...far.map((t) => link('top', t.id, out, into)),

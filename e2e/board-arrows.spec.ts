@@ -227,7 +227,7 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
       const top = Number(await maps.locator('rect').getAttribute('y'));
       expect(await arrow.getAttribute('d')).toMatch(new RegExp(` ${top}$`));
 
-      // A phone shows the middle at a size that can be read, and pans with the finger.
+      // A phone shows the top middle at a size that can be read, and pans with the finger.
       await page.setViewportSize({ width: 390, height: 844 });
       await board.scrollIntoViewIfNeeded();
       const narrow = await read();
