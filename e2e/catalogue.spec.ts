@@ -4989,7 +4989,11 @@ test.describe('catalogue', () => {
     await expect(chip).toHaveAccessibleName(/^Red:S-92 Label the shelf/);
     await expect(chip).toHaveAttribute('title', /Red:S-92 Label the shelf/);
     await expect(card.getByRole('button')).toHaveAccessibleName(/Blue:S-107 · Landing cards/);
-    await expect(card).toHaveAttribute('title', /^Blue:S-107 /);
+    // The band puts the tooltip on the whole card.
+    await expect(river.locator('bx-step-card[title*="S-107"]')).toHaveAttribute(
+      'title',
+      /^Blue:S-107 /,
+    );
     // What the browser itself tells a screen reader.
     const cdp = await page.context().newCDPSession(page);
     const { nodes } = await cdp.send('Accessibility.getFullAXTree');
@@ -5003,6 +5007,24 @@ test.describe('catalogue', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('river compact (F-033-T58): ten hours left fit beside the count on a 208 px card in the widest font @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openTheme(page, 'eva');
+    const river = page.locator('section[data-bx-theme="eva"] [data-testid="river-fit"] bx-river');
+    const lost = await river.evaluate((el) =>
+      [...el.querySelectorAll('.bx-bb-hours')]
+        .filter((hours) => {
+          hours.querySelector('[data-short]')!.setAttribute('data-short', '10 h');
+          const count = hours.parentElement!.querySelector('.bx-bb-count')!;
+          return hours.getBoundingClientRect().top > count.getBoundingClientRect().top + 2;
+        })
+        .map((hours) => hours.closest('bx-batch-band')!.getAttribute('data-batch-id')),
+    );
+    expect(lost).toEqual([]);
   });
 
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.

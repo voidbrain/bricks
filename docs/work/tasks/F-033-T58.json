@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-033-T58",
+  "parent": "F-033",
+  "title": "River: beside a project's mark a chip or step card shows its ID without the project",
+  "goal": "River: beside a project's mark a chip or step card shows its ID without the project",
+  "status": "implemented",
+  "acceptance": [
+    "Found by 𖣂 NERV on 2026-12-22 (F-238-T04), against the approved drawing: a chip in \"Not in a batch yet\" with a project mark shows \"F-001-T60\"; \"NERV:F-001-T60\" stays whole in its accessible name and tooltip; without a mark the ID stays whole. A failing browser test first.",
+    "2026-12-22: implemented. Checked the River's other parts: a batch's step cards repeated the project the same way and are changed too; the ticks (names only), return lines and landing board draw the host's words or PR numbers and are left. The hidden part has no width but stays in the text, so a copy and a screen reader get the whole ID.",
+    "2026-12-22, two-digit hours on a 208 px batch card (measured at 1280 px, count of one digit each side): before, \"10 h\" dropped out on three of six cards in eva and simple. With smaller text \"10 h\" fits in every layout; \"10.5 h\" still drops out whole on all six cards in eva and simple, and \"9.5 h\" on three. The button's name and tooltip keep the hours. Accepted: the count comes before the hours (F-033-T54)."
+  ],
+  "dependsOn": [
+    "F-033-T56"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ]
+}

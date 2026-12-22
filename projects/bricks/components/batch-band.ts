@@ -515,6 +515,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
       .bx-bb-meta {
         flex-wrap: wrap;
+        gap: 3px;
+        font-size: var(--bx-font-size-xs);
         block-size: 1lh;
       }
       .bx-bb-head > bx-badge {

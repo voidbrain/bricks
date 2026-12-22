@@ -19,6 +19,7 @@ import { BxBadge } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { BxMeter, type MeterSegment } from './meter';
+import { projectPrefix } from './project-prefix';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
@@ -1072,7 +1073,10 @@ export function riverAllLinks(
             [style.--bx-rv-area]="areaToken(s.areaStyle)"
           ></span>
         }
-        <span class="bx-rv-chip-id">{{ s.id }}</span>&ngsp;
+        @let prefix = s.projectMark ? prefixOf(s.id) : '';
+        <span class="bx-rv-chip-id"
+          >@if (prefix) {<span class="bx-rv-chip-prefix">{{ prefix }}</span>}{{ s.id.slice(prefix.length) }}</span
+        >&ngsp;
         <span class="bx-rv-chip-title" [class.bx-sr-only]="flow">{{ s.title }}</span>
         @if (s.meta) {
           &ngsp;<span class="bx-rv-chip-meta">{{ s.meta }}</span>
@@ -1557,6 +1561,10 @@ export function riverAllLinks(
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    /* F-033-T58: beside its project's mark an ID does not say the project again; the name and a copy keep it. */
+    .bx-rv-chip-prefix {
+      font-size: 0;
     }
     .bx-rv-head-name {
       flex: none;
@@ -2150,6 +2158,7 @@ export class BxRiver {
     });
   });
   private readonly poolSteps = computed(() => this.pool().flatMap((g) => g.steps ?? []));
+  protected readonly prefixOf = projectPrefix;
   protected chipTitle(s: RiverPoolStep): string {
     return [s.projectLabel, s.area, `${s.id} ${s.title}`, s.meta].filter(Boolean).join(' · ');
   }
