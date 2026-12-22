@@ -3591,9 +3591,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-089-T01 — Remove the unused @angular/router dependency (Planned).
+💻 **→** Next: B-089-T01 — Remove the unused @angular/router dependency (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -3605,7 +3605,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-089-t01"></a>B-089-T01 — Remove the unused @angular/router dependency | — | 0 h | 0.25 h | Planned | library | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit |
+| 🟢 Small | <a id="b-089-t01"></a>B-089-T01 — Remove the unused @angular/router dependency | — | 0 h | 0.25 h | Implemented; verification pending | library | [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit; [PR #592](https://github.com/voidbrain/bricks/pull/592) opened by NERV |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
@@ -3615,7 +3615,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-089-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit. — |
+| PR / evidence | Steps: B-089-T01: [PR #553](https://github.com/voidbrain/bricks/pull/553) recorded by the 2026-12-21 full audit; [PR #592](https://github.com/voidbrain/bricks/pull/592) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
