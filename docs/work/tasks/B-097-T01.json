@@ -4,7 +4,7 @@
   "parent": "B-097",
   "title": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
   "goal": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "A browser test, committed failing first, passes: with every item disabled the menu itself takes focus, closes on Escape and Tab, and gives focus back; the anchor has aria-haspopup and aria-expanded while the menu is open and correct values after it closes."
   ],
