@@ -1,3 +1,4 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
@@ -2166,6 +2167,50 @@ describe('BxRiver PR cell as the mock (F-033-T36)', () => {
       '#1480 · falliti',
     ]);
     expect(cells[1]!.getAttribute('title')).toBe('#1476 · Records · controlli 4 di 6');
+  });
+});
+
+@Component({
+  imports: [BxRiver],
+  template: `
+    <bx-river
+      [queues]="['Queue A']"
+      [batches]="batches"
+      [pool]="[{ id: 'g', label: 'Later', steps: [{ id: 'S-1', title: 'Sort the shelf' }] }]"
+      nowLabel="now"
+    >
+      @if (shown()) {
+        <p bx-river-landing>board</p>
+      }
+    </bx-river>
+  `,
+})
+class LandingSlotHost {
+  readonly batches = [batch('r', 'Queue A', 'running'), batch('f', 'Queue A', 'future')];
+  readonly shown = signal(true);
+}
+
+// F-033-T49 (for 𖣂 NERV:F-238-T04): a host's landing board under the queues, before "Not in a batch yet".
+describe('BxRiver landing slot (F-033-T49)', () => {
+  it('places the content after every queue band and before the pool', () => {
+    const f = TestBed.createComponent(LandingSlotHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const slot = el.querySelector('[bx-river-landing]')!;
+    const follows = (a: Element, b: Element) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    for (const id of ['r', 'f'])
+      expect(follows(el.querySelector(`[data-batch-id="${id}"]`)!, slot), id).toBe(true);
+    expect(follows(slot, el.querySelector('bx-river-pool')!)).toBe(true);
+  });
+
+  it('draws nothing while the slot is empty', () => {
+    const f = TestBed.createComponent(LandingSlotHost);
+    f.componentInstance.shown.set(false);
+    f.detectChanges();
+    const slot = (f.nativeElement as HTMLElement).querySelector('.bx-rv-landing-slot')!;
+    expect(slot.matches(':empty')).toBe(true);
+    expect(getComputedStyle(slot).display).toBe('none');
   });
 });
 

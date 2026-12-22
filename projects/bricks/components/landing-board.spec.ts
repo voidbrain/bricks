@@ -92,4 +92,41 @@ describe('BxLandingBoard', () => {
     );
     expect(el.getAttribute('aria-label')).toBe('Bacheca');
   });
+
+  // B-093 (for 𖣂 NERV:F-238-T04): the repository name is a heading at the level the host's page needs.
+  it('names each repository in a heading, level 4 unless the host sets another', () => {
+    const f = make({ queues: ['Queue A', 'Queue B'], landers });
+    const el: HTMLElement = f.nativeElement;
+    const levels = () =>
+      [...el.querySelectorAll('.bx-lb-name')].map((h) => [
+        h.getAttribute('role'),
+        h.getAttribute('aria-level'),
+        h.textContent?.trim(),
+      ]);
+    expect(levels()).toEqual([
+      ['heading', '4', 'repo-a'],
+      ['heading', '4', 'repo-b'],
+    ]);
+    f.componentRef.setInput('headingLevel', 2);
+    f.detectChanges();
+    expect(levels().map((l) => l[1])).toEqual(['2', '2']);
+    expect(el.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
+  });
+
+  it('puts a space on each side of the middle dot in every line, and after its icon (B-093)', () => {
+    const el: HTMLElement = make({ queues: ['Queue A', 'Queue B'], landers }).nativeElement;
+    const lines = (sel: string) =>
+      [...el.querySelectorAll(`[data-repo="ra"] ${sel}`)].map((n) =>
+        n.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    expect(lines('[data-row="landers"] li')).toEqual(['#9 · checks running']);
+    expect(lines('[data-train-id="t1"] .bx-lb-train-head')).toEqual(['train #1 · running']);
+    expect(lines('[data-train-id="t1"] li')).toEqual([
+      '#1 · passed',
+      '#2 · checks 2 of 5',
+      'check · running',
+    ]);
+    const icon = el.querySelector('[data-train-id="t1"] li bx-icon')!;
+    expect(icon.nextSibling?.textContent).toMatch(/^\s+$/);
+  });
 });
