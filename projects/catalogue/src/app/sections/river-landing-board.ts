@@ -40,7 +40,7 @@ const RED: LandingLander = {
       href: 'https://git.example.test/pull/965',
       from: 'Queue C',
       why: 'sent back',
-      state: 'failed',
+      state: 'sent-back',
       failedChecks: ['lint'],
     },
     { label: '#967', href: 'https://git.example.test/pull/967', from: 'Queue D', why: 'in review' },

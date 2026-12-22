@@ -16,6 +16,8 @@ export interface TabItem {
   readonly disabled?: boolean;
   /** Tablist only: the id of the host's own panel for this tab, named by the tab's `aria-controls`. */
   readonly controls?: string;
+  /** F-033-T51: words after the label for a screen reader only (what a mark in the label means). */
+  readonly note?: string;
   /** A host test id, set as the tab's `data-testid`. */
   readonly testId?: string;
 }
@@ -58,6 +60,9 @@ let nextTabsId = 0;
           (keydown)="onKey($event, tab.id)"
         >
           {{ tab.label }}
+          @if (tab.note) {
+            &ngsp;<span class="bx-sr-only">{{ tab.note }}</span>
+          }
         </button>
       }
     </div>

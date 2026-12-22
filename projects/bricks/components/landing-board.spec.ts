@@ -190,8 +190,8 @@ describe('BxLandingBoard in a river (F-033-T49)', () => {
     expect(
       [...zone.querySelectorAll('[data-train-id]')].map((t) => t.getAttribute('data-train-id')),
     ).toEqual(['t9']);
-    expect(words(zone.querySelector('.bx-rv-landing-count'))).toContain('Train 9');
-    expect(words(zone.querySelector('.bx-rv-landing-count'))).not.toContain('Train 1');
+    expect(words(zone.querySelector('.bx-rv-landing-count'))).toContain('train 9');
+    expect(words(zone.querySelector('.bx-rv-landing-count'))).not.toContain('train 1');
   });
 
   it('takes the place of the Landing zone while it has a lander, and gives it back', () => {

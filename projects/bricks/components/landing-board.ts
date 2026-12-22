@@ -13,9 +13,12 @@ import {
   numberAttribute,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { CARD_HEADING_LEVELS, type CardHeadingLevel } from './card';
 import { isLink } from './edit-table';
+import type { IconName } from '../foundations/icons';
+import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { LANE_FIRST, LANE_STEP, landingArrows, type QueuePlace } from './landing-arrows';
 import { BxMeter, type MeterTone } from './meter';
@@ -32,12 +35,15 @@ import { BxTabs } from './tabs';
 /** F-033-T53: a failed check: its name, or its name and the address of its run (http or https), which links it. */
 export type LandingCheck = string | { readonly name: string; readonly href?: string };
 
+/** F-033-T49: how a waiting PR stands: as a PR's checks do, or sent back to the one who wrote it. */
+export type LandingWaitingState = RiverCheckState | 'sent-back';
+
 /** A PR a lander waits on, and why, in the host's words ("checks running"). */
 export interface LandingWaiting {
   readonly label: string;
   readonly why: string;
   /** F-033-T49: picks the row's icon and the colour of `why`; without it the PR waits. */
-  readonly state?: RiverCheckState;
+  readonly state?: LandingWaitingState;
   /** F-033-T49: where the PR comes from, in the host's words (its queue). */
   readonly from?: string;
   /** F-033-T50: the PR's address: an http or https one makes its label a link that opens a new tab. */
@@ -90,6 +96,13 @@ export interface LandingBoardLabels {
   readonly waitingOn: string;
   /** How many PRs a lander waits on, `{count}` filled in. */
   readonly waitingCount: string;
+  /** The button under a long list: how many more there are (`{count}` filled in), and once open. */
+  readonly more: string;
+  readonly less: string;
+  /** On a phone, the folded PRs of a second train: how many, then where from. */
+  readonly prCount: string;
+  readonly prsCount: string;
+  readonly from: string;
   readonly states: Partial<Record<RiverCheckState, string>>;
   readonly checksOf: string;
   /** Before the names of failed checks; on a PR's row said to a screen reader only. */
@@ -110,6 +123,11 @@ const DEFAULT_LABELS: LandingBoardLabels = {
   fedBy: 'fed by',
   waitingOn: 'Waiting on',
   waitingCount: '{count} waiting',
+  more: '+{count} more',
+  less: 'show fewer',
+  prCount: '{count} PR',
+  prsCount: '{count} PRs',
+  from: 'from',
   states: { passed: 'passed', running: 'running', waiting: 'waiting', failed: 'failed' },
   checksOf: 'checks {done} of {total}',
   failedChecks: 'failed checks:',
@@ -137,12 +155,22 @@ interface DrawnArrow {
   readonly head: string;
 }
 
+/** The most PRs of one list before "+N more". */
+const ROWS = 5;
+
+/** Tells the boards on one page apart in the ids of their panels. */
+let boards = 0;
+
 /** The arrow colours, one lander after the other. */
 const COLOURS = 5;
 
 function toHeadingLevel(value: unknown): CardHeadingLevel {
   const n = numberAttribute(value, 4);
   return (CARD_HEADING_LEVELS as readonly number[]).includes(n) ? (n as CardHeadingLevel) : 4;
+}
+
+function checkName(c: LandingCheck): string {
+  return typeof c === 'string' ? c : c.name;
 }
 
 function path(points: readonly (readonly [number, number])[]): { d: string; head: string } {
@@ -164,7 +192,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
  */
 @Component({
   selector: 'bx-landing-board',
-  imports: [NgTemplateOutlet, BxIcon, BxMeter, BxTabs],
+  imports: [NgTemplateOutlet, BxDisclosure, BxIcon, BxMeter, BxTabs],
   host: {
     role: 'group',
     '[attr.aria-label]': 'words().board',
@@ -173,8 +201,13 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
   template: `
     @if (landers().length) {
       @if (phone() && landers().length > 1) {
-        <bx-tabs [tablistOnly]="true" [tabs]="tabs()" [label]="words().landers" [(selected)]="tab" />
+        <bx-tabs [tablistOnly]="true" [tabs]="tabs()" [label]="words().landers" [(selected)]="tab" #landerTabs />
       }
+      <div
+        [id]="panelId"
+        [attr.role]="phone() && landers().length > 1 ? 'tabpanel' : null"
+        [attr.aria-labelledby]="phone() && landers().length > 1 ? tabList()?.tabId(tab()) : null"
+      >
       <ul class="bx-lb-board" [style.--bx-lb-count]="drawn().length">
         @for (l of drawn(); track l.id; let first = $first) {
           <li class="bx-lb-repo" [attr.data-repo]="l.id">
@@ -187,7 +220,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
               @if (first) {
                 <span class="bx-lb-rowname" aria-hidden="true">{{ words().trains }}</span>
               }
-              @for (t of l.trains; track t.id) {
+              @for (t of l.trains; track t.id; let i = $index) {
                 <div
                   class="bx-lb-card bx-lb-train"
                   [attr.data-train-id]="t.id"
@@ -218,26 +251,18 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                       [tone]="tone[t.state]"
                     />
                   }
-                  @if (t.failedChecks?.length) {
-                    <p class="bx-lb-failed">{{ words().failedChecks }} <ng-container *ngTemplateOutlet="checks; context: { $implicit: t.failedChecks }" /></p>
+                  @let unnamed = unnamedChecks(t);
+                  @if (unnamed.length) {
+                    <p class="bx-lb-failed">{{ words().failedChecks }} <ng-container *ngTemplateOutlet="checks; context: { $implicit: unnamed }" /></p>
                   }
                   @if (t.prs.length) {
-                    <ul class="bx-lb-list">
-                      @for (pr of t.prs; track $index) {
-                        <li class="bx-lb-row" [attr.data-state]="pr.state">
-                          <bx-icon [name]="icon(pr.state)" />&ngsp;<ng-container
- *ngTemplateOutlet="prLabel; context: { $implicit: pr }"
- />&ngsp;<span class="bx-lb-origin">{{ pr.from }}</span
-                          >&ngsp;<span class="bx-lb-word" [attr.title]="failedNames(pr)">
-                            @if (pr.failedChecks?.length) {
-                              <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: pr.failedChecks }" />
-                            } @else {
-                              {{ prWord(pr) }}
-                            }
-                          </span>
-                        </li>
-                      }
-                    </ul>
+                    @if (phone() && i) {
+                      <bx-disclosure [summary]="prsText(t)" [open]="t.state === 'failed'" [markerEnd]="true">
+                        <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
+                      </bx-disclosure>
+                    } @else {
+                      <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
+                    }
                   }
                 </div>
               } @empty {
@@ -245,7 +270,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                   <p class="bx-lb-name">{{ l.noTrain }}</p>
                   @if (l.noTrainReason) {
                     &ngsp;
-                    <p class="bx-lb-reason">{{ l.noTrainReason }}</p>
+                    <p class="bx-lb-reason" [attr.title]="l.noTrainReason">{{ l.noTrainReason }}</p>
                   }
                 </div>
               }
@@ -260,7 +285,10 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                 <span class="bx-lb-rowname" aria-hidden="true">{{ words().landers }}</span>
               }
               <div class="bx-lb-head">
-                <p class="bx-lb-name" role="heading" [attr.aria-level]="headingLevel()">
+                <p
+                  class="bx-lb-name"
+                  [attr.title]="l.repository"
+                  role="heading" [attr.aria-level]="headingLevel()">
                   @if (l.mark) {
                     <span aria-hidden="true">{{ l.mark }}</span
                     >&ngsp;
@@ -271,22 +299,19 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                   &ngsp;<span class="bx-lb-meta">{{ waitingWord(l.waiting.length) }}</span>
                 }
               </div>
-              @if (l.queues.length) {
+              @if (l.queues.length && !phone()) {
                 <p class="bx-lb-from" [class.bx-sr-only]="shown(l)">
-                  @if (phone()) {
-                    <span aria-hidden="true">↑</span>&ngsp;
-                  }
                   {{ words().fedBy }} {{ l.queues.join(', ') }}
                 </p>
               }
               @if (l.waiting.length) {
                 <ul class="bx-lb-list" [attr.aria-label]="words().waitingOn">
-                  @for (w of l.waiting; track $index) {
+                  @for (w of capped(l.waiting, 'l:' + l.id); track w.label) {
                     <li class="bx-lb-row" [attr.data-state]="w.state ?? 'waiting'">
                       <bx-icon [name]="icon(w.state ?? 'waiting')" />&ngsp;<ng-container
  *ngTemplateOutlet="prLabel; context: { $implicit: w }"
- />&ngsp;<span class="bx-lb-origin">{{ w.from }}</span
-                      >&ngsp;<span class="bx-lb-word" [attr.title]="failedNames(w)">
+ />&ngsp;<span class="bx-lb-origin" [attr.title]="w.from">{{ w.from }}</span
+                      >&ngsp;<span class="bx-lb-word" [attr.title]="reason(w.why, w)">
                         {{ w.why }}
                         @if (w.failedChecks?.length) {
                           · <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: w.failedChecks }" />
@@ -295,11 +320,18 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                     </li>
                   }
                 </ul>
+                <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting.length, key: 'l:' + l.id }" />
               }
             </section>
+            @if (l.queues.length && phone()) {
+              <p class="bx-lb-from">
+                <span aria-hidden="true">↑</span>&ngsp;{{ words().fedBy }} {{ l.queues.join(', ') }}
+              </p>
+            }
           </li>
         }
       </ul>
+      </div>
       <svg class="bx-lb-arrows" aria-hidden="true">
         @for (a of arrows(); track a.key) {
           <g [attr.data-colour]="a.colour">
@@ -314,8 +346,39 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
         }
       </svg>
     }
+    <ng-template #prList let-t>
+                    <ul class="bx-lb-list">
+                      @for (pr of prsOf(t); track pr.label) {
+                        <li class="bx-lb-row" [attr.data-state]="pr.state">
+                          <bx-icon [name]="icon(pr.state)" />&ngsp;<ng-container
+ *ngTemplateOutlet="prLabel; context: { $implicit: pr }"
+ />&ngsp;<span class="bx-lb-origin" [attr.title]="pr.from">{{ pr.from }}</span
+                          >&ngsp;<span class="bx-lb-word" [attr.title]="pr.failedChecks?.length ? reason('', pr) : prWord(pr)">
+                            @if (pr.failedChecks?.length) {
+                              <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: pr.failedChecks }" />
+                            } @else {
+                              {{ prWord(pr) }}
+                            }
+                          </span>
+                        </li>
+                      }
+                    </ul>
+      <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: t.prs.length, key: 't:' + t.id }" />
+    </ng-template>
+    <ng-template #moreRows let-count let-key="key">
+      @if (count > cap) {
+        <button
+          type="button"
+          class="bx-lb-more"
+          [attr.aria-expanded]="opened().has(key)"
+          (click)="toggleRows(key)"
+        >
+          {{ opened().has(key) ? words().less : moreWord(count) }}
+        </button>
+      }
+    </ng-template>
     <ng-template #checks let-list>
-      @for (c of list; track $index; let last = $last) {
+      @for (c of list; track c.name ?? c; let last = $last) {
         @if (c.href && isLink(c.href)) {
           <a class="bx-lb-run" [href]="c.href" target="_blank" rel="noopener"
             >{{ c.name }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
@@ -460,6 +523,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     }
     .bx-lb-list {
       display: grid;
+      min-inline-size: 0;
       gap: var(--bx-space-1);
       margin: 0;
       padding: 0;
@@ -472,6 +536,21 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     .bx-lb-row bx-icon {
       flex: none;
       align-self: center;
+    }
+    .bx-lb-label {
+      flex: none;
+      max-inline-size: 100%;
+    }
+    .bx-lb-more {
+      justify-self: start;
+      min-block-size: 24px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--bx-text-muted);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      cursor: pointer;
     }
     .bx-lb-origin {
       flex: 1 1 0;
@@ -514,10 +593,10 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       font-weight: var(--bx-font-weight-bold);
       cursor: pointer;
     }
-    .bx-lb-train-open:hover {
+    :is(.bx-lb-train-open, .bx-lb-more):hover {
       text-decoration: underline;
     }
-    .bx-lb-train-open:focus-visible {
+    :is(.bx-lb-train-open, .bx-lb-more):focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
@@ -527,7 +606,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     .bx-lb-row[data-state='running'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-accent);
     }
-    .bx-lb-row[data-state='failed'] :is(bx-icon, .bx-lb-word) {
+    .bx-lb-row:is([data-state='failed'], [data-state='sent-back']) :is(bx-icon, .bx-lb-word) {
       color: var(--bx-danger);
     }
     .bx-lb-row[data-state='waiting'] :is(bx-icon, .bx-lb-word) {
@@ -539,25 +618,33 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       gap: var(--bx-space-2);
     }
     :host([data-phone]) .bx-lb-board {
-      padding-block-end: var(--bx-space-6);
+      padding-block-end: var(--bx-space-3);
+    }
+    :host([data-phone]) .bx-lb-repo {
+      grid-row: auto;
+      grid-template-rows: none;
+      row-gap: 0;
+    }
+    :host([data-phone]) .bx-lb-lander {
+      margin-block-start: var(--bx-space-6);
     }
     :host([data-phone]) .bx-lb-from {
-      position: absolute;
-      inset-block-start: calc(100% + var(--bx-space-1));
-      inset-inline: 0;
-      overflow: hidden;
+      padding-block-start: var(--bx-space-1);
+      overflow-wrap: anywhere;
       color: var(--bx-accent);
+      font-size: var(--bx-font-size-sm);
       text-align: center;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     :host([data-phone]) .bx-lb-train .bx-lb-list {
       display: flex;
       flex-wrap: wrap;
       column-gap: var(--bx-space-3);
     }
+    :host([data-phone]) .bx-lb-train .bx-lb-row {
+      max-inline-size: 100%;
+    }
     :host([data-phone]) .bx-lb-train .bx-lb-origin {
-      flex: none;
+      flex: 0 1 auto;
     }
     /* Over the now line, down to the queue heads. */
     .bx-lb-arrows {
@@ -620,10 +707,18 @@ export class BxLandingBoard {
 
   /** F-033-T51: in a river as narrow as a phone, one repository at a time. */
   protected readonly phone = computed(() => this.river?.narrow() ?? false);
+  protected readonly panelId = `bx-landing-board-${boards++}`;
+  protected readonly tabList = viewChild<BxTabs>('landerTabs');
   protected readonly tabs = computed(() =>
     this.landers().map((l) => {
       const name = l.mark ? `${l.mark} ${l.repository}` : l.repository;
-      return { id: l.id, label: l.trains.some((t) => t.state === 'failed') ? `${name} ✗` : name };
+      return {
+        id: l.id,
+        controls: this.panelId,
+        ...(l.trains.some((t) => t.state === 'failed')
+          ? { label: `${name} ✗`, note: this.words().states.failed ?? 'failed' }
+          : { label: name }),
+      };
     }),
   );
   /** The repository shown on a phone: the one chosen while it is there, else the first. */
@@ -640,7 +735,13 @@ export class BxLandingBoard {
     const river = this.river;
     if (river) {
       effect(() => river.board.set(this.landers().length > 0));
-      inject(DestroyRef).onDestroy(() => river.board.set(null));
+      effect(() =>
+        river.boardTrains.set(new Set(this.landers().flatMap((l) => l.trains.map((t) => t.id)))),
+      );
+      inject(DestroyRef).onDestroy(() => {
+        river.board.set(null);
+        river.boardTrains.set(new Set());
+      });
     }
     effect((onCleanup) => {
       this.drawn();
@@ -719,15 +820,63 @@ export class BxLandingBoard {
       ?.focus();
   }
 
-  protected readonly icon = riverPrIcon;
+  protected icon(state: LandingWaitingState): IconName {
+    return state === 'sent-back' ? state : riverPrIcon(state);
+  }
   protected readonly isLink = isLink;
 
-  /** The names of the failed checks in one line; null with none. */
-  protected failedNames(of: { readonly failedChecks?: readonly LandingCheck[] }): string | null {
-    return of.failedChecks?.length
-      ? of.failedChecks.map((c) => (typeof c === 'string' ? c : c.name)).join(', ')
-      : null;
+  /** A row's reason in full, for the title of a cut one: `why`, then the failed checks. */
+  protected reason(why: string, of: { readonly failedChecks?: readonly LandingCheck[] }): string {
+    const names = (of.failedChecks ?? []).map(checkName).join(', ');
+    return [why, names && `${this.words().failedChecks} ${names}`].filter((w) => w).join(' · ');
   }
+
+  /** A train's failed checks that none of its PRs names. */
+  protected unnamedChecks(t: LandingTrain): readonly LandingCheck[] {
+    const named = new Set(t.prs.flatMap((p) => p.failedChecks ?? []).map(checkName));
+    return (t.failedChecks ?? []).filter((c) => !named.has(checkName(c)));
+  }
+
+  protected readonly cap = ROWS;
+  /** The long lists shown whole, by lander or train. */
+  protected readonly opened = signal<ReadonlySet<string>>(new Set());
+
+  protected toggleRows(key: string): void {
+    this.opened.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
+  /** The first rows of a long list, in its order; failed ones and those sent back come before the others. */
+  protected capped<T extends { readonly state?: LandingWaitingState }>(
+    list: readonly T[],
+    key: string,
+  ): readonly T[] {
+    if (list.length <= ROWS || this.opened().has(key)) return list;
+    const bad = (p: T) => p.state === 'failed' || p.state === 'sent-back';
+    const kept = new Set([...list.filter(bad), ...list.filter((p) => !bad(p))].slice(0, ROWS));
+    return list.filter((p) => kept.has(p));
+  }
+
+  /** A train's PRs, typed for the template that lists them. */
+  protected prsOf(t: LandingTrain): readonly LandingPr[] {
+    return this.capped(t.prs, 't:' + t.id);
+  }
+
+  protected moreWord(count: number): string {
+    return this.words().more.replace('{count}', String(count - ROWS));
+  }
+
+  /** A folded train's PRs in one line: how many, and the places they come from. */
+  protected prsText(t: LandingTrain): string {
+    const n = t.prs.length;
+    const count = this.words()[n === 1 ? 'prCount' : 'prsCount'].replace('{count}', String(n));
+    const from = [...new Set(t.prs.flatMap((p) => p.from ?? []))].join(', ');
+    return from ? `${count} · ${this.words().from} ${from}` : count;
+  }
+
   protected readonly tone = TRAIN_TONE;
 
   protected waitingWord(count: number): string {

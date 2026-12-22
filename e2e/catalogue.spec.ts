@@ -4656,19 +4656,23 @@ test.describe('catalogue', () => {
       const rows = river.locator('.bx-lb-row');
       await expect(rows.first()).toBeVisible();
       const cut = await rows.evaluateAll((els) =>
-        els.map((row) => {
-          row.querySelector('.bx-lb-word')!.textContent = 'a very long reason '.repeat(9);
-          row.querySelector('.bx-lb-origin')!.textContent = 'a long queue name '.repeat(4);
-          const label = row.querySelector('.bx-lb-label')!.getBoundingClientRect();
-          const box = row.getBoundingClientRect();
-          const probe = document.createRange();
-          probe.selectNodeContents(row.querySelector('.bx-lb-label')!.firstChild!);
-          const text = probe.getBoundingClientRect();
-          return (
-            text.right > label.right + 0.5 ||
-            row.lastElementChild!.getBoundingClientRect().right > box.right + 0.5
-          );
-        }),
+        // Not the folded ones, which have no boxes.
+        els
+          .filter((row) => row.checkVisibility())
+          .map((row) => {
+            row.querySelector('.bx-lb-word')!.textContent = 'a very long reason '.repeat(9);
+            row.querySelector('.bx-lb-origin')!.textContent = 'a long queue name '.repeat(4);
+            const label = row.querySelector('.bx-lb-label')!.getBoundingClientRect();
+            const box = row.getBoundingClientRect();
+            const probe = document.createRange();
+            probe.selectNodeContents(row.querySelector('.bx-lb-label')!.firstChild!);
+            const text = probe.getBoundingClientRect();
+            return (
+              box.right > row.closest('.bx-lb-card')!.getBoundingClientRect().right ||
+              text.right > label.right + 0.5 ||
+              row.lastElementChild!.getBoundingClientRect().right > box.right + 0.5
+            );
+          }),
       );
       expect(cut.length).toBeGreaterThan(2);
       expect(cut, String(width)).not.toContain(true);
@@ -4698,12 +4702,13 @@ test.describe('catalogue', () => {
       const landerTabs = river.getByRole('tablist', { name: 'Landers' });
       const queueTabs = river.getByRole('tablist', { name: 'Queues' });
       const width = (await box(river)).width;
-      for (const [tab, trains] of [
-        ['🍎 Red lander', 2],
-        ['🫐 Blue lander ✗', 1],
-        ['🍏 Green lander', 1],
+      for (const [tab, trains, repo] of [
+        ['🍎 Red lander', 2, 'red'],
+        ['🫐 Blue lander ✗', 1, 'blue'],
+        ['🍏 Green lander', 1, 'green'],
       ] as const) {
         await landerTabs.getByRole('tab', { name: tab }).click();
+        await expect(river.locator(`[data-repo="${repo}"]`)).toHaveCount(1);
         await expect(river.locator('[data-repo]')).toHaveCount(1);
         const cards = river.locator('[data-row="trains"] .bx-lb-card');
         await expect(cards).toHaveCount(trains);

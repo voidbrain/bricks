@@ -35,6 +35,9 @@ import { BxSelect } from './select';
 import { BxTabPanel, BxTabs } from './tabs';
 import { BxRiverPool, type RiverPoolRow, type RiverPoolView } from './river-pool';
 
+/** Tells the rivers on one page apart in the ids of their queue panels. */
+let rivers = 0;
+
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
 export type RiverZone = (typeof RIVER_ZONES)[number];
 
@@ -606,7 +609,7 @@ export function riverAllLinks(
       </span>
     </div>
     }
-    @if (narrow() && !board()) {
+    @if (narrow() && !phoneBoard()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
         <ng-template [bxTabPanel]="tab()">
           <ng-container *ngTemplateOutlet="river" />
@@ -638,8 +641,8 @@ export function riverAllLinks(
         [attr.data-phone-board]="phoneBoard() ? '' : null"
         (wheel)="wheel($event)"
       >
-        @for (zone of zones; track zone) {
-          @if (zone === 'running' && landing().length && !board()) {
+        @for (half of halves; track $index; let queues = $last) {
+          @if (queues && landing().length) {
             <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
               <!-- F-033-T27: as NERV's mock, the landing trains and their merged counts at the right of the head. -->
               <p class="bx-rv-landing-head">
@@ -651,17 +654,25 @@ export function riverAllLinks(
               }
             </div>
           }
-          @if (zone === 'running') {
+          @if (queues) {
             <!-- F-033-T49: a host's landing board, in place of the Landing zone. -->
             <div class="bx-rv-landing-slot" [attr.data-blank]="board() === false ? '' : null" #landingSlot><ng-content select="[bx-river-landing]" /></div>
             <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
               <span>{{ nowLabel() }}</span>
             </div>
             @if (phoneBoard()) {
-              <bx-tabs class="bx-rv-queue-tabs" [tablistOnly]="true" [tabs]="tabs()" [label]="words().queues" [(selected)]="tab" />
+              <bx-tabs class="bx-rv-queue-tabs" [tablistOnly]="true" [tabs]="tabs()" [label]="words().queues" [(selected)]="tab" #queueTabs />
             }
+          }
+          <!-- F-033-T51: on a phone with a landing board, the panel of the queue tabs. -->
+          <div
+            class="bx-rv-half"
+            [id]="queues ? panelId : null"
+            [attr.role]="queues && phoneBoard() ? 'tabpanel' : null"
+            [attr.aria-labelledby]="queues && phoneBoard() ? tabList()?.tabId(tab()) : null"
+          >
             <!-- F-033-T21: the queue heads under the now line, as in the mock. -->
-          @if (!narrow()) {
+          @if (queues && !narrow()) {
             <div class="bx-rv-cols">
               @for (q of columns(); track q) {
                 <div
@@ -692,7 +703,7 @@ export function riverAllLinks(
               }
             </div>
           }
-          }
+          @for (zone of half; track zone) {
           @if (zone !== 'queued' || !timed() || nextBand()) {
           <div
             class="bx-rv-zone"
@@ -847,6 +858,8 @@ export function riverAllLinks(
             }
           </div>
           }
+          }
+          </div>
         }
         <svg class="bx-rv-lines">
           <svg:g
@@ -937,7 +950,7 @@ export function riverAllLinks(
       </ul>
     </ng-template>
     <ng-template #band let-b>
-      @if (b.lands && b.zone === 'running' && landing().length) {
+      @if (b.lands && b.zone === 'running' && inFlight().length) {
         <p class="bx-rv-lands" [attr.data-lands-for]="b.id" [attr.title]="b.lands">
           <span class="bx-rv-lands-arrow" aria-hidden="true">↑</span>&ngsp;<span>{{ b.lands }}</span>
         </p>
@@ -1456,6 +1469,11 @@ export function riverAllLinks(
       font-size: var(--bx-font-size-xs);
       text-align: end;
     }
+    .bx-rv-half {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--bx-space-3);
+    }
     .bx-rv-zone {
       display: grid;
       gap: var(--bx-space-2);
@@ -1626,7 +1644,10 @@ export class BxRiver {
   /** B-040: a dependency line clicked, or Enter or Space on it: its two ends. */
   readonly lineSelect = output<{ from: string; to: string }>();
 
-  protected readonly zones = RIVER_ZONES;
+  /** The zones above the now line, and those under it. */
+  protected readonly halves = [RIVER_ZONES.slice(0, 1), RIVER_ZONES.slice(1)];
+  protected readonly panelId = `bx-river-queues-${rivers++}`;
+  protected readonly tabList = viewChild<BxTabs>('queueTabs');
   private readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
   /** From Month out the pool folds each group to its label and count. */
   protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
@@ -1811,7 +1832,11 @@ export class BxRiver {
         : null;
     return tail ? `${done} · ${tail}` : done;
   }
-  protected readonly landing = computed(() => this.trains().filter((t) => !t.landed));
+  private readonly inFlight = computed(() => this.trains().filter((t) => !t.landed));
+  /** The trains in flight that no lander of a landing board has. */
+  protected readonly landing = computed(() =>
+    this.inFlight().filter((t) => !this.boardTrains().has(t.id)),
+  );
   /** F-033-T27: the zone head's right end, "train #1478 · 1 of 3 merged" for each landing train (F-033-T32). */
   protected readonly landingText = computed(() =>
     this.landing()
@@ -1993,7 +2018,9 @@ export class BxRiver {
   readonly narrow = computed(() => this.width() > 0 && this.width() < RIVER_PHONE_WIDTH);
   private readonly names = computed(() => this.queueItems().map((q) => q.name));
   protected readonly tab = linkedSignal(() => this.names()[0] ?? '');
-  protected readonly tabs = computed(() => this.names().map((q) => ({ id: q, label: q })));
+  protected readonly tabs = computed(() =>
+    this.names().map((q) => ({ id: q, label: q, controls: this.panelId })),
+  );
   protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.names()));
 
   protected readonly byZone = computed(() => {
@@ -2032,8 +2059,13 @@ export class BxRiver {
   private readonly slotHeight = signal(0);
   /** Set by the `bx-landing-board` in the slot: whether it has a lander to draw; null with no board. */
   readonly board = signal<boolean | null>(null);
-  /** F-033-T51: a landing board on a phone: the queue tabs then stand under the now line. */
-  protected readonly phoneBoard = computed(() => this.narrow() && this.board() === true);
+  /** F-033-T49: set with `board`: the ids of the trains it draws; the Landing zone keeps the others. */
+  readonly boardTrains = signal<ReadonlySet<string>>(new Set());
+  /**
+   * F-033-T51: a landing board on a phone, with a lander or not: the queue tabs then stand under the now line, and
+   * stay there as the last lander leaves, with the focus.
+   */
+  protected readonly phoneBoard = computed(() => this.narrow() && this.board() !== null);
 
   constructor() {
     effect((onCleanup) => {
