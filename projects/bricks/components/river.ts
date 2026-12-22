@@ -741,7 +741,7 @@ export function riverAllLinks(
           <!-- F-033-T51: on a phone with a landing board, the panel of the queue tabs. -->
           <div
             class="bx-rv-half"
-            [id]="queues ? panelId : null"
+            [attr.id]="queues ? panelId : null"
             [attr.role]="queues && phoneBoard() ? 'tabpanel' : null"
             [attr.aria-labelledby]="queues && phoneBoard() ? tabList()?.tabId(tab()) : null"
           >

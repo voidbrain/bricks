@@ -245,6 +245,13 @@ export type BoardRules = BoardVersion | 'wiring';
 /** F-043-T03: the item kinds of a wiring board: a part (`box`, which carries pads) and a note. */
 export const WIRING_ITEM_KINDS = ['box', 'note'] as const;
 
+/**
+ * F-090-T02: what a wiring board's wire carries, as the host knows it: battery or supply plus, ground, signal and data,
+ * a motor phase, or not sure. The board draws each with its own colour and line.
+ */
+export const WIRE_KINDS = ['plus', 'ground', 'signal', 'motor', 'unsure'] as const;
+export type WireKind = (typeof WIRE_KINDS)[number];
+
 /** F-043-T03: a labelled connection point on one side of a wiring board's part; a side's pads share it evenly. */
 export interface BoardPad {
   id: string;
@@ -335,6 +342,10 @@ export interface BoardLink {
   fromPad?: string;
   /** … to this pad of `to`. */
   toPad?: string;
+  /** What a wiring board's wire carries (F-090-T02). */
+  kind?: WireKind;
+  /** What is wrong with a wiring board's wire, in the host's words (F-090-T02). */
+  warning?: string;
   by?: string;
 }
 
@@ -956,7 +967,7 @@ export const boardSurfaceSchemaV2 = {
 
 /**
  * F-043-T03: the wiring board's props (`bx-wiring-board`): parts and notes, pads on a part's sides, and wires that
- * always join two pads. Also checked in code: pads only on a part, pad ids unique on their part, a wire's pads on its
+ * always join two pads and may carry a kind and a warning (F-090-T02). Also checked in code: pads only on a part, pad ids unique on their part, a wire's pads on its
  * two parts.
  */
 export const wiringBoardSchema = {
@@ -998,7 +1009,13 @@ export const wiringBoardSchema = {
       items: {
         ...boardSchemaLink,
         required: ['id', 'from', 'to', 'fromPad', 'toPad'],
-        properties: { ...boardSchemaLink.properties, fromPad: boardId, toPad: boardId },
+        properties: {
+          ...boardSchemaLink.properties,
+          fromPad: boardId,
+          toPad: boardId,
+          kind: { enum: [...WIRE_KINDS] },
+          warning: { type: 'string', minLength: 1, maxLength: 200 },
+        },
       },
     },
   },
@@ -1454,7 +1471,7 @@ function boardLink(raw: unknown, version: BoardRules): BoardLink {
       ? ['label', 'by']
       : version === 2
         ? ['label', 'style', 'color', 'fromSide', 'toSide', 'by']
-        : ['label', 'by'],
+        : ['label', 'kind', 'warning', 'by'],
   );
   return {
     id: text(f['id'], 'link id', 1, 120),
@@ -1467,6 +1484,8 @@ function boardLink(raw: unknown, version: BoardRules): BoardLink {
     ...('toSide' in f ? { toSide: oneOf(f['toSide'], 'link toSide', BOARD_SIDES) } : {}),
     ...('fromPad' in f ? { fromPad: text(f['fromPad'], 'link fromPad', 1, 120) } : {}),
     ...('toPad' in f ? { toPad: text(f['toPad'], 'link toPad', 1, 120) } : {}),
+    ...('kind' in f ? { kind: oneOf(f['kind'], 'wire kind', WIRE_KINDS) } : {}),
+    ...('warning' in f ? { warning: text(f['warning'], 'wire warning', 1, 200) } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
 }
