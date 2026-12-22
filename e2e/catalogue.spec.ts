@@ -5625,7 +5625,7 @@ test.describe('catalogue', () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await openTheme(page, 'base');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-live-size"]');
-    for (const width of ['1000px', '1150px']) {
+    for (const width of ['900px', '1000px']) {
       await river.evaluate((e: HTMLElement, w) => (e.style.inlineSize = w), width);
       await page.waitForTimeout(200);
       const times = await river.evaluate((el) =>

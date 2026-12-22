@@ -511,12 +511,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     /* In a narrow column the count and "3 h": the river's rail shows the start, the band's name says it all. */
     @container (max-width: 14.5rem) {
-      /* Clipped to the blank side of its first digit, not removed: the words drawn stay a part of the button's name,
+      /* Clipped to 2 px, not removed: the words drawn stay a part of the button's name,
          in its order (a box under 2 px counts as not drawn). */
       .bx-bb-time {
         flex: 0 0 2px;
         margin-inline-end: calc(-1 * var(--bx-space-1) - 2px);
         text-overflow: clip;
+        /* B-107: the 2 px stay blank, as the count stands on them. */
+        text-indent: 2px;
       }
       .bx-bb-hours [data-short]::before {
         content: attr(data-short);
