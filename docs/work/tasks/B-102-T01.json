@@ -4,7 +4,7 @@
   "parent": "B-102",
   "title": "On a phone the open bx-chat-popover covers the only button that closes it",
   "goal": "A tap closes the chat on a phone",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Below 480 px the open panel shows a Close button of at least 44 px, named by a `closeLabel` input (default \"Close\"); it closes the panel and gives the focus back to the round button",
     "At 480 px and wider nothing changes: the round button closes the panel and no second Close button shows",

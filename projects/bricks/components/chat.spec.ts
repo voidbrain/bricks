@@ -122,7 +122,13 @@ describe('BxChatPopover focus (B-103)', () => {
     before.focus();
     fixture.detectChanges();
     const done = () => [before, el].forEach((n) => n.remove());
-    return { fixture, el, before, done, field: () => el.querySelector('.bx-chat-panel textarea') };
+    return {
+      fixture,
+      el,
+      before,
+      done,
+      field: () => el.querySelector('.bx-chat-panel :is(input, textarea)'),
+    };
   };
 
   it('leaves the focus where it is when it is open at its first draw', () => {
