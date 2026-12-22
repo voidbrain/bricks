@@ -291,4 +291,72 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
       false,
     );
   });
+
+  // F-054-T08
+  const diagram = (props: Record<string, unknown> = {}) =>
+    map({
+      look: 'diagram',
+      items: [
+        { id: 'g', kind: 'group', x: -20, y: 100, w: 400, h: 140, label: 'Shared' },
+        { id: 'a', kind: 'project', x: 0, y: 0, w: 120, h: 56, label: 'Rules', color: 'green' },
+        {
+          id: 'b',
+          kind: 'project',
+          x: 0,
+          y: 160,
+          w: 120,
+          h: 56,
+          label: 'Screens',
+          description: 'Shared buttons',
+        },
+      ],
+      links: [{ id: 'ab', from: 'a', to: 'b', color: 'green' }],
+      ...props,
+    });
+
+  it('takes a named colour for a project card only (F-054-T08)', () => {
+    expect(validateSurfaceResult(diagram()).ok).toBe(true);
+    const item = (patch: Record<string, unknown>) =>
+      map({ items: [{ ...map().props.items[0]!, ...patch }], links: [], legend: [] });
+    expect(validateSurfaceResult(item({ kind: 'project', color: 'pink' })).ok).toBe(true);
+    expect(validateSurfaceResult(item({ kind: 'project', color: '#fff' })).ok).toBe(false);
+    expect(validateSurfaceResult(item({ kind: 'note', color: 'pink' })).ok).toBe(false);
+  });
+
+  it('draws a card in its colour (F-054-T08)', () => {
+    const { el } = mount(diagram());
+    const colour = (id: string) =>
+      el
+        .querySelector<SVGGElement>(`[data-board-id="${id}"]`)!
+        .style.getPropertyValue('--bx-board-item');
+    expect(colour('a')).toBe('var(--bx-series-green)');
+    expect(colour('b')).toBe('');
+  });
+
+  it('puts a group title where no arrow or card is (F-054-T08)', () => {
+    const { el } = mount(diagram());
+    const x = Number(el.querySelector('.bx-board-card-group text')!.getAttribute('x'));
+    const arrow = Number(
+      /^M(\d+)/.exec(el.querySelector('path[data-link-id]')!.getAttribute('d')!)![1],
+    );
+    // The title starts at the left edge without an arrow there; this one runs through that place.
+    expect(x > arrow || x + 60 < arrow).toBe(true);
+    const old = diagram({ links: [], legend: [] });
+    delete (old.props as Record<string, unknown>)['look'];
+    expect(mount(old).el.querySelector('.bx-board-card-group text')!.getAttribute('x')).toBe('-12');
+  });
+
+  it('gives the diagram look its own shape, at a size that can be read (F-054-T08)', () => {
+    const svg = (s: unknown) =>
+      mount(s).el.querySelector<SVGSVGElement>('svg.bx-board-card-board')!;
+    const look = svg(diagram());
+    expect(look.classList.contains('bx-board-card-diagram')).toBe(true);
+    const [, , w, h] = look.getAttribute('viewBox')!.split(' ').map(Number);
+    expect(look.style.aspectRatio).toBe(`${w} / ${h}`);
+    expect(look.style.minBlockSize).toBe(`${Math.round(h! * 0.7)}px`);
+    expect(look.getAttribute('preserveAspectRatio')).toBe('xMidYMid slice');
+    const plain = svg(map());
+    expect(plain.style.aspectRatio).toBe('');
+    expect(plain.getAttribute('preserveAspectRatio')).toBeNull();
+  });
 });

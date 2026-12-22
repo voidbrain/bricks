@@ -16,12 +16,14 @@
   ],
   "resources": [
     "projects/bricks/contract/surface.ts",
-    "projects/bricks/surfaces/board-routes.ts",
-    "projects/bricks/surfaces/board-routes.spec.ts",
     "projects/bricks/surfaces/board-card.ts",
+    "projects/bricks/surfaces/board-view.ts",
     "projects/bricks/surfaces/board-arrows.spec.ts",
     "projects/catalogue/src/app/samples.ts",
-    "e2e/board-arrows.spec.ts"
+    "e2e/board-arrows.spec.ts",
+    "changelog/unreleased/F-054-T08-diagram-cards.md",
+    "docs/work/tasks/F-054-T08.json",
+    "docs/work/records/F-054.md"
   ],
   "capabilities": [
     "bounded-edit"
