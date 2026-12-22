@@ -983,7 +983,7 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  test('B-107: an action row fills the timeline: a short one stays on one line, its time at the end @one-theme', async ({
+  test('B-111: an action row fills the timeline: a short one stays on one line, its time at the end @one-theme', async ({
     page,
   }) => {
     for (const theme of LAYOUT_THEMES) {
@@ -1108,8 +1108,38 @@ test.describe('catalogue', () => {
     const start = await below();
     await demo.locator('.bx-tl-list').first().hover();
     await page.mouse.wheel(0, -120);
+    // First that the wheel moved the list: a failure then says whether the wheel or the list missed.
+    await expect
+      .poll(() => demo.evaluate((el) => el.querySelector('.bx-tl-list')!.scrollTop))
+      .toBe(0);
     await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
     expect(await below()).toBe(start);
+  });
+
+  test('F-058-T02: a list first drawn in a hidden tab shows its newest row once the tab opens', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const hide = document.createElement('style');
+      hide.id = 'hidden-tab';
+      hide.textContent = '[data-testid="timeline-live"] bx-timeline { display: none; }';
+      // Before the page draws anything: as soon as it has a head.
+      const early = new MutationObserver(() => {
+        if (!document.head) return;
+        early.disconnect();
+        document.head.append(hide);
+      });
+      early.observe(document, { childList: true, subtree: true });
+    });
+    await page.reload();
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await expect(list).toBeHidden();
+    await page.evaluate(() => document.getElementById('hidden-tab')!.remove());
+    await expect(list).toBeVisible();
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThanOrEqual(1);
   });
 
   test('F-058-T02: every tick shows in forced colours (Windows high contrast)', async ({
