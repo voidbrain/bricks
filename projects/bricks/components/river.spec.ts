@@ -49,14 +49,18 @@ const batches: readonly RiverBatch[] = [
   batch('b2', 'Queue B', 'future', ['b1']),
 ];
 
-function make(inputs: Record<string, unknown> = {}) {
+/** A river with its past opened, as the reader does (B-096: it starts as one line); `closed` leaves it. */
+function make(inputs: Record<string, unknown> = {}, closed = false) {
   const fixture = TestBed.createComponent(BxRiver);
   fixture.componentRef.setInput('queues', ['Queue A', 'Queue B']);
   fixture.componentRef.setInput('batches', batches);
   fixture.componentRef.setInput('nowLabel', 'now 16:40');
   for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
   fixture.detectChanges();
-  return { fixture, el: fixture.nativeElement as HTMLElement };
+  const el: HTMLElement = fixture.nativeElement;
+  if (!closed) el.querySelector<HTMLElement>('button.bx-rv-past-open')?.click();
+  fixture.detectChanges();
+  return { fixture, el };
 }
 
 const ids = (root: Element) =>
@@ -114,7 +118,7 @@ describe('BxRiver', () => {
   it('shows the zone names from labels', () => {
     const { el } = make({ labels: { past: 'Passato', future: 'Futuro' } });
     const names = [...el.querySelectorAll('.bx-rv-zone-label')].map((n) => n.textContent?.trim());
-    expect(names).toEqual(['Passato', 'Running', 'Queued', 'Futuro']);
+    expect(names).toEqual(['▲ Passato', 'Running', 'Queued', 'Futuro']);
   });
 
   it('draws future lanes dashed when planned and dotted when not, with the word', () => {
@@ -1698,14 +1702,15 @@ describe('BxRiver past by train (F-033-T19)', () => {
   it("heads the past with an up arrow and the host's words at both ends", () => {
     const english = make({ batches: carried, trains: landed }).el;
     const head = english.querySelector('[data-zone="past"] .bx-rv-past-head')!;
-    expect(flat(head)).toBe('▲ Past by train');
+    expect(flat(head)).toBe('▲ Past · 2 landed close · Past ▾');
     expect(head.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('▲');
     const { el } = make({
       batches: carried,
       trains: landed,
       labels: {
         past: 'Past: scroll up for earlier trains',
-        pastBy: 'per treno',
+        pastCount: '{count} arrivati',
+        pastClose: 'chiudi',
         pr: 'PR',
         prs: 'PR',
         trainChecks: 'controlli {state}',
@@ -1713,13 +1718,40 @@ describe('BxRiver past by train (F-033-T19)', () => {
       },
     });
     expect(flat(el.querySelector('.bx-rv-past-head'))).toBe(
-      '▲ Past: scroll up for earlier trains per treno',
+      '▲ Past: scroll up for earlier trains · 2 arrivati chiudi · Past: scroll up for earlier trains ▾',
     );
     expect(flat(el.querySelector('button.bx-rv-past-row'))).toBe(
       'Train #1470 · landed 18:10 · 1 PR · controlli passati',
     );
-    // With no landed train the past keeps its plain zone label.
-    expect(make().el.querySelector('.bx-rv-past-head')).toBeNull();
+  });
+
+  // B-096 (owner, 2026-12-22): older trains and past batches show only once the reader opens the past.
+  it('starts as one line and the last landed train, and with nothing landed keeps their places', () => {
+    const { fixture, el } = make({ batches: carried, trains: landed }, true);
+    const past = el.querySelector('[data-zone="past"]')!;
+    const rows = () => [...past.querySelectorAll('.bx-rv-past-row')].map((r) => flat(r));
+    expect(flat(past.querySelector('.bx-rv-past-head'))).toBe('▲ Past · 2 landed open · Past ▸');
+    expect(rows()).toEqual(['Train #1471 · landed 19:40 · 2 PRs · checks passed']);
+    expect(past.querySelector('.bx-rv-dayline')).toBeNull();
+    // A newer train lands while the last row has the focus: the row stays until the focus leaves it.
+    const row = past.querySelector<HTMLElement>('button.bx-rv-past-row')!;
+    row.focus();
+    fixture.componentRef.setInput('trains', [
+      ...landed,
+      { ...landed[1]!, id: 'l3', label: 'Train #1475 · landed 20:10' },
+    ]);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(row);
+    expect(rows().length).toBe(2);
+    row.blur();
+    fixture.detectChanges();
+    expect(rows()).toEqual(['Train #1475 · landed 20:10 · 2 PRs · checks passed']);
+    fixture.componentRef.setInput('trains', []);
+    fixture.componentRef.setInput('batches', batches.slice(1));
+    fixture.detectChanges();
+    expect(flat(past.querySelector('.bx-rv-past-head'))).toBe('▲ Past');
+    expect(rows()).toEqual(['–']);
+    expect(past.querySelector('button')).toBeNull();
   });
 });
 

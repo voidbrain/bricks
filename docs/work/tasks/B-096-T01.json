@@ -4,9 +4,11 @@
   "parent": "B-096",
   "title": "bx-river keeps the reader's place as content arrives above, and folds the past into one line and its last train",
   "goal": "bx-river keeps the reader's place as content arrives above, and folds the past into one line and its last train",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "What arrives or grows above moves neither the now line nor the first visible card by more than 1 px, at 1440 and 390 px, in both orders of arrival."
+    "What arrives or grows above moves neither the now line nor the first visible card by more than 1 px, at 1440 and 390 px, in both orders of arrival.",
+    "The past starts as one head line (the count, \"open\") and the last landed train, at one height from the first paint, also while nothing is known; older trains show once the reader opens it or scrolls up to it. At the very top new past pulls no one away; a scroll or drag under way goes on from the same place; the focus stays; no animation.",
+    "2026-12-22: implemented; browser tests committed failing first (now line moved 615 px by the past, 438 px by the landers)."
   ],
   "dependsOn": [],
   "resources": [

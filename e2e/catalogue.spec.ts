@@ -4077,6 +4077,8 @@ test.describe('catalogue', () => {
       await expect(merged).toHaveAttribute('aria-valuenow', '1');
       await expect(merged).toHaveAttribute('aria-valuemax', '4');
       const past = river.locator('[data-zone="past"]');
+      // B-096 (deliberate change): the past starts as one line and its last train.
+      await past.getByRole('button', { name: 'open · ' }).click();
       await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
       await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
       // F-033-T19 (deliberate change): a landed train is one row; a click shows the batches it carried.
@@ -4213,9 +4215,11 @@ test.describe('catalogue', () => {
           await river.scrollIntoViewIfNeeded();
           const past = river.locator('[data-zone="past"]');
           await expect(past.locator('.bx-rv-past-head')).toHaveText(
-            /▲\s*Past: scroll up for earlier trains\s*by train/,
+            /▲\s*Past: scroll up for earlier trains\s*· 1 landed/,
           );
-          await expect(past.locator('.bx-rv-dayline')).toHaveText('Thu 11 Dec');
+          // B-096 (deliberate change): one line and the last train; with no older one there is nothing to open.
+          await expect(past.locator('.bx-rv-dayline')).toHaveCount(0);
+          await expect(past.locator('.bx-rv-past-open')).toHaveCount(0);
           const row = past.getByRole('button', { name: /^Train #1471/ });
           await expect(row).toHaveText('Train #1471 · landed 19:40 · 2 PRs · checks passed');
           await expect(past.locator('bx-meter')).toHaveCount(0);
@@ -4259,6 +4263,8 @@ test.describe('catalogue', () => {
           const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
           await river.scrollIntoViewIfNeeded();
           const past = river.locator('[data-zone="past"]');
+          // B-096 (deliberate change): the past starts as one line and its last train.
+          await past.getByRole('button', { name: 'open · ' }).click();
           await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
           const order = await past
             .locator('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')
@@ -4795,12 +4801,14 @@ test.describe('catalogue', () => {
       expect(top).toBe(0);
     });
 
-    test('a drag goes on from the same place, and the focus stays, as trains arrive', async ({
+    test('the focus stays, and a drag goes on from the same place, as trains arrive', async ({
       page,
     }) => {
       const river = await open(page, 1440);
       const step = river.locator('[data-zone="running"] bx-batch-band button').first();
       await step.focus();
+      await during(river, 'past', '.bx-rv-now');
+      await expect(step).toBeFocused();
       const box = (await area(river).boundingBox())!;
       const now = async () => (await river.locator('.bx-rv-now').boundingBox())!.y;
       // The empty strip at the right of the last queue.
@@ -4814,7 +4822,6 @@ test.describe('catalogue', () => {
       await page.mouse.move(box.x + box.width - 30, box.y + 280);
       expect(Math.abs((await now()) - before - 20)).toBeLessThanOrEqual(1);
       await page.mouse.up();
-      await expect(step).toBeFocused();
     });
   });
 

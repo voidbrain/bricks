@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   ElementRef,
+  afterEveryRender,
   afterRenderEffect,
   computed,
   effect,
@@ -306,8 +307,10 @@ export interface RiverLabels {
   readonly hoursLeft: string;
   /** Names the Landing zone (F-033-T07). */
   readonly landing: string;
-  /** F-033-T19: the right end of the past's head ("by train"); `past` is its left end. */
-  readonly pastBy: string;
+  /** B-096: in the past's head, how many trains landed (`{count}` filled in), and the button that shows them all. */
+  readonly pastCount: string;
+  readonly pastOpen: string;
+  readonly pastClose: string;
   /** F-033-T28: the heading of a day's past batches that no train carried. */
   readonly pastLoose: string;
   /** F-033-T19: a landed train's row: its PR count's word (`pr` for one) and its checks, `{state}` filled in. */
@@ -392,7 +395,9 @@ const DEFAULT_LABELS: RiverLabels = {
   done: 'done',
   hoursLeft: 'h left',
   landing: 'Landing',
-  pastBy: 'by train',
+  pastCount: '{count} landed',
+  pastOpen: 'open',
+  pastClose: 'close',
   pastLoose: 'Not in a train',
   prs: 'PRs',
   pr: 'PR',
@@ -627,7 +632,9 @@ export function riverAllLinks(
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
-        (scroll)="checkNow()"
+        (scroll)="scrolled()"
+        (click)="acted($event)"
+        #scrollArea
         (pointerdown)="panStart($event)"
         (pointermove)="panMove($event)"
         (pointerup)="panEnd($event)"
@@ -711,12 +718,28 @@ export function riverAllLinks(
             [attr.data-zone]="zone"
             [attr.aria-label]="zone === 'queued' && nextBand() ? next() : words()[zone]"
           >
-            @if (zone === 'past' && landed().length) {
-              <!-- F-033-T19: older trains are above; each landed train is one row. -->
-              <p class="bx-rv-past-head" aria-hidden="true">
-                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>&ngsp;
-                <span class="bx-rv-zone-label">{{ words().pastBy }}</span>
-              </p>
+            @if (zone === 'past') {
+              <!-- B-096: one line, and under it the last landed train or its empty place: the same height from the first paint. -->
+              <div class="bx-rv-past-head">
+                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>
+                @if (landed().length; as count) {
+                  &ngsp;<span class="bx-rv-past-count">· {{ words().pastCount.replace('{count}', '' + count) }}</span>
+                }
+                @if (hasOlder()) {
+                  &ngsp;<button
+                    type="button"
+                    class="bx-rv-past-open"
+                    [attr.aria-expanded]="pastShown()"
+                    (click)="pressPast()"
+                  >
+                    {{ pastShown() ? words().pastClose : words().pastOpen }}<span class="bx-sr-only"> · {{ words().past }}</span>&ngsp;
+                    <span aria-hidden="true">{{ pastShown() ? '▾' : '▸' }}</span>
+                  </button>
+                }
+              </div>
+              @if (!landed().length) {
+                <p class="bx-rv-past-row" data-empty aria-hidden="true">–</p>
+              }
             } @else if (zone === 'queued' && nextBand()) {
               <!-- F-033-T41: the timed bands after the running ones, under the host's Next words. -->
               <p class="bx-rv-next" aria-hidden="true"><span>{{ next() }}</span></p>
@@ -724,7 +747,7 @@ export function riverAllLinks(
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
             @if (zone === 'past') {
-              @for (g of pastGroups(); track g.key) {
+              @for (g of pastRows(); track g.key) {
                 @if (g.dayLine) {
                   <p class="bx-rv-dayline">
                     <bx-icon name="calendar" /><span>{{ g.day }}</span>
@@ -758,6 +781,8 @@ export function riverAllLinks(
                     [attr.aria-expanded]="g.open"
                     [attr.title]="pastTitle(g.train)"
                     (click)="togglePast(g.train); trainOpen.emit(g.train)"
+                    (focus)="pastFocus.set(g.train.id)"
+                    (blur)="pastFocus.set(null)"
                   >
                     {{ pastText(g.train) }}
                   </button>
@@ -791,7 +816,7 @@ export function riverAllLinks(
                 </p>
               }
             }
-            @for (row of rows()[zone]; track row.key) {
+            @for (row of zone === 'past' && !pastShown() ? [] : rows()[zone]; track row.key) {
               @if (row.dayLine) {
                 <p class="bx-rv-axisday">
                   <bx-icon name="calendar" /><span>{{ row.dayLine }}</span>
@@ -1074,6 +1099,7 @@ export function riverAllLinks(
     }
     .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
+    .bx-rv-past-open:focus-visible,
     .bx-rv-nowbtn:focus-visible,
     .bx-rv-more:focus-visible,
     .bx-rv-chip:focus-visible,
@@ -1204,9 +1230,35 @@ export function riverAllLinks(
     }
     .bx-rv-past-head {
       display: flex;
-      justify-content: space-between;
-      gap: var(--bx-space-2);
-      margin: 0;
+      align-items: center;
+      gap: var(--bx-space-1);
+      min-block-size: 24px;
+      min-inline-size: 0;
+      white-space: nowrap;
+    }
+    .bx-rv-past-head > .bx-rv-zone-label {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-rv-past-count {
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-rv-past-open {
+      flex: none;
+      min-block-size: 24px;
+      margin-inline-start: auto;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-sm);
+      cursor: pointer;
+    }
+    .bx-rv-past-open:hover {
+      text-decoration: underline;
     }
     .bx-rv-past-loose {
       margin: 0;
@@ -1217,6 +1269,8 @@ export function riverAllLinks(
       font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-past-row {
+      box-sizing: border-box;
+      margin: 0;
       inline-size: 100%;
       min-block-size: 32px;
       padding-inline: var(--bx-space-2);
@@ -1228,6 +1282,12 @@ export function riverAllLinks(
       font-size: var(--bx-font-size-sm);
       text-align: start;
       cursor: pointer;
+    }
+    .bx-rv-past-row[data-empty] {
+      align-content: center;
+      border-style: dashed;
+      color: var(--bx-text-muted);
+      cursor: inherit;
     }
   `,
     `
@@ -1362,6 +1422,8 @@ export function riverAllLinks(
     .bx-rv-scroll {
       max-block-size: var(--bx-river-max-height);
       overflow: auto;
+      /* B-096: the river keeps the place itself, in every browser. */
+      overflow-anchor: none;
       overscroll-behavior: contain;
       cursor: grab;
     }
@@ -1927,6 +1989,30 @@ export class BxRiver {
       return { ...g, dayLine };
     });
   });
+  /** B-096: whether the past shows more than its last train: once opened, or scrolled up to. */
+  protected readonly pastShown = signal(false);
+  /** The reader pressed open or close: scrolling up to the past then no longer opens it. */
+  private pastPressed = false;
+  protected pressPast(): void {
+    this.pastPressed = true;
+    this.pastShown.update((open) => !open);
+  }
+  private readonly lastTrain = computed(() => this.landed().at(-1)?.id);
+  /** The landed train whose row has the focus: it stays as a newer one lands. */
+  protected readonly pastFocus = signal<string | null>(null);
+  protected readonly hasOlder = computed(
+    () =>
+      this.pastGroups().length > (this.lastTrain() === undefined ? 0 : 1) ||
+      this.byZone().past.length > 0,
+  );
+  protected readonly pastRows = computed(() => {
+    const groups = this.pastGroups();
+    if (this.pastShown()) return groups;
+    const kept = [this.lastTrain(), this.pastFocus()];
+    return groups
+      .filter((g) => g.train && kept.includes(g.train.id))
+      .map((g) => ({ ...g, dayLine: false }));
+  });
   protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
   protected readonly parkedItems = computed(() => this.parked().map(blockerItem));
   /**
@@ -2071,13 +2157,16 @@ export class BxRiver {
     effect((onCleanup) => {
       if (typeof ResizeObserver === 'undefined') return;
       const slot = this.landingSlot()?.nativeElement;
+      const content = this.scrollArea()?.nativeElement.querySelector('.bx-rv');
       const observer = new ResizeObserver((entries) => {
         for (const { target, contentRect } of entries)
-          if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
+          if (content && target === content) this.keepPlace();
+          else if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
           else this.width.set(Math.round(contentRect.width));
       });
       observer.observe(this.host);
       if (slot) observer.observe(slot);
+      if (content) observer.observe(content);
       onCleanup(() => observer.disconnect());
     });
     afterRenderEffect({
@@ -2092,7 +2181,7 @@ export class BxRiver {
         this.poolView();
         this.milestones();
         this.trains();
-        this.pastGroups();
+        this.pastRows();
         this.rows();
         this.blockers();
         this.parked();
@@ -2104,6 +2193,8 @@ export class BxRiver {
       },
       write: (paths) => this.paths.set(paths()),
     });
+    // B-096: each render, before it is painted.
+    afterEveryRender({ mixedReadWrite: () => this.keepPlace() });
     // F-033-T11: new content or width may move the now line out of view (or back).
     afterRenderEffect(() => {
       this.batches();
@@ -2116,6 +2207,91 @@ export class BxRiver {
       if (shown !== null && shown !== zoom) this.keepInView();
       shown = zoom;
     });
+  }
+
+  /**
+   * B-096: what the reader looks at, with its place in the river: what they just pressed, else the now line, else the
+   * cards in view, from the top; the first still there is kept. `held`: the scroll position after the last render or
+   * scroll; `scrolledTo`: whether the reader ever scrolled.
+   */
+  private readonly scrollArea = viewChild<ElementRef<HTMLElement>>('scrollArea');
+  private place: {
+    readonly marks: readonly (readonly [Element, number])[];
+    readonly past: number;
+    readonly pinned: boolean;
+  } | null = null;
+  private held = 0;
+  private scrolledTo = false;
+
+  private lookAt(pressed: Element | null = null, pinned = pressed !== null): void {
+    const area = this.scrollArea()?.nativeElement;
+    const river = area?.querySelector('.bx-rv');
+    const now = area?.querySelector('.bx-rv-now');
+    if (!area || !river || !now) return;
+    const frame = area.getBoundingClientRect();
+    const origin = river.getBoundingClientRect().top;
+    const seen = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.bottom > frame.top && r.top < frame.bottom;
+    };
+    const marks = [
+      ...(pressed ? [pressed] : []),
+      ...(seen(now) ? [now] : []),
+      ...[...area.querySelectorAll(RIVER_CARDS)].filter(seen),
+      now,
+    ];
+    this.place = {
+      marks: marks.map((el) => [el, el.getBoundingClientRect().top - origin]),
+      past: this.pastHeight(river),
+      pinned,
+    };
+    this.held = area.scrollTop;
+  }
+
+  private pastHeight(river: Element): number {
+    return river.querySelector('[data-zone="past"]')?.getBoundingClientRect().height ?? 0;
+  }
+
+  /**
+   * B-096: what arrived or grew above moved the reader's place in the river: the area scrolls by as much, at once. The
+   * step is relative, so it never undoes a scroll or a drag under way. At the very top, new past pulls no one away.
+   */
+  private keepPlace(): void {
+    const area = this.scrollArea()?.nativeElement;
+    const river = area?.querySelector('.bx-rv');
+    if (!area || !river) return;
+    const mark = this.place?.marks.find(([el]) => river.contains(el));
+    if (this.place && mark) {
+      const origin = river.getBoundingClientRect().top;
+      let by = mark[0].getBoundingClientRect().top - origin - mark[1];
+      if (this.scrolledTo && area.scrollTop <= 0 && !this.place.pinned)
+        by = mark[0].closest('[data-zone="past"]')
+          ? 0
+          : by - (this.pastHeight(river) - this.place.past);
+      if (Math.abs(by) >= 0.5) {
+        area.scrollTop += by;
+        if (this.pan) this.pan.top += by;
+      }
+    }
+    this.lookAt();
+  }
+
+  protected acted(event: Event): void {
+    const pressed = (event.target as Element).closest('button, summary');
+    if (pressed) this.lookAt(pressed);
+  }
+
+  protected scrolled(): void {
+    const top = this.scrollArea()?.nativeElement.scrollTop ?? 0;
+    const from = this.held;
+    if (Math.abs(top - from) >= 1) {
+      this.scrolledTo = true;
+      const upTo =
+        top <= 0 && from > 0 && !this.pastPressed && !this.pastShown() && this.hasOlder();
+      this.lookAt(null, upTo);
+      if (upTo) this.pastShown.set(true);
+    }
+    this.checkNow();
   }
 
   /** F-033-T11: whether the now line is out of the river's view, after a scroll or a render. */
@@ -2286,6 +2462,10 @@ export class BxRiver {
   /** B-056: the last lines routed and what they were routed on. */
   private routed: { readonly key: string; readonly lines: DependencyLine[] } | null = null;
 }
+
+/** B-096: the cards a reader looks at. */
+const RIVER_CARDS =
+  '.bx-rv-past-row, .bx-rv-train-head, .bx-lb-card, bx-batch-band, [data-pool-step]';
 
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
