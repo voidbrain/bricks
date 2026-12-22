@@ -5818,6 +5818,9 @@ test.describe('catalogue', () => {
           el.scrollTop = 0;
           el.scrollIntoView({ block: 'center' });
         });
+        // B-096 (deliberate change): reaching the top opens the past above the reader; from then on the top is the top.
+        await expect(river.locator('.bx-rv-past-open')).toHaveAttribute('aria-expanded', 'true');
+        await area.evaluate((el) => (el.scrollTop = 0));
         const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(
@@ -5921,6 +5924,8 @@ test.describe('catalogue', () => {
     await expect(tabs).toBeVisible();
     // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
     // F-033-T28 (deliberate change): Queue A's train-less past batch r-8 shows under its day line.
+    // B-096 (deliberate change): the past batch shows once the past is open.
+    await river.locator('.bx-rv-past-open').click();
     await expect(river.locator('bx-batch-band')).toHaveCount(4);
     await expect(river.locator('[data-batch-id="r-8"]')).toBeVisible();
     await tabs.getByRole('tab', { name: 'Queue B' }).click();
