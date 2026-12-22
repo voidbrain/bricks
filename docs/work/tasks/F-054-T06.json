@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "F-054-T06",
+  "parent": "F-054",
+  "title": "Board: an arrow takes a named theme colour, with a legend that says what each colour means",
+  "goal": "Board: an arrow takes a named theme colour, with a legend that says what each colour means",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-22 (chat, via the coordinator), for the ecosystem board in 🗿 Clay: 'blocks should be smaller and placed so: harness an arrow to all the other proj, bricks too, another color, for who adopts it, nerv to all other to operate'",
+    "A version 2 link gains an optional `color` from a closed list of names (green, orange, blue, violet, neutral, red, teal, pink, yellow, lime, strong: the text colour), each drawn with a theme token, never a free colour; the arrow head takes it too; no colour draws as before. The `arrow` operation sets it and null takes it off. Version 1 and the wiring board refuse it",
+    "The board gains an optional `legend`: one text per colour, set by a `legend` operation. Under the board a legend shows each colour in use; colour is never the only sign: the connections list says each arrow's meaning (or its colour's name), and a read-only board with colours shows that list too",
+    "Old version 2 boards stay valid and look the same. Teal, pink, yellow and lime are four new series tokens in every theme, light and dark, and in the mono accent: the owner's drawing has eleven meanings, each with its own colour (2026-12-22: 'are all the \"same meaning\" lines same color and style?'). Dashed keeps one meaning",
+    "Failing specs committed first; one browser test per theme with axe at 1440 and 390 px and 3:1 contrast for each colour, any two apart (OKLab distance above 0.07) in light and dark; the mono accent has greys only, so there the words carry the meaning; catalogue demo; changelog; style guide"
+  ],
+  "dependsOn": [
+    "F-054-T05"
+  ],
+  "resources": [
+    "projects/bricks/contract/surface.ts",
+    "projects/bricks/surfaces/board-card.ts",
+    "projects/bricks/surfaces/board-arrows.spec.ts",
+    "projects/catalogue/src/app/samples.ts",
+    "e2e/board-arrows.spec.ts",
+    "changelog/unreleased/F-054-T06-arrow-colour.md",
+    "docs/work/tasks/F-054-T06.json",
+    "docs/work/tasks/F-054-T07.json",
+    "docs/work/records/F-054.md",
+    "projects/bricks/tokens/tokens.ts",
+    "projects/bricks/tokens/tokens.spec.ts",
+    "projects/bricks/styles/themes/accents.css",
+    "projects/bricks/styles/themes/base.css",
+    "projects/bricks/styles/themes/blueprint.css",
+    "projects/bricks/styles/themes/eva.css",
+    "projects/bricks/styles/themes/plain.css",
+    "projects/bricks/styles/themes/simple.css"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

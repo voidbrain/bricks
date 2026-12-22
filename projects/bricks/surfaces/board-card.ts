@@ -19,13 +19,15 @@ import {
   type BoardOp,
   type BoardSurface,
   type BoardVersion,
-  type BoardSide,
+  type BoardLinkColor,
   type BoardLinkStyle,
   BOARD_LIMITS,
+  BOARD_LINK_COLORS,
   BOARD_LINK_STYLES,
   BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
 import { linkEnds, nearestSide, type Point } from './board-lines';
+import { boardRoutes, roundedPath } from './board-routes';
 import { itemBox, lassoed } from './board-shapes';
 import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
 
@@ -56,6 +58,23 @@ export interface BoardLabels {
   dashed: string;
   dotted: string;
   styleField: string;
+  /** The arrow colours' names, their select, its empty choice and the legend (F-054-T06). */
+  green: string;
+  orange: string;
+  blue: string;
+  violet: string;
+  neutral: string;
+  red: string;
+  teal: string;
+  pink: string;
+  yellow: string;
+  lime: string;
+  strong: string;
+  colorField: string;
+  noColor: string;
+  legend: string;
+  /** The field that says what a colour means, after the colour's name. */
+  means: string;
   fromSideField: string;
   toSideField: string;
   centre: string;
@@ -95,6 +114,21 @@ const ENGLISH: BoardLabels = {
   dashed: 'dashed',
   dotted: 'dotted',
   styleField: 'Style',
+  green: 'green',
+  orange: 'orange',
+  blue: 'blue',
+  violet: 'violet',
+  neutral: 'neutral',
+  red: 'red',
+  teal: 'teal',
+  pink: 'pink',
+  yellow: 'yellow',
+  lime: 'lime',
+  strong: 'strong',
+  colorField: 'Colour',
+  noColor: 'None',
+  legend: 'Legend',
+  means: 'means',
   fromSideField: 'Start side',
   toSideField: 'End side',
   centre: 'Centre',
@@ -105,7 +139,7 @@ const ENGLISH: BoardLabels = {
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   instructionsV2:
-    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style and the sides it meets.",
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style, colour and the sides it meets.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -122,6 +156,20 @@ const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> =
   /** A line from its start to 120 units right (F-054-T05). */
   line: { w: 120, h: 0 },
 };
+/** F-054-T06: the theme token each arrow colour is drawn with. */
+const COLOR_TOKENS: Record<BoardLinkColor, string> = {
+  green: 'var(--bx-series-green)',
+  orange: 'var(--bx-series-orange)',
+  blue: 'var(--bx-series-blue)',
+  violet: 'var(--bx-series-violet)',
+  neutral: 'var(--bx-series-neutral)',
+  red: 'var(--bx-danger)',
+  teal: 'var(--bx-series-teal)',
+  pink: 'var(--bx-series-pink)',
+  yellow: 'var(--bx-series-yellow)',
+  lime: 'var(--bx-series-lime)',
+  strong: 'var(--bx-text)',
+};
 /** The resize handle's side, in board units. */
 const HANDLE = 12;
 
@@ -131,6 +179,25 @@ function freeId(props: Props, prefix: string): string {
   let n = 1;
   while (used.has(`${prefix}-${n}`)) n++;
   return `${prefix}-${n}`;
+}
+
+/** F-054-T08: the diagram look is never drawn smaller than this; a narrow screen shows its middle and pans. */
+const READABLE = 0.7;
+/** The room a letter of a group's title takes, in board units, with some to spare. */
+const TITLE_LETTER = 9;
+/** The room kept between a group's title and an arrow or a card. */
+const TITLE_ROOM = 8;
+
+/** F-054-T07: each arrow's route on a board with the diagram look; none on any other board. */
+function routesOf(b: Props | null): ReadonlyMap<string, Point[]> {
+  return b?.look === 'diagram' ? boardRoutes(b.items, b.links) : new Map();
+}
+
+/** The longest straight run of a route: where its label goes. */
+function longestRun(points: readonly Point[]): readonly [Point, Point] {
+  const runs = points.slice(1).map((q, i) => [points[i]!, q] as const);
+  const length = ([p, q]: readonly [Point, Point]) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+  return runs.reduce((a, b) => (length(b) > length(a) ? b : a));
 }
 
 let nextBoardId = 0;
@@ -192,6 +259,10 @@ function clampSize(i: BoardItem, v: number): number {
         }
         <svg
           class="bx-board-card-board"
+          [class.bx-board-card-diagram]="diagram()"
+          [style.aspect-ratio]="diagram() ? extent().w + ' / ' + extent().h : null"
+          [style.min-block-size.px]="diagram() ? round(extent().h * readable) : null"
+          [attr.preserveAspectRatio]="diagram() ? 'xMidYMid slice' : null"
           tabindex="0"
           role="group"
           [attr.aria-label]="title()"
@@ -207,6 +278,11 @@ function clampSize(i: BoardItem, v: number): number {
             <marker [attr.id]="arrowId" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
               <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
             </marker>
+            @for (c of legend(); track c.color) {
+              <marker [attr.id]="arrowId + '-' + c.color" [style.--bx-board-arrow]="tokens[c.color]" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
+              </marker>
+            }
           </defs>
           @for (i of groups(); track i.id) {
             <g
@@ -220,21 +296,36 @@ function clampSize(i: BoardItem, v: number): number {
               (pointerdown)="onItemDown($event, i)"
             >
               <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="8" />
-              <text [attr.x]="i.x + 8" [attr.y]="i.y + 18" aria-hidden="true">{{ i.label }}</text>
+              <text [attr.x]="titleAt().get(i.id) ?? i.x + 8" [attr.y]="i.y + 18" aria-hidden="true">{{ i.label }}</text>
             </g>
           }
           @for (k of lines(); track k.id) {
-            <line
-              class="bx-board-card-link"
-              [attr.data-link-id]="k.id"
-              [attr.data-style]="k.style"
-              [attr.stroke-dasharray]="dashes[k.style]"
-              [attr.x1]="k.x1"
-              [attr.y1]="k.y1"
-              [attr.x2]="k.x2"
-              [attr.y2]="k.y2"
-              [attr.marker-end]="'url(#' + arrowId + ')'"
-            />
+            @if (k.path) {
+              <path
+                class="bx-board-card-link"
+                [attr.d]="k.path"
+                [attr.data-link-id]="k.id"
+                [attr.data-style]="k.style"
+                [attr.data-color]="k.color"
+                [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
+                [attr.stroke-dasharray]="dashes[k.style]"
+                [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
+              />
+            } @else {
+              <line
+                class="bx-board-card-link"
+                [attr.data-link-id]="k.id"
+                [attr.data-style]="k.style"
+                [attr.data-color]="k.color"
+                [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
+                [attr.stroke-dasharray]="dashes[k.style]"
+                [attr.x1]="k.x1"
+                [attr.y1]="k.y1"
+                [attr.x2]="k.x2"
+                [attr.y2]="k.y2"
+                [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
+              />
+            }
             @if (k.label) {
               <text class="bx-board-card-link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
@@ -275,6 +366,7 @@ function clampSize(i: BoardItem, v: number): number {
               [class.bx-board-card-note]="i.kind === 'note'"
               [class.bx-board-card-free]="i.kind === 'text'"
               [class.bx-board-card-project]="i.kind === 'project'"
+              [style.--bx-board-item]="i.color ? tokens[i.color] : null"
               [class.bx-board-card-ellipse]="i.kind === 'ellipse'"
               [attr.data-board-id]="i.id"
               [attr.role]="b.readOnly ? 'img' : 'button'"
@@ -356,12 +448,41 @@ function clampSize(i: BoardItem, v: number): number {
         <p class="bx-sr-only" [id]="helpId">{{
             b.readOnly ? l.readOnlyInstructions : version() === 2 ? l.instructionsV2 : l.instructions
           }}</p>
-        @if (version() === 2 && !b.readOnly) {
+        @if (legend().length) {
+          <ul class="bx-board-card-legend" [attr.aria-label]="l.legend">
+            @for (c of legend(); track c.color) {
+              <li>
+                <span class="bx-board-card-swatch" [attr.data-style]="c.style" [style.--bx-board-arrow]="tokens[c.color]" aria-hidden="true"></span>
+                {{ c.text }}
+              </li>
+            }
+          </ul>
+        }
+        @if (version() === 2 && (!b.readOnly || legend().length)) {
           <details class="bx-board-card-connections-panel">
             <summary>{{ l.connections }} ({{ lines().length }})</summary>
+            @if (!b.readOnly && legend().length) {
+              <div class="bx-board-card-meanings">
+                @for (c of legend(); track c.color) {
+                  <label>
+                    {{ l[c.color] }} {{ l.means }}
+                    <input
+                      type="text"
+                      maxlength="80"
+                      [attr.data-legend]="c.color"
+                      [value]="c.label"
+                      (change)="setMeaning(c.color, $event)"
+                    />
+                  </label>
+                }
+              </div>
+            }
             <ul class="bx-board-card-connections" [attr.aria-label]="l.connections">
               @for (k of lines(); track k.id) {
-                <li>
+                <li [attr.data-link-row]="k.id">
+                  @if (b.readOnly) {
+                    {{ k.text }}
+                  } @else {
                   <fieldset>
                   <legend class="bx-board-card-connection-text">{{ k.text }}</legend>
                   <label>
@@ -390,7 +511,17 @@ function clampSize(i: BoardItem, v: number): number {
                       }
                     </select>
                   </label>
+                  <label>
+                    {{ l.colorField }}
+                    <select data-field="color" (change)="setArrow(k.id, 'color', $event)">
+                      <option value="" [selected]="!k.color">{{ l.noColor }}</option>
+                      @for (c of colors; track c) {
+                        <option [value]="c" [selected]="k.color === c">{{ l[c] }}</option>
+                      }
+                    </select>
+                  </label>
                 </fieldset>
+                  }
                 </li>
               }
             </ul>
@@ -539,6 +670,53 @@ function clampSize(i: BoardItem, v: number): number {
       flex: 1 1 12rem;
       overflow-wrap: anywhere;
     }
+    .bx-board-card-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+      gap: var(--bx-space-1) var(--bx-space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+      overflow-wrap: anywhere;
+    }
+    .bx-board-card-legend li {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .bx-board-card-swatch {
+      flex: none;
+      position: relative;
+      inline-size: 32px;
+      margin-inline-end: 6px;
+      border-block-start: 2px solid;
+      color: var(--bx-board-arrow);
+    }
+    .bx-board-card-swatch::after {
+      content: '';
+      position: absolute;
+      inset-block-start: -6px;
+      inset-inline-start: 100%;
+      border-block: 5px solid transparent;
+      border-inline-start: 8px solid;
+    }
+    .bx-board-card-swatch[data-style='dashed'] {
+      border-block-start-style: dashed;
+    }
+    .bx-board-card-swatch[data-style='dotted'] {
+      border-block-start-style: dotted;
+    }
+    .bx-board-card-meanings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-2) var(--bx-space-3);
+      margin-block-start: var(--bx-space-2);
+    }
+    .bx-board-card-meanings input {
+      max-inline-size: 100%;
+    }
+    .bx-board-card-meanings input,
     .bx-board-card-connections-panel select {
       min-block-size: 32px;
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -566,18 +744,60 @@ function clampSize(i: BoardItem, v: number): number {
     .bx-board-card-item[role='button'] {
       cursor: grab;
     }
+    .bx-board-card-diagram {
+      block-size: auto;
+    }
+    /* The drag ends would hide the arrow heads: they show under the pointer. */
+    .bx-board-card-diagram .bx-board-card-end:not(:hover) {
+      opacity: 0;
+    }
+    .bx-board-card-diagram .bx-board-card-item.bx-board-card-project rect {
+      stroke: var(--bx-board-item, var(--bx-text-muted));
+    }
+    .bx-board-card-diagram .bx-board-card-item.bx-board-card-project[aria-pressed='true'] rect {
+      stroke: var(--bx-accent);
+    }
+    .bx-board-card-diagram .bx-board-card-project .bx-board-card-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 var(--bx-space-2);
+      line-height: 1.25;
+      text-align: center;
+    }
+    .bx-board-card-diagram .bx-board-card-project-head {
+      justify-content: center;
+      font-size: var(--bx-font-size-lg);
+    }
+    .bx-board-card-diagram .bx-board-card-project-description {
+      margin: 0;
+    }
+    .bx-board-card-diagram .bx-board-card-item.bx-board-card-group rect {
+      fill: color-mix(in srgb, var(--bx-surface-raised) 60%, var(--bx-surface));
+      stroke: color-mix(in srgb, var(--bx-text-muted) 55%, var(--bx-surface));
+      stroke-dasharray: none;
+      /* Its inside is the board: a press there pans, as on an unfilled frame. */
+      pointer-events: stroke;
+    }
+    .bx-board-card-diagram .bx-board-card-group text {
+      fill: var(--bx-text-muted);
+    }
     text {
       fill: var(--bx-text);
       font-family: var(--bx-font);
       font-size: var(--bx-font-size-sm);
     }
     .bx-board-card-link {
-      stroke: var(--bx-text-muted);
+      fill: none;
+      stroke: var(--bx-board-arrow, var(--bx-text-muted));
       stroke-width: 1.5;
       stroke-linecap: round;
     }
+    .bx-board-card-link[data-color] {
+      stroke-width: 2;
+    }
     .bx-board-card-arrow {
-      fill: var(--bx-text-muted);
+      fill: var(--bx-board-arrow, var(--bx-text-muted));
     }
     .bx-board-card-link-label {
       fill: var(--bx-text-muted);
@@ -613,6 +833,8 @@ export class BxBoardCard {
   protected readonly zooms = ZOOMS;
   protected readonly handle = HANDLE;
   protected readonly styles = BOARD_LINK_STYLES;
+  protected readonly colors = BOARD_LINK_COLORS;
+  protected readonly tokens = COLOR_TOKENS;
   protected readonly sides = BOARD_SIDES;
   /** F-054-T03: the line pattern of each arrow style; the connections list says the style in words too. */
   protected readonly dashes: Record<BoardLinkStyle, string | null> = {
@@ -654,7 +876,12 @@ export class BxBoardCard {
     computation: () => ({ x: 0, y: 0 }),
   });
   /** The board's extent when it arrived, so editing does not move the view. */
-  private readonly extent = computed(() => boardExtent(this.valid()?.items ?? []));
+  protected readonly diagram = computed(() => this.valid()?.look === 'diagram');
+  protected readonly readable = READABLE;
+  protected readonly round = Math.round;
+  protected readonly extent = computed(() =>
+    boardExtent(this.valid()?.items ?? [], [...this.firstRoutes().values()].flat()),
+  );
   protected readonly viewBox = computed(() =>
     boardViewBox(this.extent(), this.zoomAt(), this.pan()),
   );
@@ -679,21 +906,92 @@ export class BxBoardCard {
         ?.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)
         .join(' ') ?? null,
   );
+  /** F-054-T06: the colours the arrows use, each with the board's text for it (`text`: its name when it has none). */
+  protected readonly legend = computed(() => {
+    const b = this.board();
+    const used = new Set(b?.links.map((k) => k.color));
+    // In the board's own order, then the colours it says nothing about.
+    const order = new Set([...(b?.legend ?? []).map((e) => e.color), ...BOARD_LINK_COLORS]);
+    return [...order]
+      .filter((c) => used.has(c))
+      .map((color) => {
+        const label = b?.legend?.find((e) => e.color === color)?.label ?? '';
+        // The sample line is dashed or dotted when every arrow of its colour is.
+        const styles = new Set(b!.links.filter((k) => k.color === color).map((k) => k.style));
+        const style = styles.size === 1 ? ([...styles][0] ?? 'solid') : 'solid';
+        return { color, label, style, text: label || this.words()[color] };
+      });
+  });
+  /** F-054-T07: the routes of the board as it arrived; the view leaves room for them. */
+  private readonly firstRoutes = computed(() => routesOf(this.valid()));
+  /** A press moves or resizes an item: the arrows wait for the drop. */
+  private readonly moving = signal(false);
+  private readonly routes = linkedSignal<
+    { board: Props | null; moving: boolean },
+    ReadonlyMap<string, Point[]>
+  >({
+    source: () => ({ board: this.board(), moving: this.moving() }),
+    computation: ({ board, moving }, before) =>
+      moving && before
+        ? before.value
+        : board === this.valid()
+          ? this.firstRoutes()
+          : routesOf(board),
+  });
+  /** F-054-T08: where each group's title starts in the diagram look: the first place no arrow or card is in. */
+  protected readonly titleAt = computed(() => {
+    const b = this.board();
+    const found = new Map<string, number>();
+    if (!b || !this.diagram()) return found;
+    const taken = [
+      ...[...this.routes().values()].flatMap((r) =>
+        r.slice(1).map((q, i) => ({
+          x: Math.min(q.x, r[i]!.x),
+          y: Math.min(q.y, r[i]!.y),
+          w: Math.abs(q.x - r[i]!.x),
+          h: Math.abs(q.y - r[i]!.y),
+        })),
+      ),
+      ...this.cards(),
+    ];
+    for (const g of this.groups()) {
+      const width = g.label.length * TITLE_LETTER;
+      const free = (x: number) =>
+        taken.every(
+          (t) =>
+            t.x >= x + width + TITLE_ROOM ||
+            t.x + t.w <= x - TITLE_ROOM ||
+            t.y >= g.y + 22 + TITLE_ROOM ||
+            t.y + t.h <= g.y + 8 - TITLE_ROOM,
+        );
+      for (let x = g.x + 8; x + width < g.x + g.w; x += 10)
+        if (free(x)) {
+          found.set(g.id, x);
+          break;
+        }
+    }
+    return found;
+  });
   protected readonly lines = computed(() => {
     const b = this.board();
     if (!b) return [];
     const byId = new Map(b.items.map((i) => [i.id, i]));
     const ends = linkEnds(b.items, b.links);
+    const routes = this.routes();
     const l = this.words();
     const v2 = this.version() === 2;
+    const meaning = new Map(this.legend().map((c) => [c.color, c.text]));
     return b.links.map((k) => {
       const from = byId.get(k.from)!;
       const to = byId.get(k.to)!;
-      const { start, tip } = ends.get(k.id)!;
+      const route = routes.get(k.id);
+      const { start, tip } = route ? { start: route[0]!, tip: route.at(-1)! } : ends.get(k.id)!;
+      const middle = route ? longestRun(route) : [start, tip];
       const style = k.style ?? 'solid';
       return {
         id: k.id,
         style,
+        color: k.color ?? null,
         fromSide: k.fromSide,
         toSide: k.toSide,
         label: k.label ?? '',
@@ -701,9 +999,10 @@ export class BxBoardCard {
         y1: start.y,
         x2: tip.x,
         y2: tip.y,
-        mx: (start.x + tip.x) / 2,
-        my: (start.y + tip.y) / 2,
-        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}`,
+        path: route ? roundedPath(route) : null,
+        mx: (middle[0]!.x + middle[1]!.x) / 2,
+        my: (middle[0]!.y + middle[1]!.y) / 2,
+        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}${k.color ? `, ${meaning.get(k.color)}` : ''}`,
       };
     });
   });
@@ -933,12 +1232,22 @@ export class BxBoardCard {
     };
   }
 
-  protected setArrow(id: string, key: 'style' | 'fromSide' | 'toSide', event: Event): void {
+  /** F-054-T06: what a colour means; an empty field takes the text off. */
+  protected setMeaning(color: BoardLinkColor, event: Event): void {
+    const label = (event.target as HTMLInputElement).value.trim() || null;
+    this.edit({ op: 'legend', by: this.author(), color, label });
+  }
+
+  protected setArrow(
+    id: string,
+    key: 'style' | 'color' | 'fromSide' | 'toSide',
+    event: Event,
+  ): void {
     const value = (event.target as HTMLSelectElement).value;
     this.edit(
       key === 'style'
         ? { op: 'arrow', by: this.author(), id, style: value as BoardLinkStyle }
-        : { op: 'arrow', by: this.author(), id, [key]: value ? (value as BoardSide) : null },
+        : ({ op: 'arrow', by: this.author(), id, [key]: value || null } as BoardOp),
     );
   }
 
@@ -991,7 +1300,10 @@ export class BxBoardCard {
     if (d.id === null) {
       // Pan: the board follows the pointer, in board units at the current zoom.
       const svg = this.host.querySelector<SVGSVGElement>('svg.bx-board-card-board')!;
-      const scale = Number(this.viewBox().split(' ')[2]) / (svg.getBoundingClientRect().width || 1);
+      const scale =
+        1 /
+        (svg.getScreenCTM?.()?.a ||
+          (svg.getBoundingClientRect().width || 1) / Number(this.viewBox().split(' ')[2]));
       this.pan.set({
         x: d.ox - (event.clientX - d.x) * scale,
         y: d.oy - (event.clientY - d.y) * scale,
@@ -1006,6 +1318,7 @@ export class BxBoardCard {
     const item = b.items.find((i) => i.id === d.id);
     if (!item) return;
     const patch = d.resize ? { w: clampSize(item, x), h: clampSize(item, y) } : { x, y };
+    this.moving.set(true);
     this.board.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, ...patch } : i)) });
   }
 
@@ -1013,6 +1326,7 @@ export class BxBoardCard {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     this.drag = null;
+    this.moving.set(false);
     if (d.lasso) {
       // The items the closed path encloses become the selection; Shift adds them to it.
       const ids = lassoed(this.board()?.items ?? [], this.lassoPoints() ?? []);

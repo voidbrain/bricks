@@ -1,0 +1,2 @@
+### Added
+- Board (`bx-board-card`, version 2, F-054-T08): with `look: 'diagram'` a project card shows its icon, name and description centred, its border in an optional named `color`; a group is a plain frame whose title keeps clear of the arrows. The board takes the shape of its map and is never drawn below 70 % of its size: a narrow screen shows the middle and pans. Boards without a `look` draw as before.

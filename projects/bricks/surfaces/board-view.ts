@@ -19,8 +19,11 @@ export interface Extent {
 }
 
 /** The items' extent with a margin, at least 400 by 240 from the origin. */
-export function boardExtent(items: readonly BoardItem[]): Extent {
-  const boxes = items.map(itemBox);
+export function boardExtent(
+  items: readonly BoardItem[],
+  points: readonly { x: number; y: number }[] = [],
+): Extent {
+  const boxes = [...items.map(itemBox), ...points.map((p) => ({ ...p, w: 0, h: 0 }))];
   const x0 = Math.min(0, ...boxes.map((i) => i.x)) - MARGIN;
   const y0 = Math.min(0, ...boxes.map((i) => i.y)) - MARGIN;
   const x1 = Math.max(400, ...boxes.map((i) => i.x + i.w)) + MARGIN;
