@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { BxStepCard } from '@voidbrain/bricks/components';
+import { BxStepCard, type StepCardItem } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
@@ -33,9 +33,41 @@ import { CatalogueState } from '../catalogue-state';
         <bx-step-card size="row" [item]="it" (open)="s.stepCardEvent.set('open: ' + $event)" />
       }
     </div>
+    <h4>Long words in a 300 px column</h4>
+    <div class="bx-stack bx-gap-2" data-testid="step-card-long" style="max-inline-size: 300px">
+      @for (it of long; track it.id) {
+        <bx-step-card size="row" [twoLines]="true" [item]="it" />
+        <bx-step-card size="row" [twoLines]="true" wrapMeta [item]="it" />
+        <bx-step-card size="row" [item]="it" />
+      }
+    </div>
     <p class="hint" data-testid="step-card-events">{{ s.stepCardEvent() || 'no event yet' }}</p>
   `,
 })
 export class CatStepCardFiveSizesSection {
   protected readonly s = inject(CatalogueState);
+  /** B-077-T01: the words longer than the card, English and Italian. */
+  protected readonly long: readonly StepCardItem[] = [
+    {
+      id: 'S-61',
+      title: 'Label the seed trays',
+      state: 'available',
+      stateWord: 'code · skipped in A·1: waits on a design · to do',
+      meta: '1 h · ~12:00',
+    },
+    {
+      id: 'S-62',
+      title: 'Etichette per i semenzai',
+      state: 'available',
+      stateWord: 'codice · saltato in A·1: aspetta la revisione del progetto · da fare',
+      meta: '1 h · ~12:00',
+    },
+    {
+      id: 'S-63',
+      title: 'Water the beds',
+      state: 'available',
+      stateWord: 'to do',
+      meta: 'code · from A·0 · skipped: waits on a design review · 2 h · 18:00',
+    },
+  ];
 }

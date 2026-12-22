@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+test('B-077-T01: a step card row keeps its state word and meta inside the card, the cut words in a tooltip, at 390 and 1440 px', async ({
+  page,
+}) => {
+  await page.goto('/?theme=base');
+  const cards = page.locator(
+    'section[data-bx-theme="base"] [data-testid="step-card-long"] bx-step-card',
+  );
+  await expect(cards).toHaveCount(9);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const seen = await cards.evaluateAll((all) =>
+      all.map((card) => {
+        const box = card.querySelector('.bx-sc')!.getBoundingClientRect();
+        const state = card.querySelector<HTMLElement>('.bx-sc-row-state')!;
+        const meta = card.querySelector<HTMLElement>('.bx-sc-meta-text')!;
+        const texts = [state, meta];
+        const cut = texts.filter((t) => t.scrollWidth > t.clientWidth && t.clientWidth > 0);
+        return {
+          width: Math.round(box.width),
+          past: texts.filter((t) => t.getBoundingClientRect().right > box.right + 1).length,
+          onTop: (() => {
+            const [a, b] = [state.getBoundingClientRect(), meta.getBoundingClientRect()];
+            return a.bottom > b.top + 1 && b.bottom > a.top + 1 && a.right > b.left + 1;
+          })(),
+          cutWithoutTitle: cut.filter((t) => t.title !== t.textContent!.trim()).length,
+          cut: cut.map((t) => t.className),
+        };
+      }),
+    );
+    for (const [n, card] of seen.entries()) {
+      const about = `card ${n} at ${width} px: ${JSON.stringify(card)}`;
+      expect.soft(card.past, about).toBe(0);
+      expect.soft(card.onTop, about).toBe(false);
+      expect.soft(card.cutWithoutTitle, about).toBe(0);
+      // The hours and the finish stay readable beside a long state word.
+      if (n < 6) expect.soft(card.cut, about).not.toContain('bx-sc-meta-text');
+      // Asked to wrap, nothing is cut.
+      if (n % 3 === 1) expect.soft(card.cut, about).toEqual([]);
+    }
+  }
+});
