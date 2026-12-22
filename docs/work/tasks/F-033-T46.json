@@ -6,7 +6,8 @@
   "goal": "bx-card quiet head: the card titles take a size the page can set (NERV's River needs 14 px, the quiet card draws 12 px)",
   "status": "planned",
   "acceptance": [
-    "Found by 𖣂 NERV#2109 (F-181-T54): with bx-card quiet, the River's Run, Planned and Unplanned titles render at 12 px; the approved mock mock2-1440.png shows 14 px, so NERV keeps a scoped rule (var(--bx-font-size-md)) recorded in its UI families table. bx-card offers the title size through a token or input, defaulting to today's 12 px; a spec committed failing first shows a page setting 14 px; NERV can then drop its rule."
+    "Found by 𖣂 NERV#2109 (F-181-T54): with bx-card quiet, the River's Run, Planned and Unplanned titles render at 12 px; the approved mock mock2-1440.png shows 14 px, so NERV keeps a scoped rule (var(--bx-font-size-md)) recorded in its UI families table. bx-card offers the title size through a token or input, defaulting to today's 12 px; a spec committed failing first shows a page setting 14 px; NERV can then drop its rule.",
+    "2026-12-22: implemented on branch queue/q2-b186 (queue Q-02, batch 186): `--bx-card-title-size` (default `--bx-font-size-sm`) sets the card title's size; spec card-title-size.spec.ts committed failing first (ab236be6); style-guide token row. Unit suite not run here (the sandbox blocks Angular's config): CI's."
   ],
   "dependsOn": [
     "F-033-T29"
@@ -36,6 +37,10 @@
     {
       "pr": 550,
       "note": "record"
+    },
+    {
+      "pr": 619,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
