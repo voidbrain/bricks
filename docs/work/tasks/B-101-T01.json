@@ -4,7 +4,7 @@
   "parent": "B-101",
   "title": "A surface image address with a backslash or a leading control character can load a picture from another site",
   "goal": "An image address a model sends in a surface stays on the page's own site unless the host allows another",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "With the default pattern `/\\host/a`, `\\\\host/a`, an address with a control character and `//host/a` are refused by the validator, in the image-choice card and in the JSON schema's pattern; a failing test comes first",
     "One helper checks every image field of a surface: no backslash, space or control character ever, the pattern, and an address without a scheme resolves to the page's own origin, also with a host's own wider pattern",
