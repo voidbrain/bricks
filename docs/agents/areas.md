@@ -29,6 +29,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 - Code: `projects/catalogue/` (one page, every component and surface in every theme, invented samples), `e2e/` (Playwright on the built catalogue served by `e2e/serve.mjs`).
 - `npm run test:browser` runs axe (WCAG 2.2 AA and best practice) on the page and on each theme, checks token coverage, keyboard focus and a 320 px width. CI runs it in the `check` job after the build.
 - Parallel lanes (worktrees) set their own `BRICKS_E2E_PORT` (default 4300) before `npm run test:browser`, for example `BRICKS_E2E_PORT=4391`: the suite never reuses a running server, so a second lane on the same port stops at the busy port instead of testing another lane's build (B-066).
+- A component test that loops over themes uses `LAYOUT_THEMES` (`e2e/layout-themes.ts`, B-084-T09): one theme per distinct layout, so `plain`, which differs from `base` in colours only, is left out; a test fails when that stops being true. A test that reads a colour itself keeps `THEMES`. Colours: axe on each theme's whole section and on every theme and mode; every accent's text pairs from its tokens.
 - Landmark names must stay unique on the page: samples carry the theme name in their titles.
 
 ## Consumers and releases
