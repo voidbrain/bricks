@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-091-T01",
+  "parent": "F-091",
+  "title": "bx-surface and bx-recipe-card take an optional image supplied by the page for a photo",
+  "goal": "A page can show a recipe photo it fetched itself, with the address check unchanged",
+  "status": "planned",
+  "acceptance": [
+    "Failing spec first: a recipe surface with a photo at /api/photos/<id> stays valid, and the image shown is the one the page supplies for that photo, through an optional input that bx-surface passes to bx-recipe-card.",
+    "The contract does not change: validateSurfaceResult still accepts only /api/photos/<id>, and a surface whose photo address is blob:, data: or another site is refused as today. The supplied image comes from the page's code, never from the surface payload.",
+    "With no image supplied the card behaves as today.",
+    "An image supplied later, or changed, replaces the one shown without redrawing the card's text.",
+    "Catalogue sample, style guide line and changelog fragment; axe clean."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/surfaces/surface-renderer.ts",
+    "projects/bricks/surfaces/recipe-card.ts",
+    "docs/work/records/F-091.md",
+    "docs/work/tasks/F-091-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
