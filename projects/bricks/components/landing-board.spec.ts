@@ -130,3 +130,110 @@ describe('BxLandingBoard', () => {
     expect(icon.nextSibling?.textContent).toMatch(/^\s+$/);
   });
 });
+
+// F-033-T50 (for 𖣂 NERV:F-238-T04): what the river's Landing zone has and the board lacked, each only when given.
+describe('BxLandingBoard details (F-033-T50)', () => {
+  const lander = (over: object): readonly object[] => [
+    { ...landers[0]!, trains: [{ ...train('t1', 'train #1'), ...over }] },
+  ];
+  const words = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('links a waiting PR and a train PR to the address the host gives, in a new tab', () => {
+    const el: HTMLElement = make({
+      labels: { newTab: 'si apre in una nuova scheda' },
+      landers: [
+        {
+          ...landers[0]!,
+          waiting: [{ label: '#9', why: 'sent back', href: 'https://git.example.test/pull/9' }],
+          trains: [
+            {
+              ...train('t1', 'train #1'),
+              prs: [{ label: '#1', state: 'passed', href: 'http://git.example.test/pull/1' }],
+            },
+          ],
+        },
+      ],
+    }).nativeElement;
+    const links = [...el.querySelectorAll('a')];
+    expect(links.map((a) => [a.getAttribute('href'), a.target, a.rel, words(a)])).toEqual([
+      ['https://git.example.test/pull/9', '_blank', 'noopener', '#9 si apre in una nuova scheda'],
+      ['http://git.example.test/pull/1', '_blank', 'noopener', '#1 si apre in una nuova scheda'],
+    ]);
+    expect(words(links[0]!.closest('li'))).toBe('#9 si apre in una nuova scheda · sent back');
+  });
+
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'mailto:a@example.test', '/pull/9', ''])(
+    'draws no link for %j: only http and https',
+    (href) => {
+      const el: HTMLElement = make({
+        landers: [
+          {
+            ...landers[0]!,
+            waiting: [{ label: '#9', why: 'sent back', href }],
+            trains: [{ ...train('t1', 'train #1'), prs: [{ label: '#1', state: 'passed', href }] }],
+          },
+        ],
+      }).nativeElement;
+      expect(el.querySelector('a')).toBeNull();
+      expect(words(el.querySelector('[data-row="landers"] li'))).toBe('#9 · sent back');
+      expect(words(el.querySelector('[data-train-id="t1"] li'))).toBe('#1 · passed');
+    },
+  );
+
+  it("names the failed checks of a waiting PR, a train and a train's PR in the host's words", () => {
+    const el: HTMLElement = make({
+      labels: { failedChecks: 'controlli falliti: {checks}' },
+      landers: [
+        {
+          ...landers[0]!,
+          waiting: [{ label: '#9', why: 'sent back', failedChecks: ['lint'] }],
+          trains: [
+            {
+              ...train('t1', 'train #1'),
+              state: 'failed',
+              failedChecks: ['browser tests', 'cost $& more'],
+              prs: [{ label: '#1', state: 'failed', failedChecks: ['unit tests'] }],
+            },
+          ],
+        },
+      ],
+    }).nativeElement;
+    expect(words(el.querySelector('[data-row="landers"] li'))).toBe(
+      '#9 · sent back · controlli falliti: lint',
+    );
+    expect(words(el.querySelector('.bx-lb-train-head'))).toBe(
+      'train #1 · failed · controlli falliti: browser tests, cost $& more',
+    );
+    expect(words(el.querySelector('[data-train-id="t1"] li'))).toBe(
+      '#1 · failed · controlli falliti: unit tests',
+    );
+  });
+
+  it('says nothing of failed checks for an empty list', () => {
+    const el: HTMLElement = make({ landers: lander({ failedChecks: [] }) }).nativeElement;
+    expect(words(el.querySelector('.bx-lb-train-head'))).toBe('train #1 · running');
+  });
+
+  it('opens a train from a named button when the host asks, and takes focus back', () => {
+    const f = make({ landers, trainDetails: true, labels: { details: 'dettagli' } });
+    const el: HTMLElement = f.nativeElement;
+    document.body.append(el);
+    const opened: string[] = [];
+    f.componentInstance.trainOpen.subscribe((t) => opened.push(t.id));
+    const buttons = [...el.querySelectorAll('button')];
+    expect(buttons.map((b) => [b.type, words(b)])).toEqual([
+      ['button', 'train #1 dettagli'],
+      ['button', 'train #2 dettagli'],
+    ]);
+    buttons[1]!.click();
+    expect(opened).toEqual(['t2']);
+    f.componentInstance.focusTrain('t2');
+    expect(document.activeElement).toBe(buttons[1]);
+    el.remove();
+  });
+
+  it('has nothing focusable when the host asks for no links and no details', () => {
+    const el: HTMLElement = make({ queues: ['Queue A'], landers }).nativeElement;
+    expect(el.querySelector('a, button, [tabindex]')).toBeNull();
+  });
+});
