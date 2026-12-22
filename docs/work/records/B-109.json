@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-109",
+  "kind": "bug",
+  "title": "bx-terminal: the line with the cursor is not fully painted (to reproduce)",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
