@@ -121,3 +121,21 @@ test('B-098-T01: the threshold tick of a ring and of a bar reads at 3:1 on the f
         .toEqual([]);
     }
 });
+
+test('B-098-T01: a host on another background names it in --bx-meter-gap, so the gap never shows as a frame', async ({
+  page,
+}) => {
+  await page.goto('/?theme=base');
+  const theme = page.locator('section[data-bx-theme="base"]');
+  const gaps = () =>
+    theme.evaluate((el) => [
+      getComputedStyle(el.querySelector('.bx-ring-meter-gap')!).stroke,
+      getComputedStyle(el.querySelector('.bx-meter-mark')!).boxShadow.replace(/ 0px.*$/, ''),
+    ]);
+  await expect(theme.locator('.bx-ring-meter-gap').first()).toBeAttached();
+  await expect(theme.locator('.bx-meter-mark').first()).toBeAttached();
+  const surface = await theme.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await gaps()).toEqual([surface, surface]);
+  await theme.evaluate((el) => el.style.setProperty('--bx-meter-gap', 'rgb(1, 2, 3)'));
+  expect(await gaps()).toEqual(['rgb(1, 2, 3)', 'rgb(1, 2, 3)']);
+});
