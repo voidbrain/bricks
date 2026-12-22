@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { MODES, THEMES } from '../projects/bricks/themes/themes';
+import { LAYOUT_THEMES } from './layout-themes';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -68,7 +69,7 @@ test.describe('bx-wiring-board (F-043-T03)', () => {
     await expect(wires).toHaveCount(5);
   });
 
-  for (const theme of THEMES)
+  for (const theme of LAYOUT_THEMES)
     for (const mode of MODES)
       test(`axe passes on the wiring board, its list open, in ${theme}·${mode}`, async ({
         page,

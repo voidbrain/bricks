@@ -4,7 +4,7 @@ name: CI
 # catalogue builds, and the browser suite (axe in every theme) on the built catalogue. Project layout (B-080-T01): the
 # `verify` job runs every non-browser step once, five `browser` jobs run the browser suite at the same time (four
 # catalogue shards and the other spec files), and the `check` job, which branch protection requires, passes only when
-# all of them passed.
+# all of them passed. A `plan` job first says whether the browser jobs are needed (B-084-T07, tools/browser-plan.mjs).
 # tools/ci-status.mjs reads this workflow by its name (CI); keep it.
 on:
   pull_request:
@@ -23,6 +23,28 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Project job (B-084-T07): whether this run needs the browser jobs, and why, in the run's summary. A train, a release
+  # and every doubt run them all; `check` accepts skipped browser jobs only with this job's own `none`.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      browser: ${{ steps.plan.outputs.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the merge commit's parents
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Which browser jobs
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this public repository's runs; without an answer everything runs
+        run: node tools/browser-plan.mjs
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15 # about 3 min on main (B-080-T01)
@@ -168,11 +190,14 @@ jobs:
             node tools/backlog-queue.mjs --check
           fi
 
-  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in seven shards
-  # split by test (--fully-parallel), and the other spec files in a fifth job on a fresh browser, as they ran on main: at
-  # the end of a 20 min catalogue shard their eight-axe tests passed their 60 s budget (twice in a row). Both lists come
-  # from the same file, so a new spec file runs in the fifth job; each job builds its own catalogue.
+  # Project jobs (B-080-T01): catalogue.spec.ts (nearly all the browser tests, 74 min in one job on main) in seven shards,
+  # its tests dealt in turn (B-084-T10, tools/deal-tests.mjs) and run by test (--fully-parallel). The other spec files
+  # have their own job on a fresh browser, as they ran on main: at the end of a 20 min catalogue shard their eight-axe
+  # tests passed their 60 s budget (twice in a row). That job leaves out catalogue.spec.ts alone, so a new spec file runs
+  # in it; each job builds its own catalogue.
   browser:
+    needs: plan
+    if: needs.plan.outputs.browser != 'none'
     name: browser (${{ matrix.part == 'other' && 'other spec files' || format('catalogue {0} of 7', matrix.part) }})
     runs-on: ubuntu-latest
     timeout-minutes: 40 # about 1.5 times a catalogue shard's 16-26 min (B-079, B-080); seven shards since the fifth theme (B-080-T02)
@@ -201,11 +226,12 @@ jobs:
           PART: ${{ matrix.part }}
           PLAYWRIGHT_HTML_OPEN: never
         run: |
-          echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
           if [ "$PART" = other ]; then
+            echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
             select=(--test-list-invert "$RUNNER_TEMP/catalogue.list")
           else
-            select=(--test-list "$RUNNER_TEMP/catalogue.list" --fully-parallel "--shard=$PART/7")
+            node tools/deal-tests.mjs "$PART" 7 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
+            select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
           fi
           npm run test:browser -- "${select[@]}" --reporter=line,html --trace=retain-on-failure
 
@@ -220,18 +246,22 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The required status check: one result for branch protection, failed unless every job above passed.
+  # The required status check: one result for branch protection, failed unless every job above passed. Skipped browser
+  # jobs count only when the plan passed and said `none` (B-084-T07); a cancelled or failed job never does.
   check:
-    needs: [verify, browser]
+    needs: [plan, verify, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Every CI job passed
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          PLAN: ${{ needs.plan.result }}
+          VERIFY: ${{ needs.verify.result }}
+          BROWSER: ${{ needs.browser.result }}
+          CHOICE: ${{ needs.plan.outputs.browser }}
         run: |
-          echo "verify and browser shards: $RESULTS"
-          for result in $RESULTS; do
-            [ "$result" = success ] || exit 1
-          done
+          echo "plan: $PLAN (browser jobs: $CHOICE), verify: $VERIFY, browser: $BROWSER"
+          [ "$PLAN" = success ] || exit 1
+          [ "$VERIFY" = success ] || exit 1
+          [ "$BROWSER" = success ] || { [ "$BROWSER" = skipped ] && [ "$CHOICE" = none ]; } || exit 1
