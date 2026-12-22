@@ -1,13 +1,16 @@
 import { Component, inject, input } from '@angular/core';
-import { BxButton, BxCard, BxStat, BxStepCard, BxTag } from '@voidbrain/bricks/components';
+import { BxBadge, BxButton, BxCard, BxStat, BxStepCard, BxTag } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "Card" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-card-section',
-  imports: [BxButton, BxCard, BxStat, BxTag, BxStepCard],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  imports: [BxBadge, BxButton, BxCard, BxStat, BxTag, BxStepCard],
+  styles: [
+    ':host { display: contents; } .card-row { display: grid; gap: var(--bx-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }',
+    CATALOGUE_STYLES,
+  ],
   template: `
     <h3>Card</h3>
     <bx-card><p class="flush">A card holds any content on the raised surface.</p></bx-card>
@@ -42,6 +45,39 @@ import { CatalogueState } from '../catalogue-state';
         </ul>
       </bx-card>
     </div>
+
+    <!-- F-006-T27: small cards of one row, all as high as the tallest, the buttons at the bottom. -->
+    <div class="card-row" data-testid="card-compact">
+      <bx-card [heading]="'Orchard (' + key() + ')'" [headingLevel]="4" quiet compact stretch>
+        <bx-badge bx-card-meta tone="ok">Running</bx-badge>
+        <div>
+          <p class="flush">Trees and harvests</p>
+          <p class="flush hint">Always on</p>
+        </div>
+        <div class="row" bx-card-grow>
+          <bx-button size="sm" variant="primary">Open</bx-button>
+          <bx-button size="sm">Stop</bx-button>
+        </div>
+      </bx-card>
+      <bx-card [heading]="'Weather (' + key() + ')'" [headingLevel]="4" quiet compact stretch>
+        <bx-badge bx-card-meta>Not installed</bx-badge>
+        <div>
+          <p class="flush">Forecasts</p>
+          <p class="flush hint">Not built yet</p>
+        </div>
+      </bx-card>
+      <bx-card lang="it" [heading]="'Magazzino (' + key() + ')'" [headingLevel]="4" quiet compact stretch>
+        <bx-badge bx-card-meta tone="warn">Da aggiornare</bx-badge>
+        <div>
+          <p class="flush">Approvvigionamenti e disponibilità dei componenti elettromeccanici</p>
+          <p class="flush hint">Si ferma dopo 30 minuti</p>
+        </div>
+        <div class="row" bx-card-grow><bx-button size="sm" variant="primary">Apri</bx-button></div>
+      </bx-card>
+    </div>
+    <bx-card [heading]="'Compact (' + key() + ')'" [headingLevel]="4" compact data-testid="card-compact-head">
+      <p class="flush">The small size with the theme's own head.</p>
+    </bx-card>
 
     <!-- F-033-T29: a side panel as NERV's River mock: a quiet head (sentence case, meta on the right, no rule) over
          slot cards that size to their one line of chips. -->
