@@ -131,6 +131,8 @@ function segmentCount(seg: MeterSegment): number {
       inline-size: 2px;
       margin-inline-start: -1px;
       background: var(--bx-meter-mark);
+      /* B-098-T01: the surface shows on both sides of the mark, so it reads on the fill in any tone. */
+      box-shadow: 0 0 0 2px var(--bx-surface);
     }
   `,
 })
