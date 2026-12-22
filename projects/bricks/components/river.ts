@@ -2636,12 +2636,18 @@ export class BxRiver {
         ),
       )
       .filter((x) => tracks.every((t) => Math.abs(t - x) > 3));
-    // F-033-T54: and between the title and the switches of the pool's head, for a line on its way to a chip.
+    // F-033-T54: and between the title and the switches of the pool's head, for the lines on their way to a chip: a
+    // lane each, while there is room.
     const head = [...this.host.querySelectorAll('.bx-rv-pool-head > *')].map((e) =>
       local(e.getBoundingClientRect()),
     );
-    for (const [i, h] of head.slice(1).entries())
-      if (h.left - head[i]!.right > 8) gutters.push(head[i]!.right + 4, h.left - 4);
+    const steps = new Set(this.poolSteps().map((s) => s.id));
+    const passing = shown.filter((l) => steps.has(l.from) !== steps.has(l.to)).length;
+    for (const [i, h] of head.slice(1).entries()) {
+      const from = head[i]!.right;
+      const lanes = Math.min(passing, Math.floor((h.left - from) / 4) - 1);
+      for (let k = 1; k <= lanes; k++) gutters.push(from + 4 * k);
+    }
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
