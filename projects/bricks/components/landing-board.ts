@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { CARD_HEADING_LEVELS, type CardHeadingLevel } from './card';
 import { isLink } from './edit-table';
-import type { IconName } from '../foundations/icons';
+import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { LANE_FIRST, LANE_STEP, landingArrows, type QueuePlace } from './landing-arrows';
@@ -99,6 +99,9 @@ export interface LandingBoardLabels {
   /** The button under a long list: how many more there are (`{count}` filled in), and once open. */
   readonly more: string;
   readonly less: string;
+  /** After it, how many of the hidden PRs failed or were sent back (`{count}` filled in): one, or more. */
+  readonly needsWork: string;
+  readonly needWork: string;
   /** On a phone, the folded PRs of a second train: how many, then where from. */
   readonly prCount: string;
   readonly prsCount: string;
@@ -125,6 +128,8 @@ const DEFAULT_LABELS: LandingBoardLabels = {
   waitingCount: '{count} waiting',
   more: '+{count} more',
   less: 'show fewer',
+  needsWork: '{count} needs work',
+  needWork: '{count} need work',
   prCount: '{count} PR',
   prsCount: '{count} PRs',
   from: 'from',
@@ -167,6 +172,10 @@ const COLOURS = 5;
 function toHeadingLevel(value: unknown): CardHeadingLevel {
   const n = numberAttribute(value, 4);
   return (CARD_HEADING_LEVELS as readonly number[]).includes(n) ? (n as CardHeadingLevel) : 4;
+}
+
+function needsWork(p: { readonly state?: LandingWaitingState }): boolean {
+  return p.state === 'failed' || p.state === 'sent-back';
 }
 
 function checkName(c: LandingCheck): string {
@@ -238,9 +247,14 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                     } @else {
                       <span class="bx-lb-name">{{ t.label }}</span>&ngsp;
                     }
-                    <span class="bx-lb-meta" [attr.title]="trainWord(t)">{{
-                      trainWord(t)
-                    }}</span>
+                    <span class="bx-lb-meta" [attr.title]="trainWord(t)">
+                      <span class="bx-lb-checks" [attr.data-short]="checksShort(t)"
+                        ><span>{{ checksOrState(t) }}</span></span
+                      >
+                      @if (t.expectedMerge) {
+                        &ngsp;<span class="bx-lb-time">· {{ t.expectedMerge }}</span>
+                      }
+                    </span>
                   </p>
                   @if (t.jobs?.length) {
                     <bx-meter
@@ -311,16 +325,19 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                       <bx-icon [name]="icon(w.state ?? 'waiting')" />&ngsp;<ng-container
  *ngTemplateOutlet="prLabel; context: { $implicit: w }"
  />&ngsp;<span class="bx-lb-origin" [attr.title]="w.from">{{ w.from }}</span
-                      >&ngsp;<span class="bx-lb-word" [attr.title]="reason(w.why, w)">
-                        {{ w.why }}
+                      >&ngsp;<span class="bx-lb-word bx-lb-split" [attr.title]="reason(w.why, w)">
+                        <span class="bx-lb-why">{{ w.why }}</span>
                         @if (w.failedChecks?.length) {
-                          · <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: w.failedChecks }" />
+                          &ngsp;<span class="bx-lb-checked"
+                            >· <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container
+                              *ngTemplateOutlet="checks; context: { $implicit: w.failedChecks }"
+                          /></span>
                         }
                       </span>
                     </li>
                   }
                 </ul>
-                <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting.length, key: 'l:' + l.id }" />
+                <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id }" />
               }
             </section>
             @if (l.queues.length && phone()) {
@@ -363,17 +380,17 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                         </li>
                       }
                     </ul>
-      <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: t.prs.length, key: 't:' + t.id }" />
+      <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: t.prs, key: 't:' + t.id }" />
     </ng-template>
-    <ng-template #moreRows let-count let-key="key">
-      @if (count > cap) {
+    <ng-template #moreRows let-list let-key="key">
+      @if (list.length > cap) {
         <button
           type="button"
           class="bx-lb-more"
           [attr.aria-expanded]="opened().has(key)"
           (click)="toggleRows(key)"
         >
-          {{ opened().has(key) ? words().less : moreWord(count) }}
+          {{ opened().has(key) ? words().less : moreWord(list) }}
         </button>
       }
     </ng-template>
@@ -515,6 +532,45 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       color: var(--bx-text-muted);
       text-align: end;
       text-overflow: ellipsis;
+    }
+    .bx-lb-train .bx-lb-meta,
+    .bx-lb-split {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+    }
+    .bx-lb-checks,
+    .bx-lb-why {
+      overflow: hidden;
+      min-inline-size: 0;
+      text-overflow: ellipsis;
+    }
+    .bx-lb-time {
+      flex: none;
+    }
+    .bx-lb-checked {
+      flex: none;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* A queue's column: "12/14"; a screen reader still hears the words. */
+    .bx-lb-train {
+      container-type: inline-size;
+    }
+    @container (max-width: 17rem) {
+      .bx-lb-checks[data-short]::before {
+        content: attr(data-short);
+        content: attr(data-short) / '';
+      }
+      .bx-lb-checks[data-short] > span {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
     }
     .bx-lb-from,
     .bx-lb-origin,
@@ -855,8 +911,9 @@ export class BxLandingBoard {
     key: string,
   ): readonly T[] {
     if (list.length <= ROWS || this.opened().has(key)) return list;
-    const bad = (p: T) => p.state === 'failed' || p.state === 'sent-back';
-    const kept = new Set([...list.filter(bad), ...list.filter((p) => !bad(p))].slice(0, ROWS));
+    const kept = new Set(
+      [...list.filter(needsWork), ...list.filter((p) => !needsWork(p))].slice(0, ROWS),
+    );
     return list.filter((p) => kept.has(p));
   }
 
@@ -865,8 +922,13 @@ export class BxLandingBoard {
     return this.capped(t.prs, 't:' + t.id);
   }
 
-  protected moreWord(count: number): string {
-    return this.words().more.replace('{count}', String(count - ROWS));
+  protected moreWord(list: readonly { readonly state?: LandingWaitingState }[]): string {
+    const more = this.words().more.replace('{count}', String(list.length - ROWS));
+    // The failed ones take the shown rows first.
+    const bad = list.filter(needsWork).length - ROWS;
+    if (bad <= 0) return more;
+    const word = this.words()[bad === 1 ? 'needsWork' : 'needWork'];
+    return `${more} · ${word.replace('{count}', String(bad))}`;
   }
 
   /** A folded train's PRs in one line: how many, and the places they come from. */
@@ -893,17 +955,27 @@ export class BxLandingBoard {
       .replace('{total}', String(t.jobs!.length));
   }
 
-  /** Beside a train's name: its checks (how many failed, its state when failed or with no jobs given) and when it merges. */
+  /** Whether a train's checks are counted, passed of all: not once one failed, nor with no jobs given. */
+  private counted(t: LandingTrain): boolean {
+    return !!t.jobs?.length && t.state !== 'failed' && !t.failedChecks?.length;
+  }
+
+  /** Beside a train's name: its checks, how many failed, or its state. */
+  protected checksOrState(t: LandingTrain): string {
+    if (this.counted(t)) return this.checksWord(t);
+    const failed = t.failedChecks?.length;
+    if (!failed) return this.words().states[t.state] ?? t.state;
+    const word = this.words()[failed === 1 ? 'checkFailed' : 'checksFailed'];
+    return word.replace('{count}', String(failed));
+  }
+
+  /** The counted checks on a narrow card: "12/14". */
+  protected checksShort(t: LandingTrain): string | null {
+    return this.counted(t) ? `${this.passedJobs(t)}/${t.jobs!.length}` : null;
+  }
+
   protected trainWord(t: LandingTrain): string {
-    const failed = t.failedChecks?.length ?? 0;
-    const state = failed
-      ? this.words()[failed === 1 ? 'checkFailed' : 'checksFailed'].replace(
-          '{count}',
-          String(failed),
-        )
-      : (this.words().states[t.state] ?? t.state);
-    const checks = t.jobs?.length && t.state !== 'failed' && !failed ? this.checksWord(t) : state;
-    return [checks, t.expectedMerge].filter((w) => w).join(' · ');
+    return [this.checksOrState(t), t.expectedMerge].filter((w) => w).join(' · ');
   }
 
   protected prWord(pr: LandingPr): string {
