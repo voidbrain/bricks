@@ -4,7 +4,7 @@
   "parent": "F-090",
   "title": "Wiring board: names above the parts, a board that fits the phone and its drawing's height, a heading level, and page scrolling by finger",
   "goal": "The drawing reads at 390 and 1440 px without cut names or empty space",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Each point has a test committed failing first. A part's name stands above its box, never over a pad or its label; the box holds only pads",
     "A read-only board takes the height of its drawing at the width it is given, so the drawing is neither cut nor padded with empty space; at 390 px every pad label stays readable without sideways page scrolling. An editable board keeps its height unless the host asks",
@@ -14,6 +14,7 @@
   ],
   "dependsOn": [],
   "resources": [
+    "docs/STYLE-GUIDE.md",
     "projects/bricks/surfaces/wiring-board.ts",
     "projects/bricks/surfaces/wiring-board.spec.ts",
     "projects/catalogue/src/app/wiring-drawing.ts",

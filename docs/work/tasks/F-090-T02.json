@@ -4,7 +4,7 @@
   "parent": "F-090",
   "title": "Wiring board: a kind per wire, drawn with its own colour and line, and a legend in words",
   "goal": "What a wire carries is seen at a glance and said in words",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests committed failing first. A wire may carry a kind: plus, ground, signal, motor or unsure. A board without kinds validates and looks as today",
     "As approved: plus is thick, --bx-series-orange; ground is dashed, --bx-text; signal and data --bx-series-blue; motor phase dash-dot, --bx-series-violet; not sure dotted, --bx-series-neutral. Colour is never the only cue: each kind also has its own line",

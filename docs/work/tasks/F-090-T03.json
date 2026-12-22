@@ -4,7 +4,7 @@
   "parent": "F-090",
   "title": "Wiring board: each wire in its own lane, and a wire picked and named in words, also read-only",
   "goal": "One wire among forty can be followed and named",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Tests committed failing first. Wires that run side by side keep their own lane, at least 5 px apart at 390 px, and do not run through a part's box or over a pad label; the same board always gives the same lanes. Reuse the routes of the sketch board where they fit",
     "A wire is picked by pointer, finger or keyboard, also on a read-only board: the picked one stands out, the others fade, and its two pads, parts and kind are said in words above the board, under the legend, as in the approved picture; picking it again or Escape lets go",
