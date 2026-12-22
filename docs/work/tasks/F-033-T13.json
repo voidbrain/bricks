@@ -4,13 +4,14 @@
   "parent": "F-033",
   "title": "bx-calendar: a click on a session or a night emits it, so the host opens its group panel",
   "goal": "NERV's calendar and river open the same group panel for a batch, a session or a night",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV:F-181-T10 (found 2026-12-11 by Queue A batch 24): the river and the calendar must open one group panel (bx-group-panel); bx-calendar emits itemSelect for item cards and slotSelect for a free slot, but nothing for a click or Enter on a session or a night itself, so the calendar cannot open it",
     "A spec committed failing first: a click or Enter on a session (chip or block card) emits sessionSelect with the session, and on a night emits nightSelect with the night slot, in the week (timed or not), the month and the planner; dragging or moving a session by arrow keys still emits only sessionMove",
     "Every theme and mode, axe clean, 320 px; a catalogue sample event; CHANGELOG; released only with the owner's OK",
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #250 merged 2026-12-11, in every release since 0.23.0. The unit and browser tests (click and Enter on a session and a night, axe in every theme) pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs); the double sessionMove found with it was fixed in B-031. The earlier 'visual' reason does not hold: the acceptance is what is emitted"
   ],
   "dependsOn": [],
   "resources": [
@@ -41,7 +42,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-11 at agent speed. Not a measurement.",
     "reviewed": "2026-12-11",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0
@@ -61,6 +62,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }

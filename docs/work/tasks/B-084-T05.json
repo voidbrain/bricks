@@ -4,11 +4,12 @@
   "parent": "B-084",
   "title": "F-051-T01's bx-toolbar browser test opens one theme per page",
   "goal": "The toolbar test stays inside its 120 s budget on CI with the same coverage",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The test's themes, widths (1440, 390 and 320 px), states and assertions are the same as before, one theme per page load; no timeout raised, nothing skipped or loosened; the cases before and after are listed in the PR",
     "The cause is measured from the traces of the failed CI runs before the change; CI's shards pass, with the new tests' times recorded in B-084",
-    "2026-12-22: implemented: one test per theme (base, plain, eva, simple, blueprint), each at 1440, 390 and 320 px on its own page with the same assertions, plus one test for the variant preview's page width at the three widths, which the whole page used to cover. Cause from the five failed runs' traces: the whole page makes every action slow, no hang (B-084). Decided by the coordinator session, not the owner. Not claimed: the step was not on main. Open: the new tests' times on CI."
+    "2026-12-22: implemented: one test per theme (base, plain, eva, simple, blueprint), each at 1440, 390 and 320 px on its own page with the same assertions, plus one test for the variant preview's page width at the three widths, which the whole page used to cover. Cause from the five failed runs' traces: the whole page makes every action slow, no hang (B-084). Decided by the coordinator session, not the owner. Not claimed: the step was not on main. Open: the new tests' times on CI.",
+    "2026-12-22, closed (closing sweep): #599 merged 2026-12-22 (train #605; reviewed, APPROVE). The new tests' times on CI are in B-084's note of 2026-12-22 (3 to 8 s per theme in the train's run 51013876827, was over 120 s); in main CI run 51023732937 on 3beb3c0e verify and all eight browser jobs passed. B-084's ten runs stay with B-084-T04"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +30,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 599,
       "note": "recorded"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
