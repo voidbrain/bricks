@@ -140,8 +140,6 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.detectChanges();
     await f.whenStable();
     expect(loaded().original!.getValue()).toBe('const answer = 40;\n');
-    // Monaco's diff toolbar settles on a timer; destroying before it does logs from inside Monaco.
-    await new Promise((r) => setTimeout(r, 100));
     f.destroy();
   });
 
