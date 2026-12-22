@@ -983,6 +983,132 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('B-107: an action row fills the timeline: a short one stays on one line, its time at the end @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="timeline-actions"]`,
+      );
+      const rows = await demo.evaluate((el) => {
+        const end = el.querySelector('.bx-tl-list')!.getBoundingClientRect().right;
+        return [...el.querySelectorAll('.bx-tl-list > bx-timeline-item')].map((row) => {
+          const icon = row.querySelector('.bx-tl-kind')!.getBoundingClientRect();
+          const time = row.querySelector('.bx-tl-time')!.getBoundingClientRect();
+          return { gap: Math.round(end - time.right), sameLine: time.top < icon.bottom };
+        });
+      });
+      expect(rows.length, theme).toBeGreaterThan(8);
+      for (const row of rows) {
+        expect(row.sameLine, theme).toBe(true);
+        expect(row.gap, theme).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test('F-058-T02: a live timeline follows its end, stops when scrolled up and jumps back; a tick opens its row; keyboard, axe @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`);
+      const list = demo.locator('.bx-tl-list').first();
+      const next = demo.getByRole('button', { name: 'Next action' });
+      const fromEnd = () =>
+        list.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+      expect(await list.evaluate((el) => el.scrollTop), theme).toBeGreaterThan(0);
+      await next.click();
+      await expect(demo.getByText('running', { exact: true })).toBeVisible();
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+
+      // Scrolled up by hand, it stays; the button counts what is new and leads back.
+      await list.hover();
+      await page.mouse.wheel(0, -120);
+      const latest = demo.getByRole('button', { name: /^Jump to latest/ });
+      await expect(latest).toBeVisible();
+      const kept = await list.evaluate((el) => el.scrollTop);
+      await next.click();
+      await next.click();
+      await expect(latest).toHaveText(/Jump to latest \(1 new\)/);
+      expect(await list.evaluate((el) => el.scrollTop), theme).toBe(kept);
+      await latest.click();
+      await expect(latest).toHaveCount(0);
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+
+      // The strip is one tab stop; Enter on the failed tick opens its row and puts the focus there.
+      const strip = demo.getByRole('group', { name: /^Actions/ });
+      await strip.getByRole('button').last().focus();
+      await page.keyboard.press('Home');
+      await page.keyboard.press('ArrowRight');
+      const picked = strip.locator('button:focus');
+      await expect(picked).toHaveAttribute('data-state', 'danger');
+      await page.keyboard.press('Enter');
+      const failed = demo.locator('bx-timeline-item[data-action-id="l3"]');
+      await expect(failed.locator('summary')).toBeFocused();
+      await expect(failed.locator('details')).toHaveAttribute('open');
+      await expect(failed.locator('summary')).toBeInViewport();
+
+      // States differ in shape, not in colour alone.
+      const heights = await strip.locator('button').evaluateAll((els) =>
+        Object.fromEntries(
+          els.map((b) => {
+            const mark = getComputedStyle(b, '::before');
+            return [
+              (b as HTMLElement).dataset['state'],
+              [mark.height, mark.borderRadius, mark.borderStyle].join(' '),
+            ];
+          }),
+        ),
+      );
+      expect(new Set(Object.values(heights)).size, theme).toBe(Object.keys(heights).length);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('F-058-T02: at 390 px, with reduced motion, the live timeline jumps at once and the strip stays inside', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    // More ticks than fit even at their narrowest: still one line, its newest end in view.
+    const strip = demo.getByRole('group', { name: /^Actions/ });
+    await strip.evaluate((el) => (el.style.inlineSize = '48px'));
+    await demo.getByRole('button', { name: 'Next action' }).click();
+    await expect
+      .poll(() => strip.evaluate((el) => Math.round(el.scrollWidth - el.scrollLeft - 48)))
+      .toBeLessThanOrEqual(1);
+    expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await strip.evaluate((el) => (el.style.inlineSize = ''));
+
+    await list.evaluate((el) => (el.scrollTop = 0));
+    await demo.getByRole('button', { name: 'Jump to latest' }).click();
+    expect(
+      await list.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight)),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      await demo.evaluate((el) =>
+        [...el.querySelectorAll('bx-timeline-ticks')].every(
+          (t) => t.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  });
+
   test('F-006-T12: bx-git-graph draws lanes with merge curves, scrolls a long history drawing only the rows in view, selects by keyboard, axe in every theme @one-theme', async ({
     page,
   }) => {
