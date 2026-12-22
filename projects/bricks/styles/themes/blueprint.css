@@ -183,6 +183,7 @@
 [data-bx-theme='blueprint'] .bx-dimension::after {
   content: attr(data-bx-measure);
   content: attr(data-bx-measure) / '';
+  box-sizing: border-box;
   inline-size: fit-content;
   max-inline-size: 100%;
   margin-inline: auto;
@@ -190,6 +191,11 @@
   block-size: var(--bx-space-4);
   line-height: var(--bx-space-4);
   text-align: center;
+  /* One line, cut with an ellipsis; "120 mm" reads the same on a right-to-left page. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
   font-size: var(--bx-font-size-sm);
   background: var(--bx-surface);
 }

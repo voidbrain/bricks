@@ -45,6 +45,25 @@ for (const mode of ['light', 'dark'])
     expect(patch).toBeGreaterThan(20);
     expect(patch).toBeLessThan(90);
 
+    // A measure longer than its line stays on one line, inside its element.
+    const long = await mark.evaluate((el) => {
+      const was = el.getAttribute('data-bx-measure')!;
+      el.setAttribute('data-bx-measure', '120 mm between the two outer holes, '.repeat(12));
+      const after = getComputedStyle(el, '::after');
+      const now = {
+        measure: parseFloat(after.width),
+        element: el.clientWidth,
+        height: parseFloat(after.height),
+        line: parseFloat(after.lineHeight),
+        wrap: after.whiteSpace,
+      };
+      el.setAttribute('data-bx-measure', was);
+      return now;
+    });
+    expect(long.measure).toBeLessThanOrEqual(long.element);
+    expect(long.height).toBe(long.line);
+    expect(long.wrap).toBe('nowrap');
+
     const results = await new AxeBuilder({ page })
       .include('section.theme[data-bx-theme="blueprint"] [data-testid="blueprint-report"]')
       .include('section.theme[data-bx-theme="blueprint"] [data-testid="blueprint-drawing"]')
