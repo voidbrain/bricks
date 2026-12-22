@@ -2024,15 +2024,19 @@ describe('BxRiver queue status (F-033-T44)', () => {
     'Queue D',
   ];
 
-  it('gives a queue that needs the owner its own mark, on its head and on its tab', () => {
+  it('gives a queue that needs the owner its own mark, on its head and on a phone on its tab', () => {
     const owner = { name: 'Queue E', status: { text: 'needs you since 10:08', tone: 'owner' } };
-    const { el } = make({ queues: [stuck, owner] });
-    const mark = (n: Element) => n.querySelector('bx-icon path')?.getAttribute('d');
-    for (const all of ['.bx-rv-head button.bx-rv-status', '[role="tab"]'])
-      expect([...el.querySelectorAll(all)].map(mark), all).toEqual([
-        iconPaths('warning')![0],
-        iconPaths('owner-check')![0],
-      ]);
+    const { fixture, el } = make({ queues: [stuck, owner] });
+    const marks = (all: string) =>
+      [...el.querySelectorAll(`${all} bx-icon`)].map((n) =>
+        n.querySelector('path')?.getAttribute('d'),
+      );
+    const want = [iconPaths('warning')![0], iconPaths('owner-check')![0]];
+    expect(marks('.bx-rv-head .bx-rv-status')).toEqual(want);
+    const river = fixture.componentInstance as unknown as { width: { set(w: number): void } };
+    river.width.set(390);
+    fixture.detectChanges();
+    expect(marks('[role="tab"]')).toEqual(want);
   });
 
   it('draws a mark and the words on each head that has a status, and none on the others', () => {

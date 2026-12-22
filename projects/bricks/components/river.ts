@@ -57,12 +57,13 @@ let rivers = 0;
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
 export type RiverZone = (typeof RIVER_ZONES)[number];
 
-/** F-033-T44: how a queue does: it works, it waits on something that ends by itself, or it is stuck. */
-export type RiverQueueTone = 'ok' | 'waiting' | 'stuck';
+/** F-033-T44: how a queue does: it works, waits on something that ends by itself, is stuck, or needs the owner. */
+export type RiverQueueTone = 'ok' | 'waiting' | 'stuck' | 'owner';
 
 /**
  * F-033-T44: a queue's state in the host's words; `detail` says why and what happens next, one press away. So `text`
- * alone says when the reader must act: "stuck since 10:08" for a limit, "needs you since 10:08" for their decision.
+ * and `tone` alone say when the reader must act: "stuck since 10:08" (`stuck`) for a limit, "needs you since 10:08"
+ * (`owner`) for their decision.
  */
 export interface RiverQueueStatus {
   readonly text: string;
@@ -75,6 +76,7 @@ const QUEUE_TONE_ICON: Readonly<Record<RiverQueueTone, IconName>> = {
   ok: 'dot',
   waiting: 'clock',
   stuck: 'warning',
+  owner: 'owner-check',
 };
 
 /** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
@@ -1699,6 +1701,9 @@ export function riverAllLinks(
     .bx-rv-status[data-tone='stuck'] bx-icon {
       color: var(--bx-danger);
     }
+    .bx-rv-status[data-tone='owner'] bx-icon {
+      color: var(--bx-series-violet);
+    }
     .bx-rv-status-pop {
       inset-block-start: calc(100% + 14px);
       inline-size: max-content;
@@ -2709,7 +2714,11 @@ export class BxRiver {
 
   protected panStart(event: PointerEvent): void {
     if (event.button !== 0 || event.pointerType === 'touch') return;
-    if ((event.target as Element).closest('bx-batch-band, button, a, input, select, textarea'))
+    if (
+      (event.target as Element).closest(
+        'bx-batch-band, bx-popover, button, a, input, select, textarea',
+      )
+    )
       return;
     const area = event.currentTarget as HTMLElement;
     // The area holds the pointer from the press, so a drag that leaves it at once still pans (CI, F-041-T01).

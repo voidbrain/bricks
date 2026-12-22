@@ -13,8 +13,9 @@ import {
  * F-061-T02: a panel under its anchor, the opener beside it in the same parent (`bx-toolbar-overflow`,
  * `bx-filter-chip`). It opens from the parent's start edge, or its end edge with `end`; a group named by `label`,
  * hidden while `open` is false, on `--bx-combobox-popover-z`. Escape anywhere in the parent closes it and goes no
- * further; a click outside the parent closes it, and so does focus leaving the parent (F-033-T44); focus inside it goes back to the opener, the parent's element whose
- * `aria-controls` is this panel's `id`. The parent sets the `id`; its opener sets `open` on a template reference
+ * further; a click outside the parent closes it, and so does focus leaving the parent (F-033-T44), but not into a
+ * dialog over the page, which gives the focus back when it closes; focus inside it goes back to the opener, the
+ * parent's element whose `aria-controls` is this panel's `id`. The parent sets the `id`; its opener sets `open` on a template reference
  * (`#pop`, `pop.open.set(...)`), so the state changes at once, before change detection. The parent must be
  * positioned (`position: relative`): the panel is placed against it.
  */
@@ -88,8 +89,8 @@ export class BxPopover {
       // F-033-T44: an open panel never hides what has the focus. No next element (another window, a press on plain
       // text) leaves it open; `tabindex` keeps a press on the panel's own words inside it.
       const left = (event: FocusEvent) => {
-        const next = event.relatedTarget as Node | null;
-        if (next && !parent.contains(next)) this.open.set(false);
+        const next = event.relatedTarget as Element | null;
+        if (next && this.leaves(next)) this.open.set(false);
       };
       parent.addEventListener('keydown', key);
       parent.addEventListener('focusout', left);
@@ -110,8 +111,15 @@ export class BxPopover {
   }
 
   protected outside(event: MouseEvent): void {
-    if (this.open() && !this.host.parentElement!.contains(event.target as Node)) {
+    if (this.open() && this.leaves(event.target as Element)) {
       this.open.set(false);
     }
+  }
+
+  /** Outside the parent, and not in a dialog the parent itself is not in. */
+  private leaves(to: Element): boolean {
+    const parent = this.host.parentElement!;
+    const dialog = to.closest?.('dialog, [role="dialog"], [role="alertdialog"]');
+    return !parent.contains(to) && (!dialog || dialog.contains(parent));
   }
 }
