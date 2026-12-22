@@ -5535,6 +5535,40 @@ test.describe('catalogue', () => {
     }
   });
 
+  // B-107-T02 (seen by the coordinator on 𖣂 NERV's cards, 2026-12-22): "20:30 ·" gives way to the count, but the
+  // first 2 px of its "2" were drawn over the count's "0", which read as a D.
+  test('batch band: the start time that gave way draws nothing over the count @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-live-size"]');
+    for (const width of ['1000px', '1150px']) {
+      await river.evaluate((e: HTMLElement, w) => (e.style.inlineSize = w), width);
+      await page.waitForTimeout(200);
+      const times = await river.evaluate((el) =>
+        [...el.querySelectorAll('.bx-bb-time')].map((t) => {
+          const box = t.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(t);
+          return {
+            id: t.closest('[data-batch-id]')!.getAttribute('data-batch-id'),
+            hidden: box.width < 3,
+            drawn: box.right - text.getBoundingClientRect().left,
+          };
+        }),
+      );
+      expect(
+        times.some((t) => t.hidden),
+        `${width}: a start time gave way`,
+      ).toBe(true);
+      expect(
+        times.filter((t) => t.hidden && t.drawn > 0.1),
+        width,
+      ).toEqual([]);
+    }
+  });
+
   // B-106 (𖣂 NERV at 1440 px, with its own font and IDs such as Q-04·2): the cards give 2 px to the lines beside them.
   test('batch band: with every line on, ten hours left still stand beside the count, and the river does not scroll sideways @one-theme', async ({
     page,
