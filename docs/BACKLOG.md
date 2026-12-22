@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 153.75 h agent + 0.25 h owner across 92 open steps of 29 features and 13 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 154.25 h agent + 0.25 h owner across 93 open steps of 29 features and 14 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -293,6 +293,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-17 |
 | Verification | Pending |
 | Reviewed | 2026-12-17 |
+
+</details>
+
+---
+
+### <a id="b-101"></a>[🐞 B-101](#top)
+
+**A surface image address with a backslash or a leading control character can load a picture from another site**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-101-T01 — A surface image address with a backslash or a leading control character can load a picture from another site (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The default check of a surface's image address says "relative paths only", but accepts `/\\host/a`, `\\\\host/a` and an address that starts with a control character. A browser reads a backslash as a slash and drops the control character, so the picture comes from another site. A model that writes a surface could so make the page call a site of its choice. Found in the review of #623 (F-080-T01), whose board picture uses the same pattern. |
+| **Reproduce** | Give `validateSurfaceResult` an image-choice surface with the image address `/\\evil.test/p.png` and no pattern of the host's own: it is accepted, and `new URL(address, page)` is on evil.test |
+| **Check** | The unit tests of B-101-T01's acceptance pass; they fail on main at 63b05391 |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-101-t01"></a>B-101-T01 — A surface image address with a backslash or a leading control character can load a picture from another site | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #625](https://github.com/voidbrain/bricks/pull/625) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-101.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-101-T01: [PR #625](https://github.com/voidbrain/bricks/pull/625) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
