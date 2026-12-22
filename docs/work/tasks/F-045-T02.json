@@ -4,13 +4,14 @@
   "parent": "F-045",
   "title": "bx-group-panel: an expandable detail on a step's own row",
   "goal": "A host can put a step's own content (NERV's text to paste) on that step's row, not under the panel",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV:F-207-T01 (review of NERV PR #2079, 2026-12-19) needs an owner step's 'To paste' code blocks on that step's row in the calendar session's panel; bx-group-panel takes rows as StepCardItem only, with no place for row content, so NERV shows them under the whole panel",
     "A row can carry an expandable detail the host fills (a content slot or template keyed by step id, or an optional detail field), closed by default, inside the row's width and scrolling sideways within itself on a 320 px phone; nothing changes for a row without one",
     "Unit spec committed failing first (detail shown on its row, closed by default, a row without one unchanged); axe; the catalogue shows it",
     "2026-12-21, kept implemented (closing sweep): merged on green CI (#548) but in no release tag yet (after v0.38.0); closes with the release that carries it",
-    "2026-12-21: ships in the 0.39.0 release, PR #574."
+    "2026-12-21: ships in the 0.39.0 release, PR #574.",
+    "2026-12-22, closed (closing sweep): #548 merged 2026-12-19 (reviewed, APPROVE); released in Bricks v0.39.0 (Release run 50881004212), so also in 0.40.0. Unit tests and the browser tests (by keyboard, focus kept, no page scroll at 320 px, axe with the detail open in light and dark) pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs)"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,7 +32,7 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
     "reviewed": "2026-12-19",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -50,6 +51,10 @@
     {
       "pr": 574,
       "note": "0.39.0 release"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

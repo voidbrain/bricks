@@ -4,11 +4,12 @@
   "parent": "F-051",
   "title": "bx-toolbar and bx-toolbar-group",
   "goal": "bx-toolbar and bx-toolbar-group",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "bx-toolbar with bx-toolbar-group children: role=toolbar, one row, groups apart by a themed separator and token gap, wraps a whole group (never splits one) only when the row is out of room, arrow keys move between controls (roving tabindex), Home and End; holds icon buttons, toggles, selects and inputs with labels beside them (not above); catalogue in every theme, axe, 1440 and 390 px; spec failing first",
     "2026-12-15 (Queue BRK, branch queue/brk-1215): status reconciled, no code change. Implemented on 2026-12-12 and the step's status was left planned: failing spec 2fe61114, component c963cd9f (bx-toolbar and bx-toolbar-group: role=toolbar, themed separator and gap tokens, whole groups wrap, roving tabindex with arrows, Home and End); browser test 'F-051-T01: bx-toolbar keeps its groups on one row ... axe in every theme' at 390 and 320 px in e2e/catalogue.spec.ts; merged in #283, released in v0.27.0 (CHANGELOG 0.27.0).",
-    "2026-12-22, kept implemented (closing sweep): released in Bricks v0.27.0 (#283, #284), but its browser test timed out at 120 s four times on 2026-12-21 and 2026-12-22 (PRs #540 and #573, merge train #596, main on 970a6fe6; run ids in B-084), after the green runs this sweep counted; closes when B-084 settles it"
+    "2026-12-22, kept implemented (closing sweep): released in Bricks v0.27.0 (#283, #284), but its browser test timed out at 120 s four times on 2026-12-21 and 2026-12-22 (PRs #540 and #573, merge train #596, main on 970a6fe6; run ids in B-084), after the green runs this sweep counted; closes when B-084 settles it",
+    "2026-12-22, closed (closing sweep): released in Bricks v0.27.0 (#283, #284); what kept it open, its browser test's timeouts, is settled by B-084-T05 (#599): one theme per page, so the test no longer comes near its limit (start times in B-084), and in main CI run 51023732937 on 3beb3c0e verify and all eight browser jobs passed"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0 remaining",
     "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 2 h to 1 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 1,
+    "agentHours": 0,
     "estimateAgentHours": 1
   },
   "category": "code",
@@ -49,6 +50,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

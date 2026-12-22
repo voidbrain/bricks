@@ -4,13 +4,14 @@
   "parent": "F-017",
   "title": "bx-work-graph: host content in a matrix head and a folded cell",
   "goal": "NERV's Graph tab draws with bx-work-graph (nerv:F-164-T48), one version",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by NERV Queue A batch 43 (nerv:F-164-T48 sitting 1, docs/design/F-164-T48-map.md on NERV branch graph/bricks-switch) against 0.27.0, for owner \"a a\" 2026-12-12: add what bx-work-graph lacks first, then NERV switches the whole Graph tab at once",
     "A matrix column or row head takes host content after its words (NERV shows \"n hidden · Show\" in the Done and To verify heads); a folded cell shows a host recap (NERV: steps, agent hours, owner hours, owner checks) that unfolds on click, instead of an empty cell",
     "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: owner checks",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #293 merged 2026-12-12; released in Bricks v0.29.0 (Release run 49030199846), so also in 0.40.0. Unit and browser tests (host words after a head, a recap that unfolds by keyboard, axe in every theme at 1280 and 320 px) pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). The earlier 'visual' reason does not hold: the acceptance names no mock, picture or owner look"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,7 +32,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
     "reviewed": "2026-12-12",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -50,6 +51,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

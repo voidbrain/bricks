@@ -4,13 +4,14 @@
   "parent": "F-052",
   "title": "bx-mock-compare overlay: the built screenshot over the mock with a fade slider",
   "goal": "See how far a built page is from its mock, not only beside it",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 (🗿 Clay:F-001-T04): a live page screenshot beside or over its mock, with a fade slider; Bricks first, so the overlay is a bx-mock-compare mode, not a Clay part",
     "bx-mock-compare gains an overlay mode: the built screenshot over the chosen mock picture with a fade slider (keyboard and pointer, labelled, 0 to 100 %), beside mode unchanged",
     "Catalogue demo in both modes; e2e with axe in every theme; CHANGELOG and style guide updated",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock, screenshot; not in a Bricks release tag yet",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #325 merged 2026-12-14; released in Bricks v0.34.0 (Release run 49539932497), so also in 0.40.0. The F-052-T02 browser test (fade slider by keyboard and pointer, back to beside, axe) passes in every theme: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). The earlier 'visual' reason came from the component's name: the acceptance names no mock of its own"
   ],
   "dependsOn": [
     "F-052-T01"
@@ -33,7 +34,7 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -52,6 +53,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
