@@ -296,11 +296,25 @@ test.describe('catalogue', () => {
     });
     test('the page around the theme sections', async ({ page }) => {
       expect(await wholePageViolations(page, null)).toEqual([]);
-      const across = await new AxeBuilder({ page })
-        .include(PREVIEW)
-        .withRules(['duplicate-id-aria', 'landmark-unique', 'landmark-no-duplicate-main'])
+      // What only shows between the preview and the rest: a landmark's name, or an id, that both have.
+      const landmarks = await new AxeBuilder({ page })
+        .exclude('section.theme')
+        .withRules([
+          'landmark-unique',
+          'landmark-no-duplicate-main',
+          'landmark-no-duplicate-banner',
+          'landmark-no-duplicate-contentinfo',
+        ])
         .analyze();
-      expect(across.violations.map((v) => v.id)).toEqual([]);
+      expect(
+        landmarks.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' '))}`),
+      ).toEqual([]);
+      const repeated = await page.evaluate((preview) => {
+        const inside = [...document.querySelectorAll(`${preview} [id]`)].map((e) => e.id);
+        const all = [...document.querySelectorAll('[id]')].map((e) => e.id);
+        return [...new Set(inside)].filter((id) => all.filter((other) => other === id).length > 1);
+      }, PREVIEW);
+      expect(repeated).toEqual([]);
     });
   });
 

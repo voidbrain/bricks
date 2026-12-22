@@ -6,7 +6,7 @@
   "goal": "The accessibility test of the page around the theme sections runs in two parts",
   "status": "implemented",
   "acceptance": [
-    "The variant preview is tested on a page of its own (`/?theme=variant`), the rest on the whole page without it; the whole page still checks that the preview repeats no id and no landmark name of the rest, so the same elements and rules stay covered",
+    "The variant preview is tested on a page of its own (`/?theme=variant`), the rest on the whole page without it; the whole page still compares the landmarks of the two (axe's landmark rules, with the preview in) and the preview's ids with every other id on the page, which axe only ever listed as incomplete. Each of the two checks fails with a planted duplicate",
     "Each part ends well under half its limit; no limit raised, no retry, nothing skipped"
   ],
   "dependsOn": [],
