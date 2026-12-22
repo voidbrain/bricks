@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-009-T06",
+  "parent": "F-009",
+  "title": "Style guide: hiding a block button",
+  "goal": "Review of #526: a consumer's single display: none class does not hide a block button",
+  "status": "planned",
+  "acceptance": [
+    "After #526 lands, the bx-button entry of the style guide says that a single-class display: none does not hide a block button, and what does (checked in the browser)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 606,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}
