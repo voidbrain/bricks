@@ -271,4 +271,24 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
       { op: 'legend', by: 'owner', color: 'blue', label: null },
     ]);
   });
+
+  it('draws right-angle paths on a board with the diagram look, and straight lines without (F-054-T07)', () => {
+    const { el, texts } = mount(map({ look: 'diagram' }));
+    expect(el.querySelector('line.bx-board-card-link')).toBeNull();
+    const path = el.querySelector('path[data-link-id="bc"]')!;
+    expect(path.getAttribute('d')).toMatch(/^M300 20L400 20$/);
+    expect(path.getAttribute('data-style')).toBe('dashed');
+    expect(path.getAttribute('marker-end')).toContain('-orange');
+    expect(texts('.bx-board-card-connection-text')).toHaveLength(3);
+    expect(mount(map()).el.querySelector('path.bx-board-card-link')).toBeNull();
+  });
+
+  it('refuses an unknown look, and any on version 1 (F-054-T07)', () => {
+    expect(validateSurfaceResult(map({ look: 'diagram' })).ok).toBe(true);
+    expect(validateSurfaceResult(map({ look: 'fancy' })).ok).toBe(false);
+    const v1 = { title: 'Map', readOnly: false, items: [], links: [], look: 'diagram' };
+    expect(validateSurfaceResult({ version: 1, component: 'nerv-board-card', props: v1 }).ok).toBe(
+      false,
+    );
+  });
 });

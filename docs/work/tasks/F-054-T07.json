@@ -21,7 +21,11 @@
     "projects/bricks/surfaces/board-card.ts",
     "projects/bricks/surfaces/board-arrows.spec.ts",
     "projects/catalogue/src/app/samples.ts",
-    "e2e/board-arrows.spec.ts"
+    "e2e/board-arrows.spec.ts",
+    "changelog/unreleased/F-054-T07-diagram-look.md",
+    "docs/work/tasks/F-054-T07.json",
+    "docs/work/tasks/F-054-T08.json",
+    "docs/work/records/F-054.md"
   ],
   "capabilities": [
     "bounded-edit"
