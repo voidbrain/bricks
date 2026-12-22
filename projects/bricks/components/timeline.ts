@@ -148,6 +148,9 @@ const SAY_EVERY_MS = 5000;
 /** This close to the end of the list counts as being there. */
 const AT_END_PX = 24;
 
+/** How long the list waits for what a reader began: a scroll the browser reports late, a row that opens. */
+const READER_MS = 500;
+
 export const isProblem = (kind: TimelineActionKind): boolean =>
   kind === 'error' || kind === 'test-fail';
 
@@ -400,7 +403,12 @@ export class BxTimeline {
   private readonly unsaid = new Map<string, TimelineAction>();
   private pause: ReturnType<typeof setTimeout> | null = null;
   private lastTop = 0;
-  private lastHeight = 0;
+  /** How far the list could scroll when it last went to its end, or the reader did. */
+  private lastEnd = 0;
+  /** The reader is at the list: it does not move until they have done, or `READER_MS` have passed. */
+  private reader: ReturnType<typeof setTimeout> | null = null;
+  /** What they do moves up. */
+  private leaving = false;
 
   constructor() {
     afterRenderEffect(() => {
@@ -410,21 +418,31 @@ export class BxTimeline {
         if (this.follow() && actions) this.onActions(actions);
       });
     });
-    // A hidden tab has no size to scroll in: the list goes to its end once the tab opens.
-    const live = computed(() => this.follow() && !!this.actions());
+    const rows = computed(() => (this.follow() && this.actions() ? this.entries() : null));
     afterRenderEffect((onCleanup) => {
-      const list = live() ? this.list() : null;
-      if (!list || typeof ResizeObserver === 'undefined') return;
-      let hidden = !list.clientHeight;
-      const observer = new ResizeObserver(() => {
-        const was = hidden;
-        hidden = !list.clientHeight;
-        if (was && !hidden && this.atEnd()) this.scrollToEnd(false);
-      });
-      observer.observe(list);
+      const list = rows() ? this.list() : null;
+      if (!list) return;
+      const end = new AbortController();
+      const on = (type: string, up: (event: Event) => boolean) =>
+        list.addEventListener(type, (e) => this.onReader(up(e)), {
+          passive: true,
+          signal: end.signal,
+        });
+      on('wheel', (e) => (e as WheelEvent).deltaY < 0);
+      on('touchmove', () => true);
+      on('keydown', (e) => ['ArrowUp', 'PageUp', 'Home'].includes((e as KeyboardEvent).key));
+      on('click', () => false);
+      onCleanup(() => end.abort());
+      // Rows grow with no new action too: a style or a font that loads late, a narrower panel, a hidden tab that opens.
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.catchUp());
+      for (const box of [list, ...list.children]) observer.observe(box);
       onCleanup(() => observer.disconnect());
     });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.pause ?? undefined));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.pause ?? undefined);
+      clearTimeout(this.reader ?? undefined);
+    });
   }
 
   /** Opens an action's row (and the run it is folded in), or a folded run, brings it into view and focuses it. */
@@ -496,9 +514,27 @@ export class BxTimeline {
       }
       if (this.unsaid.size && !this.pause) this.say();
     }
-    const height = this.list()?.scrollHeight ?? 0;
-    if (other || (this.atEnd() && height !== this.lastHeight)) this.scrollToEnd(!other);
-    this.lastHeight = height;
+    if (other) this.scrollToEnd(false);
+    else this.catchUp(true);
+  }
+
+  /** Goes to the end for a reader who is there, once the list has grown and they are not busy in it. */
+  private catchUp(smooth = false): void {
+    const list = this.list();
+    if (!list || !this.atEnd() || this.reader) return;
+    if (list.scrollHeight - list.clientHeight === this.lastEnd) this.markSeen();
+    else this.scrollToEnd(smooth);
+  }
+
+  /** The reader scrolls (`up`: away from the end) or presses a row, which grows before it says so. */
+  private onReader(up: boolean): void {
+    this.leaving ||= up;
+    clearTimeout(this.reader ?? undefined);
+    this.reader = setTimeout(() => {
+      this.reader = null;
+      this.leaving = false;
+      this.catchUp();
+    }, READER_MS);
   }
 
   private matters(a: TimelineAction): boolean {
@@ -525,6 +561,7 @@ export class BxTimeline {
     this.markSeen();
     const list = this.list();
     if (!list) return;
+    this.lastEnd = list.scrollHeight - list.clientHeight;
     const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
     if (smooth && !still) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
     else {
@@ -548,13 +585,13 @@ export class BxTimeline {
   protected onScroll(): void {
     const list = this.list()!;
     const top = list.scrollTop;
-    this.lastHeight = list.scrollHeight;
     // The scroll of `reveal`, which has already decided.
-    if (top === this.lastTop) return;
+    if (top === this.lastTop && !this.leaving) return;
     if (this.endShows(list)) {
       this.atEnd.set(true);
+      this.lastEnd = list.scrollHeight - list.clientHeight;
       this.markSeen();
-    } else if (top < this.lastTop) this.atEnd.set(false);
+    } else if (top < this.lastTop || this.leaving) this.atEnd.set(false);
     this.lastTop = top;
   }
 
@@ -597,8 +634,8 @@ export class BxTimeline {
       () => {
         const list = this.list();
         if (!list) return;
-        this.lastHeight = list.scrollHeight;
-        if (!this.endShows(list)) this.atEnd.set(false);
+        if (this.endShows(list)) this.lastEnd = list.scrollHeight - list.clientHeight;
+        else this.atEnd.set(false);
       },
       { injector: this.injector },
     );
