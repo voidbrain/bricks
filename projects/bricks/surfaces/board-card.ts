@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   afterRenderEffect,
   computed,
@@ -183,6 +184,8 @@ function freeId(props: Props, prefix: string): string {
 
 /** F-054-T08: the diagram look is never drawn smaller than this; a narrow screen shows its middle and pans. */
 const READABLE = 0.7;
+/** How long the arrow keys rest before the arrows are routed again. */
+const KEYS_REST = 200;
 /** The room a letter of a group's title takes, in board units, with some to spare. */
 const TITLE_LETTER = 9;
 /** The room kept between a group's title and an arrow or a card. */
@@ -257,194 +260,196 @@ function clampSize(i: BoardItem, v: number): number {
             />
           </label>
         }
-        <svg
-          class="bx-board-card-board"
-          [class.bx-board-card-diagram]="diagram()"
-          [style.aspect-ratio]="diagram() ? extent().w + ' / ' + extent().h : null"
-          [style.min-block-size.px]="diagram() ? round(extent().h * readable) : null"
-          [attr.preserveAspectRatio]="diagram() ? 'xMidYMid slice' : null"
-          tabindex="0"
-          role="group"
-          [attr.aria-label]="title()"
-          [attr.aria-describedby]="helpId"
-          [attr.viewBox]="viewBox()"
-          (keydown)="onBoardKey($event)"
-          (pointerdown)="onBoardDown($event)"
-          (pointermove)="onPointerMove($event)"
-          (pointerup)="onPointerUp($event)"
-          (pointercancel)="onPointerUp($event)"
-        >
-          <defs>
-            <marker [attr.id]="arrowId" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-              <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
-            </marker>
-            @for (c of legend(); track c.color) {
-              <marker [attr.id]="arrowId + '-' + c.color" [style.--bx-board-arrow]="tokens[c.color]" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+        <div class="bx-board-card-frame" [class.bx-board-card-diagram-frame]="diagram()">
+          <svg
+            class="bx-board-card-board"
+            [class.bx-board-card-diagram]="diagram()"
+            [style.aspect-ratio]="diagram() ? extent().w + ' / ' + extent().h : null"
+            [style.min-block-size.px]="diagram() ? round(extent().h * readable) : null"
+            [attr.preserveAspectRatio]="diagram() ? 'xMidYMid slice' : null"
+            tabindex="0"
+            role="group"
+            [attr.aria-label]="title()"
+            [attr.aria-describedby]="helpId"
+            [attr.viewBox]="viewBox()"
+            (keydown)="onBoardKey($event)"
+            (pointerdown)="onBoardDown($event)"
+            (pointermove)="onPointerMove($event)"
+            (pointerup)="onPointerUp($event)"
+            (pointercancel)="onPointerUp($event)"
+          >
+            <defs>
+              <marker [attr.id]="arrowId" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
                 <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
               </marker>
-            }
-          </defs>
-          @for (i of groups(); track i.id) {
-            <g
-              class="bx-board-card-item bx-board-card-group"
-              [attr.data-board-id]="i.id"
-              [attr.role]="b.readOnly ? 'img' : 'button'"
-              [attr.tabindex]="b.readOnly ? null : 0"
-              [attr.aria-label]="name(i)"
-              [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
-              (keydown)="onItemKey($event, i)"
-              (pointerdown)="onItemDown($event, i)"
-            >
-              <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="8" />
-              <text [attr.x]="titleAt().get(i.id) ?? i.x + 8" [attr.y]="i.y + 18" aria-hidden="true">{{ i.label }}</text>
-            </g>
-          }
-          @for (k of lines(); track k.id) {
-            @if (k.path) {
-              <path
-                class="bx-board-card-link"
-                [attr.d]="k.path"
-                [attr.data-link-id]="k.id"
-                [attr.data-style]="k.style"
-                [attr.data-color]="k.color"
-                [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
-                [attr.stroke-dasharray]="dashes[k.style]"
-                [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
-              />
-            } @else {
-              <line
-                class="bx-board-card-link"
-                [attr.data-link-id]="k.id"
-                [attr.data-style]="k.style"
-                [attr.data-color]="k.color"
-                [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
-                [attr.stroke-dasharray]="dashes[k.style]"
-                [attr.x1]="k.x1"
-                [attr.y1]="k.y1"
-                [attr.x2]="k.x2"
-                [attr.y2]="k.y2"
-                [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
-              />
-            }
-            @if (k.label) {
-              <text class="bx-board-card-link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
-                {{ k.label }}
-              </text>
-            }
-          }
-          @for (i of shapeLines(); track i.id) {
-            <g
-              class="bx-board-card-item bx-board-card-shape-line"
-              [attr.data-board-id]="i.id"
-              [attr.role]="b.readOnly ? 'img' : 'button'"
-              [attr.tabindex]="b.readOnly ? null : 0"
-              [attr.aria-label]="name(i)"
-              [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
-              (keydown)="onItemKey($event, i)"
-              (pointerdown)="onItemDown($event, i)"
-            >
-              <line class="bx-board-card-hit" [attr.x1]="i.x" [attr.y1]="i.y" [attr.x2]="i.x + i.w" [attr.y2]="i.y + i.h" />
-              <line
-                class="bx-board-card-stroke"
-                [attr.data-style]="i.style ?? 'solid'"
-                [attr.stroke-dasharray]="dashes[i.style ?? 'solid']"
-                [attr.x1]="i.x"
-                [attr.y1]="i.y"
-                [attr.x2]="i.x + i.w"
-                [attr.y2]="i.y + i.h"
-              />
-              @if (i.label) {
-                <text class="bx-board-card-link-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 - 6" text-anchor="middle" aria-hidden="true">
-                  {{ i.label }}
-                </text>
+              @for (c of legend(); track c.color) {
+                <marker [attr.id]="arrowId + '-' + c.color" [style.--bx-board-arrow]="tokens[c.color]" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                  <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
+                </marker>
               }
-            </g>
-          }
-          @for (i of cards(); track i.id) {
-            <g
-              class="bx-board-card-item"
-              [class.bx-board-card-note]="i.kind === 'note'"
-              [class.bx-board-card-free]="i.kind === 'text'"
-              [class.bx-board-card-project]="i.kind === 'project'"
-              [style.--bx-board-item]="i.color ? tokens[i.color] : null"
-              [class.bx-board-card-ellipse]="i.kind === 'ellipse'"
-              [attr.data-board-id]="i.id"
-              [attr.role]="b.readOnly ? 'img' : 'button'"
-              [attr.tabindex]="b.readOnly ? null : 0"
-              [attr.aria-label]="name(i)"
-              [attr.aria-description]="i.kind === 'project' && i.description ? i.description : null"
-              [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
-              (keydown)="onItemKey($event, i)"
-              (pointerdown)="onItemDown($event, i)"
-            >
-              @if (i.kind === 'ellipse') {
-                <ellipse [attr.cx]="i.x + i.w / 2" [attr.cy]="i.y + i.h / 2" [attr.rx]="i.w / 2" [attr.ry]="i.h / 2" />
-              } @else {
-                <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
-              }
-              <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
-                @if (i.kind === 'project') {
-                  <div class="bx-board-card-text">
-                    <div class="bx-board-card-project-head">
-                      @if (i.icon) {
-                        @if (isIcon(i.icon)) {
-                          <bx-icon [name]="i.icon" />
-                        } @else {
-                          <span class="bx-board-card-project-icon">{{ i.icon }}</span>
-                        }
-                      }
-                      <strong>{{ i.label }}</strong>
-                    </div>
-                    @if (i.description) {
-                      <p class="bx-board-card-project-description">{{ i.description }}</p>
-                    }
-                  </div>
-                } @else {
-                  <div class="bx-board-card-text">{{ i.label }}</div>
-                }
-              </foreignObject>
-            </g>
-          }
-          @if (lassoPath(); as path) {
-            <polygon class="bx-board-card-lasso" [attr.points]="path" aria-hidden="true" />
-          }
-          @if (version() === 2 && !b.readOnly) {
+            </defs>
+            @for (i of groups(); track i.id) {
+              <g
+                class="bx-board-card-item bx-board-card-group"
+                [attr.data-board-id]="i.id"
+                [attr.role]="b.readOnly ? 'img' : 'button'"
+                [attr.tabindex]="b.readOnly ? null : 0"
+                [attr.aria-label]="name(i)"
+                [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
+                (keydown)="onItemKey($event, i)"
+                (pointerdown)="onItemDown($event, i)"
+              >
+                <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="8" />
+                <text [attr.x]="titleAt().get(i.id) ?? i.x + 8" [attr.y]="i.y + 18" aria-hidden="true">{{ i.label }}</text>
+              </g>
+            }
             @for (k of lines(); track k.id) {
-              <circle
-                class="bx-board-card-end"
-                [attr.data-end-for]="k.id + ' from'"
-                [attr.cx]="k.x1"
-                [attr.cy]="k.y1"
-                r="5"
-                aria-hidden="true"
-                (pointerdown)="onEndDown($event, k.id, 'from')"
-              />
-              <circle
-                class="bx-board-card-end"
-                [attr.data-end-for]="k.id + ' to'"
-                [attr.cx]="k.x2"
-                [attr.cy]="k.y2"
-                r="5"
-                aria-hidden="true"
-                (pointerdown)="onEndDown($event, k.id, 'to')"
-              />
-            }
-            @for (i of b.items; track i.id) {
-              @if (isSelected(i.id)) {
-                <rect
-                  class="bx-board-card-handle"
-                  [attr.data-handle-for]="i.id"
-                  [attr.x]="i.x + i.w - handle / 2"
-                  [attr.y]="i.y + i.h - handle / 2"
-                  [attr.width]="handle"
-                  [attr.height]="handle"
-                  aria-hidden="true"
-                  (pointerdown)="onHandleDown($event, i)"
+              @if (k.path) {
+                <path
+                  class="bx-board-card-link"
+                  [attr.d]="k.path"
+                  [attr.data-link-id]="k.id"
+                  [attr.data-style]="k.style"
+                  [attr.data-color]="k.color"
+                  [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
+                  [attr.stroke-dasharray]="dashes[k.style]"
+                  [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
+                />
+              } @else {
+                <line
+                  class="bx-board-card-link"
+                  [attr.data-link-id]="k.id"
+                  [attr.data-style]="k.style"
+                  [attr.data-color]="k.color"
+                  [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
+                  [attr.stroke-dasharray]="dashes[k.style]"
+                  [attr.x1]="k.x1"
+                  [attr.y1]="k.y1"
+                  [attr.x2]="k.x2"
+                  [attr.y2]="k.y2"
+                  [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
                 />
               }
+              @if (k.label) {
+                <text class="bx-board-card-link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
+                  {{ k.label }}
+                </text>
+              }
             }
-          }
-        </svg>
+            @for (i of shapeLines(); track i.id) {
+              <g
+                class="bx-board-card-item bx-board-card-shape-line"
+                [attr.data-board-id]="i.id"
+                [attr.role]="b.readOnly ? 'img' : 'button'"
+                [attr.tabindex]="b.readOnly ? null : 0"
+                [attr.aria-label]="name(i)"
+                [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
+                (keydown)="onItemKey($event, i)"
+                (pointerdown)="onItemDown($event, i)"
+              >
+                <line class="bx-board-card-hit" [attr.x1]="i.x" [attr.y1]="i.y" [attr.x2]="i.x + i.w" [attr.y2]="i.y + i.h" />
+                <line
+                  class="bx-board-card-stroke"
+                  [attr.data-style]="i.style ?? 'solid'"
+                  [attr.stroke-dasharray]="dashes[i.style ?? 'solid']"
+                  [attr.x1]="i.x"
+                  [attr.y1]="i.y"
+                  [attr.x2]="i.x + i.w"
+                  [attr.y2]="i.y + i.h"
+                />
+                @if (i.label) {
+                  <text class="bx-board-card-link-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 - 6" text-anchor="middle" aria-hidden="true">
+                    {{ i.label }}
+                  </text>
+                }
+              </g>
+            }
+            @for (i of cards(); track i.id) {
+              <g
+                class="bx-board-card-item"
+                [class.bx-board-card-note]="i.kind === 'note'"
+                [class.bx-board-card-free]="i.kind === 'text'"
+                [class.bx-board-card-project]="i.kind === 'project'"
+                [style.--bx-board-item]="i.color ? tokens[i.color] : null"
+                [class.bx-board-card-ellipse]="i.kind === 'ellipse'"
+                [attr.data-board-id]="i.id"
+                [attr.role]="b.readOnly ? 'img' : 'button'"
+                [attr.tabindex]="b.readOnly ? null : 0"
+                [attr.aria-label]="name(i)"
+                [attr.aria-description]="i.kind === 'project' && i.description ? i.description : null"
+                [attr.aria-pressed]="b.readOnly ? null : isSelected(i.id)"
+                (keydown)="onItemKey($event, i)"
+                (pointerdown)="onItemDown($event, i)"
+              >
+                @if (i.kind === 'ellipse') {
+                  <ellipse [attr.cx]="i.x + i.w / 2" [attr.cy]="i.y + i.h / 2" [attr.rx]="i.w / 2" [attr.ry]="i.h / 2" />
+                } @else {
+                  <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
+                }
+                <foreignObject [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" aria-hidden="true">
+                  @if (i.kind === 'project') {
+                    <div class="bx-board-card-text">
+                      <div class="bx-board-card-project-head">
+                        @if (i.icon) {
+                          @if (isIcon(i.icon)) {
+                            <bx-icon [name]="i.icon" />
+                          } @else {
+                            <span class="bx-board-card-project-icon">{{ i.icon }}</span>
+                          }
+                        }
+                        <strong>{{ i.label }}</strong>
+                      </div>
+                      @if (i.description) {
+                        <p class="bx-board-card-project-description">{{ i.description }}</p>
+                      }
+                    </div>
+                  } @else {
+                    <div class="bx-board-card-text">{{ i.label }}</div>
+                  }
+                </foreignObject>
+              </g>
+            }
+            @if (lassoPath(); as path) {
+              <polygon class="bx-board-card-lasso" [attr.points]="path" aria-hidden="true" />
+            }
+            @if (version() === 2 && !b.readOnly) {
+              @for (k of lines(); track k.id) {
+                <circle
+                  class="bx-board-card-end"
+                  [attr.data-end-for]="k.id + ' from'"
+                  [attr.cx]="k.x1"
+                  [attr.cy]="k.y1"
+                  r="5"
+                  aria-hidden="true"
+                  (pointerdown)="onEndDown($event, k.id, 'from')"
+                />
+                <circle
+                  class="bx-board-card-end"
+                  [attr.data-end-for]="k.id + ' to'"
+                  [attr.cx]="k.x2"
+                  [attr.cy]="k.y2"
+                  r="5"
+                  aria-hidden="true"
+                  (pointerdown)="onEndDown($event, k.id, 'to')"
+                />
+              }
+              @for (i of b.items; track i.id) {
+                @if (isSelected(i.id)) {
+                  <rect
+                    class="bx-board-card-handle"
+                    [attr.data-handle-for]="i.id"
+                    [attr.x]="i.x + i.w - handle / 2"
+                    [attr.y]="i.y + i.h - handle / 2"
+                    [attr.width]="handle"
+                    [attr.height]="handle"
+                    aria-hidden="true"
+                    (pointerdown)="onHandleDown($event, i)"
+                  />
+                }
+              }
+            }
+          </svg>
+        </div>
         <p class="bx-sr-only" [id]="helpId">{{
             b.readOnly ? l.readOnlyInstructions : version() === 2 ? l.instructionsV2 : l.instructions
           }}</p>
@@ -746,6 +751,23 @@ function clampSize(i: BoardItem, v: number): number {
     }
     .bx-board-card-diagram {
       block-size: auto;
+      border: 0;
+    }
+    .bx-board-card-diagram:focus-visible {
+      outline-offset: calc(-1 * var(--bx-focus-width));
+    }
+    .bx-board-card-diagram-frame {
+      display: grid;
+      align-content: center;
+      overflow: clip;
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius);
+    }
+    /* The board takes every touch: on a phone it leaves page beside it to scroll by. */
+    @media (max-width: 40rem), (max-height: 30rem) {
+      .bx-board-card-diagram-frame {
+        max-block-size: 60svh;
+      }
     }
     /* The drag ends would hide the arrow heads: they show under the pointer. */
     .bx-board-card-diagram .bx-board-card-end:not(:hover) {
@@ -922,10 +944,22 @@ export class BxBoardCard {
         return { color, label, style, text: label || this.words()[color] };
       });
   });
-  /** F-054-T07: the routes of the board as it arrived; the view leaves room for them. */
-  private readonly firstRoutes = computed(() => routesOf(this.valid()));
-  /** A press moves or resizes an item: the arrows wait for the drop. */
+  /** A press or the arrow keys move or resize an item: the arrows wait for the drop, or for a pause in the keys. */
   private readonly moving = signal(false);
+  private keysRest?: ReturnType<typeof setTimeout>;
+  /** F-054-T07: the board as it arrived with its routes; the view leaves room for them. */
+  private readonly first = linkedSignal<
+    { board: Props | null; moving: boolean },
+    { board: Props | null; routes: ReadonlyMap<string, Point[]> }
+  >({
+    source: () => ({ board: this.valid(), moving: this.moving() }),
+    // A consumer may hand each key's move back as a new board: that waits too.
+    computation: ({ board, moving }, before) =>
+      before && (moving || before.value.board === board)
+        ? before.value
+        : { board, routes: routesOf(board) },
+  });
+  private readonly firstRoutes = computed(() => this.first().routes);
   private readonly routes = linkedSignal<
     { board: Props | null; moving: boolean },
     ReadonlyMap<string, Point[]>
@@ -1023,6 +1057,7 @@ export class BxBoardCard {
   } | null = null;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.keysRest));
     // The label field takes focus when it opens.
     afterRenderEffect({
       write: () => {
@@ -1141,6 +1176,7 @@ export class BxBoardCard {
     if (move) {
       event.preventDefault();
       event.stopPropagation();
+      this.waitForKeys();
       if (event.altKey) {
         if (this.version() === 2) this.resize(i, i.w + move[0]!, i.h + move[1]!);
         return;
@@ -1172,6 +1208,14 @@ export class BxBoardCard {
     } else if (event.key === 'Escape') {
       this.selected.set([]);
     }
+  }
+
+  /** Routing takes too long to do at each key: the arrows of a diagram follow when the keys rest. */
+  private waitForKeys(): void {
+    if (!this.diagram()) return;
+    clearTimeout(this.keysRest);
+    this.moving.set(true);
+    this.keysRest = setTimeout(() => this.moving.set(false), KEYS_REST);
   }
 
   /** Resizes an item within the board's size limits, as one validated edit; a line's end moves either way. */
@@ -1318,6 +1362,7 @@ export class BxBoardCard {
     const item = b.items.find((i) => i.id === d.id);
     if (!item) return;
     const patch = d.resize ? { w: clampSize(item, x), h: clampSize(item, y) } : { x, y };
+    clearTimeout(this.keysRest);
     this.moving.set(true);
     this.board.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, ...patch } : i)) });
   }

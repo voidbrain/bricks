@@ -238,7 +238,7 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
       expect(frame.height).toBeLessThanOrEqual(844 * 0.6 + 1);
       const left = () => board.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.x);
       const was = await left();
-      const b = (await board.boundingBox())!;
+      const b = frame;
       await page.mouse.move(b.x + 20, b.y + 8);
       await page.mouse.down();
       await page.mouse.move(b.x + 90, b.y + 8, { steps: 3 });
