@@ -4958,6 +4958,53 @@ test.describe('catalogue', () => {
       }
   });
 
+  // F-033-T58 (found by 𖣂 NERV): the project's mark says the project, so the ID beside it does not say it again.
+  test('river short IDs (F-033-T58): a chip and a step card with a project mark show the ID without its project and keep it whole in the name and tooltip; without a mark it stays @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const at = 'section[data-bx-theme="base"] [data-testid="river-fit"]';
+    const river = page.locator(`${at} bx-river`);
+    const chip = river.locator('[data-pool-step="Red:S-92"]');
+    const card = river.locator('[data-step-id="Blue:S-107"]');
+    if (!(await card.isVisible()))
+      await page
+        .locator('section[data-bx-theme="base"] [data-stack-all]')
+        .evaluate((b: HTMLElement) => b.click());
+    /** The part of an ID that takes room on the screen. */
+    const drawn = (id: Locator) =>
+      id.evaluate((el) => {
+        const range = document.createRange();
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let out = '';
+        while (walk.nextNode()) {
+          range.selectNodeContents(walk.currentNode);
+          if (range.getBoundingClientRect().width > 0.5) out += walk.currentNode.textContent;
+        }
+        return out;
+      });
+    expect(await drawn(chip.locator('.bx-rv-chip-id'))).toBe('S-92');
+    expect(await drawn(card.locator('.bx-sc-id'))).toBe('S-107');
+    await expect(chip).toHaveAccessibleName(/^Red:S-92 Label the shelf/);
+    await expect(chip).toHaveAttribute('title', /Red:S-92 Label the shelf/);
+    await expect(card.getByRole('button')).toHaveAccessibleName(/Blue:S-107 · Landing cards/);
+    await expect(card).toHaveAttribute('title', /^Blue:S-107 /);
+    // What the browser itself tells a screen reader.
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    expect(nodes.map((n) => n.name?.value).filter((n) => /^Red:S-92 Label/.test(n))).not.toEqual(
+      [],
+    );
+    const bare = river.locator('[data-pool-step="Blue:S-94"] .bx-rv-chip-id');
+    expect(await drawn(bare)).toBe('Blue:S-94');
+    const results = await new AxeBuilder({ page })
+      .include(at)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
   for (const theme of LAYOUT_THEMES)
     test(`river return lines (F-033-T55): from the card's edge to the batch's, in the gaps and over the now line, off every card and text; words at both ends, on a phone words only; axe in ${theme} @one-theme`, async ({
