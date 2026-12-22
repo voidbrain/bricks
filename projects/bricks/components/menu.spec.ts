@@ -176,3 +176,68 @@ describe('BxMenu items change while open (B-063-T01)', () => {
     }
   });
 });
+
+@Component({
+  imports: [BxMenu],
+  template: `
+    @if (shown()) {
+      <bx-menu [items]="items()" [anchor]="own() ? mine : plain ? card : opener" [(open)]="open" />
+    }
+    <button #opener type="button" class="opener">Actions</button>
+    <button #mine type="button" class="mine" aria-expanded="true">Own state</button>
+    <article #card tabindex="0">A card</article>
+  `,
+})
+class AnchorHost {
+  readonly shown = signal(true);
+  readonly own = signal(false);
+  plain = false;
+  readonly open = signal(true);
+  readonly items = signal<MenuItem[]>([{ label: 'Move', value: 'move', disabled: true }]);
+}
+
+describe('BxMenu on its anchor (B-097-T01)', () => {
+  const mount = async (set: (h: AnchorHost) => void = () => {}) => {
+    const f = TestBed.createComponent(AnchorHost);
+    set(f.componentInstance);
+    document.body.append(f.nativeElement);
+    const settle = async () => {
+      f.detectChanges();
+      await f.whenStable();
+    };
+    await settle();
+    return { f, el: f.nativeElement as HTMLElement, settle };
+  };
+
+  it('takes its open state away from the button with it', async () => {
+    const { f, el, settle } = await mount();
+    const opener = el.querySelector('.opener')!;
+    expect(opener.getAttribute('aria-expanded')).toBe('true');
+    expect(opener.getAttribute('aria-haspopup')).toBe('menu');
+    f.componentInstance.shown.set(false);
+    await settle();
+    expect(opener.hasAttribute('aria-expanded')).toBe(false);
+    expect(opener.hasAttribute('aria-haspopup')).toBe(false);
+    el.remove();
+  });
+
+  it('leaves a button that says its own state, and an anchor that is no button, as they are', async () => {
+    const own = await mount((h) => h.own.set(true));
+    own.f.componentInstance.open.set(false);
+    await own.settle();
+    expect(own.el.querySelector('.mine')!.getAttribute('aria-expanded')).toBe('true');
+    own.el.remove();
+    const card = await mount((h) => (h.plain = true));
+    expect(card.el.querySelector('article')!.hasAttribute('aria-expanded')).toBe(false);
+    card.el.remove();
+  });
+
+  it('moves the focus from the menu to its first item that becomes enabled', async () => {
+    const { f, el, settle } = await mount();
+    expect(document.activeElement).toBe(el.querySelector('[role="menu"]'));
+    f.componentInstance.items.set([{ label: 'Move', value: 'move' }]);
+    await settle();
+    expect(document.activeElement).toBe(el.querySelector('[role="menuitem"]'));
+    el.remove();
+  });
+});
