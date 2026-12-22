@@ -3,12 +3,15 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   MODES,
   THEMES,
+  THEME_ACCENTS,
   THEME_COMBINATIONS,
+  VARIANT_DEFAULTS,
   VARIANT_THEMES,
 } from '../projects/bricks/themes/themes';
 import { ICON_NAMES, iconPaths } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
 import { COMPONENT_TOKENS, SEMANTIC_TOKENS } from '../projects/bricks/tokens/tokens';
+import { LAYOUT_THEMES, SAME_LAYOUT, layoutDifferences } from './layout-themes';
 
 /**
  * Contrast of every text pair a theme root defines, from its computed tokens (WCAG: 4.5:1 for text, 3:1 for the
@@ -266,27 +269,49 @@ test.describe('catalogue', () => {
         expect(await wholePageViolations(page, `section.theme[data-bx-theme="${theme}"]`)).toEqual(
           [],
         );
+        // The theme's own rule, with no mode set, declares every token (each mode: the combinations below).
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        expect(await section.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS])).toEqual([]);
       });
     test('the page around the theme sections', async ({ page }) => {
       expect(await wholePageViolations(page, null)).toEqual([]);
     });
   });
 
-  for (const theme of THEMES) {
-    test(`theme ${theme} passes axe on its own and defines every semantic token @one-theme`, async ({
-      page,
-    }) => {
-      await openTheme(page, theme);
-      const selector = `section[data-bx-theme="${theme}"]`;
-      const results = await new AxeBuilder({ page })
-        .include(selector)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      const missing = await page.locator(selector).evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]);
-      expect(missing).toEqual([]);
+  // B-084-T09: why the component tests may leave a theme out: only its colours differ from base's.
+  const layout = (page: Page, theme: string) =>
+    page.evaluate(layoutDifferences, {
+      theme,
+      modes: [...MODES],
+      accents: [...THEME_ACCENTS.base],
     });
-  }
+  test('a theme the component tests leave out differs from base in colours only', async ({
+    page,
+  }) => {
+    for (const theme of THEMES.filter((t) => SAME_LAYOUT.has(t)))
+      expect(await layout(page, theme), theme).toEqual([]);
+  });
+
+  test('a change of layout in one theme only is found', async ({ page }) => {
+    const plain = `[data-bx-theme='plain']`;
+    for (const [css, found] of [
+      [`${plain} { --bx-line-width: 3px }`, '--bx-line-width'],
+      [`${plain}[data-bx-mode='light'] { --bx-font: serif }`, '--bx-font light'],
+      [`${plain}[data-bx-mode='light'] { --bx-radius: 0 }`, '--bx-radius light'],
+      [`${plain}[data-bx-accent='green'] { --bx-radius: 0 }`, '--bx-radius green'],
+      [`${plain} { --bx-shadow: 0 9px 9px #000 }`, '--bx-shadow'],
+      [`${plain} button { padding: 9px }`, 'padding'],
+      [`@media (min-width: 1px) { ${plain} { button { padding: 9px } } }`, 'padding'],
+      [`${plain} button { --bx-button-padding: 9px }`, 'sets tokens inside'],
+      [`[data-bx-theme='base'] button { padding: 9px }`, 'padding'],
+      [`:is(p, ${plain}, i) button { --bx-button-padding: 9px }`, 'sets tokens inside'],
+    ] as const) {
+      const style = await page.addStyleTag({ content: css });
+      expect((await layout(page, 'plain')).join('\n'), css).toContain(found);
+      await style.evaluate((el) => (el as Element).remove());
+    }
+    expect(await layout(page, 'plain')).toEqual([]);
+  });
 
   test('F-009-T05: card titles and dialog headings take --bx-font-display, which keeps the theme font until a theme sets it @one-theme', async ({
     page,
@@ -332,7 +357,7 @@ test.describe('catalogue', () => {
   test('F-006-T13: a show/hide bx-button carries aria-expanded and aria-controls and passes axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="expand-button"]`);
       const button = demo.getByRole('button', { name: 'Details' });
@@ -352,7 +377,7 @@ test.describe('catalogue', () => {
   test("F-084-T01: bx-status-card says its status in the page's words, the prefix in the badge's accessible name; axe in every theme @one-theme", async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="status-labels"]`);
       await expect(demo.getByRole('status')).toHaveText([
@@ -373,7 +398,7 @@ test.describe('catalogue', () => {
   test('F-061-T03: a pressed bx-button with an icon and a name carries aria-pressed, flips by keyboard and passes axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const scope = `section[data-bx-theme="${theme}"] [data-testid="pressed-buttons"]`;
       const demo = page.locator(scope);
@@ -403,7 +428,7 @@ test.describe('catalogue', () => {
   test('F-076-T01: bx-heartbeat-trace says its state in words, stills its sweep under reduced motion, fits 320 px and passes axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const scope = `section[data-bx-theme="${theme}"] [data-testid="heartbeat-traces"]`;
       const demo = page.locator(scope);
@@ -432,7 +457,7 @@ test.describe('catalogue', () => {
   test('every theme renders all five form primitives with keyboard operation and focus outline @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       await expect(section.locator('bx-button button').first()).toBeVisible();
@@ -457,7 +482,7 @@ test.describe('catalogue', () => {
   test('bx-file-tree opens lazy folders, moves and selects by keyboard, cuts long names in the middle and is axe clean in every theme (F-006-T10) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="file-tree-demo"]`);
       const tree = demo.getByRole('tree');
@@ -498,7 +523,7 @@ test.describe('catalogue', () => {
   test('bx-menu opens beside its opener or at the pointer inside the viewport, works by keyboard and is axe clean in every theme (F-030-T01) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
       const opener = demo.getByRole('button', { name: 'Step actions' });
@@ -605,7 +630,7 @@ test.describe('catalogue', () => {
 
   test.describe('B-029-T01: a bx-menu reopened after the window narrows is placed inside the screen, left and top set, axe clean in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="menu-demo"]`);
@@ -778,7 +803,7 @@ test.describe('catalogue', () => {
   test('F-043-T02: bx-model-viewer draws STL, 3MF and GLB, orbits, zooms and resets by keys and pointer, shows a parse error, and passes axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="model-viewer"]`);
       const viewer = demo.locator('bx-model-viewer').first();
@@ -834,7 +859,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="window-layout"]`);
       // The mouse works in the viewport: bring the demo into it first.
@@ -904,7 +929,7 @@ test.describe('catalogue', () => {
   test('F-058-T01: bx-timeline action rows: a fold of reads, the failed test open, Expand all and Collapse all, keyboard, axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="timeline-actions"]`,
@@ -961,7 +986,7 @@ test.describe('catalogue', () => {
   test('F-006-T12: bx-git-graph draws lanes with merge curves, scrolls a long history drawing only the rows in view, selects by keyboard, axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="git-graph"]`);
       const list = demo.getByRole('listbox', { name: `Relay history (${theme})` });
@@ -1002,7 +1027,7 @@ test.describe('catalogue', () => {
   test('F-057-T01: bx-sparkline is a named image as wide as its box, the line in its tone, a gap at a missed sample; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="sparklines"]`);
       const cpu = demo.getByRole('img', { name: 'CPU, last minute' });
@@ -1087,7 +1112,7 @@ test.describe('catalogue', () => {
     };
 
     // B-051-T04: one test per theme, and the 320 px layout on its own, so each stays under half its budget on CI.
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`F-052-T01: mock pictures beside the built screenshot, captioned and dated, a match line in words, an empty slot; axe, in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -1128,7 +1153,7 @@ test.describe('catalogue', () => {
     });
 
     // B-051-T04: one test per theme, so each stays under half its budget on CI.
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`F-052-T02: Over lays the screenshot on the chosen mock with a labelled fade slider, by keyboard and pointer; Beside comes back; axe, in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -1174,7 +1199,7 @@ test.describe('catalogue', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const text =
       'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`);
       await expect(demo.locator('pre')).toHaveText(text);
       await expect(demo.locator('pre')).toHaveCSS('white-space', 'pre');
@@ -1211,7 +1236,7 @@ test.describe('catalogue', () => {
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const bar = page.locator(`section[data-bx-theme="${theme}"] [data-testid="icon-buttons"]`);
       await expect(bar.locator('bx-icon-button')).toHaveCount(9);
@@ -1257,7 +1282,7 @@ test.describe('catalogue', () => {
   test('live-view demo renders in every theme, keeps DOM nodes on unchanged updates, and patches single values @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       await expect(
         page.locator(`section[data-bx-theme="${theme}"] [data-testid="live-demo"]`),
@@ -1282,7 +1307,7 @@ test.describe('catalogue', () => {
   test('F-006-T16: a first-column icon opens the row panel, is named, and passes axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="table-panel-demo"]`,
@@ -1475,7 +1500,7 @@ test.describe('catalogue', () => {
   test('F-003-T09: group rows fold the rows under them by keyboard, Collapse all and Expand all, axe in every theme and at 320 px', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`,
       );
@@ -1518,7 +1543,7 @@ test.describe('catalogue', () => {
         .include(selector)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const selector = `section[data-bx-theme="${theme}"] [data-testid="table-group-label-demo"]`;
       const demo = page.locator(selector);
       await expect(demo.getByRole('button', { name: 'Build', exact: true })).toHaveAttribute(
@@ -1666,7 +1691,7 @@ test.describe('catalogue', () => {
   test('F-081-T01: a line chart with a missing point breaks its line there, draws no marker and says No data in the table; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const selector = `section[data-bx-theme="${theme}"] [data-testid="line-chart-gap"]`;
       const chart = page.locator(selector);
@@ -1714,7 +1739,7 @@ test.describe('catalogue', () => {
           };
         }),
       );
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         for (const width of [1440, 390, 320]) {
@@ -1787,7 +1812,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 900 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const toolbar = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`,
       );
@@ -1858,7 +1883,7 @@ test.describe('catalogue', () => {
         ),
       );
     for (const width of [1440, 390])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`in ${theme} at ${width} px @one-theme`, async ({ page }) => {
           await openTheme(page, theme);
           await page.setViewportSize({ width, height: 900 });
@@ -1928,7 +1953,7 @@ test.describe('catalogue', () => {
   test('B-047-T01: the order column is the default sort and a third click on another header returns to it, in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"]`,
@@ -2082,9 +2107,9 @@ test.describe('catalogue', () => {
         .locator(`section[data-bx-theme="${theme}"] [data-testid="layout-columns"]`)
         .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     await page.setViewportSize({ width: BREAKPOINTS.md - 1, height: 800 });
-    for (const theme of THEMES) expect(await columns(theme)).toBe(1);
+    for (const theme of LAYOUT_THEMES) expect(await columns(theme)).toBe(1);
     await page.setViewportSize({ width: BREAKPOINTS.md, height: 800 });
-    for (const theme of THEMES) expect(await columns(theme)).toBe(3);
+    for (const theme of LAYOUT_THEMES) expect(await columns(theme)).toBe(3);
     const gap = await page
       .locator('section[data-bx-theme="base"] [data-testid="layout-stack"]')
       .evaluate((el) => getComputedStyle(el).rowGap);
@@ -2314,7 +2339,7 @@ test.describe('catalogue', () => {
             glow: getComputedStyle(card).boxShadow,
           };
         });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const card = page.locator(`section[data-bx-theme="${theme}"] [data-testid="card-header"]`);
       await expect(card.getByRole('region', { name: `Relay health (${theme})` })).toBeVisible();
       await expect(card.getByRole('heading', { level: 4 })).toHaveText(`Relay health (${theme})`);
@@ -2334,7 +2359,7 @@ test.describe('catalogue', () => {
   test('bx-card fill takes its parent height; the grow child takes the rest and scrolls (F-006-T19) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const box = await page
         .locator(`section[data-bx-theme="${theme}"] [data-testid="card-fill-room"]`)
@@ -2428,7 +2453,7 @@ test.describe('catalogue', () => {
   test('compact buttons keep a 24 px target and are smaller than the default @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const compact = await section
@@ -2466,7 +2491,7 @@ test.describe('catalogue', () => {
   test('meters expose value and range, fill by value and place the threshold mark @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const meter = page
         .locator(`section[data-bx-theme="${theme}"]`)
@@ -2502,7 +2527,7 @@ test.describe('catalogue', () => {
   test('ring meters are named by their label, fill by value and tick the threshold @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const ring = page
         .locator(`section[data-bx-theme="${theme}"]`)
@@ -2541,7 +2566,7 @@ test.describe('catalogue', () => {
   });
 
   test('inline alerts take the role their announce asks for @one-theme', async ({ page }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const alerts = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="alerts"] bx-alert`,
@@ -2557,7 +2582,7 @@ test.describe('catalogue', () => {
   test('draft bar (F-032-T01): Commit, Drop and Re-apply emit; states are announced; the error is an alert @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const bars = page.locator(`section[data-bx-theme="${theme}"] [data-testid="draft-bars"]`);
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="draft-events"]`);
@@ -2586,7 +2611,7 @@ test.describe('catalogue', () => {
         .include(selector)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const selector = `section[data-bx-theme="${theme}"] [data-testid="river-owner-kinds"]`;
       const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
       // B-074-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): every tick is a button named
@@ -2643,7 +2668,7 @@ test.describe('catalogue', () => {
       zone
         .locator('bx-batch-band')
         .evaluateAll((els) => els.map((e) => e.getAttribute('data-batch-id')));
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const selector = `section[data-bx-theme="${theme}"] [data-testid="river-next"]`;
       const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
       for (const [river, words] of [
@@ -2674,7 +2699,7 @@ test.describe('catalogue', () => {
   test('batch band (F-033-T01): a click or Enter emits the batch; the status is a word; genes hatch a waiting step @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const bands = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-bands"]`);
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="batch-events"]`);
@@ -2711,7 +2736,7 @@ test.describe('catalogue', () => {
   test('batch band (F-033-T09): one icon per step named in words, owner marks, a dashed queued band, stacked step cards with the done ones folded; axe in every theme, 320 px', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
       );
@@ -2752,7 +2777,7 @@ test.describe('catalogue', () => {
 
   test.describe('topology map (F-075-T01)', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`nodes and links in words, arrows move between nodes, Enter selects, packets move; axe clean in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -2805,7 +2830,7 @@ test.describe('catalogue', () => {
 
   test.describe('river PR cell as the mock (F-033-T36)', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`a state icon first, a plain link, a middle dot before the state, checks N of M; axe clean in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -2842,7 +2867,7 @@ test.describe('catalogue', () => {
 
   test.describe('train panel (F-033-T37)', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`a train head opens its panel, PR links open a new tab, Close and Escape return focus to the head; axe clean in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -2950,7 +2975,7 @@ test.describe('catalogue', () => {
 
   test.describe('stacked batch band as the mock (F-033-T26)', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`done steps folded first, at most four open cards on two lines, a queued band folded to its count; axe clean in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -3034,7 +3059,7 @@ test.describe('catalogue', () => {
   // link and no itemSelect; every tick is a button whose title and name say the step, its state and its carry, and it
   // emits stepOpen.
   // One test per theme, the widths apart: five themes and three widths in one passed 120 s on CI run 50291080838 (F-053-T01).
-  for (const theme of THEMES)
+  for (const theme of LAYOUT_THEMES)
     test(`batch band (F-033-T14, B-074-T01, B-075-T01): a skipped step shows ↷ with its reason; every tick is a link titled with its step and carry, emitting stepOpen; six carried ticks on one row; axe in ${theme} @one-theme`, async ({
       page,
     }) => {
@@ -3122,7 +3147,7 @@ test.describe('catalogue', () => {
       'S-63: to do, skipped: context ran out, carried from Q2·5, PR #73: draft',
       'S-64: to do',
     ];
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
@@ -3159,7 +3184,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 2 h · 18:00';
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
@@ -3208,7 +3233,7 @@ test.describe('catalogue', () => {
   test('group panel (F-045-T01): a row emits its step, an action its id, Close and Escape close; the list scrolls inside; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const panel = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
       const events = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-events"]`);
@@ -3240,7 +3265,7 @@ test.describe('catalogue', () => {
   test('group panel item actions (F-072-T01): each step ⋯ opens its own menu by keyboard, a choice emits the step and the action, Escape closes only the menu; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="group-panel-items"]`,
@@ -3373,7 +3398,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
       const close = demo.getByRole('button', { name: 'Close' });
@@ -3415,7 +3440,7 @@ test.describe('catalogue', () => {
   test('search popover (F-035-T01): typing opens results by kind, arrows and Enter open one, toggles filter, axe with it open in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const search = section.locator('[data-testid="search-popover"]');
@@ -3452,7 +3477,7 @@ test.describe('catalogue', () => {
   test('search popover (B-024-T01): a project toggle whose icon is a letter or an emoji is named by its project and passes axe while open, in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const search = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="search-popover-marks"]`,
@@ -3485,7 +3510,7 @@ test.describe('catalogue', () => {
   // took the fifteen axe runs past the 30 s limit on CI (runs 49453467566, 49467582203, 49475761999).
   test.describe('search popover (B-015-T01): axe-clean closed, open with no result and open with results, in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const search = page.locator(
@@ -3524,7 +3549,7 @@ test.describe('catalogue', () => {
 
   test.describe('bx-filter-chip (F-061-T01, T03): "N of M" opens its pressed toggles by keyboard, Escape returns to the chip, English and Italian, axe with it open in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const scope = `section[data-bx-theme="${theme}"] [data-testid="filter-chip"]`;
@@ -3581,7 +3606,7 @@ test.describe('catalogue', () => {
   test('bx-popover (F-061-T02): opens under its opener, Escape returns focus, a click outside closes it; axe open in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="popover"]`);
       await demo.scrollIntoViewIfNeeded();
@@ -3637,7 +3662,7 @@ test.describe('catalogue', () => {
   test('step card row (B-025-T01): its name contains the text it shows, axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const row = page.locator(
         `section[data-bx-theme="${theme}"] .step-card-demo[data-size="row"]`,
@@ -3657,7 +3682,7 @@ test.describe('catalogue', () => {
   test('step card rows with a word or letter mark (B-033-T01): the mark read apart from the ID, axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const rows = page.locator(`section[data-bx-theme="${theme}"] [data-testid="step-card-rows"]`);
       await expect(rows.locator('button').first()).toHaveText(/^\s*Alpha\s+Alpha:F-001-T21\s/);
@@ -3676,7 +3701,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const rows = page.locator(`section[data-bx-theme="${theme}"] [data-testid="step-card-rows"]`);
       const row = rows.locator('button', { hasText: 'Owner confirms the release notes' });
@@ -3712,7 +3737,7 @@ test.describe('catalogue', () => {
   test('river (F-033-T02): zones in order, a click selects and draws its lines, blockers and lanes say so in words, axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
@@ -3917,7 +3942,7 @@ test.describe('catalogue', () => {
           }),
         );
       };
-      for (const theme of THEMES) {
+      for (const theme of LAYOUT_THEMES) {
         const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await river.scrollIntoViewIfNeeded();
         await check(river);
@@ -3943,7 +3968,7 @@ test.describe('catalogue', () => {
   test('river (F-033-T03, F-033-T11): the Zoom select and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
       const zoom = river.getByRole('combobox', { name: 'Zoom' });
@@ -3980,7 +4005,7 @@ test.describe('catalogue', () => {
   test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
@@ -4025,7 +4050,7 @@ test.describe('catalogue', () => {
   test.describe('river trains (F-033-T17)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`CI jobs in words with a failed-job run link, reruns, expected merge time and PR project/ID/title cells, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4078,7 +4103,7 @@ test.describe('catalogue', () => {
   test.describe('river lands with the train (F-033-T18)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`a running batch's arrow up to the Landing zone says it lands with the next train, one line, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4121,7 +4146,7 @@ test.describe('catalogue', () => {
   test.describe('river past by train (F-033-T19)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`one compact line per landed train under the scroll-up head, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4170,7 +4195,7 @@ test.describe('catalogue', () => {
   test.describe('river past batch with no train (F-033-T28)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`under its day line in time order, no hours left, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4218,7 +4243,7 @@ test.describe('catalogue', () => {
 
   test.describe('river Landing as the mock (F-033-T27)', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`the merged count at the right of the zone head, a two-row train box; axe clean in ${theme} @one-theme`, async ({
         page,
       }) => {
@@ -4281,7 +4306,7 @@ test.describe('catalogue', () => {
   test.describe('river time axis (F-033-T20)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`a rail of times left of the queues with a day line across, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4505,7 +4530,7 @@ test.describe('catalogue', () => {
   test.describe('river band step ticks (F-033-T24)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`step ticks in one row of equal boxes, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4551,7 +4576,7 @@ test.describe('catalogue', () => {
   test.describe('river band and queue heads (F-033-T21)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`one-line band head with the note under its icons, the queue head with its runner and ⋯ under the now line, axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -4690,7 +4715,7 @@ test.describe('catalogue', () => {
 
   test.describe('river (F-033-T12): a what-if labels what moved, Apply and Discard emit, Side by side shows the plan beside it; axe in every theme, 320 px', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -4727,7 +4752,7 @@ test.describe('catalogue', () => {
         expect(results.violations.map((v) => v.id)).toEqual([]);
       });
     test('side by side in every theme at 320 px', async ({ page }) => {
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         await page
           .locator(`section[data-bx-theme="${theme}"] [data-testid="river-whatif"]`)
           .getByRole('group', { name: 'What if' })
@@ -4748,7 +4773,7 @@ test.describe('catalogue', () => {
   test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river"]');
       const events = section.locator('[data-testid="river-events"]');
@@ -4786,7 +4811,7 @@ test.describe('catalogue', () => {
 
   // F-053-T01: one test per theme and width (the fifth theme took the single test past CI's 30 s).
   for (const [width, theme] of [
-    ...THEMES.map((t) => [1440, t] as const),
+    ...LAYOUT_THEMES.map((t) => [1440, t] as const),
     [320, THEMES[0]] as const,
   ])
     test(`river folds (F-033-T15): every group and a milestone with steps fold to their count and hours, a folded group's line ends at its head; axe, ${theme} at ${width} px`, async ({
@@ -4873,7 +4898,7 @@ test.describe('catalogue', () => {
   // F-053-T01 / B-073-T04: one test per theme; with blueprint, the fifth theme, the five themes in one test passed
   // 120 s on CI (#331's run 50224577056).
   test.describe('calendar planner (F-033-T10): the same square cells in week and month, layers side by side, a step dropped on a day or a slot, a day picked; axe in every theme', () => {
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -4936,7 +4961,7 @@ test.describe('catalogue', () => {
   test('calendar planner as the mock (F-033-T23): one head row with the host toggles, seven days from the anchor day, a legend; axe in every theme, 320 px @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await openTheme(page, theme);
       const cal = page.locator(`section[data-bx-theme="${theme}"] [data-testid="calendar-mock"]`);
@@ -4979,7 +5004,7 @@ test.describe('catalogue', () => {
     failPastHalfBudget();
     // One test per theme and width (B-051): all themes in one test passed half its budget on CI.
     for (const width of [1440, 390])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`night and session side by side in one row, equal cells, the face for a session; axe in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -5138,7 +5163,7 @@ test.describe('catalogue', () => {
   test('bx-calendar (F-033-T13): Enter or a click on a session or a night emits it, in the week and the planner; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const events = section.locator('[data-testid="calendar-events"]');
@@ -5176,7 +5201,7 @@ test.describe('catalogue', () => {
         .analyze();
     const section = (theme: string) => page.locator(`section[data-bx-theme="${theme}"]`);
     const calendar = (theme: string) => section(theme).locator('bx-calendar:not([data-testid])');
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const events = section(theme).locator('[data-testid="calendar-events"]');
       const lane = calendar(theme).locator(
@@ -5209,7 +5234,7 @@ test.describe('catalogue', () => {
 
   test.describe('number input and select (F-077-T01): numbers and empty values, a decimal keypad; axe in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -5244,7 +5269,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
       await expect(river.getByRole('tab', { name: 'Queue A' })).toBeVisible();
@@ -5258,7 +5283,7 @@ test.describe('catalogue', () => {
 
   test.describe('river (F-041-T01): scrolls in its own area, a drag on empty space pans it, keys scroll it, axe in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -5337,7 +5362,7 @@ test.describe('catalogue', () => {
   test('river (F-033-T11): narrow queue columns, a later queue dashed, no Stack on the heads, a Now button; one line each; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river-queues"]');
@@ -5407,7 +5432,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const columns = await section
         .locator('[data-testid="layout-columns-phone"]')
@@ -5427,7 +5452,7 @@ test.describe('catalogue', () => {
   test('timeline: a named list whose markers sit on its line, in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const timeline = page
         .locator(`section[data-bx-theme="${theme}"]`)
@@ -5457,7 +5482,7 @@ test.describe('catalogue', () => {
   test('avatars: 20 and 32 px, an image or named initials, decorative ones hidden @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const avatars = page.locator(`section[data-bx-theme="${theme}"] [data-testid="avatars"]`);
       const stack = avatars.getByRole('group', { name: 'Crew on the relay node' });
@@ -5480,7 +5505,7 @@ test.describe('catalogue', () => {
   test('message log: a named, focusable log that keeps the newest message in view @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const log = section.getByRole('log', { name: `Conversation (${theme})` });
@@ -5499,7 +5524,7 @@ test.describe('catalogue', () => {
   test('slash menu: the combobox pattern by keyboard, and axe with the menu open @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const input = section.getByRole('combobox', { name: `Message the agent (${theme})` });
@@ -5632,7 +5657,7 @@ test.describe('catalogue', () => {
   test('chart text is readable: labels and values at 14 px, ticks and legends at 12 px or more, in every theme (B-005) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const sizes = await section.evaluate((root) => {
@@ -5656,7 +5681,7 @@ test.describe('catalogue', () => {
   test('line chart: renders inline SVG with title/desc, roving keyboard focus on points and a data table in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const chart = section.locator('bx-line-chart').first();
@@ -5704,7 +5729,7 @@ test.describe('catalogue', () => {
       const t0 = Date.UTC(2026, 10, 27, 6, 0);
       return { start: f(t0), mid: f(t0 + 4.5 * 3_600_000), end: f(t0 + 9 * 3_600_000) };
     });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       const chart = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="line-chart-local"]`,
       );
@@ -5787,7 +5812,7 @@ test.describe('catalogue', () => {
   test('sunburst chart: rings, keyboard across siblings and levels, zoom and back, axe while zoomed in every theme (F-020-T01) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const chart = section.locator('bx-sunburst-chart');
@@ -5826,7 +5851,7 @@ test.describe('catalogue', () => {
   test('bar, stacked bar and donut charts: SVG title and desc, keyboard across items, non-colour patterns and a data table in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const bars = section.locator('bx-bar-chart');
@@ -5880,7 +5905,7 @@ test.describe('catalogue', () => {
   test('column charts (F-019): vertical bar and stacked variants show rotated category labels and whole ticks, axe-clean in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -6038,7 +6063,33 @@ test.describe('catalogue', () => {
   // axe pass takes about 3 s (the whole document is walked even with include), so each part has its own budget.
   test.describe('every Theme · Mode · Accent combination', () => {
     failPastHalfBudget();
-    for (const { theme, mode, accent } of THEME_COMBINATIONS) {
+    // B-084-T09: axe once per theme and mode in its own accent, and in mono (greys); an accent changes colours only,
+    // so the others keep their text pairs and tokens checked below, without axe.
+    const withAxe = THEME_COMBINATIONS.filter(
+      ({ theme, accent }) => accent === VARIANT_DEFAULTS[theme].accent || accent === 'mono',
+    );
+    for (const theme of VARIANT_THEMES) {
+      const others = THEME_COMBINATIONS.filter((c) => c.theme === theme && !withAxe.includes(c));
+      if (!others.length) continue;
+      test(`${theme} keeps every text pair at AA and every token in its other accents @one-theme`, async ({
+        page,
+      }) => {
+        await openTheme(page, 'variant');
+        const preview = page.locator('[data-testid="variant-preview"]');
+        await page.selectOption('#variant-theme', theme);
+        for (const { mode, accent } of others) {
+          const at = `${theme}·${mode}·${accent}`;
+          await page.selectOption('#variant-mode', mode);
+          await page.selectOption('#variant-accent', accent);
+          await expect(preview).toHaveAttribute('data-bx-theme', theme);
+          await expect(preview).toHaveAttribute('data-bx-mode', mode);
+          await expect(preview).toHaveAttribute('data-bx-accent', accent);
+          expect(await preview.evaluate(contrastFailures), at).toEqual([]);
+          expect(await preview.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS]), at).toEqual([]);
+        }
+      });
+    }
+    for (const { theme, mode, accent } of withAxe) {
       const at = `${theme}·${mode}·${accent}`;
       test(`${at} passes axe and keeps every text pair at AA @one-theme`, async ({ page }) => {
         await openTheme(page, 'variant');
@@ -6117,7 +6168,7 @@ test.describe('catalogue', () => {
   });
 
   // One test per theme: five themes in one passed 120 s on CI run 50276155716 (F-053-T01, as the other every-theme tests).
-  for (const theme of THEMES)
+  for (const theme of LAYOUT_THEMES)
     test(`board surface (F-021-T07): keyboard path for every drag, pointer drag, pan and zoom, axe in ${theme} @one-theme`, async ({
       page,
     }) => {
@@ -6176,7 +6227,7 @@ test.describe('catalogue', () => {
   // the 30 s limit on CI (run 49604825821, twice).
   test.describe('board version 2 (F-054-T01, T02): a text label and project cards named by their words, resize by Alt with arrow keys and by the handle, describe by D; axe in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const card = page
@@ -6225,7 +6276,7 @@ test.describe('catalogue', () => {
   });
 
   // One test per theme: five themes in one passed 120 s on CI run 50276155716 (F-053-T01, as the other every-theme tests).
-  for (const theme of THEMES)
+  for (const theme of LAYOUT_THEMES)
     test(`board arrows (F-054-T03, T04): solid, dashed and dotted told in words, sides set from the list or by dragging an end, ends on one side spread apart; axe in ${theme} @one-theme`, async ({
       page,
     }) => {
@@ -6285,7 +6336,7 @@ test.describe('catalogue', () => {
   }) => {
     // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
     test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page
         .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
@@ -6344,7 +6395,7 @@ test.describe('catalogue', () => {
   test('form surface (F-021-T06): keyboard, errors on Send and axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-form-card`);
       const grow = card.locator('[data-field="grow"]');
@@ -6370,7 +6421,7 @@ test.describe('catalogue', () => {
   test('choice surface (F-021-T02): keyboard and axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-choice-card`);
       await card.locator('input[type=radio]').first().press('Space');
@@ -6394,7 +6445,7 @@ test.describe('catalogue', () => {
   test('order surface (F-021-T03): keyboard and axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-order-card`);
       const grip = card
@@ -6477,7 +6528,7 @@ test.describe('catalogue', () => {
 
   test.describe('bx-floating-panel (F-056-T01): drag by the title bar, click to minimise, kept, axe clean in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const stage = page.locator(
@@ -6547,7 +6598,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     // Axe once read the eva Send button mid-fade from its disabled 0.5 opacity on a loaded machine.
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
       const send = card.locator('bx-button.bx-proposal-card-send button');
@@ -6569,7 +6620,7 @@ test.describe('catalogue', () => {
   test('proposal surface (F-021-T04): keyboard and axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-proposal-card`);
       await card.locator('input[type=radio][value="postpone"]').check();
@@ -6593,7 +6644,7 @@ test.describe('catalogue', () => {
   test('list surface (F-066-T01): rows with their own status in words, axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const scope = `section[data-bx-theme="${theme}"] bx-list-card`;
       const card = page.locator(scope);
@@ -6618,7 +6669,7 @@ test.describe('catalogue', () => {
   test('owner check surface (F-021-T05): keyboard and axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-owner-check-card`);
       await expect(card.locator('ol.bx-owner-check-card-commands code')).toHaveCount(2);
@@ -6640,7 +6691,7 @@ test.describe('catalogue', () => {
   test('runway surface (F-021-T01): projects, blocks and idle ones in every theme, axe clean @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const card = page.locator(`section[data-bx-theme="${theme}"] bx-runway-card`);
       await expect(card.locator('.bx-runway-card-project')).toHaveCount(2);
@@ -6664,7 +6715,7 @@ test.describe('catalogue', () => {
   test('bx-combobox opens with groups, filters, sorts and passes axe while open in every theme (F-018) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = `section[data-bx-theme="${theme}"]`;
       const input = page.locator(`#model-${theme}`);
@@ -6739,7 +6790,7 @@ test.describe('catalogue', () => {
   test('bx-combobox filters by an option description and marks the match, axe clean in every theme (F-018-T03) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = `section[data-bx-theme="${theme}"]`;
       const input = page.locator(`#model-${theme}`);
@@ -6765,7 +6816,7 @@ test.describe('catalogue', () => {
   test('bx-combobox popup overlays: opening it moves nothing below and it paints above the following content (B-002) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const input = page.locator(`#model-${theme}`);
@@ -6810,7 +6861,7 @@ test.describe('catalogue', () => {
   test('bx-work-graph in Italian with no card controls lights a lineage on focus, axe clean with dimmed cards (F-017-T07) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const graph = page.locator(`section[data-bx-theme="${theme}"] [data-testid="work-graph-it"]`);
       await expect(graph.getByRole('button', { name: 'Grafo', exact: true })).toBeVisible();
@@ -6845,7 +6896,7 @@ test.describe('catalogue', () => {
   test('bx-work-graph keeps a clicked card focused while the page scrolls, needs and waits told apart, axe clean (F-017-T09) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const graph = page.locator(
         `section[data-bx-theme="${theme}"] bx-work-graph:not([data-testid])`,
@@ -6924,7 +6975,7 @@ test.describe('catalogue', () => {
     expect(Math.abs(p!.width - b!.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(p!.y + p!.height - (b!.y + b!.height))).toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 1280, height: 720 });
-    for (const theme of THEMES.filter((t) => t !== 'base')) {
+    for (const theme of LAYOUT_THEMES.filter((t) => t !== 'base')) {
       await openTheme(page, theme);
       await chatAxe(theme);
     }
@@ -6959,7 +7010,7 @@ test.describe('catalogue', () => {
       await expect(panel).toHaveCount(0);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       if (theme !== 'base') await openTheme(page, theme);
       const themed = page.locator(`[data-testid="chat-inset-${theme}"] .bx-chat-fab`);
       if ((await themed.getAttribute('aria-expanded')) === 'false') await themed.click();
@@ -6992,7 +7043,7 @@ test.describe('catalogue', () => {
       'Q2',
       'Q1',
     ]);
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       if (theme !== 'base') await openTheme(page, theme);
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="work-graph-lanes"]`)
@@ -7029,7 +7080,7 @@ test.describe('catalogue', () => {
       await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
     });
     for (const width of [1280, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`folded heads are axe clean in ${theme} at ${width} px`, async ({ page }) => {
           await fold(page);
           await page.setViewportSize({ width, height: 900 });
@@ -7089,7 +7140,7 @@ test.describe('catalogue', () => {
           .analyze();
         expect(results.violations, `base at ${w}`).toEqual([]);
       });
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`the treemap is axe clean in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const board = page.locator(
@@ -7106,7 +7157,7 @@ test.describe('catalogue', () => {
 
   test.describe('bx-work-graph (B-062-T01): each treemap step card fills its tile in every theme', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`the card's box matches its tile's in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const board = page.locator(
@@ -7132,7 +7183,7 @@ test.describe('catalogue', () => {
 
   test.describe('bx-work-graph (F-017-T24): the treemap drills down by project and area, crumbs lead back, axe clean in every theme and at 320 px', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`drills down and back in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const graph = page.locator(
@@ -7193,7 +7244,7 @@ test.describe('catalogue', () => {
       await expect(graph.locator('.bx-wg-node[data-node-id="K-05"] .bx-wg-move')).toHaveCount(0);
     });
     for (const width of [1280, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`the move buttons are axe clean in ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -7255,7 +7306,7 @@ test.describe('catalogue', () => {
   test.describe('bx-work-graph (F-017-T26)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`a right click and a touch long press ask for the card menu, the browser menu kept with the menu off, axe clean in theme ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -7330,7 +7381,7 @@ test.describe('catalogue', () => {
         await expect(events).toHaveText('move: K-03 later');
       });
     for (const width of [1280, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`matrix cells with a selected step card are axe clean in ${theme} at ${width} px`, async ({
           page,
         }) => {
@@ -7353,7 +7404,7 @@ test.describe('catalogue', () => {
   test.describe('bx-work-graph (F-017-T23)', () => {
     failPastHalfBudget();
     for (const width of [1280, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`a matrix head shows host content after its words, a folded cell a host recap that unfolds it; axe clean in ${theme} at ${width} px`, async ({
           page,
         }) => {
@@ -7448,7 +7499,7 @@ test.describe('catalogue', () => {
   test.describe('bx-work-graph (F-017-T27)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`a host card body wraps its title in a taller card, the move buttons clear of the meta, short names, order lines dotted; axe clean in ${theme} at ${width} px`, async ({
           page,
         }) => {
@@ -7878,7 +7929,7 @@ test.describe('catalogue', () => {
   test('F-064-T02: bx-app-header puts the brand left and the links right, Tab and Enter select a link, wraps at 320 px; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await openTheme(page, theme);
       const header = page.locator(`section[data-bx-theme="${theme}"] [data-testid="app-header"]`);
@@ -7933,7 +7984,7 @@ test.describe('catalogue', () => {
   test('F-007-T04: bx-sortable-list trailing actions sit after the move buttons, take Tab and Enter, never grab the row, fit 320 px; axe in every theme @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await openTheme(page, theme);
       const list = page.locator(
@@ -8003,7 +8054,7 @@ test.describe('catalogue', () => {
   test('bx-form-field wires label, hint, error and required to its control in every theme (F-003) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const fields = page.locator(`section[data-bx-theme="${theme}"] [data-testid="form-fields"]`);
       await expect(fields.getByRole('textbox', { name: 'Station code' })).toBeVisible();
@@ -8138,7 +8189,7 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  for (const theme of THEMES) {
+  for (const theme of LAYOUT_THEMES) {
     test(`bx-tabs tablist only on a title line, title left and tabs right, keyboard and axe in ${theme} (F-003-T10) @one-theme`, async ({
       page,
     }) => {
@@ -8304,7 +8355,7 @@ test.describe('catalogue', () => {
         .include(selector)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await openTheme(page, theme);
       const selector = `section[data-bx-theme="${theme}"] [data-testid="nav-bar"]`;
@@ -8379,7 +8430,7 @@ test.describe('catalogue', () => {
 
   test.describe('bx-dialog opens modally, traps focus, returns it to the opener, closes on Escape, axe while open (F-003)', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`in ${theme} @one-theme`, async ({ page }) => {
         await openTheme(page, theme);
         const inDialog = () =>
@@ -8434,7 +8485,7 @@ test.describe('catalogue', () => {
   test('bx-dialog side sheet: non-modal beside the page, resizable, Escape closes it, full width on a phone, axe while open (F-006-T21) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="side-sheet-demo"]`,
@@ -8513,7 +8564,7 @@ test.describe('catalogue', () => {
   test('bx-toast is a polite live region, dismisses without stealing focus and auto-dismisses (F-003) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const toasts = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="toasts"] bx-toast`,
@@ -8580,7 +8631,7 @@ test.describe('catalogue', () => {
   test('bx-status-row names a thing with a status badge, meta and actions in every theme (F-003) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const rows = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="status-rows"] bx-status-row`,
@@ -8608,7 +8659,7 @@ test.describe('catalogue', () => {
   test('bx-approval-card emits approved/rejected by keyboard and never acts itself (F-003) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const card = section.locator('[data-testid="approval-card"]');
@@ -8648,7 +8699,7 @@ test.describe('catalogue', () => {
   test('bx-empty-state shows icon slot, title, hint and optional action in every theme (F-003) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const states = section.locator('[data-testid="empty-states"] bx-empty-state');
@@ -8698,7 +8749,7 @@ test.describe('catalogue', () => {
   test('bx-filter-bar filters the data table by text and select, bound by inputs and outputs (F-003) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="table-demo"]`);
       await expect(demo.locator('bx-filter-bar bx-form-field')).toHaveCount(2);
@@ -8891,7 +8942,7 @@ test.describe('catalogue', () => {
   // B-051: one test per theme; axe on a whole theme section passed the default 30 s for four themes on CI (#287).
   test.describe('bx-image-choice-card', () => {
     failPastHalfBudget();
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       test(`passes axe in theme ${theme} with a candidate selected (F-013) @one-theme`, async ({
         page,
       }) => {
@@ -8956,7 +9007,7 @@ test.describe('catalogue', () => {
   test('bx-gantt renders grouped bars, collapses to summary bar, switches zoom/table and passes axe in every theme (F-024-T01) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       await expect(gantt.locator('[data-testid="bx-gantt-bar"]')).toHaveCount(3);
@@ -8974,7 +9025,7 @@ test.describe('catalogue', () => {
   test('bx-gantt: compact rows, a placeholder for a title that does not fit, details by pointer and keyboard, axe in every theme (F-029-T02) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       await expect(gantt.locator('.bx-gantt-item-label')).toHaveText([
@@ -9025,7 +9076,7 @@ test.describe('catalogue', () => {
   test.describe('bx-gantt (F-029-T09)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`a collapsed group shows its end as a marker named in words, axe in theme ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -9052,7 +9103,7 @@ test.describe('catalogue', () => {
   test.describe('bx-gantt: bars and groups take their area colour and pattern as the work graph does, axe in every theme (F-029-T04)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`in ${theme} at ${width} px @one-theme`, async ({ page }) => {
           await openTheme(page, theme);
           await page.setViewportSize({ width, height: 900 });
@@ -9086,7 +9137,7 @@ test.describe('catalogue', () => {
   test.describe("bx-gantt (F-049-T01): the host's controls in its bar, wrapping with it at 320 px, axe in every theme", () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`in ${theme} at ${width} px @one-theme`, async ({ page }) => {
           await openTheme(page, theme);
           await page.setViewportSize({ width, height: 900 });
@@ -9118,7 +9169,7 @@ test.describe('catalogue', () => {
   test('bx-gantt in Italian: no English word, dates in words, a swatch only on the area row, axe in every theme (F-029-T12) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt[lang="it"]`);
       await expect(gantt.locator('[data-gantt-zoom]')).toHaveText([
@@ -9162,7 +9213,7 @@ test.describe('catalogue', () => {
   test('bx-gantt: readable ticks, Previous/Today/Next, a sticky date header and label column, axe in every theme (F-029-T01) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await openTheme(page, theme);
       const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
@@ -9237,7 +9288,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const gantt = page.locator(`section[data-bx-theme="${theme}"] bx-gantt:not([lang])`);
       const ticks = gantt.locator('.bx-gantt-tick');
@@ -9367,7 +9418,7 @@ test.describe('catalogue', () => {
     };
 
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`the keyboard path and a draft pass axe in theme ${theme} at ${width} px @one-theme`, async ({
           page,
         }) => {
@@ -9381,7 +9432,7 @@ test.describe('catalogue', () => {
           expect(overflow).toBeLessThanOrEqual(0);
         });
 
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       for (const mode of ['light', 'dark'])
         test(`the keyboard path and a draft pass axe in ${theme} ${mode} @one-theme`, async ({
           page,
@@ -9411,7 +9462,7 @@ test.describe('catalogue', () => {
   test('bx-skeleton and bx-spinner: one polite status each, axe in every theme, still under reduced motion, 320 px (F-039-T01) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
@@ -9459,7 +9510,7 @@ test.describe('catalogue', () => {
   test('bx-calendar places sessions and night slots, moves by keyboard and passes axe in every theme (F-024-T02) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       await expect(cal.locator('[data-cal-day]')).toHaveCount(7);
@@ -9481,7 +9532,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const cal = section.locator('bx-calendar:not([data-testid])');
@@ -9542,7 +9593,7 @@ test.describe('catalogue', () => {
   test('bx-calendar places timed items on an hour axis; a night runs into the next morning (F-029-T11) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await openTheme(page, theme);
       const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
@@ -9600,7 +9651,7 @@ test.describe('catalogue', () => {
   test.describe("bx-calendar shows a night's free hours as a slot to fill; Enter emits slotSelect (F-029-T10)", () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`in ${theme} at ${width} px @one-theme`, async ({ page }) => {
           await openTheme(page, theme);
           await page.setViewportSize({ width, height: 900 });
@@ -9631,7 +9682,7 @@ test.describe('catalogue', () => {
   test.describe('bx-calendar draws a draft step in a night dashed and in words, English and Italian (F-029-T14)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])
-      for (const theme of THEMES)
+      for (const theme of LAYOUT_THEMES)
         test(`in ${theme} at ${width} px @one-theme`, async ({ page }) => {
           await openTheme(page, theme);
           await page.setViewportSize({ width, height: 900 });
@@ -9674,7 +9725,7 @@ test.describe('catalogue', () => {
   test('bx-calendar marks days off and holidays with an icon and words, toggles a day by keyboard and passes axe in every theme (F-034-T01) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const cal = page.locator(`section[data-bx-theme="${theme}"] bx-calendar:not([data-testid])`);
       await expect(
@@ -9721,7 +9772,7 @@ test.describe('catalogue', () => {
           .map((e) => e.textContent!.trim()),
       );
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const planner = section.locator('[data-testid="calendar-planner"]');
@@ -9803,7 +9854,7 @@ test.describe('catalogue', () => {
   test('date, time and checkbox inputs operate by keyboard and pass axe in every theme (F-008-T03) @one-theme', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await openTheme(page, theme);
       const group = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="date-time-checkbox"]`,
@@ -9951,7 +10002,7 @@ test.describe('catalogue', () => {
       'wcag22aa',
       'best-practice',
     ]);
-    for (const theme of THEMES) axe.include(`section[data-bx-theme="${theme}"] .swipe-demo`);
+    for (const theme of LAYOUT_THEMES) axe.include(`section[data-bx-theme="${theme}"] .swipe-demo`);
     // B-084-T03: each failing node names the theme of the section it sits in.
     const failures: string[] = [];
     for (const v of (await axe.analyze()).violations)
