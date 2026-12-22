@@ -34,6 +34,7 @@ import {
 } from './batch-band';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { routeLines, type LineBox } from './river-lines';
+import { impliedNeeds, routeNeeds } from './river-needs';
 import {
   lineNodes,
   linePath,
@@ -353,6 +354,8 @@ export interface RiverLabels {
   readonly fixing: string;
   readonly carriedFrom: string;
   readonly carriedTo: string;
+  /** B-106: on a batch whose line to what it waits on has no room. */
+  readonly waitsOnBatch: string;
   /** F-033-T28: the heading of a day's past batches that no train carried. */
   readonly pastLoose: string;
   /** F-033-T19: a landed train's row: its PR count's word (`pr` for one) and its checks, `{state}` filled in. */
@@ -443,6 +446,7 @@ const DEFAULT_LABELS: RiverLabels = {
   fixing: 'fixing {what}',
   carriedFrom: '{what} carried from {batch}',
   carriedTo: '{what} carried to {batch}',
+  waitsOnBatch: 'waits on {batch}',
   pastLoose: 'Not in a train',
   prs: 'PRs',
   pr: 'PR',
@@ -715,6 +719,7 @@ export function riverAllLinks(
         [style.--bx-rv-columns]="columns().length"
         [attr.data-rail]="rail() && !phoneBoard() ? '' : null"
         [attr.data-returns]="goesBack() ? '' : null"
+        [attr.data-needs]="allLines() && joins() ? '' : null"
         [attr.data-phone-board]="phoneBoard() ? '' : null"
         (pointerover)="pointAt($event)"
         (pointerleave)="pointed.set(null)"
@@ -983,6 +988,25 @@ export function riverAllLinks(
             [lineTo]="words().lineTo"
             (lineSelect)="lineSelect.emit($event)"
           />
+          <!-- B-106: one line for each batch waited for: a ring at its start, a dot where it splits. -->
+          @for (n of needPaths(); track n.key) {
+            <svg:g class="bx-rv-need" [attr.data-from]="n.key" [attr.data-lit]="n.lit ? '' : null">
+              @for (l of n.lines; track l.to) {
+                <svg:path class="bx-rv-return-edge" fill="none" [attr.d]="l.d" />
+              }
+              <svg:g
+                bxDependencyLines
+                [lines]="n.lines"
+                [lineFrom]="words().lineFrom"
+                [lineTo]="words().lineTo"
+                (lineSelect)="lineSelect.emit($event)"
+              />
+              <svg:circle class="bx-rv-return-start" r="4.5" [attr.cx]="n.start[0]" [attr.cy]="n.start[1]" />
+              @for (p of n.nodes; track $index) {
+                <svg:circle class="bx-rv-return-node" r="3" [attr.cx]="p[0]" [attr.cy]="p[1]" />
+              }
+            </svg:g>
+          }
         </svg>
         @if (returnPaths().length) {
           <!-- F-033-T55: the words at both ends say it to a screen reader. -->
@@ -1581,6 +1605,9 @@ export function riverAllLinks(
     .bx-rv[data-returns] {
       --bx-rv-gap-min: max(var(--bx-river-gap-min), var(--bx-river-gap-return));
     }
+    .bx-rv[data-needs] {
+      --bx-rv-gap-min: max(var(--bx-river-gap-min), var(--bx-river-gap-needs));
+    }
     .bx-rv[data-rail] {
       --bx-rv-rail: 3.5rem;
     }
@@ -1879,7 +1906,14 @@ export function riverAllLinks(
     .bx-rv-return[data-kind='carry'] .bx-rv-return-line {
       stroke-linecap: round;
     }
-    .bx-rv-return-ends :is(polygon, .bx-rv-return-node) {
+    .bx-rv-need {
+      --bx-rv-return: var(--bx-text-muted);
+    }
+    .bx-rv-need[data-lit] {
+      --bx-rv-return: var(--bx-accent);
+    }
+    .bx-rv-return-node,
+    .bx-rv-return-ends polygon {
       fill: var(--bx-rv-return);
     }
     .bx-rv-return-start {
@@ -1892,6 +1926,7 @@ export function riverAllLinks(
       --bx-dependency-line-width: calc(var(--bx-line-width) * 2);
       /* B-105: plain to see without a pointer; the border's colour is too faint. */
       --bx-dependency-line-color: var(--bx-text-muted);
+      --bx-dependency-line-dash: 4 3;
       position: absolute;
       inset: 0;
       inline-size: 100%;
@@ -2440,26 +2475,43 @@ export class BxRiver {
     if (id !== undefined) this.focused.set(id);
   }
 
-  /** B-105: the lines between a queue's batches; F-033-T05: the selection's, strong, then the others, thin. */
+  /**
+   * B-105: the lines between a queue's batches; B-106: what each batch waits on, but for what those lines and other
+   * needs say already; the lines to the pool's steps, only of the card picked, focused or pointed at. The selection's
+   * are strong (F-033-T05).
+   */
   private readonly drawn = computed(() => {
-    const picked = this.links();
-    const key = (l: RiverLink) => `${l.from}>${l.to}`;
-    const keys = new Set(picked.map(key));
+    const picked = this.selected();
+    const looked = new Set([picked, this.focused(), this.pointed()]);
+    const at = (l: RiverLink, ids: ReadonlySet<string | null>) => ids.has(l.from) || ids.has(l.to);
+    const shown = new Set(this.batches().flatMap((b) => (b.zone === 'past' ? [] : [b.id])));
     const all = riverAllLinks(this.batches(), this.poolSteps());
     const follows = all.filter((l) => l.kind === 'queue');
-    const following = new Set(follows.map(key));
-    const strong = picked.filter((l) => !following.has(key(l)));
-    const thin = all.filter((l) => l.kind !== 'queue' && !keys.has(key(l)));
-    const of = (id: string | null) => thin.filter((l) => l.from === id || l.to === id);
-    // The pointer's come last, so a line that has the focus keeps its place.
-    const looked = new Set([...of(this.selected()), ...of(this.focused()), ...of(this.pointed())]);
-    return [
-      ...follows.map((l) => ({ ...l, strong: keys.has(key(l)) })),
-      ...strong.map((l) => ({ ...l, strong: true })),
-      ...(this.allLines() ? thin : [...looked]).map((l) => ({ ...l, strong: false })),
-    ];
+    const between = all.filter((l) => l.kind === 'needs' && shown.has(l.from) && shown.has(l.to));
+    const steps = new Set(this.poolSteps().map((s) => s.id));
+    const toPool = all.filter((l) => (steps.has(l.from) || steps.has(l.to)) && at(l, looked));
+    const strong = (l: RiverLink) => {
+      const lit = picked !== null && at(l, new Set([picked]));
+      const waits = lit && l.kind === 'needs' && l.from === picked;
+      return { ...l, kind: waits ? ('waits' as const) : l.kind, strong: lit };
+    };
+    return {
+      links: [
+        ...follows.map((l) => ({
+          ...l,
+          strong: this.links().some((k) => k.from === l.from && k.to === l.to),
+        })),
+        ...toPool.map(strong),
+      ],
+      needs: (impliedNeeds(between, follows) as RiverLink[])
+        .filter((l) => this.allLines() || at(l, looked))
+        .map(strong),
+    };
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
+  protected readonly needPaths = signal<readonly NeedPath[]>([]);
+  /** B-106: the needs with no room for a line (`allLines`): words on the card that waits. */
+  private readonly needWords = signal('');
 
   /** F-033-T55: work sent back, failed or skipped, and the batch that has it now; see `RiverReturn`. */
   readonly returns = input<readonly RiverReturn[]>([]);
@@ -2478,7 +2530,11 @@ export class BxRiver {
       : planReturns(this.returns(), board, batches, columns.length, board.size > 0);
   });
   /** Whether a line goes back through the gaps: they are then wide enough for it. */
-  protected readonly goesBack = computed(() => this.returnPlan().lines.some((l) => l));
+  protected readonly goesBack = computed(() => this.returnPlan().lines.some((l) => l) || this.joins());
+  /** B-106: whether a batch waits on another: the gaps then have room for the line, with every line on for two. */
+  protected readonly joins = computed(
+    () => !this.narrow() && this.batches().some((b) => b.zone !== 'past' && b.dependsOn?.length),
+  );
   /** The lanes the board keeps free above the now line. */
   readonly returnLanes = computed(() => this.returnPlan().lanes);
   /** The lines with no room left in their gap: words only. */
@@ -2512,6 +2568,21 @@ export class BxRiver {
         add(r.from.id, r, carriedTo, r.to.label, this.isDrawn(r));
         add(r.to.id, r, carriedFrom, r.from.label, false);
       }
+    }
+    // B-106: what a batch waits on, where its line has no room.
+    const label = new Map(this.batches().map((b) => [b.id, b.label]));
+    const waits = new Map<string, string[]>();
+    for (const need of this.needWords().split(' ').filter(Boolean)) {
+      const [from = '', to = ''] = need.split('>');
+      waits.set(to, [...(waits.get(to) ?? []), label.get(from) ?? from]);
+    }
+    for (const [id, names] of waits) {
+      const [before = '', after = ''] = this.words().waitsOnBatch.split('{batch}');
+      const what = names.join(', ');
+      out.set(id, [
+        ...(out.get(id) ?? []),
+        { kind: 'waits', before, what, after, title: before + what + after },
+      ]);
     }
     return out;
   });
@@ -2565,6 +2636,8 @@ export class BxRiver {
         this.lanes();
         this.split();
         this.returnPlan();
+        // B-106: words on a card move the cards below it: the lines follow.
+        this.needWords();
         // B-053: no route before the width is known: the width's first report would route again at once.
         if (!this.width() && typeof ResizeObserver !== 'undefined') return null;
         return this.measure(this.drawn());
@@ -2572,6 +2645,8 @@ export class BxRiver {
       write: (drawn) => {
         const d = drawn();
         this.paths.set(d?.lines ?? []);
+        this.needPaths.set(d?.needs ?? []);
+        this.needWords.set(d?.words ?? '');
         this.returnPaths.set(d?.returns ?? []);
         this.unrouted.set(d?.unrouted ?? '');
       },
@@ -2790,7 +2865,13 @@ export class BxRiver {
    * a band to the top edge of the next (`routeLines`); inside the river's own box; the selection's lines lit
    * (F-033-T05).
    */
-  private measure(links: readonly (RiverLink & { strong: boolean })[]): RiverLines | null {
+  private measure({
+    links,
+    needs,
+  }: {
+    readonly links: readonly DrawnLink[];
+    readonly needs: readonly DrawnLink[];
+  }): RiverLines | null {
     const river = this.host.querySelector('.bx-rv');
     if (!river) return null;
     const origin = river.getBoundingClientRect();
@@ -2820,7 +2901,14 @@ export class BxRiver {
     const cols = [...this.host.querySelectorAll('.bx-rv-zone > .bx-rv-cols > .bx-rv-col')]
       .slice(0, this.columns().length)
       .map((c) => local(c.getBoundingClientRect()));
+    const texts = [...this.host.querySelectorAll(RIVER_TEXTS)]
+      .filter((t) => !t.hasAttribute('data-pool-fold') && !t.hasAttribute('data-pool-more'))
+      .map((t) => local(t.getBoundingClientRect()));
     const { routes, tracks } = this.routeBack(boxes, cols, local);
+    const { ways, words } = this.routeNeeds(needs, boxes, cols, texts, routes);
+    for (const way of ways ?? [])
+      for (const [n, p] of (way ?? []).entries())
+        if (n && way![n - 1]![0] === p[0]) tracks.push(p[0]);
     const carried = new Set(
       this.returns().flatMap((r, i) =>
         r.kind === 'carry' && routes[i] ? [`${r.from.id}>${r.to!.id}`] : [],
@@ -2833,9 +2921,6 @@ export class BxRiver {
         (l.kind === 'queue' || !carried.has(`${l.from}>${l.to}`)) &&
         (!foldOf.has(l.from) || foldOf.get(l.from) !== foldOf.get(l.to)),
     );
-    const texts = [...this.host.querySelectorAll(RIVER_TEXTS)]
-      .filter((t) => !t.hasAttribute('data-pool-fold') && !t.hasAttribute('data-pool-more'))
-      .map((t) => local(t.getBoundingClientRect()));
     // The pool's time axis down its left edge, with the dots of its labels on it.
     const axes = [...this.host.querySelectorAll('.bx-rv-pool')].map((p) => {
       const r = local(p.getBoundingClientRect());
@@ -2877,6 +2962,8 @@ export class BxRiver {
       obstacles,
       routes,
       this.returns(),
+      needs,
+      ways,
     ]);
     if (key === this.routed?.key) return this.routed.drawn;
     const paths = routeLines(shown, boxes, gutters, bounds, obstacles);
@@ -2897,10 +2984,96 @@ export class BxRiver {
     const drawn: RiverLines = {
       lines,
       returns: this.returnsOn(routes),
+      needs: this.needsOn(needs, ways),
+      words,
       unrouted: routes.flatMap((r, i) => (r || !this.returnPlan().lines[i] ? [] : [i])).join(' '),
     };
     this.routed = { key, drawn };
     return drawn;
+  }
+
+  /**
+   * B-106: the ways of the needs. With every line on, one with no room is said in words on its card, which grows: it
+   * then keeps its words until the needs or the columns change, so the card does not go back and forth.
+   */
+  private routeNeeds(
+    needs: readonly DrawnLink[],
+    boxes: ReadonlyMap<string, LineBox>,
+    cols: readonly LineBox[],
+    texts: readonly LineBox[],
+    back: readonly (readonly LinePoint[] | null)[],
+  ) {
+    const columns = this.columns();
+    const columnOf = new Map(
+      this.batches()
+        .filter((b) => b.zone !== 'past' && columns.includes(b.queue))
+        .map((b) => [b.id, columns.indexOf(b.queue)] as const),
+    );
+    const of = JSON.stringify([
+      needs.map((l) => [l.from, l.to]),
+      cols.map((c) => [c.left, c.right]),
+      this.allLines(),
+    ]);
+    if (this.worded.of !== of) this.worded = { of, needs: new Set() };
+    const said = this.worded.needs;
+    const open = needs.map((l) => (said.has(`${l.from}>${l.to}`) ? { from: '', to: '' } : l));
+    const key = JSON.stringify([open, [...boxes], cols, texts, back]);
+    if (this.needsRouted?.key !== key)
+      this.needsRouted = {
+        key,
+        ways: routeNeeds(
+          open,
+          boxes,
+          columnOf,
+          cols,
+          texts,
+          back.flatMap((w) => (w ? [w] : [])),
+        ),
+      };
+    const ways = this.needsRouted.ways;
+    if (this.allLines())
+      needs.forEach((l, i) => {
+        if (!ways[i] && columnOf.has(l.to)) said.add(`${l.from}>${l.to}`);
+      });
+    return { ways, words: [...said].join(' ') };
+  }
+  private worded: { readonly of: string; readonly needs: Set<string> } = {
+    of: '',
+    needs: new Set(),
+  };
+  private needsRouted: {
+    readonly key: string;
+    readonly ways: readonly (readonly LinePoint[] | null)[];
+  } | null = null;
+
+  /** B-106: the lines of one batch waited for, together: its ring, its splits, and what each reaches. */
+  private needsOn(
+    needs: readonly DrawnLink[],
+    ways: readonly (readonly LinePoint[] | null)[],
+  ): NeedPath[] {
+    return [...new Set(needs.map((l) => l.from))].flatMap((from): NeedPath[] => {
+      const own = needs.flatMap((l, i) =>
+        l.from === from && ways[i] ? [{ l, way: ways[i] }] : [],
+      );
+      if (!own.length) return [];
+      const nodes = lineNodes(own.map((o) => o.way));
+      return [
+        {
+          key: from,
+          lit: own.some((o) => o.l.strong),
+          start: own[0]!.way[0]!,
+          nodes,
+          lines: own.map(({ l, way }) => ({
+            from: l.from,
+            to: l.to,
+            d: linePath(way, nodes),
+            kind: l.kind,
+            lit: l.strong,
+            role: 'waits',
+          })),
+        },
+      ];
+    });
   }
 
   /** F-033-T55: the ways of the lines that go back, on the cards as drawn, and the x of their upright runs. */
@@ -2956,7 +3129,20 @@ export class BxRiver {
   private routed: { readonly key: string; readonly drawn: RiverLines } | null = null;
 }
 
+type DrawnLink = RiverLink & { readonly strong: boolean };
+
+/** B-106: the line of one batch that is waited for, as drawn: a line for each batch that waits, one way until it splits. */
+interface NeedPath {
+  readonly key: string;
+  readonly lit: boolean;
+  readonly start: LinePoint;
+  readonly nodes: readonly LinePoint[];
+  readonly lines: readonly DependencyLine[];
+}
+
 interface RiverLines {
+  readonly needs: readonly NeedPath[];
+  readonly words: string;
   readonly lines: readonly DependencyLine[];
   readonly returns: readonly ReturnPath[];
   readonly unrouted: string;

@@ -132,7 +132,7 @@ let nextId = 0;
       fill: var(--bx-accent);
     }
     .bx-wg-line[data-role='waits'] .bx-wg-edge {
-      stroke-dasharray: 6 3;
+      stroke-dasharray: var(--bx-dependency-line-dash, 6 3);
     }
     .bx-wg-line[data-dashed] .bx-wg-edge {
       stroke-dasharray: 2 4;

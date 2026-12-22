@@ -92,6 +92,7 @@ Three layers, each read only by the next. Prefix `--bx-`.
 | `--bx-river-gap` | river (`bx-river`) the most gap between queue columns (2.5rem), room for the dependency lines' rail lanes beside each column (F-033-T16) |
 | `--bx-river-column-min`, `--bx-river-gap-min` | river (`bx-river`) the least column width (13rem) and gap (0.75rem): with less room the gaps shrink first, then the columns, then the river scrolls sideways (F-033-T52) |
 | `--bx-river-gap-return` | river (`bx-river`) the least gap between queue columns while a line goes back through one (1.625rem): two lines side by side, a straight run and an arrowhead (F-033-T55) |
+| `--bx-river-gap-needs` | river (`bx-river`) the least gap between queue columns while every dependency line shows (2.25rem): two upright lines 10 px apart, a ring and an arrowhead (B-106) |
 | `--bx-topology-map-height` | topology map (`bx-topology-map`) the map's height (16rem); nodes are placed in percent of its box |
 
 ### Themes

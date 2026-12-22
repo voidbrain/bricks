@@ -55,7 +55,8 @@ export interface BatchBandStep {
 
 /** F-033-T55: what came back to a batch (`fix`), or a step it took or left (`carry`), its words around `what`. */
 export interface BatchBandReturn {
-  readonly kind: 'fix' | 'carry';
+  /** `waits` (B-106): what the batch waits on, where a line has no room. */
+  readonly kind: 'fix' | 'carry' | 'waits';
   readonly before: string;
   readonly what: string;
   readonly after: string;
@@ -295,7 +296,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     <!-- F-033-T55: what came back to this batch, or went on from it. -->
     @for (n of returns(); track $index) {
       <p class="bx-bb-return" [class.bx-sr-only]="n.quiet" [attr.data-kind]="n.kind" [attr.title]="n.title">
-        <span aria-hidden="true">↩</span> {{ n.before }}
+        @if (n.kind !== 'waits') {
+          <span aria-hidden="true">↩</span>
+        }
+        {{ n.before }}
         @if (n.mark) {
           <span aria-hidden="true">{{ n.mark }}</span>&ngsp;
         }
@@ -396,6 +400,9 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-return[data-kind='carry'] {
       color: var(--bx-warn);
+    }
+    .bx-bb-return[data-kind='waits'] {
+      color: var(--bx-text-muted);
     }
     /* F-033-T54: the Stack toggle at the end of the title line, which leaves it room (owner 2026-12-22). */
     .bx-bb-top:has(.bx-bb-stack-toggle) .bx-bb-head {
