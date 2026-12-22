@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-081-T01",
+  "parent": "B-081",
+  "title": "Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable",
+  "goal": "Find why keyboard scroll at 320 px stays at 0 on CI (copy block, B-009 data table) and make it stable",
+  "status": "closed",
+  "acceptance": [
+    "The test passes in 20 consecutive CI shard runs, or the cause is found and fixed (wait for the 320 px layout, or scroll by a key the pre handles); no assertion skipped or loosened",
+    "2026-12-19, closed (derived closing, F-034-T02): #489 merged 2026-12-18 and #509 merged 2026-12-18, on green CI; validation automated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 489,
+      "note": "recorded"
+    },
+    {
+      "pr": 509,
+      "note": "fix"
+    },
+    {
+      "pr": 522,
+      "note": "derived closing 2026-12-19"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

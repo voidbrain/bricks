@@ -2,13 +2,18 @@
   "version": 1,
   "id": "F-043-T03",
   "parent": "F-043",
-  "title": "Board surface: pads on a box, wires pad to pad, a tone per item",
-  "goal": "The board surface draws a wiring diagram: parts with labelled pads, wires from pad to pad, a part marked in a tone such as red for damaged",
-  "status": "planned",
+  "title": "Wiring board: pads and pad-to-pad wires",
+  "goal": "A Wiring board component (working name bx-wiring-board) draws a wiring diagram: parts with labelled pads and wires from pad to pad, on the same board engine as the sketch board of F-054 (board v2 on main), as its own board, not a second version of the sketch board",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Serves blueprints:F-005-T02 (wiring and top views) and the drone view of fpvbuddy:F-027-T02; evaluation question 7; extends the board surface of F-021-T07 (boxes, notes, groups, arrows), which has no pads or tones",
-    "Pads with labels on a box, a wire joins two pads and follows them when a box moves, a tone per box, wire or pad from the theme tokens; the board schema validates them and the operations add and remove them; keyboard and axe pass"
+    "Pads with labels on a part, a wire joins two pads and follows them when a part moves; the wiring board's schema validates them and its operations add and remove them; keyboard and axe pass",
+    "2026-12-15 ~22:00, owner in chat: \"add pads and wires to main's version as a feature... but are they related? shouldn't be different boards? rename the wiring one\". Decision: the wiring diagram is its own board component, bx-wiring-board (\"Wiring board\", working name), built on main's F-054 board engine (one shared canvas, nodes, connectors, pan and zoom, one board-operations API family), not a second \"version 2\" of the sketch board; the tones move to F-043-T04",
+    "Rebuilt from origin/main: queue/ba-1215's boardSurfaceSchemaV2 additions and applyBoardOpsV2 (pad, unpad, disconnect, tone) conflict with main's F-054 board v2 and are not landed; its specs and the bx-board-card wiring sample are reference only. Consumers: 🏗️ Blueprints:F-005-T02 (wiring and top views) and the drone wiring view of FPVBuddy:F-027-T02",
+    "2026-12-15: implemented on queue/s4-1215: bx-wiring-board (surfaces) on the board engine: boardProps and applyBoardOps take a third rules set, 'wiring' (pads on a part's four sides, wires always pad to pad, the operations pad, unpad, disconnect; wiringBoardSchema), the zoom, extent and viewBox shared with bx-board-card in board-view.ts and padPoint in board-lines.ts; keyboard wiring (Enter on a pad, Enter on another part's pad) and a Wiring list text alternative; unit specs committed failing first, a browser test with axe in every theme and mode, a catalogue demo (an invented flight controller, 4-in-1 ESC and battery lead), a style-guide row and a changelog fragment. Tones stay F-043-T04. Needs bricks#437 landed first (it carries #437's record commits)",
+    "2026-12-17 review (design-reviewer, #442): the wiring list is a bx-disclosure, not a hand-built <details> (#421's ui-roles check); NITs left: pads come after all parts in Tab order; literal 32px/2px as in board-card.",
+    "2026-12-21, closed (closing sweep): #227 (CI run 48614777936), #437 (CI run 49697577307), #442 (CI run 50174847660) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,12 +35,12 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 2.5 h to 1.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
-    "reviewed": "2026-12-13",
-    "agentHours": 1.5,
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 2.5 h to 1.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement. Re-estimated 2026-12-15 from 1.5 h to 2 h at the owner's \"different boards\" decision: a new board component on main's engine instead of an addition to the sketch board, tones split out to F-043-T04 (0.5 h). Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
-    "estimateAgentHours": 1.5
+    "estimateAgentHours": 2
   },
   "areas": [
     "adoption"
@@ -44,6 +49,18 @@
     {
       "pr": 227,
       "note": "planned"
+    },
+    {
+      "pr": 437,
+      "note": "owner answer 2026-12-15"
+    },
+    {
+      "pr": 442,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

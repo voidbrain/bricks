@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-084-T04",
+  "parent": "B-084",
+  "title": "Measure the catalogue shard CI median from a CI report and count ten train runs within budget",
+  "goal": "Measure the catalogue shard CI median from a CI report and count ten train runs within budget",
+  "status": "planned",
+  "acceptance": [
+    "Item (4) moved from B-084-T03 on 2026-12-19: the CI median per catalogue shard under 12 s is measured from a CI report (not a local run) and recorded in B-084, and ten consecutive train runs within budget are counted with their run ids"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-19",
+    "agentHours": 0.5
+  },
+  "category": "evaluation",
+  "prs": [
+    {
+      "pr": 597,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

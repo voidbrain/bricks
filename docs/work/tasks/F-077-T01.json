@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-077-T01",
+  "parent": "F-077",
+  "title": "bx-input and bx-select hold numbers and empty values; bx-input takes inputMode",
+  "goal": "bx-input and bx-select hold numbers and empty values; bx-input takes inputMode",
+  "status": "closed",
+  "acceptance": [
+    "A number bx-input bound to a number or null gives a number, or null when emptied (strings stay strings), `inputMode` sets the keypad, bx-select options take number and null values; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog",
+    "2026-12-15, implemented on branch queue/bn-1215, #419: bx-input number values (number or null) and inputMode; bx-select number and null option values (SelectValue); catalogue demo, unit tests in forms.spec.ts, browser test with axe in every theme; style guide and changelog.",
+    "2026-12-21, closed (closing sweep): #419 (CI run 49946731238) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.36.0 (release run 50164163994)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 419,
+      "note": "recorded"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

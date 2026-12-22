@@ -4,11 +4,13 @@
   "parent": "F-057",
   "title": "bx-sparkline: a small trend line of recent samples, no axes",
   "goal": "Show a recent trend in a small space, for bx-usage-meter and any tile",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "bx-sparkline: an SVG polyline of up to a few hundred numeric samples (oldest first), optional fixed min and max (else from the data), a gap for a null sample, the line in a token colour with an optional fill below; no axes, labels or table; height from an input (default 24 px), width fills its container",
     "Accessible: role img with a label the host gives and a short summary (latest, min, max) in its description; no motion, so reduced motion needs nothing; drawing a new sample redraws only the path",
-    "Unit and browser tests, axe clean in every theme, catalogue demo; reuses chart-base scaling where it fits instead of a second scale helper"
+    "Unit and browser tests, axe clean in every theme, catalogue demo; reuses chart-base scaling where it fits instead of a second scale helper",
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (queue B), spec committed failing first: `bx-sparkline` and `sparklinePaths` (reuses chart-base `linearScale`, `chartToneColor`, `formatChartNumber`); unit tests (paths, gap, fill, flat and empty, role img, label, description, fixed min and max, same path element on a new sample); browser test (named image as wide as its box, 24 px, gap, fill, axe in every theme); catalogue Sparkline demo; CHANGELOG; STYLE-GUIDE row",
+    "2026-12-21, closed (closing sweep): #323 (CI run 49198006903), #416 (CI run 50230674113) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,16 +28,24 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed: a small SVG part beside the existing bx-line-chart. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed: a small SVG part beside the existing bx-line-chart. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 323,
       "note": "recorded"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

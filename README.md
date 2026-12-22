@@ -9,10 +9,13 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | Entry point | Holds |
 |---|---|
 | `@voidbrain/bricks/tokens` | the token names (`SEMANTIC_TOKENS`, `COMPONENT_TOKENS`, `cssVar`); CSS in `@voidbrain/bricks/styles/tokens.css` |
-| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`, `hobo`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
+| `@voidbrain/bricks/themes` | `THEMES` (`base`, `plain`, `eva`, `simple`, `blueprint`, `hobo`), `MODES`, `ACCENTS`, `applyTheme` and `applyThemeChoice`; CSS in `@voidbrain/bricks/styles/themes/<name>.css` |
 | `@voidbrain/bricks/foundations` | type and spacing scales; focus and motion in `@voidbrain/bricks/styles/foundations.css` |
 | `@voidbrain/bricks/live` | framework-free live-view helpers (`setText`, `setAttr`, `patchKeyedRows`, `createLiveView`) |
 | `@voidbrain/bricks/components` | the components (`bx-*`): form controls, buttons, lists and menus, charts, the batch river, calendar, gantt and work graph, chat and dialogs; the full list is the [style guide's Components table](docs/STYLE-GUIDE.md#components) and the catalogue (`npm start`) |
+| `@voidbrain/bricks/terminal` | the terminal view on xterm.js, apart from `components` so a project without xterm builds; it needs the optional peers `@xterm/xterm` and `@xterm/addon-fit` and `@voidbrain/bricks/styles/terminal.css` |
+| `@voidbrain/bricks/code-view` | the code view and diff on Monaco, loaded lazily, apart from `components` so a project without Monaco builds; it needs the optional peer `monaco-editor` and Monaco's stylesheet served as `monaco-editor.css` |
+| `@voidbrain/bricks/model-viewer` | the 3D preview of STL, 3MF and GLB part files on three.js, loaded lazily, apart from `components` so a project without three.js builds; it needs the optional peer `three`, and `@types/three` (a dev dependency) for its types |
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
 | `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
@@ -24,11 +27,34 @@ Using it in a project (once published on npm, F-004):
 @import '@voidbrain/bricks/styles/bricks.css';
 ```
 
+The terminal only: it comes from `@voidbrain/bricks/terminal`, and xterm.js is an optional peer, so an app using it installs xterm and imports its styles too.
+
+```sh
+npm install @xterm/xterm @xterm/addon-fit
+```
+
+```css
+@import '@voidbrain/bricks/styles/terminal.css';
+```
+
+The code view only: it comes from `@voidbrain/bricks/code-view`, and `monaco-editor` is an optional peer. The app serves Monaco's stylesheet beside its pages, out of its first load (`angular.json`, the build's options); the view links it when it first renders. Monaco keeps one theme for the whole page and the view sets it, so another Monaco editor on the same page takes the view's theme; an app's own `MonacoEnvironment` (its editor worker) is kept.
+
+```sh
+npm install monaco-editor
+```
+
+```json
+"styles": [{ "input": "node_modules/monaco-editor/min/vs/editor/editor.main.css", "bundleName": "monaco-editor", "inject": false }],
+"loader": { ".ttf": "empty" }
+```
+
 ```html
 <body data-bx-theme="eva" data-bx-mode="light" data-bx-accent="blue">
   <bx-surface [surface]="payload" (rejected)="log($event)" (checklistToggle)="save($event)" />
 </body>
 ```
+
+A new Angular project starts from the [app shell](docs/adoption/app-shell.md): the version to install, the styles to load, the theme root, the layout parts and a start example to copy.
 
 ## Run it
 

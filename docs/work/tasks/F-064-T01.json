@@ -4,9 +4,10 @@
   "parent": "F-064",
   "title": "Document and ship the app shell a new Angular project starts from (version, layout, theme tokens)",
   "goal": "Document and ship the app shell a new Angular project starts from (version, layout, theme tokens)",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "A documented app shell (Bricks version, layout parts, theme tokens) with a minimal start example a new Angular project copies or installs, named in the package docs; Harness's Angular add-on step (project-harness:F-142) can install it from that document"
+    "A documented app shell (Bricks version, layout parts, theme tokens) with a minimal start example a new Angular project copies or installs, named in the package docs; Harness's Angular add-on step (project-harness:F-142) can install it from that document",
+    "2026-12-16, closed (derived closing, F-034-T02): #342 merged 2026-12-14, #413 merged 2026-12-15, and #439 merged 2026-12-16, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,13 +28,21 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 342,
       "note": "recorded"
+    },
+    {
+      "pr": 413,
+      "note": "implementation"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
     }
   ],
   "areas": [

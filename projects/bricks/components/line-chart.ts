@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  booleanAttribute,
   computed,
   input,
   linkedSignal,
@@ -17,6 +18,7 @@ import {
   type ChartTone,
   chartToneColor,
   formatChartNumber,
+  formatChartStamp,
   formatChartTime,
   linearDomain,
   linearScale,
@@ -30,7 +32,8 @@ import {
 
 export interface LineChartPoint {
   readonly x: number;
-  readonly y: number;
+  /** `null` is a missing value: the line breaks there, no marker, and the data table says `emptyText`. */
+  readonly y: number | null;
   readonly label?: string;
 }
 
@@ -61,6 +64,11 @@ export interface LineChartSelection {
   readonly y: number;
 }
 
+/** A point with a value; a gap (`y: null`) is never drawn. */
+type ValuePoint = LineChartPoint & { readonly y: number };
+
+const hasValue = (p: LineChartPoint): p is ValuePoint => p.y !== null;
+
 interface RenderedPoint {
   readonly flatIndex: number;
   readonly seriesName: string;
@@ -86,7 +94,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
  * Plain-SVG line chart (`bx-line-chart`, F-014-T03): one or more series over a number or time axis
  * (UTC by default, `timeZone="local"` for the viewer's zone, F-016-T01), optional target bands and vertical
  * markers, non-colour series dashes and point shapes, roving keyboard focus across points, `<title>` + `<desc>`,
- * and a `<bx-disclosure>` data-table fallback.
+ * and a `<bx-disclosure>` data-table fallback. A point with `y: null` is a gap: the line breaks there (F-081-T01).
  */
 @Component({
   selector: 'bx-line-chart',
@@ -107,7 +115,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
     >
       @if (model(); as m) {
         <svg
-          class="svg"
+          class="bx-chart-svg"
           [attr.viewBox]="'0 0 ' + viewWidth + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
@@ -118,7 +126,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
 
           @for (b of m.bands; track $index) {
             <rect
-              class="band"
+              class="bx-chart-band"
               [attr.x]="b.x"
               [attr.y]="b.y"
               [attr.width]="b.w"
@@ -126,7 +134,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               [style.--band-color]="b.color"
             />
             <line
-              class="band-edge"
+              class="bx-chart-band-edge"
               [attr.x1]="b.x"
               [attr.x2]="b.x + b.w"
               [attr.y1]="b.y"
@@ -134,7 +142,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               [style.stroke]="b.color"
             />
             <line
-              class="band-edge"
+              class="bx-chart-band-edge"
               [attr.x1]="b.x"
               [attr.x2]="b.x + b.w"
               [attr.y1]="b.y + b.h"
@@ -145,20 +153,20 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
 
           @for (t of m.yTicks; track $index) {
             <line
-              class="grid"
+              class="bx-chart-grid"
               [attr.x1]="pad.l"
               [attr.x2]="viewWidth - pad.r"
               [attr.y1]="t.y"
               [attr.y2]="t.y"
             />
-            <text class="tick" [attr.x]="pad.l - 6" [attr.y]="t.y + 4" text-anchor="end">
+            <text class="bx-chart-tick" [attr.x]="pad.l - 6" [attr.y]="t.y + 4" text-anchor="end">
               {{ t.text }}
             </text>
           }
 
           @for (mk of m.markers; track $index) {
             <line
-              class="marker"
+              class="bx-chart-marker"
               [attr.x1]="mk.x"
               [attr.x2]="mk.x"
               [attr.y1]="pad.t"
@@ -171,7 +179,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
           @for (s of m.lines; track s.key) {
             @if (s.path) {
               <path
-                class="line"
+                class="bx-chart-line"
                 [attr.d]="s.path"
                 [style.stroke]="s.color"
                 [attr.stroke-dasharray]="s.dash || null"
@@ -182,7 +190,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
           @for (p of m.points; track p.flatIndex) {
             <g
               #datumEl
-              class="datum"
+              class="bx-chart-datum"
               role="button"
               [attr.tabindex]="tabStopIndex() === p.flatIndex ? 0 : -1"
               [attr.aria-label]="p.ariaLabel"
@@ -194,11 +202,11 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               (click)="selectPoint(p)"
               (keydown)="onKey($event, p)"
             >
-              <circle class="hit" [attr.cx]="p.cx" [attr.cy]="p.cy" r="10" />
+              <circle class="bx-chart-hit" [attr.cx]="p.cx" [attr.cy]="p.cy" r="10" />
               @switch (p.shape) {
                 @case ('square') {
                   <rect
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.x]="p.cx - 3.5"
                     [attr.y]="p.cy - 3.5"
                     width="7"
@@ -208,21 +216,21 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
                 }
                 @case ('diamond') {
                   <polygon
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.points]="diamondPoints(p.cx, p.cy, 4.5)"
                     [style.fill]="p.color"
                   />
                 }
                 @case ('triangle') {
                   <polygon
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.points]="trianglePoints(p.cx, p.cy, 4.5)"
                     [style.fill]="p.color"
                   />
                 }
                 @default {
                   <circle
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.cx]="p.cx"
                     [attr.cy]="p.cy"
                     r="3.5"
@@ -233,10 +241,10 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
             </g>
           }
 
-          <text class="tick" [attr.x]="pad.l" [attr.y]="m.h - 6">{{ m.xStart }}</text>
+          <text class="bx-chart-tick" [attr.x]="pad.l" [attr.y]="m.h - 6">{{ m.xStart }}</text>
           @if (m.xMid) {
             <text
-              class="tick"
+              class="bx-chart-tick"
               [attr.x]="(pad.l + viewWidth - pad.r) / 2"
               [attr.y]="m.h - 6"
               text-anchor="middle"
@@ -244,7 +252,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               {{ m.xMid }}
             </text>
           }
-          <text class="tick" [attr.x]="viewWidth - pad.r" [attr.y]="m.h - 6" text-anchor="end">
+          <text class="bx-chart-tick" [attr.x]="viewWidth - pad.r" [attr.y]="m.h - 6" text-anchor="end">
             {{ m.xEnd }}
           </text>
         </svg>
@@ -256,7 +264,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
       display: block;
       min-inline-size: 0;
     }
-    .svg {
+    .bx-chart-svg {
       display: block;
       inline-size: 100%;
       block-size: auto;
@@ -264,52 +272,52 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
       border: var(--bx-line-width) solid var(--bx-chart-border);
       border-radius: var(--bx-chart-radius);
     }
-    .band {
+    .bx-chart-band {
       fill: color-mix(in srgb, var(--band-color) var(--bx-chart-band-tint), transparent);
     }
-    .band-edge {
+    .bx-chart-band-edge {
       stroke-dasharray: 4 4;
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .grid {
+    .bx-chart-grid {
       stroke: var(--bx-chart-grid);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .marker {
+    .bx-chart-marker {
       stroke: var(--bx-chart-axis);
       stroke-dasharray: 3 3;
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick {
+    .bx-chart-tick {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-sm);
       font-family: var(--bx-font);
     }
-    .line {
+    .bx-chart-line {
       fill: none;
       stroke-width: 2;
       vector-effect: non-scaling-stroke;
     }
-    .datum {
+    .bx-chart-datum {
       cursor: pointer;
       outline: none;
     }
-    .hit {
+    .bx-chart-hit {
       fill: transparent;
     }
-    .glyph {
+    .bx-chart-glyph {
       stroke: var(--bx-chart-bg);
       stroke-width: 1.5;
     }
-    .datum[data-hovered] .hit {
+    .bx-chart-datum[data-hovered] .bx-chart-hit {
       stroke: var(--bx-chart-axis);
       stroke-width: 1;
     }
-    .datum:focus-visible .hit,
-    .datum:focus .hit {
+    .bx-chart-datum:focus-visible .bx-chart-hit,
+    .bx-chart-datum:focus .bx-chart-hit {
       stroke: var(--bx-focus);
       stroke-width: var(--bx-focus-width);
     }
@@ -323,12 +331,18 @@ export class BxLineChart {
   readonly axisMode = input<'number' | 'time'>('number');
   /** The zone a time axis reads: UTC (default) or the viewer's local zone; the data is never shifted. */
   readonly timeZone = input<ChartTimeZone>('utc');
+  /**
+   * F-069-T01: on a time axis, label each point (its name, the readout and the data table) with the full date and
+   * time, `YYYY-MM-DD HH:mm` in `timeZone`, whatever the span; the axis ticks keep their short labels. Off by default.
+   */
+  readonly fullPointTime = input(false, { transform: booleanAttribute });
   readonly series = input<readonly LineChartSeries[]>([]);
   readonly bands = input<readonly LineChartBand[]>([]);
   readonly markers = input<readonly LineChartMarker[]>([]);
   readonly domainX = input<readonly [number, number] | null>(null);
   readonly domainY = input<readonly [number, number] | null>(null);
   readonly height = input(200, { transform: (v: unknown) => numberAttribute(v, 200) });
+  /** Said when nothing can be drawn, and in the data table for a missing point (`y: null`). */
   readonly emptyText = input('No data');
   readonly tableLabel = input('Data table');
   readonly legendLabel = input('Series');
@@ -348,6 +362,13 @@ export class BxLineChart {
     return this.axisMode() === 'time'
       ? formatChartTime(x, span, this.timeZone())
       : formatChartNumber(x);
+  }
+
+  /** A point's own x label: the full date and time when `fullPointTime` is on a time axis. */
+  private formatPointX(x: number, span: number): string {
+    return this.axisMode() === 'time' && this.fullPointTime()
+      ? formatChartStamp(x, this.timeZone())
+      : this.formatX(x, span);
   }
 
   private formatY(y: number): string {
@@ -370,16 +391,18 @@ export class BxLineChart {
     const raw = this.series()
       .map((s) => ({
         ...s,
-        points: s.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
+        points: s.points.filter(
+          (p) => Number.isFinite(p.x) && (p.y === null || Number.isFinite(p.y)),
+        ),
       }))
-      .filter((s) => s.points.length > 0);
+      .filter((s) => s.points.some(hasValue));
     return raw.map((s, idx) => ({
       ...s,
       key: s.id ?? `${idx}-${s.name}`,
       tone: seriesTone(idx, s.tone),
       dash: seriesDash(idx, raw.length),
       shape: seriesShape(idx),
-      last: s.points.at(-1)!,
+      last: s.points.filter(hasValue).at(-1)!,
     }));
   });
 
@@ -409,7 +432,7 @@ export class BxLineChart {
       );
     });
     const allY = [
-      ...cleaned.flatMap((s) => s.points.map((p) => p.y)),
+      ...cleaned.flatMap((s) => s.points.filter(hasValue).map((p) => p.y)),
       ...visibleBands.flatMap((b) => [b.min, b.max]),
     ];
     const yAxis = niceLinearTicks(validDomain(this.domainY()) ?? linearDomain(allY), 4, {
@@ -424,14 +447,23 @@ export class BxLineChart {
     let flatIndex = 0;
     const lines = cleaned.map((s) => {
       const color = chartToneColor(s.tone);
-      const path =
-        s.points.length >= 2
-          ? s.points
-              .map((p, i) => `${i ? 'L' : 'M'}${scaleX(p.x).toFixed(1)},${scaleY(p.y).toFixed(1)}`)
-              .join('')
-          : '';
+      // A null point ends a run; each run of two or more points is one subpath.
+      const runs: ValuePoint[][] = [[]];
       for (const p of s.points) {
-        const xLabel = p.label ?? this.formatX(p.x, xSpan);
+        if (hasValue(p)) runs.at(-1)!.push(p);
+        else runs.push([]);
+      }
+      const path = runs
+        .filter((run) => run.length >= 2)
+        .map((run) =>
+          run
+            .map((p, i) => `${i ? 'L' : 'M'}${scaleX(p.x).toFixed(1)},${scaleY(p.y).toFixed(1)}`)
+            .join(''),
+        )
+        .join('');
+      const valued = s.points.filter(hasValue);
+      for (const p of valued) {
+        const xLabel = p.label ?? this.formatPointX(p.x, xSpan);
         const yLabel = this.formatY(p.y);
         points.push({
           flatIndex: flatIndex++,
@@ -449,7 +481,7 @@ export class BxLineChart {
         key: s.key,
         name: s.name,
         points: s.points,
-        count: s.points.length,
+        count: valued.length,
         tone: s.tone,
         color,
         dash: s.dash,
@@ -563,8 +595,8 @@ export class BxLineChart {
     const headers = multi ? [this.legendLabel(), this.xHeader(), yHead] : [this.xHeader(), yHead];
     const rows = m.lines.flatMap((l) =>
       l.points.map((p) => {
-        const xText = p.label ?? this.formatX(p.x, m.xSpan);
-        const yText = formatChartNumber(p.y);
+        const xText = p.label ?? this.formatPointX(p.x, m.xSpan);
+        const yText = p.y === null ? this.emptyText() : formatChartNumber(p.y);
         return multi ? [l.name, xText, yText] : [xText, yText];
       }),
     );

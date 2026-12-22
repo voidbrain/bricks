@@ -97,7 +97,7 @@ async function card() {
   const fixture = TestBed.createComponent(CardHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const send = () => el.querySelector<HTMLButtonElement>('bx-button.send button')!;
+  const send = () => el.querySelector<HTMLButtonElement>('bx-button.bx-order-card-send button')!;
   return { fixture, el, host: fixture.componentInstance, send };
 }
 
@@ -107,9 +107,13 @@ describe('order card (F-021-T03)', () => {
     expect(el.querySelector('bx-sortable-list ul')?.getAttribute('aria-label')).toBe(
       'Put tonight’s steps in order',
     );
-    el.querySelector<HTMLButtonElement>('.item[data-item-id="docs"] .move-up')!.click();
+    el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="docs"] .bx-sortable-list-move-up',
+    )!.click();
     await fixture.whenStable();
-    const grip = el.querySelector<HTMLButtonElement>('.item[data-item-id="relay"] .handle')!;
+    const grip = el.querySelector<HTMLButtonElement>(
+      '.bx-sortable-list-item[data-item-id="relay"] .bx-sortable-list-handle',
+    )!;
     for (const k of [' ', 'ArrowDown', ' '])
       grip.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
     await fixture.whenStable();
@@ -136,7 +140,7 @@ describe('order card (F-021-T03)', () => {
     );
     await fixture.whenStable();
     expect(send().textContent?.trim()).toBe('Invia');
-    expect(el.querySelector('.handle')?.getAttribute('aria-label')).toBe(
+    expect(el.querySelector('.bx-sortable-list-handle')?.getAttribute('aria-label')).toBe(
       'Riordina <img src=x onerror=alert(1)>',
     );
     expect(el.querySelector('img')).toBeNull();
@@ -165,7 +169,7 @@ describe('bx-surface order (F-021-T03)', () => {
     const fixture = TestBed.createComponent(RendererHost);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    el.querySelector<HTMLButtonElement>('bx-button.send button')!.click();
+    el.querySelector<HTMLButtonElement>('bx-button.bx-order-card-send button')!.click();
     expect(fixture.componentInstance.answers).toEqual([
       { component: 'nerv-order-card', answer: { order: ['relay', 'garden', 'docs'] } },
     ]);

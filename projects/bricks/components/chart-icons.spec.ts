@@ -41,7 +41,9 @@ describe('category icons on column charts (F-023-T01)', () => {
   it('draws a bar category icon unrotated under its column, named on hover, and keeps the name elsewhere', async () => {
     const { el } = await render();
     const chart = el.querySelector('bx-bar-chart')!;
-    const icons = [...chart.querySelectorAll<SVGTextElement>('g.datum text.icon')];
+    const icons = [
+      ...chart.querySelectorAll<SVGTextElement>('g.bx-chart-datum text.bx-chart-icon'),
+    ];
     expect(icons.map((t) => t.firstChild?.textContent?.trim())).toEqual(['🅰', '🅱']);
     for (const t of icons) {
       expect(t.getAttribute('transform')).toBeNull();
@@ -49,10 +51,10 @@ describe('category icons on column charts (F-023-T01)', () => {
     }
     expect(icons.map((t) => t.querySelector('title')?.textContent)).toEqual(['Alpha', 'Beta']);
     // a category without an icon shows its name as before
-    const cats = [...chart.querySelectorAll<SVGTextElement>('g.datum text.cat')];
+    const cats = [...chart.querySelectorAll<SVGTextElement>('g.bx-chart-datum text.bx-chart-cat')];
     expect(cats.map((t) => t.textContent?.trim())).toEqual(['Docs']);
     // the name stays the accessible name and in the table
-    const datums = [...chart.querySelectorAll('g.datum')];
+    const datums = [...chart.querySelectorAll('g.bx-chart-datum')];
     expect(datums[0]!.getAttribute('aria-label')).toBe('Alpha: 3');
     const cells = [...chart.querySelectorAll('table td, table th')].map((c) =>
       c.textContent?.trim(),
@@ -65,31 +67,35 @@ describe('category icons on column charts (F-023-T01)', () => {
     const { el, fixture, host } = await render();
     const chart = el.querySelector('bx-bar-chart')!;
     const height = () =>
-      Number(chart.querySelector('svg.svg')!.getAttribute('viewBox')!.split(' ')[3]);
+      Number(chart.querySelector('svg.bx-chart-svg')!.getAttribute('viewBox')!.split(' ')[3]);
     const withName = height();
     host.bars.set([
       { label: 'Alpha', value: 3, icon: '🅰' },
       { label: 'Beta', value: 2, icon: '🅱' },
     ]);
     await fixture.whenStable();
-    expect(chart.querySelector('text.cat')).toBeNull();
+    expect(chart.querySelector('text.bx-chart-cat')).toBeNull();
     expect(height()).toBeLessThanOrEqual(withName);
     host.orientation.set('horizontal');
     await fixture.whenStable();
-    expect(chart.querySelector('text.icon')).toBeNull();
+    expect(chart.querySelector('text.bx-chart-icon')).toBeNull();
     expect(
-      [...chart.querySelectorAll('g.datum text.tick')].map((t) => t.textContent?.trim()),
+      [...chart.querySelectorAll('g.bx-chart-datum text.bx-chart-tick')].map((t) =>
+        t.textContent?.trim(),
+      ),
     ).toEqual(['Alpha', 'Beta']);
   });
 
   it('draws the stacked chart category icons from categoryIcons, named on hover', async () => {
     const { el } = await render();
     const chart = el.querySelector('bx-stacked-bar-chart')!;
-    const icons = [...chart.querySelectorAll<SVGTextElement>('svg.svg > text.icon')];
+    const icons = [
+      ...chart.querySelectorAll<SVGTextElement>('svg.bx-chart-svg > text.bx-chart-icon'),
+    ];
     expect(icons.map((t) => t.firstChild?.textContent?.trim())).toEqual(['🅰', '🅱']);
     expect(icons.map((t) => t.querySelector('title')?.textContent)).toEqual(['Alpha', 'Beta']);
     expect(icons.every((t) => t.getAttribute('transform') === null)).toBe(true);
-    expect(chart.querySelector('svg.svg > text.cat')).toBeNull();
+    expect(chart.querySelector('svg.bx-chart-svg > text.bx-chart-cat')).toBeNull();
     const cells = [...chart.querySelectorAll('table td, table th')].map((c) =>
       c.textContent?.trim(),
     );

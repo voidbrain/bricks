@@ -84,19 +84,29 @@ describe('bx-timeline', () => {
     const time = first.querySelector('time')!;
     expect(time.textContent).toBe('09:30');
     expect(time.getAttribute('datetime')).toBe('2026-11-26T09:30');
-    expect(first.querySelector('.head bx-badge')?.textContent?.trim()).toBe('Reminder');
-    expect(first.querySelector('.body')?.textContent?.trim()).toBe('Water the basil');
-    expect(first.querySelector('.detail')?.textContent).toBe('in 2 hours');
-    expect(first.querySelector('.actions bx-button')?.textContent?.trim()).toBe('Edit');
-    expect(first.querySelector('.marker')?.getAttribute('aria-hidden')).toBe('true');
+    expect(first.querySelector('.bx-timeline-item-head bx-badge')?.textContent?.trim()).toBe(
+      'Reminder',
+    );
+    expect(first.querySelector('.bx-timeline-item-body')?.textContent?.trim()).toBe(
+      'Water the basil',
+    );
+    expect(first.querySelector('.bx-timeline-item-detail')?.textContent).toBe('in 2 hours');
+    expect(first.querySelector('.bx-timeline-item-actions bx-button')?.textContent?.trim()).toBe(
+      'Edit',
+    );
+    expect(first.querySelector('.bx-timeline-item-marker')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
   });
 
   it('renders text as text, leaves out an empty detail and an unset datetime and label', async () => {
     const { el } = await render();
     const second = el.querySelectorAll('#tl bx-timeline-item')[1]!;
-    expect(second.querySelector('.body b')).toBeNull();
-    expect(second.querySelector('.body')?.textContent?.trim()).toBe('<b>not bold</b>');
-    expect(second.querySelector('.detail')).toBeNull();
+    expect(second.querySelector('.bx-timeline-item-body b')).toBeNull();
+    expect(second.querySelector('.bx-timeline-item-body')?.textContent?.trim()).toBe(
+      '<b>not bold</b>',
+    );
+    expect(second.querySelector('.bx-timeline-item-detail')).toBeNull();
     expect(second.getAttribute('data-tone')).toBe('info');
     const plain = el.querySelector('#plain')!;
     expect(plain.hasAttribute('aria-label')).toBe(false);
@@ -113,7 +123,7 @@ describe('bx-timeline', () => {
     await fixture.whenStable();
     const after = el.querySelectorAll('#tl bx-timeline-item')[0];
     expect(after).toBe(before);
-    expect(after!.querySelector('.detail')?.textContent).toBe('in 1 hour');
+    expect(after!.querySelector('.bx-timeline-item-detail')?.textContent).toBe('in 1 hour');
   });
 });
 
@@ -134,7 +144,7 @@ describe('bx-avatar', () => {
     av.querySelector('img')!.dispatchEvent(new Event('error'));
     await fixture.whenStable();
     expect(av.querySelector('img')).toBeNull();
-    expect(av.querySelector('.initials')?.textContent).toBe('AL');
+    expect(av.querySelector('.bx-avatar-initials')?.textContent).toBe('AL');
     expect(av.getAttribute('role')).toBe('img');
     expect(av.getAttribute('aria-label')).toBe('Ada Lovelace');
     fixture.componentInstance.src.set(PIXEL + '#2');
@@ -145,8 +155,8 @@ describe('bx-avatar', () => {
   it('shows up to two initials as a named image, or hides itself when decorative', async () => {
     const { el } = await render();
     const initials = el.querySelector('#initials')!;
-    expect(initials.querySelector('.initials')?.textContent).toBe('AL');
-    expect(initials.querySelector('.initials')?.getAttribute('aria-hidden')).toBe('true');
+    expect(initials.querySelector('.bx-avatar-initials')?.textContent).toBe('AL');
+    expect(initials.querySelector('.bx-avatar-initials')?.getAttribute('aria-hidden')).toBe('true');
     expect(initials.getAttribute('role')).toBe('img');
     expect(initials.getAttribute('data-size')).toBe('md');
     const deco = el.querySelector('#deco')!;

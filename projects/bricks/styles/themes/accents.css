@@ -76,6 +76,7 @@
   --bx-series-orange: #c7c7c7;
   --bx-series-blue: #9e9e9e;
   --bx-series-violet: #858585;
+  --bx-series-neutral: #dedede;
   font-variant-emoji: text;
 }
 :is([data-bx-theme='simple'], [data-bx-theme='eva'])[data-bx-accent='mono'][data-bx-mode='light'] {
@@ -91,6 +92,7 @@
   --bx-series-orange: #333333;
   --bx-series-blue: #525252;
   --bx-series-violet: #6b6b6b;
+  --bx-series-neutral: #474747;
 }
 /* Simple's own surfaces, border and text are tinted literals: mono replaces them with greys too. */
 [data-bx-theme='simple'][data-bx-accent='mono'] {

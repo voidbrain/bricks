@@ -45,19 +45,19 @@ interface ChoiceOption {
   template: `
     @let v = view();
     <bx-card [label]="v.title">
-      <h3 class="title">{{ v.title }}</h3>
-      <p class="prompt" [id]="promptId">{{ v.prompt }}</p>
+      <h3 class="bx-image-choice-card-title">{{ v.title }}</h3>
+      <p class="bx-image-choice-card-prompt" [id]="promptId">{{ v.prompt }}</p>
       @if (v.valid) {
         <div
-          class="choices"
+          class="bx-image-choice-card-choices"
           role="radiogroup"
           [attr.aria-label]="v.title"
           [attr.aria-describedby]="promptId"
         >
           @for (option of options(); track option.key) {
             <div
-              class="candidate"
-              [class.none]="option.candidate === null"
+              class="bx-image-choice-card-candidate"
+              [class.bx-image-choice-card-none]="option.candidate === null"
               role="radio"
               [attr.aria-checked]="isSelected(option.key)"
               [attr.data-key]="option.key"
@@ -67,21 +67,21 @@ interface ChoiceOption {
             >
               @if (option.candidate; as c) {
                 <img [src]="c.imageUrl" [alt]="c.alt" loading="lazy" />
-                <span class="caption">{{ meta(c) }}</span>
+                <span class="bx-image-choice-card-caption">{{ meta(c) }}</span>
                 @if (c.sourceUrl) {
-                  <span class="source-url">{{ c.sourceUrl }}</span>
+                  <span class="bx-image-choice-card-source-url">{{ c.sourceUrl }}</span>
                 }
               } @else {
-                <span class="none-label">{{ noneLabel() }}</span>
+                <span class="bx-image-choice-card-none-label">{{ noneLabel() }}</span>
               }
               @if (isSelected(option.key)) {
-                <span class="mark" aria-hidden="true"><bx-icon name="check" /></span>
+                <span class="bx-image-choice-card-mark" aria-hidden="true"><bx-icon name="check" /></span>
               }
             </div>
           }
         </div>
       } @else {
-        <p class="invalid">Invalid surface</p>
+        <p class="bx-image-choice-card-invalid">Invalid surface</p>
       }
     </bx-card>
   `,
@@ -90,22 +90,22 @@ interface ChoiceOption {
       display: block;
       min-inline-size: 0;
     }
-    .title {
+    .bx-image-choice-card-title {
       margin: 0;
       font-size: var(--bx-font-size-xl);
       font-weight: var(--bx-font-weight-medium);
     }
-    .prompt {
+    .bx-image-choice-card-prompt {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-md);
     }
-    .choices {
+    .bx-image-choice-card-choices {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
       gap: var(--bx-space-3);
     }
-    .candidate {
+    .bx-image-choice-card-candidate {
       position: relative;
       display: flex;
       flex-direction: column;
@@ -117,15 +117,15 @@ interface ChoiceOption {
       cursor: pointer;
       transition: border-color var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .candidate[aria-checked='true'] {
+    .bx-image-choice-card-candidate[aria-checked='true'] {
       border-color: var(--bx-accent);
     }
-    .candidate.none {
+    .bx-image-choice-card-candidate.bx-image-choice-card-none {
       align-items: center;
       justify-content: center;
       min-block-size: 6rem;
     }
-    .mark {
+    .bx-image-choice-card-mark {
       position: absolute;
       inset-block-start: var(--bx-space-1);
       inset-inline-end: var(--bx-space-1);
@@ -145,22 +145,22 @@ interface ChoiceOption {
       border-radius: var(--bx-radius-sm);
       background: var(--bx-surface);
     }
-    .caption,
-    .source-url {
+    .bx-image-choice-card-caption,
+    .bx-image-choice-card-source-url {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
     }
-    .none-label {
+    .bx-image-choice-card-none-label {
       font-size: var(--bx-font-size-md);
       text-align: center;
     }
-    .invalid {
+    .bx-image-choice-card-invalid {
       margin: 0;
       color: var(--bx-text-muted);
     }
     @media (prefers-reduced-motion: reduce) {
-      .candidate {
+      .bx-image-choice-card-candidate {
         transition: none;
       }
     }

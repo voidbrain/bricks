@@ -18,7 +18,14 @@ export interface DependencyLine {
   readonly toName?: string;
   /** F-017-T27: a kind the host draws apart (order lines): dotted, so it does not read as a dependency. */
   readonly dashed?: boolean;
+  /** F-017-T29: the line's tone: its token, weight or dash and arrowhead, and its word after the name. */
+  readonly tone?: DependencyLineTone | null;
 }
+
+/** F-017-T29: `ok` in --bx-ok, `decision` in --bx-warn, `dim` in --bx-text-muted, `faded` in --bx-border. */
+export type DependencyLineTone = 'ok' | 'decision' | 'dim' | 'faded';
+
+const TONES: readonly DependencyLineTone[] = ['ok', 'decision', 'dim', 'faded'];
 
 let nextId = 0;
 
@@ -54,6 +61,19 @@ let nextId = 0;
       >
         <svg:path d="M 0 1 L 10 5 L 0 9 z" class="bx-wg-arrow-crit" />
       </svg:marker>
+      @for (t of tones; track t) {
+        <svg:marker
+          [attr.id]="arrowId + '-' + t"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <svg:path d="M 0 1 L 10 5 L 0 9 z" [attr.class]="'bx-wg-arrow-' + t" />
+        </svg:marker>
+      }
     </svg:defs>
     @for (l of lines(); track $index) {
       <svg:g
@@ -62,12 +82,13 @@ let nextId = 0;
         role="button"
         cursor="pointer"
         tabindex="0"
-        [class.lit]="l.lit"
+        [class.bx-dependency-lines-lit]="l.lit"
         [attr.data-role]="l.role ?? null"
         [attr.data-line]="l.from + '->' + l.to"
         [attr.data-edge-kind]="l.kind ?? null"
         [attr.data-dashed]="l.dashed ? '' : null"
-        [attr.aria-label]="lineFrom() + ' ' + (l.fromName ?? l.from) + ' ' + lineTo() + ' ' + (l.toName ?? l.to)"
+        [attr.data-tone]="l.tone ?? null"
+        [attr.aria-label]="name(l)"
         (click)="pick(l)"
         (keydown.enter)="pick(l)"
         (keydown.space)="$event.preventDefault(); pick(l)"
@@ -83,15 +104,15 @@ let nextId = 0;
         <svg:path
           class="bx-wg-edge"
           part="edge"
-          [class.critical]="l.critical"
+          [class.bx-dependency-lines-critical]="l.critical"
           [attr.d]="l.d"
-          [attr.marker-end]="'url(#' + (l.critical || l.lit ? arrowLitId : arrowId) + ')'"
+          [attr.marker-end]="'url(#' + arrow(l) + ')'"
         />
       </svg:g>
     }
   `,
   styles: `
-    .bx-wg-line:is(.lit, :hover, :focus-visible) .bx-wg-edge {
+    .bx-wg-line:is(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
       stroke: var(--bx-accent);
       stroke-width: 2.5;
     }
@@ -100,7 +121,7 @@ let nextId = 0;
       stroke: var(--bx-border);
       stroke-width: 1.5;
     }
-    .bx-wg-edge.critical {
+    .bx-wg-edge.bx-dependency-lines-critical {
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
@@ -116,6 +137,41 @@ let nextId = 0;
     .bx-wg-line[data-dashed] .bx-wg-edge {
       stroke-dasharray: 2 4;
     }
+    /* F-017-T29: a tone keeps its token when lit or critical; its weight or dash tells it apart without colour. */
+    .bx-wg-line[data-tone='ok'] .bx-wg-edge {
+      stroke: var(--bx-ok);
+      stroke-width: 2.5;
+    }
+    .bx-wg-line[data-tone='decision'] .bx-wg-edge {
+      stroke: var(--bx-warn);
+      stroke-width: 3.5;
+      stroke-dasharray: 10 3 2 3;
+    }
+    .bx-wg-line[data-tone='dim'] .bx-wg-edge {
+      stroke: var(--bx-text-muted);
+      stroke-width: 1.5;
+      stroke-dasharray: 6 3;
+    }
+    .bx-wg-line[data-tone='faded'] .bx-wg-edge {
+      stroke: var(--bx-border);
+      stroke-width: 1;
+      stroke-dasharray: 1 3;
+    }
+    .bx-wg-line[data-tone]:is(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
+      stroke-width: 4;
+    }
+    .bx-wg-arrow-ok {
+      fill: var(--bx-ok);
+    }
+    .bx-wg-arrow-decision {
+      fill: var(--bx-warn);
+    }
+    .bx-wg-arrow-dim {
+      fill: var(--bx-text-muted);
+    }
+    .bx-wg-arrow-faded {
+      fill: var(--bx-border);
+    }
   `,
 })
 export class BxDependencyLines {
@@ -123,10 +179,28 @@ export class BxDependencyLines {
   /** The words of each line's name: "{lineFrom} {from} {lineTo} {to}". */
   readonly lineFrom = input('Line from');
   readonly lineTo = input('to');
+  /** F-017-T29: the word after a toned line's name ("Line from A to B, decision"). */
+  readonly toneWords = input<Readonly<Record<DependencyLineTone, string>>>({
+    ok: 'taken',
+    decision: 'decision',
+    dim: 'conditional',
+    faded: 'not taken',
+  });
   readonly lineSelect = output<{ from: string; to: string }>();
 
   protected readonly arrowId = `bx-dl-arrow-${++nextId}`;
   protected readonly arrowLitId = `bx-dl-arrow-lit-${nextId}`;
+  protected readonly tones = TONES;
+
+  protected name(l: DependencyLine): string {
+    const name = `${this.lineFrom()} ${l.fromName ?? l.from} ${this.lineTo()} ${l.toName ?? l.to}`;
+    return l.tone ? `${name}, ${this.toneWords()[l.tone]}` : name;
+  }
+
+  protected arrow(l: DependencyLine): string {
+    if (l.tone) return `${this.arrowId}-${l.tone}`;
+    return l.critical || l.lit ? this.arrowLitId : this.arrowId;
+  }
 
   protected pick(l: DependencyLine): void {
     this.lineSelect.emit({ from: l.from, to: l.to });

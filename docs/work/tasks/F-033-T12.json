@@ -10,7 +10,8 @@
     "A spec committed failing first: an input of changes (a band, chip or milestone id and the host's words) draws a change label on each in the warning tone with the words, never colour alone; new what-if queues and bands draw dashed in the accent; a summary input draws one line above the queues with Apply and Discard buttons that emit apply and discard",
     "If the owner picks the A/B split instead, this step is re-cut first (two rivers side by side, the changed parts outlined); every theme and mode, axe clean, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK",
     "2026-12-11 (𖣂 NERV Queue B batch 7): re-cut to the owner's decision on 𖣂 NERV F-181-T21 (both: in place by default, a toggle to an A/B split of the whole river, Apply or Discard in both) and built: changes, whatIf (summary, added, baseline), [(whatIfView)], apply and discard; the split draws the baseline as a second bx-river on the left, the what-if on the right; spec committed failing first, catalogue sample River what-if, Playwright test (labels, Apply, Discard, Side by side, axe in every theme, 320 px), CHANGELOG under Unreleased, style guide line; no release. Assumption, cheap to undo: the split's plan side shares trains, lanes, blockers and parked with the what-if side (a what-if moves queues, pool and milestones), and its own zoom follows the river's.",
-    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: owner picks, side by side; UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: owner picks, side by side; UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -57,6 +58,10 @@
     {
       "pr": 249,
       "note": "NERV Queue B batch 7"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

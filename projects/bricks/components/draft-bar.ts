@@ -17,7 +17,7 @@ export type DraftBarState = (typeof DRAFT_BAR_STATES)[number];
   template: `
     @if (compact()) {
       @if (hasDraft() || state() !== 'idle') {
-        <span class="bar compact" role="status" [attr.data-testid]="barTestId()">
+        <span class="bx-draft-bar-bar bx-draft-bar-compact" role="status" [attr.data-testid]="barTestId()">
           @switch (state()) {
             @case ('saving') {
               <span>{{ savingText() }}</span>
@@ -31,7 +31,7 @@ export type DraftBarState = (typeof DRAFT_BAR_STATES)[number];
               }
             }
             @case ('error') {
-              <span class="error">{{ errorText() }}</span>
+              <span class="bx-draft-bar-error">{{ errorText() }}</span>
             }
           }
           @if (hasDraft() && !busy()) {
@@ -44,18 +44,18 @@ export type DraftBarState = (typeof DRAFT_BAR_STATES)[number];
       }
     } @else {
       @if (hasDraft() && draftText() && !conflict()) {
-        <p class="meta" [attr.data-testid]="draftTestId()">{{ draftText() }}</p>
+        <p class="bx-draft-bar-meta" [attr.data-testid]="draftTestId()">{{ draftText() }}</p>
       }
       @if (showActions()) {
-        <div class="actions"><ng-container [ngTemplateOutlet]="actions" /></div>
+        <div class="bx-draft-bar-actions"><ng-container [ngTemplateOutlet]="actions" /></div>
       }
-      <div class="note" role="status" aria-live="polite" [attr.data-testid]="noteTestId()">
+      <div class="bx-draft-bar-note" role="status" aria-live="polite" [attr.data-testid]="noteTestId()">
         @switch (state()) {
           @case ('saving') {
-            <p class="meta">{{ savingText() }}</p>
+            <p class="bx-draft-bar-meta">{{ savingText() }}</p>
           }
           @case ('waiting') {
-            <p class="meta">{{ waitingText() }}</p>
+            <p class="bx-draft-bar-meta">{{ waitingText() }}</p>
           }
           @case ('done') {
             @for (url of prUrls(); track url) {
@@ -63,13 +63,13 @@ export type DraftBarState = (typeof DRAFT_BAR_STATES)[number];
             }
           }
           @case ('error') {
-            <p class="error" [attr.role]="errorAlert() ? 'alert' : null" [attr.data-testid]="errorTestId()">
+            <p class="bx-draft-bar-error" [attr.role]="errorAlert() ? 'alert' : null" [attr.data-testid]="errorTestId()">
               {{ errorText() }}
             </p>
           }
           @case ('idle') {
             @if (idleNote() && !conflict()) {
-              <p class="meta">{{ idleNote() }}</p>
+              <p class="bx-draft-bar-meta">{{ idleNote() }}</p>
             }
           }
         }
@@ -102,27 +102,27 @@ export type DraftBarState = (typeof DRAFT_BAR_STATES)[number];
     :host([data-compact]) {
       display: inline-block;
     }
-    .compact {
+    .bx-draft-bar-compact {
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-1);
     }
-    .actions {
+    .bx-draft-bar-actions {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-space-2);
       margin-top: var(--bx-space-2);
     }
-    .meta,
-    .error,
-    .note p {
+    .bx-draft-bar-meta,
+    .bx-draft-bar-error,
+    .bx-draft-bar-note p {
       margin: var(--bx-space-1) 0 0;
     }
-    .meta {
+    .bx-draft-bar-meta {
       color: var(--bx-text-muted);
     }
-    .error {
+    .bx-draft-bar-error {
       color: var(--bx-text);
       padding-inline-start: var(--bx-space-2);
       border-inline-start: var(--bx-line-width) solid var(--bx-danger);

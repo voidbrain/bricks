@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-033-T45",
+  "parent": "F-033",
+  "title": "A stacked band can keep its note line (stackedNote), for hosts that stack by default",
+  "goal": "A stacked band can keep its note line (stackedNote), for hosts that stack by default",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-19 (NERV chat, 'keep the band notes'): since 0.37.0 (F-033-T30) a stacked bx-batch-band draws no note, and NERV stacks every band by default, so its notes ('Steps finished · …', 'waiting for review · …') show only on folded bands. bx-batch-band gains a stackedNote input (default false, so 0.37.0's look stays for other hosts) that keeps the note line on a stacked band, one muted ellipsed line under the one-line head and above the cards, still no meter; bx-river passes its own stackedNote input to every band. Specs first (batch-band and river); catalogue River demo with the note on a stacked band; e2e in a theme light and dark with axe, opening only that section and theme (no full-page loads, B-086); changelog under Unreleased; README and style-guide entry",
+    "2026-12-19: implemented, specs first (batch-band and river specs; e2e 'river stacked notes' in base light and dark with axe); catalogue River stacked notes demo; PR #543 (draft).",
+    "2026-12-21, closed (closing sweep): #543 (CI run 50497933214) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.38.0 (release run 50516689829)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-19",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 543,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

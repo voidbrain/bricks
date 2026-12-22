@@ -192,6 +192,17 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
             },
             { id: 'spare', kind: 'box', x: 0, y: 190, w: 140, h: 60, label: 'Spare relay' },
             { id: 'probe', kind: 'box', x: 200, y: 190, w: 140, h: 60, label: 'Soil probe' },
+            { id: 'weather', kind: 'ellipse', x: 400, y: 190, w: 120, h: 60, label: 'Weather' },
+            {
+              id: 'phase',
+              kind: 'line',
+              x: 0,
+              y: 290,
+              w: 520,
+              h: 0,
+              label: 'Phase 2 below',
+              style: 'dashed',
+            },
           ],
           links: [
             {
@@ -301,6 +312,21 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
       },
     },
     {
+      name: 'List',
+      surface: {
+        version: 1,
+        component: 'nerv-list-card',
+        props: {
+          title: `Pack for Saturday (${theme})`,
+          rows: [
+            { id: 'b1', label: 'Battery 1', detail: '4S 1500 mAh, 16.8 V', status: 'ok' },
+            { id: 'b2', label: 'Battery 2', detail: 'Charging, 15.9 V', status: 'waiting' },
+            { id: 'b3', label: 'Battery 3', detail: 'Puffed: do not fly', status: 'error' },
+          ],
+        },
+      },
+    },
+    {
       name: 'Rejected payload',
       surface: { version: 1, component: 'nerv-iframe', props: { src: 'https://example.test' } },
     },
@@ -308,7 +334,7 @@ export function samples(theme: string): { name: string; surface: unknown }[] {
 }
 
 /** An invented inline SVG placeholder; the catalogue loads nothing from another origin. */
-function placeholder(fill: string): string {
+export function placeholder(fill: string): string {
   return (
     'data:image/svg+xml,' +
     encodeURIComponent(
@@ -317,10 +343,78 @@ function placeholder(fill: string): string {
   );
 }
 
-function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
+export function status(title: string, detail: string, status: 'ok' | 'waiting' | 'error'): unknown {
   return { version: 1, component: 'nerv-status-card', props: { title, detail, status } };
 }
 
 function notice(topic: string, message: string, tone: 'info' | 'warn' | 'success'): unknown {
   return { version: 1, component: 'nerv-notice-card', props: { topic, message, tone } };
+}
+
+/** F-043-T03: an invented wiring of a flight controller to a four-in-one ESC and a battery lead, for bx-wiring-board. */
+export function wiringSample(theme: string) {
+  const pad = (id: string, label: string, side: 'n' | 's' | 'e' | 'w') => ({ id, label, side });
+  return {
+    title: `Quad wiring (${theme})`,
+    readOnly: false,
+    items: [
+      {
+        id: 'fc',
+        kind: 'box' as const,
+        x: 0,
+        y: 0,
+        w: 160,
+        h: 140,
+        label: 'Flight controller',
+        pads: [
+          pad('m1', 'M1', 'e'),
+          pad('m2', 'M2', 'e'),
+          pad('gnd', 'GND', 'e'),
+          pad('vbat', 'VBAT', 's'),
+        ],
+      },
+      {
+        id: 'esc',
+        kind: 'box' as const,
+        x: 300,
+        y: 0,
+        w: 150,
+        h: 140,
+        label: 'ESC 4-in-1',
+        pads: [
+          pad('s1', 'S1', 'w'),
+          pad('s2', 'S2', 'w'),
+          pad('gnd', 'GND', 'w'),
+          pad('bplus', 'BAT+', 's'),
+          pad('bminus', 'BAT-', 's'),
+        ],
+      },
+      {
+        id: 'xt60',
+        kind: 'box' as const,
+        x: 160,
+        y: 240,
+        w: 120,
+        h: 60,
+        label: 'Battery lead',
+        pads: [pad('plus', '+', 'n'), pad('minus', '-', 'e')],
+      },
+      {
+        id: 'note',
+        kind: 'note' as const,
+        x: 480,
+        y: 200,
+        w: 160,
+        h: 70,
+        label: 'Invented sample',
+      },
+    ],
+    links: [
+      { id: 'w1', from: 'fc', to: 'esc', fromPad: 'm1', toPad: 's1' },
+      { id: 'w2', from: 'fc', to: 'esc', fromPad: 'm2', toPad: 's2' },
+      { id: 'w3', from: 'fc', to: 'esc', fromPad: 'gnd', toPad: 'gnd' },
+      { id: 'w4', from: 'xt60', to: 'esc', fromPad: 'plus', toPad: 'bplus', label: '5V' },
+      { id: 'w5', from: 'xt60', to: 'esc', fromPad: 'minus', toPad: 'bminus' },
+    ],
+  };
 }

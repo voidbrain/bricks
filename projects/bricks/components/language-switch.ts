@@ -25,12 +25,12 @@ let nextLanguageSwitchId = 0;
 @Component({
   selector: 'bx-language-switch',
   template: `
-    <div class="group" role="radiogroup" [attr.aria-label]="label()">
+    <div class="bx-language-switch-group" role="radiogroup" [attr.aria-label]="label()">
       @for (option of options(); track option.value) {
-        <label class="option" [title]="option.name">
+        <label class="bx-language-switch-option" [title]="option.name">
           <input
             type="radio"
-            class="radio"
+            class="bx-language-switch-radio"
             [name]="groupName"
             [value]="option.value"
             [checked]="option.value === value()"
@@ -38,7 +38,7 @@ let nextLanguageSwitchId = 0;
             [attr.aria-label]="option.name"
             (change)="value.set(option.value)"
           />
-          <span class="code" aria-hidden="true">{{ option.label }}</span>
+          <span class="bx-language-switch-code" aria-hidden="true">{{ option.label }}</span>
         </label>
       }
     </div>
@@ -48,13 +48,13 @@ let nextLanguageSwitchId = 0;
       display: inline-block;
       max-inline-size: 100%;
     }
-    .group {
+    .bx-language-switch-group {
       display: inline-flex;
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
       background: var(--bx-control-bg);
     }
-    .option {
+    .bx-language-switch-option {
       position: relative;
       display: inline-flex;
       align-items: center;
@@ -68,22 +68,22 @@ let nextLanguageSwitchId = 0;
       font-weight: 600;
       cursor: pointer;
     }
-    .radio {
+    .bx-language-switch-radio {
       position: absolute;
       inset: 0;
       margin: 0;
       opacity: 0;
       cursor: inherit;
     }
-    .option:has(.radio:checked) {
+    .bx-language-switch-option:has(.bx-language-switch-radio:checked) {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .option:has(.radio:focus-visible) {
+    .bx-language-switch-option:has(.bx-language-switch-radio:focus-visible) {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .option:has(.radio:disabled) {
+    .bx-language-switch-option:has(.bx-language-switch-radio:disabled) {
       opacity: 0.5;
       cursor: not-allowed;
     }

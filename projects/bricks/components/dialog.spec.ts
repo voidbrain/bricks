@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { BxDialog } from './dialog';
 
@@ -65,6 +66,7 @@ class PairHost {}
       heading="Step detail"
       resizeLabel="Resize the detail"
       (closed)="closedCount.set(closedCount() + 1)"
+      (sideWidth)="widths.push($event)"
     >
       <input class="field" />
     </bx-dialog>
@@ -73,6 +75,7 @@ class PairHost {}
 class SideHost {
   readonly open = signal(false);
   readonly closedCount = signal(0);
+  readonly widths: number[] = [];
 }
 
 function setup() {
@@ -91,7 +94,7 @@ describe('BxDialog (F-003-T04)', () => {
     const { fixture, el, dialog } = setup();
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
-    const heading = el.querySelector('.heading')!;
+    const heading = el.querySelector('.bx-dialog-heading')!;
     expect(dialog().tagName).toBe('DIALOG');
     expect(dialog().open).toBe(true);
     expect(dialog().getAttribute('aria-labelledby')).toBe(heading.id);
@@ -176,7 +179,7 @@ describe('BxDialog (F-003-T04)', () => {
     fixture.detectChanges();
     expect(dialog().getAttribute('aria-label')).toBe('Relay settings');
     expect(dialog().hasAttribute('aria-labelledby')).toBe(false);
-    expect(el.querySelector('.heading')).toBeNull();
+    expect(el.querySelector('.bx-dialog-heading')).toBeNull();
   });
 
   it('opening does not emit closed', () => {
@@ -190,7 +193,7 @@ describe('BxDialog (F-003-T04)', () => {
     const fixture = TestBed.createComponent(PairHost);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const ids = Array.from(el.querySelectorAll('.heading')).map((node) => node.id);
+    const ids = Array.from(el.querySelectorAll('.bx-dialog-heading')).map((node) => node.id);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
   });
@@ -232,7 +235,7 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     }
     expect(dialog().open).toBe(true);
     expect(modal).toBe(0);
-    expect(dialog().classList.contains('side')).toBe(true);
+    expect(dialog().classList.contains('bx-dialog-side')).toBe(true);
   });
 
   it('Escape closes it, emits closed once and returns focus to the opener', () => {
@@ -268,12 +271,47 @@ describe('BxDialog side sheet (F-006-T21)', () => {
     expect(handle().getAttribute('aria-valuenow')).toBe(handle().getAttribute('aria-valuemax'));
   });
 
+  it('F-006-T26: tells its host its width when it opens and on every change of the handle, once a change', () => {
+    const { fixture, handle, open, key } = setupSide();
+    const widths = fixture.componentInstance.widths;
+    expect(widths).toEqual([]);
+    open();
+    const start = Number(handle().getAttribute('aria-valuenow'));
+    expect(widths).toEqual([start]);
+    key(handle(), 'ArrowLeft');
+    expect(widths).toEqual([start, start + 16]);
+    key(handle(), 'Home');
+    key(handle(), 'Home');
+    expect(widths).toEqual([start, start + 16, Number(handle().getAttribute('aria-valuemin'))]);
+  });
+
+  it('F-006-T26: opening again tells the width again, even unchanged', () => {
+    const { fixture, open } = setupSide();
+    const widths = fixture.componentInstance.widths;
+    open();
+    fixture.componentInstance.open.set(false);
+    fixture.detectChanges();
+    open();
+    expect(widths.length).toBe(2);
+    expect(widths[1]).toBe(widths[0]);
+  });
+
+  it('F-006-T26: a modal dialog does not tell a width', () => {
+    const { fixture } = setup();
+    const dialog = fixture.debugElement.query(By.directive(BxDialog)).componentInstance as BxDialog;
+    const widths: number[] = [];
+    dialog.sideWidth.subscribe((w) => widths.push(w));
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(widths).toEqual([]);
+  });
+
   it('a modal dialog has no resize handle and ignores Escape keydown (the browser cancel closes it)', () => {
     const { fixture, el, dialog } = setup();
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
     expect(el.querySelector('[role="separator"]')).toBeNull();
-    expect(dialog().classList.contains('side')).toBe(false);
+    expect(dialog().classList.contains('bx-dialog-side')).toBe(false);
     dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     expect(dialog().open).toBe(true);

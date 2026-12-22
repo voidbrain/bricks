@@ -11,11 +11,11 @@ import { BxButton } from '@voidbrain/bricks/components';
   selector: 'bx-empty-state',
   imports: [BxButton],
   template: `
-    <div class="empty">
-      <span class="icon"><ng-content select="[bx-empty-state-icon]" /></span>
-      <p class="title">{{ title() }}</p>
+    <div class="bx-empty-state-empty">
+      <span class="bx-empty-state-icon"><ng-content select="[bx-empty-state-icon]" /></span>
+      <p class="bx-empty-state-title">{{ title() }}</p>
       @if (hint()) {
-        <p class="hint">{{ hint() }}</p>
+        <p class="bx-empty-state-hint">{{ hint() }}</p>
       }
       @if (actionLabel()) {
         <bx-button variant="primary" (pressed)="action.emit()">{{ actionLabel() }}</bx-button>
@@ -27,7 +27,7 @@ import { BxButton } from '@voidbrain/bricks/components';
       display: block;
       min-inline-size: 0;
     }
-    .empty {
+    .bx-empty-state-empty {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -36,20 +36,20 @@ import { BxButton } from '@voidbrain/bricks/components';
       color: var(--bx-empty-state-fg);
       text-align: center;
     }
-    .icon {
+    .bx-empty-state-icon {
       display: inline-flex;
       color: var(--bx-empty-state-icon);
       font-size: var(--bx-font-size-2xl);
     }
-    .icon:empty {
+    .bx-empty-state-icon:empty {
       display: none;
     }
-    .title {
+    .bx-empty-state-title {
       margin: 0;
       font-weight: var(--bx-font-weight-medium);
       overflow-wrap: anywhere;
     }
-    .hint {
+    .bx-empty-state-hint {
       margin: 0;
       color: var(--bx-empty-state-hint);
       font-size: var(--bx-font-size-sm);

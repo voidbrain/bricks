@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 
 export const BUTTON_VARIANTS = ['primary', 'secondary', 'danger', 'ghost'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
@@ -6,12 +6,16 @@ export type ButtonType = 'button' | 'submit' | 'reset';
 export const BUTTON_SIZES = ['md', 'sm'] as const;
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
-/** Action button on semantic and component tokens, in two sizes (`md`, compact `sm`). */
+/**
+ * Action button on semantic and component tokens, in two sizes (`md`, compact `sm`). Bound with `[(on)]` it is a
+ * pressed toggle (F-061-T03): `aria-pressed`, a click flips it, and the on state shows as a filled box with a bar
+ * under the text, not by colour alone; its text is its name (an icon beside it is `aria-hidden`, B-024).
+ */
 @Component({
   selector: 'bx-button',
   template: `
     <button
-      class="button"
+      class="bx-button"
       [type]="type()"
       [disabled]="disabled()"
       [attr.data-variant]="variant()"
@@ -19,6 +23,8 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-expanded]="expanded() ?? null"
       [attr.aria-controls]="controls() || null"
+      [attr.aria-pressed]="on() ?? null"
+      [attr.data-on]="on() ? '' : null"
       (click)="onClick($event)"
     >
       <ng-content />
@@ -28,7 +34,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
     :host {
       display: inline-block;
     }
-    .button {
+    .bx-button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -45,32 +51,48 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       font-weight: var(--bx-font-weight-medium);
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
-      transition: opacity var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .button[data-size='sm'] {
+    .bx-button[data-size='sm'] {
       gap: var(--bx-space-1);
       min-block-size: 24px;
       padding: var(--bx-control-padding-sm);
       font-size: var(--bx-font-size-sm);
     }
-    .button[data-variant='primary'] {
+    .bx-button[data-variant='primary'] {
       background: var(--bx-accent);
       border-color: var(--bx-accent);
       color: var(--bx-on-accent);
     }
-    .button[data-variant='danger'] {
+    .bx-button[data-variant='danger'] {
       background: var(--bx-danger);
       border-color: var(--bx-danger);
       color: var(--bx-on-status);
     }
-    .button[data-variant='ghost'] {
+    .bx-button[data-variant='ghost'] {
       background: none;
       border-color: var(--bx-border);
       color: var(--bx-text);
     }
-    .button:disabled {
+    .bx-button[data-on] {
+      position: relative;
+      background: var(--bx-accent);
+      border-color: var(--bx-accent);
+      color: var(--bx-on-accent);
+    }
+    .bx-button[data-on]::after {
+      content: '';
+      position: absolute;
+      inset-inline: 25%;
+      inset-block-end: 1px;
+      block-size: 2px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+    /* Fades only into the disabled state: an enabled button reads at full contrast at once (B-026). */
+    .bx-button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+      transition: opacity var(--bx-duration-fast) var(--bx-easing-standard);
     }
   `,
 })
@@ -85,10 +107,13 @@ export class BxButton {
   readonly expanded = input<boolean | undefined>(undefined);
   /** F-006-T13: the id of the panel the button shows or hides, as aria-controls (unset: not rendered). */
   readonly controls = input<string>('');
+  /** F-061-T03: pressed or not, as aria-pressed; a click flips it. Unset: a plain button, not rendered. */
+  readonly on = model<boolean | undefined>(undefined);
   readonly pressed = output<MouseEvent>();
 
   protected onClick(event: MouseEvent): void {
     if (!this.disabled()) {
+      if (this.on() !== undefined) this.on.update((on) => !on);
       this.pressed.emit(event);
     }
   }

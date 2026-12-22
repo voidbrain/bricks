@@ -20,10 +20,10 @@ import {
 
 describe('themes', () => {
   // F-025-T01: base and plain joined VARIANT_THEMES so every theme supports light and dark modes.
-  // F-007-T03: hobo (🗺️ Hobo's look) is the fifth theme, with its own teal accent.
-  it('ships base, plain, eva, simple and hobo; every theme takes a mode and an accent', () => {
-    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'hobo']);
-    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'hobo']);
+  // F-007-T03: hobo (🗺️ Hobo's look) is the sixth theme, with its own teal accent.
+  it('ships base, plain, eva, simple, blueprint and hobo; every theme takes a mode and an accent', () => {
+    expect([...THEMES]).toEqual(['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo']);
+    expect([...VARIANT_THEMES]).toEqual(['base', 'plain', 'simple', 'eva', 'blueprint', 'hobo']);
     expect([...MODES]).toEqual(['dark', 'light']);
     expect([...ACCENTS]).toEqual(['orange', 'blue', 'green', 'violet', 'ochre', 'mono', 'teal']);
   });
@@ -62,10 +62,10 @@ describe('themes', () => {
     stopAutoTheme(el);
   });
 
-  it('lists all 46 variant combinations once (4 themes × 2 modes × 5 accents, mono for simple and eva, hobo in teal)', () => {
-    expect(THEME_COMBINATIONS.length).toBe(46);
+  it('lists all 48 variant combinations once (4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint in blue and hobo in teal, 2 modes each)', () => {
+    expect(THEME_COMBINATIONS.length).toBe(48);
     const keys = THEME_COMBINATIONS.map((c) => `${c.theme}·${c.mode}·${c.accent}`);
-    expect(new Set(keys).size).toBe(46);
+    expect(new Set(keys).size).toBe(48);
     expect(keys).toContain('hobo·light·teal');
     expect(keys).toContain('hobo·dark·teal');
     expect(keys).not.toContain('base·light·teal');

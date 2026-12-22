@@ -4,12 +4,14 @@
   "parent": "B-024",
   "title": "bx-search-popover: a project toggle's icon is hidden from the name and its label is read as text",
   "goal": "Every project toggle passes axe, whatever its icon",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found by 𖣂 NERV:B-307-T01 (2026-12-10): axe label-content-name-mismatch on a toggle whose icon is the letter 𖣂 and whose aria-label is 'NERV'",
     "A browser test committed failing first: in the catalogue, a popover with a toggle whose icon is a letter (and one with an emoji) passes axe in every theme while open; the toggle's accessible name is the project's name",
     "The icon is aria-hidden and the name is visually hidden text inside the button (no aria-label that drops the visible text); the title stays; pressed state unchanged",
-    "CHANGELOG under Unreleased; a patch release after the owner's OK"
+    "CHANGELOG under Unreleased; a patch release after the owner's OK",
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (queue B), browser test committed failing first (a catalogue popover with a two-letter icon OB and an emoji 🛰 runs axe with wcag21a while open in every theme; each toggle named by its project); fix: the icon `aria-hidden`, the name visually hidden text in the button, no `aria-label`, title and pressed state unchanged; the older unit expectation of an `aria-label` changed with the requirement; CHANGELOG under Unreleased (Fixed). The patch release waits for the owner's OK",
+    "2026-12-21, closed (closing sweep): #252 (CI run 48788890866), #416 (CI run 50230674113) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -34,10 +36,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-10",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
     "ownerHours": 0
@@ -49,6 +51,14 @@
     {
       "pr": 252,
       "note": "recorded"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

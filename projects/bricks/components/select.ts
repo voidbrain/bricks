@@ -1,25 +1,38 @@
 import { Component, computed, input, model, output } from '@angular/core';
 
-export interface SelectOption {
-  readonly value: string;
+/** F-077-T01: an option's value: text, a number, or null (such as "none"). */
+export type SelectValue = string | number | null;
+
+export interface SelectOption<T extends SelectValue = string> {
+  readonly value: T;
   readonly label: string;
   readonly group?: string;
   readonly disabled?: boolean;
 }
 
-interface SelectSection {
+interface SelectSection<T extends SelectValue> {
   readonly key: string;
   readonly group?: string;
-  readonly options: readonly SelectOption[];
+  readonly options: readonly SelectOption<T>[];
 }
 
-/** Native select control bound with `[(value)]`, `[formField]` or a reactive form control. Pair with a `<label [for]="selectId">` or `ariaLabel`. */
+/** F-077-T01: the native option's value; text stays as it is, a number or null gets a key of its own. */
+function optionKey(value: SelectValue | undefined): string {
+  if (typeof value === 'string') return value;
+  return value === null || value === undefined ? '#null' : `#n:${value}`;
+}
+
+/**
+ * Native select control bound with `[(value)]`, `[formField]` or a reactive form control. Pair with a
+ * `<label [for]="selectId">` or `ariaLabel`. F-077-T01: option values may be numbers or null; the value given back is
+ * the chosen option's own.
+ */
 @Component({
   selector: 'bx-select',
   template: `
     <select
-      class="select"
-      [value]="value()"
+      class="bx-select"
+      [value]="key(value())"
       [disabled]="disabled()"
       [attr.id]="selectId() || null"
       [attr.name]="name() || null"
@@ -34,9 +47,9 @@ interface SelectSection {
             <optgroup [label]="section.group">
               @for (option of section.options; track option.value) {
                 <option
-                  [value]="option.value"
+                  [value]="key(option.value)"
                   [disabled]="option.disabled ?? false"
-                  [selected]="option.value === value()"
+                  [selected]="key(option.value) === key(value())"
                 >
                   {{ option.label }}
                 </option>
@@ -45,9 +58,9 @@ interface SelectSection {
           } @else {
             @for (option of section.options; track option.value) {
               <option
-                [value]="option.value"
+                [value]="key(option.value)"
                 [disabled]="option.disabled ?? false"
-                [selected]="option.value === value()"
+                [selected]="key(option.value) === key(value())"
               >
                 {{ option.label }}
               </option>
@@ -56,7 +69,7 @@ interface SelectSection {
         }
       } @else {
         @for (option of options(); track option.value) {
-          <option [value]="option.value" [disabled]="option.disabled ?? false" [selected]="option.value === value()">
+          <option [value]="key(option.value)" [disabled]="option.disabled ?? false" [selected]="key(option.value) === key(value())">
             {{ option.label }}
           </option>
         }
@@ -69,7 +82,7 @@ interface SelectSection {
       min-inline-size: 0;
       max-inline-size: 100%;
     }
-    .select {
+    .bx-select {
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
@@ -84,18 +97,18 @@ interface SelectSection {
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
-    .select[aria-invalid='true'] {
+    .bx-select[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
-    .select:disabled {
+    .bx-select:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
   `,
 })
-export class BxSelect {
-  readonly options = input.required<readonly SelectOption[]>();
-  readonly value = model<string>('');
+export class BxSelect<T extends SelectValue = string> {
+  readonly options = input.required<readonly SelectOption<T>[]>();
+  readonly value = model<T>('' as T);
   readonly selectId = input<string>('');
   readonly name = input<string>('');
   readonly ariaLabel = input<string>('');
@@ -108,9 +121,11 @@ export class BxSelect {
     this.options().some((option) => Boolean(option.group?.trim())),
   );
 
-  protected readonly sections = computed<readonly SelectSection[]>(() => {
-    const out: SelectSection[] = [];
-    const byGroup = new Map<string, SelectOption[]>();
+  protected readonly key = optionKey;
+
+  protected readonly sections = computed<readonly SelectSection<T>[]>(() => {
+    const out: SelectSection<T>[] = [];
+    const byGroup = new Map<string, SelectOption<T>[]>();
     let ungroupedIndex = 0;
     for (const option of this.options()) {
       const group = option.group?.trim();
@@ -130,6 +145,8 @@ export class BxSelect {
   });
 
   protected onChange(event: Event): void {
-    this.value.set((event.target as HTMLSelectElement).value);
+    const key = (event.target as HTMLSelectElement).value;
+    const option = this.options().find((o) => optionKey(o.value) === key);
+    this.value.set(option ? option.value : (key as T));
   }
 }

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-080-T01",
+  "parent": "B-080",
+  "title": "A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job",
+  "goal": "A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job",
+  "status": "implemented",
+  "acceptance": [
+    "The browser suite runs in 3-4 parallel shard jobs, each with its own report and trace on failure; a required 'check' still reports one result for branch protection (a final job needing all shards); main's run time measured before and after (target ~25 min); a time limit per shard about 1.5x its slowest run (with B-079); the same tests run.",
+    "2026-12-21 (closing sweep): status reconciled to implemented: #480 merged (four browser shards, one required check); B-080-T02 (#501) took it to seven shards, longest browser job 16 min in the last 22 main runs; the per-shard time limit (with B-079) is not shown yet"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-17",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 480,
+      "note": "browser suite in four shards"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

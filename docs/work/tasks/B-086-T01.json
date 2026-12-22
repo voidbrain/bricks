@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-086-T01",
+  "parent": "B-086",
+  "title": "Rome time-zone chart test waits 5 s for a lazily loaded full catalogue and fails at random",
+  "goal": "Rome time-zone chart test waits 5 s for a lazily loaded full catalogue and fails at random",
+  "status": "closed",
+  "acceptance": [
+    "The test opens the base theme alone (`?theme=base`), waits for its section, and passes 30 of 30 with `--repeat-each 30`.",
+    "No test: the defect is in the e2e test itself (its wait), so no other test can show it; manual check 2026-12-19: on main 8f4ff160 `--repeat-each 10` failed 1 of 10 locally with \"element(s) not found\", and passed at faked clocks 23:30, 00:30, 12:30 UTC, 2026-12-31 23:59 and 2026-03-29 01:30 (not time-of-day dependent); with the fix `--repeat-each 30` passed 30 of 30.",
+    "2026-12-21, closed (closing sweep): #542 (CI run 50504466149) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.38.0 (release run 50516689829)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-19 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-19",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 542,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

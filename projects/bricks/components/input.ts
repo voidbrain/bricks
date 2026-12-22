@@ -13,19 +13,40 @@ export const INPUT_TYPES = [
 ] as const;
 export type InputType = (typeof INPUT_TYPES)[number];
 
-/** Single-line text control bound with `[(value)]`, `[formField]` or a reactive form control. Pair with a `<label [for]="inputId">` or `ariaLabel`. */
+/** F-077-T01: the keypad a phone shows (the `inputmode` attribute). */
+export const INPUT_MODES = [
+  'text',
+  'decimal',
+  'numeric',
+  'tel',
+  'search',
+  'email',
+  'url',
+  'none',
+] as const;
+export type InputMode = (typeof INPUT_MODES)[number];
+
+/** F-077-T01: what `bx-input` holds: text, or a number and null (empty) for a number field. */
+export type InputValue = string | number | null;
+
+/**
+ * Single-line text control bound with `[(value)]`, `[formField]` or a reactive form control. Pair with a
+ * `<label [for]="inputId">` or `ariaLabel`. F-077-T01: a `number` input bound to a number or null gives a number, or
+ * null when emptied; bound to a string it keeps giving strings. A null value shows as empty.
+ */
 @Component({
   selector: 'bx-input',
   template: `
     <input
-      class="input"
+      class="bx-input"
       [type]="type()"
-      [value]="value()"
+      [value]="value() ?? ''"
       [placeholder]="placeholder()"
       [disabled]="disabled()"
       [readOnly]="readonly()"
       [attr.id]="inputId() || null"
       [attr.name]="name() || null"
+      [attr.inputmode]="inputMode() || null"
       [attr.min]="min() ?? null"
       [attr.max]="max() ?? null"
       [attr.step]="step() ?? null"
@@ -42,7 +63,7 @@ export type InputType = (typeof INPUT_TYPES)[number];
       min-inline-size: 0;
       max-inline-size: 100%;
     }
-    .input {
+    .bx-input {
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
@@ -56,23 +77,25 @@ export type InputType = (typeof INPUT_TYPES)[number];
       font-size: var(--bx-font-size-md);
       line-height: var(--bx-line-height-tight);
     }
-    .input::placeholder {
+    .bx-input::placeholder {
       color: var(--bx-text-muted);
       opacity: 1;
     }
-    .input[aria-invalid='true'] {
+    .bx-input[aria-invalid='true'] {
       border-color: var(--bx-danger);
     }
-    .input:disabled {
+    .bx-input:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
   `,
 })
-export class BxInput {
-  readonly value = model<string>('');
+export class BxInput<T extends InputValue = string> {
+  readonly value = model<T>('' as T);
   readonly type = input<InputType>('text');
   readonly placeholder = input<string>('');
+  /** F-077-T01: the phone keypad, such as `decimal` for doses and thresholds. */
+  readonly inputMode = input<InputMode | ''>('');
   readonly inputId = input<string>('');
   readonly name = input<string>('');
   readonly min = input<string | number | null | undefined>(null);
@@ -87,6 +110,13 @@ export class BxInput {
   readonly touch = output<void>();
 
   protected onInput(event: Event): void {
-    this.value.set((event.target as HTMLInputElement).value);
+    const el = event.target as HTMLInputElement;
+    if (this.type() === 'number' && typeof this.value() !== 'string') {
+      this.value.set(
+        (el.value === '' || Number.isNaN(el.valueAsNumber) ? null : el.valueAsNumber) as T,
+      );
+      return;
+    }
+    this.value.set(el.value as T);
   }
 }

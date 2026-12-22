@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-089",
+  "kind": "bug",
+  "title": "@angular/router is a root dependency nothing imports",
+  "priority": "P3",
+  "opened": "2026-12-21",
+  "reviewed": "2026-12-21"
+}

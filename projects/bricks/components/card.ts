@@ -15,43 +15,44 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
  * then is a region named by that heading. Without a heading, a `label` names the region instead. The header's look
  * comes from component tokens (`--bx-card-title`, `--bx-card-header-bg`, `--bx-card-header-fg`); eva fills it as a bar.
  * With `fill` the card takes its parent's height, its body scrolls inside it, and a child marked `bx-card-grow` comes
- * after the rest of the body and takes the height left (F-006-T19).
+ * after the rest of the body and takes the height left (F-006-T19). With `quiet` the head is a plain line: the title in
+ * sentence case, its meta on the right, no bar, no rule, the page's letter spacing reset (F-033-T29).
  */
 @Component({
   selector: 'bx-card',
-  host: { '[class.fill]': 'fill()' },
+  host: { '[class.bx-card-fill]': 'fill()', '[class.bx-card-quiet]': 'quiet()' },
   template: `
     <section
-      class="card"
+      class="bx-card"
       [attr.role]="named() ? 'region' : null"
       [attr.aria-labelledby]="heading() ? id() : null"
       [attr.aria-label]="!heading() && label() ? label() : null"
     >
       @if (heading()) {
-        <header class="head">
+        <header class="bx-card-head">
           @switch (headingLevel()) {
             @case (3) {
-              <h3 class="title" [id]="id()">{{ heading() }}</h3>
+              <h3 class="bx-card-title" [id]="id()">{{ heading() }}</h3>
             }
             @case (4) {
-              <h4 class="title" [id]="id()">{{ heading() }}</h4>
+              <h4 class="bx-card-title" [id]="id()">{{ heading() }}</h4>
             }
             @case (5) {
-              <h5 class="title" [id]="id()">{{ heading() }}</h5>
+              <h5 class="bx-card-title" [id]="id()">{{ heading() }}</h5>
             }
             @case (6) {
-              <h6 class="title" [id]="id()">{{ heading() }}</h6>
+              <h6 class="bx-card-title" [id]="id()">{{ heading() }}</h6>
             }
             @default {
-              <h2 class="title" [id]="id()">{{ heading() }}</h2>
+              <h2 class="bx-card-title" [id]="id()">{{ heading() }}</h2>
             }
           }
-          <span class="meta"><ng-content select="[bx-card-meta]" /></span>
+          <span class="bx-card-meta"><ng-content select="[bx-card-meta]" /></span>
         </header>
       }
-      <div class="body">
+      <div class="bx-card-body">
         <ng-content />
-        <div class="grow"><ng-content select="[bx-card-grow]" /></div>
+        <div class="bx-card-grow"><ng-content select="[bx-card-grow]" /></div>
       </div>
     </section>
   `,
@@ -60,7 +61,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       display: block;
       min-inline-size: 0;
     }
-    .card {
+    .bx-card {
       border: var(--bx-line-width) solid var(--bx-card-border);
       border-radius: var(--bx-card-radius);
       background: var(--bx-card-bg);
@@ -68,7 +69,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       box-shadow: var(--bx-card-glow);
       overflow: hidden;
     }
-    .head {
+    .bx-card-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -80,9 +81,10 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       color: var(--bx-card-header-fg);
       font-size: var(--bx-font-size-sm);
     }
-    .title {
+    .bx-card-title {
       margin: 0;
       color: var(--bx-card-title);
+      font-family: var(--bx-font-display);
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-bold);
       letter-spacing: 0.08em;
@@ -90,43 +92,55 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       text-transform: uppercase;
       overflow-wrap: anywhere;
     }
-    .meta {
+    .bx-card-meta {
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-2);
     }
-    .meta:empty {
+    .bx-card-meta:empty {
       display: none;
     }
-    .body {
+    .bx-card-body {
       display: flex;
       flex-direction: column;
       gap: var(--bx-card-gap);
       padding: var(--bx-card-padding);
     }
-    .grow {
+    .bx-card-grow {
       display: contents;
     }
-    :host(.fill) {
+    :host(.bx-card-quiet) .bx-card-head {
+      border-block-end: 0;
+      background: none;
+      color: var(--bx-text-muted);
+      letter-spacing: normal;
+      padding-block-end: 0;
+    }
+    :host(.bx-card-quiet) .bx-card-title {
+      color: var(--bx-text);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    :host(.bx-card-fill) {
       display: flex;
       flex-direction: column;
       flex: 1 1 0;
       block-size: 100%;
       min-block-size: 0;
     }
-    :host(.fill) .card {
+    :host(.bx-card-fill) .bx-card {
       display: flex;
       flex-direction: column;
       flex: 1 1 0;
       min-block-size: 0;
     }
-    :host(.fill) .body {
+    :host(.bx-card-fill) .bx-card-body {
       flex: 1 1 0;
       min-block-size: 0;
       overflow: auto;
     }
-    :host(.fill) .grow {
+    :host(.bx-card-fill) .bx-card-grow {
       display: grid;
       grid-template-rows: minmax(0, 1fr);
       flex: 1 1 0;
@@ -145,6 +159,8 @@ export class BxCard {
   readonly headingId = input<string>('');
   /** Takes the parent's height; the body scrolls and a `bx-card-grow` child takes the height left. */
   readonly fill = input(false, { transform: booleanAttribute });
+  /** A quiet head: sentence-case title, meta on the right, no bar and no rule under it (F-033-T29). */
+  readonly quiet = input(false, { transform: booleanAttribute });
 
   private readonly generatedId = `bx-card-heading-${nextHeadingId++}`;
   protected readonly id = computed(() => this.headingId() || this.generatedId);

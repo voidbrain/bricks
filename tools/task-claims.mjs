@@ -1,10 +1,20 @@
 // Cooperative cross-machine claims via atomic normal Git fast-forward updates.
 // No shared worktree/FETCH_HEAD, force push, model execution or permission grant.
 import { spawnSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { settings, taskCatalog, resource, overlaps, TASK, waitsOn, recordText, notBeforeOf } from './work-items.mjs';
+import {
+  settings,
+  taskCatalog,
+  resource,
+  overlaps,
+  TASK,
+  waitsOn,
+  recordText,
+  notBeforeOf,
+  PLACEHOLDER_RESOURCE,
+} from './work-items.mjs';
 const REF = 'refs/heads/harness/claims-v1';
 const HASH = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
 function git(root, args, input) {
@@ -74,8 +84,9 @@ export function transition(input, operation, request, now = Date.now()) {
     )
       throw Error('Invalid acquisition');
     request.resources.forEach(resource);
+    const held = (list) => list.filter((r) => r !== PLACEHOLDER_RESOURCE);
     for (const c of state.claims.filter((c) => c.state === 'active'))
-      if (c.task === request.task || c.resources.some((a) => request.resources.some((b) => overlaps(a, b))))
+      if (c.task === request.task || held(c.resources).some((a) => held(request.resources).some((b) => overlaps(a, b))))
         throw Error(
           c.expires <= now
             ? 'Expired ownership needs confirmed-stopped reconciliation'
@@ -228,7 +239,14 @@ export function parseClaimArgs(args) {
   }
   return { operation, values };
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const isMain = () => {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1] ?? '');
+  } catch {
+    return false;
+  }
+};
+if (isMain()) {
   try {
     const { operation, values } = parseClaimArgs(process.argv.slice(2)),
       root = process.cwd(),

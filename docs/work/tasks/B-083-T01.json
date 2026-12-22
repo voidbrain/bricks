@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "B-083-T01",
+  "parent": "B-083",
+  "title": "Give the catalogue app unit test a 30 s budget, every assertion kept",
+  "goal": "Give the catalogue app unit test a 30 s budget, every assertion kept",
+  "status": "closed",
+  "acceptance": [
+    "The test has a budget that fits the whole catalogue on CI (30 s) with every assertion kept, and verify passes on the next trains",
+    "2026-12-22, closed (derived closing, F-034-T02): #496 merged 2026-12-18, #500 merged 2026-12-18, and #583 merged 2026-12-21, on green CI; validation automated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 496,
+      "note": "recorded"
+    },
+    {
+      "pr": 500,
+      "note": "implemented: app.spec.ts carries the 30_000 budget with every assertion kept (verified on main in queue/q3-b30); 'verify passes on the next trains' is for CI to show, so the step stays implemented"
+    },
+    {
+      "pr": 583,
+      "note": "opened by NERV"
+    },
+    {
+      "pr": 594,
+      "note": "derived closing 2026-12-22"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

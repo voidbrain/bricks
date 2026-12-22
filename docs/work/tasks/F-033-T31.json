@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-033-T31",
+  "parent": "F-033",
+  "title": "River: a Stack toggle on each band, none on the queue heads; lands with the next train under the head, right-aligned and muted",
+  "goal": "River: a Stack toggle on each band, none on the queue heads; lands with the next train under the head, right-aligned and muted",
+  "status": "implemented",
+  "acceptance": [
+    "Owner 2026-12-14 in chat on NERV's live River: \"in river stack expands all the cards in the column. remove col stack, add button each card. stack all is ok.\" And against mock2-1440.png (NERV): '↑ lands with the next train' is small, muted and right-aligned under the queue head; bx-river draws it as a left-aligned accent strip",
+    "No Stack button on the queue heads (the ⋯ stays at the head's end); each bx-batch-band in the river has its own Stack toggle (`stackable`, the copy icon, aria-pressed, named 'Stack B·7' from labels.stack) that emits stackToggle with the batch id; bx-river's `stacked` takes true (Stack all) or the batch ids; breaking: `stacked` no longer takes queue names and `stackToggle` emits a batch id. The lands line muted, extra small, at the column's end. Spec first; e2e and axe in every theme; a screenshot beside the mock",
+    "2026-12-14: implemented, specs first (batch-band, step-card and river specs; e2e 'river as the mock, second look' in every theme with axe). Catalogue River mock sample shows it; screenshots beside mock2-1440.png in NERV:F-181-T45. Waits on the next release after the owner's OK.",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 382,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

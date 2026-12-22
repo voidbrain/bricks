@@ -179,8 +179,10 @@ describe('bx-board-card (F-021-T07)', () => {
     expect(node('a').getAttribute('aria-label')).toBe('Box: Draft, in Week 1');
     expect(node('n').getAttribute('aria-label')).toBe('Note: Ask the owner');
     expect(node('a').getAttribute('tabindex')).toBe('0');
-    expect(el.querySelectorAll('line.link')).toHaveLength(1);
-    expect(el.querySelector('.connections')?.textContent).toContain('Draft → Review: then');
+    expect(el.querySelectorAll('line.bx-board-card-link')).toHaveLength(1);
+    expect(el.querySelector('.bx-board-card-connections')?.textContent).toContain(
+      'Draft → Review: then',
+    );
   });
 
   it('moves an item by arrow keys and emits the move, attributed', async () => {
@@ -204,7 +206,7 @@ describe('bx-board-card (F-021-T07)', () => {
       by: 'owner',
       link: { from: 'b', to: 'n' },
     });
-    expect(el.querySelectorAll('line.link')).toHaveLength(2);
+    expect(el.querySelectorAll('line.bx-board-card-link')).toHaveLength(2);
   });
 
   it('groups the selected items, labels by Enter, adds a box and a note', async () => {
@@ -214,7 +216,7 @@ describe('bx-board-card (F-021-T07)', () => {
     await fixture.whenStable();
     expect(host.ops.slice(-2).map((o) => o.op)).toEqual(['add', 'group']);
     await key(node('n'), 'Enter');
-    const field = el.querySelector<HTMLInputElement>('input.label-field')!;
+    const field = el.querySelector<HTMLInputElement>('input.bx-board-card-label-field')!;
     expect(document.activeElement).toBe(field);
     field.value = 'Ask today';
     field.dispatchEvent(new Event('input'));
@@ -228,7 +230,7 @@ describe('bx-board-card (F-021-T07)', () => {
 
   it('zooms and pans from buttons and keys', async () => {
     const { el, button, key, fixture } = await render();
-    const view = () => el.querySelector('svg.board')!.getAttribute('viewBox');
+    const view = () => el.querySelector('svg.bx-board-card-board')!.getAttribute('viewBox');
     const start = view();
     button('Zoom in').click();
     await fixture.whenStable();
@@ -236,7 +238,7 @@ describe('bx-board-card (F-021-T07)', () => {
     button('Reset view').click();
     await fixture.whenStable();
     expect(view()).toBe(start);
-    await key(el.querySelector('svg.board')!, 'ArrowLeft');
+    await key(el.querySelector('svg.bx-board-card-board')!, 'ArrowLeft');
     expect(view()).not.toBe(start);
   });
 
@@ -324,7 +326,15 @@ describe('board surface version 2 (F-054-T01, T02)', () => {
   it('has a version 2 schema with the new kinds and fields', () => {
     expect(boardSurfaceSchemaV2.properties.version).toEqual({ const: 2 });
     const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
-    expect(item.properties.kind.enum).toEqual(['box', 'note', 'group', 'text', 'project']);
+    expect(item.properties.kind.enum).toEqual([
+      'box',
+      'note',
+      'group',
+      'text',
+      'project',
+      'ellipse',
+      'line',
+    ]);
     expect(Object.keys(item.properties)).toEqual(expect.arrayContaining(['icon', 'description']));
   });
 
@@ -394,8 +404,8 @@ describe('bx-board-card version 2 (F-054-T01, T02)', () => {
     expect(node('t').getAttribute('aria-label')).toBe('Text: Core');
     expect(node('p').getAttribute('aria-label')).toBe('Project: Relay');
     expect(node('p').getAttribute('aria-description')).toBe('Sends the morning notes');
-    expect(node('p').querySelector('.project-icon')!.textContent).toBe('📡');
-    expect(node('p').querySelector('.project-description')!.textContent).toBe(
+    expect(node('p').querySelector('.bx-board-card-project-icon')!.textContent).toBe('📡');
+    expect(node('p').querySelector('.bx-board-card-project-description')!.textContent).toBe(
       'Sends the morning notes',
     );
   });
@@ -410,7 +420,7 @@ describe('bx-board-card version 2 (F-054-T01, T02)', () => {
     ]);
     expect(node('a').querySelector('rect')!.getAttribute('width')).toBe('130');
     await key(node('p'), 'd');
-    const field = el.querySelector<HTMLInputElement>('input.label-field')!;
+    const field = el.querySelector<HTMLInputElement>('input.bx-board-card-label-field')!;
     expect(field.value).toBe('Sends the morning notes');
     field.value = 'Sends notes';
     field.dispatchEvent(new Event('input'));
@@ -432,14 +442,14 @@ describe('bx-board-card version 2 (F-054-T01, T02)', () => {
 
   it('shows a resize handle on a selected item only, and no version 2 controls on a version 1 board', async () => {
     const { el, node, key, button, fixture, host } = await renderV2();
-    expect(el.querySelector('.handle')).toBeNull();
+    expect(el.querySelector('.bx-board-card-handle')).toBeNull();
     await key(node('a'), ' ');
     expect(el.querySelector('[data-handle-for="a"]')).not.toBeNull();
     host.surface.set(board());
     await fixture.whenStable();
     expect(button('Add text')).toBeUndefined();
     await key(node('a'), ' ');
-    expect(el.querySelector('.handle')).toBeNull();
+    expect(el.querySelector('.bx-board-card-handle')).toBeNull();
     await key(node('a'), 'ArrowRight', { altKey: true });
     expect(host.ops.filter((o) => o.op === 'resize')).toEqual([]);
   });
@@ -495,9 +505,9 @@ describe('board arrows (F-054-T03)', () => {
     const { el, fixture, host } = await render();
     host.surface.set(withArrow({ style: 'dashed' }));
     await fixture.whenStable();
-    const line = el.querySelector('line.link')!;
+    const line = el.querySelector('line.bx-board-card-link')!;
     expect(line.getAttribute('stroke-dasharray')).toBe('8 5');
-    const item = el.querySelector('.connections li')!;
+    const item = el.querySelector('.bx-board-card-connections li')!;
     expect(item.querySelector('legend')!.textContent!.trim()).toBe('Draft → Review, dashed');
     const [style, from] = [...item.querySelectorAll('select')];
     style!.value = 'dotted';
@@ -511,5 +521,130 @@ describe('board arrows (F-054-T03)', () => {
     ]);
     expect(line.getAttribute('x1')).toBe('140');
     expect(line.getAttribute('y1')).toBe('70');
+  });
+});
+
+describe('board ellipses, lines and lasso (F-054-T05)', () => {
+  const withShapes = () => {
+    const b = boardV2();
+    return {
+      ...b,
+      props: {
+        ...b.props,
+        items: [
+          ...b.props.items,
+          { id: 'o', kind: 'ellipse', x: 460, y: 40, w: 120, h: 80, label: 'Cloud' },
+          { id: 'r', kind: 'line', x: 460, y: 200, w: -100, h: 0, label: '', style: 'dashed' },
+        ],
+      },
+    };
+  };
+  const shapeProps = () =>
+    (validateSurfaceResult(withShapes()) as { surface: BoardSurface }).surface.props;
+
+  it('accepts an ellipse and a line drawn either way, with a style, on a version 2 board only', () => {
+    const r = validateSurfaceResult(withShapes());
+    expect(r.ok && r.surface).toEqual(withShapes());
+    expect(validateSurfaceResult({ ...withShapes(), version: 1 }).ok).toBe(false);
+    const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
+    expect(item.properties.style.enum).toEqual(['solid', 'dashed', 'dotted']);
+  });
+
+  it.each([
+    ['a line shorter than 20', { id: 'x', kind: 'line', x: 0, y: 0, w: 10, h: -10, label: '' }],
+    ['a negative size on a box', { id: 'x', kind: 'box', x: 0, y: 0, w: -40, h: 40, label: '' }],
+    [
+      'a style on an ellipse',
+      { id: 'x', kind: 'ellipse', x: 0, y: 0, w: 40, h: 40, label: '', style: 'solid' },
+    ],
+    [
+      'an unknown line style',
+      { id: 'x', kind: 'line', x: 0, y: 0, w: 40, h: 0, label: '', style: 'wavy' },
+    ],
+  ])('rejects %s', (_, item) => {
+    const b = withShapes();
+    b.props.items.push(item as never);
+    expect(validateSurfaceResult(b).ok).toBe(false);
+  });
+
+  it('refuses a link to a line', () => {
+    const b = withShapes();
+    expect(
+      validateSurfaceResult({
+        ...b,
+        props: { ...b.props, links: [{ id: 'k', from: 'a', to: 'r' }] },
+      }).ok,
+    ).toBe(false);
+    expect(
+      applyBoardOps(
+        shapeProps(),
+        [{ op: 'connect', by: 'owner', link: { id: 'k', from: 'o', to: 'r' } }],
+        2,
+      ).ok,
+    ).toBe(false);
+  });
+
+  it('moves a line, moves its end either way by resize and sets its style by the arrow operation', () => {
+    const r = applyBoardOps(
+      shapeProps(),
+      [
+        { op: 'move', by: 'owner', id: 'r', x: 500, y: 220 },
+        { op: 'resize', by: 'owner', id: 'r', w: -60, h: -80 },
+        { op: 'arrow', by: 'agent', id: 'r', style: 'dotted' },
+        { op: 'resize', by: 'owner', id: 'o', w: 150, h: 90 },
+      ],
+      2,
+    );
+    expect(r.ok && r.props.items.find((i) => i.id === 'r')).toMatchObject({
+      x: 500,
+      y: 220,
+      w: -60,
+      h: -80,
+      style: 'dotted',
+    });
+    expect(r.ok && r.props.items.find((i) => i.id === 'o')).toMatchObject({ w: 150, h: 90 });
+  });
+
+  it.each([
+    ['a line end too near its start', { op: 'resize', by: 'owner', id: 'r', w: 5, h: 5 }],
+    ['a negative size on an ellipse', { op: 'resize', by: 'owner', id: 'o', w: -40, h: 40 }],
+    ['a side on a line', { op: 'arrow', by: 'owner', id: 'r', style: 'solid', toSide: 'n' }],
+    ['a line without a style', { op: 'arrow', by: 'owner', id: 'r', fromSide: 'e' }],
+  ])('refuses %s', (_, op) => {
+    expect(applyBoardOps(shapeProps(), [op], 2).ok).toBe(false);
+  });
+
+  it('draws an ellipse and a styled line named in words; adds both, moves a line end by Alt with arrows, S steps its style', async () => {
+    const { el, node, key, button, host, fixture } = await render();
+    host.surface.set(withShapes());
+    await fixture.whenStable();
+    expect(node('o').getAttribute('aria-label')).toBe('Ellipse: Cloud');
+    expect(node('o').querySelector('ellipse')!.getAttribute('rx')).toBe('60');
+    expect(node('r').getAttribute('aria-label')).toBe('Line, dashed');
+    const stroke = node('r').querySelector('line.bx-board-card-stroke')!;
+    expect(stroke.getAttribute('stroke-dasharray')).toBe('8 5');
+    expect(stroke.getAttribute('x2')).toBe('360');
+    await key(node('r'), 'ArrowUp', { altKey: true });
+    await key(node('r'), 's');
+    expect(host.ops).toEqual([
+      { op: 'resize', by: 'owner', id: 'r', w: -100, h: -10 },
+      { op: 'arrow', by: 'owner', id: 'r', style: 'dotted' },
+    ]);
+    expect(node('r').getAttribute('aria-label')).toBe('Line, dotted');
+    await key(node('r'), 'ArrowRight');
+    expect(host.ops.at(-1)).toEqual({ op: 'move', by: 'owner', id: 'r', x: 470, y: 200 });
+    button('Add ellipse').click();
+    button('Add line').click();
+    await fixture.whenStable();
+    expect(host.ops.slice(-2).map((o) => o.op === 'add' && o.item.kind)).toEqual([
+      'ellipse',
+      'line',
+    ]);
+    const lasso = el.querySelector<HTMLButtonElement>('bx-icon-button button')!;
+    expect(lasso.getAttribute('aria-label') ?? lasso.textContent).toContain('Lasso');
+    expect(lasso.getAttribute('aria-pressed')).toBe('false');
+    lasso.click();
+    await fixture.whenStable();
+    expect(lasso.getAttribute('aria-pressed')).toBe('true');
   });
 });

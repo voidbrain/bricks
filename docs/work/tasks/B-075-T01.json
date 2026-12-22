@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-075-T01",
+  "parent": "B-075",
+  "title": "Failing layout spec, then a carried step has no text link: the tick is the link, its hover title says where it went",
+  "goal": "Failing layout spec, then the carry link sits outside the tick",
+  "status": "closed",
+  "acceptance": [
+    "Owner 2026-12-17: 'title on hover of tick, tick as link'. No 'to'/'from' text and no extra button: the tick itself is the clickable control, emitting the step (the host opens the step; it shows the batch it moved to); its hover title and accessible name name the step and the carry ('NERV:F-221-T03 · skipped, carried to A·21' / 'carried from B·17'), en and it; ticks stay one row at 390 px and 1440 px with six carried steps; a visual or layout spec covers it",
+    "2026-12-21, closed (closing sweep): #467 (CI run 49930127856), #469 (CI run 49991198277) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.36.0 (release run 50164163994)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 467,
+      "note": "recorded"
+    },
+    {
+      "pr": 469,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

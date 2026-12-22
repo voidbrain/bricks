@@ -1,14 +1,20 @@
 import {
   Component,
+  Directive,
   ElementRef,
+  TemplateRef,
   afterRenderEffect,
   computed,
+  contentChild,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { BxIcon } from './icon';
 
 export interface SortableItem {
@@ -107,6 +113,28 @@ const ENGLISH: SortableLabels = {
   cancelled: 'Reorder cancelled. {item} returned to position {position} of {count}.',
 };
 
+/** What a `bxSortableActions` template gets for each row: the item and its place in the current order. */
+export interface SortableActionsContext {
+  readonly $implicit: SortableItem;
+  readonly index: number;
+}
+
+/**
+ * F-007-T04: marks an `ng-template` as the trailing actions of every `bx-sortable-list` row, after the move buttons:
+ * `<ng-template bxSortableActions let-item>`. The actions are the consumer's own buttons, outside the drag handle.
+ */
+@Directive({ selector: 'ng-template[bxSortableActions]' })
+export class BxSortableActions {
+  readonly template = inject<TemplateRef<SortableActionsContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _dir: BxSortableActions,
+    _ctx: unknown,
+  ): _ctx is SortableActionsContext {
+    return true;
+  }
+}
+
 let nextSortableId = 0;
 
 /**
@@ -119,27 +147,28 @@ let nextSortableId = 0;
  */
 @Component({
   selector: 'bx-sortable-list',
-  imports: [BxIcon],
+  imports: [BxIcon, NgTemplateOutlet],
   template: `
-    <ul class="list" [attr.aria-label]="label()">
+    <ul class="bx-sortable-list-list" [attr.aria-label]="label()">
       @for (item of rows(); track item.id; let i = $index) {
         <li
-          class="item"
+          class="bx-sortable-list-item"
           part="item"
-          [class.active]="item.id === grabbed() || item.id === dragging()"
-          [class.dragging]="item.id === dragging()"
-          [class.shifting]="dragging() !== null && item.id !== dragging()"
+          [class.bx-sortable-list-active]="item.id === grabbed() || item.id === dragging()"
+          [class.bx-sortable-list-dragging]="item.id === dragging()"
+          [class.bx-sortable-list-shifting]="dragging() !== null && item.id !== dragging()"
           [style.transform]="transformOf(item.id)"
           [attr.data-item-id]="item.id"
         >
           <button
             type="button"
-            class="handle"
+            class="bx-sortable-list-handle"
             part="handle"
             [attr.aria-label]="say('reorder', item.id)"
             [attr.aria-pressed]="item.id === grabbed()"
             [attr.aria-describedby]="instructionsId"
             (keydown)="onHandleKey($event, item.id)"
+            (focusout)="onHandleFocusOut($event, item.id)"
             (pointerdown)="onPointerDown($event, item.id)"
             (pointermove)="onPointerMove($event)"
             (pointerup)="onPointerUp($event)"
@@ -147,15 +176,15 @@ let nextSortableId = 0;
           >
             <bx-icon name="menu" />
           </button>
-          <span class="text">
-            <span class="label">{{ item.label }}</span>
+          <span class="bx-sortable-list-text">
+            <span class="bx-sortable-list-label">{{ item.label }}</span>
             @if (item.detail) {
-              <span class="detail">{{ item.detail }}</span>
+              <span class="bx-sortable-list-detail">{{ item.detail }}</span>
             }
           </span>
           <button
             type="button"
-            class="move move-up"
+            class="bx-sortable-list-move bx-sortable-list-move-up"
             [attr.aria-label]="say('moveUp', item.id)"
             [disabled]="i === 0"
             (click)="moveBy(item.id, -1)"
@@ -164,19 +193,26 @@ let nextSortableId = 0;
           </button>
           <button
             type="button"
-            class="move move-down"
+            class="bx-sortable-list-move bx-sortable-list-move-down"
             [attr.aria-label]="say('moveDown', item.id)"
             [disabled]="i === rows().length - 1"
             (click)="moveBy(item.id, 1)"
           >
             <bx-icon name="chevron-down" />
           </button>
+          @if (actions(); as a) {
+            <span class="bx-sortable-list-actions" part="actions">
+              <ng-container
+                *ngTemplateOutlet="a.template; context: { $implicit: item, index: i }"
+              />
+            </span>
+          }
         </li>
       }
     </ul>
     @if (placeholder(); as p) {
       <div
-        class="placeholder"
+        class="bx-sortable-list-placeholder"
         aria-hidden="true"
         [style.top.px]="p.top"
         [style.height.px]="p.height"
@@ -191,7 +227,7 @@ let nextSortableId = 0;
       position: relative;
     }
     /* Where the dragged row lands, the size of the row, under the row that follows the pointer. */
-    .placeholder {
+    .bx-sortable-list-placeholder {
       position: absolute;
       inset-inline: 0;
       box-sizing: border-box;
@@ -200,14 +236,14 @@ let nextSortableId = 0;
       background: color-mix(in srgb, var(--bx-sortable-active) 8%, transparent);
       pointer-events: none;
     }
-    .list {
+    .bx-sortable-list-list {
       list-style: none;
       margin: 0;
       padding: 0;
       display: grid;
       gap: var(--bx-sortable-gap);
     }
-    .item {
+    .bx-sortable-list-item {
       display: flex;
       align-items: center;
       gap: var(--bx-space-2);
@@ -217,21 +253,21 @@ let nextSortableId = 0;
       background: var(--bx-sortable-item-bg);
       transition: border-color var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .item.active {
+    .bx-sortable-list-item.bx-sortable-list-active {
       border-color: var(--bx-sortable-active);
       background: color-mix(in srgb, var(--bx-sortable-active) 12%, var(--bx-sortable-item-bg));
     }
     /* The dragged row follows the pointer above the others; the others slide to open the gap. */
-    .item.dragging {
+    .bx-sortable-list-item.bx-sortable-list-dragging {
       position: relative;
       z-index: 1;
       box-shadow: 0 4px 12px color-mix(in srgb, var(--bx-text) 25%, transparent);
       transition: none;
     }
-    .item.shifting {
+    .bx-sortable-list-item.bx-sortable-list-shifting {
       transition: transform var(--bx-duration-fast) var(--bx-easing-standard);
     }
-    .handle {
+    .bx-sortable-list-handle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -246,26 +282,26 @@ let nextSortableId = 0;
       touch-action: none;
       user-select: none;
     }
-    .handle[aria-pressed='true'] {
+    .bx-sortable-list-handle[aria-pressed='true'] {
       color: var(--bx-sortable-active);
       cursor: grabbing;
     }
-    .text {
+    .bx-sortable-list-text {
       flex: 1;
       min-inline-size: 0;
       display: grid;
       gap: 2px;
     }
-    .label {
+    .bx-sortable-list-label {
       font-weight: var(--bx-font-weight-medium);
       overflow-wrap: anywhere;
     }
-    .detail {
+    .bx-sortable-list-detail {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
       overflow-wrap: anywhere;
     }
-    .move {
+    .bx-sortable-list-move {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -278,13 +314,19 @@ let nextSortableId = 0;
       color: var(--bx-control-fg);
       cursor: pointer;
     }
-    .move:disabled {
+    .bx-sortable-list-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--bx-space-1);
+    }
+    .bx-sortable-list-move:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
     @media (prefers-reduced-motion: reduce) {
-      .item,
-      .item.shifting {
+      .bx-sortable-list-item,
+      .bx-sortable-list-item.bx-sortable-list-shifting {
         transition: none;
       }
     }
@@ -294,6 +336,8 @@ export class BxSortableList {
   readonly items = input.required<readonly SortableItem[]>();
   readonly label = input.required<string>();
   readonly labels = input<Partial<SortableLabels>>({});
+  /** F-007-T04: the consumer's trailing actions for every row, from a `bxSortableActions` template. */
+  protected readonly actions = contentChild(BxSortableActions);
   /** The ids in the new order, on a committed move; the consumer decides what to do with them. */
   readonly orderChange = output<readonly string[]>();
   /** A grab (keyboard) or drag (pointer) was cancelled and the order returned to what it was. */
@@ -329,21 +373,35 @@ export class BxSortableList {
   private draggedBox: SlotBox = { top: 0, bottom: 0 };
 
   private grabStart: readonly string[] | null = null;
+  /** The grabbed id whose handle a keyboard move or cancel just re-rendered; its focus returns after the render. */
+  private refocus: string | null = null;
   private dragStart: readonly string[] | null = null;
   private dragPointer = -1;
 
   constructor() {
-    // Moving a row can drop the browser's focus; the grab keeps its handle focused across moves.
+    // Moving a row by keyboard can drop the browser's focus; its handle gets it back after the render. Any other
+    // change of order (a row the consumer removed, new items) leaves the focus where the user put it.
     afterRenderEffect({
       write: () => {
-        const id = this.grabbed();
-        const count = this.order().length;
-        if (id === null || count === 0) return;
+        this.order();
+        const id = this.refocus;
+        this.refocus = null;
+        if (id === null) return;
         const handle = this.host.querySelector<HTMLElement>(
-          `[data-item-id="${CSS.escape(id)}"] .handle`,
+          `[data-item-id="${CSS.escape(id)}"] .bx-sortable-list-handle`,
         );
         if (handle && this.host.ownerDocument.activeElement !== handle) handle.focus();
       },
+    });
+    // The grabbed row left the items: its grab ends as a cancel, with nothing left to announce.
+    effect(() => {
+      const ids = this.items().map((item) => item.id);
+      const id = untracked(this.grabbed);
+      if (id === null || ids.includes(id)) return;
+      this.grabbed.set(null);
+      this.grabStart = null;
+      this.refocus = null;
+      this.reorderCancel.emit();
     });
   }
 
@@ -369,14 +427,27 @@ export class BxSortableList {
     if (this.grabbed() !== id) return;
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
-      this.applyMove(id, event.key === 'ArrowUp' ? -1 : 1);
+      if (this.applyMove(id, event.key === 'ArrowUp' ? -1 : 1)) this.refocus = id;
     } else if (event.key === 'Escape') {
       event.preventDefault();
-      this.grabbed.set(null);
-      const start = this.grabStart;
-      this.grabStart = null;
-      this.cancel(id, start);
+      if (this.grabStart?.some((value, i) => value !== this.order()[i])) this.refocus = id;
+      this.cancelGrab(id);
     }
+  }
+
+  /** Focus leaving the grabbed handle (Tab to a row action, a click elsewhere) cancels the grab. */
+  protected onHandleFocusOut(event: FocusEvent, id: string): void {
+    if (this.grabbed() !== id || this.refocus === id) return;
+    const to = event.relatedTarget as Node | null;
+    if (to && (event.currentTarget as HTMLElement).contains(to)) return;
+    this.cancelGrab(id);
+  }
+
+  private cancelGrab(id: string): void {
+    this.grabbed.set(null);
+    const start = this.grabStart;
+    this.grabStart = null;
+    this.cancel(id, start);
   }
 
   protected onPointerDown(event: PointerEvent, id: string): void {
@@ -385,8 +456,10 @@ export class BxSortableList {
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     this.dragPointer = event.pointerId;
     this.dragStart = [...this.order()];
-    const rows = Array.from(this.host.querySelectorAll<HTMLElement>('.item'));
-    const row = (event.currentTarget as HTMLElement).closest<HTMLElement>('.item')!;
+    const rows = Array.from(this.host.querySelectorAll<HTMLElement>('.bx-sortable-list-item'));
+    const row = (event.currentTarget as HTMLElement).closest<HTMLElement>(
+      '.bx-sortable-list-item',
+    )!;
     const rect = row.getBoundingClientRect();
     this.grabInRow = event.clientY - rect.top;
     this.dropAt = this.order().indexOf(id);

@@ -2,7 +2,7 @@
 
 How 🗺️ Hobo moves its UI onto `@voidbrain/bricks`. This page is bricks' side only. The switch itself is Hobo's own work (its F-010).
 
-The note was written on 2026-12-15. It describes bricks `main` after 0.34.1 plus the `hobo` theme, which is Unreleased. The release that carries this note and the theme is named here when it is published. The mapping comes from the [Hobo UI inventory](../inventories/2026-12-02-hobo-ui.md) (Hobo `4d38f2e`). The owner chose the look on 2026-12-04, option B: a `hobo` theme in light and dark.
+The note was written on 2026-12-15 and checked again on 2026-12-22. It describes bricks 0.40.0 plus the `hobo` theme, which is Unreleased. The release that carries this note and the theme is named here when it is published. The mapping comes from the [Hobo UI inventory](../inventories/2026-12-02-hobo-ui.md) (Hobo `4d38f2e`). The owner chose the look on 2026-12-04, option B: a `hobo` theme in light and dark.
 
 ## 1. The one change: the `hobo` theme
 
@@ -47,7 +47,7 @@ Bricks' parts are not Hobo's hand-made ones. These differences remain after the 
 
 ## 3. Pieces
 
-Every piece the inventory marked ⏳ is now published in 0.34.1:
+Every piece the inventory marked ⏳ is published (0.40.0):
 
 | Hobo piece | Bricks |
 |---|---|
@@ -58,12 +58,14 @@ Every piece the inventory marked ⏳ is now published in 0.34.1:
 | Category, tag and group-by filters | `bx-filter-bar` |
 | Save and delete notices | `bx-alert` (`polite`, `danger`), or `bx-toast` for a passing notice |
 | Buttons, selects with groups, combobox, disclosure, sortable stops | `bx-button`, `bx-select`, `bx-combobox`, `bx-disclosure`, `bx-sortable-list` (as the inventory maps them) |
+| Per-stop actions (H3) | `bx-sortable-list` with an `ng-template bxSortableActions` (F-007-T04, 0.36.0) |
+| Header bar | `bx-app-header` (F-064-T02, 0.36.0) |
+| Place photos (`hobo-place-images`, H5) | `bx-photo-strip` (F-063-T01, 0.35.0) |
 | Visually hidden lists, safe areas | `bx-sr-only`, `bx-safe-area` |
 
 These stay Hobo's own until the owner decides otherwise:
 
-- the header bar, home page text and native `fieldset`/`legend` grouping: plain text and markup on bricks tokens;
+- home page text and native `fieldset`/`legend` grouping: plain text and markup on bricks tokens;
 - H2, server-fed combobox suggestions: `bx-combobox` filters its given options by label, so Hobo's geocode list keeps its own buttons or passes every candidate's label as it is;
-- H3, moving a stop to another day and per-stop actions: Hobo buttons beside each day's `bx-sortable-list`;
-- H4, the map (`hobo-map-view`): bricks has no map part;
-- H5, place photos (`hobo-place-images`): the bricks part is [F-063](../work/records/F-063.md) (planned); files are picked with `bx-file-drop`, which is published.
+- H3's other half, moving a stop to another day: a Hobo action in the row's actions slot;
+- H4, the map (`hobo-map-view`): bricks has no map part.

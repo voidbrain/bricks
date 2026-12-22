@@ -73,23 +73,26 @@ async function card() {
 describe('runway card (F-021-T01)', () => {
   it('shows each project with its agent hours, blocks and the owner hours that unblock, then the idle ones', async () => {
     const { el } = await card();
-    const projects = [...el.querySelectorAll('.project')];
-    expect(projects.map((p) => p.querySelector('.name')?.textContent?.trim())).toEqual([
-      'Relay',
-      'Garden',
-    ]);
-    expect(projects[0]!.querySelector('.hours')?.textContent?.trim()).toBe('at least 6.5 h agent');
+    const projects = [...el.querySelectorAll('.bx-runway-card-project')];
     expect(
-      [...projects[0]!.querySelectorAll('.block')].map((b) =>
+      projects.map((p) => p.querySelector('.bx-runway-card-name')?.textContent?.trim()),
+    ).toEqual(['Relay', 'Garden']);
+    expect(projects[0]!.querySelector('.bx-runway-card-hours')?.textContent?.trim()).toBe(
+      'at least 6.5 h agent',
+    );
+    expect(
+      [...projects[0]!.querySelectorAll('.bx-runway-card-block')].map((b) =>
         b.textContent?.replace(/\s+/g, ' ').trim(),
       ),
     ).toEqual(['Owner step: relay:F-002-T03', 'Dependency cycle: relay:F-004']);
-    expect(projects[0]!.querySelector('.unblock')?.textContent?.trim()).toBe(
+    expect(projects[0]!.querySelector('.bx-runway-card-unblock')?.textContent?.trim()).toBe(
       '0.5 h owner time unblocks it',
     );
-    expect(projects[1]!.querySelector('.hours')?.textContent?.trim()).toBe('0 h agent');
-    expect(projects[1]!.querySelector('.unblock')).toBeNull();
-    expect(el.querySelector('.idle')?.textContent?.replace(/\s+/g, ' ')).toContain(
+    expect(projects[1]!.querySelector('.bx-runway-card-hours')?.textContent?.trim()).toBe(
+      '0 h agent',
+    );
+    expect(projects[1]!.querySelector('.bx-runway-card-unblock')).toBeNull();
+    expect(el.querySelector('.bx-runway-card-idle')?.textContent?.replace(/\s+/g, ' ')).toContain(
       'Docs: Every step waits for the owner',
     );
   });
@@ -110,12 +113,16 @@ describe('runway card (F-021-T01)', () => {
       },
     });
     await fixture.whenStable();
-    expect(el.querySelector('.hours')?.textContent?.trim()).toBe('almeno 6.5 h agente');
-    expect(el.querySelector('.block')?.textContent).toContain('Passo del proprietario');
-    expect(el.querySelector('.unblock')?.textContent?.trim()).toBe(
+    expect(el.querySelector('.bx-runway-card-hours')?.textContent?.trim()).toBe(
+      'almeno 6.5 h agente',
+    );
+    expect(el.querySelector('.bx-runway-card-block')?.textContent).toContain(
+      'Passo del proprietario',
+    );
+    expect(el.querySelector('.bx-runway-card-unblock')?.textContent?.trim()).toBe(
       '0.5 h del proprietario lo sbloccano',
     );
-    expect(el.querySelector('.idle h4')?.textContent?.trim()).toBe('Niente da fare');
+    expect(el.querySelector('.bx-runway-card-idle h4')?.textContent?.trim()).toBe('Niente da fare');
   });
 
   it('shows hostile text as text and a fallback for another payload', async () => {
@@ -126,14 +133,14 @@ describe('runway card (F-021-T01)', () => {
     await fixture.whenStable();
     expect(el.querySelector('img')).toBeNull();
     expect(el.textContent).toContain('<img src=x');
-    expect(el.querySelector('.idle')).toBeNull();
+    expect(el.querySelector('.bx-runway-card-idle')).toBeNull();
     fixture.componentInstance.surface.set({
       version: 1,
       component: 'nerv-status-card',
       props: { title: 'T', detail: 'D', status: 'ok' },
     });
     await fixture.whenStable();
-    expect(el.querySelector('.project')).toBeNull();
+    expect(el.querySelector('.bx-runway-card-project')).toBeNull();
     expect(el.textContent).toContain('Invalid surface');
   });
 });
@@ -151,7 +158,7 @@ describe('bx-surface runway (F-021-T01)', () => {
     const fixture = TestBed.createComponent(RendererHost);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('bx-runway-card .project')).not.toBeNull();
-    expect(el.querySelector('.idle h4')?.textContent?.trim()).toBe('Niente da fare');
+    expect(el.querySelector('bx-runway-card .bx-runway-card-project')).not.toBeNull();
+    expect(el.querySelector('.bx-runway-card-idle h4')?.textContent?.trim()).toBe('Niente da fare');
   });
 });

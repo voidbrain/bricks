@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-064-T02",
+  "parent": "F-064",
+  "title": "bx-app-header: the app's header nav, brand on the left, links on the right",
+  "goal": "An app header a project puts at the top of its shell instead of a hand-rolled bar (demand: 🗺️ Hobo:F-027-T02, Hobo's header bar; the Hobo inventory's ➖ header row)",
+  "status": "closed",
+  "acceptance": [
+    "bx-app-header in components: a banner header (`--bx-surface-raised`, a `--bx-border` line under it) with the brand link on the left and the links on the right in a nav named by `label` (English default \"Main navigation\"), a token gap between them; links are `AppHeaderLink` (`id`, `label`, `href`), the current one (`current`) carries aria-current=\"page\"; a plain left click on the brand or a link emits `linkSelect` with the link and prevents the browser's navigation (the host routes), a modified click (Ctrl, Meta, Shift, Alt, middle button) keeps the browser's; at 320 px brand and links wrap without page overflow; Bricks does no routing",
+    "Catalogue sample in every theme; unit tests; browser test: axe in every theme, keyboard (Tab reaches brand then links, Enter emits), 320 px no overflow; style guide component line and tokens; changelog fragment",
+    "2026-12-21, closed (closing sweep): #423 (CI run 49969444547) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.36.0 (release run 50164163994)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md",
+    "projects/bricks/components/**",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed: one small component with a catalogue sample and tests. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 423,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   BxWorkGraph,
   layoutWorkGraph,
@@ -323,7 +323,7 @@ describe('BxWorkGraph (F-017-T03)', () => {
       '3',
     ]);
     expect(el.querySelectorAll('.bx-wg-edge').length).toBe(2);
-    expect(el.querySelectorAll('.bx-wg-edge.critical').length).toBe(1);
+    expect(el.querySelectorAll('.bx-wg-edge.bx-dependency-lines-critical').length).toBe(1);
     const rows = [...el.querySelectorAll('[data-testid="bx-wg-text-list"] li')];
     expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
     expect(el.querySelector('.bx-wg-node[data-node-id="B"]')?.textContent).toContain('critical');
@@ -396,7 +396,9 @@ describe('BxWorkGraph (F-017-T03)', () => {
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
     f.detectChanges();
-    const rowBtn = el.querySelector('.bx-wg-row-btn') as HTMLButtonElement;
+    const rowBtn = el.querySelector(
+      '[data-testid="bx-wg-text-list"] li button',
+    ) as HTMLButtonElement;
     rowBtn.click();
     expect(f.componentInstance.picked()).not.toBe('');
     (el.querySelector('[data-testid="bx-wg-view-draw"]') as HTMLButtonElement).click();
@@ -440,9 +442,11 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.componentInstance.selectedIds.set(['B']);
     f.detectChanges();
     const card = el.querySelector('.bx-wg-node[data-node-id="B"]')!;
-    expect(card.classList).toContain('selected');
+    expect(card.classList).toContain('bx-work-graph-selected');
     expect((card.querySelector('input[type="checkbox"]') as HTMLInputElement).checked).toBe(true);
-    expect(el.querySelector('.bx-wg-node[data-node-id="A"]')!.classList).not.toContain('selected');
+    expect(el.querySelector('.bx-wg-node[data-node-id="A"]')!.classList).not.toContain(
+      'bx-work-graph-selected',
+    );
 
     (el.querySelector('.bx-wg-node[data-node-id="A"] .bx-wg-title') as HTMLButtonElement).click();
     expect(f.componentInstance.picked()).toBe('A');
@@ -536,6 +540,21 @@ describe('BxWorkGraph (F-017-T03)', () => {
     ).toBe(false);
   });
 
+  it('passes a node tooltip to its card and its list row as their title (F-017-T31)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) =>
+      ns.map((n) => (n.id === 'A' ? { ...n, tooltip: 'Waits on nothing · starts 2026-12-22' } : n)),
+    );
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const card = el.querySelector('.bx-wg-node[data-node-id="A"] button.bx-sc-btn') as HTMLElement;
+    expect(card.getAttribute('title')).toBe('Waits on nothing · starts 2026-12-22');
+    const row = el.querySelector('.bx-wg-item[data-node-id="A"] button.bx-sc-btn') as HTMLElement;
+    expect(row.getAttribute('title')).toBe('Waits on nothing · starts 2026-12-22');
+    const other = el.querySelector('.bx-wg-node[data-node-id="B"] button.bx-sc-btn') as HTMLElement;
+    expect(other.hasAttribute('title')).toBe(false);
+  });
+
   it('shows an Eva glyph per state beside the state word, and the consumer handle (F-017-T06)', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { rank: 4, state: 'blocked' })]);
@@ -574,7 +593,9 @@ describe('BxWorkGraph (F-017-T03)', () => {
     f.detectChanges();
     const layers = el.querySelectorAll('.bx-wg-svg');
     expect(layers.length).toBe(2);
-    expect(layers[1]!.querySelector('[data-line="B->C"]')?.classList).toContain('lit');
+    expect(layers[1]!.querySelector('[data-line="B->C"]')?.classList).toContain(
+      'bx-dependency-lines-lit',
+    );
     expect(layers[0]!.querySelector('[data-line="A->B"]')).not.toBeNull();
 
     const many = Array.from({ length: 200 }, (_, i) => mkNode(`N${i}`, { rank: i + 1 }));
@@ -644,6 +665,57 @@ describe('BxWorkGraph (F-017-T03)', () => {
     expect(list).not.toMatch(/Depends on|Unlocks|ready|critical/);
   });
 
+  it('draws an edge tone apart and says it in the line name; an edge without one is unchanged (F-017-T29)', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [
+      ...ns,
+      mkNode('D', { rank: 4 }),
+      mkNode('E', { rank: 5 }),
+    ]);
+    f.componentInstance.edges.set([
+      { from: 'A', to: 'B', tone: 'ok' },
+      { from: 'B', to: 'C', tone: 'decision', critical: true },
+      { from: 'C', to: 'D', tone: 'dim' },
+      { from: 'D', to: 'E', tone: 'faded' },
+      { from: 'A', to: 'E' },
+    ]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const line = (id: string) => el.querySelector(`[data-line="${id}"]`)!;
+    expect(line('A->B').getAttribute('data-tone')).toBe('ok');
+    expect(line('B->C').getAttribute('data-tone')).toBe('decision');
+    expect(line('C->D').getAttribute('data-tone')).toBe('dim');
+    expect(line('D->E').getAttribute('data-tone')).toBe('faded');
+    expect(line('A->B').getAttribute('aria-label')).toBe('Line from A to B, taken');
+    expect(line('B->C').getAttribute('aria-label')).toBe('Line from B to C, decision');
+    expect(line('C->D').getAttribute('aria-label')).toBe('Line from C to D, conditional');
+    expect(line('D->E').getAttribute('aria-label')).toBe('Line from D to E, not taken');
+    // A toned line's arrowhead is in its tone, never the critical accent.
+    const marker = (id: string) =>
+      line(id)
+        .querySelector('.bx-wg-edge')!
+        .getAttribute('marker-end')!
+        .replace(/^url\(#|\)$/g, '');
+    expect(el.querySelector(`[id="${marker('B->C')}"] path`)?.getAttribute('class')).toBe(
+      'bx-wg-arrow-decision',
+    );
+    expect(line('A->E').hasAttribute('data-tone')).toBe(false);
+    expect(line('A->E').getAttribute('aria-label')).toBe('Line from A to E');
+    expect(el.querySelector(`[id="${marker('A->E')}"] path`)?.getAttribute('class')).toBe(
+      'bx-wg-arrow',
+    );
+
+    f.componentInstance.labels.set({
+      toneOk: 'percorsa',
+      toneDecision: 'decisione',
+      toneDim: 'condizionale',
+      toneFaded: 'non percorsa',
+    });
+    f.detectChanges();
+    expect(line('A->B').getAttribute('aria-label')).toBe('Line from A to B, percorsa');
+    expect(line('D->E').getAttribute('aria-label')).toBe('Line from D to E, non percorsa');
+  });
+
   it('keeps the English words by default', () => {
     const f = TestBed.createComponent(Host);
     f.componentInstance.nodes.update((ns) => [
@@ -659,12 +731,16 @@ describe('BxWorkGraph (F-017-T03)', () => {
   });
 
   it('emits nodeFocus with the id on hover and focus and null on leave (F-017-T07)', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     const f = TestBed.createComponent(Host);
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     const card = el.querySelector('.bx-wg-node[data-node-id="B"]')!;
     card.dispatchEvent(new PointerEvent('pointerenter'));
     card.dispatchEvent(new PointerEvent('pointerleave'));
+    // B-022-T01: the pointer's leave waits 150 ms; focus moves at once.
+    vi.advanceTimersByTime(150);
     card.querySelector('.bx-wg-title')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     card
       .querySelector('.bx-wg-title')!
@@ -714,7 +790,7 @@ describe('BxWorkGraph (F-017-T03)', () => {
     (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
     f.detectChanges();
     graph.focusNode('A');
-    expect(document.activeElement).toBe(el.querySelector('.bx-wg-row[data-node-id="A"] button'));
+    expect(document.activeElement).toBe(el.querySelector('.bx-wg-item[data-node-id="A"] button'));
     f.nativeElement.remove();
   });
 });
@@ -763,11 +839,14 @@ describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
   });
 
   it('hover lights the chain without keeping it; a kept focus wins over hover', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     const { f, card } = chain();
     card('C').dispatchEvent(new PointerEvent('pointerenter'));
     f.detectChanges();
     expect(card('A').getAttribute('data-role')).toBe('needs');
     card('C').dispatchEvent(new PointerEvent('pointerleave'));
+    vi.advanceTimersByTime(150);
     f.detectChanges();
     expect(card('A').hasAttribute('data-role')).toBe(false);
     expect(f.componentInstance.kept()).toBeNull();
@@ -809,6 +888,76 @@ describe('BxWorkGraph kept focus and highlight roles (F-017-T09)', () => {
     f.componentInstance.kept.set('A');
     f.detectChanges();
     expect(card('D').getAttribute('data-highlight')).toBe('lineage');
+  });
+});
+
+describe('BxWorkGraph hover grace (B-022-T01)', () => {
+  function setup() {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) => [...ns, mkNode('D', { label: 'Ship', rank: 4 })]);
+    f.componentInstance.edges.update((es) => [...es, { from: 'C', to: 'D', critical: false }]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const card = (id: string) =>
+      el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+    const role = (id: string) => card(id).getAttribute('data-role');
+    return { f, card, role };
+  }
+
+  it('keeps the highlight for 150 ms after the pointer leaves a card, then returns to normal', () => {
+    const { f, card, role } = setup();
+    card('B').dispatchEvent(new PointerEvent('pointerenter'));
+    card('B').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    vi.advanceTimersByTime(149);
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    vi.advanceTimersByTime(1);
+    f.detectChanges();
+    expect(role('B')).toBeNull();
+    expect(f.componentInstance.focused).toEqual(['B', null]);
+  });
+
+  it('switches straight to the next card entered within the delay, with no normal frame', () => {
+    const { f, card, role } = setup();
+    card('A').dispatchEvent(new PointerEvent('pointerenter'));
+    card('A').dispatchEvent(new PointerEvent('pointerleave'));
+    f.detectChanges();
+    vi.advanceTimersByTime(60);
+    card('C').dispatchEvent(new PointerEvent('pointerenter'));
+    f.detectChanges();
+    expect(role('C')).toBe('focus');
+    expect(role('A')).toBe('needs');
+    vi.advanceTimersByTime(500);
+    f.detectChanges();
+    expect(role('C')).toBe('focus');
+    expect(f.componentInstance.focused).toEqual(['A', 'C']);
+  });
+
+  it('moves the highlight at once on focus changes', () => {
+    const { f, card, role } = setup();
+    const title = (id: string) => card(id).querySelector('.bx-wg-title')!;
+    title('B').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    f.detectChanges();
+    expect(role('B')).toBe('focus');
+    title('B').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    f.detectChanges();
+    expect(role('B')).toBeNull();
+  });
+
+  it('clears the timer on destroy', () => {
+    const { f, card } = setup();
+    card('B').dispatchEvent(new PointerEvent('pointerenter'));
+    const before = vi.getTimerCount();
+    card('B').dispatchEvent(new PointerEvent('pointerleave'));
+    expect(vi.getTimerCount()).toBe(before + 1);
+    f.destroy();
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(before);
+    vi.advanceTimersByTime(500);
+    expect(f.componentInstance.focused).toEqual(['B']);
   });
 });
 
@@ -969,5 +1118,50 @@ describe('BxWorkGraph selection by modifier clicks and lasso (F-017-T15)', () =>
     expect(f.componentInstance.lassoed()).toBeNull();
     expect(f.componentInstance.kept()).toBeNull();
     expect(el.querySelector('.bx-wg-lasso')).toBeNull();
+  });
+});
+
+describe('BxWorkGraph text list rows are step cards (B-021-T01)', () => {
+  it('each Text list row is a bx-step-card row with project, area, kind, state, hours and slack; dependencies and unlocks stay on the row', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.nodes.update((ns) =>
+      ns.map((n) => ({
+        ...n,
+        project: 'Relay',
+        projectIcon: '🛰',
+        area: n.id === 'A' ? 'Web' : 'Core',
+        categoryIcon: 'code',
+        categoryLabel: 'Code',
+      })),
+    );
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    (el.querySelector('[data-testid="bx-wg-view-text"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    const rows = [...el.querySelectorAll<HTMLElement>('[data-testid="bx-wg-text-list"] li')];
+    expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C']);
+    expect(el.querySelector('.bx-wg-row')).toBeNull();
+    const b = rows[1]!;
+    const card = b.querySelector('bx-step-card .bx-sc[data-size="row"]')!;
+    expect(card).not.toBeNull();
+    expect(card.classList.contains('bx-step-card-critical')).toBe(true);
+    const button = card.querySelector<HTMLButtonElement>('button')!;
+    expect(button.querySelector('.bx-sc-mark')!.textContent!.trim()).toBe('🛰');
+    expect(button.querySelector('.bx-sc-cat')).not.toBeNull();
+    expect(button.getAttribute('aria-label')).toBe(
+      'Relay · Code · B · Build · ready · 3h · critical',
+    );
+    // The area's colour on the card's edge, its name and the project's name in words on the row.
+    expect((card as HTMLElement).style.getPropertyValue('--bx-sc-tone')).toContain('--bx-series');
+    const words = b.textContent!.replace(/\s+/g, ' ');
+    expect(words).toContain('Relay');
+    expect(words).toContain('Core');
+    expect(words).toContain('Depends on: A');
+    expect(words).toContain('Unlocks: C');
+    expect(b.querySelector('.bx-wg-rank')!.textContent!.trim()).toBe('2');
+    const slackRow = rows[0]!.textContent!.replace(/\s+/g, ' ');
+    expect(slackRow).toContain('1h');
+    button.click();
+    expect(f.componentInstance.picked()).toBe('B');
   });
 });

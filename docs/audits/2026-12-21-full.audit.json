@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-21T00:00:30.000Z",
+  "baseline": "eaaf892e80089ef23bf6d0ed68781c2970652021",
+  "report": "docs/audits/2026-12-21-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: check:conventions exit 0 (213 files, no unused exports); lint and typecheck exit 0; build exit 0 with one warning, step-card.ts style 9.30 kB over 8 kB (B-085); every addEventListener, observer and timer in the 15 library files that use them is released on destroy or bound to the component's own host (window-layout.ts:415, gantt.ts:1300 a 0 ms timer); model-viewer.ts:327-350 and terminal.ts:122 stop an async load that finishes after destroy; no innerHTML, bypassSecurityTrust, eval, TODO or ::ng-deep; markdown.ts emits http, https and mailto links only, as data; no export name defined twice; FD-Q: @angular/router is a dependency nothing imports (B-089); FD-U: the tone words are written in ten modules with drift (proposal P-1)",
+      "limits": "Targeted reads of the new entry points, the contract diff and the release paths, not line by line (328 changed files); catalogue-state.ts (2,235 lines) scanned only"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: contract/surface.ts: version 1 schemas keep their shape; board version 2 is a separate boardSurfaceSchemaV2 and validation takes version 2 only for nerv-board-card (:1668-1675), as AGENTS requires; probes refused a version-1 board with a version-2 kind, version 3, a self link, a repeated id, a group in a group, a NaN or out-of-range coordinate, a `__proto__` key and pad fields on a version-2 board, each with a reason; applyBoardOps refuses resize on version 1 and bounds it on version 2; FD-R: applyBoardOps applies a move to a readOnly board (hypothesis, B-090)",
+      "limits": "NERV's callers (another repository) not read; no browser trace of the board, river or calendar"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: npm test exit 0: library 92 files, 1,124 tests; catalogue 2 files, 4 tests; coverage 113 files, 95.4 % lines, 88.1 % branches (docs table still 70 files, 96.9 %: B-088); FD-S: the coverage run failed 2 of 3 times on an unhandled Monaco \"AbstractContextKeyService has been disposed\" from code-view.spec.ts, 0 of 3 without coverage (B-091); no .only, .skip or fixme; main CI since 2026-12-14: 68 green, 16 red, every red one a browser shard, the last on 2026-12-18 22:20 (run 50400528063), all green since; the recurring flakes are owned (B-051, B-070, B-072, B-081)",
+      "limits": "Browser suite not run here; Chromium only; no device or visual check"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: FD-O: AGENTS.md:7 and :113 and README.md:12 and :74 name four themes and eight entry points; the package exports eleven and THEMES has five (blueprint) (B-088, the B-018-T01 drift again); the docs-index test (B-059) passes in test:tools; library version 0.38.0 equals npm",
+      "limits": "Style-guide token tables not re-derived from the CSS; guides and catalogue text not read page by page"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: FD-T: .harness.json 14.8.2 against template 14.9.0 (released 2026-12-20): check:freshness names nine copied files to re-copy; the 14.9.0 audit pages only move text (F-153-T01), no new audit requirement; adoption deferred on purpose while the bricks queue lands tonight (F-085-T03); F-085-T02 (#475, 14.8.2) merged; check:rules, tooling, maintenance (reviewed 2026-12-19), integrations, dependencies and queue exit 0",
+      "limits": "Template read through check:freshness and the audit-page diff only; settings and branch protection not re-read"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: FD-P: npm audit --omit=dev exit 1, dompurify 3.4.17 (1 high, 1 moderate) through monaco-editor 0.58.0, which pins and vendors it; Dependabot alerts 6 and 7 open since 2026-12-19 with a failed update run (50525673896); no Monaco call site sets SAFE_FOR_TEMPLATES (grep) (B-092); code scanning 0 open; every third-party action pinned by commit SHA; contents: write only in backlog-views `publish` (push to main) and next-build `release`, id-token only in release `publish`; secret, e-mail and address greps clean; [href] bindings go through Angular's URL sanitizer; file-drop checks accept and maxBytes",
+      "limits": "Design and contents review, not a penetration test; provenance signatures not verified; Monaco not exercised in a browser"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: npm latest 0.38.0 matches projects/bricks/package.json; 0.35.0 to 0.38.0 published 2026-12-16 to 2026-12-19, their release runs green; build exit 0 (catalogue initial 212.16 kB, under its 500 kB budget since #532); main CI, Next build, CodeQL and Backlog views green on the newest runs; red branch runs are first pushes before the record names the PR (check:pr-record, by design) and branch browser tests",
+      "limits": "Main failure logs read by job and step for ten runs, by test name for four"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-21-full.md: check:backlog, check:dependencies and check:queue pass; 407 steps: 222 closed, 121 implemented, 63 planned, 1 ready; check:freshness: the backlog is 90 merged PRs behind main (F-040-T02), 116 implemented steps name a merged PR (closing-sweep candidates), 5 merged branches still on the remote; 2026-12-14 findings: FD-I fixed (B-059, B-018-T01 closed) and back as FD-O; FD-J red main runs stopped after 2026-12-18 (B-051-T03, T04 implemented); FD-K fixed in code by #532 while B-020-T01 is still planned (note added); FD-L: B-018 and B-019 closed, F-040 still planned; six draft PRs are 2 to 6 days old (#421, #425, #426, #436, #458, #526)",
+      "limits": "Estimates not re-reviewed; the 116 implemented steps not re-verified one by one; reconcile left to its owner (the queue is landing)"
+    }
+  },
+  "findings": [
+    {
+      "id": "FD-O",
+      "text": "Confirmed defect (documentation), AGENTS.md:7, :113; README.md:12, :74; docs/agents/coverage.md: A consumer or agent misses three entry points and a theme; the coverage table is a week old (B-088 (new))",
+      "evidence": "docs/audits/2026-12-21-full.md"
+    },
+    {
+      "id": "FD-P",
+      "text": "Confirmed advisory, exploitability unconfirmed, `monaco-editor` 0.58.0 → dompurify 3.4.17: Two open alerts with no fix; the vulnerable option looks unused (B-092 (new))",
+      "evidence": "docs/audits/2026-12-21-full.md"
+    },
+    {
+      "id": "FD-Q",
+      "text": "Confirmed dead dependency, package.json `@angular/router`: An install and an audit surface for nothing (B-089 (new))",
+      "evidence": "docs/audits/2026-12-21-full.md"
+    },
+    {
+      "id": "FD-R",
+      "text": "Hypothesis, contract/surface.ts:1570 `applyBoardOps`; board-card.ts:148: A model could edit a generated view if the consumer does not check (B-090 (new))",
+      "evidence": "docs/audits/2026-12-21-full.md"
+    },
+    {
+      "id": "FD-S",
+      "text": "Confirmed defect (intermittent), code-view/code-view.ts:255; code-view.spec.ts: A red CI verify step; possibly an uncaught error in apps that close a diff early (B-091 (new))",
+      "evidence": "docs/audits/2026-12-21-full.md"
+    },
+    {
+      "id": "FD-T",
+      "text": "Incomplete agreed work (harness), .harness.json 14.8.2: Nine copied files a release behind (F-085-T03 (new))",
+      "evidence": "docs/audits/2026-12-21-full.md"
+    }
+  ]
+}

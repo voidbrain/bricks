@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { BxIcon } from './icon';
+import { BxIconButton } from './icon-button';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export type CalendarView = 'week' | 'month';
@@ -15,12 +16,16 @@ export interface CalendarItem {
   readonly duration?: string;
   /** One line, cut with an ellipsis when it does not fit. */
   readonly description?: string;
+  /** F-029-T14: a draft step waiting for Confirm: its card is dashed and says so in `draftLabel`'s words. */
+  readonly draft?: boolean;
 }
 
 /** F-029-T08: the headings of a day's two lanes, the owner's sessions and the night runs. */
 export interface CalendarLanes {
   readonly sessions: string;
   readonly nights: string;
+  /** F-073-T01: the landings lane's heading. */
+  readonly landings?: string;
 }
 
 /** F-029-T11: a time of day, "HH:MM" (24 h); an end at or before the start is on the next day. */
@@ -93,7 +98,53 @@ export interface CalendarNightSlot {
   readonly free?: number;
   /** F-033-T10: kept, planned or unplanned, in words in the planner's cells. */
   readonly state?: CalendarSlotState;
+  /** F-033-T38: named icon buttons drawn on the slot (Pause, Stop, Resume); a click emits `nightAction`. */
+  readonly actions?: readonly CalendarNightAction[];
 }
+
+/** F-033-T38: an action on a night slot: an icon button named by `label` (its accessible name and tooltip). */
+export interface CalendarNightAction {
+  readonly id: string;
+  /** The icon's name in the set (`ICON_NAMES`). */
+  readonly icon: string;
+  readonly label: string;
+}
+
+/** F-073-T01: a merge train (several PRs landed in one CI run) or a single PR. */
+export type CalendarLandingKind = 'train' | 'pr';
+export type CalendarLandingState = 'queued' | 'running' | 'merged' | 'failed';
+
+/** F-073-T01: a landing on a day, in its own lane: its kind, PR count, expected merge time and state. */
+export interface CalendarLanding {
+  readonly id: string;
+  /** ISO date (YYYY-MM-DD). */
+  readonly date: string;
+  readonly kind: CalendarLandingKind;
+  /** How many PRs it lands (1 for a single PR). */
+  readonly prs: number;
+  /** The expected merge time, "HH:MM" (24 h). */
+  readonly at?: string;
+  readonly state: CalendarLandingState;
+}
+
+/** F-073-T01: the landing words; English by default, the host passes its own. */
+export interface CalendarLandingLabels extends Record<
+  CalendarLandingKind | CalendarLandingState,
+  string
+> {
+  /** The count's word after the number ("3 PRs"). */
+  readonly prs: string;
+}
+
+const LANDING_LABELS: CalendarLandingLabels = {
+  train: 'Train',
+  pr: 'PR',
+  prs: 'PRs',
+  queued: 'queued',
+  running: 'running',
+  merged: 'merged',
+  failed: 'failed',
+};
 
 /** F-031-T02: maps a CalendarSession to the shared StepCardItem model rendered in `block` size. */
 export function calendarSessionToStepCard(session: CalendarSession): StepCardItem {
@@ -117,13 +168,14 @@ export function calendarItemCards(items: readonly (string | CalendarItem)[]): Ca
 }
 
 /** F-029-T08: maps a CalendarItem to a block step card: icon and title, then duration, then one line of description. */
-export function calendarItemToStepCard(item: CalendarItem): StepCardItem {
+export function calendarItemToStepCard(item: CalendarItem, draftLabel = 'Draft'): StepCardItem {
   return {
     id: item.id,
     title: item.title,
     projectMark: item.icon,
     subtitle: item.duration,
     meta: item.description,
+    draft: item.draft ? draftLabel : undefined,
   };
 }
 
@@ -192,7 +244,7 @@ function mondayOf(day: number): number {
  */
 @Component({
   selector: 'bx-calendar',
-  imports: [BxIcon, BxStepCard, NgTemplateOutlet],
+  imports: [BxIcon, BxIconButton, BxStepCard, NgTemplateOutlet],
   template: `
     <div class="bx-cal" data-testid="bx-calendar">
       <div class="bx-cal-head">
@@ -204,7 +256,7 @@ function mondayOf(day: number): number {
             <button
               type="button"
               class="bx-cal-btn"
-              [class.active]="view() === 'week'"
+              [class.bx-calendar-active]="view() === 'week'"
               [attr.aria-pressed]="view() === 'week'"
               data-cal-view="week"
               (click)="view.set('week')"
@@ -214,7 +266,7 @@ function mondayOf(day: number): number {
             <button
               type="button"
               class="bx-cal-btn"
-              [class.active]="view() === 'month'"
+              [class.bx-calendar-active]="view() === 'month'"
               [attr.aria-pressed]="view() === 'month'"
               data-cal-view="month"
               (click)="view.set('month')"
@@ -228,7 +280,7 @@ function mondayOf(day: number): number {
               <button
                 type="button"
                 class="bx-cal-btn"
-                [class.active]="markMode() === kind"
+                [class.bx-calendar-active]="markMode() === kind"
                 [attr.aria-pressed]="markMode() === kind"
                 [attr.data-cal-mark-mode]="kind"
                 (click)="markMode.set(markMode() === kind ? null : kind)"
@@ -247,9 +299,9 @@ function mondayOf(day: number): number {
       <div class="bx-cal-scroll">
         <div
           class="bx-cal-grid"
-          [class.squares]="compact()"
-          [class.planner]="planner()"
-          [class.timed]="timed().hours.length > 0"
+          [class.bx-calendar-squares]="compact()"
+          [class.bx-calendar-planner]="planner()"
+          [class.bx-calendar-timed]="timed().hours.length > 0"
           role="region"
           [attr.aria-label]="label()"
           [attr.aria-describedby]="hintId"
@@ -268,11 +320,11 @@ function mondayOf(day: number): number {
           @for (day of days(); track day.iso) {
             <div
               class="bx-cal-day"
-              [class.outside]="day.outside"
-              [class.off]="day.kinds.includes('off')"
+              [class.bx-calendar-outside]="day.outside"
+              [class.bx-calendar-off]="day.kinds.includes('off')"
               [attr.data-cal-day]="day.iso"
               [attr.data-cal-marks]="day.kinds.length ? day.kinds.join(' ') : null"
-              [class.layers]="planner()"
+              [class.bx-calendar-layers]="planner()"
               [attr.data-drop-over]="dropOver() === 'day:' + day.iso ? '' : null"
               [attr.data-selected]="planner() && selectedDay() === day.iso ? '' : null"
               (dragover)="onDragOver($event, 'day:' + day.iso)"
@@ -357,7 +409,7 @@ function mondayOf(day: number): number {
                 @if (compact()) {
                   <button
                     type="button"
-                    class="bx-cal-chip night"
+                    class="bx-cal-chip bx-calendar-night"
                     [attr.data-cal-night]="n.id"
                     [attr.data-state]="n.state ?? null"
                     [attr.data-drop-over]="dropOver() === 'slot:' + n.id ? '' : null"
@@ -378,6 +430,7 @@ function mondayOf(day: number): number {
                       <span class="bx-sr-only">{{ slotWords()[n.state] }}</span>
                     }
                   </button>
+                  <ng-container *ngTemplateOutlet="nightActions; context: { $implicit: n }" />
                 } @else {
                   <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
                 }
@@ -385,6 +438,30 @@ function mondayOf(day: number): number {
               </div>
               }
               }
+              }
+              @if (day.landings.length) {
+              <div class="bx-cal-lane" data-cal-lane="landings">
+              @if (!compact() && lanes()?.landings; as head) {
+                <span class="bx-cal-lane-head">{{ head }}</span>
+              }
+              @for (l of day.landings; track l.id) {
+                <button
+                  type="button"
+                  class="bx-cal-chip bx-calendar-landing"
+                  [attr.data-cal-landing]="l.id"
+                  [attr.data-state]="l.state"
+                  [attr.aria-label]="landingText(l)"
+                  [attr.title]="landingText(l)"
+                  (click)="landingSelect.emit(l)"
+                >
+                  <bx-icon name="chain" />
+                  @if (l.at) {
+                    <span class="bx-cal-chip-time">{{ l.at }}</span>&ngsp;
+                  }
+                  <span class="bx-cal-chip-words">{{ landingWords(l) }}</span>
+                </button>
+              }
+              </div>
               }
             </div>
           }
@@ -456,8 +533,6 @@ function mondayOf(day: number): number {
         [attr.data-cal-session]="s.id"
         (dragstart)="onDragStart($event, s.id)"
         (keydown)="onSessionKey($event, s)"
-        (cardDragStart)="onDragStart($event, s.id)"
-        (cardKey)="onSessionKey($event, s)"
         (open)="sessionSelect.emit(s)"
       />
       <ng-container *ngTemplateOutlet="itemCards; context: { $implicit: s.items }" />
@@ -476,13 +551,30 @@ function mondayOf(day: number): number {
           {{ n.free }} {{ freeLabel() }}
         </button>
       }
+      <ng-container *ngTemplateOutlet="nightActions; context: { $implicit: n }" />
+    </ng-template>
+    <!-- F-033-T38: a night's named actions, icon buttons beside its chip or card, never inside the chip's button. -->
+    <ng-template #nightActions let-n>
+      @if (n.actions?.length) {
+        <div class="bx-cal-actions" role="group" [attr.aria-label]="n.hours + ' h · ' + n.model">
+          @for (a of n.actions; track a.id) {
+            <bx-icon-button
+              size="sm"
+              [icon]="a.icon"
+              [label]="a.label"
+              [attr.data-cal-night-action]="a.id"
+              (pressed)="nightAction.emit({ action: a.id, slot: n })"
+            />
+          }
+        </div>
+      }
     </ng-template>
     <ng-template #itemCards let-items>
       @for (it of itemCardsOf(items); track it.id) {
         <bx-step-card
           class="bx-cal-item"
           size="block"
-          [item]="itemCard(it)"
+          [item]="itemCard(it, draftLabel())"
           [attr.data-cal-item]="it.id"
           (open)="itemSelect.emit($event)"
         />
@@ -550,7 +642,7 @@ function mondayOf(day: number): number {
     .bx-cal-mark bx-icon {
       --bx-icon-size: 1em;
     }
-    .bx-cal-btn.active {
+    .bx-cal-btn.bx-calendar-active {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
@@ -584,21 +676,21 @@ function mondayOf(day: number): number {
       flex-direction: column;
       gap: var(--bx-space-1);
     }
-    .bx-cal-day.outside,
-    .bx-cal-day.off {
+    .bx-cal-day.bx-calendar-outside,
+    .bx-cal-day.bx-calendar-off {
       background: var(--bx-surface-sunken);
     }
     /* F-034-T01: the month view as small day squares; the week view keeps its wide columns. */
-    .bx-cal-grid.squares {
+    .bx-cal-grid.bx-calendar-squares {
       min-width: 0;
       grid-template-columns: repeat(7, minmax(0, 1fr));
     }
-    .squares .bx-cal-wd {
+    .bx-calendar-squares .bx-cal-wd {
       padding: 2px;
       overflow: hidden;
       text-align: center;
     }
-    .squares .bx-cal-day {
+    .bx-calendar-squares .bx-cal-day {
       /* A square as wide as its column; content that needs more grows it taller, never wider. */
       min-block-size: auto;
       aspect-ratio: 1;
@@ -684,35 +776,52 @@ function mondayOf(day: number): number {
     }
     /* F-033-T25: a planner chip too narrow for its time shows its icon alone; the time stays in its name and title. */
     @container (max-width: 3em) {
-      .planner .bx-cal-chip bx-icon:has(+ .bx-cal-chip-time) {
+      .bx-calendar-planner .bx-cal-chip bx-icon:has(+ .bx-cal-chip-time) {
         display: inline-flex;
       }
-      .planner .bx-cal-chip-time {
+      .bx-calendar-planner .bx-cal-chip-time {
         display: none;
       }
     }
-    .bx-cal-chip.night {
+    .bx-cal-chip.bx-calendar-night {
       line-height: 22px;
       cursor: pointer;
     }
+    /* F-073-T01: a landing says its state in words; the border repeats it. */
+    .bx-cal-chip.bx-calendar-landing {
+      cursor: pointer;
+    }
+    .bx-cal-chip.bx-calendar-landing[data-state='queued'] {
+      border-style: dashed;
+    }
+    .bx-cal-chip.bx-calendar-landing[data-state='running'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-cal-chip.bx-calendar-landing[data-state='merged'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-cal-chip.bx-calendar-landing[data-state='failed'] {
+      border-color: var(--bx-danger);
+      border-width: calc(var(--bx-line-width) * 2);
+    }
     /* F-033-T10: the planner's cells: session and night side by side, the state's border, drops and the picked day. */
-    .bx-cal-day.layers {
+    .bx-cal-day.bx-calendar-layers {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-content: start;
       container-type: inline-size;
     }
     /* F-033-T25: every planner cell of a row as tall as the tallest, as NERV's mock. */
-    .planner .bx-cal-day {
+    .bx-calendar-planner .bx-cal-day {
       align-self: stretch;
     }
     /* B-039: a cell too narrow for two chips side by side stacks the session and the night (F-033-T25: two icons). */
     @container (max-width: 2.75em) {
-      .bx-cal-day.layers > .bx-cal-lane {
+      .bx-cal-day.bx-calendar-layers > .bx-cal-lane {
         grid-column: 1 / -1;
       }
     }
-    .bx-cal-day.layers > :not(.bx-cal-lane) {
+    .bx-cal-day.bx-calendar-layers > :not(.bx-cal-lane) {
       grid-column: 1 / -1;
     }
     .bx-cal-chip[data-state='planned'] {
@@ -784,12 +893,18 @@ function mondayOf(day: number): number {
       text-align: start;
       cursor: pointer;
     }
+    /* F-033-T38: a night's actions in a row after it, wrapping in a narrow cell. */
+    .bx-cal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+    }
     .bx-cal-free:hover {
       border-color: var(--bx-accent);
       color: var(--bx-text);
     }
     /* F-029-T11: the week's hour axis, a gutter of hours before the days; rows grow to fit their cards. */
-    .bx-cal-grid.timed {
+    .bx-cal-grid.bx-calendar-timed {
       min-width: calc(630px + 3rem);
       grid-template-columns: 3rem repeat(7, minmax(90px, 1fr));
     }
@@ -849,6 +964,26 @@ export class BxCalendar {
   readonly sessionSelect = output<CalendarSession>();
   /** F-033-T13: a click or Enter on a night (chip or card) gives it. */
   readonly nightSelect = output<CalendarNightSlot>();
+  /** F-033-T38: a click on one of a night's actions gives the action's id and the slot. */
+  readonly nightAction = output<{ action: string; slot: CalendarNightSlot }>();
+  /** F-073-T01: merge trains and single PRs, each in its day's landings lane. */
+  readonly landings = input<readonly CalendarLanding[]>([]);
+  readonly landingLabels = input<Partial<CalendarLandingLabels>>({});
+  /** F-073-T01: a click or Enter on a landing gives it. */
+  readonly landingSelect = output<CalendarLanding>();
+  protected readonly landingWordsOf = computed(() => ({
+    ...LANDING_LABELS,
+    ...this.landingLabels(),
+  }));
+  /** F-073-T01: "Train · 3 PRs · merged"; the time comes before it on the chip. */
+  protected landingWords(l: CalendarLanding): string {
+    const w = this.landingWordsOf();
+    const count = l.kind === 'train' ? ` · ${l.prs} ${w.prs}` : '';
+    return `${w[l.kind]}${count} · ${w[l.state]}`;
+  }
+  protected landingText(l: CalendarLanding): string {
+    return `${l.at ? `${l.at} ` : ''}${this.landingWords(l)}, ${l.date}`;
+  }
   /** F-034-T01: days off and holidays, each marked with an icon and words. */
   readonly marks = input<readonly CalendarDayMark[]>([]);
   readonly markLabels = input<Partial<CalendarMarkLabels>>({});
@@ -893,6 +1028,8 @@ export class BxCalendar {
   protected readonly nightCard = calendarNightToStepCard;
   /** F-029-T10: the words after a night's free hours ("2 h free"); English by default. */
   readonly freeLabel = input('h free');
+  /** F-029-T14: the word a draft item card shows and is named by; English by default. */
+  readonly draftLabel = input('Draft');
   /** F-029-T10: a click or Enter on a night's free hours gives the night, so the host can put a step there. */
   readonly slotSelect = output<CalendarNightSlot>();
   /**
@@ -1013,6 +1150,10 @@ export class BxCalendar {
     for (const n of this.nightSlots()) {
       nightsByDay.set(n.date, [...(nightsByDay.get(n.date) ?? []), n]);
     }
+    const landingsByDay = new Map<string, CalendarLanding[]>();
+    for (const l of this.landings()) {
+      landingsByDay.set(l.date, [...(landingsByDay.get(l.date) ?? []), l]);
+    }
     const marksByDay = new Map<string, CalendarDayMark[]>();
     for (const m of this.marks()) {
       const day = marksByDay.get(m.date) ?? [];
@@ -1043,6 +1184,7 @@ export class BxCalendar {
       kinds: CalendarMarkKind[];
       sessions: CalendarSession[];
       nights: CalendarNightSlot[];
+      landings: CalendarLanding[];
     }[] = [];
     for (let i = 0; i < count; i++) {
       const cur = startDay + i;
@@ -1062,6 +1204,9 @@ export class BxCalendar {
         nights: this.showNights()
           ? (nightsByDay.get(iso) ?? []).filter((n) => !timedAway || !n.time)
           : [],
+        landings: [...(landingsByDay.get(iso) ?? [])].sort((a, b) =>
+          (a.at ?? '').localeCompare(b.at ?? ''),
+        ),
       });
     }
     return out;

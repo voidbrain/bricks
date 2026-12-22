@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "B-070-T01",
+  "parent": "B-070",
+  "title": "Find why the calendar planner night chips test (B-044-T02) times out at axe in a train run and make it stable",
+  "goal": "Find why the calendar planner night chips test (B-044-T02) times out at axe in a train run and make it stable",
+  "status": "closed",
+  "acceptance": [
+    "The test passes in 20 consecutive CI runs of the browser suite, or its timeout cause is found and fixed (compare B-068-T01's 90 s timeout for the every-theme axe groups); no test is skipped or its assertion loosened.",
+    "2026-12-16: seen with B-069 in the same train run (49684925749); compare B-068-T01's 90 s budget for every-theme axe groups first.",
+    "2026-12-16 cause: each axe pass costs about the same whatever it includes, because axe reads the whole catalogue page (about 40,000 elements) before it checks the included part: 1.35 s for one calendar planner, 1.57 s for the four, measured locally; night chips ran one axe pass per theme and width (eight), so on a busy CI runner (browser suite 55 to 73 min) the test ran past 30 s. Fix: one axe pass over every theme's part, with the same rules and assertions; locally 12.1 s to 4.7 s. Closes on the acceptance's 20 green CI runs.",
+    "2026-12-21, closed (closing sweep): #518 (CI run 50394951090) merged with every PR check green on the final head; #448 closed unmerged; cause measured there and fixed by B-084-T01 (#518, the calendar tests batch their axe passes); the night chips test then passed in each of the 22 consecutive main runs, meeting the 20-run criterion; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 448,
+      "note": "recorded"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ],
+  "relates": [
+    {
+      "step": "B-069-T01",
+      "kind": "overlaps",
+      "why": "Same cause (one whole-page axe cost per pass, several passes per test) and one fix in #448, in a different test: board shapes, not night chips"
+    }
+  ]
+}

@@ -4,12 +4,12 @@ import { Component, input, output } from '@angular/core';
 @Component({
   selector: 'bx-tag',
   template: `
-    <span class="tag">
-      <span class="text"><ng-content /></span>
+    <span class="bx-tag">
+      <span class="bx-tag-text"><ng-content /></span>
       @if (removable()) {
         <button
           type="button"
-          class="remove"
+          class="bx-tag-remove"
           [disabled]="disabled()"
           [attr.aria-label]="removeLabel()"
           (click)="onRemove()"
@@ -23,7 +23,7 @@ import { Component, input, output } from '@angular/core';
     :host {
       display: inline-block;
     }
-    .tag {
+    .bx-tag {
       box-sizing: border-box;
       display: inline-flex;
       align-items: center;
@@ -37,7 +37,7 @@ import { Component, input, output } from '@angular/core';
       font-size: var(--bx-font-size-sm);
       line-height: var(--bx-line-height-tight);
     }
-    .remove {
+    .bx-tag-remove {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -54,10 +54,10 @@ import { Component, input, output } from '@angular/core';
       line-height: 1;
       cursor: pointer;
     }
-    .remove:hover {
+    .bx-tag-remove:hover {
       color: var(--bx-text);
     }
-    .remove:disabled {
+    .bx-tag-remove:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }

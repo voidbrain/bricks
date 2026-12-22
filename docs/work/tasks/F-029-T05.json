@@ -4,14 +4,16 @@
   "parent": "F-029",
   "title": "bx-gantt: drag a bar or a group row, with a draft the consumer confirms",
   "goal": "A bar can be dragged earlier, later or to another row, with a keyboard path, and the consumer decides what the move means",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-07 on NERV's Timeline: \"items should be draggable, correct?\"; \"drag (areas? batches? tasks?) will reorder others. a draft / confirm like in other pages?\"",
     "Pointer drag and a keyboard path (pick up with Space, arrows to move, Space to drop, Escape to cancel) for a bar (emits `itemMove {id, group, before?}`) and for a group row (emits `groupMove {group, before?}`); while dragging, the others shift to show where it lands",
     "The component never commits: the consumer's new items or groups do. A `draft` input marks the moved bars and rows (a dashed outline and a Draft word, not colour alone), so the consumer can show Confirm and Discard as on the work graph's reorder",
     "Opt-in `movable` input; a non-movable item is not draggable",
     "Unit tests; Playwright for pointer and keyboard; axe clean",
-    "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering"
+    "2026-12-07 (owner \"bricks not involved in one-version ?\"): built on bx-step-card (F-031), not as a separate rendering",
+    "Implemented 2026-12-14 (no release): `movable`, `itemMove`, `groupMove`, `draft`, `moveLabels` (every word, English by default, as `navLabels`, ready for F-029-T12); a handle per bar and group row for the keyboard path, announced in a polite live region; pointer drag on a bar or group row with the others shifting live; a folded group takes no bar; `moveGanttItem` and `moveGanttGroup` exported for hosts. Specs committed failing first; Playwright pointer drag (bar and group, Discard, Confirm, a click still opens), keyboard path with axe in every theme at 1440 and 320 px and in every theme light and dark. The catalogue's Gantt is movable with a draft and Confirm / Discard. No per-item `movable` flag: the input is the component's.",
+    "2026-12-21, closed (closing sweep): #161 (CI run 47849578465), #359 (CI run 49572539440), #439 (CI run 49727159763) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [
     "F-029-T02",
@@ -42,10 +44,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-07 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-07",
-    "agentHours": 4,
+    "agentHours": 0,
     "baselineAgentHours": 4,
     "estimateAgentHours": 4,
     "ownerHours": 0
@@ -56,6 +58,18 @@
   "prs": [
     {
       "pr": 161
+    },
+    {
+      "pr": 359,
+      "note": "recorded"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

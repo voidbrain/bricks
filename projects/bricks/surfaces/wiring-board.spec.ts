@@ -1,0 +1,181 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BxWiringBoard, type BoardOp, type BoardSurface } from './public-api';
+
+// F-043-T03: an invented flight controller wired to one ESC.
+const wiring = (patch: Partial<BoardSurface['props']> = {}): BoardSurface['props'] => ({
+  title: 'Quad wiring',
+  readOnly: false,
+  items: [
+    {
+      id: 'fc',
+      kind: 'box',
+      x: 0,
+      y: 0,
+      w: 160,
+      h: 120,
+      label: 'Flight controller',
+      pads: [
+        { id: 'm1', label: 'M1', side: 'e' },
+        { id: 'gnd', label: 'GND', side: 'e' },
+      ],
+    },
+    {
+      id: 'esc',
+      kind: 'box',
+      x: 300,
+      y: 0,
+      w: 140,
+      h: 120,
+      label: 'ESC',
+      pads: [
+        { id: 's1', label: 'S1', side: 'w' },
+        { id: 'gnd', label: 'GND', side: 'w' },
+      ],
+    },
+  ],
+  links: [{ id: 'w1', from: 'fc', to: 'esc', fromPad: 'm1', toPad: 's1' }],
+  ...patch,
+});
+
+@Component({
+  imports: [BxWiringBoard],
+  template: `<bx-wiring-board [board]="board()" author="owner" (changed)="ops.push($event)" />`,
+})
+class Host {
+  readonly board = signal<unknown>(wiring());
+  readonly ops: BoardOp[] = [];
+}
+
+async function render(board: unknown = wiring()) {
+  const fixture = TestBed.createComponent(Host);
+  fixture.componentInstance.board.set(board);
+  await fixture.whenStable();
+  const el: HTMLElement = fixture.nativeElement;
+  const part = (id: string) => el.querySelector<SVGGElement>(`[data-board-id="${id}"]`)!;
+  const pad = (part: string, id: string) =>
+    el.querySelector<SVGGElement>(`[data-pad="${part} ${id}"]`)!;
+  const key = async (target: Element, k: string, init: KeyboardEventInit = {}) => {
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }),
+    );
+    await fixture.whenStable();
+  };
+  const button = (name: string) =>
+    [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name,
+    )!;
+  const select = async (name: string, value: string) => {
+    const s = el.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+    s.value = value;
+    s.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  };
+  return { fixture, el, part, pad, key, button, select, host: fixture.componentInstance };
+}
+
+describe('bx-wiring-board (F-043-T03)', () => {
+  it('draws parts, their pads on the named sides and a wire from pad to pad, each named', async () => {
+    const { el, part, pad } = await render();
+    expect(part('fc').getAttribute('aria-label')).toBe('Part: Flight controller, 2 pads');
+    expect(pad('fc', 'm1').getAttribute('aria-label')).toBe('Pad M1 of Flight controller, east');
+    expect(pad('fc', 'm1').getAttribute('tabindex')).toBe('0');
+    // Two pads on the east side share it evenly: at a third and two thirds of its height.
+    const dot = (p: SVGGElement) => p.querySelector('circle')!;
+    expect([dot(pad('fc', 'm1')), dot(pad('fc', 'gnd'))].map((c) => c.getAttribute('cy'))).toEqual([
+      '40',
+      '80',
+    ]);
+    expect(dot(pad('fc', 'm1')).getAttribute('cx')).toBe('160');
+    const wire = el.querySelector('path.bx-wiring-board-wire[data-wire-id="w1"]')!;
+    expect(wire.getAttribute('d')).toMatch(/^M160 40 /);
+    expect(wire.getAttribute('d')).toMatch(/ 300 40$/);
+    expect(el.querySelector('.bx-wiring-board-wiring-list')?.textContent).toContain(
+      'Flight controller M1 → ESC S1',
+    );
+  });
+
+  it('moves a part by arrow keys and its wire follows', async () => {
+    const { el, part, key, host } = await render();
+    await key(part('fc'), 'ArrowDown');
+    expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'fc', x: 0, y: 10 }]);
+    expect(el.querySelector('path.bx-wiring-board-wire')!.getAttribute('d')).toMatch(/^M160 50 /);
+  });
+
+  it('wires two pads by keys: Enter picks a pad, Enter on a pad of another part connects them', async () => {
+    const { el, pad, key, host } = await render();
+    await key(pad('fc', 'gnd'), 'Enter');
+    expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('true');
+    await key(pad('esc', 'gnd'), 'Enter');
+    expect(host.ops).toEqual([
+      {
+        op: 'connect',
+        by: 'owner',
+        link: { id: 'wire-1', from: 'fc', to: 'esc', fromPad: 'gnd', toPad: 'gnd' },
+      },
+    ]);
+    expect(el.querySelectorAll('path.bx-wiring-board-wire')).toHaveLength(2);
+    expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('Escape drops a picked pad; a second press on the same pad drops it too', async () => {
+    const { pad, key, host } = await render();
+    await key(pad('fc', 'gnd'), ' ');
+    await key(pad('fc', 'gnd'), 'Escape');
+    expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('false');
+    await key(pad('fc', 'gnd'), 'Enter');
+    await key(pad('fc', 'gnd'), 'Enter');
+    expect(pad('fc', 'gnd').getAttribute('aria-pressed')).toBe('false');
+    expect(host.ops).toEqual([]);
+  });
+
+  it('the wiring list adds a pad, adds a wire and removes a wire without the board', async () => {
+    const { el, button, select, fixture, host } = await render();
+    await select('pad-part', 'esc');
+    await select('pad-side', 's');
+    const label = el.querySelector<HTMLInputElement>('input[name="pad-label"]')!;
+    label.value = 'VIN';
+    label.dispatchEvent(new Event('input'));
+    button('Add pad').click();
+    await fixture.whenStable();
+    expect(host.ops.at(-1)).toEqual({
+      op: 'pad',
+      by: 'owner',
+      id: 'esc',
+      pad: { id: 'pad-1', label: 'VIN', side: 's' },
+    });
+    await select('wire-from', 'fc gnd');
+    await select('wire-to', 'esc pad-1');
+    button('Add wire').click();
+    await fixture.whenStable();
+    expect(host.ops.at(-1)).toMatchObject({
+      op: 'connect',
+      link: { from: 'fc', fromPad: 'gnd', to: 'esc', toPad: 'pad-1' },
+    });
+    button('Remove wire Flight controller M1 → ESC S1').click();
+    await fixture.whenStable();
+    expect(host.ops.at(-1)).toEqual({ op: 'disconnect', by: 'owner', id: 'w1' });
+    expect(el.querySelectorAll('path.bx-wiring-board-wire')).toHaveLength(1);
+  });
+
+  it('removes an unwired pad from the list, and a wired pad stays', async () => {
+    const { button, fixture, host } = await render();
+    button('Remove pad GND of Flight controller').click();
+    await fixture.whenStable();
+    expect(host.ops).toEqual([{ op: 'unpad', by: 'owner', id: 'fc', pad: 'gnd' }]);
+    // M1 is wired: the board rules refuse, and nothing is emitted.
+    button('Remove pad M1 of Flight controller').click();
+    await fixture.whenStable();
+    expect(host.ops).toHaveLength(1);
+  });
+
+  it('a read-only board keeps pan and zoom only; an invalid board says so', async () => {
+    const ro = await render(wiring({ readOnly: true }));
+    expect(ro.pad('fc', 'm1').getAttribute('tabindex')).toBeNull();
+    expect(ro.el.querySelector('select[name="pad-part"]')).toBeNull();
+    expect(ro.button('Zoom in')).toBeTruthy();
+    TestBed.resetTestingModule();
+    const bad = await render({ ...wiring(), links: [{ id: 'w', from: 'fc', to: 'esc' }] });
+    expect(bad.el.textContent).toContain('Invalid wiring board');
+  });
+});

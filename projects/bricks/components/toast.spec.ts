@@ -29,7 +29,7 @@ function setup() {
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
   const toast = () => el.querySelector<HTMLElement>('bx-toast')!;
-  const dismiss = () => toast().querySelector<HTMLButtonElement>('.dismiss')!;
+  const dismiss = () => toast().querySelector<HTMLButtonElement>('.bx-toast-dismiss')!;
   return { fixture, el, toast, dismiss };
 }
 
@@ -51,7 +51,7 @@ describe('BxToast (F-003-T04)', () => {
     fixture.componentInstance.tone.set('danger');
     fixture.detectChanges();
     expect(toast().getAttribute('data-tone')).toBe('danger');
-    expect(toast().querySelector('.icon svg')).not.toBeNull();
+    expect(toast().querySelector('.bx-toast-icon svg')).not.toBeNull();
   });
 
   it('the dismiss button hides the toast, emits dismissed and never moves focus', () => {

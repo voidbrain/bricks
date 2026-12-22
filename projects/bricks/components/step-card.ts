@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  booleanAttribute,
   DestroyRef,
   ElementRef,
   afterEveryRender,
@@ -51,6 +52,21 @@ export interface StepCardItem {
    * verified); the full card draws diagonal stripes and a muted id and title, and shows these words.
    */
   readonly waiting?: string;
+  /**
+   * F-033-T30: the owner's step: the two-line row draws the face icon before its mark (decorative: the host's words,
+   * such as "owner check", say it).
+   */
+  readonly owner?: boolean;
+  /**
+   * F-029-T14: the host's words for a draft (a step waiting for Confirm); the block card draws a dashed border and
+   * shows these words before the title, so the dash is never the only cue.
+   */
+  readonly draft?: string;
+  /**
+   * F-017-T31: the host's hover text (what the step waits on, its forecast start): the title of the full card, the row
+   * and the box; none keeps the card's present titles.
+   */
+  readonly tooltip?: string;
 }
 
 const TONE_TOKEN: Record<StepCardTone, string> = {
@@ -65,6 +81,7 @@ export const AREA_COLOR_TOKEN: Record<WorkGraphAreaStyle['colorSlot'], string> =
   'series-blue': 'var(--bx-series-blue)',
   'series-green': 'var(--bx-series-green)',
   'series-orange': 'var(--bx-series-orange)',
+  'series-violet': 'var(--bx-series-violet)',
   info: 'var(--bx-info)',
   accent: 'var(--bx-accent)',
   'text-muted': 'var(--bx-text-muted)',
@@ -97,9 +114,11 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       [attr.data-role]="role()"
       [attr.data-step-id]="item().id"
       [attr.data-waiting]="size() === 'full' && item().waiting ? '' : null"
-      [class.selected]="selected()"
-      [class.critical]="item().critical === true"
-      [class.has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
+      [attr.data-draft]="size() === 'block' && item().draft ? '' : null"
+      [class.bx-step-card-selected]="selected()"
+      [class.bx-step-card-critical]="item().critical === true"
+      [class.bx-step-card-has-zone]="size() === 'full' && (!!item().areaStyle || !!item().projectMark)"
+      [class.bx-step-card-fit]="fit()"
       [style.--bx-sc-tone]="toneVar()"
       [attr.data-area-pattern]="size() === 'bar' ? (item().areaStyle?.pattern ?? null) : null"
     >
@@ -183,6 +202,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           (dragstart)="cardDragStart.emit($event)"
         >
           <span class="bx-sc-block-head">
+            @if (item().draft) {
+              <span class="bx-sc-draft">{{ item().draft }}</span>&ngsp;
+            }
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>
             }
@@ -205,6 +227,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           class="bx-sc-btn bx-sc-box-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
           [attr.aria-label]="ariaLabel() || boxAriaLabel()"
+          [attr.title]="item().tooltip || null"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -230,12 +253,17 @@ export function areaColor(style: WorkGraphAreaStyle): string {
         <button
           type="button"
           class="bx-sc-btn bx-sc-row-btn bx-sc-two"
+          [attr.data-wrap-meta]="wrapMeta() ? '' : null"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
           <span class="bx-sc-line">
+            @if (item().owner) {
+              <bx-icon class="bx-sc-owner" name="face" />&ngsp;
+            }
             @if (item().projectMark) {
               <span class="bx-sc-mark" aria-hidden="true">{{ item().projectMark }}</span>&ngsp;
             }
@@ -248,7 +276,8 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           &ngsp;<span class="bx-sc-line">
             <span class="bx-sc-row-state">{{ item().stateWord }}</span>
             @if (item().meta) {
-              &ngsp;<span class="bx-sc-meta-text">{{ item().meta }}</span>
+              <!-- F-033-T33: a long meta is cut with an ellipsis; its whole text in the tooltip and the name. -->
+              &ngsp;<span class="bx-sc-meta-text" [attr.title]="item().meta">{{ item().meta }}</span>
             }
           </span>
         </button>
@@ -257,6 +286,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-row-btn"
           [attr.data-testid]="buttonTestId()"
+          [attr.title]="item().tooltip || null"
           [attr.aria-label]="ariaLabel() || fullAriaLabel()"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
@@ -288,6 +318,8 @@ export function areaColor(style: WorkGraphAreaStyle): string {
           type="button"
           class="bx-sc-btn bx-sc-full-btn bx-wg-title"
           [attr.data-testid]="buttonTestId()"
+          [attr.aria-label]="ariaLabel()"
+          [attr.title]="item().tooltip || null"
           (click)="open.emit(item().id)"
           (keydown)="cardKey.emit($event)"
         >
@@ -371,10 +403,11 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       display: block;
       min-width: 0;
     }
+    /* F-033-T30: a host may set the border's colour (bx-batch-band outlines the step now in the accent). */
     .bx-sc {
       position: relative;
       box-sizing: border-box;
-      border: var(--bx-line-width) solid var(--bx-border);
+      border: var(--bx-line-width) solid var(--bx-sc-border, var(--bx-border));
       border-radius: var(--bx-radius-sm);
       background: var(--bx-surface-raised);
       color: var(--bx-text);
@@ -405,16 +438,56 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc[data-waiting]:focus-within .bx-sc-title {
       color: var(--bx-text);
     }
-    .bx-sc[data-size='full'].has-zone {
+    /* F-033-T29: a fitted full card (a slot card) is as tall as its content. */
+    .bx-sc[data-size='full'].bx-step-card-fit {
+      min-block-size: 0;
+    }
+    .bx-sc[data-size='full'].bx-step-card-has-zone {
       padding-inline-start: calc(var(--bx-space-2) + 20px);
     }
+    /* F-033-T30 (owner 2026-12-14, "try area"): the edge carries the host's area pattern too, over the edge colour. */
+    :host([data-edge-pattern]) .bx-sc[data-size='row']::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: -4px;
+      inline-size: 4px;
+      pointer-events: none;
+    }
+    :host([data-edge-pattern='stripe']) .bx-sc[data-size='row']::before {
+      background: repeating-linear-gradient(0deg, transparent 0 4px, var(--bx-surface-raised) 4px 6px);
+    }
+    :host([data-edge-pattern='diag']) .bx-sc[data-size='row']::before {
+      background: repeating-linear-gradient(45deg, transparent 0 3px, var(--bx-surface-raised) 3px 5px);
+    }
+    :host([data-edge-pattern='dots']) .bx-sc[data-size='row']::before {
+      background: radial-gradient(circle, var(--bx-surface-raised) 1px, transparent 1.5px) 0 0 / 4px 4px;
+    }
+    :host([data-edge-pattern='grid']) .bx-sc[data-size='row']::before {
+      background:
+        repeating-linear-gradient(0deg, transparent 0 3px, var(--bx-surface-raised) 3px 4px),
+        repeating-linear-gradient(90deg, transparent 0 2px, var(--bx-surface-raised) 2px 3px);
+    }
+    :host([data-edge-pattern='band']) .bx-sc[data-size='row']::before {
+      background: repeating-linear-gradient(0deg, transparent 0 8px, var(--bx-surface-raised) 8px 12px);
+    }
+    /* F-033-T30: a host's edge colour (bx-batch-band's step category) wins over the card's own tone. */
     .bx-sc[data-size='row'] {
       padding: var(--bx-space-1) var(--bx-space-2);
-      border-inline-start: 4px solid var(--bx-sc-tone, var(--bx-border));
+      border-inline-start: 4px solid var(--bx-sc-edge, var(--bx-sc-tone, var(--bx-border)));
     }
     .bx-sc[data-size='block'] {
       padding: var(--bx-space-1) var(--bx-space-2);
       border-inline-start: 3px solid var(--bx-sc-tone, var(--bx-accent));
+    }
+    /* F-029-T14: a draft block is dashed all round; its words say it too. */
+    .bx-sc[data-draft] {
+      border-style: dashed;
+    }
+    .bx-sc-draft {
+      flex: none;
+      color: var(--bx-text-muted);
+      font-weight: var(--bx-font-weight-medium);
     }
     .bx-sc[data-size='bar'] {
       padding: 0;
@@ -439,7 +512,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       );
     }
     .bx-sc[data-size='box'] {
-      min-block-size: 72px;
+      /* B-062-T01: the box fills its host (a treemap tile); alone it stays at its content or 72px. */
+      block-size: 100%;
+      min-block-size: min(72px, 100%);
       padding: var(--bx-space-1);
       align-items: end;
       justify-items: start;
@@ -460,7 +535,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     .bx-sc[data-state='locked']:not([data-size='bar']) {
       border-style: dashed;
     }
-    .bx-sc.selected,
+    .bx-sc.bx-step-card-selected,
     .bx-sc[data-role='focus'],
     .bx-sc[data-highlight='lineage'] {
       border-color: var(--bx-accent);
@@ -566,6 +641,7 @@ export function areaColor(style: WorkGraphAreaStyle): string {
     }
     .bx-sc-two {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
     .bx-sc-two .bx-sc-line {
       display: flex;
@@ -574,10 +650,15 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       min-inline-size: 0;
       white-space: nowrap;
     }
+    .bx-sc-two .bx-sc-owner,
     .bx-sc-two .bx-sc-mark,
     .bx-sc-two .bx-sc-cat,
     .bx-sc-two .bx-sc-id {
       flex: none;
+    }
+    .bx-sc-owner {
+      align-self: center;
+      color: var(--bx-warn);
     }
     .bx-sc-two .bx-sc-title {
       flex: 1 1 0;
@@ -594,9 +675,25 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
     }
-    .bx-sc-two .bx-sc-meta-text {
+    /* F-033-T33: the state word keeps its place; a meta too long for the card is cut inside it. */
+    .bx-sc-two .bx-sc-row-state {
       flex: none;
+    }
+    .bx-sc-two .bx-sc-meta-text {
+      flex: 0 1 auto;
       margin-inline-start: auto;
+      white-space: nowrap;
+    }
+    /* B-077-T02: with wrapMeta the meta wraps inside the card instead of being cut, so its end stays visible. */
+    .bx-sc-two[data-wrap-meta] .bx-sc-line:last-child {
+      align-items: flex-start;
+    }
+    .bx-sc-two[data-wrap-meta] .bx-sc-meta-text {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: end;
     }
     .bx-sc-row-state {
       display: inline-flex;
@@ -774,6 +871,8 @@ export class BxStepCard {
   readonly size = input<StepCardSize>('full');
   /** F-033-T26: a row on two lines (mark, ID and title cut with an ellipsis; then `stateWord` and `meta`). */
   readonly twoLines = input(false);
+  /** B-077-T02: in a two-line row the second line wraps instead of being cut with an ellipsis (the meta's end stays visible). */
+  readonly wrapMeta = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectable = input(false);
   readonly menu = input(false);
@@ -795,6 +894,8 @@ export class BxStepCard {
   readonly draggable = input(false);
   readonly handleTemplate = input<TemplateRef<{ $implicit: unknown }> | null>(null);
   readonly handleContext = input<unknown>(null);
+  /** F-033-T29: a full card as tall as its content (a one-line slot card), without the 88 px minimum. */
+  readonly fit = input(false, { transform: booleanAttribute });
   readonly bodyTemplate = input<TemplateRef<{ $implicit: unknown; selected: boolean }> | null>(
     null,
   );
@@ -858,7 +959,9 @@ export class BxStepCard {
   protected readonly blockAriaLabel = computed(() => {
     const it = this.item();
     // B-010-T01: the words the block shows, in their order, then its date, so the name holds the visible text.
-    return [it.title, it.categoryLabel, it.subtitle, it.meta, it.start].filter(Boolean).join(', ');
+    return [it.draft, it.title, it.categoryLabel, it.subtitle, it.meta, it.start]
+      .filter(Boolean)
+      .join(', ');
   });
 
   protected readonly boxAriaLabel = computed(() => {

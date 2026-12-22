@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxGantt, type GanttItem, type GanttMarker, type GanttZoom } from './gantt';
+import {
+  BxGantt,
+  type GanttItem,
+  type GanttLabels,
+  type GanttMarker,
+  type GanttZoom,
+} from './gantt';
 
 @Component({
   imports: [BxGantt],
@@ -382,7 +388,7 @@ describe('BxGantt compact rows (F-029-T02)', () => {
     f.detectChanges();
     expect(popover()!.getAttribute('role')).toBe('tooltip');
     expect(popover()!.textContent).toContain('Tokens for every theme, with their contrast checks');
-    expect(popover()!.textContent).toContain('2026-12-07 – 2026-12-09');
+    expect(popover()!.textContent).toContain('7 Dec 2026 – 9 Dec 2026');
     expect(first!.getAttribute('aria-describedby')).toBe(popover()!.id);
     first!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     f.detectChanges();
@@ -518,6 +524,141 @@ describe('BxGantt area colours and patterns (F-029-T04)', () => {
 
 @Component({
   imports: [BxGantt],
+  template: `
+    <bx-gantt
+      label="Plan"
+      [items]="items"
+      [movable]="movable()"
+      [draft]="draft()"
+      [moveLabels]="{ draft: 'Bozza' }"
+      (itemMove)="moves.push($event)"
+      (groupMove)="moves.push($event)"
+      (itemSelect)="picked.push($event)"
+    />
+  `,
+})
+class MoveHost {
+  readonly movable = signal(true);
+  readonly draft = signal<readonly string[]>([]);
+  readonly moves: unknown[] = [];
+  readonly picked: string[] = [];
+  readonly items: GanttItem[] = [
+    { id: 'S-01', label: 'Tokens', group: 'Library', start: '2026-12-07', end: '2026-12-08' },
+    { id: 'S-02', label: 'Build', group: 'Library', start: '2026-12-08', end: '2026-12-09' },
+    { id: 'S-03', label: 'Guide', group: 'Docs', start: '2026-12-09', end: '2026-12-10' },
+  ];
+}
+
+describe('BxGantt drag and keyboard move (F-029-T05)', () => {
+  const setup = () => {
+    const f = TestBed.createComponent(MoveHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const key = (selector: string, k: string) => {
+      el.querySelector<HTMLElement>(selector)!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
+      );
+      f.detectChanges();
+    };
+    const rows = () =>
+      [...el.querySelectorAll<HTMLElement>('[data-gantt-row]')].map((r) =>
+        r.getAttribute('data-gantt-row'),
+      );
+    const live = () => el.querySelector('[data-testid="bx-gantt-live"]')!.textContent!.trim();
+    return { f, el, key, rows, live };
+  };
+
+  it('a handle per bar and per group, named in words, only when movable', () => {
+    const { f, el } = setup();
+    expect(el.querySelector('[data-gantt-handle="S-02"]')!.getAttribute('aria-label')).toBe(
+      'Move Build',
+    );
+    expect(el.querySelector('[data-gantt-group-handle="Docs"]')!.getAttribute('aria-label')).toBe(
+      'Move Docs',
+    );
+    f.componentInstance.movable.set(false);
+    f.detectChanges();
+    expect(el.querySelector('[data-gantt-handle]')).toBeNull();
+    expect(el.querySelector('[data-gantt-group-handle]')).toBeNull();
+  });
+
+  it('Space picks a bar up, arrows show where it lands, Space drops it and emits itemMove; nothing commits', () => {
+    const { f, key, rows, live } = setup();
+    const handle = '[data-gantt-handle="S-03"]';
+    key(handle, ' ');
+    expect(live()).toContain('Guide picked up');
+    key(handle, 'ArrowUp');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'S-03', 'group:Docs']);
+    expect(live()).toBe('Guide at the end of Library.');
+    key(handle, 'ArrowUp');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-03', 'S-02', 'group:Docs']);
+    expect(live()).toBe('Guide before Build.');
+    key(handle, ' ');
+    expect(f.componentInstance.moves).toEqual([{ id: 'S-03', group: 'Library', before: 'S-02' }]);
+    // The consumer's items did not change: the rows go back until it sends new ones.
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'group:Docs', 'S-03']);
+  });
+
+  it('Escape cancels a move, and a drop where it started emits nothing', () => {
+    const { f, key, rows, live } = setup();
+    const handle = '[data-gantt-handle="S-01"]';
+    key(handle, 'Enter');
+    key(handle, 'ArrowDown');
+    expect(rows()).toEqual(['group:Library', 'S-02', 'S-01', 'group:Docs', 'S-03']);
+    key(handle, 'Escape');
+    expect(live()).toBe('Move of Tokens cancelled.');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'group:Docs', 'S-03']);
+    key(handle, ' ');
+    key(handle, 'ArrowUp');
+    key(handle, ' ');
+    expect(f.componentInstance.moves).toEqual([]);
+  });
+
+  it('focus leaving the handle (a click elsewhere) ends a keyboard move, and the chart never takes focus back', async () => {
+    const { f, el, key, rows, live } = setup();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    const handle = '[data-gantt-handle="S-01"]';
+    key(handle, ' ');
+    key(handle, 'ArrowDown');
+    outside.focus();
+    await Promise.resolve();
+    f.detectChanges();
+    expect(live()).toBe('Move of Tokens cancelled.');
+    expect(rows()).toEqual(['group:Library', 'S-01', 'S-02', 'group:Docs', 'S-03']);
+    // A later redraw (a fold) leaves the focus where the user put it.
+    el.querySelector<HTMLButtonElement>('[data-gantt-group="Docs"]')!.click();
+    f.detectChanges();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
+
+  it('a group row moves with its bars and emits groupMove', () => {
+    const { f, key, rows, live } = setup();
+    const handle = '[data-gantt-group-handle="Docs"]';
+    key(handle, ' ');
+    key(handle, 'ArrowUp');
+    expect(rows()).toEqual(['group:Docs', 'S-03', 'group:Library', 'S-01', 'S-02']);
+    expect(live()).toBe('Docs before Library.');
+    key(handle, ' ');
+    expect(f.componentInstance.moves).toEqual([{ group: 'Docs', before: 'Library' }]);
+  });
+
+  it('draft marks the moved bars and rows with a dashed outline and the word, not colour alone', () => {
+    const { f, el } = setup();
+    expect(el.querySelector('.bx-gantt-draft')).toBeNull();
+    f.componentInstance.draft.set(['S-02', 'Docs']);
+    f.detectChanges();
+    const marked = [...el.querySelectorAll<HTMLElement>('.bx-gantt-draft')];
+    expect(marked.map((r) => r.getAttribute('data-gantt-row'))).toEqual(['S-02', 'group:Docs']);
+    expect(marked.map((r) => r.querySelector('.bx-gantt-draft-word')!.textContent!.trim())).toEqual(
+      ['Bozza', 'Bozza'],
+    );
+  });
+});
+
+@Component({
+  imports: [BxGantt],
   template: `<bx-gantt label="Areas" [items]="items" [areaOrder]="order" [collapsed]="folded" />`,
 })
 class TokenHost {
@@ -589,5 +730,184 @@ describe('BxGantt colorToken (F-029-T16)', () => {
       '.bx-sc[data-size="bar"]',
     )!;
     expect(card.style.getPropertyValue('--bx-sc-tone')).not.toContain('--app-area-2');
+  });
+});
+
+@Component({
+  imports: [BxGantt],
+  template: `
+    <bx-gantt
+      label="Cronologia"
+      locale="it-IT"
+      [labels]="labels"
+      [items]="items"
+      [markers]="markers"
+      [areaOrder]="order"
+      [collapsed]="folded"
+    />
+  `,
+})
+class WordsHost {
+  readonly labels: Partial<GanttLabels> = {
+    zoomLevels: {
+      day: 'Giorno',
+      week: 'Settimana',
+      month: 'Mese',
+      '3m': '3 mesi',
+      '6m': '6 mesi',
+      all: 'Tutto',
+    },
+    zoom: 'ingrandimento',
+    navigation: 'navigazione',
+    view: 'vista',
+    timeline: 'Cronologia',
+    table: 'Tabella',
+    axis: 'Gruppo / Voce',
+    group: 'Gruppo',
+    item: 'Voce',
+    start: 'Inizio',
+    end: 'Fine',
+  };
+  readonly order = ['docs', 'library'];
+  folded: ReadonlySet<string> = new Set();
+  readonly markers: GanttMarker[] = [{ id: 'M', label: 'Lancio', date: '2026-12-10' }];
+  readonly items: GanttItem[] = [
+    {
+      id: 'W-01',
+      label: 'Gettoni',
+      group: 'library',
+      start: '2026-12-07T09:00',
+      end: '2026-12-09',
+    },
+    {
+      id: 'W-02',
+      label: 'Guida',
+      group: 'Coda 1',
+      colorKey: 'docs',
+      start: '2026-12-08',
+      end: '2026-12-10',
+    },
+    {
+      id: 'W-03',
+      label: 'Ora',
+      group: 'area-x',
+      colorKey: 'library',
+      start: '2026-12-08',
+      end: '2026-12-10',
+    },
+  ];
+}
+
+describe('BxGantt words and area rows (F-029-T12)', () => {
+  it("shows the host's words for every zoom level, group name, view switch and head", () => {
+    const f = TestBed.createComponent(WordsHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect([...el.querySelectorAll('[data-gantt-zoom]')].map((b) => b.textContent!.trim())).toEqual(
+      ['Giorno', 'Settimana', 'Mese', '3 mesi', '6 mesi', 'Tutto'],
+    );
+    expect(
+      [...el.querySelectorAll('[role="group"]')].map((g) => g.getAttribute('aria-label')),
+    ).toEqual(['Cronologia ingrandimento', 'Cronologia vista']);
+    expect(el.querySelector('[data-testid="bx-gantt-view-chart"]')!.textContent!.trim()).toBe(
+      'Cronologia',
+    );
+    expect(el.querySelector('.bx-gantt-axis-label')!.textContent!.trim()).toBe('Gruppo / Voce');
+    expect(el.querySelector('[data-testid="bx-gantt-marker"]')!.textContent).toContain(
+      '(10 dic 2026)',
+    );
+    el.querySelector<HTMLButtonElement>('[data-gantt-zoom="week"]')!.click();
+    f.detectChanges();
+    expect(el.querySelectorAll('[role="group"]')[1]!.getAttribute('aria-label')).toBe(
+      'Cronologia navigazione',
+    );
+    el.querySelector<HTMLButtonElement>('[data-testid="bx-gantt-view-table"]')!.click();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-gantt-view-table"]')!.textContent!.trim()).toBe(
+      'Tabella',
+    );
+    expect([...el.querySelectorAll('th')].map((t) => t.textContent!.trim())).toEqual([
+      'Gruppo',
+      'Voce',
+      'Inizio',
+      'Fine',
+    ]);
+    expect(el.querySelector('tbody td:nth-child(3)')!.textContent!.trim()).toBe(
+      '7 dic 2026, 09:00',
+    );
+  });
+
+  it('English by default, with no raw date in the table', () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-gantt-zoom="3m"]')!.textContent!.trim()).toBe('3 months');
+    expect(el.querySelector('.bx-gantt-axis-label')!.textContent!.trim()).toBe('Group / Item');
+    el.querySelector<HTMLButtonElement>('[data-testid="bx-gantt-view-table"]')!.click();
+    f.detectChanges();
+    expect([...el.querySelectorAll('th')].map((t) => t.textContent!.trim())).toEqual([
+      'Group',
+      'Item',
+      'Start',
+      'End',
+    ]);
+    expect(el.querySelector('tbody td:nth-child(3)')!.textContent!.trim()).toBe('7 Dec 2026');
+  });
+
+  it("writes the details' dates in the locale's words, with the time on a timed item", () => {
+    const f = TestBed.createComponent(WordsHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    el.querySelector<HTMLButtonElement>('[data-testid="bx-gantt-bar"]')!.focus();
+    f.detectChanges();
+    expect(el.querySelector('[data-testid="bx-gantt-popover"]')!.textContent).toContain(
+      '7 dic 2026, 09:00 – 9 dic 2026',
+    );
+  });
+
+  it('only a group whose key is an area draws a swatch and an area colour', () => {
+    const f = TestBed.createComponent(WordsHost);
+    f.componentInstance.folded = new Set(['library', 'Coda 1', 'area-x']);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const swatch = (g: string) =>
+      el.querySelector<HTMLElement>(`[data-gantt-group="${g}"] [data-testid="bx-gantt-swatch"]`);
+    expect(swatch('library')!.style.getPropertyValue('--bx-gantt-area')).toBe(
+      'var(--bx-series-green)',
+    );
+    expect(swatch('Coda 1')).toBeNull();
+    expect(swatch('area-x')).toBeNull();
+    const summaries = [...el.querySelectorAll<HTMLElement>('[data-testid="bx-gantt-summary"]')];
+    expect(summaries.map((s) => s.classList.contains('bx-gantt-area'))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect(summaries[1]!.style.getPropertyValue('--bx-gantt-area')).toBe('');
+  });
+
+  it("an area group takes its item's colorKey, the group key only when absent", () => {
+    @Component({
+      imports: [BxGantt],
+      template: `<bx-gantt label="A" [items]="items" [areaOrder]="['docs', 'library']" />`,
+    })
+    class KeyHost {
+      readonly items: GanttItem[] = [
+        {
+          id: 'K',
+          label: 'K',
+          group: 'library',
+          colorKey: 'docs',
+          start: '2026-12-07',
+          end: '2026-12-08',
+        },
+      ];
+    }
+    const f = TestBed.createComponent(KeyHost);
+    f.detectChanges();
+    const swatch = (f.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '[data-testid="bx-gantt-swatch"]',
+    )!;
+    expect(swatch.style.getPropertyValue('--bx-gantt-area')).toBe('var(--bx-series-blue)');
   });
 });

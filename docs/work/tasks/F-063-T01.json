@@ -4,15 +4,20 @@
   "parent": "F-063",
   "title": "Photo strip part with catalogue demo and e2e (axe, every theme), after bx-file-drop",
   "goal": "Photo strip part with catalogue demo and e2e (axe, every theme), after bx-file-drop",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "A bricks part draws image thumbnails (src, alt) with a named Remove button each, busy and error states, inputs and outputs only, in every theme in light and dark, with axe; files are picked with bx-file-drop (F-043-T01); Hobo's hobo-place-images can be replaced by it without changing the page's behaviour"
+    "A bricks part draws image thumbnails (src, alt) with a named Remove button each, busy and error states, inputs and outputs only, in every theme in light and dark, with axe; files are picked with bx-file-drop (F-043-T01); Hobo's hobo-place-images can be replaced by it without changing the page's behaviour",
+    "2026-12-18, closed (derived closing, F-034-T02): #339 merged 2026-12-14, #353 merged 2026-12-15, and #439 merged 2026-12-16, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-043-T01"
   ],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/**",
+    "projects/catalogue/**",
+    "e2e/**",
+    "CHANGELOG.md",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -29,13 +34,25 @@
     "estimate": "3 h agent",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 339,
       "note": "recorded"
+    },
+    {
+      "pr": 353,
+      "note": "implemented"
+    },
+    {
+      "pr": 439,
+      "note": "release 0.35.0"
+    },
+    {
+      "pr": 485,
+      "note": "derived closing 2026-12-18"
     }
   ],
   "areas": [

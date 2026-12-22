@@ -4,9 +4,11 @@
   "parent": "B-058",
   "title": "Make the B-056 routing timing test robust to machine load",
   "goal": "Make the B-056 routing timing test robust to machine load",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load"
+    "The test fails only on a real slowdown of routing, not on machine load (for example a median of several runs, or a measure that does not depend on wall-clock time), and passes ten runs under load",
+    "2026-12-15, implemented: a test committed failing first (the same check with performance.now running 3 times as fast in the second measure, as on a loaded machine: it failed); then the check's measure counts how often the routing reads the texts' edges (a Proxy on each obstacle) instead of timing it, with the same 1.5x bound and the same inputs. It still proves B-056: with the B-056 estimate the routing makes 1.16 times the reads without the head; with the estimate removed (0.32.0's search) 2.69 times, and both tests fail. Runs under /private/tmp/bricks-heavy-test.lock: 20 of 20 passed, and 1 of 1 with 4 cores busy (yes > /dev/null).",
+    "2026-12-21, closed (closing sweep): #351 (CI run 49277547243), #404 (CI run 49599836794) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +26,26 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-15",
+    "agentHours": 0,
+    "actualAgentHours": 0.75,
+    "actualSource": "stated"
   },
   "category": "code",
   "prs": [
     {
       "pr": 351,
       "note": "recorded"
+    },
+    {
+      "pr": 404,
+      "note": "recorded"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

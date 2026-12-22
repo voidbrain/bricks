@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BxCalendar,
   type CalendarDayMark,
+  type CalendarLanding,
   type CalendarLanes,
   type CalendarMarkKind,
   type CalendarMarkLabels,
@@ -171,7 +172,7 @@ describe('BxCalendar days off and holidays (F-034-T01)', () => {
     f.componentInstance.view.set('month');
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
-    expect(el.querySelector('.bx-cal-grid')!.classList).toContain('squares');
+    expect(el.querySelector('.bx-cal-grid')!.classList).toContain('bx-calendar-squares');
     const days = el.querySelectorAll('[data-cal-day]');
     expect(days.length).toBe(35);
     const eve = el.querySelector('[data-cal-day="2026-12-24"]')!;
@@ -578,16 +579,16 @@ describe('BxCalendar planner (F-033-T10)', () => {
 
   it('keeps the square cells of the month in the week too', () => {
     const { f, el } = planner();
-    expect(el.querySelector('.bx-cal-grid')!.classList.contains('squares')).toBe(true);
+    expect(el.querySelector('.bx-cal-grid')!.classList.contains('bx-calendar-squares')).toBe(true);
     f.componentRef.setInput('view', 'month');
     f.detectChanges();
-    expect(el.querySelector('.bx-cal-grid')!.classList.contains('squares')).toBe(true);
+    expect(el.querySelector('.bx-cal-grid')!.classList.contains('bx-calendar-squares')).toBe(true);
   });
 
   it('shows a night and a session side by side in a cell, each with its state in words', () => {
     const { el } = planner();
     const cell = day(el);
-    expect(cell.classList.contains('layers')).toBe(true);
+    expect(cell.classList.contains('bx-calendar-layers')).toBe(true);
     const session = cell.querySelector('[data-cal-session="SES-1"]')!;
     const night = cell.querySelector('[data-cal-night="N-1"]')!;
     expect(session.getAttribute('aria-label')).toContain('kept');
@@ -695,8 +696,70 @@ describe('BxCalendar planner (F-033-T10)', () => {
     f.componentRef.setInput('sessions', sessions);
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
-    expect(el.querySelector('.bx-cal-grid')!.classList.contains('squares')).toBe(false);
+    expect(el.querySelector('.bx-cal-grid')!.classList.contains('bx-calendar-squares')).toBe(false);
     expect(el.querySelector('button.bx-cal-daybtn')).toBeNull();
+  });
+});
+
+// F-033-T38 (NERV F-221-T03): a night slot carries named icon-button actions and emits the chosen one with the slot.
+describe('BxCalendar night actions (F-033-T38)', () => {
+  const withActions: CalendarNightSlot = {
+    id: 'N-ACT',
+    date: '2026-12-08',
+    items: [],
+    hours: 6,
+    model: 'night',
+    actions: [
+      { id: 'pause', icon: 'pause', label: 'Pause' },
+      { id: 'stop', icon: 'stop', label: 'Stop' },
+    ],
+  };
+  const plain: CalendarNightSlot = {
+    id: 'N-PLAIN',
+    date: '2026-12-09',
+    items: [],
+    hours: 4,
+    model: 'night',
+  };
+  function calendar(inputs: Record<string, unknown> = {}) {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-08');
+    f.componentRef.setInput('nightSlots', [withActions, plain]);
+    for (const [k, v] of Object.entries(inputs)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    const chosen: { action: string; slot: CalendarNightSlot }[] = [];
+    const selected: string[] = [];
+    f.componentInstance.nightAction.subscribe((e) => chosen.push(e));
+    f.componentInstance.nightSelect.subscribe((n) => selected.push(n.id));
+    return { el: f.nativeElement as HTMLElement, chosen, selected };
+  }
+
+  it('draws a named icon button per action on the slot in the week, the month and the planner', () => {
+    for (const inputs of [{}, { view: 'month' }, { planner: true }]) {
+      const { el } = calendar(inputs);
+      const buttons = el.querySelectorAll('[data-cal-night-action]');
+      expect([...buttons].map((b) => b.getAttribute('data-cal-night-action'))).toEqual([
+        'pause',
+        'stop',
+      ]);
+      const names = [...buttons].map((b) => b.querySelector('button')!.getAttribute('aria-label'));
+      expect(names).toEqual(['Pause', 'Stop']);
+    }
+  });
+
+  it('emits nightAction with the action id and the slot, and not nightSelect', () => {
+    for (const inputs of [{}, { view: 'month' }, { planner: true }]) {
+      const { el, chosen, selected } = calendar(inputs);
+      el.querySelector<HTMLButtonElement>('[data-cal-night-action="stop"] button')!.click();
+      expect(chosen).toEqual([{ action: 'stop', slot: withActions }]);
+      expect(selected).toEqual([]);
+    }
+  });
+
+  it('a slot without actions draws none', () => {
+    const { el } = calendar({ nightSlots: [plain], anchorDate: '2026-12-09' });
+    expect(el.querySelector('[data-cal-night="N-PLAIN"]')).not.toBeNull();
+    expect(el.querySelector('[data-cal-night-action]')).toBeNull();
   });
 });
 
@@ -777,6 +840,17 @@ describe('BxCalendar session and night select (F-033-T13)', () => {
       expect(moves).toContainEqual({ id: 'S-A', date: '2026-12-09' });
       expect(moves).toContainEqual({ id: 'S-A', date: '2026-12-11' });
       expect(picked).toEqual([]);
+    }
+  });
+
+  // B-031-T01: the week card bound both its host's (keydown) and (cardKey), so one key emitted two moves.
+  it('one arrow key on a session card emits exactly one sessionMove, in the week and the month', () => {
+    for (const inputs of [{}, { view: 'month' }]) {
+      const { el, moves } = calendar(inputs);
+      const host = el.querySelector('[data-cal-session="S-A"]')!;
+      const target = host.tagName === 'BUTTON' ? host : host.querySelector('button')!;
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(moves, JSON.stringify(inputs)).toEqual([{ id: 'S-A', date: '2026-12-09' }]);
     }
   });
 });
@@ -861,5 +935,123 @@ describe('BxCalendar planner as the mock (F-033-T23)', () => {
     expect(el.querySelector('.bx-cal-title')).not.toBeNull();
     expect(el.querySelectorAll('[data-cal-mark-mode]').length).toBe(2);
     expect(el.querySelector('.bx-cal-legend')).toBeNull();
+  });
+});
+
+describe('BxCalendar landings (F-073-T01)', () => {
+  const landings: CalendarLanding[] = [
+    { id: 'T-2', date: '2026-12-08', kind: 'pr', prs: 1, at: '18:00', state: 'failed' },
+    { id: 'T-1', date: '2026-12-08', kind: 'train', prs: 3, at: '14:30', state: 'queued' },
+    { id: 'T-3', date: '2026-12-09', kind: 'train', prs: 2, state: 'merged' },
+  ];
+  function render(view: CalendarView, extra: Record<string, unknown> = {}) {
+    const f = TestBed.createComponent(BxCalendar);
+    f.componentRef.setInput('anchorDate', '2026-12-07');
+    f.componentRef.setInput('landings', landings);
+    f.componentRef.setInput('view', view);
+    for (const [k, v] of Object.entries(extra)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    return f;
+  }
+
+  it('draws each landing in its own lane, by expected time, with its kind, PR count, time and state in words', () => {
+    const el: HTMLElement = render('week').nativeElement;
+    const lane = el.querySelector('[data-cal-day="2026-12-08"] [data-cal-lane="landings"]')!;
+    const chips = [...lane.querySelectorAll<HTMLButtonElement>('[data-cal-landing]')];
+    expect(chips.map((c) => c.dataset['calLanding'])).toEqual(['T-1', 'T-2']);
+    expect(chips[0]!.textContent!.replace(/\s+/g, ' ').trim()).toBe('14:30 Train · 3 PRs · queued');
+    expect(chips[0]!.getAttribute('aria-label')).toBe('14:30 Train · 3 PRs · queued, 2026-12-08');
+    expect(chips[1]!.textContent).toContain('PR · failed');
+    expect(chips[1]!.getAttribute('data-state')).toBe('failed');
+    expect(chips[1]!.tagName).toBe('BUTTON');
+    const merged = el.querySelector('[data-cal-landing="T-3"]')!;
+    expect(merged.getAttribute('aria-label')).toBe('Train · 2 PRs · merged, 2026-12-09');
+  });
+
+  it('shows the lane heading from lanes and takes the host words', () => {
+    const el: HTMLElement = render('week', {
+      lanes: { sessions: 'You', nights: 'Night', landings: 'Landings' },
+      landingLabels: { train: 'Treno', queued: 'in coda' },
+    }).nativeElement;
+    const lane = el.querySelector('[data-cal-day="2026-12-08"] [data-cal-lane="landings"]')!;
+    expect(lane.querySelector('.bx-cal-lane-head')!.textContent).toBe('Landings');
+    expect(el.querySelector('[data-cal-landing="T-1"]')!.textContent).toContain(
+      'Treno · 3 PRs · in coda',
+    );
+  });
+
+  it('emits landingSelect on a click, in the week and the month', () => {
+    for (const view of ['week', 'month'] as const) {
+      const f = render(view);
+      const picked: string[] = [];
+      f.componentInstance.landingSelect.subscribe((l) => picked.push(l.id));
+      f.nativeElement.querySelector('[data-cal-landing="T-3"]').click();
+      expect(picked).toEqual(['T-3']);
+    }
+  });
+
+  it('draws no landings lane on a day without one', () => {
+    const el: HTMLElement = render('week').nativeElement;
+    expect(el.querySelector('[data-cal-day="2026-12-10"] [data-cal-lane="landings"]')).toBeNull();
+  });
+});
+
+const DRAFT_NIGHTS: CalendarNightSlot[] = [
+  {
+    id: 'N-1',
+    date: '2026-12-07',
+    items: [
+      { id: 'I-1', title: 'Tidy the logs', duration: '1 h', draft: true },
+      { id: 'I-2', title: 'Build the index' },
+    ],
+    hours: 4,
+    model: 'local',
+  },
+];
+
+@Component({
+  imports: [BxCalendar],
+  template: `<bx-calendar label="Nights" anchorDate="2026-12-07" [nightSlots]="nights" />`,
+})
+class DraftHost {
+  readonly nights = DRAFT_NIGHTS;
+}
+
+@Component({
+  imports: [BxCalendar],
+  template: `
+    <bx-calendar label="Notti" anchorDate="2026-12-07" [nightSlots]="nights" draftLabel="Bozza" />
+  `,
+})
+class ItalianDraftHost {
+  readonly nights = DRAFT_NIGHTS;
+}
+
+describe('BxCalendar draft steps in a night (F-029-T14)', () => {
+  const card = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`[data-cal-item="${id}"] .bx-sc`)!;
+
+  it('a draft step is drawn dashed and says Draft in words, in its name too; a confirmed step is not', () => {
+    const f = TestBed.createComponent(DraftHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const draft = card(el, 'I-1');
+    expect(draft.hasAttribute('data-draft')).toBe(true);
+    expect(draft.querySelector('.bx-sc-draft')!.textContent!.trim()).toBe('Draft');
+    expect(draft.querySelector('button')!.getAttribute('aria-label')).toMatch(
+      /^Draft, Tidy the logs/,
+    );
+    const confirmed = card(el, 'I-2');
+    expect(confirmed.hasAttribute('data-draft')).toBe(false);
+    expect(confirmed.querySelector('.bx-sc-draft')).toBeNull();
+    expect(confirmed.textContent).not.toContain('Draft');
+  });
+
+  it("says it in the host's words", () => {
+    const f = TestBed.createComponent(ItalianDraftHost);
+    f.detectChanges();
+    const draft = card(f.nativeElement, 'I-1');
+    expect(draft.querySelector('.bx-sc-draft')!.textContent!.trim()).toBe('Bozza');
+    expect(draft.querySelector('button')!.getAttribute('aria-label')).toMatch(/^Bozza, /);
   });
 });

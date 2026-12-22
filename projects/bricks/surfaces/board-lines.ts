@@ -88,3 +88,18 @@ export function linkEnds(
   }
   return result;
 }
+
+/**
+ * Where a wiring board's pad sits (F-043-T03): on its side of the part, a side's pads spread evenly along it in their
+ * order; undefined when the part has no such pad.
+ */
+export function padPoint(i: BoardItem, padId: string): Point | undefined {
+  const pad = i.pads?.find((p) => p.id === padId);
+  if (!pad) return undefined;
+  const same = i.pads!.filter((p) => p.side === pad.side);
+  const at = (length: number) => Math.round((length * (same.indexOf(pad) + 1)) / (same.length + 1));
+  if (pad.side === 'w') return { x: i.x, y: i.y + at(i.h) };
+  if (pad.side === 'e') return { x: i.x + i.w, y: i.y + at(i.h) };
+  if (pad.side === 'n') return { x: i.x + at(i.w), y: i.y };
+  return { x: i.x + at(i.w), y: i.y + i.h };
+}

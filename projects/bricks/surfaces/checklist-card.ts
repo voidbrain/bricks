@@ -19,14 +19,14 @@ export interface ChecklistToggle {
   template: `
     @let list = view();
     <bx-card [label]="list.name">
-      <div class="head">
-        <h3 class="name">{{ list.name }}</h3>
-        <span class="count" role="status">{{ list.valid ? doneCount() + '/' + list.items.length : 'error' }}</span>
+      <div class="bx-checklist-card-head">
+        <h3 class="bx-checklist-card-name">{{ list.name }}</h3>
+        <span class="bx-checklist-card-count" role="status">{{ list.valid ? doneCount() + '/' + list.items.length : 'error' }}</span>
       </div>
-      <ul class="items">
+      <ul class="bx-checklist-card-items">
         @for (item of list.items; track item.id) {
           <li>
-            <label [class.done]="isDone(item)">
+            <label [class.bx-checklist-card-done]="isDone(item)">
               <input type="checkbox" [checked]="isDone(item)" (change)="tick(list.listId, item, $event)" />
               <span>{{ item.text }}</span>
             </label>
@@ -40,22 +40,22 @@ export interface ChecklistToggle {
     </bx-card>
   `,
   styles: `
-    .head {
+    .bx-checklist-card-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: var(--bx-space-3);
     }
-    .name {
+    .bx-checklist-card-name {
       margin: 0;
       font-size: var(--bx-font-size-xl);
       font-weight: var(--bx-font-weight-medium);
     }
-    .count {
+    .bx-checklist-card-count {
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
-    .items {
+    .bx-checklist-card-items {
       list-style: none;
       margin: 0;
       padding: 0;
@@ -75,7 +75,7 @@ export interface ChecklistToggle {
       block-size: 18px;
       margin: 0;
     }
-    .done span {
+    .bx-checklist-card-done span {
       text-decoration: line-through;
       color: var(--bx-text-muted);
     }

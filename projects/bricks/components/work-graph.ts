@@ -22,6 +22,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  layoutTreemapLevel,
   layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
@@ -84,7 +85,19 @@ export interface WorkGraphLabels {
   /** A card's move buttons (F-017-T20), followed by the card's id. */
   moveEarlier: string;
   moveLater: string;
+  /** F-017-T24: the drilled treemap's first crumb, its crumbs' name, and the group of steps with no project or area. */
+  treemapAll: string;
+  treemapLevels: string;
+  treemapOther: string;
+  /** F-017-T29: the word after a toned line's name, per edge tone. */
+  toneOk: string;
+  toneDecision: string;
+  toneDim: string;
+  toneFaded: string;
 }
+
+/** F-017-T24: a drilled treemap group's head height, in the treemap's 320-unit (px) height. */
+const TREEMAP_HEAD = 24;
 
 const ENGLISH: WorkGraphLabels = {
   graph: 'Graph',
@@ -113,6 +126,13 @@ const ENGLISH: WorkGraphLabels = {
   planned: 'planned',
   moveEarlier: 'Move earlier',
   moveLater: 'Move later',
+  treemapAll: 'All',
+  treemapLevels: 'Treemap levels',
+  treemapOther: 'Other',
+  toneOk: 'taken',
+  toneDecision: 'decision',
+  toneDim: 'conditional',
+  toneFaded: 'not taken',
 };
 
 /** A card's or line's place in the focused card's chain. */
@@ -128,6 +148,8 @@ const VIEW_MARGIN = 400;
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP = 8;
 const LASSO_MIN_DRAG = 4;
+/** B-022-T01: how long a card keeps its hover highlight after the pointer leaves it. */
+const HOVER_GRACE_MS = 150;
 
 /**
  * F-017-T03, reworked in F-017-T04: tokened, keyboard-accessible work graph. Cards flow in queue order (rank), left
@@ -180,7 +202,7 @@ const LASSO_MIN_DRAG = 4;
             <button
               type="button"
               class="bx-wg-btn"
-              [class.active]="display() === 'draw'"
+              [class.bx-work-graph-active]="display() === 'draw'"
               [attr.aria-pressed]="display() === 'draw'"
               data-testid="bx-wg-view-draw"
               (click)="display.set('draw')"
@@ -190,7 +212,7 @@ const LASSO_MIN_DRAG = 4;
             <button
               type="button"
               class="bx-wg-btn"
-              [class.active]="display() === 'text'"
+              [class.bx-work-graph-active]="display() === 'text'"
               [attr.aria-pressed]="display() === 'text'"
               data-testid="bx-wg-view-text"
               (click)="display.set('text')"
@@ -245,8 +267,8 @@ const LASSO_MIN_DRAG = 4;
                   part="node"
                   role="group"
                   [attr.aria-label]="p.node.id + ' ' + p.node.label"
-                  [class.critical]="p.node.critical"
-                  [class.selected]="isSelected(p.node.id)"
+                  [class.bx-work-graph-critical]="p.node.critical"
+                  [class.bx-work-graph-selected]="isSelected(p.node.id)"
                   [attr.data-node-id]="p.node.id"
                   [attr.data-kind]="p.node.kind ?? null"
                   [attr.data-state]="p.node.state"
@@ -263,7 +285,7 @@ const LASSO_MIN_DRAG = 4;
                   [style.width.px]="p.width"
                   [style.height.px]="p.height"
                   (pointerenter)="enter(p.node.id)"
-                  (pointerleave)="enter(null)"
+                  (pointerleave)="leave()"
                   (focusin)="enter(p.node.id)"
                   (focusout)="enter(null)"
                 >
@@ -271,6 +293,7 @@ const LASSO_MIN_DRAG = 4;
                     class="bx-wg-card"
                     size="full"
                     [item]="stepCard(p.node, p.index)"
+                    [ariaLabel]="p.node.ariaLabel ?? null"
                     [selected]="isSelected(p.node.id)"
                     [selectable]="selectable()"
                     [menu]="menu()"
@@ -363,6 +386,7 @@ const LASSO_MIN_DRAG = 4;
                                 class="bx-wg-card"
                                 size="full"
                                 [item]="stepCard(n, n.rank - 1)"
+                                [ariaLabel]="n.ariaLabel ?? null"
                                 [selected]="isSelected(n.id)"
                                 [selectable]="selectable()"
                                 [menu]="menu()"
@@ -411,47 +435,106 @@ const LASSO_MIN_DRAG = 4;
           </div>
         } @else if (display() === 'draw' && layoutMode() === 'treemap') {
           <div class="bx-wg-canvas" data-testid="bx-wg-treemap">
+            @if (treemapDrill()) {
+              <nav
+                class="bx-wg-tm-crumbs"
+                data-testid="bx-wg-tm-crumbs"
+                [attr.aria-label]="words().treemapLevels"
+              >
+                <ol>
+                  @for (crumb of treemapCrumbs(); track $index; let last = $last) {
+                    <li>
+                      @if (last) {
+                        <span aria-current="page">{{ crumb }}</span>
+                      } @else {
+                        <button type="button" (click)="treemapPath.set(treemapPath().slice(0, $index))">
+                          {{ crumb }}
+                        </button>
+                      }
+                    </li>
+                  }
+                </ol>
+              </nav>
+            }
             <div class="bx-wg-tm" role="group" [attr.aria-label]="label()">
-              @for (r of treemap(); track r.node.id) {
-                <div
-                  class="bx-wg-tm-tile"
-                  [attr.data-node-id]="r.node.id"
-                  [attr.data-tone]="r.tone"
-                  [attr.data-project-tone]="r.projectTone"
-                  [style.--bx-wg-tone]="toneVar(r.tone)"
-                  [style.left.%]="(r.x / 600) * 100"
-                  [style.top.%]="(r.y / 320) * 100"
-                  [style.width.%]="(r.width / 600) * 100"
-                  [style.height.%]="(r.height / 320) * 100"
-                >
-                  <bx-step-card
-                    class="bx-wg-card"
-                    size="box"
-                    [item]="treemapCard(r.node, r.tone)"
-                    (open)="nodeOpen.emit($event)"
-                  />
-                </div>
+              @if (treemapLevel().groups; as groups) {
+                @for (g of groups; track g.key) {
+                  <div
+                    class="bx-wg-tm-group"
+                    role="group"
+                    [attr.aria-label]="g.key"
+                    [attr.data-group]="g.key"
+                    [style.left.%]="(g.x / 600) * 100"
+                    [style.top.%]="(g.y / 320) * 100"
+                    [style.width.%]="(g.width / 600) * 100"
+                    [style.height.%]="(g.height / 320) * 100"
+                  >
+                    <button
+                      type="button"
+                      class="bx-wg-tm-head"
+                      [attr.data-group]="g.key"
+                      [style.block-size.%]="(g.head / g.height) * 100"
+                      [title]="g.key"
+                      (click)="treemapPath.set([...treemapPath(), g.key])"
+                    >
+                      {{ g.key }}
+                    </button>
+                    @for (r of g.rects; track r.node.id) {
+                      <ng-container
+                        *ngTemplateOutlet="treemapTile; context: { $implicit: r, w: g.width, h: g.height }"
+                      />
+                    }
+                  </div>
+                }
+              } @else {
+                @for (r of treemapLevel().rects; track r.node.id) {
+                  <ng-container *ngTemplateOutlet="treemapTile; context: { $implicit: r, w: 600, h: 320 }" />
+                }
               }
             </div>
           </div>
+          <ng-template #treemapTile let-r let-w="w" let-h="h">
+            <div
+              class="bx-wg-tm-tile"
+              [attr.data-node-id]="r.node.id"
+              [attr.data-tone]="r.tone"
+              [attr.data-project-tone]="r.projectTone"
+              [attr.title]="r.node.tooltip || r.node.id + ' · ' + r.node.label"
+              [style.--bx-wg-tone]="toneVar(r.tone)"
+              [style.left.%]="(r.x / w) * 100"
+              [style.top.%]="(r.y / h) * 100"
+              [style.width.%]="(r.width / w) * 100"
+              [style.height.%]="(r.height / h) * 100"
+            >
+              <bx-step-card
+                class="bx-wg-card"
+                size="box"
+                [item]="treemapCard(r.node, r.tone)"
+                [ariaLabel]="r.node.ariaLabel ?? null"
+                (open)="nodeOpen.emit($event)"
+              />
+            </div>
+          </ng-template>
         } @else if (display() === 'draw' && layoutMode() === 'tree') {
-          <ul class="bx-wg-list shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
+          <ul class="bx-wg-list bx-work-graph-shown" data-testid="bx-wg-tree" [attr.aria-label]="label()">
             @for (row of treeRows(); track row.node.id) {
               <li
-                class="bx-wg-row"
+                class="bx-wg-item"
                 [attr.data-node-id]="row.node.id"
                 [style.margin-inline-start.px]="row.depth * 20"
               >
-                <button type="button" class="bx-wg-row-btn" (click)="nodeOpen.emit(row.node.id)">
-                  <span class="bx-wg-row-head">
-                    <strong>{{ row.node.id }}</strong>
-                    <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
-                    @if (row.node.queue) {
-                      <span class="bx-wg-queue"><bx-icon name="runner" />{{ row.node.queue }}</span>
-                    }
-                  </span>
-                  <span class="bx-wg-row-title">{{ row.node.label }}</span>
-                </button>
+                <bx-step-card
+                  size="row"
+                  [item]="listCard(row.node)"
+                  [ariaLabel]="row.node.ariaLabel ?? null"
+                  (open)="nodeOpen.emit($event)"
+                />
+                <span class="bx-wg-item-meta">
+                  <ng-container
+                    [ngTemplateOutlet]="rowWords"
+                    [ngTemplateOutletContext]="{ $implicit: row.node }"
+                  />
+                </span>
               </li>
             }
           </ul>
@@ -459,38 +542,30 @@ const LASSO_MIN_DRAG = 4;
 
         <ul
           class="bx-wg-list"
-          [class.shown]="display() === 'text' || layoutMode() === 'list'"
+          [class.bx-work-graph-shown]="display() === 'text' || layoutMode() === 'list'"
           data-testid="bx-wg-text-list"
         >
           @for (row of orderedRows(); track row.node.id) {
-            <li
-              class="bx-wg-row"
-              [class.critical]="row.node.critical"
-              [attr.data-node-id]="row.node.id"
-            >
-              <button type="button" class="bx-wg-row-btn" (click)="nodeOpen.emit(row.node.id)">
-                <span class="bx-wg-row-head">
-                  <span class="bx-wg-rank">{{ row.index + 1 }}</span>
-                  <strong>{{ row.node.id }}</strong>
-                  <span class="bx-wg-pill">{{ stateWord(row.node.state) }}</span>
-                  @if (row.node.critical) {
-                    <span class="bx-wg-pill crit">{{ words().critical }}</span>
-                  }
-                  @if (row.node.queue) {
-                    <span class="bx-wg-queue"><bx-icon name="runner" />{{ row.node.queue }}</span>
-                  }
-                </span>
-                <span class="bx-wg-row-title">{{ row.node.label }}</span>
-                <span class="bx-wg-row-meta">
-                  {{ meta(row.node) }}
-                  @if (row.dependsOn.length) {
-                    · {{ words().dependsOn }}: {{ row.dependsOn.join(', ') }}
-                  }
-                  @if (row.unlocks.length) {
-                    · {{ words().unlocks }}: {{ row.unlocks.join(', ') }}
-                  }
-                </span>
-              </button>
+            <li class="bx-wg-item" [attr.data-node-id]="row.node.id">
+              <span class="bx-wg-rank">{{ row.index + 1 }}</span>
+              <bx-step-card
+                size="row"
+                [item]="listCard(row.node)"
+                [ariaLabel]="row.node.ariaLabel ?? null"
+                (open)="nodeOpen.emit($event)"
+              />
+              <span class="bx-wg-item-meta">
+                <ng-container
+                  [ngTemplateOutlet]="rowWords"
+                  [ngTemplateOutletContext]="{ $implicit: row.node }"
+                />
+                @if (row.dependsOn.length) {
+                  · {{ words().dependsOn }}: {{ row.dependsOn.join(', ') }}
+                }
+                @if (row.unlocks.length) {
+                  · {{ words().unlocks }}: {{ row.unlocks.join(', ') }}
+                }
+              </span>
             </li>
           }
         </ul>
@@ -516,6 +591,14 @@ const LASSO_MIN_DRAG = 4;
         }
       }
     </div>
+
+    <!-- B-021-T01: what a row card does not show in words: project, area and queue. -->
+    <ng-template #rowWords let-node>
+      {{ rowNames(node) }}
+      @if (node.queue) {
+        <span class="bx-wg-queue"><bx-icon name="runner" />{{ node.queue }}</span>
+      }
+    </ng-template>
 
     <ng-template #moveControls let-node>
       @if (movable() && node.state !== 'done') {
@@ -569,6 +652,7 @@ const LASSO_MIN_DRAG = 4;
           [lines]="lines"
           [lineFrom]="words().lineFrom"
           [lineTo]="words().lineTo"
+          [toneWords]="toneWords()"
           (lineSelect)="lineSelect.emit($event)"
         />
       </svg>
@@ -671,6 +755,57 @@ const LASSO_MIN_DRAG = 4;
       box-sizing: border-box;
       overflow: hidden;
     }
+    .bx-wg-tm-group {
+      position: absolute;
+      box-sizing: border-box;
+      border: var(--bx-line-width) solid var(--bx-border);
+    }
+    .bx-wg-tm-head {
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-inline-size: 24px;
+      block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: 0;
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-bold);
+      text-align: start;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .bx-wg-tm-crumbs ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      margin: 0 0 var(--bx-space-1);
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-wg-tm-crumbs li + li::before {
+      content: '›';
+      margin-inline-end: var(--bx-space-1);
+      color: var(--bx-text-muted);
+    }
+    .bx-wg-tm-crumbs button {
+      min-block-size: 24px;
+      padding: 0 var(--bx-space-1);
+      border: 0;
+      background: none;
+      color: var(--bx-text);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .bx-wg-tm-crumbs [aria-current] {
+      font-weight: var(--bx-font-weight-bold);
+    }
     .bx-wg-card {
       inline-size: 100%;
       block-size: 100%;
@@ -745,7 +880,7 @@ const LASSO_MIN_DRAG = 4;
       font-size: var(--bx-font-size-xs);
       cursor: pointer;
     }
-    .bx-wg-btn.active {
+    .bx-wg-btn.bx-work-graph-active {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
       border-color: var(--bx-accent);
@@ -808,43 +943,22 @@ const LASSO_MIN_DRAG = 4;
       padding: 0;
       gap: var(--bx-space-2);
     }
-    .bx-wg-list.shown {
+    .bx-wg-list.bx-work-graph-shown {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
     }
-    .bx-wg-row {
-      border: var(--bx-line-width) solid var(--bx-border);
-      border-radius: var(--bx-radius-sm);
-      background: var(--bx-surface-raised);
-    }
-    .bx-wg-row.critical {
-      border-color: var(--bx-accent);
-      border-width: 2px;
-    }
-    .bx-wg-row-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: var(--bx-text);
-      border: 0;
-      padding: var(--bx-space-2) var(--bx-space-3);
+    /* B-021-T01: a list row is its rank, the step's row card and a muted line of project, area, queue and links. */
+    .bx-wg-item {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--bx-space-1);
-      cursor: pointer;
-    }
-    .bx-wg-row-head {
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: var(--bx-space-1);
-      font-size: var(--bx-font-size-xs);
+      gap: var(--bx-space-1) var(--bx-space-2);
     }
-    .bx-wg-row-title {
-      font-size: var(--bx-font-size-sm);
-      overflow-wrap: anywhere;
+    .bx-wg-item > bx-step-card {
+      grid-column: -2;
     }
-    .bx-wg-row-meta {
+    .bx-wg-item-meta {
+      grid-column: -2;
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
       overflow-wrap: anywhere;
@@ -859,20 +973,6 @@ const LASSO_MIN_DRAG = 4;
       font-size: var(--bx-font-size-xs);
       font-weight: var(--bx-font-weight-bold);
       text-align: center;
-    }
-    .bx-wg-pill {
-      padding: 1px var(--bx-space-1);
-      border-radius: var(--bx-radius-sm);
-      border: var(--bx-line-width) solid var(--bx-border);
-      background: var(--bx-surface);
-      color: var(--bx-text);
-      font-size: var(--bx-font-size-xs);
-    }
-    .bx-wg-pill.crit {
-      background: var(--bx-accent);
-      color: var(--bx-on-accent);
-      border-color: var(--bx-accent);
-      font-weight: var(--bx-font-weight-bold);
     }
     @media (prefers-reduced-motion: reduce) {
       .bx-wg-node {
@@ -968,12 +1068,18 @@ export class BxWorkGraph {
   readonly treemapColorBy = input<WorkGraphTreemapColorBy>('project-area');
   /** F-017-T19: what sizes a treemap box: hours left, or one step each. */
   readonly treemapSizeBy = input<WorkGraphTreemapSizeBy>('hours');
+  /** F-017-T24: the treemap groups its tiles under project heads, then area heads; a head opens its group, a crumb leads back. */
+  readonly treemapDrill = input(false);
   /** Show the area/project colour legend in non-treemap layouts too. */
   readonly showLegend = input(false);
   /** Caller's stable area order for 6×6 area colour/pattern assignment (F-017-T12). */
   readonly areaOrder = input<readonly string[]>([]);
 
   protected readonly words = computed<WorkGraphLabels>(() => ({ ...ENGLISH, ...this.labels() }));
+  protected readonly toneWords = computed(() => {
+    const w = this.words();
+    return { ok: w.toneOk, decision: w.toneDecision, dim: w.toneDim, faded: w.toneFaded };
+  });
 
   protected readonly display = signal<'draw' | 'text'>('draw');
 
@@ -1058,11 +1164,27 @@ export class BxWorkGraph {
     return this.headNodes(kind, key).length;
   }
 
-  protected readonly treemap = computed(() =>
-    layoutTreemap(this.nodes(), 600, 320, {
-      colorBy: this.treemapColorBy(),
-      sizeBy: this.treemapSizeBy(),
-    }),
+  /** F-017-T24: the project, then the area, the drilled treemap has opened. */
+  protected readonly treemapPath = signal<readonly string[]>([]);
+  protected readonly treemapCrumbs = computed(() => [
+    this.words().treemapAll,
+    ...this.treemapPath(),
+  ]);
+  protected readonly treemapLevel = computed(() =>
+    this.treemapDrill()
+      ? layoutTreemapLevel(this.nodes(), this.treemapPath(), 600, 320, {
+          colorBy: this.treemapColorBy(),
+          sizeBy: this.treemapSizeBy(),
+          other: this.words().treemapOther,
+          head: TREEMAP_HEAD,
+        })
+      : {
+          groups: null,
+          rects: layoutTreemap(this.nodes(), 600, 320, {
+            colorBy: this.treemapColorBy(),
+            sizeBy: this.treemapSizeBy(),
+          }),
+        },
   );
   protected readonly legend = computed(() =>
     workGraphColorLegend(
@@ -1146,11 +1268,15 @@ export class BxWorkGraph {
   private lastVisibleKey: string | null = null;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     const host = this.host;
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.pressEnd());
+    destroyRef.onDestroy(() => {
+      this.pressEnd();
+      this.cancelLeave();
+    });
     effect(() => {
       if (!this.onScreen()) return;
       const ids = this.visibleNodeIds();
@@ -1187,6 +1313,13 @@ export class BxWorkGraph {
         schedule();
       };
       fit();
+      // B-072: the graph can move with no scroll (content above it grows or shrinks); seeing it cross the screen's
+      // edge measures again, so its lines are drawn where it now is.
+      if (typeof IntersectionObserver !== 'undefined') {
+        const seen = new IntersectionObserver(schedule, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+        seen.observe(host);
+        destroyRef.onDestroy(() => seen.disconnect());
+      }
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(fit);
       observer.observe(host);
@@ -1391,8 +1524,23 @@ export class BxWorkGraph {
     );
   }
   protected enter(id: string | null): void {
+    this.cancelLeave();
     this.hovered.set(id);
     this.nodeFocus.emit(id);
+  }
+
+  /** B-022-T01: the pointer left a card; the highlight stays for a moment so crossing the gap does not flash. */
+  protected leave(): void {
+    this.cancelLeave();
+    this.leaveTimer = setTimeout(() => {
+      this.leaveTimer = null;
+      this.enter(null);
+    }, HOVER_GRACE_MS);
+  }
+
+  private cancelLeave(): void {
+    if (this.leaveTimer !== null) clearTimeout(this.leaveTimer);
+    this.leaveTimer = null;
   }
 
   /** Moves focus to a card's title (or its row/tile button) in the active layout. */
@@ -1438,6 +1586,7 @@ export class BxWorkGraph {
       lit: this.isLit(e.edge),
       critical: e.critical,
       kind: e.edge.kind ?? null,
+      tone: e.edge.tone ?? null,
     };
   }
   protected stepCard(node: WorkGraphNode, index: number): StepCardItem {
@@ -1457,7 +1606,23 @@ export class BxWorkGraph {
       categoryIcon: node.categoryIcon,
       categoryLabel: node.categoryLabel,
       waiting: node.waiting,
+      tooltip: node.tooltip,
     };
+  }
+
+  /** B-021-T01: a list or tree row's card: the step card item with its state in words and the hours and slack. */
+  protected listCard(node: WorkGraphNode): StepCardItem {
+    const stateWord = this.stateWord(node.state);
+    const meta = this.meta(node)
+      .split(' · ')
+      .filter((part) => part !== stateWord)
+      .join(' · ');
+    return { ...this.stepCard(node, 0), rank: undefined, stateWord, meta: meta || undefined };
+  }
+
+  /** B-021-T01: the project's and the area's names, the words a row card leaves to its colour and mark. */
+  protected rowNames(node: WorkGraphNode): string {
+    return [node.project, node.area].filter(Boolean).join(' · ');
   }
 
   protected treemapCard(node: WorkGraphNode, tone: WorkGraphColorSlot | null): StepCardItem {
@@ -1476,6 +1641,7 @@ export class BxWorkGraph {
       projectMark: node.projectIcon,
       projectLabel: node.project,
       area: node.area,
+      tooltip: node.tooltip,
       ...(this.treemapColorBy() === 'category'
         ? { categoryIcon: node.categoryIcon, categoryLabel: node.categoryLabel }
         : {}),
