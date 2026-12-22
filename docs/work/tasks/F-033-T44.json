@@ -4,14 +4,31 @@
   "parent": "F-033",
   "title": "bx-river queue head: an optional status line under the name, in the host's words, with a tone (working, waiting, stuck)",
   "goal": "bx-river queue head: an optional status line under the name, in the host's words, with a tone (working, waiting, stuck)",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Asked by NERV (🤖 NERV:B-441-T06, 2026-12-19): RiverQueue takes an optional status { text, tone } where tone is ok, waiting or stuck; bx-river draws it as a second line under the queue head (wrapping, never cut, its full text also in the head's title), the tone by a token colour and a word or mark, never colour alone. NERV shows each queue's health there (\"stuck since 12:54 · nerv has 21 open PRs (limit 20)\") in place of squeezing it into the one-line meta beside the runner, which overflows with four queues at 1440 px. Host words only; tokens only; catalogue story with the three tones and a long text; axe; 390 and 1440 px",
-    "Review of nerv#2074 (2026-12-19): the band note cut with an ellipsis (batch-band.ts:223) shows its full text to sighted keyboard users too: the part takes focus or the full text appears on focus, not only in a hover title; tested with the keyboard"
+    "Review of nerv#2074 (2026-12-19): the band note cut with an ellipsis (batch-band.ts:223) shows its full text to sighted keyboard users too: the part takes focus or the full text appears on focus, not only in a hover title; tested with the keyboard",
+    "2026-12-22: implemented on feat/f-033-t44-queue-head-status, on top of F-033-T56 (b5a1d827: land #603, #607, F-033-T54, T55 and T56 first); unit specs committed failing first. Differs from the ask above, by the coordinator's brief of 2026-12-22 (the approved River pictures stay the look, nothing else moves): the status is one line with its mark, and the reason and action (`detail`) are one press away in a popover and in the head's tooltip, not wrapped under the head. Browser test: 1, 2, 4 and 6 queues, long runner names, en and it, 1440, 1024 and 390 px, 5 themes, axe with the panels open. Compared before and after: at 1440 and 1024 px the head stays 29 px and no card moves; at 390 px the status is a new line of about 19 px. 𖣂 NERV then passes its health as `status` (NERV:B-441-T06).",
+    "2026-12-22, from the review of the River PRs: the runner stands at the right end of the head, before the ⋯, as in the approved drawing (return-lines-1440.png); browser test failing first.",
+    "2026-12-22, from this step's review (CHANGES at 7cc27b3e), each with a failing test first: a runner or queue name of any length is cut before the ⋯ and the next head; the panel closes when focus leaves; \"needs you since …\" for what waits on the reader, in the docs and the demo; on a phone each tab has its queue's mark and words; the focus ring clears the line above; a later queue with a status no longer makes the row taller.",
+    "2026-12-22, from the second review (CHANGES at 32e7ddf4), each with a failing test first: a mouse press on the panel's words is not a drag of the river; a queue that needs the owner has its own tone and mark (`owner`), on the heads and the phone tabs; a dialog opened from the panel leaves it open and gives the focus back."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/batch-band.ts",
+    "projects/bricks/components/batch-band.spec.ts",
+    "projects/bricks/components/popover.ts",
+    "projects/bricks/components/popover.spec.ts",
+    "projects/bricks/components/tabs.ts",
+    "projects/bricks/components/tabs.spec.ts",
+    "projects/catalogue/src/app/sections/river-queue-status.ts",
+    "projects/catalogue/src/app/app.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "changelog/unreleased/F-033-T44-queue-status.md",
+    "docs/work/tasks/F-033-T44.json"
   ],
   "capabilities": [
     "bounded-edit"

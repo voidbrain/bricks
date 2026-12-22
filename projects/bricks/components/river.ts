@@ -19,6 +19,7 @@ import { BxBadge } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { BxMeter, type MeterSegment } from './meter';
+import { BxPopover } from './popover';
 import { projectPrefix } from './project-prefix';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
@@ -57,12 +58,36 @@ let rivers = 0;
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
 export type RiverZone = (typeof RIVER_ZONES)[number];
 
+/** F-033-T44: how a queue does: it works, waits on something that ends by itself, is stuck, or needs the owner. */
+export type RiverQueueTone = 'ok' | 'waiting' | 'stuck' | 'owner';
+
+/**
+ * F-033-T44: a queue's state in the host's words; `detail` says why and what happens next, one press away. So `text`
+ * and `tone` alone say when the reader must act: "stuck since 10:08" (`stuck`) for a limit, "needs you since 10:08"
+ * (`owner`) for their decision.
+ */
+export interface RiverQueueStatus {
+  readonly text: string;
+  readonly tone: RiverQueueTone;
+  readonly detail?: string;
+}
+
+/** The mark of each tone, so it is never colour alone. */
+const QUEUE_TONE_ICON: Readonly<Record<RiverQueueTone, IconName>> = {
+  ok: 'dot',
+  waiting: 'clock',
+  stuck: 'warning',
+  owner: 'owner-check',
+};
+
 /** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
 export interface RiverQueue {
   readonly name: string;
   readonly start?: string;
   /** F-033-T21: the queue's runner ("claude"), muted beside its name. */
   readonly meta?: string;
+  /** F-033-T44: its state, on a line under its name; a press opens the runner, the words and the detail in full. */
+  readonly status?: RiverQueueStatus;
 }
 
 /** A batch on the river: a band in its queue's column, in one zone, with the batches it needs. */
@@ -556,6 +581,7 @@ export function riverAllLinks(
     BxDisclosure,
     BxIcon,
     BxMeter,
+    BxPopover,
     BxStepCard,
     BxTabs,
     BxTabPanel,
@@ -633,6 +659,35 @@ export function riverAllLinks(
       <ng-container *ngTemplateOutlet="river" />
     }
     </ng-template>
+    <ng-template #status let-queue let-i="index">
+      <button
+        type="button"
+        class="bx-rv-status"
+        [attr.data-tone]="queue.status.tone"
+        [attr.aria-label]="queue.name + ': ' + queue.status.text"
+        [attr.aria-expanded]="pop.open()"
+        [attr.aria-controls]="panelId + '-status-' + i"
+        (click)="pop.toggle()"
+      >
+        <bx-icon [name]="toneIcon[queue.status.tone]" />
+        <span>{{ queue.status.text }}</span>
+      </button>
+      <bx-popover
+        #pop
+        class="bx-rv-status-pop"
+        [id]="panelId + '-status-' + i"
+        [label]="queue.name"
+        [end]="i > 0 && i >= columns().length / 2"
+      >
+        @if (pop.open()) {
+          <p class="bx-rv-status-who">{{ queue.meta ? queue.name + ' · ' + queue.meta : queue.name }}</p>
+          <p>{{ queue.status.text }}</p>
+          @if (queue.status.detail) {
+            <p>{{ queue.status.detail }}</p>
+          }
+        }
+      </bx-popover>
+    </ng-template>
     <ng-template #river>
       <!-- F-041-T01: the river scrolls in its own area; a drag on empty space pans it, keys scroll it when focused. -->
       <div
@@ -690,16 +745,24 @@ export function riverAllLinks(
             [attr.role]="queues && phoneBoard() ? 'tabpanel' : null"
             [attr.aria-labelledby]="queues && phoneBoard() ? tabList()?.tabId(tab()) : null"
           >
+          @if (queues && narrow() && queueOf(tab()); as queue) {
+            <!-- F-033-T44: a phone has no queue heads: the chosen queue's status stands under the tabs. -->
+            @if (queue.status) {
+              <div class="bx-rv-head bx-rv-head-phone">
+                <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: 0 }" />
+              </div>
+            }
+          }
             <!-- F-033-T21: the queue heads under the now line, as in the mock. -->
           @if (queues && !narrow()) {
             <div class="bx-rv-cols">
-              @for (q of columns(); track q) {
+              @for (q of columns(); track q; let i = $index) {
                 <div
                   class="bx-rv-head"
                   [attr.data-queue]="q"
                   [attr.data-later]="startOf(q) ? '' : null"
                   [attr.data-whatif]="isAdded(q) ? '' : null"
-                  [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
+                  [attr.title]="headTitle(q)"
                 >
                   <span class="bx-rv-head-name">{{ q }}</span>
                   @if (startOf(q); as start) {
@@ -717,6 +780,11 @@ export function riverAllLinks(
                     >
                       ⋯
                     </button>
+                  }
+                  @if (queueOf(q); as queue) {
+                    @if (queue.status) {
+                      <ng-container *ngTemplateOutlet="status; context: { $implicit: queue, index: i }" />
+                    }
                   }
                 </div>
               }
@@ -1546,13 +1614,120 @@ export function riverAllLinks(
       white-space: nowrap;
     }
     .bx-rv-head .bx-rv-more {
+      flex: none;
       margin-inline-start: auto;
+    }
+    /* F-033-T44: as the approved drawing, the runner stands at the right end, right before the ⋯. */
+    .bx-rv-head-meta {
+      max-inline-size: 100%;
+      margin-inline-start: auto;
+    }
+    .bx-rv-head .bx-rv-head-meta ~ .bx-rv-more {
+      margin-inline-start: 0;
+    }
+    /* F-033-T44: the status is a second line of the head. It stands in the room already under the head, so a head
+       with a status is as tall as one without and no card moves; the ⋯ keeps its own place on the first line. */
+    .bx-rv-head:has(.bx-rv-status) {
+      position: relative;
+      display: grid;
+      grid-template-columns: fit-content(60%) fit-content(40%) minmax(0, 1fr) auto;
+      row-gap: 0;
+    }
+    .bx-rv-head:has(.bx-rv-status) > .bx-rv-head-name {
+      max-inline-size: none;
+    }
+    .bx-rv-head:has(.bx-rv-status) > .bx-rv-head-meta {
+      grid-column: 3;
+    }
+    .bx-rv-head:has(.bx-rv-status) > .bx-rv-more {
+      grid-column: 4;
+    }
+    .bx-rv-status {
+      position: relative;
+      grid-column: 1 / 4;
+      justify-self: start;
+      max-inline-size: 100%;
+      margin-block: -6px -18px;
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+      block-size: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--bx-text-muted);
+      font: inherit;
+      font-size: var(--bx-font-size-xs);
+      font-weight: normal;
+      cursor: pointer;
+    }
+    /* The ring goes round the words, not round the 24 px target, which reaches into the line above. */
+    .bx-rv-status:focus-visible::after {
+      content: '';
+      position: absolute;
+      inset: 5px -2px 4px 0;
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+    }
+    .bx-rv-status:focus-visible {
+      outline: none;
+    }
+    /* A later queue's dashed line goes under its status, in the same room. */
+    .bx-rv-head[data-later]:has(.bx-rv-status) {
+      border-block-end: var(--bx-line-width) solid transparent;
+    }
+    .bx-rv-head[data-later]:has(.bx-rv-status)::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -10px;
+      border-block-end: var(--bx-line-width) dashed var(--bx-text-muted);
+    }
+    /* A phone has no head: the status takes its own room. */
+    .bx-rv-head-phone .bx-rv-status {
+      margin-block: -6px -8px;
+    }
+    .bx-rv-head-phone {
+      margin-block-end: calc(-1 * var(--bx-space-2));
+    }
+    .bx-rv-status > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-rv-status:hover > span {
+      text-decoration: underline;
+    }
+    .bx-rv-status[data-tone='ok'] bx-icon {
+      color: var(--bx-ok);
+    }
+    .bx-rv-status[data-tone='waiting'] bx-icon {
+      color: var(--bx-warn);
+    }
+    .bx-rv-status[data-tone='stuck'] bx-icon {
+      color: var(--bx-danger);
+    }
+    .bx-rv-status[data-tone='owner'] bx-icon {
+      color: var(--bx-series-violet);
+    }
+    .bx-rv-status-pop {
+      inset-block-start: calc(100% + 14px);
+      inline-size: max-content;
+      max-inline-size: min(20rem, 100vw - 2 * var(--bx-space-4));
+      color: var(--bx-text);
+      font-weight: normal;
+      white-space: normal;
+    }
+    .bx-rv-status-pop > p {
+      margin: 0;
+    }
+    .bx-rv-status-pop > .bx-rv-status-who {
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-rv-head[data-later] {
       border-block-end: var(--bx-line-width) dashed var(--bx-text-muted);
     }
     .bx-rv-head-name,
     .bx-rv-head-start,
+    .bx-rv-head-meta,
     .bx-rv-past-row,
     .bx-rv-start,
     .bx-rv-lands,
@@ -1821,11 +1996,22 @@ export class BxRiver {
   private readonly queueItems = computed(() =>
     this.queues().map((q): RiverQueue => (typeof q === 'string' ? { name: q } : q)),
   );
+  protected readonly toneIcon: Readonly<Record<string, IconName>> = QUEUE_TONE_ICON;
+  protected queueOf(queue: string): RiverQueue | undefined {
+    return this.queueItems().find((q) => q.name === queue);
+  }
   protected startOf(queue: string): string | undefined {
-    return this.queueItems().find((q) => q.name === queue)?.start;
+    return this.queueOf(queue)?.start;
   }
   protected metaOf(queue: string): string | undefined {
-    return this.queueItems().find((q) => q.name === queue)?.meta;
+    return this.queueOf(queue)?.meta;
+  }
+  /** F-033-T44: all a head may cut, in its tooltip. */
+  protected headTitle(queue: string): string {
+    const q = this.queueOf(queue);
+    return [queue, q?.start, q?.meta, q?.status?.text, q?.status?.detail]
+      .filter((part) => part)
+      .join(' · ');
   }
   protected moreAt(event: MouseEvent, queue: string): void {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -2196,7 +2382,12 @@ export class BxRiver {
   private readonly names = computed(() => this.queueItems().map((q) => q.name));
   protected readonly tab = linkedSignal(() => this.names()[0] ?? '');
   protected readonly tabs = computed(() =>
-    this.names().map((q) => ({ id: q, label: q, controls: this.panelId })),
+    this.queueItems().map(({ name, status }) => ({
+      id: name,
+      label: name,
+      controls: this.panelId,
+      ...(status ? { icon: QUEUE_TONE_ICON[status.tone], note: status.text } : {}),
+    })),
   );
   protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.names()));
 
@@ -2346,6 +2537,8 @@ export class BxRiver {
         this.width();
         this.slotHeight();
         this.columns();
+        // F-033-T44: on a phone a status is a line of its own, above the cards.
+        this.queueItems();
         this.groupBy();
         // B-052: every input that moves a card routes the lines again on the new boxes.
         this.stacked();
@@ -2530,7 +2723,11 @@ export class BxRiver {
 
   protected panStart(event: PointerEvent): void {
     if (event.button !== 0 || event.pointerType === 'touch') return;
-    if ((event.target as Element).closest('bx-batch-band, button, a, input, select, textarea'))
+    if (
+      (event.target as Element).closest(
+        'bx-batch-band, bx-popover, button, a, input, select, textarea',
+      )
+    )
       return;
     const area = event.currentTarget as HTMLElement;
     // The area holds the pointer from the press, so a drag that leaves it at once still pans (CI, F-041-T01).
@@ -2773,7 +2970,7 @@ const RIVER_CARDS =
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head > *, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
+  '.bx-rv-now > span, .bx-rv-head, .bx-rv-status, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {
