@@ -23,6 +23,11 @@
                 "output": "styles"
               },
               {
+                "glob": "ui-roles.json",
+                "input": "projects/bricks",
+                "output": "."
+              },
+              {
                 "glob": "fonts/*",
                 "input": "projects/bricks/styles",
                 "output": "styles"

@@ -21,6 +21,10 @@ import { CatalogueState } from '../catalogue-state';
       <bx-button size="sm" variant="primary">compact primary</bx-button>
       <bx-button size="sm" variant="ghost">compact ghost</bx-button>
     </div>
+    <div data-testid="block-buttons">
+      <bx-button block variant="primary">Start camera (block)</bx-button>
+      <bx-button block>Describe (block)</bx-button>
+    </div>
     <div class="row" data-testid="pressed-buttons">
       <bx-button size="sm" variant="ghost" [on]="true"
         ><span aria-hidden="true">🛰</span> Telemetry</bx-button
