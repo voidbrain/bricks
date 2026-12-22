@@ -4,13 +4,14 @@
   "parent": "F-054",
   "title": "Board: ellipse and line shapes, and lasso selection",
   "goal": "The board draws the shapes a drawing tool palette offers",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-13 ~22:30 (via the coordinator), for 🗿 Clay: 'a Photoshop-style tool palette: select, line, arrow, rectangle, ellipse and other shapes, text, a freehand lasso to select, pan and zoom'",
     "Item kinds ellipse and line (two end points, the arrow styles of F-054-T03 without a head) in the board schema and the add, move and resize operations; a freehand lasso selects the items it encloses (the bx-work-graph lasso of F-017-T15 as the model); keyboard paths for each",
     "Unit and browser tests, axe clean in every theme, catalogue demo; in the release with F-054-T04 or the next one",
     "2026-12-15, implemented (lane BK, branch queue/bk-1215, PR #406): version 2 board items `ellipse` and `line` (x, y to x + w, y + h, either way, at least 20 long, a `style` and no head, never linked) in the contract, schema and add, move and resize operations; the arrow operation sets a line's style. bx-board-card: Add ellipse and Add line, S steps a line's style, Alt with arrow keys or the handle moves its end, a Lasso toggle (bx-icon-button, new `lasso` icon) draws a freehand loop that selects the items it encloses (Shift adds; Space is the keyboard path). Unit tests (board-shapes.spec.ts, board-card.spec.ts), browser test with axe in every theme, catalogue demo on the Diagram board, style guide and CHANGELOG. Not done here: the release",
-    "2026-12-16: its browser test flaked once in train run 49684925749 (timeout at axe); tracked in B-069."
+    "2026-12-16: its browser test flaked once in train run 49684925749 (timeout at axe); tracked in B-069.",
+    "2026-12-21, closed (closing sweep): #319 (CI run 49165903752), #406 (CI run 49603888682), #439 (CI run 49727159763) merged with every PR check green on the final head; its train flake (B-069) not seen on main; B-069-T01 closed in this sweep; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [
     "F-054-T01"
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +49,10 @@
     {
       "pr": 439,
       "note": "release 0.35.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

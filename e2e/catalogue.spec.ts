@@ -1685,9 +1685,9 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe in every theme', async ({
-    page,
-  }) => {
+  // B-084-T05: one test and one page per theme. With all five themes on the page every action took about 0.5 s and
+  // every axe run about 7 s on CI, so the last theme at 320 px met the 120 s limit.
+  test.describe('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe', () => {
     // Per group: the distinct rows of its direct children (1 = the group is on one line), its middle, its separator width.
     const layout = (toolbar: Locator) =>
       toolbar.locator('bx-toolbar-group').evaluateAll((groups) =>
@@ -1714,57 +1714,73 @@ test.describe('catalogue', () => {
           };
         }),
       );
-    for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const theme of THEMES) {
-        const toolbar = page.locator(
-          `section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`,
-        );
-        await expect(toolbar).toHaveAttribute('role', 'toolbar');
-        const groups = await layout(toolbar);
-        expect(groups.length).toBe(4);
-        // A group never splits unless it alone is wider than the toolbar (the filters at 320 and 390 px).
-        for (const g of groups) if (!g.tooWide) expect(g.lines, `${theme} ${width}`).toBe(1);
-        if (width === 1440) expect(groups.every((g) => !g.tooWide)).toBe(true);
-        expect(groups.slice(1).every((g) => g.separator >= 1)).toBe(true);
-        const rows = groups.reduce<number[]>(
-          (acc, g) => (acc.some((m) => Math.abs(m - g.mid) < 6) ? acc : [...acc, g.mid]),
-          [],
-        ).length;
-        if (width === 1440) expect(rows).toBe(1);
-        else expect(rows).toBeGreaterThan(1);
-        // A label sits beside its control, not above it.
-        const beside = await toolbar.locator('bx-toolbar-group > label').evaluateAll((labels) =>
-          labels.map((l) => {
-            const control = l.querySelector('select, input')!.getBoundingClientRect();
-            const text = document.createRange();
-            text.selectNodeContents(l.firstChild!);
-            const t = text.getBoundingClientRect();
-            return t.right <= control.left && t.bottom > control.top && t.top < control.bottom;
-          }),
-        );
-        expect(beside).toEqual([true, true]);
+    for (const theme of THEMES)
+      test(`in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: 900 });
+          const toolbar = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`,
+          );
+          await expect(toolbar).toHaveAttribute('role', 'toolbar');
+          const groups = await layout(toolbar);
+          expect(groups.length).toBe(4);
+          // A group never splits unless it alone is wider than the toolbar (the filters at 320 and 390 px).
+          for (const g of groups) if (!g.tooWide) expect(g.lines, `${theme} ${width}`).toBe(1);
+          if (width === 1440) expect(groups.every((g) => !g.tooWide)).toBe(true);
+          expect(groups.slice(1).every((g) => g.separator >= 1)).toBe(true);
+          const rows = groups.reduce<number[]>(
+            (acc, g) => (acc.some((m) => Math.abs(m - g.mid) < 6) ? acc : [...acc, g.mid]),
+            [],
+          ).length;
+          if (width === 1440) expect(rows).toBe(1);
+          else expect(rows).toBeGreaterThan(1);
+          // A label sits beside its control, not above it.
+          const beside = await toolbar.locator('bx-toolbar-group > label').evaluateAll((labels) =>
+            labels.map((l) => {
+              const control = l.querySelector('select, input')!.getBoundingClientRect();
+              const text = document.createRange();
+              text.selectNodeContents(l.firstChild!);
+              const t = text.getBoundingClientRect();
+              return t.right <= control.left && t.bottom > control.top && t.top < control.bottom;
+            }),
+          );
+          expect(beside).toEqual([true, true]);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          ).toBe(true);
+          if (width !== 1440) continue;
+          const first = toolbar.getByRole('button', { name: 'Graph' });
+          await first.focus();
+          await page.keyboard.press('ArrowRight');
+          await expect(first).toHaveAttribute('tabindex', '-1');
+          await page.keyboard.press('End');
+          await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
+          await page.keyboard.press('Home');
+          await expect(first).toBeFocused();
+          await page.keyboard.press('ArrowLeft');
+          await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      });
+
+    // The whole page also held the variant preview when its width was checked above.
+    test('the variant preview makes no page scroll sideways at 1440, 390 and 320 px @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'variant');
+      for (const width of [1440, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          `${width}`,
         ).toBe(true);
-        if (width !== 1440) continue;
-        const first = toolbar.getByRole('button', { name: 'Graph' });
-        await first.focus();
-        await page.keyboard.press('ArrowRight');
-        await expect(first).toHaveAttribute('tabindex', '-1');
-        await page.keyboard.press('End');
-        await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
-        await page.keyboard.press('Home');
-        await expect(first).toBeFocused();
-        await page.keyboard.press('ArrowLeft');
-        await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
-        const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-          .analyze();
-        expect(results.violations.map((v) => v.id)).toEqual([]);
       }
-    }
+    });
   });
 
   test('toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in every theme', async ({
@@ -4653,9 +4669,10 @@ test.describe('catalogue', () => {
     });
 
   // Reviews of #600 and #603, 2026-12-22: a long reason cut the PR's number; long queue names were cut on a phone.
-  test('landing board (F-033-T49, F-033-T51): a long reason leaves the PR number whole; "fed by" wraps at 390 px', async ({
+  test('landing board (F-033-T49, F-033-T51): a long reason leaves the PR number whole; "fed by" wraps at 390 px @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
@@ -5323,37 +5340,46 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
+  // B-084-T11: one test and one page per theme. With all five themes on the page each theme took about 22 s on CI, so
+  // the test met the 120 s limit at its last step.
+  test.describe('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe', () => {
+    for (const theme of THEMES)
+      test(`in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river"]');
+        const events = section.locator('[data-testid="river-events"]');
+        const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+        await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
+        await expect(flow.locator('.bx-rv-milestone')).toHaveText(
+          /Milestone:\s*~12 Dec · Docs complete/,
+        );
+        await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
+        await expect(events).toHaveText('step: S-51');
+        await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
+        await expect(events).toHaveText('menu: S-52');
+        await flow.getByRole('button', { name: /S-53/ }).focus();
+        await page.keyboard.press('Shift+F10');
+        await expect(events).toHaveText('menu: S-53');
+        const more = flow.getByRole('button', { name: 'next week · 6 steps' });
+        await more.click();
+        await expect(more).toHaveAttribute('aria-expanded', 'true');
+        await expect(events).toHaveText('expand: g-3');
+        await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(
+          /Parked \(1\)/,
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await more.click();
+      });
+  });
+
+  test('river (F-033-T08): no page wider than a 320 px screen, the flow drawn, all themes on the page', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const river = section.locator('[data-testid="river"]');
-      const events = section.locator('[data-testid="river-events"]');
-      const flow = river.getByRole('group', { name: 'Not in a batch yet' });
-      await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
-      await expect(flow.locator('.bx-rv-milestone')).toHaveText(
-        /Milestone:\s*~12 Dec · Docs complete/,
-      );
-      await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
-      await expect(events).toHaveText('step: S-51');
-      await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
-      await expect(events).toHaveText('menu: S-52');
-      await flow.getByRole('button', { name: /S-53/ }).focus();
-      await page.keyboard.press('Shift+F10');
-      await expect(events).toHaveText('menu: S-53');
-      const more = flow.getByRole('button', { name: 'next week · 6 steps' });
-      await more.click();
-      await expect(more).toHaveAttribute('aria-expanded', 'true');
-      await expect(events).toHaveText('expand: g-3');
-      await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(/Parked \(1\)/);
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await more.click();
-    }
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
     const overflow = await page.evaluate(
