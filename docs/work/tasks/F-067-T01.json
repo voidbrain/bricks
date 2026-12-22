@@ -4,10 +4,11 @@
   "parent": "F-067",
   "title": "Editable table: edit rows in place, add and remove rows, paste rows from a spreadsheet",
   "goal": "A page edits a list of rows like a small spreadsheet, by keyboard and by paste",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Serves blueprints:F-004-T01 (BOM edited row by row or pasted from a spreadsheet; notes in Markdown); Bricks first (owner rule): the blueprint page uses Bricks parts, not page-local ones",
-    "Typed columns (text, number, link, yes/no); a row is added, edited in place and removed; pasted tab-separated rows (from a spreadsheet) become rows, a bad cell named with its row and column; keyboard moves between cells; a browser test and axe in every theme pass"
+    "Typed columns (text, number, link, yes/no); a row is added, edited in place and removed; pasted tab-separated rows (from a spreadsheet) become rows, a bad cell named with its row and column; keyboard moves between cells; a browser test and axe in every theme pass",
+    "2026-12-21, closed (closing sweep): #370 (CI run 49320271822), #432 (CI run 49624584237), #439 (CI run 49727159763) merged with every PR check green on the final head; its axe test timed out once on main (50155904755, shard load fixed by B-084-T01 #518), none since; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,10 +30,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-14 from new-component steps (F-043-T01 re-estimate, 2026-12-13). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 from new-component steps (F-043-T01 re-estimate, 2026-12-13). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },
@@ -52,6 +53,10 @@
     {
       "pr": 439,
       "note": "release 0.35.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

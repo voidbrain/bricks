@@ -2284,12 +2284,29 @@ export class BxRiver {
         by = mark[0].closest('[data-zone="past"]')
           ? 0
           : by - (this.pastHeight(river) - this.place.past);
-      if (Math.abs(by) >= 0.5) {
+      const moved = Math.abs(by) >= 0.5;
+      if (moved || area.style.maxBlockSize) this.fit(moved ? by : 0);
+      if (moved) {
         area.scrollTop += by;
         if (this.pan) this.pan.top += by;
       }
     }
     this.lookAt();
+  }
+
+  /**
+   * B-096: an area with room to spare would grow by what arrived above, with nothing left to scroll: it ends where the
+   * river ends once scrolled `by`, and takes its room back as the reader scrolls up.
+   */
+  private fit(by: number): void {
+    const area = this.scrollArea()?.nativeElement;
+    const river = area?.querySelector('.bx-rv');
+    if (!area || !river) return;
+    const top = area.scrollTop + by;
+    const frame = area.offsetHeight - area.clientHeight;
+    const height = Math.floor(river.getBoundingClientRect().height - top) + frame;
+    area.style.maxBlockSize =
+      top > 0 && height > frame ? `min(var(--bx-river-max-height), ${height}px)` : '';
   }
 
   protected acted(event: Event): void {
@@ -2302,6 +2319,7 @@ export class BxRiver {
     const from = this.held;
     if (Math.abs(top - from) >= 1) {
       this.scrolledTo = true;
+      if (this.scrollArea()?.nativeElement.style.maxBlockSize) this.fit(0);
       const upTo =
         top <= 0 && from > 0 && !this.pastPressed && !this.pastShown() && this.hasOlder();
       this.lookAt(null, upTo);
