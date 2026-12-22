@@ -4866,6 +4866,11 @@ test.describe('catalogue', () => {
       await openTheme(page, theme);
       const section = page.locator(`section[data-bx-theme="${theme}"]`);
       const river = section.locator('[data-testid="river-fit"] bx-river');
+      // GitHub's Linux draws the system font as DejaVu Sans, about a sixth wider than a Mac's; Verdana is as wide.
+      if (theme === 'base')
+        await river.evaluate((el) =>
+          (el as HTMLElement).style.setProperty('font-family', "'DejaVu Sans', Verdana"),
+        );
       const click = (at: string) => section.locator(at).evaluate((b: HTMLElement) => b.click());
       for (const width of [1440, 1366, 1280, 1024, 390]) {
         await page.setViewportSize({ width, height: 900 });
@@ -4899,6 +4904,12 @@ test.describe('catalogue', () => {
                   n.textContent!.includes('Train #'),
                 )!;
                 const own = words.textContent!;
+                // With four digits the finish time is drawn too; with five it goes whole before a number is cut.
+                words.textContent = own.replace(/#\d+/, '#1969');
+                const [checks, time] = ['.bx-lb-checks', '.bx-lb-time'].map((s) =>
+                  head.querySelector(s)?.getBoundingClientRect(),
+                );
+                if (checks && time && time.top > checks.top + 2) cut.push('finish time not drawn');
                 words.textContent = own.replace(/#\d+/, '#10969');
                 for (const n of head.querySelectorAll('.bx-lb-name, .bx-lb-checks, .bx-lb-time'))
                   if (n.scrollWidth > n.clientWidth)

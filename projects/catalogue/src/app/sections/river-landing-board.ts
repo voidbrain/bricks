@@ -235,14 +235,14 @@ const GREEN: LandingLander = {
     <!-- F-033-T52: the queues' columns and gaps shrink before the river scrolls sideways. -->
     <!-- F-033-T54: the host keeps which batches, landers and trains are drawn in full, and switches them all. -->
     <p class="hint">
-      <button type="button" data-stack-all [attr.aria-pressed]="stacked().length > 0" (click)="toggleAll()">
+      <button type="button" class="demo-button" data-stack-all [attr.aria-pressed]="stacked().length > 0" (click)="toggleAll()">
         Stack all
       </button>
       <!-- F-033-T55: work sent back, failed or skipped, from its card to the batch that has it now. -->
-      <button type="button" data-return-lines [attr.aria-pressed]="back()" (click)="back.set(!back())">
+      <button type="button" class="demo-button" data-return-lines [attr.aria-pressed]="back()" (click)="back.set(!back())">
         Return lines
       </button>
-      <button type="button" data-all-lines [attr.aria-pressed]="all()" (click)="all.set(!all())">
+      <button type="button" class="demo-button" data-all-lines [attr.aria-pressed]="all()" (click)="all.set(!all())">
         All dependency lines
       </button>
     </p>
@@ -274,9 +274,9 @@ const GREEN: LandingLander = {
     <h4>Late data</h4>
     <!-- B-096: the past and the landers arrive after the queues; the now line stays where the reader has it. -->
     <p class="hint">
-      <button type="button" data-late="past" (click)="latePast.set(true)">Load the past</button>
-      <button type="button" data-late="more" (click)="lateMore.set(true)">Load older trains</button>
-      <button type="button" data-late="landers" (click)="lateLanders.set(true)">Load the landers</button>
+      <button type="button" class="demo-button" data-late="past" (click)="latePast.set(true)">Load the past</button>
+      <button type="button" class="demo-button" data-late="more" (click)="lateMore.set(true)">Load older trains</button>
+      <button type="button" class="demo-button" data-late="landers" (click)="lateLanders.set(true)">Load the landers</button>
     </p>
     <bx-river
       class="river-late"

@@ -678,6 +678,12 @@ function path(
       .bx-lb-head:has(.bx-lb-stack) > .bx-lb-meta {
         gap: 3px;
         font-size: var(--bx-font-size-xs);
+        /* What does not fit, in a wide font or with a long number, wraps out of the line whole: the finish time. */
+        flex-wrap: wrap;
+        block-size: 1lh;
+      }
+      .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks {
+        flex: none;
       }
       .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks + .bx-lb-time > .bx-lb-dot {
         display: none;
@@ -685,6 +691,9 @@ function path(
     }
     /* At the least column width the count comes before the mark, which the lander under the train shows too. */
     @container (max-width: 13rem) {
+      .bx-lb-head:has(.bx-lb-stack):has(.bx-lb-checks + .bx-lb-time) > .bx-lb-name {
+        font-size: var(--bx-font-size-xs);
+      }
       .bx-lb-head:has(.bx-lb-stack):has(.bx-lb-checks + .bx-lb-time) .bx-lb-mark {
         display: none;
       }
