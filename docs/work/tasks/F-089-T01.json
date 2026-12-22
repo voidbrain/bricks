@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-089-T01",
+  "parent": "F-089",
+  "title": "bx-proposal-card: a line diff from two texts, and one answer refused with its reason",
+  "goal": "bx-proposal-card: a line diff from two texts, and one answer refused with its reason",
+  "status": "planned",
+  "acceptance": [
+    "Tests committed failing first: (1) the host gives the text before and after and the card shows the changed lines with a few around them; a line over 500 characters shows in pieces marked as going on, a final line break counts, and lines left out are counted in words; (2) the host can disable one answer (Approve) with a reason that is read with the choice, and a choice already made is taken back; (3) one answer per surface, also on a double click; (4) axe clean in every theme, Italian and English labels"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

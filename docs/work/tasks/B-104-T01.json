@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-104-T01",
+  "parent": "B-104",
+  "title": "bx-river writes the id \"null\" on a part that needs none",
+  "goal": "No two elements of a page share an id because of the river",
+  "status": "implemented",
+  "acceptance": [
+    "The river sets no id on a half that is no panel of the queue tabs; one that is keeps its own",
+    "The id check of B-084-T12 fails before the change and passes after it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-104-river-id.md",
+    "docs/work/records/B-104.md",
+    "docs/work/tasks/B-104-T01.json",
+    "projects/bricks/components/river.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 621,
+      "note": "recorded"
+    }
+  ]
+}

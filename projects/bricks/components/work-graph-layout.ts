@@ -39,6 +39,10 @@ export interface WorkGraphNode {
   categoryLabel?: string;
   /** F-017-T25: the host's words for a step done but not finished (in an open PR, to verify); its card is striped. */
   waiting?: string;
+  /** F-017-T32: false leaves this card's checkbox out (a done card the host cannot pick); the graph's `selectable` must be on too. */
+  selectable?: boolean;
+  /** F-017-T32: false leaves this card's ⋯ button and menu out; the graph's `menu` must be on too. */
+  menu?: boolean;
   /** F-017-T31: the host's hover text for the step (what it waits on, its forecast start), passed to its card's title. */
   tooltip?: string;
   /** F-017-T10: caller-defined node kind (for example 'sephirah', 'note', 'box') and optional coordinates. */

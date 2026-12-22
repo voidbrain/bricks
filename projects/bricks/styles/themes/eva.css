@@ -28,6 +28,10 @@
   --bx-series-blue: #2a7fff;
   --bx-series-violet: #9b5cff;
   --bx-series-neutral: #a1a1aa;
+  --bx-series-teal: #5eead4;
+  --bx-series-pink: #ff7ac8;
+  --bx-series-yellow: #ffe34d;
+  --bx-series-lime: #b4f03c;
   --bx-font: 'Share Tech Mono', var(--bx-font-mono);
   --bx-font-display: var(--bx-font);
   --bx-radius: var(--bx-radius-0);
@@ -61,4 +65,8 @@
   --bx-series-blue: #1d4ed8;
   --bx-series-violet: #6d28d9;
   --bx-series-neutral: #52525b;
+  --bx-series-teal: #0b6478;
+  --bx-series-pink: #b5179e;
+  --bx-series-yellow: #5a4300;
+  --bx-series-lime: #567500;
 }
