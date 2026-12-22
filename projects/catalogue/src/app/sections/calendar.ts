@@ -30,6 +30,7 @@ import { CatalogueState } from '../catalogue-state';
       (slotSelect)="s.calendarEvent.set('free: ' + $event.id)"
       (sessionSelect)="s.calendarEvent.set('session: ' + $event.id)"
       (nightSelect)="s.calendarEvent.set('night: ' + $event.id)"
+      (nightAction)="s.calendarEvent.set('night action: ' + $event.action + ' ' + $event.slot.id)"
     />
     <p class="hint" data-testid="calendar-events">{{ s.calendarEvent() || 'no item yet' }}</p>
     <h4>Draft steps in a night, in Italian (F-029-T14)</h4>

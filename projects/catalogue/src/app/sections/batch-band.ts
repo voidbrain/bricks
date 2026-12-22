@@ -53,6 +53,8 @@ import { CatalogueState } from '../catalogue-state';
         [stacked]="true"
         (stepOpen)="s.batchEvent.set('step: ' + $event)"
       />
+      <!-- F-033-T47: each tick's detail, in the host's words, ends its name and title. -->
+      <bx-batch-band [batch]="s.detailBand" (stepOpen)="s.batchEvent.set('step: ' + $event)" />
     </div>
     <p class="hint" data-testid="batch-events">{{ s.batchEvent() || 'no event yet' }}</p>
   `,
