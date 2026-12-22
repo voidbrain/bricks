@@ -20,7 +20,7 @@ Status: published on the public npm registry as `@voidbrain/bricks` with trusted
 | `@voidbrain/bricks/contract` | the genUI surface contract with no framework import, for a backend too: component ids, `SURFACE_SCHEMAS`, `validateSurfaceResult`, the surface and answer types, `validateSurfaceAnswer` |
 | `@voidbrain/bricks/surfaces` | the contract above, re-exported, and the genUI cards (one per contract component id) and `bx-surface`, which picks the card for a payload |
 | `@voidbrain/bricks/patterns` | the patterns built from components (rows, approval cards, empty states, data tables, filters), listed in `PATTERNS` and the style guide |
-| `@voidbrain/bricks/styles/*` | the CSS: `bricks.css` (everything), `tokens.css`, `themes/<name>.css`, `themes/accents.css`, `foundations.css`, `terminal.css` |
+| `@voidbrain/bricks/styles/*` | the CSS: `bricks.css` (everything below except `terminal.css`), `tokens.css`, `themes/<name>.css`, `themes/accents.css`, `foundations.css`, `terminal.css` |
 
 Using it in a project (once published on npm, F-004):
 
