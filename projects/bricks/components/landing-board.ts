@@ -9,6 +9,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -26,6 +27,7 @@ import {
   type RiverPrCell,
   type RiverTrain,
 } from './river';
+import { BxTabs } from './tabs';
 
 /** A PR a lander waits on, and why, in the host's words ("checks running"). */
 export interface LandingWaiting {
@@ -140,7 +142,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
   return (CARD_HEADING_LEVELS as readonly number[]).includes(n) ? (n as CardHeadingLevel) : 4;
 }
 
-function drawn(points: readonly (readonly [number, number])[]): { d: string; head: string } {
+function path(points: readonly (readonly [number, number])[]): { d: string; head: string } {
   const [x, y] = points.at(-1)!;
   return {
     d: 'M' + points.map((p) => p.join(' ')).join('L'),
@@ -159,12 +161,19 @@ function drawn(points: readonly (readonly [number, number])[]): { d: string; hea
  */
 @Component({
   selector: 'bx-landing-board',
-  imports: [NgTemplateOutlet, BxIcon, BxMeter],
-  host: { role: 'group', '[attr.aria-label]': 'words().board' },
+  imports: [NgTemplateOutlet, BxIcon, BxMeter, BxTabs],
+  host: {
+    role: 'group',
+    '[attr.aria-label]': 'words().board',
+    '[attr.data-phone]': 'phone() ? "" : null',
+  },
   template: `
     @if (landers().length) {
-      <ul class="bx-lb-board" [style.--bx-lb-count]="landers().length">
-        @for (l of landers(); track l.id; let first = $first) {
+      @if (phone() && landers().length > 1) {
+        <bx-tabs [tablistOnly]="true" [tabs]="tabs()" [label]="words().landers" [(selected)]="tab" />
+      }
+      <ul class="bx-lb-board" [style.--bx-lb-count]="drawn().length">
+        @for (l of drawn(); track l.id; let first = $first) {
           <li class="bx-lb-repo" [attr.data-repo]="l.id">
             <section
               class="bx-lb-trains"
@@ -261,6 +270,9 @@ function drawn(points: readonly (readonly [number, number])[]): { d: string; hea
               </div>
               @if (l.queues.length) {
                 <p class="bx-lb-from" [class.bx-sr-only]="shown(l)">
+                  @if (phone()) {
+                    <span aria-hidden="true">↑</span>&ngsp;
+                  }
                   {{ words().fedBy }} {{ l.queues.join(', ') }}
                 </p>
               }
@@ -501,6 +513,32 @@ function drawn(points: readonly (readonly [number, number])[]): { d: string; hea
     .bx-lb-row[data-state='waiting'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-text-muted);
     }
+    /* F-033-T51: a phone: the queues under the card in words, a train's PRs on running lines. */
+    :host([data-phone]) {
+      display: grid;
+      gap: var(--bx-space-2);
+    }
+    :host([data-phone]) .bx-lb-board {
+      padding-block-end: var(--bx-space-6);
+    }
+    :host([data-phone]) .bx-lb-from {
+      position: absolute;
+      inset-block-start: calc(100% + var(--bx-space-1));
+      inset-inline: 0;
+      overflow: hidden;
+      color: var(--bx-accent);
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    :host([data-phone]) .bx-lb-train .bx-lb-list {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--bx-space-3);
+    }
+    :host([data-phone]) .bx-lb-train .bx-lb-origin {
+      flex: none;
+    }
     /* Over the now line, down to the queue heads. */
     .bx-lb-arrows {
       position: absolute;
@@ -560,6 +598,24 @@ export class BxLandingBoard {
     () => new Set(this.river?.queues().map((q) => (typeof q === 'string' ? q : q.name))),
   );
 
+  /** F-033-T51: in a river as narrow as a phone, one repository at a time. */
+  protected readonly phone = computed(() => this.river?.narrow() ?? false);
+  protected readonly tabs = computed(() =>
+    this.landers().map((l) => {
+      const name = l.mark ? `${l.mark} ${l.repository}` : l.repository;
+      return { id: l.id, label: l.trains.some((t) => t.state === 'failed') ? `${name} ✗` : name };
+    }),
+  );
+  /** The repository shown on a phone: the one chosen while it is there, else the first. */
+  protected readonly tab = linkedSignal<readonly LandingLander[], string>({
+    source: this.landers,
+    computation: (landers, before) =>
+      (landers.find((l) => l.id === before?.value) ?? landers[0])?.id ?? '',
+  });
+  protected readonly drawn = computed(() =>
+    this.phone() ? this.landers().filter((l) => l.id === this.tab()) : this.landers(),
+  );
+
   constructor() {
     const river = this.river;
     if (river) {
@@ -567,7 +623,7 @@ export class BxLandingBoard {
       inject(DestroyRef).onDestroy(() => river.board.set(null));
     }
     effect((onCleanup) => {
-      this.landers();
+      this.drawn();
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() => this.resized.update((n) => n + 1));
       observer.observe(this.host);
@@ -582,7 +638,7 @@ export class BxLandingBoard {
         // What moves the river's columns without changing its size.
         this.river?.queues();
         this.river?.batches();
-        return this.measure(this.landers());
+        return this.measure(this.drawn());
       },
       write: (arrows) => this.arrows.set(arrows()),
     });
@@ -590,7 +646,7 @@ export class BxLandingBoard {
 
   /** Whether the river draws every queue of this lander, so that the arrows say what feeds it. */
   protected shown(l: LandingLander): boolean {
-    return l.queues.every((q) => this.riverQueues().has(q));
+    return !this.phone() && l.queues.every((q) => this.riverQueues().has(q));
   }
 
   /** The arrows on the cards' and the queue heads' boxes, in the board's own coordinates. */
@@ -620,7 +676,7 @@ export class BxLandingBoard {
       from: a.queue,
       to: landers[a.lander]!.id,
       colour: a.lander % COLOURS,
-      ...drawn(a.points),
+      ...path(a.points),
     }));
     const lands = cards.map((c, i): DrawnArrow => ({
       key: `>${landers[i]!.id}`,
@@ -628,7 +684,7 @@ export class BxLandingBoard {
       from: null,
       to: landers[i]!.id,
       colour: i % COLOURS,
-      ...drawn([
+      ...path([
         [c.x, c.top],
         [c.x, box(repos[i]!.querySelector('.bx-lb-trains')!).bottom],
       ]),

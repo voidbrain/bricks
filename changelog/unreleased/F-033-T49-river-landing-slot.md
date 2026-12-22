@@ -1,6 +1,6 @@
 ### Added
 
-- `bx-river`: a `bx-landing-board` marked `bx-river-landing` stands above the now line, in place of the Landing zone; a phone keeps the Landing zone (F-033-T49, for 𖣂 NERV:F-238-T04).
+- `bx-river`: a `bx-landing-board` marked `bx-river-landing` stands above the now line, in place of the Landing zone (F-033-T49, for 𖣂 NERV:F-238-T04).
 
 ### Changed
 

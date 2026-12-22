@@ -518,7 +518,7 @@ export function riverAllLinks(
  * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
  * (`--bx-river-column`), a later queue's dashed head; F-033-T31: a Stack toggle per band (`stackToggle`, `stacked`).
  * F-033-T49: a `bx-landing-board` marked `bx-river-landing` stands above the now line in place of the Landing zone;
- * a phone keeps the Landing zone.
+ * on a phone the queue tabs then stand under the now line (F-033-T51).
  */
 @Component({
   selector: 'bx-river',
@@ -606,7 +606,7 @@ export function riverAllLinks(
       </span>
     </div>
     }
-    @if (narrow()) {
+    @if (narrow() && !board()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
         <ng-template [bxTabPanel]="tab()">
           <ng-container *ngTemplateOutlet="river" />
@@ -634,11 +634,12 @@ export function riverAllLinks(
         class="bx-rv"
         [attr.data-zoom]="zoom()"
         [style.--bx-rv-columns]="columns().length"
-        [attr.data-rail]="rail() ? '' : null"
+        [attr.data-rail]="rail() && !phoneBoard() ? '' : null"
+        [attr.data-phone-board]="phoneBoard() ? '' : null"
         (wheel)="wheel($event)"
       >
         @for (zone of zones; track zone) {
-          @if (zone === 'running' && landing().length && (narrow() || !board())) {
+          @if (zone === 'running' && landing().length && !board()) {
             <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
               <!-- F-033-T27: as NERV's mock, the landing trains and their merged counts at the right of the head. -->
               <p class="bx-rv-landing-head">
@@ -651,13 +652,14 @@ export function riverAllLinks(
             </div>
           }
           @if (zone === 'running') {
-            @if (!narrow()) {
-              <!-- F-033-T49: a host's landing board, in place of the Landing zone. -->
-              <div class="bx-rv-landing-slot" [attr.data-blank]="board() === false ? '' : null" #landingSlot><ng-content select="[bx-river-landing]" /></div>
-            }
+            <!-- F-033-T49: a host's landing board, in place of the Landing zone. -->
+            <div class="bx-rv-landing-slot" [attr.data-blank]="board() === false ? '' : null" #landingSlot><ng-content select="[bx-river-landing]" /></div>
             <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
               <span>{{ nowLabel() }}</span>
             </div>
+            @if (phoneBoard()) {
+              <bx-tabs class="bx-rv-queue-tabs" [tablistOnly]="true" [tabs]="tabs()" [label]="words().queues" [(selected)]="tab" />
+            }
             <!-- F-033-T21: the queue heads under the now line, as in the mock. -->
           @if (!narrow()) {
             <div class="bx-rv-cols">
@@ -785,7 +787,7 @@ export function riverAllLinks(
                 </p>
               }
               <div class="bx-rv-cols">
-                @if (row.time) {
+                @if (row.time && !phoneBoard()) {
                   <span class="bx-rv-rail">{{ row.time }}</span>
                 }
                 @for (q of columns(); track q) {
@@ -1361,6 +1363,10 @@ export function riverAllLinks(
     }
     .bx-rv[data-rail] {
       --bx-rv-rail: 3.5rem;
+    }
+    /* F-033-T51: on a phone the board's cards and the batches take the whole width. */
+    .bx-rv[data-phone-board] {
+      --bx-river-column: 100%;
     }
     .bx-rv-rail {
       position: absolute;
@@ -1965,7 +1971,7 @@ export class BxRiver {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly width = signal(0);
-  protected readonly narrow = computed(() => this.width() > 0 && this.width() < RIVER_PHONE_WIDTH);
+  readonly narrow = computed(() => this.width() > 0 && this.width() < RIVER_PHONE_WIDTH);
   private readonly names = computed(() => this.queueItems().map((q) => q.name));
   protected readonly tab = linkedSignal(() => this.names()[0] ?? '');
   protected readonly tabs = computed(() => this.names().map((q) => ({ id: q, label: q })));
@@ -2007,6 +2013,8 @@ export class BxRiver {
   private readonly slotHeight = signal(0);
   /** Set by the `bx-landing-board` in the slot: whether it has a lander to draw; null with no board. */
   readonly board = signal<boolean | null>(null);
+  /** F-033-T51: a landing board on a phone: the queue tabs then stand under the now line. */
+  protected readonly phoneBoard = computed(() => this.narrow() && this.board() === true);
 
   constructor() {
     effect((onCleanup) => {
