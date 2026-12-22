@@ -6,8 +6,8 @@
   "goal": "bx-landing-board: the host sets the heading level of the repository names",
   "status": "implemented",
   "acceptance": [
-    "bx-landing-board takes headingLevel (2 to 6, 4 by default, so present hosts change nothing) and draws each repository's name as a heading of that level; spec failing first; catalogue sample at level 5; axe with best-practice at 390 and 1440 px",
-    "2026-12-22: implemented: headingLevel uses bx-card's CardHeadingLevel type; the name is one element with role heading and aria-level, not bx-card's switch over five tags. Unit spec committed failing first (3de1edf8)."
+    "bx-landing-board takes headingLevel (2 to 6, 4 by default and for any other value, checked at run time) and draws each repository's name as a heading of that level; spec failing first; axe with best-practice in every theme",
+    "2026-12-22: implemented. The first version checked the level by type only (review of 7645b757); a run-time check was added with F-033-T49's rework."
   ],
   "dependsOn": [],
   "resources": [

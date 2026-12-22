@@ -1,11 +1,25 @@
-import { Component, computed, input } from '@angular/core';
-import type { CardHeadingLevel } from './card';
-import { BxIcon } from './icon';
 import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { CARD_HEADING_LEVELS, type CardHeadingLevel } from './card';
+import { BxIcon } from './icon';
+import { LANE_FIRST, LANE_STEP, landingArrows, type QueuePlace } from './landing-arrows';
+import { BxMeter, type MeterTone } from './meter';
+import {
+  BxRiver,
   riverPrIcon,
   riverPrWord,
   type RiverCheckState,
-  type RiverJobState,
+  type RiverPrCell,
   type RiverTrain,
 } from './river';
 
@@ -13,184 +27,270 @@ import {
 export interface LandingWaiting {
   readonly label: string;
   readonly why: string;
+  /** F-033-T49: picks the row's icon and the colour of `why`; without it the PR waits. */
+  readonly state?: RiverCheckState;
+  /** F-033-T49: where the PR comes from, in the host's words (its queue). */
+  readonly from?: string;
+}
+
+/** One PR of a train on the board (F-033-T49): a `RiverPrCell` that can say where it comes from. */
+export interface LandingPr extends RiverPrCell {
+  readonly from?: string;
+}
+
+/** A train on the board (F-033-T49): a `RiverTrain` whose PRs can say where they come from. */
+export interface LandingTrain extends RiverTrain {
+  readonly prs: readonly LandingPr[];
 }
 
 /**
  * One repository with a lander running (F-033-T43): the PRs it waits on, the queues its PRs came from, and the
- * trains it has in flight (a `RiverTrain` each). With no train, `noTrain` says why, in the host's words.
+ * trains it has in flight, the one nearest landing first. With no train, `noTrain` says so and `noTrainReason` why.
  */
 export interface LandingLander {
   readonly id: string;
   readonly repository: string;
-  /** Names of the queues whose PRs went to this lander (many to many with the board's `queues`). */
+  /** F-033-T49: the repository's icon before its name. */
+  readonly mark?: string;
+  /** Names of the river's queues whose PRs went to this lander (many to many). */
   readonly queues: readonly string[];
   readonly waiting: readonly LandingWaiting[];
-  readonly trains: readonly RiverTrain[];
-  /** Said while `trains` is empty ("no train yet: 5 PRs waiting on checks"). */
+  readonly trains: readonly LandingTrain[];
+  /** Said while `trains` is empty ("No train yet"). */
   readonly noTrain: string;
+  /** F-033-T49: under `noTrain`, why ("2 PRs wait for their checks"). */
+  readonly noTrainReason?: string;
 }
 
 /** The board's own words (English by default); every other word comes from the host's data. */
 export interface LandingBoardLabels {
   readonly board: string;
-  readonly queues: string;
   readonly landers: string;
   readonly trains: string;
   /** Before a lander's queues: "fed by". */
   readonly fedBy: string;
+  /** Names a lander's list of PRs. */
   readonly waitingOn: string;
+  /** How many PRs a lander waits on, `{count}` filled in. */
+  readonly waitingCount: string;
   readonly states: Partial<Record<RiverCheckState, string>>;
   readonly checksOf: string;
-  readonly jobs: Partial<Record<RiverJobState, string>>;
 }
 
 const DEFAULT_LABELS: LandingBoardLabels = {
   board: 'Landing board',
-  queues: 'Queues',
   landers: 'Landers',
   trains: 'Trains',
   fedBy: 'fed by',
   waitingOn: 'Waiting on',
+  waitingCount: '{count} waiting',
   states: { passed: 'passed', running: 'running', waiting: 'waiting', failed: 'failed' },
   checksOf: 'checks {done} of {total}',
-  jobs: {},
 };
 
+const TRAIN_TONE: Record<RiverCheckState, MeterTone> = {
+  passed: 'ok',
+  running: 'accent',
+  waiting: 'accent',
+  failed: 'danger',
+};
+
+/** One arrow drawn: its path, its head's tip, and the lander whose colour it takes. */
+interface DrawnArrow {
+  readonly key: string;
+  readonly kind: 'queue' | 'train';
+  readonly from: string | null;
+  readonly to: string;
+  readonly colour: number;
+  readonly d: string;
+  readonly head: string;
+}
+
+/** The arrow colours, one lander after the other. */
+const COLOURS = 5;
+
+function toHeadingLevel(value: unknown): CardHeadingLevel {
+  const n = numberAttribute(value, 4);
+  return (CARD_HEADING_LEVELS as readonly number[]).includes(n) ? (n as CardHeadingLevel) : 4;
+}
+
+function drawn(points: readonly (readonly [number, number])[]): { d: string; head: string } {
+  const [x, y] = points.at(-1)!;
+  return {
+    d: 'M' + points.map((p) => p.join(' ')).join('L'),
+    head: `${x},${y} ${x - 5},${y + 9} ${x + 5},${y + 9}`,
+  };
+}
+
 /**
- * The landing board (F-033-T43, owner layout 2026-12-18): under the queues, a row of landers and a row of trains,
- * one card per repository that has a lander running, each train card in the same column under its lander. Arrows
- * run from each queue to the landers its PRs went to (many to many) and from each lander straight down to its
- * trains. A repository with no lander shows neither card. Where the board is narrower than 40rem the columns
- * stack, the arrows go and each lander says "fed by" its queues in words.
+ * The landing board (F-033-T43; the layout the owner approved 2026-12-22, F-033-T49): one card per repository with a
+ * lander running, as wide as a queue's column, side by side, and that repository's trains stacked right above it,
+ * the one nearest landing on top. It goes in a `bx-river`, marked `bx-river-landing`: it then stands between the past
+ * and the now line, takes the river's columns, and draws arrows up from each queue's column to every lander the queue
+ * feeds, and from each lander to its trains. A repository with no lander shows no card. Outside a river, or for a
+ * queue the river has no column for, the lander says "fed by" its queues in words.
  */
 @Component({
   selector: 'bx-landing-board',
-  imports: [BxIcon],
+  imports: [BxIcon, BxMeter],
   host: { role: 'group', '[attr.aria-label]': 'words().board' },
   template: `
     @if (landers().length) {
-      <div class="bx-lb-queues" aria-hidden="true" [style.--bx-lb-count]="queues().length">
-        @for (q of queues(); track q) {
-          <span class="bx-lb-queue">{{ q }}</span>
-        }
-      </div>
-      <svg class="bx-lb-arrows" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-        @for (a of arrows(); track a.key) {
-          <line [attr.x1]="a.x1" y1="0" [attr.x2]="a.x2" y2="10" />
-        }
-      </svg>
       <ul class="bx-lb-board" [style.--bx-lb-count]="landers().length">
-        @for (l of landers(); track l.id) {
+        @for (l of landers(); track l.id; let first = $first) {
           <li class="bx-lb-repo" [attr.data-repo]="l.id">
             <section
-              class="bx-lb-card"
-              data-row="landers"
-              role="group"
-              [attr.aria-label]="words().landers + ' · ' + l.repository"
-            >
-              <p class="bx-lb-name" role="heading" [attr.aria-level]="headingLevel()">
-                {{ l.repository }}
-              </p>
-              @if (l.queues.length) {
-                <p class="bx-lb-from">{{ words().fedBy }} {{ l.queues.join(', ') }}</p>
-              }
-              @if (l.waiting.length) {
-                <p class="bx-lb-sub">{{ words().waitingOn }}</p>
-                <ul class="bx-lb-list">
-                  @for (w of l.waiting; track $index) {
-                    <li>
-                      <span class="bx-lb-label">{{ w.label }}</span>
-                      &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
-                      <span>{{ w.why }}</span>
-                    </li>
-                  }
-                </ul>
-              }
-            </section>
-            <section
-              class="bx-lb-card bx-lb-trains"
+              class="bx-lb-trains"
               data-row="trains"
               role="group"
-              [attr.data-empty]="l.trains.length ? null : ''"
               [attr.aria-label]="words().trains + ' · ' + l.repository"
             >
+              @if (first) {
+                <span class="bx-lb-rowname" aria-hidden="true">{{ words().trains }}</span>
+              }
               @for (t of l.trains; track t.id) {
-                <div class="bx-lb-train" [attr.data-train-id]="t.id" [attr.data-state]="t.state">
-                  <p class="bx-lb-train-head">
-                    <bx-icon [name]="icon(t.state)" />&ngsp;
-                    <span class="bx-lb-label">{{ t.label }}</span>
-                    &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
-                    <span>{{ stateWord(t.state) }}</span>
+                <div
+                  class="bx-lb-card bx-lb-train"
+                  [attr.data-train-id]="t.id"
+                  [attr.data-state]="t.state"
+                >
+                  <p class="bx-lb-head">
+                    <span class="bx-lb-name">{{ t.label }}</span
+                    >&ngsp;<span class="bx-lb-meta" [attr.title]="trainWord(t)">{{
+                      trainWord(t)
+                    }}</span>
                   </p>
-                  <ul class="bx-lb-list">
-                    @for (pr of t.prs; track $index) {
-                      <li [attr.data-state]="pr.state">
-                        <bx-icon [name]="icon(pr.state)" />&ngsp;
-                        <span class="bx-lb-label">{{ pr.label }}</span>
-                        &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
-                        <span>{{ prWord(pr) }}</span>
-                      </li>
-                    }
-                  </ul>
                   @if (t.jobs?.length) {
-                    <ul class="bx-lb-list bx-lb-jobs">
-                      @for (j of t.jobs; track $index) {
-                        <li [attr.data-state]="j.state">
-                          <span>{{ j.name }}</span>
-                          &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
-                          <span>{{ words().jobs[j.state] ?? j.state }}</span>
+                    <bx-meter
+                      [label]="t.label"
+                      [value]="passedJobs(t)"
+                      [max]="t.jobs!.length"
+                      [valueText]="checksWord(t)"
+                      [tone]="tone[t.state]"
+                    />
+                  }
+                  @if (t.prs.length) {
+                    <ul class="bx-lb-list">
+                      @for (pr of t.prs; track $index) {
+                        <li class="bx-lb-row" [attr.data-state]="pr.state">
+                          <bx-icon [name]="icon(pr.state)" />&ngsp;<span
+                            class="bx-lb-label"
+                            [attr.title]="pr.label"
+                            >{{ pr.label }}</span
+                          >&ngsp;<span class="bx-lb-origin">{{ pr.from }}</span
+                          >&ngsp;<span class="bx-lb-word">{{ prWord(pr) }}</span>
                         </li>
                       }
                     </ul>
                   }
                 </div>
               } @empty {
-                <p class="bx-lb-none">{{ l.noTrain }}</p>
+                <div class="bx-lb-card" data-empty>
+                  <p class="bx-lb-name">{{ l.noTrain }}</p>
+                  @if (l.noTrainReason) {
+                    &ngsp;
+                    <p class="bx-lb-reason">{{ l.noTrainReason }}</p>
+                  }
+                </div>
+              }
+            </section>
+            <section
+              class="bx-lb-card bx-lb-lander"
+              data-row="landers"
+              role="group"
+              [attr.aria-label]="words().landers + ' · ' + l.repository"
+            >
+              @if (first) {
+                <span class="bx-lb-rowname" aria-hidden="true">{{ words().landers }}</span>
+              }
+              <div class="bx-lb-head">
+                <p class="bx-lb-name" role="heading" [attr.aria-level]="headingLevel()">
+                  @if (l.mark) {
+                    <span aria-hidden="true">{{ l.mark }}</span
+                    >&ngsp;
+                  }
+                  {{ l.repository }}
+                </p>
+                @if (l.waiting.length) {
+                  &ngsp;<span class="bx-lb-meta">{{ waitingWord(l.waiting.length) }}</span>
+                }
+              </div>
+              @if (l.queues.length) {
+                <p class="bx-lb-from" [class.bx-sr-only]="shown(l)">
+                  {{ words().fedBy }} {{ l.queues.join(', ') }}
+                </p>
+              }
+              @if (l.waiting.length) {
+                <ul class="bx-lb-list" [attr.aria-label]="words().waitingOn">
+                  @for (w of l.waiting; track $index) {
+                    <li class="bx-lb-row" [attr.data-state]="w.state ?? 'waiting'">
+                      <bx-icon [name]="icon(w.state ?? 'waiting')" />&ngsp;<span
+                        class="bx-lb-label"
+                        [attr.title]="w.label"
+                        >{{ w.label }}</span
+                      >&ngsp;<span class="bx-lb-origin">{{ w.from }}</span
+                      >&ngsp;<span class="bx-lb-word">{{ w.why }}</span>
+                    </li>
+                  }
+                </ul>
               }
             </section>
           </li>
         }
       </ul>
+      <svg class="bx-lb-arrows" aria-hidden="true">
+        @for (a of arrows(); track a.key) {
+          <g [attr.data-colour]="a.colour">
+            <path
+              [attr.data-arrow]="a.kind"
+              [attr.data-from]="a.from"
+              [attr.data-to]="a.to"
+              [attr.d]="a.d"
+            />
+            <polygon [attr.points]="a.head" />
+          </g>
+        }
+      </svg>
     }
   `,
   styles: `
     :host {
+      position: relative;
       display: block;
-      container-type: inline-size;
     }
-    .bx-lb-queues {
-      display: grid;
-      grid-template-columns: repeat(var(--bx-lb-count), minmax(0, 1fr));
-      gap: var(--bx-space-2);
-      font-size: var(--bx-font-size-sm);
-      font-weight: var(--bx-font-weight-bold);
-      text-align: center;
-    }
-    .bx-lb-arrows {
-      display: block;
-      inline-size: 100%;
-      block-size: var(--bx-space-6);
-      stroke: var(--bx-text-muted);
-      stroke-width: var(--bx-line-width);
-      vector-effect: non-scaling-stroke;
-    }
-    .bx-lb-arrows line {
-      vector-effect: non-scaling-stroke;
-    }
+    /* The river's own columns: the same width and gap, however many repositories there are. */
     .bx-lb-board {
+      --bx-lb-columns: var(--bx-rv-columns, var(--bx-lb-count));
       display: grid;
-      grid-template-columns: repeat(var(--bx-lb-count), minmax(0, 1fr));
+      grid-template-columns: repeat(
+        var(--bx-lb-count),
+        min(
+          var(--bx-river-column),
+          calc((100% - (var(--bx-lb-columns) - 1) * var(--bx-river-gap)) / var(--bx-lb-columns))
+        )
+      );
       grid-template-rows: auto auto;
-      column-gap: var(--bx-space-2);
+      column-gap: var(--bx-river-gap);
       margin: 0;
+      margin-inline-start: var(--bx-rv-rail, 0);
       padding: 0;
+      /* Room for one lane per lander, then the now line. */
+      padding-block-end: calc(${LANE_FIRST}px + ${LANE_STEP}px * var(--bx-lb-count));
       list-style: none;
     }
     .bx-lb-repo {
       display: grid;
       grid-row: span 2;
       grid-template-rows: subgrid;
-      row-gap: var(--bx-space-5);
+      row-gap: var(--bx-space-6);
+      min-inline-size: 0;
+    }
+    .bx-lb-trains {
+      position: relative;
+      align-self: end;
+      display: grid;
+      gap: var(--bx-space-2);
+      min-inline-size: 0;
     }
     .bx-lb-card {
       position: relative;
@@ -198,38 +298,77 @@ const DEFAULT_LABELS: LandingBoardLabels = {
       display: grid;
       align-content: start;
       gap: var(--bx-space-1);
-      padding: var(--bx-space-2) var(--bx-space-3);
+      min-inline-size: 0;
+      padding: var(--bx-space-2);
       border: var(--bx-line-width) solid var(--bx-border);
       border-radius: var(--bx-radius);
       background: var(--bx-surface);
+      color: var(--bx-text);
       font-size: var(--bx-font-size-sm);
     }
-    /* From each lander straight down to its trains. */
-    .bx-lb-trains::before {
-      content: '';
-      position: absolute;
-      inset-block-end: 100%;
-      inset-inline-start: 50%;
-      block-size: var(--bx-space-5);
-      border-inline-start: var(--bx-line-width) solid var(--bx-text-muted);
+    .bx-lb-lander {
+      align-self: end;
+      border-block-end: calc(var(--bx-line-width) * 3) solid var(--bx-accent);
     }
-    .bx-lb-trains[data-empty] {
+    .bx-lb-train[data-state='passed'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-lb-train[data-state='running'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-lb-train[data-state='failed'] {
+      border-color: var(--bx-danger);
+    }
+    .bx-lb-card[data-empty] {
       border-style: dashed;
     }
+    /* In the river's time rail, when it has one. */
+    .bx-lb-rowname {
+      position: absolute;
+      inset-block-start: var(--bx-space-2);
+      inset-inline-end: 100%;
+      inline-size: var(--bx-rv-rail, 0);
+      overflow: hidden;
+      color: var(--bx-text-muted);
+      font-size: var(--bx-font-size-sm);
+      font-weight: var(--bx-font-weight-bold);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-lb-head,
     .bx-lb-name,
-    .bx-lb-sub,
     .bx-lb-from,
-    .bx-lb-none,
-    .bx-lb-train-head {
+    .bx-lb-reason {
       margin: 0;
+    }
+    .bx-lb-head,
+    .bx-lb-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+      white-space: nowrap;
     }
     .bx-lb-name,
     .bx-lb-label {
+      overflow: hidden;
       font-weight: var(--bx-font-weight-bold);
+      text-overflow: ellipsis;
+    }
+    .bx-lb-head > .bx-lb-name {
+      flex: none;
+      max-inline-size: 75%;
+    }
+    .bx-lb-meta {
+      flex: 1;
+      overflow: hidden;
+      color: var(--bx-text-muted);
+      text-align: end;
+      text-overflow: ellipsis;
     }
     .bx-lb-from,
-    .bx-lb-sub,
-    .bx-lb-none {
+    .bx-lb-origin,
+    .bx-lb-reason {
       color: var(--bx-text-muted);
     }
     .bx-lb-list {
@@ -239,80 +378,190 @@ const DEFAULT_LABELS: LandingBoardLabels = {
       padding: 0;
       list-style: none;
     }
-    .bx-lb-train {
-      display: grid;
-      gap: var(--bx-space-1);
+    .bx-lb-row {
+      --bx-icon-size: 1em;
+      font-size: var(--bx-font-size-xs);
     }
-    .bx-lb-train + .bx-lb-train {
-      padding-block-start: var(--bx-space-2);
-      border-block-start: var(--bx-line-width) solid var(--bx-border);
+    .bx-lb-row bx-icon {
+      flex: none;
+      align-self: center;
     }
-    .bx-lb-train-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--bx-space-1);
+    .bx-lb-origin {
+      flex: 1 1 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .bx-lb-sep {
+    .bx-lb-word {
+      flex: none;
+    }
+    .bx-lb-row[data-state='passed'] :is(bx-icon, .bx-lb-word) {
+      color: var(--bx-ok);
+    }
+    .bx-lb-row[data-state='running'] :is(bx-icon, .bx-lb-word) {
+      color: var(--bx-accent);
+    }
+    .bx-lb-row[data-state='failed'] :is(bx-icon, .bx-lb-word) {
+      color: var(--bx-danger);
+    }
+    .bx-lb-row[data-state='waiting'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-text-muted);
     }
-    @container (max-width: 40rem) {
-      .bx-lb-queues,
-      .bx-lb-arrows {
-        display: none;
-      }
-      .bx-lb-board {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
-        row-gap: var(--bx-space-3);
-      }
-      .bx-lb-repo {
-        grid-row: auto;
-        grid-template-rows: auto auto;
-      }
+    /* Over the now line, down to the queue heads. */
+    .bx-lb-arrows {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .bx-lb-arrows g {
+      --bx-lb-line: var(--bx-accent);
+      fill: var(--bx-lb-line);
+      stroke: var(--bx-lb-line);
+    }
+    .bx-lb-arrows g[data-colour='1'] {
+      --bx-lb-line: var(--bx-series-blue);
+    }
+    .bx-lb-arrows g[data-colour='2'] {
+      --bx-lb-line: var(--bx-series-green);
+    }
+    .bx-lb-arrows g[data-colour='3'] {
+      --bx-lb-line: var(--bx-series-violet);
+    }
+    .bx-lb-arrows g[data-colour='4'] {
+      --bx-lb-line: var(--bx-series-orange);
+    }
+    .bx-lb-arrows path {
+      fill: none;
+      stroke-width: calc(var(--bx-line-width) * 1.5);
+    }
+    .bx-lb-arrows polygon {
+      stroke: none;
     }
   `,
 })
 export class BxLandingBoard {
-  /** The queues, left to right (their names, as `LandingLander.queues` names them). */
-  readonly queues = input<readonly string[]>([]);
-  /** One lander per repository with a lander running; a repository with none is left out. */
+  /** One lander per repository with a lander running, left to right; a repository with none is left out. */
   readonly landers = input<readonly LandingLander[]>([]);
   readonly labels = input<Partial<LandingBoardLabels>>({});
-  /** The heading level of each repository's name: one below the heading the board sits under. */
-  readonly headingLevel = input<CardHeadingLevel>(4);
+  /** The heading level of each repository's name, 2 to 6: one below the heading the board sits under. */
+  readonly headingLevel = input<CardHeadingLevel, unknown>(4, { transform: toHeadingLevel });
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly river = inject(BxRiver, { optional: true });
+  private readonly resized = signal(0);
+  protected readonly arrows = signal<readonly DrawnArrow[]>([]);
 
   protected readonly words = computed<LandingBoardLabels>(() => ({
     ...DEFAULT_LABELS,
     ...this.labels(),
   }));
+  private readonly riverQueues = computed(
+    () => new Set(this.river?.queues().map((q) => (typeof q === 'string' ? q : q.name))),
+  );
 
-  /** Each queue to each lander its PRs went to, as lines across a 100 × 10 box: column centres, top to bottom. */
-  protected readonly arrows = computed(() => {
-    const queues = this.queues();
-    const landers = this.landers();
-    return landers.flatMap((l, j) =>
-      queues.flatMap((q, i) =>
-        l.queues.includes(q)
-          ? [
-              {
-                key: `${i}>${j}`,
-                x1: ((i + 0.5) / queues.length) * 100,
-                x2: ((j + 0.5) / landers.length) * 100,
-              },
-            ]
-          : [],
-      ),
-    );
-  });
-
-  protected icon = riverPrIcon;
-
-  protected stateWord(state: RiverCheckState): string {
-    return this.words().states[state] ?? state;
+  constructor() {
+    const river = this.river;
+    if (river) {
+      effect(() => river.board.set(this.landers().length > 0));
+      inject(DestroyRef).onDestroy(() => river.board.set(null));
+    }
+    effect((onCleanup) => {
+      this.landers();
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.resized.update((n) => n + 1));
+      observer.observe(this.host);
+      const area = this.host.closest('.bx-rv');
+      if (area) observer.observe(area);
+      onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect({
+      earlyRead: () => {
+        this.resized();
+        this.labels();
+        // What moves the river's columns without changing its size.
+        this.river?.queues();
+        this.river?.batches();
+        return this.measure(this.landers());
+      },
+      write: (arrows) => this.arrows.set(arrows()),
+    });
   }
 
-  protected prWord(pr: Parameters<typeof riverPrWord>[0]): string {
+  /** Whether the river draws every queue of this lander, so that the arrows say what feeds it. */
+  protected shown(l: LandingLander): boolean {
+    return l.queues.every((q) => this.riverQueues().has(q));
+  }
+
+  /** The arrows on the cards' and the queue heads' boxes, in the board's own coordinates. */
+  private measure(landers: readonly LandingLander[]): DrawnArrow[] {
+    const origin = this.host.getBoundingClientRect();
+    if (!origin.width) return [];
+    const box = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: (r.left + r.right) / 2 - origin.left,
+        width: r.width,
+        top: r.top - origin.top,
+        bottom: r.bottom - origin.top,
+      };
+    };
+    const heads = new Map<string, QueuePlace>();
+    for (const head of this.host.closest('.bx-rv')?.querySelectorAll('.bx-rv-head') ?? [])
+      heads.set(head.getAttribute('data-queue')!, box(head));
+    const repos = [...this.host.querySelectorAll('.bx-lb-repo')];
+    const cards = repos.map((r) => box(r.querySelector('.bx-lb-lander')!));
+    const feeds = landingArrows(
+      cards.map((c, i) => ({ x: c.x, bottom: c.bottom, queues: landers[i]!.queues })),
+      heads,
+    ).map((a): DrawnArrow => ({
+      key: `${a.queue}>${landers[a.lander]!.id}`,
+      kind: 'queue',
+      from: a.queue,
+      to: landers[a.lander]!.id,
+      colour: a.lander % COLOURS,
+      ...drawn(a.points),
+    }));
+    const lands = cards.map((c, i): DrawnArrow => ({
+      key: `>${landers[i]!.id}`,
+      kind: 'train',
+      from: null,
+      to: landers[i]!.id,
+      colour: i % COLOURS,
+      ...drawn([
+        [c.x, c.top],
+        [c.x, box(repos[i]!.querySelector('.bx-lb-trains')!).bottom],
+      ]),
+    }));
+    return [...feeds, ...lands];
+  }
+
+  protected readonly icon = riverPrIcon;
+  protected readonly tone = TRAIN_TONE;
+
+  protected waitingWord(count: number): string {
+    return this.words().waitingCount.replace('{count}', String(count));
+  }
+
+  protected passedJobs(t: LandingTrain): number {
+    return t.jobs?.filter((j) => j.state === 'passed').length ?? 0;
+  }
+
+  protected checksWord(t: LandingTrain): string {
+    return this.words()
+      .checksOf.replace('{done}', String(this.passedJobs(t)))
+      .replace('{total}', String(t.jobs!.length));
+  }
+
+  /** Beside a train's name: its checks (its state when failed, or with no jobs given) and when it merges. */
+  protected trainWord(t: LandingTrain): string {
+    const state = this.words().states[t.state] ?? t.state;
+    const checks = t.jobs?.length && t.state !== 'failed' ? this.checksWord(t) : state;
+    return [checks, t.expectedMerge].filter((w) => w).join(' · ');
+  }
+
+  protected prWord(pr: LandingPr): string {
     return riverPrWord(pr, this.words().states, this.words().checksOf);
   }
 }

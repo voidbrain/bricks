@@ -517,7 +517,8 @@ export function riverAllLinks(
  * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
  * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
  * (`--bx-river-column`), a later queue's dashed head; F-033-T31: a Stack toggle per band (`stackToggle`, `stacked`).
- * F-033-T49: content marked `bx-river-landing` (a `bx-landing-board`) sits under the queues, before the pool.
+ * F-033-T49: a `bx-landing-board` marked `bx-river-landing` stands above the now line in place of the Landing zone;
+ * a phone keeps the Landing zone.
  */
 @Component({
   selector: 'bx-river',
@@ -637,7 +638,7 @@ export function riverAllLinks(
         (wheel)="wheel($event)"
       >
         @for (zone of zones; track zone) {
-          @if (zone === 'running' && landing().length) {
+          @if (zone === 'running' && landing().length && (narrow() || !board())) {
             <div class="bx-rv-zone" role="group" data-zone="landing" [attr.aria-label]="words().landing">
               <!-- F-033-T27: as NERV's mock, the landing trains and their merged counts at the right of the head. -->
               <p class="bx-rv-landing-head">
@@ -650,6 +651,10 @@ export function riverAllLinks(
             </div>
           }
           @if (zone === 'running') {
+            @if (!narrow()) {
+              <!-- F-033-T49: a host's landing board, in place of the Landing zone. -->
+              <div class="bx-rv-landing-slot" [attr.data-blank]="board() === false ? '' : null" #landingSlot><ng-content select="[bx-river-landing]" /></div>
+            }
             <div class="bx-rv-now" role="separator" [attr.aria-label]="nowLabel()">
               <span>{{ nowLabel() }}</span>
             </div>
@@ -659,6 +664,7 @@ export function riverAllLinks(
               @for (q of columns(); track q) {
                 <div
                   class="bx-rv-head"
+                  [attr.data-queue]="q"
                   [attr.data-later]="startOf(q) ? '' : null"
                   [attr.data-whatif]="isAdded(q) ? '' : null"
                   [attr.title]="startOf(q) ? q + ' · ' + startOf(q) : q"
@@ -799,8 +805,6 @@ export function riverAllLinks(
               </div>
             }
             @if (zone === 'future') {
-              <!-- F-033-T49: a host's landing board, under the queues and before the pool. -->
-              <div class="bx-rv-landing-slot" #landingSlot><ng-content select="[bx-river-landing]" /></div>
               @if (pool().length) {
                 <bx-river-pool
                   [rows]="poolRows()"
@@ -1433,14 +1437,14 @@ export function riverAllLinks(
       padding-block-start: var(--bx-space-2);
       border-block-start: var(--bx-line-width) solid var(--bx-border);
     }
-    /* As wide as the river, so a line to the pool cannot go around it: it passes behind. */
+    /* Above the dependency lines and the now line, which the board's arrows cross. */
     .bx-rv-landing-slot {
       position: relative;
       z-index: 1;
       min-inline-size: 0;
-      background: var(--bx-bg);
     }
-    .bx-rv-landing-slot:empty {
+    .bx-rv-landing-slot:empty,
+    .bx-rv-landing-slot[data-blank] {
       display: none;
     }
     .bx-rv-col {
@@ -2001,6 +2005,8 @@ export class BxRiver {
   /** F-033-T49: the host's landing board grows and shrinks by itself; the lines follow the rows it moves. */
   private readonly landingSlot = viewChild<ElementRef<HTMLElement>>('landingSlot');
   private readonly slotHeight = signal(0);
+  /** Set by the `bx-landing-board` in the slot: whether it has a lander to draw; null with no board. */
+  readonly board = signal<boolean | null>(null);
 
   constructor() {
     effect((onCleanup) => {
@@ -2226,7 +2232,7 @@ export class BxRiver {
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot > *';
+  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {
