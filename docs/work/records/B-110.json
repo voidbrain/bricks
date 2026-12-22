@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-110",
+  "kind": "bug",
+  "title": "bx-dialog: a dialog opened again within a frame of its close shuts by itself",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
