@@ -4328,10 +4328,10 @@ test.describe('catalogue', () => {
         await check(river);
       };
       // Beside the panel, then a river as wide as the drawing's, then narrower than the least.
-      // B-106 (deliberate change): with every line on, the columns give up to 8 px to the gaps.
-      await hold(null, [200, 263], false);
-      await hold(1276, [200, 212], false);
-      await hold(1100, [200, 208], true);
+      // B-106 (deliberate change): with every line on, the columns give up to 2 px to the gaps.
+      await hold(null, [206, 263], false);
+      await hold(1276, [206, 212], false);
+      await hold(1100, [206, 208], true);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);

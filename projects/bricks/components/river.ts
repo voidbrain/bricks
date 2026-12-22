@@ -1649,8 +1649,8 @@ export function riverAllLinks(
     }
     .bx-rv[data-needs='all'] {
       --bx-rv-gap-wish: max(var(--bx-rv-gap-least), var(--bx-river-gap-needs));
-      /* Four queues beside a panel at 1440 px: the 8 px of a card give the gaps their second track. */
-      --bx-rv-column-min: calc(var(--bx-river-column-min) - 0.5rem);
+      /* Four queues beside a panel at 1440 px: 2 px of each card give the gaps a second track. */
+      --bx-rv-column-min: calc(var(--bx-river-column-min) - 0.125rem);
     }
     .bx-rv[data-rail] {
       --bx-rv-rail: 3.5rem;
