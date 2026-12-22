@@ -4,11 +4,14 @@
   "parent": "F-043",
   "title": "bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys",
   "goal": "A page previews a part file in 3D without loading three.js on pages that show no model",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Serves blueprints:F-004-T02 (3D preview, old and new side by side before a replace); evaluation question 6: three.js (MIT) with its STLLoader, 3MFLoader and GLTFLoader",
-    "A separate entry point loaded only when used; orbit, zoom and reset by pointer and by keys; a file that does not parse shows an error, not a blank canvas; the licence check passes; a browser test with invented models and axe pass"
+    "A separate entry point loaded only when used; orbit, zoom and reset by pointer and by keys; a file that does not parse shows an error, not a blank canvas; the licence check passes; a browser test with invented models and axe pass",
+    "Owner 2026-12-19 in chat: \"yes\" to the new dependency three (MIT), as the 🏗️ Blueprints evaluation recommended (owner 2026-12-10 \"blueprints all yes\")",
+    "2026-12-19: implemented in #536, tests committed failing first (model-viewer.spec.ts; e2e F-043-T02 in every theme with axe): bx-model-viewer in the new entry point @voidbrain/bricks/model-viewer on three 0.187.0 (MIT, an optional peer; @types/three dev), loaded lazily; STL, 3MF and GLB from the host's bytes, orbit, zoom and reset by pointer (drag, wheel, Reset view) and keys (arrows, + and −, 0 or Home); a parse error, no geometry, another file kind or no WebGL shows an error line. Invented catalogue models in projects/catalogue/public/models. Catalogue initial bundle 1013.41 kB to 1019.13 kB. Assumption (cheap to undo): STL and 3MF are drawn in --bx-model-color, a GLB in its own materials. No release.",
+    "2026-12-21: ships in the 0.39.0 release, PR #574."
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +48,18 @@
     {
       "pr": 227,
       "note": "planned"
+    },
+    {
+      "pr": 531,
+      "note": "owner answer recorded"
+    },
+    {
+      "pr": 536,
+      "note": "implemented"
+    },
+    {
+      "pr": 574,
+      "note": "0.39.0 release"
     }
   ]
 }

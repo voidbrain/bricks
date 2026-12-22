@@ -293,6 +293,7 @@ const HOVER_GRACE_MS = 150;
                     class="bx-wg-card"
                     size="full"
                     [item]="stepCard(p.node, p.index)"
+                    [ariaLabel]="p.node.ariaLabel ?? null"
                     [selected]="isSelected(p.node.id)"
                     [selectable]="selectable()"
                     [menu]="menu()"
@@ -385,6 +386,7 @@ const HOVER_GRACE_MS = 150;
                                 class="bx-wg-card"
                                 size="full"
                                 [item]="stepCard(n, n.rank - 1)"
+                                [ariaLabel]="n.ariaLabel ?? null"
                                 [selected]="isSelected(n.id)"
                                 [selectable]="selectable()"
                                 [menu]="menu()"
@@ -471,6 +473,7 @@ const HOVER_GRACE_MS = 150;
                       type="button"
                       class="bx-wg-tm-head"
                       [attr.data-group]="g.key"
+                      [style.block-size.%]="(g.head / g.height) * 100"
                       [title]="g.key"
                       (click)="treemapPath.set([...treemapPath(), g.key])"
                     >
@@ -496,7 +499,7 @@ const HOVER_GRACE_MS = 150;
               [attr.data-node-id]="r.node.id"
               [attr.data-tone]="r.tone"
               [attr.data-project-tone]="r.projectTone"
-              [attr.title]="r.node.id + ' · ' + r.node.label"
+              [attr.title]="r.node.tooltip || r.node.id + ' · ' + r.node.label"
               [style.--bx-wg-tone]="toneVar(r.tone)"
               [style.left.%]="(r.x / w) * 100"
               [style.top.%]="(r.y / h) * 100"
@@ -507,6 +510,7 @@ const HOVER_GRACE_MS = 150;
                 class="bx-wg-card"
                 size="box"
                 [item]="treemapCard(r.node, r.tone)"
+                [ariaLabel]="r.node.ariaLabel ?? null"
                 (open)="nodeOpen.emit($event)"
               />
             </div>
@@ -522,6 +526,7 @@ const HOVER_GRACE_MS = 150;
                 <bx-step-card
                   size="row"
                   [item]="listCard(row.node)"
+                  [ariaLabel]="row.node.ariaLabel ?? null"
                   (open)="nodeOpen.emit($event)"
                 />
                 <span class="bx-wg-item-meta">
@@ -546,6 +551,7 @@ const HOVER_GRACE_MS = 150;
               <bx-step-card
                 size="row"
                 [item]="listCard(row.node)"
+                [ariaLabel]="row.node.ariaLabel ?? null"
                 (open)="nodeOpen.emit($event)"
               />
               <span class="bx-wg-item-meta">
@@ -1600,6 +1606,7 @@ export class BxWorkGraph {
       categoryIcon: node.categoryIcon,
       categoryLabel: node.categoryLabel,
       waiting: node.waiting,
+      tooltip: node.tooltip,
     };
   }
 
@@ -1634,6 +1641,7 @@ export class BxWorkGraph {
       projectMark: node.projectIcon,
       projectLabel: node.project,
       area: node.area,
+      tooltip: node.tooltip,
       ...(this.treemapColorBy() === 'category'
         ? { categoryIcon: node.categoryIcon, categoryLabel: node.categoryLabel }
         : {}),

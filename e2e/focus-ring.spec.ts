@@ -1,0 +1,46 @@
+import { expect, test, type Locator } from '@playwright/test';
+import { THEMES } from '../projects/bricks/themes/themes';
+
+// B-078-T01: the batch band's two rings and the toolbar's ⋯ ring draw the theme's --bx-focus, never the accent
+// a --bx-focus-ring fallback gave them (no theme defines --bx-focus-ring).
+const RINGS = [
+  'bx-batch-band .bx-bb',
+  'bx-batch-band .bx-bb-stack-toggle',
+  'bx-toolbar-overflow .bx-tb-more',
+];
+
+/** A token as the computed colour a probe in `section` takes from it. */
+const colourOf = (section: Locator, token: string): Promise<string> =>
+  section.evaluate((el, name) => {
+    const probe = el.appendChild(document.createElement('span'));
+    probe.style.color = `var(${name})`;
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }, token);
+
+async function expectRingsIn(section: Locator, focus: string): Promise<void> {
+  for (const selector of RINGS) {
+    const ring = section.locator(selector).first();
+    await ring.focus();
+    await expect(ring, `${selector} is keyboard-focused`).toHaveCSS('outline-style', 'solid');
+    await expect(ring, selector).toHaveCSS('outline-color', focus);
+  }
+}
+
+test.describe('focus rings draw the theme --bx-focus (B-078-T01)', () => {
+  for (const theme of THEMES)
+    test(`in the ${theme} theme`, async ({ page }) => {
+      await page.goto(`/?theme=${theme}`);
+      const section = page.locator(`section.theme[data-bx-theme="${theme}"]`);
+      await expect(section).toHaveCount(1);
+      await expectRingsIn(section, await colourOf(section, '--bx-focus'));
+
+      // Every shipped theme gives --bx-focus the accent's colour, so a ring drawn in the accent passes above. A
+      // theme whose focus differs from its accent (here the theme's danger colour) tells the two apart.
+      await section.evaluate((el) => el.style.setProperty('--bx-focus', 'var(--bx-danger)'));
+      const focus = await colourOf(section, '--bx-focus');
+      expect(focus).not.toBe(await colourOf(section, '--bx-accent'));
+      await expectRingsIn(section, focus);
+    });
+});
