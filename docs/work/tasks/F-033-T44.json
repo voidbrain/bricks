@@ -9,9 +9,7 @@
     "Asked by NERV (🤖 NERV:B-441-T06, 2026-12-19): RiverQueue takes an optional status { text, tone } where tone is ok, waiting or stuck; bx-river draws it as a second line under the queue head (wrapping, never cut, its full text also in the head's title), the tone by a token colour and a word or mark, never colour alone. NERV shows each queue's health there (\"stuck since 12:54 · nerv has 21 open PRs (limit 20)\") in place of squeezing it into the one-line meta beside the runner, which overflows with four queues at 1440 px. Host words only; tokens only; catalogue story with the three tones and a long text; axe; 390 and 1440 px",
     "Review of nerv#2074 (2026-12-19): the band note cut with an ellipsis (batch-band.ts:223) shows its full text to sighted keyboard users too: the part takes focus or the full text appears on focus, not only in a hover title; tested with the keyboard"
   ],
-  "dependsOn": [
-    "F-033-T56"
-  ],
+  "dependsOn": [],
   "resources": [
     "projects/bricks/components/river.ts",
     "projects/bricks/components/river.spec.ts",

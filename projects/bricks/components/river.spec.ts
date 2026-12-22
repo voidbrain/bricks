@@ -1900,6 +1900,90 @@ describe('BxRiver queue heads as the mock (F-033-T21)', () => {
   });
 });
 
+// F-033-T44 (asked by 𖣂 NERV:B-441-T06): each queue's state on its head, in the host's words; the whole of it a tap away.
+describe('BxRiver queue status (F-033-T44)', () => {
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const stuck = {
+    name: 'Queue B',
+    meta: 'antigravity',
+    status: {
+      text: 'stuck since 12:54',
+      tone: 'stuck',
+      detail: 'Alpha has 21 open PRs (limit 20) · starts once they fall under it',
+    },
+  };
+  const queues = [
+    { name: 'Queue A', meta: 'claude', status: { text: 'working', tone: 'ok' } },
+    stuck,
+    { name: 'Queue C', status: { text: 'waiting since 13:40', tone: 'waiting' } },
+    'Queue D',
+  ];
+
+  it('draws a mark and the words on each head that has a status, and none on the others', () => {
+    const { el } = make({ queues, queueMenus: true });
+    const heads = [...el.querySelectorAll('.bx-rv-head')];
+    const status = heads.map((h) => h.querySelector('button.bx-rv-status'));
+    expect(status.map(flat)).toEqual([
+      'working',
+      'stuck since 12:54',
+      'waiting since 13:40',
+      undefined,
+    ]);
+    expect(status.map((s) => s?.getAttribute('data-tone'))).toEqual([
+      'ok',
+      'stuck',
+      'waiting',
+      undefined,
+    ]);
+    const paths = (n: Element | null | undefined) =>
+      [...(n?.querySelectorAll('bx-icon path') ?? [])].map((p) => p.getAttribute('d'));
+    expect(paths(status[0])).toEqual(iconPaths('dot'));
+    expect(paths(status[1])).toEqual(iconPaths('warning'));
+    expect(paths(status[2])).toEqual(iconPaths('clock'));
+    // The name says whose status it is, and keeps the words seen.
+    expect(status[1]!.getAttribute('aria-label')).toBe('Queue B: stuck since 12:54');
+    // The head's tooltip has everything the head may cut.
+    expect(heads[1]!.getAttribute('title')).toBe(
+      'Queue B · antigravity · stuck since 12:54 · Alpha has 21 open PRs (limit 20) · starts once they fall under it',
+    );
+    expect(heads[3]!.getAttribute('title')).toBe('Queue D');
+  });
+
+  it('opens the runner, the words and the detail in full from the status, and Escape closes it', () => {
+    const { fixture, el } = make({ queues });
+    const head = [...el.querySelectorAll('.bx-rv-head')][1]!;
+    const button = head.querySelector<HTMLButtonElement>('button.bx-rv-status')!;
+    const panel = document.getElementById(button.getAttribute('aria-controls')!) ??
+      head.querySelector('bx-popover')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect((panel as HTMLElement).hidden).toBe(true);
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect((panel as HTMLElement).hidden).toBe(false);
+    expect(panel.getAttribute('aria-label')).toBe('Queue B');
+    expect([...panel.querySelectorAll('p')].map(flat)).toEqual([
+      'Queue B · antigravity',
+      'stuck since 12:54',
+      'Alpha has 21 open PRs (limit 20) · starts once they fall under it',
+    ]);
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it("shows the chosen queue's status under the queue tabs on a phone", () => {
+    const { fixture, el } = make({ queues });
+    const river = fixture.componentInstance as unknown as { width: { set(w: number): void } };
+    river.width.set(390);
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.bx-rv-status')].map(flat)).toEqual(['working']);
+    (fixture.componentInstance as unknown as { tab: { set(q: string): void } }).tab.set('Queue B');
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.bx-rv-status')].map(flat)).toEqual(['stuck since 12:54']);
+  });
+});
+
 // F-033-T22 (found by 𖣂 NERV:F-181-T33 against the approved mock): the pool's flow rows and a Flow | List switch.
 describe('BxRiver pool flow (F-033-T22)', () => {
   const step = (id: string, extra: Partial<RiverPoolStep> = {}): RiverPoolStep => ({
