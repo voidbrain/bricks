@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   MODES,
   THEMES,
+  THEME_ACCENTS,
   THEME_COMBINATIONS,
   VARIANT_DEFAULTS,
   VARIANT_THEMES,
@@ -10,7 +11,7 @@ import {
 import { ICON_NAMES, iconPaths } from '../projects/bricks/foundations/icons';
 import { BREAKPOINTS } from '../projects/bricks/foundations/layout';
 import { COMPONENT_TOKENS, SEMANTIC_TOKENS } from '../projects/bricks/tokens/tokens';
-import { LAYOUT_THEMES, SAME_LAYOUT } from './layout-themes';
+import { LAYOUT_THEMES, SAME_LAYOUT, layoutDifferences } from './layout-themes';
 
 /**
  * Contrast of every text pair a theme root defines, from its computed tokens (WCAG: 4.5:1 for text, 3:1 for the
@@ -278,26 +279,38 @@ test.describe('catalogue', () => {
   });
 
   // B-084-T09: why the component tests may leave a theme out: only its colours differ from base's.
+  const layout = (page: Page, theme: string) =>
+    page.evaluate(layoutDifferences, {
+      theme,
+      modes: [...MODES],
+      accents: [...THEME_ACCENTS.base],
+    });
   test('a theme the component tests leave out differs from base in colours only', async ({
     page,
   }) => {
-    const values = (theme: string) =>
-      page
-        .locator(`section[data-bx-theme="${theme}"]`)
-        .evaluate(
-          (el, tokens) => tokens.map((t) => getComputedStyle(el).getPropertyValue(t).trim()),
-          [...SEMANTIC_TOKENS, ...COMPONENT_TOKENS],
-        );
-    const base = await values('base');
-    const isColour = (value: string) =>
-      /#|rgb|hsl|color|gradient|transparent|currentcolor/i.test(value);
-    for (const theme of THEMES.filter((t) => SAME_LAYOUT.has(t))) {
-      const own = await values(theme);
-      const other = [...SEMANTIC_TOKENS, ...COMPONENT_TOKENS].filter(
-        (_, i) => own[i] !== base[i] && !(isColour(own[i]!) && isColour(base[i]!)),
-      );
-      expect(other, theme).toEqual([]);
+    for (const theme of THEMES.filter((t) => SAME_LAYOUT.has(t)))
+      expect(await layout(page, theme), theme).toEqual([]);
+  });
+
+  test('a change of layout in one theme only is found', async ({ page }) => {
+    const plain = `[data-bx-theme='plain']`;
+    for (const [css, found] of [
+      [`${plain} { --bx-line-width: 3px }`, '--bx-line-width'],
+      [`${plain}[data-bx-mode='light'] { --bx-font: serif }`, '--bx-font light'],
+      [`${plain}[data-bx-mode='light'] { --bx-radius: 0 }`, '--bx-radius light'],
+      [`${plain}[data-bx-accent='green'] { --bx-radius: 0 }`, '--bx-radius green'],
+      [`${plain} { --bx-shadow: 0 9px 9px #000 }`, '--bx-shadow'],
+      [`${plain} button { padding: 9px }`, 'padding'],
+      [`@media (min-width: 1px) { ${plain} { button { padding: 9px } } }`, 'padding'],
+      [`${plain} button { --bx-button-padding: 9px }`, 'sets tokens inside'],
+      [`[data-bx-theme='base'] button { padding: 9px }`, 'padding'],
+      [`:is(p, ${plain}, i) button { --bx-button-padding: 9px }`, 'sets tokens inside'],
+    ] as const) {
+      const style = await page.addStyleTag({ content: css });
+      expect((await layout(page, 'plain')).join('\n'), css).toContain(found);
+      await style.evaluate((el) => (el as Element).remove());
     }
+    expect(await layout(page, 'plain')).toEqual([]);
   });
 
   test('F-009-T05: card titles and dialog headings take --bx-font-display, which keeps the theme font until a theme sets it @one-theme', async ({
