@@ -1,5 +1,5 @@
-import { Component, inject, input } from '@angular/core';
-import { BxButton, BxMenu } from '@voidbrain/bricks/components';
+import { Component, inject, input, signal } from '@angular/core';
+import { BxButton, BxMenu, type MenuItem } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
@@ -32,9 +32,19 @@ import { CatalogueState } from '../catalogue-state';
       />
       <span class="hint" data-testid="menu-chosen">chosen: {{ s.menuChosen() || 'none' }}</span>
     </div>
+    <div class="row" data-testid="menu-off-demo">
+      <span #offOpener><bx-button size="sm" (pressed)="offOpen.set(true)">Moves</bx-button></span>
+      <bx-menu label="Moves" [items]="offItems" [anchor]="offOpener" [(open)]="offOpen" />
+    </div>
   `,
 })
 export class CatMenuSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  /** B-097-T01: a menu with nothing to choose right now. */
+  protected readonly offOpen = signal(false);
+  protected readonly offItems: readonly MenuItem[] = [
+    { label: 'Move up', value: 'up', disabled: true },
+    { label: 'Move down', value: 'down', disabled: true },
+  ];
 }

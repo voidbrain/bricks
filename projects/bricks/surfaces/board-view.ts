@@ -19,8 +19,11 @@ export interface Extent {
 }
 
 /** The items' extent with a margin, at least 400 by 240 from the origin. */
-export function boardExtent(items: readonly BoardItem[]): Extent {
-  const boxes = items.map(itemBox);
+export function boardExtent(
+  items: readonly BoardItem[],
+  points: readonly { x: number; y: number }[] = [],
+): Extent {
+  const boxes = [...items.map(itemBox), ...points.map((p) => ({ ...p, w: 0, h: 0 }))];
   const x0 = Math.min(0, ...boxes.map((i) => i.x)) - MARGIN;
   const y0 = Math.min(0, ...boxes.map((i) => i.y)) - MARGIN;
   const x1 = Math.max(400, ...boxes.map((i) => i.x + i.w)) + MARGIN;
@@ -35,4 +38,24 @@ export function boardViewBox(e: Extent, zoomAt: number, pan: { x: number; y: num
   const h = e.h / z;
   const r = (v: number) => Math.round(v * 100) / 100;
   return `${r(e.x + (e.w - w) / 2 + pan.x)} ${r(e.y + (e.h - h) / 2 + pan.y)} ${r(w)} ${r(h)}`;
+}
+
+/**
+ * F-054-T07: how far a board drawn no smaller than `scale` opens from its middle, in board units, so that a frame too
+ * narrow for all of it shows its top card in the middle; 0 when the whole width shows.
+ */
+export function openingShift(
+  e: Extent,
+  items: readonly BoardItem[],
+  frame: number,
+  scale: number,
+): number {
+  const middle = e.x + e.w / 2;
+  const off = (i: BoardItem) => i.x + i.w / 2 - middle;
+  const [top] = items
+    .filter((i) => i.kind !== 'group' && i.kind !== 'line')
+    .sort((a, b) => a.y - b.y || Math.abs(off(a)) - Math.abs(off(b)));
+  const hidden = (e.w - frame / scale) / 2;
+  if (!top || !frame || hidden <= 0) return 0;
+  return Math.max(-hidden, Math.min(hidden, off(top)));
 }

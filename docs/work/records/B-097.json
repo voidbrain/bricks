@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-097",
+  "kind": "bug",
+  "title": "bx-menu does not mark its anchor as open, and cannot be closed by keyboard when every item is disabled",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

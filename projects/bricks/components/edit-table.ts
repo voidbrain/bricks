@@ -161,7 +161,7 @@ export function parsePastedRows(
         <thead>
           <tr>
             @for (col of columns(); track col.key) {
-              <th scope="col">{{ col.label }}</th>
+              <th scope="col" [attr.data-type]="col.type">{{ col.label }}</th>
             }
             <th scope="col"><span class="bx-sr-only">{{ words().remove }}</span></th>
           </tr>
@@ -251,11 +251,13 @@ export function parsePastedRows(
     .bx-edit-table-scroll {
       /* Holds the hidden Remove header inside the scroll box, or it widens the page. */
       position: relative;
+      justify-self: stretch;
       min-inline-size: 0;
       max-inline-size: 100%;
       overflow-x: auto;
     }
     table {
+      inline-size: 100%;
       border-collapse: collapse;
       background: var(--bx-data-table-bg);
       color: var(--bx-data-table-fg);
@@ -278,13 +280,20 @@ export function parsePastedRows(
       padding: var(--bx-space-1);
       border-block-end: var(--bx-line-width) solid var(--bx-data-table-border);
     }
+    /* F-067-T04: as narrow as their words and controls; the text and link columns share the rest. */
+    [data-type='number'],
+    [data-type='yes-no'],
+    th:last-child,
+    td:last-child {
+      inline-size: 1px;
+    }
     td[data-type='yes-no'] {
       text-align: center;
     }
     input:not([type='checkbox']) {
       box-sizing: border-box;
       inline-size: 100%;
-      min-inline-size: 6rem;
+      min-inline-size: 12rem;
       min-block-size: 32px;
       padding: var(--bx-control-padding-sm);
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -294,7 +303,7 @@ export function parsePastedRows(
       font: inherit;
     }
     input[type='number'] {
-      min-inline-size: 4rem;
+      min-inline-size: 5rem;
       text-align: end;
     }
     input[aria-invalid='true'] {

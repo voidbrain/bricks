@@ -30,7 +30,8 @@ describe('catalogue', () => {
     expect(preview.getAttribute('data-bx-mode')).toBe('dark');
     expect(preview.getAttribute('data-bx-accent')).toBe('orange');
     for (const section of [...el.querySelectorAll('section.theme'), preview]) {
-      expect(section.querySelectorAll('bx-surface').length).toBe(19);
+      // 21 since F-054-T06 and F-054-T07 added the samples "Map of parts" and "Diagram of parts".
+      expect(section.querySelectorAll('bx-surface').length).toBe(21);
       expect(section.querySelectorAll('bx-surface [role=alert]').length).toBe(1);
       expect(section.querySelectorAll('[data-testid=alerts] bx-alert[role=alert]').length).toBe(1);
       expect(section.querySelectorAll('[data-testid=icons] bx-icon svg').length).toBe(

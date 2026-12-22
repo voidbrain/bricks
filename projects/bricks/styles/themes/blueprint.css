@@ -35,6 +35,10 @@
   --bx-series-blue: #0b4f9c;
   --bx-series-violet: #5b3a99;
   --bx-series-neutral: #52525b;
+  --bx-series-teal: #04697a;
+  --bx-series-pink: #ab0a92;
+  --bx-series-yellow: #584200;
+  --bx-series-lime: #567500;
   --bx-font: 'Special Elite', var(--bx-font-mono);
   --bx-font-display: var(--bx-font);
   --bx-radius: 0;
@@ -62,6 +66,10 @@
   --bx-series-blue: #9be1ff;
   --bx-series-violet: #d3b8ff;
   --bx-series-neutral: #c8ccd4;
+  --bx-series-teal: #3fd6e8;
+  --bx-series-pink: #ff94f0;
+  --bx-series-yellow: #fff04a;
+  --bx-series-lime: #a4ff3d;
   --bx-blueprint-grid: rgb(244 248 255 / 0.1);
 }
 /*

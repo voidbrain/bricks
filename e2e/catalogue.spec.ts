@@ -225,6 +225,9 @@ async function openTheme(page: Page, theme: string): Promise<void> {
   ).toHaveCount(1);
 }
 
+/** The variant preview: every sample once more, in the switcher's choice. */
+const PREVIEW = '[data-testid="variant-preview"]';
+
 /** B-084-T02: the tag, in the title, of a test that opens its own themes with `openTheme`. */
 const ONE_THEME = '@one-theme';
 
@@ -233,6 +236,13 @@ test.describe('catalogue', () => {
     if (info.tags.includes(ONE_THEME)) return;
     await page.goto('/');
     await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
+    // B-100-T01: until each section's last deferred sample stands: a check on a page still drawing can hang for 5 s.
+    await page.waitForFunction(
+      (themes) =>
+        document.querySelectorAll('section.theme cat-status-card-in-the-pages-words-section')
+          .length === themes,
+      THEMES.length,
+    );
   });
 
   // B-084-T03: a tagged test that never calls openTheme runs on a blank page, where absence checks pass; fail it.
@@ -257,7 +267,9 @@ test.describe('catalogue', () => {
         'best-practice',
       ]);
       const results = await (
-        section === null ? builder.exclude('section.theme') : builder.include(section)
+        section === null
+          ? builder.exclude('section.theme').exclude(PREVIEW)
+          : builder.include(section)
       ).analyze();
       return results.violations.map(
         (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -273,8 +285,36 @@ test.describe('catalogue', () => {
         const section = page.locator(`section[data-bx-theme="${theme}"]`);
         expect(await section.evaluate(undeclaredTokens, [...SEMANTIC_TOKENS])).toEqual([]);
       });
+    // B-084-T12: the variant preview is a sixth set of samples: with it the page around took 63.9 s of its 120 s on CI
+    // (run 51126596971). It opens alone here; the whole page below still compares its ids and landmarks with the rest.
+    test('the variant preview @one-theme', async ({ page }) => {
+      await openTheme(page, 'variant');
+      await expect(
+        page.locator(`${PREVIEW} cat-status-card-in-the-pages-words-section`),
+      ).toHaveCount(1);
+      expect(await wholePageViolations(page, PREVIEW)).toEqual([]);
+    });
     test('the page around the theme sections', async ({ page }) => {
       expect(await wholePageViolations(page, null)).toEqual([]);
+      // What only shows between the preview and the rest: a landmark's name, or an id, that both have.
+      const landmarks = await new AxeBuilder({ page })
+        .exclude('section.theme')
+        .withRules([
+          'landmark-unique',
+          'landmark-no-duplicate-main',
+          'landmark-no-duplicate-banner',
+          'landmark-no-duplicate-contentinfo',
+        ])
+        .analyze();
+      expect(
+        landmarks.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' '))}`),
+      ).toEqual([]);
+      const repeated = await page.evaluate((preview) => {
+        const inside = [...document.querySelectorAll(`${preview} [id]`)].map((e) => e.id);
+        const all = [...document.querySelectorAll('[id]')].map((e) => e.id);
+        return [...new Set(inside)].filter((id) => all.filter((other) => other === id).length > 1);
+      }, PREVIEW);
+      expect(repeated).toEqual([]);
     });
   });
 
@@ -1497,10 +1537,20 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-003-T09: group rows fold the rows under them by keyboard, Collapse all and Expand all, axe in every theme and at 320 px', async ({
-    page,
-  }) => {
-    for (const theme of LAYOUT_THEMES) {
+  // B-084-T13: one theme per page; the four together took 120 s of their 120 on CI (run 51148721645).
+  const fits320 = async (page: Page) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+  };
+  for (const theme of LAYOUT_THEMES) {
+    test(`F-003-T09: group rows fold the rows under them by keyboard, Collapse all and Expand all, axe and 320 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`,
       );
@@ -1526,25 +1576,19 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
       await demo.getByRole('button', { name: 'Expand all' }).click();
       await expect.poll(names).toEqual(['Build', 'Web', 'Core', 'Run', 'Ops']);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-  });
+      await fits320(page);
+    });
 
-  test('B-071-T01: a subtotal row with an empty first cell names its fold from a column or groupLabel; axe in every theme and at 320 px', async ({
-    page,
-  }) => {
-    const axe = (selector: string) =>
-      new AxeBuilder({ page })
-        .include(selector)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-    for (const theme of LAYOUT_THEMES) {
+    test(`B-071-T01: a subtotal row with an empty first cell names its fold from a column or groupLabel; axe and 320 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const selector = `section[data-bx-theme="${theme}"] [data-testid="table-group-label-demo"]`;
+      const axe = () =>
+        new AxeBuilder({ page })
+          .include(selector)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
       const demo = page.locator(selector);
       await expect(demo.getByRole('button', { name: 'Build', exact: true })).toHaveAttribute(
         'aria-expanded',
@@ -1553,19 +1597,12 @@ test.describe('catalogue', () => {
       const run = demo.getByRole('button', { name: 'Run subtotal', exact: true });
       await run.click();
       await expect(run).toHaveAttribute('aria-expanded', 'false');
-      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+      expect((await axe()).violations.map((v) => v.id)).toEqual([]);
       await run.click();
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-    expect(
-      (await axe('[data-testid="table-group-label-demo"]')).violations.map((v) => v.id),
-    ).toEqual([]);
-  });
+      await fits320(page);
+      expect((await axe()).violations.map((v) => v.id)).toEqual([]);
+    });
+  }
 
   test('F-044-T03: meter cells keep 3:1 between bar and track, sort by value, and at 320 px the bar shrinks before the number wraps', async ({
     page,
@@ -2656,44 +2693,53 @@ test.describe('catalogue', () => {
     ).toEqual([]);
   });
 
-  test('river Next band (F-033-T41): the running bands alone under now, the rest under Next, en and it', async ({
-    page,
-  }) => {
-    const axe = (selector: string) =>
+  // One test per theme, and the narrow page apart: together they took 26 of 30 s under load.
+  test.describe('river Next band (F-033-T41)', () => {
+    const axe = (page: Page, selector: string) =>
       new AxeBuilder({ page })
         .include(selector)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
-    const ids = (zone: ReturnType<typeof page.locator>) =>
+    const ids = (zone: Locator) =>
       zone
         .locator('bx-batch-band')
         .evaluateAll((els) => els.map((e) => e.getAttribute('data-batch-id')));
-    for (const theme of LAYOUT_THEMES) {
-      const selector = `section[data-bx-theme="${theme}"] [data-testid="river-next"]`;
-      const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
-      for (const [river, words] of [
-        [en, 'Next'],
-        [it, 'Prossimi'],
-      ] as const) {
-        await river.scrollIntoViewIfNeeded();
-        expect(await ids(river.locator('[data-zone="running"]')), theme).toEqual(['m-a14', 'm-b7']);
-        const next = river.getByRole('group', { name: words, exact: true });
-        await expect(next.locator('.bx-rv-next')).toHaveText(words);
-        expect(await ids(next), theme).toEqual(['m-c1', 'm-a15', 'm-b8']);
-      }
-      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-    expect(
-      (await axe('section[data-bx-theme="base"] [data-testid="river-next"]')).violations.map(
-        (v) => v.id,
-      ),
-    ).toEqual([]);
+    for (const theme of LAYOUT_THEMES)
+      test(`the running bands alone under now, the rest under Next, en and it, in ${theme} @one-theme`, async ({
+        page,
+      }) => {
+        await openTheme(page, theme);
+        const selector = `section[data-bx-theme="${theme}"] [data-testid="river-next"]`;
+        const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
+        for (const [river, words] of [
+          [en, 'Next'],
+          [it, 'Prossimi'],
+        ] as const) {
+          await river.scrollIntoViewIfNeeded();
+          expect(await ids(river.locator('[data-zone="running"]')), theme).toEqual([
+            'm-a14',
+            'm-b7',
+          ]);
+          const next = river.getByRole('group', { name: words, exact: true });
+          await expect(next.locator('.bx-rv-next')).toHaveText(words);
+          expect(await ids(next), theme).toEqual(['m-c1', 'm-a15', 'm-b8']);
+        }
+        expect((await axe(page, selector)).violations.map((v) => v.id)).toEqual([]);
+      });
+
+    test('the whole page fits a 320 px window with it', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const widths = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth,
+        window: window.innerWidth,
+      }));
+      expect(widths.page).toBeLessThanOrEqual(widths.window);
+      expect(
+        (
+          await axe(page, 'section[data-bx-theme="base"] [data-testid="river-next"]')
+        ).violations.map((v) => v.id),
+      ).toEqual([]);
+    });
   });
 
   test('batch band (F-033-T01): a click or Enter emits the batch; the status is a word; genes hatch a waiting step @one-theme', async ({
@@ -2733,10 +2779,11 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('batch band (F-033-T09): one icon per step named in words, owner marks, a dashed queued band, stacked step cards with the done ones folded; axe in every theme, 320 px', async ({
-    page,
-  }) => {
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`batch band (F-033-T09): one icon per step named in words, owner marks, a dashed queued band, stacked step cards with the done ones folded; axe and 320 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const box = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
       );
@@ -2766,14 +2813,13 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect(page.locator('[data-testid="batch-bands-steps"]').first()).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(box).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test.describe('topology map (F-075-T01)', () => {
     failPastHalfBudget();
@@ -8729,6 +8775,67 @@ test.describe('catalogue', () => {
           await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
           await expect(graph.locator('.bx-wg-recap')).toHaveCount(0);
         });
+  });
+
+  test.describe('bx-work-graph pick order (F-017-T32)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`numbers the picked cards in order, a card without checkbox or menu stays out; axe clean in ${theme} at 1440 and 390 px @one-theme`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openTheme(page, theme);
+        const graph = page
+          .locator(`section[data-bx-theme="${theme}"] cat-work-graph-section bx-work-graph`)
+          .first();
+        const card = (id: string) => graph.locator(`.bx-wg-node[data-node-id="${id}"]`);
+        await card('S-03').getByRole('checkbox').check();
+        await card('S-02').getByRole('checkbox').check();
+        await expect(card('S-03').locator('.bx-sc-pick')).toHaveText('1');
+        await expect(card('S-02').locator('.bx-sc-pick')).toHaveText('2');
+        await expect(card('S-02').getByRole('checkbox')).toHaveAccessibleName(
+          'Select S-02 Build core, picked as 2',
+        );
+        await expect(card('S-04').getByRole('checkbox')).toHaveCount(0);
+        await expect(card('S-04').getByRole('button', { name: /More actions/ })).toHaveCount(0);
+        await card('S-04')
+          .locator('.bx-wg-node-meta')
+          .click({ modifiers: ['ControlOrMeta'] });
+        await expect(graph.locator('.bx-sc-pick')).toHaveCount(2);
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          await card('S-02').scrollIntoViewIfNeeded();
+          // The number widens the card's corner bar: no word of the card may run under it.
+          const covered = await card('S-02').evaluate((el) => {
+            const bar = el.querySelector('.bx-sc-bar')!.getBoundingClientRect();
+            const words = document.createTreeWalker(
+              el.querySelector('.bx-wg-title')!,
+              NodeFilter.SHOW_TEXT,
+            );
+            const under: string[] = [];
+            for (let n = words.nextNode(); n; n = words.nextNode()) {
+              const range = document.createRange();
+              range.selectNodeContents(n);
+              for (const r of range.getClientRects())
+                if (
+                  r.width &&
+                  r.right > bar.left &&
+                  r.left < bar.right &&
+                  r.bottom > bar.top + 1 &&
+                  r.top < bar.bottom - 1
+                )
+                  under.push(n.textContent!.trim());
+            }
+            return under;
+          });
+          expect(covered, `${theme} at ${width}`).toEqual([]);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-02"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+      });
   });
 
   // B-051, B-051-T03: one test per width and theme, so the axe passes stay under half the budget.
