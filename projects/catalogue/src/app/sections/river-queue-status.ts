@@ -35,7 +35,7 @@ const IT: Words = {
 };
 const RUNNERS = ['claude', 'antigravity', 'claude-sdk-overnight', 'codex'];
 const LONG_RUNNER = 'claude-sdk-overnight-with-fallback';
-/** The queues' states in turn: "needs you" is a stuck queue whose words say that it waits for the reader. */
+/** The queues' states in turn. */
 const STATES = ['ok', 'waiting', 'stuck', 'you'] as const;
 
 /** The catalogue's "River queue status" section (F-033-T44): 1 to 6 queues, long runner names, two languages. */
@@ -73,7 +73,7 @@ export class CatRiverQueueStatusSection {
       const state = STATES[i % STATES.length]!;
       const status: RiverQueueStatus = {
         text: this.words()[state],
-        tone: state === 'you' ? 'stuck' : state,
+        tone: state === 'you' ? 'owner' : state,
         ...(state === 'ok'
           ? {}
           : { detail: state === 'you' ? this.words().decide : this.words().why }),

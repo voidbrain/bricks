@@ -4611,6 +4611,15 @@ test.describe('catalogue', () => {
           ).toBeVisible();
           await river.getByRole('tab', { name: 'Q-04' }).click();
         }
+        // A stuck queue and one that needs the owner differ by their mark, on the heads and on the tabs.
+        const marks = await river
+          .locator(
+            width === 390
+              ? '[role="tab"] bx-icon path:first-child'
+              : '.bx-rv-status bx-icon path:first-child',
+          )
+          .evaluateAll((all) => all.map((p) => p.getAttribute('d')));
+        expect(new Set(marks).size, `${width} px: ${marks.join(' | ')}`).toBe(4);
         // The last queue's whole status, by keyboard; Escape closes it and focus stays on the opener.
         const status = river.locator('.bx-rv-status').last();
         await expect(status).toHaveAccessibleName('Q-04: needs you since 10:08');
@@ -4625,8 +4634,35 @@ test.describe('catalogue', () => {
         });
         expect(over, `${width} px: the panel lies over the cards`).toBe(true);
         await axe(`${width} px, open`);
+        // A press on its words is not a drag of the river: it stays open and keeps the focus.
+        await panel.locator('p').last().click();
+        await expect(panel).toBeVisible();
+        expect(await panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+        // A dialog opened from it gives the focus back to it.
+        await panel.evaluate((el) => {
+          const dialog = document.createElement('dialog');
+          dialog.id = 'over-panel';
+          dialog.innerHTML = '<button type="button">Save</button>';
+          document.body.append(dialog);
+          const open = document.createElement('button');
+          open.type = 'button';
+          open.id = 'open-dialog';
+          open.textContent = 'Rename';
+          open.addEventListener('click', () => dialog.showModal());
+          el.append(open);
+        });
+        await page.locator('#open-dialog').click();
+        await page.locator('#over-panel button').click();
+        await expect(page.locator('#over-panel button')).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#open-dialog')).toBeFocused();
+        await expect(panel).toBeVisible();
+        await page.evaluate(() => {
+          document.querySelector('#over-panel')!.remove();
+        });
         await page.keyboard.press('Escape');
         await expect(panel).toHaveCount(0);
+        await page.evaluate(() => document.querySelector('#open-dialog')!.remove());
         await expect(status).toBeFocused();
         // The focus ring stays under the name and the runner.
         const ring = await status.evaluate((el) => {
