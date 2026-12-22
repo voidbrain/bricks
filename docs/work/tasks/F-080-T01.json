@@ -21,7 +21,9 @@
     "projects/bricks/surfaces/board-card.spec.ts",
     "projects/bricks/surfaces/board-card.ts",
     "projects/bricks/surfaces/surface-renderer.ts",
-    "projects/catalogue/src/app/samples.ts"
+    "projects/catalogue/src/app/samples.ts",
+    "docs/work/records/F-080.md",
+    "docs/work/tasks/F-080-T02.json"
   ],
   "capabilities": [
     "bounded-edit"

@@ -856,7 +856,7 @@ function clampSize(i: BoardItem, v: number): number {
 export class BxBoardCard {
   readonly surface = input<unknown>();
   readonly labels = input<Partial<BoardLabels>>({});
-  /** The consumer's pattern for an image item's `src` (F-080-T01); default relative paths only. */
+  /** The consumer's pattern for an image item's `imageUrl` (F-080-T01); default relative paths only. */
   readonly imageUrlPattern = input<RegExp | undefined>(undefined);
   /** Who the owner's edits are attributed to. */
   readonly author = input('owner');

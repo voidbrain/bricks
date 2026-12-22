@@ -1803,6 +1803,8 @@ export function applyBoardOps(
         const target = items.find((i) => i.id === o.id) ?? find(links, o.id);
         if (o.label.length > ('from' in target ? 80 : 200))
           throw new PropsError('Invalid operation: a link label holds at most 80 characters.');
+        if ('kind' in target && target.kind === 'image')
+          throw new PropsError('Invalid operation: an image item has an alt text, not a label.');
         target.label = o.label;
       }
     }

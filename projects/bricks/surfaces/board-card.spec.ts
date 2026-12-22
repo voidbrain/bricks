@@ -722,6 +722,14 @@ describe('board image item (F-080-T01)', () => {
     expect(applyBoardOps(withBox, [{ op: 'remove', by: 'owner', id: 'p' }], 1).ok).toBe(false);
   });
 
+  it('refuses a label on an image: its alt text is its name', () => {
+    const r = applyBoardOps(v2Props(), [{ op: 'label', by: 'agent', id: 'p', label: 'Bed 2' }], 2);
+    expect(r).toEqual({
+      ok: false,
+      reason: 'Invalid operation: an image item has an alt text, not a label.',
+    });
+  });
+
   it('adds and moves an image like any item; version 1 refuses it', () => {
     const added = applyBoardOps(
       { ...v2Props(), items: [] },
