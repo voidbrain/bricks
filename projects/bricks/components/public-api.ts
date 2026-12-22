@@ -54,7 +54,7 @@ export * from './river';
 export type { RiverReturn, RiverReturnEnd } from './river-returns';
 export * from './train-panel';
 export * from './topology-map';
-export type { RiverPoolView } from './river-pool';
+export type { RiverGroupBy, RiverPoolView } from './river-pool';
 export * from './toast';
 export * from './file-tree';
 export * from './menu';

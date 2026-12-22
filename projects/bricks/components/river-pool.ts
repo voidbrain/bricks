@@ -1,10 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, TemplateRef, input, model, output, signal } from '@angular/core';
+import { Component, TemplateRef, computed, input, model, output, signal } from '@angular/core';
 import { BxIcon } from './icon';
+import { BxSelect } from './select';
 import type { RiverLabels, RiverMilestone, RiverPoolGroup, RiverPoolStep } from './river';
 
 /** F-033-T22: the pool's two views: the mock's flow rows, or the first pass's grouped list. */
 export type RiverPoolView = 'flow' | 'list';
+
+/** F-033-T56 (owner 2026-12-22): how the steps in no batch are grouped; from Month out each group is its name and count. */
+export type RiverGroupBy = 'day' | 'week' | 'month' | 'all';
+export const RIVER_GROUPS: readonly (readonly [RiverGroupBy, string])[] = [
+  ['day', 'Day'],
+  ['week', 'Week'],
+  ['month', 'Month'],
+  ['all', 'All'],
+];
 
 /** A milestone under its pool group, with its fold's words and its chips when it has steps. */
 export interface RiverMilestoneRow {
@@ -34,10 +44,31 @@ export interface RiverPoolRow {
  */
 @Component({
   selector: 'bx-river-pool',
-  imports: [NgTemplateOutlet, BxIcon],
+  imports: [NgTemplateOutlet, BxIcon, BxSelect],
   template: `
     <div class="bx-rv-pool-head">
       <span class="bx-rv-pool-title" aria-hidden="true">{{ words().pool }}</span>
+      <!-- F-033-T56 (owner 2026-12-22): in place of the river's Zoom, which only regrouped this list. -->
+      @if (narrow()) {
+        <bx-select
+          class="bx-rv-group-select"
+          [options]="groups()"
+          [ariaLabel]="words().groupBy"
+          [value]="group()"
+          (valueChange)="pick($event)"
+        />
+      } @else {
+        <span class="bx-rv-group" role="group" [attr.aria-label]="words().groupBy">
+          <span aria-hidden="true">{{ words().groupBy }}:</span>&ngsp;
+          <span class="bx-rv-groups">
+            @for (g of groups(); track g.value) {
+              <button type="button" [attr.aria-pressed]="group() === g.value" (click)="pick(g.value)">
+                {{ g.label }}</button
+              >&ngsp;
+            }
+          </span>
+        </span>
+      }
       <span class="bx-rv-views" role="group" [attr.aria-label]="words().poolView">
         <button type="button" [attr.aria-pressed]="view() === 'flow'" (click)="view.set('flow')">
           {{ words().flow }}
@@ -239,12 +270,24 @@ export interface RiverPoolRow {
       font-size: var(--bx-font-size-sm);
       font-weight: var(--bx-font-weight-bold);
     }
+    .bx-rv-pool-title {
+      margin-inline-end: auto;
+    }
+    .bx-rv-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-1);
+      color: var(--bx-text-muted);
+      font-weight: normal;
+    }
+    .bx-rv-groups,
     .bx-rv-views {
       display: inline-flex;
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
       overflow: hidden;
     }
+    .bx-rv-groups button,
     .bx-rv-views button {
       min-block-size: 24px;
       padding: 0 var(--bx-space-2);
@@ -253,6 +296,7 @@ export interface RiverPoolRow {
       color: var(--bx-text);
       font-weight: normal;
     }
+    .bx-rv-groups [aria-pressed='true'],
     .bx-rv-views [aria-pressed='true'] {
       background: var(--bx-accent);
       color: var(--bx-on-accent);
@@ -414,6 +458,11 @@ export class BxRiverPool {
   readonly words = input.required<RiverLabels>();
   /** From Month out every group folds to its label and count. */
   readonly far = input(false);
+  /** F-033-T56: how the host groups the steps, and the reader's choice of another way. */
+  readonly group = input<RiverGroupBy>('day');
+  readonly groupChange = output<RiverGroupBy>();
+  /** On a phone the choice is a select. */
+  readonly narrow = input(false);
   readonly view = model<RiverPoolView>('list');
   /** At most this many chips in a flow row before its "+ N more" chip; 0 shows them all. */
   readonly limit = input(0);
@@ -422,6 +471,17 @@ export class BxRiverPool {
   readonly change = input.required<TemplateRef<unknown>>();
   /** A group's or a milestone's fold, by id. */
   readonly fold = output<string>();
+
+  protected readonly groups = computed(() =>
+    RIVER_GROUPS.map(([value, label]) => ({
+      value,
+      label: this.words().groupLevels[value] ?? label,
+    })),
+  );
+  protected pick(value: string): void {
+    const group = RIVER_GROUPS.find(([g]) => g === value);
+    if (group) this.groupChange.emit(group[0]);
+  }
 
   /** The flow rows whose "+ N more" chip was opened. */
   private readonly all = signal<ReadonlySet<string>>(new Set());

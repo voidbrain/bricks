@@ -30,7 +30,6 @@ import {
   type OwnerKind,
   OWNER_KIND_FACE,
 } from './batch-band';
-import { GANTT_ZOOMS, type GanttZoom } from './gantt';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { routeLines, type LineBox } from './river-lines';
 import {
@@ -42,19 +41,20 @@ import {
   type LinePoint,
   type RiverReturn,
 } from './river-returns';
-import { BxSelect } from './select';
 import { BxTabPanel, BxTabs } from './tabs';
-import { BxRiverPool, type RiverPoolRow, type RiverPoolView } from './river-pool';
+import {
+  BxRiverPool,
+  RIVER_GROUPS,
+  type RiverGroupBy,
+  type RiverPoolRow,
+  type RiverPoolView,
+} from './river-pool';
 
 /** Tells the rivers on one page apart in the ids of their queue panels. */
 let rivers = 0;
 
 export const RIVER_ZONES = ['past', 'running', 'queued', 'future'] as const;
 export type RiverZone = (typeof RIVER_ZONES)[number];
-
-/** The time zoom (F-033-T11, owner 2026-12-11): bx-gantt's levels, from Day to All. */
-export type RiverZoom = GanttZoom;
-export const RIVER_ZOOMS: readonly RiverZoom[] = GANTT_ZOOMS.map((z) => z.id);
 
 /** A queue that starts later (F-033-T11): its head is dashed with the host's words ("starts tomorrow 01:00"). */
 export interface RiverQueue {
@@ -304,10 +304,9 @@ export interface RiverLabels {
   readonly unplanned: string;
   /** Names the river's own scroll area (F-041-T01). */
   readonly river: string;
-  /** Names the zoom select. */
-  readonly zoom: string;
-  /** Each zoom level's word (bx-gantt's labels by default). */
-  readonly zoomLevels: Partial<Record<RiverZoom, string>>;
+  /** F-033-T56: names the grouping of the steps in no batch, and each of its choices (Day, Week, Month and All). */
+  readonly groupBy: string;
+  readonly groupLevels: Partial<Record<RiverGroupBy, string>>;
   /** A band's Stack toggle (F-033-T11; on each band since F-033-T31), passed on as the band's `labels.stack`. */
   readonly stack: string;
   /** F-033-T21: names a queue head's ⋯ button, before the queue's name. */
@@ -403,8 +402,8 @@ const DEFAULT_LABELS: RiverLabels = {
   blocked: 'Blocked',
   planned: 'planned',
   unplanned: 'unplanned',
-  zoom: 'Zoom',
-  zoomLevels: {},
+  groupBy: 'Group by',
+  groupLevels: {},
   stack: 'Stack',
   more: 'More for',
   now: 'Now',
@@ -540,10 +539,9 @@ export function riverAllLinks(
  * batch yet, its estimate labels as positions on a line that continues the now line, crossed by day lines; each
  * step a chip that opens it, drags its id and asks for its menu; `milestones` under their label; folded Blocked and
  * Parked groups close it. F-033-T15: every group with steps and every milestone with `steps` folds to its count and
- * hours, the open ones kept by the host (`[(openGroups)]`); a folded group's lines end at its head. The time zoom
- * (`[(zoom)]`, bx-gantt's levels from Day to All, F-033-T11) is a select named Zoom, or Ctrl and the wheel (a
- * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
- * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
+ * hours, the open ones kept by the host (`[(openGroups)]`); a folded group's lines end at its head. The host
+ * groups the steps by `[(groupBy)]` (Day, Week, Month or All, F-033-T56), chosen on the list's own head; from Month out
+ * each group is its label and count; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
  * (`--bx-river-column`), a later queue's dashed head; F-033-T31: a Stack toggle per band (`stackToggle`, `stacked`).
  * F-033-T49: a `bx-landing-board` marked `bx-river-landing` stands above the now line in place of the Landing zone;
  * on a phone the queue tabs then stand under the now line (F-033-T51).
@@ -557,7 +555,6 @@ export function riverAllLinks(
     BxDisclosure,
     BxIcon,
     BxMeter,
-    BxSelect,
     BxStepCard,
     BxTabs,
     BxTabPanel,
@@ -604,7 +601,7 @@ export function riverAllLinks(
             [trains]="trains()"
             [labels]="labels()"
             [tools]="tools()"
-            [(zoom)]="zoom"
+            [(groupBy)]="groupBy"
           />
         </div>
         <div class="bx-rv-side" role="group" data-side="whatif" [attr.aria-label]="words().whatIf">
@@ -616,23 +613,13 @@ export function riverAllLinks(
       <ng-container *ngTemplateOutlet="body" />
     }
     <ng-template #body>
-    @if (tools()) {
-    <div class="bx-rv-tools">
-      @if (nowAway()) {
+    @if (tools() && nowAway()) {
+      <!-- Over the river's top edge: as it comes and goes, nothing moves. -->
+      <div class="bx-rv-tools">
         <button type="button" class="bx-rv-nowbtn" (click)="toNow()">
           <span aria-hidden="true">↕</span>&ngsp;{{ words().now }}
         </button>
-      }
-      <span class="bx-rv-zoom">
-        <span aria-hidden="true">{{ words().zoom }}:</span>
-        <bx-select
-          [options]="zoomOptions()"
-          [ariaLabel]="words().zoom"
-          [value]="zoom()"
-          (valueChange)="setZoom($event)"
-        />
-      </span>
-    </div>
+      </div>
     }
     @if (narrow() && !phoneBoard()) {
       <bx-tabs [tabs]="tabs()" [label]="words().queues" [(selected)]="tab">
@@ -662,12 +649,10 @@ export function riverAllLinks(
       >
       <div
         class="bx-rv"
-        [attr.data-zoom]="zoom()"
         [style.--bx-rv-columns]="columns().length"
         [attr.data-rail]="rail() && !phoneBoard() ? '' : null"
         [attr.data-returns]="goesBack() ? '' : null"
         [attr.data-phone-board]="phoneBoard() ? '' : null"
-        (wheel)="wheel($event)"
       >
         @for (half of halves; track $index; let queues = $last) {
           @if (queues && landing().length) {
@@ -869,6 +854,9 @@ export function riverAllLinks(
                   [rows]="poolRows()"
                   [words]="words()"
                   [far]="far()"
+                  [group]="group()"
+                  [narrow]="narrow()"
+                  (groupChange)="groupBy.set($event)"
                   [limit]="poolRowLimit()"
                   [chip]="chip"
                   [change]="change"
@@ -1107,18 +1095,14 @@ export function riverAllLinks(
       min-inline-size: 0;
     }
     .bx-rv-tools {
+      position: relative;
+      z-index: 3;
       display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--bx-space-2);
-      margin-block-end: var(--bx-space-2);
+      align-items: flex-start;
+      justify-content: center;
+      block-size: 0;
       font-size: var(--bx-font-size-sm);
       white-space: nowrap;
-    }
-    .bx-rv-zoom {
-      display: flex;
-      align-items: center;
-      gap: var(--bx-space-1);
     }
     .bx-rv-nowbtn,
     .bx-rv-more {
@@ -1475,6 +1459,7 @@ export function riverAllLinks(
       color: var(--bx-link, var(--bx-accent));
     }
     .bx-rv-scroll {
+      box-sizing: border-box;
       max-block-size: var(--bx-river-max-height);
       overflow: auto;
       /* B-096: the river keeps the place itself, in every browser. */
@@ -1772,8 +1757,9 @@ export class BxRiver {
   protected isAdded(id: string): boolean {
     return this.addedIds().has(id);
   }
-  readonly zoom = model<RiverZoom>('day');
-  /** B-054-T01: false leaves the tools row (Zoom and Now) out; the host draws them with `[(zoom)]`, `nowAway` and `toNow()`. */
+  /** F-033-T56: the grouping of `pool`, chosen on its head: the host groups the steps. An older or unknown value is All. */
+  readonly groupBy = model<RiverGroupBy>('day');
+  /** B-054-T01: false leaves the Now button out; the host draws it with `nowAway` and `toNow()`. */
   readonly tools = input(true);
   readonly labels = input<Partial<RiverLabels>>({});
   /** The selected batch's id. */
@@ -1806,9 +1792,11 @@ export class BxRiver {
   protected readonly halves = [RIVER_ZONES.slice(0, 1), RIVER_ZONES.slice(1)];
   protected readonly panelId = `bx-river-queues-${rivers++}`;
   protected readonly tabList = viewChild<BxTabs>('queueTabs');
-  private readonly zoomAt = computed(() => RIVER_ZOOMS.indexOf(this.zoom()));
+  protected readonly group = computed<RiverGroupBy>(() =>
+    RIVER_GROUPS.some(([g]) => g === this.groupBy()) ? this.groupBy() : 'all',
+  );
   /** From Month out the pool folds each group to its label and count. */
-  protected readonly far = computed(() => this.zoomAt() >= RIVER_ZOOMS.indexOf('month'));
+  protected readonly far = computed(() => this.group() === 'month' || this.group() === 'all');
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
   /** F-074-T01: an owner chip's face and words: 🧑‍🔧 to do, 🤔 to decide, 🧑 for `true`; none for another step. */
   protected ownerMark(step: RiverPoolStep): { face: string; words: string } | null {
@@ -1816,13 +1804,6 @@ export class BxRiver {
     if (step.owner === 'do') return { face: OWNER_KIND_FACE.do, words: w.ownerDo };
     if (step.owner === 'decide') return { face: OWNER_KIND_FACE.decide, words: w.ownerDecide };
     return step.owner ? { face: '🧑', words: w.owner } : null;
-  }
-  protected readonly zoomOptions = computed(() =>
-    GANTT_ZOOMS.map((z) => ({ value: z.id, label: this.words().zoomLevels[z.id] ?? z.label })),
-  );
-  protected setZoom(value: string): void {
-    const zoom = RIVER_ZOOMS.find((z) => z === value);
-    if (zoom) this.zoom.set(zoom);
   }
   private readonly queueItems = computed(() =>
     this.queues().map((q): RiverQueue => (typeof q === 'string' ? { name: q } : q)),
@@ -2325,7 +2306,7 @@ export class BxRiver {
         this.width();
         this.slotHeight();
         this.columns();
-        this.zoom();
+        this.groupBy();
         // B-052: every input that moves a card routes the lines again on the new boxes.
         this.stacked();
         this.poolRows();
@@ -2358,12 +2339,6 @@ export class BxRiver {
       this.width();
       this.checkNow();
     });
-    let shown: RiverZoom | null = null;
-    afterRenderEffect(() => {
-      const zoom = this.zoom();
-      if (shown !== null && shown !== zoom) this.keepInView();
-      shown = zoom;
-    });
   }
 
   /**
@@ -2375,6 +2350,7 @@ export class BxRiver {
   private place: {
     readonly marks: readonly (readonly [Element, number])[];
     readonly past: number;
+    readonly height: number;
     readonly pinned: boolean;
   } | null = null;
   private held = 0;
@@ -2400,6 +2376,7 @@ export class BxRiver {
     this.place = {
       marks: marks.map((el) => [el, el.getBoundingClientRect().top - origin]),
       past: this.pastHeight(river),
+      height: river.getBoundingClientRect().height,
       pinned,
     };
     this.held = area.scrollTop;
@@ -2427,6 +2404,7 @@ export class BxRiver {
           : by - (this.pastHeight(river) - this.place.past);
       const moved = Math.abs(by) >= 0.5;
       if (moved || area.style.maxBlockSize) this.fit(moved ? by : 0);
+      this.room(moved ? by : 0);
       if (moved) {
         area.scrollTop += by;
         if (this.pan) this.pan.top += by;
@@ -2450,6 +2428,22 @@ export class BxRiver {
       top > 0 && height > frame ? `min(var(--bx-river-max-height), ${height}px)` : '';
   }
 
+  /**
+   * F-033-T56: content that got shorter under the reader (the list grouped by month) leaves the area too little to
+   * scroll, and the browser moves everything down: the missing room is kept under the river until the reader scrolls up.
+   */
+  private room(by: number): void {
+    const area = this.scrollArea()?.nativeElement;
+    const height = area?.querySelector('.bx-rv')?.getBoundingClientRect().height;
+    if (!area || height === undefined || !this.place) return;
+    const cut = height < this.place.height - 0.5 && area.scrollTop < this.held - 0.5;
+    if (!cut && !area.style.paddingBlockEnd) return;
+    const top = cut ? this.held : area.scrollTop;
+    const spare = Math.ceil(top + by + area.clientHeight - height);
+    area.style.paddingBlockEnd = spare > 0 ? `${spare}px` : '';
+    if (cut) area.scrollTop = top;
+  }
+
   protected acted(event: Event): void {
     const pressed = (event.target as Element).closest('button, summary');
     if (pressed) this.lookAt(pressed);
@@ -2461,6 +2455,7 @@ export class BxRiver {
     if (Math.abs(top - from) >= 1) {
       this.scrolledTo = true;
       if (this.scrollArea()?.nativeElement.style.maxBlockSize) this.fit(0);
+      this.room(0);
       const upTo =
         top <= 0 && from > 0 && !this.pastPressed && !this.pastShown() && this.hasOlder();
       this.lookAt(null, upTo);
@@ -2482,18 +2477,6 @@ export class BxRiver {
   /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
   toNow(): void {
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
-  }
-
-  private step(by: 1 | -1): void {
-    const at = Math.min(RIVER_ZOOMS.length - 1, Math.max(0, this.zoomAt() + by));
-    this.zoom.set(RIVER_ZOOMS[at]!);
-  }
-
-  /** Ctrl and the wheel, or a trackpad pinch (which the browser sends as one), zoom; a plain scroll scrolls. */
-  protected wheel(event: WheelEvent): void {
-    if (!event.ctrlKey || event.deltaY === 0) return;
-    event.preventDefault();
-    this.step(event.deltaY > 0 ? 1 : -1);
   }
 
   /** A press that moves 4 px or more on empty river space (not a band or control) pans the area; touch scrolls natively. */
@@ -2534,14 +2517,6 @@ export class BxRiver {
     if (this.pan?.id !== event.pointerId) return;
     this.pan = null;
     this.panning.set(false);
-  }
-
-  private keepInView(): void {
-    const id = this.selected();
-    const target =
-      (id === null ? null : this.host.querySelector(`[data-batch-id="${CSS.escape(id)}"]`)) ??
-      this.host.querySelector('.bx-rv-now');
-    target?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected linkOf(id: string): string | null {
