@@ -306,4 +306,36 @@ describe('bx-wiring-board (F-043-T03)', () => {
     await key(wire('w2'), 'Escape');
     expect(said()).toBe('Pick a wire or a pad to see both ends.');
   });
+
+  it('F-090-T03: while a part is dragged its blocked wires are plain curves, and go around once it is let go', async () => {
+    const wall = { id: 'wall', kind: 'box' as const, x: 200, y: 300, w: 60, h: 300, label: 'Wall' };
+    const { el, part, fixture } = await render(wiring({ items: [...wiring().items, wall] }));
+    const svg = el.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
+    svg.getScreenCTM = () => ({ a: 1, inverse: () => ({}) }) as unknown as DOMMatrix;
+    vi.stubGlobal(
+      'DOMPoint',
+      class {
+        constructor(
+          readonly x: number,
+          readonly y: number,
+        ) {}
+        matrixTransform() {
+          return this;
+        }
+      },
+    );
+    const send = async (at: Element, type: string, clientX: number, clientY: number) => {
+      at.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX, clientY }),
+      );
+      await fixture.whenStable();
+    };
+    const line = () => el.querySelector('path[data-wire-id="w1"]')!.getAttribute('d')!;
+    await send(part('wall'), 'pointerdown', 230, 400);
+    await send(svg, 'pointermove', 230, 0);
+    expect(line()).toContain('C');
+    await send(svg, 'pointerup', 230, 0);
+    expect(line()).not.toContain('C');
+    vi.unstubAllGlobals();
+  });
 });
