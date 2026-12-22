@@ -27,7 +27,7 @@ import {
   BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
 import { padPoint, type Point } from './board-lines';
-import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
+import { ZOOMS, ZOOM_START, boardExtent, boardViewBox, type Extent } from './board-view';
 
 /** The wiring board's words; English defaults, the consumer passes its own. */
 export interface WiringBoardLabels {
@@ -100,12 +100,30 @@ const STEP = 10;
 const BIG_STEP = 50;
 /** How far a wire leaves its pad straight out before it bends, in board units. */
 const LEAD = 40;
+/** F-090-T01: how far a part's name stands above its box, clear of a pad on the edge, and the room it takes. */
+const NAME_GAP = 10;
+const NAME_ROOM = 26;
+/** A letter's width at most, near enough to keep a long name inside a read-only drawing. */
+const LETTER = 8;
+/** The room around a read-only drawing, and the most it is enlarged on a wide page. */
+const EDGE = 10;
+const LARGEST = 1.1;
 const OUT: Record<BoardSide, Point> = {
   n: { x: 0, y: -1 },
   s: { x: 0, y: 1 },
   e: { x: 1, y: 0 },
   w: { x: -1, y: 0 },
 };
+
+/** F-090-T01: what a read-only board draws: its items, the names above its parts and a little room. */
+function drawingExtent(items: readonly BoardItem[]): Extent {
+  const name = (i: BoardItem) => (i.kind === 'box' ? i.label.length * LETTER : 0);
+  const x = Math.min(...items.map((i) => i.x)) - EDGE;
+  const y = Math.min(...items.map((i) => (i.kind === 'box' ? i.y - NAME_ROOM : i.y))) - EDGE / 2;
+  const right = Math.max(...items.map((i) => i.x + Math.max(i.w, name(i)))) + EDGE;
+  const bottom = Math.max(...items.map((i) => i.y + i.h)) + EDGE;
+  return { x, y, w: right - x, h: bottom - y };
+}
 
 /** The first `<prefix>-<n>` not in `used`. */
 function freeId(used: Iterable<string>, prefix: string): string {
@@ -123,6 +141,8 @@ let nextWiringId = 0;
  * on their four sides; a wire joins a pad of one part to a pad of another and follows them when a part moves. The owner
  * edits by pointer (drag a part, drag the board to pan, press a pad then another) or by keys, and the Wiring list under
  * the board does every edit with plain form controls. Each edit is a validated `BoardOp` emitted as `changed`.
+ * F-090-T01: a part's name stands above its box; a read-only board is as tall as its drawing (an editable one keeps
+ * `--bx-board-height`), a finger on it scrolls the page, and it pans sideways only when zoomed in.
  */
 @Component({
   selector: 'bx-wiring-board',
@@ -130,7 +150,7 @@ let nextWiringId = 0;
   template: `
     @let l = words();
     <bx-card [label]="title()">
-      <h3 class="bx-wiring-board-title">{{ title() }}</h3>
+      <h3 class="bx-wiring-board-title" [attr.aria-level]="headingLevel() === 3 ? null : headingLevel()">{{ title() }}</h3>
       @if (state(); as b) {
         <bx-toolbar class="bx-wiring-board-toolbar" [label]="title()">
           @if (!b.readOnly) {
@@ -157,6 +177,9 @@ let nextWiringId = 0;
         }
         <svg
           class="bx-wiring-board-board"
+          [class.bx-wiring-board-drawing]="b.readOnly"
+          [style.aspect-ratio]="drawn()?.ratio"
+          [style.max-block-size.px]="drawn()?.height"
           tabindex="0"
           role="group"
           [attr.aria-label]="title()"
@@ -188,9 +211,16 @@ let nextWiringId = 0;
               (pointerdown)="onPartDown($event, i)"
             >
               <rect [attr.x]="i.x" [attr.y]="i.y" [attr.width]="i.w" [attr.height]="i.h" rx="4" />
-              <text class="bx-wiring-board-part-label" [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
-                {{ i.label }}
-              </text>
+              @if (i.kind === 'note') {
+                <text [attr.x]="i.x + i.w / 2" [attr.y]="i.y + i.h / 2 + 5" text-anchor="middle" aria-hidden="true">
+                  {{ i.label }}
+                </text>
+              } @else {
+                <!-- F-090-T01: above the box, clear of a pad on its top edge. -->
+                <text class="bx-wiring-board-part-label" [attr.x]="i.x" [attr.y]="i.y - nameGap" aria-hidden="true">
+                  {{ i.label }}
+                </text>
+              }
             </g>
           }
           @for (p of pads(); track p.key) {
@@ -348,6 +378,13 @@ let nextWiringId = 0;
       background: var(--bx-surface);
       touch-action: none;
       user-select: none;
+      /* Else the browser holds the page to a label that moves with the drawing, and a drag scrolls it. */
+      overflow-anchor: none;
+    }
+    /* F-090-T01: as tall as what it draws, and a finger up or down it scrolls the page. */
+    .bx-wiring-board-drawing {
+      block-size: auto;
+      touch-action: pan-y pinch-zoom;
     }
     .bx-wiring-board-board:focus-visible,
     .bx-wiring-board-item:focus-visible,
@@ -368,6 +405,9 @@ let nextWiringId = 0;
     .bx-wiring-board-wire-label {
       fill: var(--bx-text);
       font-size: var(--bx-font-size-sm);
+    }
+    .bx-wiring-board-item .bx-wiring-board-part-label {
+      font-weight: var(--bx-font-weight-medium);
     }
     .bx-wiring-board-wire {
       fill: none;
@@ -467,10 +507,24 @@ export class BxWiringBoard {
     source: this.valid,
     computation: () => ({ x: 0, y: 0 }),
   });
-  private readonly extent = computed(() => boardExtent(this.valid()?.items ?? []));
-  protected readonly viewBox = computed(() =>
-    boardViewBox(this.extent(), this.zoomAt(), this.pan()),
-  );
+  private readonly extent = computed(() => {
+    const b = this.valid();
+    return b?.readOnly && b.items.length ? drawingExtent(b.items) : boardExtent(b?.items ?? []);
+  });
+  protected readonly viewBox = computed(() => {
+    const [x, y, w, h] = boardViewBox(this.extent(), this.zoomAt(), this.pan()).split(' ');
+    const e = this.extent();
+    // F-090-T01: a read-only drawing always shows its whole height, so the page's own scrolling reaches all of it.
+    return this.valid()?.readOnly ? `${x} ${e.y} ${w} ${e.h}` : `${x} ${y} ${w} ${h}`;
+  });
+  /** A read-only drawing's shape and its most height, at the zoom. */
+  protected readonly drawn = computed(() => {
+    if (!this.valid()?.readOnly) return null;
+    const { w, h } = this.extent();
+    const zoom = ZOOMS[this.zoomAt()]!;
+    return { ratio: `${w / zoom} / ${h}`, height: h * zoom * LARGEST };
+  });
+  protected readonly nameGap = NAME_GAP;
 
   protected readonly padPart = signal('');
   protected readonly padSide = signal<BoardSide>('n');
@@ -630,6 +684,7 @@ export class BxWiringBoard {
 
   protected zoomBy(step: number): void {
     this.zoomAt.update((z) => Math.max(0, Math.min(ZOOMS.length - 1, z + step)));
+    if (this.state()?.readOnly) this.panTo(this.pan().x, 0);
   }
 
   protected resetView(): void {
@@ -647,9 +702,20 @@ export class BxWiringBoard {
   protected onBoardKey(event: KeyboardEvent): void {
     if (event.target !== event.currentTarget) return;
     const m = this.arrow(event, (event.shiftKey ? BIG_STEP : STEP * 4) / ZOOMS[this.zoomAt()]!);
-    if (!m) return;
+    // Up and down a read-only drawing are the page's.
+    if (!m || (m.y && this.state()?.readOnly)) return;
     event.preventDefault();
-    this.pan.update((p) => ({ x: p.x + m.x, y: p.y + m.y }));
+    const p = this.pan();
+    this.panTo(p.x + m.x, p.y + m.y);
+  }
+
+  /** Moves the view; a read-only drawing only sideways, and never off its own edge (F-090-T01). */
+  private panTo(x: number, y: number): void {
+    const { w } = this.extent();
+    const room = Math.max(0, (w - w / ZOOMS[this.zoomAt()]!) / 2);
+    this.pan.set(
+      this.state()?.readOnly ? { x: Math.max(-room, Math.min(room, x)), y: 0 } : { x, y },
+    );
   }
 
   protected onPartKey(event: KeyboardEvent, i: BoardItem): void {
@@ -727,10 +793,7 @@ export class BxWiringBoard {
     if (d.id === null) {
       const svg = this.host.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
       const scale = Number(this.viewBox().split(' ')[2]) / (svg.getBoundingClientRect().width || 1);
-      this.pan.set({
-        x: d.ox - (event.clientX - d.x) * scale,
-        y: d.oy - (event.clientY - d.y) * scale,
-      });
+      this.panTo(d.ox - (event.clientX - d.x) * scale, d.oy - (event.clientY - d.y) * scale);
       return;
     }
     const p = this.point(event);

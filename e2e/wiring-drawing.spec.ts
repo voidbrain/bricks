@@ -73,7 +73,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     const demo = await open(page, 390);
     const swipe = async (at: string) => {
       const board = page.locator(`[data-testid="variant-preview"] ${at} svg.bx-wiring-board-board`);
-      await board.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await board.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
       const box = (await board.boundingBox())!;
       const before = await page.evaluate(() => scrollY);
       const touch = await context.newCDPSession(page);
@@ -85,8 +85,8 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
       return (await page.evaluate(() => scrollY)) - before;
     };
     await expect(demo).toBeVisible();
-    expect(await swipe('[data-testid="wiring-drawing-phone"]')).toBeGreaterThan(100);
     expect(await swipe('[data-testid="wiring-board"]')).toBe(0);
+    expect(await swipe('[data-testid="wiring-drawing-phone"]')).toBeGreaterThan(100);
     await context.close();
   });
 
