@@ -193,6 +193,7 @@ import { CatalogueState } from '../catalogue-state';
       </p>
       <bx-work-graph
         #areaGraph
+        data-testid="work-graph-area-graph"
         [label]="'Work by area (' + key() + ')'"
         [nodes]="s.workGraphAreaNodes"
         [edges]="s.workGraphAreaEdges"
