@@ -1,4 +1,4 @@
-import type { RiverBatch } from '@voidbrain/bricks/components';
+import type { BatchBandStep, RiverBatch } from '@voidbrain/bricks/components';
 
 export const LIVE_QUEUES = ['Queue A', 'Queue B', 'Queue C', 'Queue D'] as const;
 
@@ -27,9 +27,9 @@ export const LIVE_BATCHES: readonly RiverBatch[] = LIVE_QUEUES.flatMap((queue, q
       start,
       time: at.slice(11, 16),
       day: `${Number(at.slice(8, 10))} Jan`,
-      steps: Array.from({ length: 10 }, (_, n) => ({
+      steps: Array.from({ length: 10 }, (_, n): BatchBandStep => ({
         id: `S-${100 * (q + 1) + 10 * i + n}`,
-        state: i || n > 3 ? 'waiting' : n < 3 ? 'done' : 'running',
+        state: i || n > 3 ? 'todo' : n < 3 ? 'done' : 'running',
       })),
       dependsOn: [
         ...(i % 2 ? [id(q, i - 1)] : []),
