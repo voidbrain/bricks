@@ -11,6 +11,7 @@ import { CatalogueState } from '../catalogue-state';
   template: `
     <h3>River what-if</h3>
     <bx-river
+      [allLines]="true"
       data-testid="river-whatif"
       [queues]="['Queue A', 'Queue B', 'Queue C']"
       [batches]="s.riverWhatIfBatches"

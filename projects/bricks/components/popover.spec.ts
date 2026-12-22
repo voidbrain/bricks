@@ -16,6 +16,9 @@ import { BxPopover } from './popover';
         <button type="button" class="inside">Newest first</button>
       </bx-popover>
     </span>
+    <div role="dialog" aria-modal="true" aria-label="Rename">
+      <button type="button" class="in-dialog">Save</button>
+    </div>
   `,
 })
 class Host {
@@ -64,6 +67,51 @@ describe('BxPopover', () => {
     expect(heard).toBe(0);
     q('.opener').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(heard).toBe(1);
+  });
+
+  // F-033-T44: an open panel hid the next controls focus went to, and Escape there did not close it.
+  it('closes when focus leaves its parent, and stays open while focus moves inside it', () => {
+    const { fixture, pop, q, open } = setup();
+    q('.opener').focus();
+    open();
+    q('.inside').focus();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(false);
+    // A press on its words focuses the panel, not something behind it.
+    expect(pop.getAttribute('tabindex')).toBe('-1');
+    q('.elsewhere').focus();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(true);
+    expect(document.activeElement).toBe(q('.elsewhere'));
+  });
+
+  // F-033-T44: a dialog opened from the panel gives the focus back to the panel's button when it closes.
+  it('stays open while focus or a click is in a modal dialog', () => {
+    const { fixture, pop, q, open } = setup();
+    open();
+    q('.inside').focus();
+    q('.in-dialog').focus();
+    q('.in-dialog').click();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(false);
+    q('.inside').focus();
+    q('.elsewhere').focus();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(true);
+  });
+
+  it('inside a dialog, still closes when focus or a click goes elsewhere in that dialog', () => {
+    const { fixture, pop, q, open } = setup();
+    q('.parent').parentElement!.setAttribute('aria-modal', 'true');
+    open();
+    q('.inside').focus();
+    q('.elsewhere').focus();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(true);
+    open();
+    q('.elsewhere').click();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(true);
   });
 
   it('closes on a click outside its parent, not on one inside', () => {

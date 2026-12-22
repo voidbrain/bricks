@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { LAYOUT_THEMES } from './layout-themes';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -76,7 +77,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
     await expect(table.getByRole('row')).toHaveCount(5);
     await expect(table.getByRole('button', { name: 'Remove row 4' })).toBeFocused();
 
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       expect(
         await axe(page, `section[data-bx-theme="${theme}"] [data-testid="edit-table"]`),
         theme,
@@ -89,7 +90,7 @@ test.describe('bx-edit-table (F-067-T01)', () => {
     // The variant preview alone (B-084-T02): on the whole page these eight runs pass CI's 120 s budget only some of
     // the time (edit-table and file-drop timed out on main and queue runs, 2026-12-17/19); the samples checked are the same.
     await page.goto('/?theme=variant');
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);

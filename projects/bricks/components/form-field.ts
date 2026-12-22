@@ -32,15 +32,20 @@ let nextFieldId = 0;
   `,
   styles: `
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
       min-inline-size: 0;
     }
     .bx-form-field-field,
     .bx-form-field-label {
       display: flex;
       flex-direction: column;
+      flex-grow: 1;
       gap: var(--bx-form-field-gap);
       min-inline-size: 0;
+    }
+    .bx-form-field-label {
+      justify-content: space-between;
     }
     .bx-form-field-text {
       color: var(--bx-form-field-label);

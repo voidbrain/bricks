@@ -4,9 +4,10 @@
   "parent": "B-091",
   "title": "Destroying a code-view diff leaves no Monaco error after dispose",
   "goal": "Destroying a code-view diff leaves no Monaco error after dispose",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test that destroys a diff view right after it renders fails first with the unhandled error; the fix (teardown order or waiting for the editor's pending work) makes ten coverage runs in a row exit 0; CI green"
+    "A test that destroys a diff view right after it renders fails first with the unhandled error; the fix (teardown order or waiting for the editor's pending work) makes ten coverage runs in a row exit 0; CI green",
+    "2026-12-22: implemented, failing test first; numbers in B-091's notes."
   ],
   "dependsOn": [],
   "resources": [
@@ -34,6 +35,10 @@
     {
       "pr": 553,
       "note": "recorded by the 2026-12-21 full audit"
+    },
+    {
+      "pr": 618,
+      "note": "recorded"
     }
   ],
   "areas": [
