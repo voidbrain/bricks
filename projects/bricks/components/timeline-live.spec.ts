@@ -95,6 +95,8 @@ function setup() {
     );
     f.detectChanges();
   };
+  // The browser reports the first size.
+  resized();
   scroll(list.scrollHeight);
   return { f, el, list, add, scroll, atEnd, latest, said, ticks, row, open, change, grow };
 }
@@ -175,6 +177,9 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
   it('notices a reader who scrolls up in the same frame as the jump to the end', () => {
     const { list, add, scroll, latest } = setup();
     const top = list.scrollTop;
+    // A smooth jump: the list is still where it was when the reader's wheel turns.
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    list.scrollTo = () => undefined;
     add(NEXT);
     list.dispatchEvent(new WheelEvent('wheel', { deltaY: -40 }));
     // One report for the jump down and the move up: lower than the last one, and short of the end.
