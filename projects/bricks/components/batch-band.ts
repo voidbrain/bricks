@@ -539,13 +539,17 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
       .bx-bb-meta {
         flex-wrap: wrap;
-        gap: 3px;
+        gap: 2px;
         font-size: var(--bx-font-size-xs);
         block-size: 1lh;
       }
       /* B-107: its own 2 px and the gap above, no more. */
       .bx-bb-time {
-        margin-inline-end: -5px;
+        margin-inline-end: -4px;
+      }
+      /* B-106: a card gives 2 px to the lines beside it; ten hours still fit. */
+      .bx-bb-head > * + * {
+        margin-inline-start: -1px;
       }
       .bx-bb-head > bx-badge {
         --bx-badge-padding: 0 3px;

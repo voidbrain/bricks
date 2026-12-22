@@ -5535,6 +5535,37 @@ test.describe('catalogue', () => {
     }
   });
 
+  // B-106 (𖣂 NERV at 1440 px, with its own font and IDs such as Q-04·2): the cards give 2 px to the lines beside them.
+  test('batch band: with every line on, ten hours left still stand beside the count, and the river does not scroll sideways @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const section = page.locator('section[data-bx-theme="base"]');
+    const river = section.locator('[data-testid="river-live-size"]');
+    await river.evaluate((e: HTMLElement) => {
+      e.style.inlineSize = '966px';
+      e.style.fontFamily = 'Arial';
+      for (const label of e.querySelectorAll('.bx-bb-label')) label.textContent = 'Q-04·2';
+    });
+    await section.locator('[data-live-lines]').click();
+    await expect(river.locator('.bx-rv-need').first()).toBeAttached();
+    const seen = await river.evaluate((el) => {
+      const area = el.querySelector('.bx-rv-scroll')!;
+      return {
+        sideways: area.scrollWidth - area.clientWidth,
+        lost: [...el.querySelectorAll('.bx-bb-hours')]
+          .filter(
+            (h) =>
+              h.getBoundingClientRect().top >
+              h.parentElement!.querySelector('.bx-bb-count')!.getBoundingClientRect().top + 2,
+          )
+          .map((h) => h.closest('[data-batch-id]')!.getAttribute('data-batch-id')),
+      };
+    });
+    expect(seen).toEqual({ sideways: 0, lost: [] });
+  });
+
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
   for (const theme of LAYOUT_THEMES)
     test(`river return lines (F-033-T55): from the card's edge to the batch's, in the gaps and over the now line, off every card and text; words at both ends, on a phone words only; axe in ${theme} @one-theme`, async ({
