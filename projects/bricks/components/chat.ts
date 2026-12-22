@@ -146,7 +146,8 @@ export class BxChat {
 /**
  * F-006-T09: a floating button in the page's corner that opens its projected content (a `bx-chat`) in a panel
  * anchored above it, a bottom sheet on a phone. The panel is a non-modal dialog: the page behind stays usable;
- * Escape or the button closes it and focus returns to the button. `[(open)]` lets the host open it.
+ * Escape or the button closes it and focus returns to the button. `[(open)]` lets the host open it. On a phone the
+ * sheet covers that button, so it has a Close button of its own (B-102).
  */
 @Component({
   selector: 'bx-chat-popover',
@@ -164,6 +165,11 @@ export class BxChat {
         [attr.aria-label]="panelLabel() || buttonLabel()"
         (keydown.escape)="close()"
       >
+        <div class="bx-chat-close-row">
+          <button type="button" class="bx-chat-close" [attr.aria-label]="closeLabel()" [attr.title]="closeLabel()" (click)="close()">
+            <bx-icon name="close" />
+          </button>
+        </div>
         <ng-content />
       </section>
     }
@@ -223,7 +229,37 @@ export class BxChat {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
+    .bx-chat-close-row {
+      display: none;
+    }
+    .bx-chat-close {
+      display: inline-grid;
+      place-items: center;
+      /* A finger's size at any pointer, which bx-icon-button has only for a coarse one. */
+      inline-size: 44px;
+      block-size: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--bx-control-radius);
+      background: none;
+      color: var(--bx-text);
+      cursor: pointer;
+    }
+    .bx-chat-close:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: calc(-1 * var(--bx-focus-width));
+    }
     @media (max-width: 479.98px) {
+      /* It stays at the top while a long chat scrolls under it. */
+      .bx-chat-close-row {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: flex-end;
+        margin-block-start: calc(-1 * var(--bx-space-3));
+        background: var(--bx-surface-raised);
+      }
       .bx-chat-panel {
         position: fixed;
         inset-inline: 0;
@@ -241,6 +277,8 @@ export class BxChatPopover {
   readonly buttonLabel = input.required<string>();
   /** The panel's name; the button's when empty. */
   readonly panelLabel = input('');
+  /** The name of the Close button a phone's bottom sheet has. */
+  readonly closeLabel = input('Close');
   /**
    * F-006-T24: the height in px of the page's own bottom panel (a bottom sheet, a docked detail panel). The button,
    * the open panel and the phone's bottom sheet sit that much higher, and the panel's max height shrinks by as much.
@@ -250,14 +288,15 @@ export class BxChatPopover {
   protected readonly panelId = `bx-chat-panel-${++nextChatId}`;
   private readonly fab = viewChild.required<ElementRef<HTMLButtonElement>>('fab');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private wasOpen = false;
+  /** Null until the first draw: a panel the page draws already open leaves the focus where it is (B-103). */
+  private wasOpen: boolean | null = null;
 
   constructor() {
     // Opening moves focus into the panel (its first field, else the panel itself), so a keyboard user starts there.
     afterRenderEffect(() => {
       const panel = this.panel()?.nativeElement;
       const open = this.open();
-      if (open && panel && !this.wasOpen) {
+      if (open && panel && this.wasOpen === false) {
         const field = panel.querySelector<HTMLElement>('input, textarea, select');
         (field ?? panel).focus();
       }
