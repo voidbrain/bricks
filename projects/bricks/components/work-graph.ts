@@ -293,6 +293,7 @@ const HOVER_GRACE_MS = 150;
                     class="bx-wg-card"
                     size="full"
                     [item]="stepCard(p.node, p.index)"
+                    [ariaLabel]="p.node.ariaLabel ?? null"
                     [selected]="isSelected(p.node.id)"
                     [selectable]="selectable()"
                     [menu]="menu()"
@@ -385,6 +386,7 @@ const HOVER_GRACE_MS = 150;
                                 class="bx-wg-card"
                                 size="full"
                                 [item]="stepCard(n, n.rank - 1)"
+                                [ariaLabel]="n.ariaLabel ?? null"
                                 [selected]="isSelected(n.id)"
                                 [selectable]="selectable()"
                                 [menu]="menu()"
@@ -471,6 +473,7 @@ const HOVER_GRACE_MS = 150;
                       type="button"
                       class="bx-wg-tm-head"
                       [attr.data-group]="g.key"
+                      [style.block-size.%]="(g.head / g.height) * 100"
                       [title]="g.key"
                       (click)="treemapPath.set([...treemapPath(), g.key])"
                     >
@@ -507,6 +510,7 @@ const HOVER_GRACE_MS = 150;
                 class="bx-wg-card"
                 size="box"
                 [item]="treemapCard(r.node, r.tone)"
+                [ariaLabel]="r.node.ariaLabel ?? null"
                 (open)="nodeOpen.emit($event)"
               />
             </div>
@@ -522,6 +526,7 @@ const HOVER_GRACE_MS = 150;
                 <bx-step-card
                   size="row"
                   [item]="listCard(row.node)"
+                  [ariaLabel]="row.node.ariaLabel ?? null"
                   (open)="nodeOpen.emit($event)"
                 />
                 <span class="bx-wg-item-meta">
@@ -546,6 +551,7 @@ const HOVER_GRACE_MS = 150;
               <bx-step-card
                 size="row"
                 [item]="listCard(row.node)"
+                [ariaLabel]="row.node.ariaLabel ?? null"
                 (open)="nodeOpen.emit($event)"
               />
               <span class="bx-wg-item-meta">

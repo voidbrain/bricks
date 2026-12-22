@@ -116,6 +116,12 @@ export interface TableColumn {
   readonly hint?: string;
   /** B-046-T01: the one column whose text wraps (a title or description) and takes the remaining width; every other cell stays on one line. */
   readonly wrap?: boolean;
+  /** F-003-T12: the column's cells and action labels never break, whatever the table's width; a narrow table scrolls. */
+  readonly nowrap?: boolean;
+  /** F-003-T12: the column is the row's title: its cells draw in primary text at a medium weight. */
+  readonly emphasis?: boolean;
+  /** F-003-T12: the column is secondary: its cells draw in muted text. */
+  readonly muted?: boolean;
   /** B-047-T01: the column holding the host's own order (a rank number): shown, sortable, and the default sort, ascending before any click and after a header's third click. */
   readonly order?: boolean;
   /**
@@ -200,6 +206,7 @@ function tokenColor(token: string | undefined): string | null {
                 scope="col"
                 [attr.aria-sort]="ariaSort(column)"
                 [attr.data-wrap]="column.wrap ? '' : null"
+                [attr.data-emphasis]="column.emphasis ? '' : null"
                 [attr.data-tip-hidden]="tipHidden() === column.id ? '' : null"
                 [style.text-align]="column.align ?? 'start'"
                 (mouseenter)="tipOpen.set(column.icon ? column.id : null)"
@@ -250,6 +257,9 @@ function tokenColor(token: string | undefined): string | null {
               @for (column of columns(); track column.id) {
                 <td
                   [attr.data-wrap]="column.wrap ? '' : null"
+                  [attr.data-nowrap]="column.nowrap ? '' : null"
+                  [attr.data-emphasis]="column.emphasis ? '' : null"
+                  [attr.data-muted]="column.muted ? '' : null"
                   [style.text-align]="column.align ?? 'start'"
                 >
                   @let cell = row.cells[column.id];
@@ -491,6 +501,19 @@ function tokenColor(token: string | undefined): string | null {
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    /* F-003-T12: an explicit nowrap column never breaks, even beside a wrap column's rules. */
+    td[data-nowrap] {
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+    /* F-003-T12: the row's title column in primary text at a medium weight; a muted column in muted text. */
+    td[data-emphasis] {
+      color: var(--bx-text);
+      font-weight: var(--bx-font-weight-medium);
+    }
+    td[data-muted] {
+      color: var(--bx-text-muted);
+    }
     thead th {
       color: var(--bx-data-table-header-fg);
       font-size: var(--bx-font-size-sm);
@@ -709,6 +732,8 @@ function tokenColor(token: string | undefined): string | null {
       background: var(--bx-surface-raised);
       color: var(--bx-text);
       font-size: var(--bx-font-size-xs);
+      /* F-003-T12: an action's label breaks never; the button wraps as a whole in the cell. */
+      white-space: nowrap;
       cursor: pointer;
     }
     .bx-data-table-action[data-tone='accent'] {

@@ -22,6 +22,18 @@ test('the lockfile root entry says 0.0.0 too', () => {
   assert.equal(lock.packages[''].version, '0.0.0');
 });
 
+// B-089: bricks has no routing (AGENTS.md, "Bricks is UI only") and nothing imports the router.
+test('neither the root manifest nor the lockfile names @angular/router', () => {
+  for (const file of ['package.json', 'package-lock.json']) {
+    const lines = readFileSync(join(root, file), 'utf8').split('\n');
+    assert.deepEqual(
+      lines.filter((line) => line.includes('@angular/router')),
+      [],
+      file,
+    );
+  }
+});
+
 // CI writes a CycloneDX SBOM of the root (npm sbom), which needs a version: without one it fails with EINVALIDPURLTYPE.
 test('npm can still write the SBOM of the root', () => {
   const sbom = JSON.parse(

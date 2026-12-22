@@ -9,7 +9,8 @@
     "𖣂 NERV:F-207-T01 (review of NERV PR #2079, 2026-12-19) needs an owner step's 'To paste' code blocks on that step's row in the calendar session's panel; bx-group-panel takes rows as StepCardItem only, with no place for row content, so NERV shows them under the whole panel",
     "A row can carry an expandable detail the host fills (a content slot or template keyed by step id, or an optional detail field), closed by default, inside the row's width and scrolling sideways within itself on a 320 px phone; nothing changes for a row without one",
     "Unit spec committed failing first (detail shown on its row, closed by default, a row without one unchanged); axe; the catalogue shows it",
-    "2026-12-21, kept implemented (closing sweep): merged on green CI (#548) but in no release tag yet (after v0.38.0); closes with the release that carries it"
+    "2026-12-21, kept implemented (closing sweep): merged on green CI (#548) but in no release tag yet (after v0.38.0); closes with the release that carries it",
+    "2026-12-21: ships in the 0.39.0 release, PR #574."
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 574,
+      "note": "0.39.0 release"
     }
   ],
   "areas": [
