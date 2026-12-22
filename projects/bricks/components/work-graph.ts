@@ -7,6 +7,7 @@ import {
   computed,
   effect,
   inject,
+  Injector,
   input,
   linkedSignal,
   model,
@@ -23,6 +24,7 @@ import {
   layoutTreeRows,
   layoutTreemap,
   foldWorkGraphAreas,
+  workGraphCycle,
   layoutTreemapLevel,
   layoutWorkGraph,
   workGraphAreaLegend,
@@ -289,6 +291,7 @@ const HOVER_GRACE_MS = 150;
                 @if (graph().heads.get(p.node.id); as h) {
                   <div
                     class="bx-wg-node"
+                    part="node"
                     [attr.data-node-id]="p.node.id"
                     [style.left.px]="p.x"
                     [style.top.px]="p.y"
@@ -300,7 +303,8 @@ const HOVER_GRACE_MS = 150;
                       class="bx-wg-fold-head"
                       [attr.data-count]="h.count"
                       aria-expanded="false"
-                      (click)="toggleArea(h.area)"
+                      (click)="openArea(h.area)"
+                      (keydown)="arrowKey($event, idx)"
                     >
                       <bx-icon name="chevron-right" />
                       <span>{{ h.area }} · {{ h.count }} {{ h.count === 1 ? words().step : words().steps }}</span>
@@ -337,7 +341,7 @@ const HOVER_GRACE_MS = 150;
                   <bx-step-card
                     class="bx-wg-card"
                     size="full"
-                    [item]="stepCard(p.node, p.index)"
+                    [item]="stepCard(p.node, queuePlace(p.node.id) ?? p.index)"
                     [ariaLabel]="p.node.ariaLabel ?? null"
                     [selected]="isSelected(p.node.id)"
                     [selectable]="selectable()"
@@ -699,7 +703,7 @@ const HOVER_GRACE_MS = 150;
           [lineFrom]="words().lineFrom"
           [lineTo]="words().lineTo"
           [toneWords]="toneWords()"
-          (lineSelect)="lineSelect.emit($event)"
+          (lineSelect)="selectLine($event)"
         />
       </svg>
     </ng-template>
@@ -1174,6 +1178,34 @@ export class BxWorkGraph {
     this.foldedAreas.update((f) => (f.includes(area) ? f.filter((a) => a !== area) : [...f, area]));
   }
 
+  /** Opens a folded area from its head; the head goes, so focus moves to the area's first step. */
+  protected openArea(area: string): void {
+    const first = this.queueOrder().find((n) => n.area === area);
+    this.toggleArea(area);
+    if (first) afterNextRender(() => this.focusNode(first.id), { injector: this.injector });
+  }
+
+  /** Every step in queue order, folded or not: what a card's number and its move ends count while an area is folded. */
+  private readonly queueOrder = computed(() =>
+    [...this.nodes()].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id)),
+  );
+  private readonly queuePlaces = computed(
+    () => new Map(this.queueOrder().map((n, i) => [n.id, i] as const)),
+  );
+
+  /** A card's place in the queue while an area is folded; undefined when the layout's own index already says it. */
+  protected queuePlace(id: string): number | undefined {
+    return this.graph().heads.size && this.layoutMode() === 'queue'
+      ? this.queuePlaces().get(id)
+      : undefined;
+  }
+
+  /** A line to a folded area stands for several steps: it selects nothing, and no head id leaves the graph. */
+  protected selectLine(line: { from: string; to: string }): void {
+    const { heads } = this.graph();
+    if (!heads.has(line.from) && !heads.has(line.to)) this.lineSelect.emit(line);
+  }
+
   /** F-017-T28: fold every area of the graph. */
   foldAll(): void {
     this.foldedAreas.set(this.areaList().map((a) => a.area));
@@ -1225,10 +1257,14 @@ export class BxWorkGraph {
 
   /** Open cards in queue order: the first cannot move earlier, the last cannot move later. */
   private readonly openOrder = computed(() =>
-    [...this.layout().nodes]
-      .filter((p) => p.node.state !== 'done')
-      .sort((a, b) => a.index - b.index)
-      .map((p) => p.node.id),
+    this.graph().heads.size
+      ? this.queueOrder()
+          .filter((n) => n.state !== 'done')
+          .map((n) => n.id)
+      : [...this.layout().nodes]
+          .filter((p) => p.node.state !== 'done')
+          .sort((a, b) => a.index - b.index)
+          .map((p) => p.node.id),
   );
 
   protected canMove(id: string, direction: 'earlier' | 'later'): boolean {
@@ -1363,10 +1399,12 @@ export class BxWorkGraph {
         (p) =>
           p.x <= w.right && p.x + p.width >= w.left && p.y <= w.bottom && p.y + p.height >= w.top,
       )
-      .map((p) => p.node.id);
+      .map((p) => p.node.id)
+      .filter((id) => !this.graph().heads.has(id));
   });
   private lastVisibleKey: string | null = null;
 
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -1428,7 +1466,9 @@ export class BxWorkGraph {
   }
   protected readonly allProblems = computed(() => {
     const out = [...this.problems()];
-    const cyc = this.layout().cycle;
+    const cyc = this.graph().heads.size
+      ? workGraphCycle(this.nodes(), this.edges())
+      : this.layout().cycle;
     if (cyc) out.push({ kind: 'cycle', message: `${this.words().cycle}: ${cyc.join(' -> ')}` });
     return out;
   });
@@ -1448,8 +1488,10 @@ export class BxWorkGraph {
   /** The focused card's chain: what it needs (upstream) and what waits on it (downstream), from the kept focus or hover. */
   protected readonly roles = computed(() => {
     const roles = new Map<string, WorkGraphRole>();
-    const focus = this.focus() ?? this.hovered();
-    if (!focus) return roles;
+    const kept = this.focus() ?? this.hovered();
+    if (!kept) return roles;
+    const { edges, headOf } = this.graph();
+    const focus = headOf.get(kept) ?? kept;
     roles.set(focus, 'focus');
     for (const [role, from, to] of [
       ['needs', 'to', 'from'],
@@ -1457,7 +1499,7 @@ export class BxWorkGraph {
     ] as const) {
       const queue = [focus];
       for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
-        for (const e of this.edges()) {
+        for (const e of edges) {
           if (e[from] === id && !roles.has(e[to])) {
             roles.set(e[to], role);
             queue.push(e[to]);
@@ -1589,7 +1631,8 @@ export class BxWorkGraph {
           p.y < box.y + box.height &&
           p.y + p.height > box.y,
       )
-      .map((p) => p.node.id);
+      .map((p) => p.node.id)
+      .filter((id) => !this.graph().heads.has(id));
     this.lassoSelect.emit({ ids, add: ev.shiftKey });
   }
 
@@ -1649,14 +1692,15 @@ export class BxWorkGraph {
     const mode = this.layoutMode();
     const target = this.host.querySelector<HTMLElement>(
       this.display() === 'draw' && (mode === 'queue' || mode === 'situation' || mode === 'matrix')
-        ? `:is(.bx-wg-node, .bx-wg-cell-item)[data-node-id="${escaped}"] .bx-wg-title`
+        ? `:is(.bx-wg-node, .bx-wg-cell-item)[data-node-id="${escaped}"] :is(.bx-wg-title, .bx-wg-fold-head)`
         : `[data-node-id="${escaped}"] button`,
     );
     target?.focus();
   }
 
-  /** Brings a step's card, tile or row into view and focuses it. */
-  scrollTo(id: string): void {
+  /** Brings a step's card, tile or row into view and focuses it; a step in a folded area, its area's head. */
+  scrollTo(step: string): void {
+    const id = (this.display() === 'draw' && this.graph().headOf.get(step)) || step;
     const el = this.host.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]`);
     if (!el) return;
     if (typeof el.scrollIntoView === 'function') {
@@ -1665,7 +1709,7 @@ export class BxWorkGraph {
     this.focusNode(id);
   }
 
-  private readonly nodesById = computed(() => new Map(this.nodes().map((n) => [n.id, n])));
+  private readonly nodesById = computed(() => new Map(this.graph().nodes.map((n) => [n.id, n])));
 
   /** F-017-T27: a node's name in move and line names: the host's short name, else its id. */
   protected nameOf(node: WorkGraphNode): string {
@@ -1769,7 +1813,10 @@ export class BxWorkGraph {
   }
 
   protected onKey(ev: KeyboardEvent, idx: number, id: string): void {
-    if (this.menuKey(ev, id)) return;
+    if (!this.menuKey(ev, id)) this.arrowKey(ev, idx);
+  }
+
+  protected arrowKey(ev: KeyboardEvent, idx: number): void {
     const nodes = this.layout().nodes;
     const cols = this.layout().columns;
     const delta =
@@ -1789,7 +1836,9 @@ export class BxWorkGraph {
     if (!nextId) return;
     const stage = (ev.currentTarget as Element | null)?.closest('.bx-wg-stage');
     stage
-      ?.querySelector<HTMLButtonElement>(`[data-node-id="${CSS.escape(nextId)}"] .bx-wg-title`)
+      ?.querySelector<HTMLButtonElement>(
+        `[data-node-id="${CSS.escape(nextId)}"] :is(.bx-wg-title, .bx-wg-fold-head)`,
+      )
       ?.focus();
   }
 

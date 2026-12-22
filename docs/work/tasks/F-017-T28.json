@@ -36,7 +36,7 @@
   "prs": [
     {
       "pr": 436,
-      "note": "implemented; adopted from queue/by-1215 alone; review 2026-12-17 asked for changes, code not landed"
+      "note": "implemented; adopted from queue/by-1215 alone; review 2026-12-17 asked for changes, made 2026-12-22; code not landed"
     },
     {
       "pr": 468,

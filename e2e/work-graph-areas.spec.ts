@@ -3,14 +3,10 @@ import { expect, test } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
 
 test.describe('bx-work-graph area folds (F-017-T28)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
-  });
-
   test('an area folds into one head that keeps its steps counted and opens again, by click and keyboard', async ({
     page,
   }) => {
+    await page.goto('/?theme=base');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="work-graph-areas"]');
     await demo.scrollIntoViewIfNeeded();
     const bar = demo.getByRole('group', { name: 'Areas' });
@@ -31,12 +27,15 @@ test.describe('bx-work-graph area folds (F-017-T28)', () => {
     await page.keyboard.press('Enter');
     await expect(library).toHaveAttribute('aria-expanded', 'true');
     await expect(demo.locator('.bx-wg-node[data-node-id="A-01"]')).toBeVisible();
+    // The head is gone: focus is on the area's first step, not lost to the page.
+    await expect(demo.locator('.bx-wg-node[data-node-id="A-01"] .bx-wg-title')).toBeFocused();
   });
 
   test("the host's Collapse all folds every area and Expand all opens them, no step hidden; axe in every theme", async ({
     page,
   }) => {
     for (const theme of THEMES) {
+      await page.goto(`/?theme=${theme}`);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="work-graph-areas"]`,
       );
