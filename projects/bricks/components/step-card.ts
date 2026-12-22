@@ -681,15 +681,15 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       font-size: var(--bx-font-size-xs);
       color: var(--bx-text-muted);
     }
-    /* F-033-T33: the state word keeps its place; a meta too long for the card is cut inside it. */
-    /* B-077-T01: a state word too long is cut too, and leaves room for a short meta (hours, finish). */
+    /* B-077-T01: each is as wide as its words; when both do not fit, the state word keeps up to 60% and the meta 40%. */
     .bx-sc-two .bx-sc-row-state {
-      flex: none;
-      max-inline-size: max(60%, 100% - 9rem);
+      flex: 3 1 0;
+      max-inline-size: max-content;
       white-space: nowrap;
     }
     .bx-sc-two .bx-sc-meta-text {
-      flex: 0 1 auto;
+      flex: 2 1 0;
+      max-inline-size: max-content;
       margin-inline-start: auto;
       white-space: nowrap;
     }

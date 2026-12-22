@@ -4,7 +4,7 @@
   "parent": "B-077",
   "title": "A step card's meta line runs past the card's edge",
   "goal": "A step card's meta line runs past the card's edge",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "A failing spec first: the meta line stays inside the card (wraps or ellipsis with the full text in its title), en and it, at 390 and 1440 px"
   ],
