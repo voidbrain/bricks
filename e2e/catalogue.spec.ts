@@ -4694,6 +4694,89 @@ test.describe('catalogue', () => {
     expect(from.height).toBeGreaterThan(30);
   });
 
+  // F-033-T54 (compact look the owner approved 2026-12-22): the host keeps what is stacked.
+  for (const theme of THEMES)
+    test(`river compact (F-033-T54): Stack all folds batches, landers and trains and moves nothing in view; the buttons on the title lines, the hours left whole; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-fit"]`;
+      const river = page.locator(`${at} bx-river`);
+      // A short area, so it has room to keep its place in both looks.
+      await river.evaluate((el) =>
+        (el as HTMLElement).style.setProperty('--bx-river-max-height', '420px'),
+      );
+      await river.scrollIntoViewIfNeeded();
+      const area = river.locator('.bx-rv-scroll');
+      const now = () =>
+        area.evaluate(
+          (el) =>
+            el.querySelector('.bx-rv-now')!.getBoundingClientRect().top -
+            el.getBoundingClientRect().top,
+        );
+      /** Every button on its card's title line, a 24 px target, over no word; the hours left not cut. */
+      const heads = () =>
+        river.evaluate((el) =>
+          [...el.querySelectorAll('.bx-lb-card:not([data-empty]), bx-batch-band')].map((card) => {
+            const rect = (n: Element) => n.getBoundingClientRect();
+            const b = rect(card.querySelector('.bx-lb-stack, .bx-bb-stack-toggle')!);
+            const name = rect(card.querySelector('.bx-lb-name, .bx-bb-label')!);
+            const meta = card.querySelector('.bx-lb-meta, .bx-bb-meta')!;
+            const whole = card.querySelector('.bx-bb-hours, .bx-lb-time');
+            return (
+              b.width >= 24 &&
+              b.height >= 24 &&
+              b.right <= rect(card).right &&
+              Math.abs((b.top + b.bottom - name.top - name.bottom) / 2) <= 2.5 &&
+              b.left >= rect(meta).right - 0.5 &&
+              (!whole || rect(whole).right <= rect(meta).right + 0.5)
+            );
+          }),
+        );
+      const axe = async () => {
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+        ).toEqual([]);
+      };
+      expect(await heads()).not.toContain(false);
+      // Further down than the board gets shorter, so the area has room to keep its place.
+      await area.evaluate((el) => (el.scrollTop = 220));
+      await page.waitForTimeout(100);
+      const board = river.locator('bx-landing-board');
+      const tall = (await board.boundingBox())!.height;
+      const all = page.locator(`section[data-bx-theme="${theme}"] [data-stack-all]`);
+      let y = await now();
+      await all.evaluate((b: HTMLElement) => b.click());
+      await expect(river.locator('.bx-lb-chip')).toHaveCount(7);
+      expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
+      expect((await board.boundingBox())!.height).toBeLessThan(tall - 60);
+      await expect(river.locator('.bx-bb-stack')).toHaveCount(0);
+      expect(await heads()).not.toContain(false);
+      // Of a train only what failed: its PR and the check, linked.
+      await expect(river.locator('.bx-lb-train .bx-lb-row')).toHaveCount(1);
+      await expect(river.getByRole('link', { name: 'browser 3 opens in a new tab' })).toBeVisible();
+      await axe();
+      // One card by its own button, which stays under the pointer and keeps the focus.
+      const one = river.getByRole('button', { name: 'Stack Red lander' });
+      await one.click();
+      await expect(one).toHaveAttribute('aria-pressed', 'true');
+      await expect(one).toBeFocused();
+      await expect(river.locator('.bx-lb-chip')).toHaveCount(4);
+      for (const chips of [7, 0]) {
+        await area.evaluate((el) => (el.scrollTop = 260));
+        await page.waitForTimeout(100);
+        y = await now();
+        await all.evaluate((b: HTMLElement) => b.click());
+        await expect(river.locator('.bx-lb-chip')).toHaveCount(chips);
+        expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
+      }
+    });
+
   // B-096 (owner, 2026-12-22, on the live River): the past loaded late pushed the now line down.
   test.describe('river keeps the place (B-096)', () => {
     const open = async (page: Page, width: number) => {
@@ -5006,15 +5089,19 @@ test.describe('catalogue', () => {
         await expect(b7.locator('.bx-bb-stack-toggle')).toHaveAttribute('aria-pressed', 'true');
         const a14Toggle = a14.locator('.bx-bb-stack-toggle');
         await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
-        // Owner 2026-12-14: the toggle sits inside the band, below its last line, never on its edge or over a line.
+        // F-033-T54 (deliberate change, owner 2026-12-22): the toggle stands on the title line, at the end of the head,
+        // over none of its words.
         for (const band of [b7, a14]) {
           const box = (await band.locator('.bx-bb-frame').boundingBox())!;
           const toggle = (await band.locator('.bx-bb-stack-toggle').boundingBox())!;
-          expect(toggle.y + toggle.height).toBeLessThanOrEqual(box.y + box.height);
+          const label = (await band.locator('.bx-bb-label').boundingBox())!;
+          const meta = (await band.locator('.bx-bb-meta').boundingBox())!;
+          expect(toggle.y).toBeGreaterThanOrEqual(box.y);
           expect(toggle.x + toggle.width).toBeLessThanOrEqual(box.x + box.width);
-          const above = band.locator('.bx-bb-frame > :not(.bx-bb-stack-toggle)').last();
-          const last = (await above.boundingBox())!;
-          expect(toggle.y).toBeGreaterThanOrEqual(last.y + last.height - 0.5);
+          expect(toggle.x).toBeGreaterThanOrEqual(meta.x + meta.width);
+          expect(
+            Math.abs(toggle.y + toggle.height / 2 - label.y - label.height / 2),
+          ).toBeLessThanOrEqual(2);
         }
         await a14Toggle.click();
         await expect(a14Toggle).toHaveAttribute('aria-pressed', 'true');

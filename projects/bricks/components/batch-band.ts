@@ -178,9 +178,9 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           <!-- F-033-T54: with less room the start time gives way first, then the count, never the hours left. -->
           <span class="bx-bb-meta">
             @if (batch().time; as time) {
-              <span class="bx-bb-time">{{ time }}</span>&ngsp;
+              <span class="bx-bb-time">{{ time }} ·</span>&ngsp;
             }
-            <span class="bx-bb-count">{{ batch().time ? '· ' : '' }}{{ doneText() }}</span>
+            <span class="bx-bb-count">{{ doneText() }}</span>
             @if (hoursText(); as hours) {
               &ngsp;<span class="bx-bb-hours"
                 >· <span [attr.data-short]="batch().hoursLeft + ' ' + words().hours"><span>{{ hours }}</span></span></span
@@ -432,8 +432,15 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-hours {
       flex: none;
     }
-    /* In a narrow column "3 h"; the band's name says "3 h left". */
+    /* In a narrow column the count and "3 h": the river's rail shows the start, the band's name says it all. */
     @container (max-width: 14.5rem) {
+      /* Clipped to the blank side of its first digit, not removed: the words drawn stay a part of the button's name,
+         in its order (a box under 2 px counts as not drawn). */
+      .bx-bb-time {
+        flex: 0 0 2px;
+        margin-inline-end: calc(-1 * var(--bx-space-1) - 2px);
+        text-overflow: clip;
+      }
       .bx-bb-hours [data-short]::before {
         content: attr(data-short);
       }

@@ -596,6 +596,12 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       gap: var(--bx-space-1);
       min-inline-size: 0;
     }
+    .bx-lb-train .bx-lb-meta {
+      gap: 2px;
+    }
+    .bx-lb-head:has(.bx-lb-stack) {
+      align-items: center;
+    }
     .bx-lb-checks,
     .bx-lb-why {
       overflow: hidden;
@@ -1106,9 +1112,10 @@ export class BxLandingBoard {
     return word.replace('{count}', String(failed));
   }
 
-  /** The counted checks on a narrow card: "12/14". */
+  /** The checks on a narrow card: "12/14", or "✗ 1" with one failed. */
   protected checksShort(t: LandingTrain): string | null {
-    return this.counted(t) ? `${this.passedJobs(t)}/${t.jobs!.length}` : null;
+    if (this.counted(t)) return `${this.passedJobs(t)}/${t.jobs!.length}`;
+    return t.failedChecks?.length ? `✗ ${t.failedChecks.length}` : null;
   }
 
   protected trainWord(t: LandingTrain): string {

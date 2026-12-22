@@ -231,6 +231,12 @@ const GREEN: LandingLander = {
     </div>
     <h4>Beside a panel</h4>
     <!-- F-033-T52: the queues' columns and gaps shrink before the river scrolls sideways. -->
+    <!-- F-033-T54: the host keeps which batches, landers and trains are drawn in full, and switches them all. -->
+    <p class="hint">
+      <button type="button" data-stack-all [attr.aria-pressed]="stacked().length > 0" (click)="toggleAll()">
+        Stack all
+      </button>
+    </p>
     <div class="river-fit" data-testid="river-fit">
       <bx-river
         [queues]="queues"
@@ -239,10 +245,18 @@ const GREEN: LandingLander = {
         [pool]="pool"
         nowLabel="now 11:00"
         nowTime="11:00"
-        [stacked]="true"
+        [stacked]="stacked()"
+        (stackToggle)="toggle($event)"
         [labels]="{ done: '' }"
       >
-        <bx-landing-board bx-river-landing [landers]="landers" [headingLevel]="5" />
+        <bx-landing-board
+          bx-river-landing
+          [landers]="landers"
+          [headingLevel]="5"
+          stackable
+          [stacked]="stacked()"
+          (stackToggle)="toggle($event)"
+        />
       </bx-river>
       <bx-card heading="Plan" [headingLevel]="5" quiet>A panel of 320 px.</bx-card>
     </div>
@@ -301,6 +315,17 @@ export class CatRiverLandingBoardSection {
   );
   protected readonly landers = [RED, BLUE, GREEN];
   protected readonly one = [BLUE];
+  private readonly cards = [
+    ...this.fitBatches.map((b) => b.id),
+    ...this.landers.flatMap((l) => [l.id, ...l.trains.map((t) => t.id)]),
+  ];
+  protected readonly stacked = signal<readonly string[]>(this.cards);
+  protected toggle(id: string): void {
+    this.stacked.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  }
+  protected toggleAll(): void {
+    this.stacked.update((ids) => (ids.length ? [] : this.cards));
+  }
   protected readonly latePast = signal(false);
   protected readonly lateMore = signal(false);
   protected readonly lateLanders = signal(false);
@@ -333,6 +358,8 @@ export class CatRiverLandingBoardSection {
       label: 'Train #963',
       state: 'passed',
       landed: true,
+      mark: '🍎',
+      project: 'Red lander',
       prs: [{ label: '#961', state: 'passed', merged: true }],
     },
     ...RED.trains,
