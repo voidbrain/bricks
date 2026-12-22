@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-101-T01",
+  "parent": "B-101",
+  "title": "A surface image address with a backslash or a leading control character can load a picture from another site",
+  "goal": "An image address a model sends in a surface stays on the page's own site unless the host allows another",
+  "status": "implemented",
+  "acceptance": [
+    "With the default pattern `/\\host/a`, `\\\\host/a`, an address with a control character and `//host/a` are refused by the validator, in the image-choice card and in the JSON schema's pattern; a failing test comes first",
+    "One helper checks every image field of a surface: no backslash, space or control character ever, the pattern, and an address without a scheme resolves to the page's own origin, also with a host's own wider pattern",
+    "Addresses that worked still do: `/api/photos/c1`, `images/c1.png`, and a `data:` image when the host's pattern allows it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-101-image-address.md",
+    "docs/work/records/B-101.md",
+    "docs/work/tasks/B-101-T01.json",
+    "projects/bricks/contract/surface.spec.ts",
+    "projects/bricks/contract/surface.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 625,
+      "note": "recorded"
+    }
+  ]
+}
