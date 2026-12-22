@@ -70,6 +70,30 @@ describe('bx-floating-panel (F-056-T01)', () => {
     expect(f.componentInstance.min()).toBe(false);
   });
 
+  // F-056-T04: no click follows a pointercancel, so the next one is the keyboard's (Enter or Space on the button).
+  it('after a cancelled drag, the next key on the title bar minimises the panel', () => {
+    const { f, panel, title } = render();
+    title.dispatchEvent(pointer('pointerdown', 100, 100));
+    title.dispatchEvent(pointer('pointermove', 150, 130));
+    title.dispatchEvent(pointer('pointercancel', 150, 130));
+    title.click();
+    f.detectChanges();
+    expect(panel.style.left).toBe('90px');
+    expect(f.componentInstance.min()).toBe(true);
+  });
+
+  it('the title button names the body it controls and tells that arrow keys move the panel (F-056-T04)', () => {
+    const { panel, title } = render();
+    const body = panel.querySelector('.bx-fp-body')!;
+    expect(body.id).not.toBe('');
+    expect(title.getAttribute('aria-controls')).toBe(body.id);
+    const hintId = title.getAttribute('aria-describedby');
+    expect(hintId).toBeTruthy();
+    expect(panel.querySelector(`#${hintId}`)?.textContent?.trim()).toBe(
+      'Arrow keys move the panel, with Shift in larger steps.',
+    );
+  });
+
   it('a press that moves less than 4 px is still a click', () => {
     const { f, title } = render();
     title.dispatchEvent(pointer('pointerdown', 100, 100));
