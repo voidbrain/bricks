@@ -19,7 +19,6 @@ import {
   type BoardOp,
   type BoardSurface,
   type BoardVersion,
-  type BoardSide,
   type BoardLinkColor,
   type BoardLinkStyle,
   BOARD_LIMITS,
