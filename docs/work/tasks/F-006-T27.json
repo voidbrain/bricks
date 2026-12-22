@@ -4,12 +4,13 @@
   "parent": "F-006",
   "title": "Compact bx-card that stretches to its row, and a 44 px bx-button for touch",
   "goal": "Compact bx-card that stretches to its row, and a 44 px bx-button for touch",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Compact: `bx-card` takes a compact size: heading, meta and body with small padding, so a card with a heading and badge, two lines of text and a row of `sm` buttons is about 118 px high in the Plain theme (226 px today), without the page setting card tokens",
     "Stretch: cards in one grid row have the same height, set by the tallest, with a last row (buttons) at the bottom; today `fill` needs a fixed height and collapses to its border in an automatic grid row (measured in the drawing of nerv:F-265)",
     "Touch: `bx-button` offers a 44 px high target for phones (`md` is 36 px, `sm` 24 px)",
-    "Every theme and mode, 320 px without overflow, long Italian words wrap; a card without the new inputs looks as before (existing tests unchanged); catalogue examples, style guide and changelog in the same change"
+    "Every theme and mode, 320 px without overflow, long Italian words wrap; a card without the new inputs looks as before (existing tests unchanged); catalogue examples, style guide and changelog in the same change",
+    "Built and measured 2026-12-22 in the catalogue: at 390 px the sample card (heading, badge, two lines, `sm` buttons) is 112 px high in every theme, light and dark; three cards of one row are 133 px each at 1440 px; nothing overflows at 320 px; axe finds nothing in the five themes in light and dark. Compared with nerv docs/design/F-265/apps-1440.png and apps-390.png: same head, lines and button row; on the phone the page itself puts its `lg` button beside the text"
   ],
   "dependsOn": [],
   "resources": [
