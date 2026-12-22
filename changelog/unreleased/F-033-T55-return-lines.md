@@ -10,4 +10,4 @@
 
 ### Breaking
 
-- `bx-river`: a dependency line, and the line between two batches of one queue, shows only for the card picked, focused or under the pointer. Migration: a host that wants them all sets `allLines`, and one with a switch binds it (`[allLines]="on"`) and always passes `dependsOn`, instead of emptying it (F-033-T55).
+- `bx-river`: a dependency line, and the line between two batches of one queue, shows only for the card picked, focused or under the pointer. Migration: a host that wants them all sets `allLines`, and one with a switch binds it (`[allLines]="on"`) and always passes `dependsOn`, instead of emptying it: with an empty `dependsOn`, pointing at a card shows no line (F-033-T55).
