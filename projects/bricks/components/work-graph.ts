@@ -92,6 +92,10 @@ export interface WorkGraphLabels {
   areas: string;
   step: string;
   steps: string;
+  /** F-017-T28: on a folded area's head, after the count of its selected or waiting steps, and for the kept focus. */
+  foldSelected: string;
+  foldFocus: string;
+  foldWaiting: string;
   /** F-017-T24: the drilled treemap's first crumb, its crumbs' name, and the group of steps with no project or area. */
   treemapAll: string;
   treemapLevels: string;
@@ -136,6 +140,9 @@ const ENGLISH: WorkGraphLabels = {
   areas: 'Areas',
   step: 'step',
   steps: 'steps',
+  foldSelected: 'selected',
+  foldFocus: 'in focus',
+  foldWaiting: 'waiting',
   treemapAll: 'All',
   treemapLevels: 'Treemap levels',
   treemapOther: 'Other',
@@ -302,12 +309,18 @@ const HOVER_GRACE_MS = 150;
                       type="button"
                       class="bx-wg-fold-head"
                       [attr.data-count]="h.count"
+                      [attr.data-marked]="headMarks(h.area) ? '' : null"
                       aria-expanded="false"
                       (click)="openArea(h.area)"
                       (keydown)="arrowKey($event, idx)"
                     >
                       <bx-icon name="chevron-right" />
-                      <span>{{ h.area }} · {{ h.count }} {{ h.count === 1 ? words().step : words().steps }}</span>
+                      <span>
+                        {{ h.area }} · {{ h.count }} {{ h.count === 1 ? words().step : words().steps }}
+                        @if (headMarks(h.area); as marks) {
+                          <span class="bx-wg-fold-marks">{{ marks }}</span>
+                        }
+                      </span>
                     </button>
                   </div>
                 } @else {
@@ -341,7 +354,7 @@ const HOVER_GRACE_MS = 150;
                   <bx-step-card
                     class="bx-wg-card"
                     size="full"
-                    [item]="stepCard(p.node, queuePlace(p.node.id) ?? p.index)"
+                    [item]="stepCard(p.node, stepPlace(p.node.id) ?? p.index)"
                     [ariaLabel]="p.node.ariaLabel ?? null"
                     [selected]="isSelected(p.node.id)"
                     [selectable]="selectable()"
@@ -703,7 +716,7 @@ const HOVER_GRACE_MS = 150;
           [lineFrom]="words().lineFrom"
           [lineTo]="words().lineTo"
           [toneWords]="toneWords()"
-          (lineSelect)="selectLine($event)"
+          (lineSelect)="lineSelect.emit($event)"
         />
       </svg>
     </ng-template>
@@ -784,6 +797,15 @@ const HOVER_GRACE_MS = 150;
       font: inherit;
       font-weight: var(--bx-font-weight-medium);
       cursor: pointer;
+    }
+    .bx-wg-fold-head[data-marked] {
+      border: 2px solid var(--bx-accent);
+    }
+    .bx-wg-fold-marks {
+      display: block;
+      text-align: start;
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-regular);
     }
     .bx-wg-fold-count {
       font-size: var(--bx-font-size-xs);
@@ -1180,30 +1202,39 @@ export class BxWorkGraph {
 
   /** Opens a folded area from its head; the head goes, so focus moves to the area's first step. */
   protected openArea(area: string): void {
-    const first = this.queueOrder().find((n) => n.area === area);
+    const first = this.stepOrder().find((n) => n.area === area);
     this.toggleArea(area);
     if (first) afterNextRender(() => this.focusNode(first.id), { injector: this.injector });
   }
 
-  /** Every step in queue order, folded or not: what a card's number and its move ends count while an area is folded. */
-  private readonly queueOrder = computed(() =>
-    [...this.nodes()].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id)),
+  /** Every step in the layout's own order with no area folded: what a card's number and its move ends count. */
+  private readonly stepOrder = computed(() =>
+    this.layoutMode() === 'situation'
+      ? layoutSituationTree(this.nodes(), this.edges()).nodes.map((p) => p.node)
+      : [...this.nodes()].sort((a, b) => a.rank - b.rank || a.id.localeCompare(b.id)),
   );
-  private readonly queuePlaces = computed(
-    () => new Map(this.queueOrder().map((n, i) => [n.id, i] as const)),
+  private readonly stepPlaces = computed(
+    () => new Map(this.stepOrder().map((n, i) => [n.id, i] as const)),
   );
 
-  /** A card's place in the queue while an area is folded; undefined when the layout's own index already says it. */
-  protected queuePlace(id: string): number | undefined {
-    return this.graph().heads.size && this.layoutMode() === 'queue'
-      ? this.queuePlaces().get(id)
-      : undefined;
+  /** A card's number while an area is folded; undefined when the layout's own index already says it. */
+  protected stepPlace(id: string): number | undefined {
+    return this.graph().heads.size ? this.stepPlaces().get(id) : undefined;
   }
 
-  /** A line to a folded area stands for several steps: it selects nothing, and no head id leaves the graph. */
-  protected selectLine(line: { from: string; to: string }): void {
-    const { heads } = this.graph();
-    if (!heads.has(line.from) && !heads.has(line.to)) this.lineSelect.emit(line);
+  /** What a folded area's head says of the steps inside it: how many are selected or waiting, and the kept focus. */
+  protected headMarks(area: string): string {
+    const w = this.words();
+    const steps = this.nodes().filter((n) => n.area === area);
+    const selected = steps.filter((n) => this.isSelected(n.id)).length;
+    const waiting = steps.filter((n) => n.waiting).length;
+    return [
+      selected ? `${selected} ${w.foldSelected}` : '',
+      steps.some((n) => n.id === this.focus()) ? w.foldFocus : '',
+      waiting ? `${waiting} ${w.foldWaiting}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   /** F-017-T28: fold every area of the graph. */
@@ -1258,7 +1289,7 @@ export class BxWorkGraph {
   /** Open cards in queue order: the first cannot move earlier, the last cannot move later. */
   private readonly openOrder = computed(() =>
     this.graph().heads.size
-      ? this.queueOrder()
+      ? this.stepOrder()
           .filter((n) => n.state !== 'done')
           .map((n) => n.id)
       : [...this.layout().nodes]
@@ -1731,6 +1762,8 @@ export class BxWorkGraph {
       critical: e.critical,
       kind: e.edge.kind ?? null,
       tone: e.edge.tone ?? null,
+      // A line to a folded area stands for several steps: it selects nothing, and no head id leaves the graph.
+      plain: this.graph().heads.has(e.edge.from) || this.graph().heads.has(e.edge.to),
     };
   }
   protected stepCard(node: WorkGraphNode, index: number): StepCardItem {
