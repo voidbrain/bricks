@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-21T12:20:30.767Z",
+  "reviewed": "2026-12-22T06:35:48.449Z",
   "policy": "82171fbc8240488f20675854ab2a0e439391d0e15b94e5a5031e18e5ca728f8b",
   "inputs": {
-    "AGENTS.md": "25196ff676ef0886bc57df159b8cf4afc6afc0730cd3ebe803653f54ec5e725d",
+    "AGENTS.md": "ff9ed8ce8c24e1f67795708a7d0f0906bd321437f980e0138c4187f69bac6e36",
     "docs/BACKLOG-RULES.md": "42b50ba6f03c9d46b28e3772bf128577940c2ca0da00edf1bb1525bf9578d162",
     "docs/agents/architecture-review.md": "8ce97ccb0de183650bf4cd7f53ddeeb859c4d8eddb41e18dfdb3852115154059",
     "docs/agents/areas.md": "b6e245fab257215d0be8ba83730dc87b59312213b9ab4772605d134af724e702",
@@ -117,6 +117,12 @@
       "disposition": "no-change",
       "target": "docs/backlog/closure.md",
       "evidence": "F-085-T03 (2026-12-21): Harness 14.8.2 -> 14.9.1 copied merge-when-green (records-only trains first F-159-T01, fork PRs never join B-199-T01), work-items and task-claims (B-197-T01; a claim never holds the AGENTS.md placeholder B-201-T01), check-conventions (F-157, inert without docs/entities.json) and seven docs/agents pages byte for byte; carried the F-154-T01 closing rule (a closed record stays in place from F-154-T02; the year archive is frozen) into BACKLOG-RULES, the layout Closed row and the adapted backlog and archive pages from the template diff, project lines kept; no project rule of its own changed."
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "tools/docs-index.test.mjs",
+      "evidence": "B-088-T01 (#591, 2026-12-22): AGENTS.md Architecture and the Area notes row now name all twelve entry points and the five themes, and tools/docs-index.test.mjs fails when an export or a theme is missing from README or AGENTS.md; facts only, every rule in AGENTS.md is unchanged (diff read line by line)"
     }
   ]
 }

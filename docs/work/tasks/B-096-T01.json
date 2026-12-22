@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "B-096-T01",
+  "parent": "B-096",
+  "title": "bx-river keeps the reader's place as content arrives above, and folds the past into one line and its last train",
+  "goal": "bx-river keeps the reader's place as content arrives above, and folds the past into one line and its last train",
+  "status": "implemented",
+  "acceptance": [
+    "What arrives or grows above moves neither the now line nor the first visible card by more than 1 px, at 1440 and 390 px, in both orders of arrival.",
+    "The past starts as one head line (the count, \"open\") and the last landed train, at one height from the first paint, also while nothing is known; older trains show once the reader opens it or scrolls up to it. At the very top new past pulls no one away; a scroll or drag under way goes on from the same place; the focus stays; no animation.",
+    "2026-12-22: implemented; browser tests committed failing first (now line moved 615 px by the past, 438 px by the landers).",
+    "2026-12-22: review of #607 at 47e9ee41 (CHANGES): in an area with room to spare late landers still moved the now line (84 px at 1440 x 900, 284 px at 1440 x 1100, 141 px at 390 x 844). Fixed, browser test failing first: the area keeps its height and grows again as the reader scrolls up; no empty gap."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 614,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

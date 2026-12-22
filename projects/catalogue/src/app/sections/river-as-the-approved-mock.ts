@@ -11,6 +11,7 @@ import { CatalogueState } from '../catalogue-state';
   template: `
     <h3>River as the approved mock</h3>
     <bx-river
+      [allLines]="true"
       #riverMock
       data-testid="river-mock"
       [queues]="[
@@ -52,6 +53,7 @@ import { CatalogueState } from '../catalogue-state';
     <!-- F-033-T41: the running bands alone under the now line; the timed bands after them under Next. -->
     <div class="bx-stack bx-gap-2" data-testid="river-next">
       <bx-river
+      [allLines]="true"
         [queues]="['Queue A', 'Queue B', 'Queue C']"
         [batches]="s.mockBatches"
         nowLabel="now 22:30"
@@ -60,6 +62,7 @@ import { CatalogueState } from '../catalogue-state';
         [labels]="{ done: '' }"
       />
       <bx-river
+      [allLines]="true"
         lang="it"
         [queues]="['Queue A', 'Queue B', 'Queue C']"
         [batches]="s.mockBatches"

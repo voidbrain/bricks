@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-084-T10",
+  "parent": "B-084",
+  "title": "Deal the catalogue's browser tests in turn over the seven shards",
+  "goal": "Part 4 of B-084-T06",
+  "status": "planned",
+  "acceptance": [
+    "Every test runs in exactly one shard, checked by a test; the longest and shortest shard of the first run are recorded against 16.4 and 5.5 min"
+  ],
+  "dependsOn": [
+    "B-084-T07"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 608,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-033-T56",
+  "parent": "F-033",
+  "title": "River: Zoom goes; the list of steps in no batch gets \"Group by\" on its own head",
+  "goal": "River: Zoom goes; the list of steps in no batch gets \"Group by\" on its own head",
+  "status": "implemented",
+  "acceptance": [
+    "Owner, 2026-12-22 (\"ok\"): Zoom only regroups the \"Not in a batch yet\" list. \"Group by: Day, Week, Month, All\" stands on that list's head beside Flow and List, a small select on a phone; Day by default; Month and All show each group as name and count. No 3 or 6 months: an old or unknown value becomes All. Ctrl and the wheel, or a pinch, are left to the browser. Changing it moves neither the now line nor the scroll position above the list. The old zoom input and labels go under Breaking with what a host does instead; bx-gantt keeps its zoom. Tests first; screenshots at 1440 and 390 px",
+    "2026-12-22: implemented; unit and browser tests committed failing first. The river only shows the choice: the host groups the steps, as with Zoom. With the list at the end of a short river, Month left less to scroll and moved everything by 74 px: the missing room is kept until the reader scrolls up. Compared at 1440 and 390 px."
+  ],
+  "dependsOn": [
+    "F-033-T55"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 614,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

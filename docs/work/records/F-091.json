@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-091",
+  "kind": "feature",
+  "title": "bx-surface: the page may supply a recipe photo's image; the address check stays",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

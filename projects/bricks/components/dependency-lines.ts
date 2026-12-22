@@ -125,7 +125,7 @@ let nextId = 0;
     .bx-wg-edge {
       fill: none;
       stroke: var(--bx-border);
-      stroke-width: 1.5;
+      stroke-width: var(--bx-dependency-line-width, 1.5);
     }
     .bx-wg-edge.bx-dependency-lines-critical {
       stroke: var(--bx-accent);

@@ -99,6 +99,44 @@ const SPRITE =
  * The catalogue's sample data and demo state (B-020). One instance serves every theme's sections, as the fields of the
  * single catalogue component did, so a demo that keeps one count or choice for the whole page still does.
  */
+/** A batch from `time` on: `done` finished steps, then the given ones. With one done it runs, and so does its first. */
+function landingBatch(
+  id: string,
+  label: string,
+  queue: string,
+  time: string,
+  done: number,
+  open: readonly (readonly [id: string, title: string, time: string, projectMark?: string])[],
+): RiverBatch {
+  const zone = done ? 'running' : 'queued';
+  return {
+    id,
+    label,
+    queue,
+    zone,
+    time,
+    start: Date.parse(`2026-12-11T${time}:00Z`),
+    done,
+    total: done + open.length,
+    hoursLeft: open.length,
+    status: zone === 'running' ? 'running' : 'waiting',
+    steps: open.map(([step, title, time, projectMark], i) => {
+      const running = zone === 'running' && i === 0;
+      return {
+        id: step,
+        state: running ? 'running' : 'todo',
+        card: {
+          id: step,
+          title,
+          projectMark,
+          stateWord: running ? 'code · runs now' : 'code · to do',
+          meta: time,
+        },
+      };
+    }),
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class CatalogueState {
   readonly swipeConfirmed = signal(0);
@@ -917,6 +955,32 @@ export class CatalogueState {
         { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
       ],
     },
+  ];
+  /** F-033-T49: four invented queues under the landing board: a running batch each, two more waiting. */
+  readonly landingBatches: readonly RiverBatch[] = [
+    landingBatch('lb-a', 'A·14', 'Queue A', '11:00', 3, [
+      ['S-106', 'Queue heads name their runner', '~12:00'],
+      ['S-116', 'Calendar shows the nights', '~13:30'],
+      ['S-105', 'Check the phone layout', '~14:00'],
+    ]),
+    landingBatch('lb-b', 'B·7', 'Queue B', '11:00', 4, [
+      ['Blue:S-107', 'Landing cards by repository', '~11:40', '🫐'],
+    ]),
+    landingBatch('lb-c', 'C·31', 'Queue C', '11:00', 1, [
+      ['S-131', 'Lander waits for the lock', '~12:30'],
+      ['S-132', 'Index keeps the train order', '~14:00'],
+      ['S-133', 'Accept a step in one command', '~15:30'],
+    ]),
+    landingBatch('lb-d', 'D·8', 'Queue D', '11:00', 2, [
+      ['S-141', 'Workshop menu by keyboard', '~12:15'],
+    ]),
+    landingBatch('lb-b2', 'B·8', 'Queue B', '11:40', 0, [
+      ['S-108', 'River columns on a phone', '~13:00'],
+      ['S-142', 'Style guide for the board', '~14:00'],
+    ]),
+    landingBatch('lb-a2', 'A·15', 'Queue A', '14:00', 0, [
+      ['S-151', 'Sort the parts shelf', '~15:00'],
+    ]),
   ];
   readonly mockBatches: readonly RiverBatch[] = [
     {
