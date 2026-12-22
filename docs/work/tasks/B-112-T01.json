@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "B-112-T01",
+  "parent": "B-112",
+  "title": "bx-code-view: brackets take a --bx-code-* colour in every theme",
+  "goal": "Read the brackets of a file or diff on any theme",
+  "status": "planned",
+  "acceptance": [
+    "A failing browser test first: every bracket's computed colour in a file and in a diff is one of the --bx-code-* tokens, in a dark and a light theme"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/code-view/code-view.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "ownerLink": "docs/work/records/B-112.md",
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-22: one option or rule and its browser test. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.75
+  },
+  "prs": []
+}

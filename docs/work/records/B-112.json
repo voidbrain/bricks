@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-112",
+  "kind": "bug",
+  "title": "bx-code-view: brackets hard to read on a dark theme, a wide scroll strip on a phone, a red line above a new file's diff",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
