@@ -14,6 +14,8 @@ import { CATALOGUE_STYLES } from '../catalogue-styles';
       <bx-meter label="Budget used" [value]="30" [max]="120" [threshold]="90" />
       <span class="hint">Sync 62 %, threshold 75 %</span>
       <bx-meter label="Sync" [value]="62" [threshold]="75" tone="warn" valueText="62 percent, below the 75 percent threshold" />
+      <span class="hint">Week 90 %, expected 50 %</span>
+      <bx-meter label="Week" [value]="90" [threshold]="50" tone="warn" valueText="90 percent, 50 percent expected" />
       <span class="hint">Storage 92 %</span>
       <bx-meter label="Storage" [value]="92" tone="danger" />
       <span class="hint">CI jobs: 3 passed, 1 failed, 1 running, 1 queued (F-033-T40 segments)</span>

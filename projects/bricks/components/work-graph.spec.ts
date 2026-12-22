@@ -1165,3 +1165,95 @@ describe('BxWorkGraph text list rows are step cards (B-021-T01)', () => {
     expect(f.componentInstance.picked()).toBe('B');
   });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      label="Pick plan"
+      [nodes]="nodes()"
+      [selectedIds]="selectedIds()"
+      [pickOrder]="true"
+      [labels]="{ picked: 'picked as' }"
+      (selectionToggle)="toggled.push($event.id)"
+      (lassoSelect)="lassoed = $event.ids"
+    />
+  `,
+})
+class PickHost {
+  readonly nodes = signal<WorkGraphNode[]>([
+    mkNode('A', { rank: 1, state: 'done', selectable: false, menu: false }),
+    mkNode('B', { rank: 2 }),
+    mkNode('C', { rank: 3 }),
+    mkNode('D', { rank: 4, menu: false }),
+  ]);
+  readonly selectedIds = signal<readonly string[]>(['C', 'B']);
+  readonly toggled: string[] = [];
+  lassoed: readonly string[] = [];
+}
+
+describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () => {
+  const card = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`.bx-wg-node[data-node-id="${id}"]`)!;
+
+  it('shows the pick number beside the checkbox, in the order of selectedIds, and says it in the checkbox name', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(card(el, 'C').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');
+    expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('2');
+    expect(card(el, 'D').querySelector('.bx-sc-pick')).toBeNull();
+    expect(card(el, 'C').querySelector('.bx-sc-check')!.getAttribute('aria-label')).toBe(
+      'Select C Task C, picked as 1',
+    );
+    f.componentInstance.selectedIds.set(['B']);
+    f.detectChanges();
+    expect(card(el, 'B').querySelector('.bx-sc-pick')!.textContent!.trim()).toBe('1');
+    expect(card(el, 'C').querySelector('.bx-sc-pick')).toBeNull();
+  });
+
+  // 𖣂 NERV's look, the one the owner knows: plain bold text, no badge.
+  it('draws the pick number as plain text beside the checkbox, hidden from screen readers (the checkbox says it)', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const number = card(f.nativeElement, 'C').querySelector('.bx-sc-check + .bx-sc-pick')!;
+    expect(number.tagName).toBe('SPAN');
+    expect(number.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('never selects a card whose checkbox is off: not by a Ctrl or Shift click, not by the lasso', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const click = (id: string, mods: MouseEventInit) => {
+      card(el, id).dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods }));
+      f.detectChanges();
+    };
+    click('A', { ctrlKey: true });
+    click('A', { shiftKey: true });
+    expect(f.componentInstance.toggled).toEqual([]);
+    click('D', { ctrlKey: true });
+    expect(f.componentInstance.toggled).toEqual(['D']);
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    const at = (type: string, x: number) =>
+      stage.dispatchEvent(
+        new PointerEvent(type, { button: 0, pointerType: 'mouse', clientX: x, clientY: x }),
+      );
+    at('pointerdown', 0);
+    at('pointermove', 10000);
+    at('pointerup', 10000);
+    expect(f.componentInstance.lassoed).toEqual(['B', 'C', 'D']);
+  });
+
+  it('leaves out the checkbox or the menu of a card whose node turns it off', () => {
+    const f = TestBed.createComponent(PickHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(card(el, 'A').querySelector('.bx-sc-check')).toBeNull();
+    expect(card(el, 'A').querySelector('.bx-sc-more')).toBeNull();
+    expect(card(el, 'B').querySelector('.bx-sc-check')).not.toBeNull();
+    expect(card(el, 'B').querySelector('.bx-sc-more')).not.toBeNull();
+    expect(card(el, 'D').querySelector('.bx-sc-check')).not.toBeNull();
+    expect(card(el, 'D').querySelector('.bx-sc-more')).toBeNull();
+  });
+});
