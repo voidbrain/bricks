@@ -88,7 +88,14 @@ import { CatalogueState } from '../catalogue-state';
       [label]="'Work by lane (' + key() + ')'"
       [nodes]="s.workGraphLaneNodes"
       [edges]="[]"
+      [movable]="true"
+      [rowTemplate]="workGraphRowBody"
+      (move)="s.workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
+      (menuRequest)="s.workGraphBoardEvent.set('menuRequest: ' + $event)"
     />
+    <ng-template #workGraphRowBody let-n>
+      <span>{{ n.remainingHours }} h left</span>
+    </ng-template>
     <p class="hint">
       A board: each head shows the host's hours after its words; fold a row or column head to its count (the fold is kept by the host), each folded cell a recap that unfolds it; merged cards wait in To verify; as a treemap, boxes take their category's colour and icon; each card is the full step card, with its checkbox, menu and move buttons.
     </p>
