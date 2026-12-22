@@ -4,13 +4,20 @@
   "parent": "B-097",
   "title": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
   "goal": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "A browser test, committed failing first, passes: with every item disabled the menu itself takes focus, closes on Escape and Tab, and gives focus back; the anchor has aria-haspopup and aria-expanded while the menu is open and correct values after it closes."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/menu.ts",
+    "projects/bricks/components/menu.spec.ts",
+    "projects/catalogue/src/app/sections/menu.ts",
+    "e2e/menu-open.spec.ts",
+    "changelog/unreleased/B-097-T01-menu-open-state.md",
+    "docs/work/records/B-097.md",
+    "docs/work/records/B-072.md",
+    "docs/work/tasks/B-097-T01.json"
   ],
   "capabilities": [
     "bounded-edit"
