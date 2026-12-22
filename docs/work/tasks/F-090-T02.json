@@ -17,7 +17,16 @@
     "F-090-T01"
   ],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/surfaces/wiring-board.ts",
+    "projects/bricks/surfaces/wiring-board.spec.ts",
+    "projects/bricks/contract/surface.ts",
+    "projects/bricks/contract/surface.spec.ts",
+    "projects/catalogue/src/app/wiring-drawing.ts",
+    "projects/catalogue/src/app/sections/wiring-board.ts",
+    "e2e/wiring-drawing.spec.ts",
+    "docs/work/records/F-090.md",
+    "docs/work/tasks/F-090-T02.json",
+    "changelog/unreleased/F-090-T02-wiring-board.md"
   ],
   "capabilities": [
     "bounded-edit"

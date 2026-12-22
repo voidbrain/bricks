@@ -424,6 +424,10 @@ export class BxWiringBoard {
   /** The wiring board's props (`BoardSurface['props']` under the `'wiring'` rules). */
   readonly board = input<unknown>();
   readonly labels = input<Partial<WiringBoardLabels>>({});
+  /** The title's heading level, 2 to 6; anything else is 3 (F-090-T01). */
+  readonly headingLevel = input<number, unknown>(3, {
+    transform: (v: unknown) => ([2, 3, 4, 5, 6].includes(Number(v)) ? Number(v) : 3),
+  });
   /** Who the owner's edits are attributed to. */
   readonly author = input('owner');
   /** Each edit, validated and already applied here; the consumer saves it. */

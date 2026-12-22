@@ -40,10 +40,11 @@ const wiring = (patch: Partial<BoardSurface['props']> = {}): BoardSurface['props
 
 @Component({
   imports: [BxWiringBoard],
-  template: `<bx-wiring-board [board]="board()" author="owner" (changed)="ops.push($event)" />`,
+  template: `<bx-wiring-board [board]="board()" [headingLevel]="level()" author="owner" (changed)="ops.push($event)" />`,
 })
 class Host {
   readonly board = signal<unknown>(wiring());
+  readonly level = signal(3);
   readonly ops: BoardOp[] = [];
 }
 
@@ -177,5 +178,51 @@ describe('bx-wiring-board (F-043-T03)', () => {
     TestBed.resetTestingModule();
     const bad = await render({ ...wiring(), links: [{ id: 'w', from: 'fc', to: 'esc' }] });
     expect(bad.el.textContent).toContain('Invalid wiring board');
+  });
+
+  it("F-090-T01: a part's name stands above its box, a note's text stays inside", async () => {
+    const note = { id: 'n', kind: 'note' as const, x: 0, y: 200, w: 100, h: 60, label: 'Spare' };
+    const { part } = await render(wiring({ items: [...wiring().items, note] }));
+    const text = (id: string) => part(id).querySelector('text')!;
+    expect(Number(text('esc').getAttribute('y'))).toBeLessThan(-5);
+    expect(text('esc').getAttribute('x')).toBe('300');
+    expect(Number(text('n').getAttribute('y'))).toBeGreaterThan(200);
+  });
+
+  it('F-090-T01: the host sets the heading level, 3 by default and for anything else', async () => {
+    const { fixture, el, host } = await render();
+    const level = () => {
+      const h = el.querySelector('.bx-wiring-board-title')!;
+      return h.getAttribute('aria-level') ?? h.tagName.slice(1);
+    };
+    expect(level()).toBe('3');
+    host.level.set(2);
+    await fixture.whenStable();
+    expect(level()).toBe('2');
+    host.level.set(9);
+    await fixture.whenStable();
+    expect(level()).toBe('3');
+  });
+
+  it("F-090-T01: a read-only board is as tall as its drawing at every zoom, and up and down stay the page's", async () => {
+    const { el, key, button, fixture } = await render(wiring({ readOnly: true }));
+    const svg = el.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
+    const box = () => svg.getAttribute('viewBox')!.split(' ').map(Number);
+    const [x, y, w, h] = box() as [number, number, number, number];
+    // The parts (0 to 440, 0 to 120) and the names above them, and little more.
+    expect(x).toBeLessThan(0);
+    expect(x + w).toBeGreaterThan(440);
+    expect(w).toBeLessThan(470);
+    expect(y).toBeLessThan(-20);
+    expect(h).toBeLessThan(170);
+    button('Zoom in').click();
+    await fixture.whenStable();
+    expect(box()[2]).toBeLessThan(w);
+    expect(box()[3]).toBe(h);
+    await key(svg, 'ArrowDown');
+    expect(box()[1]).toBe(y);
+    const left = box()[0];
+    await key(svg, 'ArrowRight');
+    expect(box()[0]).toBeGreaterThan(left!);
   });
 });
