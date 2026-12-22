@@ -4016,6 +4016,33 @@ test.describe('catalogue', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('river PR review states (F-033-T42): each state in words beside the checks, axe in every theme at 390 and 1440 px @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const card = `section[data-bx-theme="${theme}"] [data-testid="river"] [data-train-id="t-3"]`;
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(page.locator(card).locator('.bx-rv-pr-review')).toHaveText([
+          'needs review',
+          'review running',
+          'approved',
+          'changes requested',
+          'review outdated',
+        ]);
+        const results = await new AxeBuilder({ page })
+          .include(card)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${theme} at ${width}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
   test.describe('river trains (F-033-T17)', () => {
     failPastHalfBudget();
     for (const width of [1440, 320])

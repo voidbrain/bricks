@@ -1,0 +1,2 @@
+### Added
+- `bx-river`: a `RiverPrCell` takes an optional `review` (`needs`, `running`, `approved`, `changes`, `outdated`; F-033-T42, for 𖣂 NERV:F-241-T03), said in words after the PR's checks and in its title, approved with a ✓ and changes with a ✋; the words come from the new `labels.review`, English by default. New exports `RIVER_REVIEW_STATES` and `RiverReviewState`. A cell without one is unchanged.
