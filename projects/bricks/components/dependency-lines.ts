@@ -9,6 +9,8 @@ export interface DependencyLine {
   readonly role?: 'needs' | 'waits' | null;
   /** In the hovered, focused or selected chain: the accent, thicker. */
   readonly lit?: boolean;
+  /** Another line is looked at: this one steps back (B-106). */
+  readonly quiet?: boolean;
   /** On the critical path: the accent, thickest. */
   readonly critical?: boolean;
   /** The host's kind of line, as `data-edge-kind`. */
@@ -20,6 +22,8 @@ export interface DependencyLine {
   readonly dashed?: boolean;
   /** F-017-T29: the line's tone: its token, weight or dash and arrowhead, and its word after the name. */
   readonly tone?: DependencyLineTone | null;
+  /** F-017-T28: a line that selects nothing (it stands for several): a named picture, not a button or a focus stop. */
+  readonly plain?: boolean;
 }
 
 /** F-017-T29: `ok` in --bx-ok, `decision` in --bx-warn, `dim` in --bx-text-muted, `faded` in --bx-border. */
@@ -33,7 +37,7 @@ let nextId = 0;
  * B-040: the one dependency-line style, shared by `bx-work-graph` and `bx-river` (STYLE-GUIDE, "Dependency lines").
  * Put it on an SVG group inside the host's SVG (`<svg:g bxDependencyLines [lines]="…" />`): each line is an edge
  * path with an arrowhead, a 12 px transparent hit path, and a focusable button named "from … to …" that emits
- * `lineSelect` on a click, Enter or Space.
+ * `lineSelect` on a click, Enter or Space; a `plain` line is a named picture instead.
  */
 @Component({
   selector: 'g[bxDependencyLines]',
@@ -75,14 +79,16 @@ let nextId = 0;
         </svg:marker>
       }
     </svg:defs>
-    @for (l of lines(); track $index) {
+    @for (l of lines(); track l.from + '>' + l.to + '>' + l.kind) {
       <svg:g
         class="bx-wg-line"
         part="line"
-        role="button"
-        cursor="pointer"
-        tabindex="0"
+        [attr.role]="l.plain ? 'img' : 'button'"
+        [attr.cursor]="l.plain ? null : 'pointer'"
+        [attr.tabindex]="l.plain ? null : 0"
+        [class.bx-dependency-lines-plain]="l.plain"
         [class.bx-dependency-lines-lit]="l.lit"
+        [class.bx-dependency-lines-quiet]="l.quiet"
         [attr.data-role]="l.role ?? null"
         [attr.data-line]="l.from + '->' + l.to"
         [attr.data-edge-kind]="l.kind ?? null"
@@ -113,26 +119,32 @@ let nextId = 0;
   `,
   styles: `
     .bx-wg-line:is(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
-      stroke: var(--bx-accent);
+      stroke: var(--bx-dependency-line-lit-color, var(--bx-accent));
       stroke-width: 2.5;
+    }
+    .bx-wg-line.bx-dependency-lines-quiet:not(:hover, :focus-visible) {
+      opacity: 0.25;
+    }
+    .bx-dependency-lines-plain path {
+      pointer-events: none;
     }
     .bx-wg-edge {
       fill: none;
-      stroke: var(--bx-border);
-      stroke-width: 1.5;
+      stroke: var(--bx-dependency-line-color, var(--bx-border));
+      stroke-width: var(--bx-dependency-line-width, 1.5);
     }
     .bx-wg-edge.bx-dependency-lines-critical {
       stroke: var(--bx-accent);
       stroke-width: 3;
     }
     .bx-wg-arrow {
-      fill: var(--bx-border);
+      fill: var(--bx-dependency-line-color, var(--bx-border));
     }
     .bx-wg-arrow-crit {
-      fill: var(--bx-accent);
+      fill: var(--bx-dependency-line-lit-color, var(--bx-accent));
     }
     .bx-wg-line[data-role='waits'] .bx-wg-edge {
-      stroke-dasharray: 6 3;
+      stroke-dasharray: var(--bx-dependency-line-dash, 6 3);
     }
     .bx-wg-line[data-dashed] .bx-wg-edge {
       stroke-dasharray: 2 4;
@@ -203,6 +215,6 @@ export class BxDependencyLines {
   }
 
   protected pick(l: DependencyLine): void {
-    this.lineSelect.emit({ from: l.from, to: l.to });
+    if (!l.plain) this.lineSelect.emit({ from: l.from, to: l.to });
   }
 }

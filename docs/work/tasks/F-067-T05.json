@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-067-T05",
+  "parent": "F-067",
+  "title": "bx-edit-table: a choice column, a cell with a short fixed list",
+  "goal": "A cell that takes one of a few known values is chosen, not typed",
+  "status": "planned",
+  "acceptance": [
+    "Asked by blueprints:F-004-T08 (record on voidbrain/Blueprints#101, 2026-12-22): the parts table shows a bought part's category (fpv, rc, other or none) and the owner changes it there. Searched 2026-12-22: no step covers it; EditColumnType is text, number, link and yes-no only",
+    "Specs and a browser test committed failing first: an EditColumn of type choice takes its options (value and label) from the host and may be empty; the cell is a native select named with its column and row, and rows gets the value, never the label",
+    "Keyboard: Tab reaches the cell, and the up and down arrows and typing choose in the list as the browser does, so they do not move between rows; Enter and Shift+Enter move to the row below or above as in the other cells, or the reason they cannot is recorded",
+    "Paste: a pasted cell is matched to an option's value or label without regard to capitals; an empty cell is empty; any other word is named in the alert with its row and column and nothing is added; the words come from labels, English by default",
+    "Phone: at 390 and 320 px the select is usable by touch, at least 24 px high, the table scrolls inside its own box and the page does not; the column is as narrow as its longest option",
+    "Axe in every theme, light and dark; the present tests pass unchanged; the style guide entry says it"
+  ],
+  "dependsOn": [
+    "F-067-T04"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

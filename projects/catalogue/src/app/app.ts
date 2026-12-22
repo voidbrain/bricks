@@ -44,6 +44,7 @@ import { CatChatInlineAndInAFloatingPopoverSection } from './sections/chat-inlin
 import { CatLayoutSection } from './sections/layout';
 import { CatIconsSection } from './sections/icons';
 import { CatCardSection } from './sections/card';
+import { CatDockSection } from './sections/dock';
 import { CatFloatingPanelSection } from './sections/floating-panel';
 import { CatLiveViewHelperSection } from './sections/live-view-helper';
 import { CatStepCardFiveSizesSection } from './sections/step-card-five-sizes';
@@ -55,8 +56,10 @@ import { CatFilterChipSection } from './sections/filter-chip';
 import { CatPopoverSection } from './sections/popover';
 import { CatRiverSection } from './sections/river';
 import { CatRiverOwnerKindsSection } from './sections/river-owner-kinds';
+import { CatRiverLandingBoardSection } from './sections/river-landing-board';
+import { CatRiverQueueStatusSection } from './sections/river-queue-status';
 import { CatRiverStackedNoteSection } from './sections/river-stacked-note';
-import { CatLandingBoardSection } from './sections/landing-board';
+import { CatRiverLiveSizeSection } from './sections/river-live-size';
 import { CatRiverAsTheApprovedMockSection } from './sections/river-as-the-approved-mock';
 import { CatTopologyMapSection } from './sections/topology-map';
 import { CatRiverWhatIfSection } from './sections/river-what-if';
@@ -80,6 +83,7 @@ import { CatSideSheetSection } from './sections/side-sheet';
 import { CatToastSection } from './sections/toast';
 import { CatChartsSection } from './sections/charts';
 import { CatThemeSwitchSection } from './sections/theme-switch';
+import { CatBlueprintPagesSection } from './sections/blueprint-pages';
 import { CatSurfacesSection } from './sections/surfaces';
 import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-the-pages-words';
 
@@ -136,6 +140,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatIconsSection,
     CatCardSection,
     CatFloatingPanelSection,
+    CatDockSection,
     CatLiveViewHelperSection,
     CatStepCardFiveSizesSection,
     CatDraftBarSection,
@@ -146,8 +151,10 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatPopoverSection,
     CatRiverSection,
     CatRiverOwnerKindsSection,
+    CatRiverLandingBoardSection,
+    CatRiverQueueStatusSection,
     CatRiverStackedNoteSection,
-    CatLandingBoardSection,
+    CatRiverLiveSizeSection,
     CatRiverAsTheApprovedMockSection,
     CatTopologyMapSection,
     CatRiverWhatIfSection,
@@ -171,6 +178,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatToastSection,
     CatChartsSection,
     CatThemeSwitchSection,
+    CatBlueprintPagesSection,
     CatSurfacesSection,
     CatStatusCardInThePagesWordsSection,
   ],
@@ -191,7 +199,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
           <h2 id="theme-variants">Theme · Mode · Accent</h2>
           <p class="flush">
-            Every theme takes a mode and an accent, simple and eva also take mono (greys only), and blueprint draws in its own blue ink: 46 combinations. Pick one to see every component in it.
+            Every theme takes a mode and an accent, simple and eva also take mono (greys only), blueprint draws in its own blue ink, and hobo keeps its teal: 48 combinations. Pick one to see every component in it.
           </p>
           <bx-theme-switch
             class="controls"
@@ -343,6 +351,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <cat-floating-panel-section [key]="key" />
       }
       @defer (on immediate) {
+        <cat-dock-section [key]="key" />
+      }
+      @defer (on immediate) {
         <cat-live-view-helper-section />
       }
       @defer (on immediate) {
@@ -373,10 +384,12 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <cat-river-owner-kinds-section />
       }
       @defer (on immediate) {
+        <cat-river-queue-status-section />
         <cat-river-stacked-note-section />
+        <cat-river-live-size-section />
+        <cat-river-landing-board-section />
       }
       @defer (on immediate) {
-        <cat-landing-board-section />
       }
       @defer (on immediate) {
         <cat-river-as-the-approved-mock-section />
@@ -446,6 +459,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-theme-switch-section [key]="key" />
+      }
+      @defer (on immediate) {
+        <cat-blueprint-pages-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-surfaces-section [key]="key" />

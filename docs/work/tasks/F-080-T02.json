@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-080-T02",
+  "parent": "F-080",
+  "title": "The owner removes a picture from the board",
+  "goal": "A picture put on the board by mistake can be taken off again on the board itself",
+  "status": "ready",
+  "acceptance": [
+    "Tests committed failing first. With the `remove` operation of F-080-T01: Delete or Backspace on the focused picture, and a button named after its alt text in the Connections list, for a finger, take the picture and its arrows off the board and emit the operation; neither shows on a read-only board; the focus goes to the board",
+    "A picture with a label of its own is refused where a board comes in too (`boardItem`: an added item and the surface itself), with a test; today only the `label` operation refuses it",
+    "Only a picture can be removed, as the operation says; removing other items is a decision of its own",
+    "Browser test with axe in every theme; Italian label in the catalogue; style guide and changelog"
+  ],
+  "dependsOn": [
+    "F-080-T01"
+  ],
+  "resources": [
+    "changelog/unreleased/F-080-T02-board-image.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-080.md",
+    "docs/work/tasks/F-080-T02.json",
+    "e2e/board-image.spec.ts",
+    "projects/bricks/contract/surface.ts",
+    "projects/bricks/surfaces/board-card.spec.ts",
+    "projects/bricks/surfaces/board-card.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

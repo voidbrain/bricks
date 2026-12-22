@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-095-T01",
+  "parent": "B-095",
+  "title": "Use bx-toolbar in the board card; failing keyboard test first",
+  "goal": "Use bx-toolbar in the board card; failing keyboard test first",
+  "status": "planned",
+  "acceptance": [
+    "The board card uses bx-toolbar (or the role goes, with the reason recorded); a failing browser test first covers ArrowRight, Home and End; the hand-built toolbar count for board-card.ts in docs/ui-baseline.json falls to 0 if #421 has landed."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 606,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

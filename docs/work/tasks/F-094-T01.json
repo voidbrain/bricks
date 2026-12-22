@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "F-094-T01",
+  "parent": "F-094",
+  "title": "bx-button: colour tokens for its fill, hover and danger look",
+  "goal": "A project keeps its own button colours with Bricks' button",
+  "status": "implemented",
+  "acceptance": [
+    "Needed by 🏚️ OpenBando: request R8 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-060-T02 (189 text buttons), which cannot finish without it: OpenBando keeps its look",
+    "Component tokens for the plain button's fill and its hover fill, and for the danger button's fill, border and text; `bx-button` reads them in both sizes",
+    "Their defaults are the values of today (`--bx-surface-raised`; `--bx-danger`, `--bx-danger`, `--bx-on-status`), so no theme changes: the pictures of the catalogue before and after are the same",
+    "Decide and write down whether `bx-icon-button` reads the same plain tokens, so that the two do not differ on one bar",
+    "The style guide's token table lists `bx-button` under `--bx-control-bg`, but button.ts fills it with `--bx-surface-raised`: correct the row",
+    "The style guide says that a project which sets these keeps the contrast itself; one test sets them and reads the computed colours",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
+    "2026-12-22, implemented: --bx-button-bg, --bx-button-bg-hover, --bx-button-danger-bg, --bx-button-danger-border, --bx-button-danger-fg. They are not declared anywhere (as --bx-card-title-size): each falls back to the token used before, so a page that changes --bx-surface-raised on an inner element still changes its buttons. The hover fill falls back to the plain fill; it is for the plain button only, not a pressed one",
+    "bx-icon-button does not read them: it has no fill of its own at rest, so nothing differs on one bar",
+    "e2e/button-colours.spec.ts checks, in every theme, the computed colours unset and set, under the pointer, in md and sm, and axe on the sample. Remaining: review, CI and a release",
+    "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It compared before and after, in five themes, light and dark: colours and height of 116 buttons, pictures of the variant row and the window layout; all the same"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/button.ts",
+    "projects/catalogue/src/app/sections/button.ts",
+    "docs/STYLE-GUIDE.md",
+    "e2e/button-colours.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed: review, CI and release left. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

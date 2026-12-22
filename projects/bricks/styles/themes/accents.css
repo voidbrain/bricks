@@ -23,6 +23,14 @@
   --bx-hue-deep: #1d5fd1;
   --bx-hue-ink: #0f3069;
 }
+[data-bx-theme='hobo'],
+[data-bx-theme][data-bx-accent='teal'] {
+  --bx-hue-base: #5bb8b5;
+  --bx-hue-tint: #a3dcda;
+  --bx-hue-soft: #7fa6a5;
+  --bx-hue-deep: #1d6f72;
+  --bx-hue-ink: #0e3739;
+}
 [data-bx-theme][data-bx-accent='green'] {
   --bx-hue-base: #22c55e;
   --bx-hue-tint: #8ef0b0;
@@ -69,6 +77,10 @@
   --bx-series-blue: #9e9e9e;
   --bx-series-violet: #858585;
   --bx-series-neutral: #dedede;
+  --bx-series-teal: #b3b3b3;
+  --bx-series-pink: #919191;
+  --bx-series-yellow: #d2d2d2;
+  --bx-series-lime: #a8a8a8;
   font-variant-emoji: text;
 }
 :is([data-bx-theme='simple'], [data-bx-theme='eva'])[data-bx-accent='mono'][data-bx-mode='light'] {
@@ -85,6 +97,10 @@
   --bx-series-blue: #525252;
   --bx-series-violet: #6b6b6b;
   --bx-series-neutral: #474747;
+  --bx-series-teal: #5e5e5e;
+  --bx-series-pink: #3d3d3d;
+  --bx-series-yellow: #1f1f1f;
+  --bx-series-lime: #666666;
 }
 /* Simple's own surfaces, border and text are tinted literals: mono replaces them with greys too. */
 [data-bx-theme='simple'][data-bx-accent='mono'] {

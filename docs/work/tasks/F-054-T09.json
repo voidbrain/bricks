@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-054-T09",
+  "parent": "F-054",
+  "title": "bx-board-card takes an edit from its host and keeps the reader's view",
+  "goal": "A host can drop a part on the open board, or show another writer's change, without moving the reader's view",
+  "status": "planned",
+  "acceptance": [
+    "Requested 2026-12-22 by 🗿 Clay for clay:F-002-T02 (drag a Bricks part from a palette onto the board). Today the only way in is a new surface, which resets zoom, pan and selection, and nothing gives a host the board point under the pointer or the centre of the view. No existing step covers it (searched F-021, F-054, F-056, F-080, F-082)",
+    "A host applies validated board operations (applyBoardOps, all or nothing, the reason returned on refusal) while zoom, pan, selection and an open label edit stay; an edited or selected item that is gone is dropped from them",
+    "A host turns a client point into a board point and asks for the centre of the view, so a drop by pointer and an add by keyboard both land where the reader looks",
+    "A read-only board refuses, in line with the decision of B-090-T01",
+    "changed does not fire for the host's own operation, or says it came from the host, so nothing is saved twice",
+    "Specs committed failing first, plus one browser test that zooms, pans, then drops; axe clean"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

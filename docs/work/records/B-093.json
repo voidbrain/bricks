@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-093",
+  "kind": "bug",
+  "title": "bx-landing-board: its h4 skips a heading level in a host's page, and no space around the middle dot",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

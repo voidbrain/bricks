@@ -1,0 +1,57 @@
+/*
+ * Theme "hobo": 🗺️ Hobo's look (F-007-T03, owner's choice B on 2026-12-04): warm paper, one teal accent, sans, 8 px
+ * corners, light by default and dark under data-bx-mode="dark"; applyThemeChoice's auto mode follows the device.
+ * Surface, text, accent and danger values are Hobo's own (docs/inventories/2026-12-02-hobo-ui.md, §1); Hobo has no
+ * ok, warn, info or series colours, so those are base's (dark series blue lighter, #60a5fa, for AA on Hobo's raised
+ * ground).
+ */
+[data-bx-theme='hobo'] {
+  color-scheme: light;
+  --bx-surface: #f7f4ee;
+  --bx-surface-raised: #ffffff;
+  --bx-surface-sunken: #fbfaf7;
+  --bx-border: #d9d3c7;
+  --bx-text: #1f2a30;
+  --bx-text-muted: #5b6970;
+  --bx-accent: var(--bx-hue-deep, #1d6f72);
+  --bx-on-accent: #ffffff;
+  --bx-focus: var(--bx-hue-deep, #1d6f72);
+  --bx-ok: #166534;
+  --bx-warn: #a15c07;
+  --bx-danger: #b3261e;
+  --bx-info: #0369a1;
+  --bx-on-status: #ffffff;
+  --bx-brand-bg: var(--bx-accent);
+  --bx-brand-fg: var(--bx-on-accent);
+  --bx-series-green: #166534;
+  --bx-series-orange: #9a4708;
+  --bx-series-blue: #1d4ed8;
+  --bx-series-violet: #6d28d9;
+  --bx-series-neutral: #52525b;
+  --bx-font: var(--bx-font-sans);
+  --bx-font-display: var(--bx-font);
+  --bx-radius: var(--bx-radius-lg);
+  --bx-radius-badge: var(--bx-radius-sm);
+}
+[data-bx-theme='hobo'][data-bx-mode='dark'] {
+  color-scheme: dark;
+  --bx-surface: #12191c;
+  --bx-surface-raised: #1b2428;
+  --bx-surface-sunken: #151d20;
+  --bx-border: #2e3a3f;
+  --bx-text: #e8eef0;
+  --bx-text-muted: #9aabb2;
+  --bx-accent: var(--bx-hue-base, #5bb8b5);
+  --bx-on-accent: #0c1416;
+  --bx-focus: var(--bx-hue-base, #5bb8b5);
+  --bx-ok: #22c55e;
+  --bx-warn: #f59e0b;
+  --bx-danger: #ff8a80;
+  --bx-info: #38bdf8;
+  --bx-on-status: #000000;
+  --bx-series-green: #22c55e;
+  --bx-series-orange: #f59e0b;
+  --bx-series-blue: #60a5fa;
+  --bx-series-violet: #a78bfa;
+  --bx-series-neutral: #a1a1aa;
+}

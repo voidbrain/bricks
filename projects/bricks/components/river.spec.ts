@@ -1,20 +1,20 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import { iconPaths } from '@voidbrain/bricks/foundations';
 import { BxBatchBand } from './batch-band';
-import { GANTT_ZOOMS } from './gantt';
 import {
   BxRiver,
   RIVER_JOB_STATES,
   RIVER_ZONES,
-  RIVER_ZOOMS,
   riverAllLinks,
   riverLinks,
   type RiverBatch,
   type RiverPoolGroup,
   type RiverPoolStep,
   type RiverTrain,
+  type RiverWhatIf,
 } from './river';
 
 // F-033-T02: the batch river, layout A (NERV docs/design/batch-river.md): zones top to bottom, the now line,
@@ -47,14 +47,46 @@ const batches: readonly RiverBatch[] = [
   batch('b2', 'Queue B', 'future', ['b1']),
 ];
 
-function make(inputs: Record<string, unknown> = {}) {
+/** A river with its past opened, as the reader does (B-096: it starts as one line); `closed` leaves it. */
+function make(inputs: Record<string, unknown> = {}, closed = false) {
   const fixture = TestBed.createComponent(BxRiver);
   fixture.componentRef.setInput('queues', ['Queue A', 'Queue B']);
   fixture.componentRef.setInput('batches', batches);
   fixture.componentRef.setInput('nowLabel', 'now 16:40');
   for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
   fixture.detectChanges();
-  return { fixture, el: fixture.nativeElement as HTMLElement };
+  const el: HTMLElement = fixture.nativeElement;
+  if (!closed) el.querySelector<HTMLElement>('button.bx-rv-past-open')?.click();
+  fixture.detectChanges();
+  return { fixture, el };
+}
+
+/**
+ * B-106: the queues side by side with a 40 px gap and every batch in a row of its own, for what is drawn between them.
+ * `height` is each card's, read anew at each measure.
+ */
+function laidOut(work: () => void, height: () => number = () => 90): void {
+  const box = (left: number, top: number, width: number, tall: number) =>
+    ({ left, top, width, height: tall, right: left + width, bottom: top + tall }) as DOMRect;
+  const mock = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: Element,
+  ) {
+    if (this.matches('.bx-rv')) return box(0, 0, 1100, 4000);
+    const col = this.closest('.bx-rv-col');
+    const at = col ? [...col.parentElement!.children].indexOf(col) : -1;
+    if (this === col) return box(56 + at * 240, 0, 200, 4000);
+    if (this.matches('[data-batch-id]')) {
+      const row = [...this.closest('.bx-rv')!.querySelectorAll('[data-batch-id]')].indexOf(this);
+      return box(56 + at * 240, 100 + row * (height() + 30), 200, height());
+    }
+    if (this.matches('[data-pool-step]')) return box(56, 3000, 100, 20);
+    return box(0, 0, 0, 0);
+  });
+  try {
+    work();
+  } finally {
+    mock.mockRestore();
+  }
 }
 
 const ids = (root: Element) =>
@@ -112,7 +144,7 @@ describe('BxRiver', () => {
   it('shows the zone names from labels', () => {
     const { el } = make({ labels: { past: 'Passato', future: 'Futuro' } });
     const names = [...el.querySelectorAll('.bx-rv-zone-label')].map((n) => n.textContent?.trim());
-    expect(names).toEqual(['Passato', 'Running', 'Queued', 'Futuro']);
+    expect(names).toEqual(['▲ Passato', 'Running', 'Queued', 'Futuro']);
   });
 
   it('draws future lanes dashed when planned and dotted when not, with the word', () => {
@@ -210,98 +242,75 @@ describe('BxRiver', () => {
     }
   });
 
-  // F-033-T03: the time zoom (F-033-T08 removed the future's days: the pool's day lines replace them).
-  const futureBatches: readonly RiverBatch[] = [
-    ...batches,
-    batch('a4', 'Queue A', 'future'),
-    batch('b3', 'Queue B', 'future'),
+  // F-033-T56 (owner 2026-12-22, deliberate change, replaces F-033-T03's and F-033-T11's zoom): the zoom only regrouped
+  // the list of steps in no batch, so it is that list's "Group by", on its own head.
+  const pooled: RiverPoolGroup[] = [
+    {
+      id: 'g-1',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-1', title: 'One' },
+        { id: 'S-2', title: 'Two' },
+      ],
+    },
+  ];
+  const groups = (el: HTMLElement) => [
+    ...el.querySelectorAll<HTMLButtonElement>('.bx-rv-pool-head .bx-rv-group button'),
   ];
 
-  // F-033-T11 (owner 2026-12-11, deliberate change): the zoom takes bx-gantt's six levels as a select named Zoom;
-  // Hours and the genes view go.
-  const zoomSelect = (el: HTMLElement) =>
-    el.querySelector('.bx-rv-zoom select') as HTMLSelectElement;
-  const pick = (el: HTMLElement, value: string) => {
-    const select = zoomSelect(el);
-    select.value = value;
-    select.dispatchEvent(new Event('change'));
-  };
-
-  it("zooms through bx-gantt's six levels with a select named Zoom, Day by default; no genes bands", () => {
-    expect(RIVER_ZOOMS).toEqual(GANTT_ZOOMS.map((z) => z.id));
-    const { fixture, el } = make({ batches: futureBatches });
-    const level = () => el.querySelector('.bx-rv')!.getAttribute('data-zoom');
-    expect(level()).toBe('day');
-    const select = zoomSelect(el);
-    expect(select.getAttribute('aria-label')).toBe('Zoom');
-    expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
-      'Day',
-      'Week',
-      'Month',
-      '3 months',
-      '6 months',
-      'All',
-    ]);
-    expect(el.querySelector('.bx-rv-zoom')?.textContent).toContain('Zoom:');
-    expect(el.querySelector('[data-zoom-step]')).toBeNull();
-    pick(el, 'week');
+  it('groups the list by day, week, month or all, on its head beside Flow and List, Day by default', () => {
+    const { fixture, el } = make({ pool: pooled });
+    expect(el.querySelector('bx-select')).toBeNull();
+    expect(flat(el.querySelector('.bx-rv-group'))).toBe('Group by: Day Week Month All');
+    expect(el.querySelector('.bx-rv-group')!.getAttribute('aria-label')).toBe('Group by');
+    const pressed = () => groups(el).map((b) => b.getAttribute('aria-pressed'));
+    expect(pressed()).toEqual(['true', 'false', 'false', 'false']);
+    groups(el)[1]!.click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.zoom()).toBe('week');
-    expect(level()).toBe('week');
-    expect(el.querySelector('[data-genes]')).toBeNull();
-  });
-
-  it('zooms with Ctrl and the wheel or a pinch, and leaves a plain scroll alone', () => {
-    const { fixture, el } = make();
-    const wheel = (deltaY: number, ctrlKey: boolean) => {
-      const e = new WheelEvent('wheel', { deltaY, ctrlKey, cancelable: true, bubbles: true });
-      el.querySelector('.bx-rv')!.dispatchEvent(e);
+    expect(fixture.componentInstance.groupBy()).toBe('week');
+    expect(pressed()).toEqual(['false', 'true', 'false', 'false']);
+    expect(el.querySelectorAll('[data-pool-step]').length).toBe(2);
+    for (const far of [2, 3]) {
+      groups(el)[far]!.click();
       fixture.detectChanges();
-      return e;
-    };
-    expect(wheel(40, false).defaultPrevented).toBe(false);
-    expect(fixture.componentInstance.zoom()).toBe('day');
-    expect(wheel(40, true).defaultPrevented).toBe(true);
-    expect(fixture.componentInstance.zoom()).toBe('week');
-    wheel(-40, true);
-    wheel(-40, true);
-    expect(fixture.componentInstance.zoom()).toBe('day');
-    for (let i = 0; i < 8; i++) wheel(40, true);
-    expect(fixture.componentInstance.zoom()).toBe('all');
-  });
-
-  it('keeps the selected batch in view when zooming, else the now line', () => {
-    const spy = vi.fn();
-    const real = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = spy;
-    try {
-      const { fixture, el } = make({ batches: futureBatches });
-      pick(el, 'week');
-      fixture.detectChanges();
-      expect(spy.mock.contexts.at(-1)).toBe(el.querySelector('.bx-rv-now'));
-      (el.querySelector('[data-batch-id="b3"] button') as HTMLButtonElement).click();
-      fixture.detectChanges();
-      spy.mockClear();
-      pick(el, 'month');
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy.mock.contexts[0]).toBe(el.querySelector('[data-batch-id="b3"]'));
-    } finally {
-      Element.prototype.scrollIntoView = real;
+      expect(el.querySelectorAll('[data-pool-step]').length).toBe(0);
+      expect(flat(el.querySelector('[data-pool-group="g-1"] .bx-rv-pool-label'))).toContain(
+        '2 steps',
+      );
     }
   });
 
-  it('names the zoom and its levels from labels', () => {
-    const { el } = make({
-      labels: { zoom: 'Zoom tempo', zoomLevels: { day: 'Giorno', '3m': '3 mesi' } },
+  it('reads an older or unknown value as All', () => {
+    for (const old of ['3m', '6m', 'hours', '']) {
+      const { el } = make({ pool: pooled, groupBy: old });
+      expect(groups(el).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+        'false',
+        'false',
+        'false',
+        'true',
+      ]);
+    }
+  });
+
+  it("leaves Ctrl and the wheel, or a pinch, to the browser's own zoom", () => {
+    const { fixture, el } = make({ pool: pooled });
+    const e = new WheelEvent('wheel', {
+      deltaY: 40,
+      ctrlKey: true,
+      cancelable: true,
+      bubbles: true,
     });
-    const select = zoomSelect(el);
-    expect(select.getAttribute('aria-label')).toBe('Zoom tempo');
-    expect(el.querySelector('.bx-rv-zoom')?.textContent).toContain('Zoom tempo:');
-    const words = [...select.options].map((o) => o.textContent?.trim());
-    expect(words[0]).toBe('Giorno');
-    expect(words[3]).toBe('3 mesi');
-    expect(words[1]).toBe('Week');
+    el.querySelector('.bx-rv')!.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.groupBy()).toBe('day');
+  });
+
+  it('names the groups from labels', () => {
+    const { el } = make({
+      pool: pooled,
+      labels: { groupBy: 'Raggruppa per', groupLevels: { day: 'Giorno' } },
+    });
+    expect(flat(el.querySelector('.bx-rv-group'))).toBe('Raggruppa per: Giorno Week Month All');
   });
 
   it('passes the band words from labels to every band, English by default', () => {
@@ -941,6 +950,7 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     Element.prototype.scrollIntoView = spy;
     try {
       const { fixture, el } = make({ labels: { now: 'Adesso' } });
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
       const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
@@ -952,6 +962,8 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
       expect(btn.textContent).toContain('Adesso');
       btn.click();
       expect(spy.mock.contexts.at(-1)).toBe(now);
+      // The button goes as the now line comes back: the focus is on the river, not lost.
+      expect(focus.mock.contexts.at(-1)).toBe(area);
       now.getBoundingClientRect = () => ({ top: 100, bottom: 120 }) as DOMRect;
       area.dispatchEvent(new Event('scroll'));
       fixture.detectChanges();
@@ -961,18 +973,14 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     }
   });
 
-  // B-054-T01 (𖣂 NERV:B-352): a host draws Zoom and Now in its own toolbar.
-  it('tools: false leaves the tools row out, [(zoom)] still drives the river, and the river says where Now is', () => {
+  // B-054-T01 (𖣂 NERV:B-352): a host draws Now in its own toolbar.
+  it('tools: false leaves the Now button out, and the river says where Now is', () => {
     const spy = vi.fn();
     const real = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = spy;
     try {
       const { fixture, el } = make({ tools: false });
       expect(el.querySelector('.bx-rv-tools')).toBeNull();
-      expect(el.querySelector('bx-select')).toBeNull();
-      fixture.componentRef.setInput('zoom', 'week');
-      fixture.detectChanges();
-      expect(el.querySelector('.bx-rv')!.getAttribute('data-zoom')).toBe('week');
       expect(fixture.componentInstance.nowAway()).toBe(false);
       const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
@@ -989,11 +997,6 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     }
   });
 
-  it('the default river keeps its tools row with the Zoom select', () => {
-    const { el } = make();
-    expect(el.querySelector('.bx-rv-tools bx-select')).not.toBeNull();
-  });
-
   it('from Month out the pool folds each group to its label and count; milestones stay', () => {
     const pool: RiverPoolGroup[] = [
       {
@@ -1008,10 +1011,10 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     const { fixture, el } = make({
       pool,
       milestones: [{ id: 'm', label: 'Docs complete', group: 'g-1' }],
-      zoom: 'week',
+      groupBy: 'week',
     });
     expect(el.querySelectorAll('[data-pool-step]').length).toBe(2);
-    fixture.componentRef.setInput('zoom', 'month');
+    fixture.componentRef.setInput('groupBy', 'month');
     fixture.detectChanges();
     expect(el.querySelectorAll('[data-pool-step]').length).toBe(0);
     expect(el.querySelector('[data-pool-group="g-1"] .bx-rv-pool-label')?.textContent).toContain(
@@ -1028,53 +1031,355 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
 
   it('links every batch and pool step to what it needs, and joins consecutive batches in a queue', () => {
     expect(riverAllLinks(more, steps)).toEqual([
-      { from: 'a2', to: 'b1', kind: 'needs' },
-      { from: 'a2', to: 'a3', kind: 'needs' },
-      { from: 'b1', to: 'b2', kind: 'needs' },
-      { from: 'a3', to: 'S-1', kind: 'needs' },
+      // B-105 (deliberate change): the queue's order is its own line, also where the later batch needs the earlier.
+      { from: 'a2', to: 'a3', kind: 'queue' },
+      { from: 'b1', to: 'b2', kind: 'queue' },
       { from: 'a3', to: 'a4', kind: 'queue' },
+      { from: 'a2', to: 'b1', kind: 'needs' },
+      { from: 'a3', to: 'S-1', kind: 'needs' },
     ]);
   });
 
-  it("draws every line thin with no selection, and the selected batch's lines stronger", () => {
-    const { fixture, el } = make({
-      batches: more,
-      pool: [{ id: 'g', label: 'later', steps }],
+  it('joins the batches of a queue in the order they start, as they are drawn, not as the host lists them', () => {
+    const at = (id: string, zone: RiverBatch['zone'], start: number) => ({
+      ...batch(id, 'Queue A', zone),
+      start,
     });
-    fixture.detectChanges();
-    // B-040 (deliberate change): the lines are the shared dependency-line part's (lit, not data-strong)
-    const lines = () => [...el.querySelectorAll('.bx-wg-line')];
-    expect(lines().length).toBe(5);
-    expect(lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'))).toEqual([]);
-    expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(1);
-    (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    fixture.detectChanges();
-    expect(lines().length).toBe(5);
-    const strong = lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'));
-    expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['needs', 'waits']);
+    const now = batch('now', 'Queue A', 'running');
+    const joined = (list: readonly RiverBatch[]) =>
+      riverAllLinks(list).map((l) => `${l.from}->${l.to}`);
+    expect(joined([at('21:00', 'queued', 21), at('19:00', 'future', 19), now])).toEqual([
+      'now->19:00',
+      '19:00->21:00',
+    ]);
+    // One batch with no start: they are drawn zone by zone, in the host's order.
+    const loose = batch('loose', 'Queue A', 'queued');
+    expect(joined([at('21:00', 'queued', 21), loose, at('19:00', 'queued', 19), now])).toEqual([
+      'now->21:00',
+      '21:00->loose',
+      'loose->19:00',
+    ]);
   });
 
+  // B-105: the owner of the first host, on a real plan: "where are the follow lines?".
+  it('always joins each batch to the next of its queue, also where the later one needs the earlier (4 queues, 20 batches)', () =>
+    laidOut(() => {
+      const queues = ['A', 'B', 'C', 'D'];
+      const plan = queues.flatMap((q, c) =>
+        Array.from({ length: 5 }, (_, i) =>
+          batch(
+            `${q}${i}`,
+            q,
+            i ? 'queued' : 'running',
+            i ? [...(i % 2 ? [`${q}${i - 1}`] : []), `${queues[(c + 1) % 4]}${i - 1}`] : [],
+          ),
+        ),
+      );
+      const follow = queues.flatMap((q) => [1, 2, 3, 4].map((i) => `${q}${i - 1}->${q}${i}`));
+      const { fixture, el } = make({ queues, batches: plan });
+      const drawn = (kind: string) => {
+        fixture.detectChanges();
+        fixture.detectChanges();
+        return [...el.querySelectorAll(`.bx-wg-line[data-edge-kind="${kind}"]`)]
+          .map((l) => l.getAttribute('data-line')!)
+          .sort();
+      };
+      expect(drawn('queue')).toEqual(follow);
+      expect(drawn('needs')).toEqual([]);
+      fixture.componentRef.setInput('allLines', true);
+      expect(drawn('queue')).toEqual(follow);
+      // The queue's order says it already: no second line between the same two batches.
+      expect(drawn('needs').filter((l) => follow.includes(l))).toEqual([]);
+      // B-106 (deliberate change): each as a line, or in words on the card that waits where a gap is full.
+      const words = [...el.querySelectorAll('.bx-bb-return[data-kind="waits"]')].flatMap((w) =>
+        w.textContent!.split(','),
+      );
+      expect(drawn('needs').length).toBeGreaterThanOrEqual(12);
+      expect(drawn('needs').length + words.length).toBe(16);
+      // Picked, a card's line to its neighbour is the same one, lit.
+      fixture.componentRef.setInput('selected', 'A1');
+      expect(drawn('queue')).toEqual(follow);
+      expect(
+        [...el.querySelectorAll('.bx-wg-line')].filter(
+          (l) => l.getAttribute('data-line') === 'A0->A1',
+        ).length,
+      ).toBe(1);
+      expect(
+        el.querySelector('[data-line="A0->A1"]')!.classList.contains('bx-dependency-lines-lit'),
+      ).toBe(true);
+    }));
+
+  // F-033-T55 (deliberate change, the picture the owner approved 2026-12-22 has no grey lines): a line shows for the
+  // card the reader picked, points at or has the focus on; `allLines` draws them all, as before.
+  it('draws only the lines of the card picked, pointed at or focused, and keeps them while one of them is', () =>
+    laidOut(() => {
+      const { fixture, el } = make({
+        batches: more,
+        pool: [{ id: 'g', label: 'later', steps }],
+      });
+      const lines = () => {
+        fixture.detectChanges();
+        fixture.detectChanges();
+        const all = [...el.querySelectorAll('.bx-wg-line')].map((l) =>
+          l.getAttribute('data-line')!,
+        );
+        // B-105 (deliberate change): the lines between a queue's batches always show; the rest follow the card.
+        expect(all.slice(0, 3)).toEqual(['a2->a3', 'b1->b2', 'a3->a4']);
+        return all.slice(3);
+      };
+      const on = (selector: string, type: string, init: object = {}) =>
+        el
+          .querySelector(selector)!
+          .dispatchEvent(new PointerEvent(type, { bubbles: true, ...init }));
+      expect(lines()).toEqual([]);
+      on('[data-batch-id="a3"] button', 'pointerover', { pointerType: 'mouse' });
+      expect(lines()).toEqual(['a3->S-1']);
+      // On the line itself they stay; over empty space they go.
+      on('.bx-wg-line[data-line="a3->S-1"]', 'pointerover', { pointerType: 'mouse' });
+      expect(lines()).toEqual(['a3->S-1']);
+      on('.bx-rv-now', 'pointerover', { pointerType: 'mouse' });
+      expect(lines()).toEqual([]);
+      // A finger does not hover.
+      on('[data-batch-id="a3"] button', 'pointerover', { pointerType: 'touch' });
+      expect(lines()).toEqual([]);
+      const focus = (selector: string) => el.querySelector<HTMLElement>(selector)!.focus();
+      document.body.append(el);
+      focus('[data-pool-step="S-1"]');
+      expect(lines()).toEqual(['a3->S-1']);
+      focus('.bx-wg-line');
+      // The line with the focus stays first, as others come with the pointer.
+      on('[data-batch-id="b1"] button', 'pointerover', { pointerType: 'mouse' });
+      expect(lines()).toEqual(['a3->S-1', 'a2->b1']);
+      (document.activeElement as HTMLElement).blur();
+      expect(lines()).toEqual(['a2->b1']);
+      on('.bx-rv', 'pointerleave');
+      expect(lines()).toEqual([]);
+      (el.querySelector('[data-batch-id="a3"] button') as HTMLButtonElement).click();
+      expect(lines()).toEqual(['a3->S-1']);
+      // B-106 (deliberate change): the switch draws what batches wait on; a pool step's line only comes with its card.
+      fixture.componentRef.setInput('allLines', true);
+      expect(lines()).toEqual(['a3->S-1', 'a2->b1']);
+      fixture.componentRef.setInput('selected', null);
+      expect(lines()).toEqual(['a2->b1']);
+      el.remove();
+    }));
+
+  it("draws every line thin with no selection, and the selected batch's lines stronger", () =>
+    laidOut(() => {
+      const { fixture, el } = make({
+        batches: more,
+        pool: [{ id: 'g', label: 'later', steps }],
+        allLines: true,
+      });
+      fixture.detectChanges();
+      // B-040 (deliberate change): the lines are the shared dependency-line part's (lit, not data-strong)
+      const lines = () => [...el.querySelectorAll('.bx-wg-line')];
+      // B-106 (deliberate change): a pool step's line shows with its card only, so 4 and not 5.
+      expect(lines().length).toBe(4);
+      expect(lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'))).toEqual([]);
+      // B-105 (deliberate change): every batch to the next of its queue, also where it needs it.
+      expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(3);
+      (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(lines().length).toBe(4);
+      const strong = lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'));
+      expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['queue', 'needs']);
+    }));
+
   // B-053: a route before the river's width is known is thrown away at once; it waits for the width.
-  it('draws no line before its width is known, and every line once it is', () => {
+  it('draws no line before its width is known, and every line once it is', () =>
+    laidOut(() => {
+      const real = globalThis.ResizeObserver;
+      let report: (() => void) | null = null;
+      globalThis.ResizeObserver = class {
+        constructor(private readonly cb: ResizeObserverCallback) {}
+        observe() {
+          report = () =>
+            this.cb([{ contentRect: { width: 1200 } } as ResizeObserverEntry], this as never);
+        }
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+      try {
+        const { fixture, el } = make({
+          batches: more,
+          pool: [{ id: 'g', label: 'later', steps }],
+          allLines: true,
+        });
+        fixture.detectChanges();
+        expect(el.querySelectorAll('.bx-wg-line').length).toBe(0);
+        report!();
+        fixture.detectChanges();
+        expect(el.querySelectorAll('.bx-wg-line').length).toBe(4);
+      } finally {
+        globalThis.ResizeObserver = real;
+      }
+    }));
+});
+
+// B-106 (the owner of 𖣂 NERV 2026-12-22: "colour per queue").
+describe('BxRiver: what a batch waits on (B-106)', () => {
+  const queue = (name: string, number?: number) => ({ name, number });
+  const waiting: readonly RiverBatch[] = [
+    batch('a1', 'A', 'running'),
+    batch('b1', 'B', 'running'),
+    batch('a2', 'A', 'queued', ['b1']),
+    batch('b2', 'B', 'queued', ['a1']),
+    batch('b3', 'B', 'queued', ['a2']),
+  ];
+  const settle = (fixture: { detectChanges(): void }) => {
+    for (let i = 0; i < 3; i++) fixture.detectChanges();
+  };
+  const colours = (el: HTMLElement) =>
+    [...el.querySelectorAll('.bx-rv-need')].map((n) =>
+      ['data-from', 'data-colour', 'data-long'].map((a) => n.getAttribute(a)).join('|'),
+    );
+  const marks = (el: HTMLElement) =>
+    [...el.querySelectorAll('.bx-rv-head-mark')].map((m) =>
+      ['data-colour', 'data-long', 'data-shown'].map((a) => m.getAttribute(a)).join('|'),
+    );
+  const classes = (el: HTMLElement, name: string) =>
+    [...el.querySelectorAll(`.bx-wg-line.bx-dependency-lines-${name}`)]
+      .map((l) => l.getAttribute('data-line'))
+      .sort();
+  const on = (el: HTMLElement, selector: string, type = 'pointerover') =>
+    el
+      .querySelector(selector)!
+      .dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse' }));
+
+  it('colours a line as the queue it waits for, with the mark at its name, by the number of the queue', () =>
+    laidOut(() => {
+      const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting, allLines: true });
+      settle(fixture);
+      expect(colours(el)).toEqual(['b1|2|', 'a1|1|', 'a2|1|']);
+      expect(marks(el)).toEqual(['1||', '2||']);
+      // Its own number, so it keeps its colour when the queues move; from the fifth on the longer dash.
+      fixture.componentRef.setInput('queues', [queue('B', 7), queue('A', 1)]);
+      settle(fixture);
+      expect(colours(el).sort()).toEqual(['a1|1|', 'a2|1|', 'b1|3|']);
+      expect(el.querySelector('.bx-rv-need[data-from="b1"]')!.hasAttribute('data-long')).toBe(true);
+      expect(marks(el).length).toBe(2);
+    }));
+
+  it('shows the marks only while a coloured line is drawn, and has none where no batch waits', () =>
+    laidOut(() => {
+      const shown = (el: HTMLElement) => el.querySelectorAll('.bx-rv-head-mark[data-shown]').length;
+      const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting });
+      settle(fixture);
+      expect([marks(el).length, shown(el)]).toEqual([2, 0]);
+      on(el, '[data-batch-id="b2"] button');
+      settle(fixture);
+      expect(shown(el)).toBe(2);
+      fixture.componentRef.setInput('batches', [batch('a1', 'A', 'running')]);
+      settle(fixture);
+      expect(marks(el)).toEqual([]);
+    }));
+
+  it('lights the lines of the card or the line looked at, and quiets the others', () =>
+    laidOut(() => {
+      const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting, allLines: true });
+      const path = () =>
+        [...el.querySelectorAll('.bx-wg-edge')].map((e) => e.getAttribute('d')).join();
+      settle(fixture);
+      const before = path();
+      expect([classes(el, 'lit'), classes(el, 'quiet')]).toEqual([[], []]);
+      on(el, '[data-batch-id="b2"] button');
+      settle(fixture);
+      expect(classes(el, 'lit')).toEqual(['a1->b2', 'b1->b2', 'b2->b3']);
+      expect(classes(el, 'quiet')).toEqual(['a1->a2', 'a2->b3', 'b1->a2']);
+      expect(el.querySelectorAll('.bx-rv-need[data-quiet]').length).toBe(2);
+      // A line: it alone; where lines from one batch share a way all of them, where others cross only the top one.
+      document.elementsFromPoint = () => [
+        el.querySelector('[data-line="a1->b2"] .bx-wg-hit')!,
+        el.querySelector('[data-line="b1->a2"] .bx-wg-hit')!,
+        el.querySelector('[data-line="a1->a2"] .bx-wg-hit')!,
+      ];
+      on(el, '[data-line="a1->b2"] .bx-wg-hit', 'pointermove');
+      settle(fixture);
+      expect(classes(el, 'lit')).toEqual(['a1->a2', 'a1->b2']);
+      on(el, '.bx-rv-lines', 'pointerleave');
+      on(el, '.bx-rv', 'pointerleave');
+      settle(fixture);
+      expect(classes(el, 'quiet')).toEqual([]);
+      document.body.append(el);
+      el.querySelector<HTMLElement>('[data-line="a2->b3"]')!.focus();
+      settle(fixture);
+      expect(classes(el, 'lit')).toEqual(['a2->b3']);
+      el.remove();
+      expect(path()).toBe(before);
+    }));
+
+  it('says it in words on the card where a line has no room, unless the host says it itself', () => {
+    // Without a layout there is no gap at all.
+    const { fixture, el } = make({
+      queues: ['A', 'B'],
+      batches: waiting,
+      allLines: true,
+      labels: { waitsOnBatch: 'attende {batch}' },
+    });
+    settle(fixture);
+    const words = () =>
+      [...el.querySelectorAll('.bx-bb-return[data-kind="waits"]')].map((w) => [
+        w.closest('[data-batch-id]')!.getAttribute('data-batch-id'),
+        w.textContent!.replace(/\s+/g, ' ').trim(),
+      ]);
+    expect(words()).toEqual([
+      ['a2', 'attende B1'],
+      ['b2', 'attende A1'],
+      ['b3', 'attende A2'],
+    ]);
+    fixture.componentRef.setInput('waitsWords', false);
+    settle(fixture);
+    expect(words()).toEqual([]);
+  });
+
+  it('draws the lines anew when a card changes its height by itself', () => {
     const real = globalThis.ResizeObserver;
-    let report: (() => void) | null = null;
+    const watched = new Map<Element, () => void>();
     globalThis.ResizeObserver = class {
       constructor(private readonly cb: ResizeObserverCallback) {}
-      observe() {
-        report = () =>
-          this.cb([{ contentRect: { width: 1200 } } as ResizeObserverEntry], this as never);
+      observe(target: Element) {
+        watched.set(target, () =>
+          this.cb(
+            [{ target, contentRect: { width: 1100, height: 1 } } as unknown as ResizeObserverEntry],
+            this as never,
+          ),
+        );
       }
-      unobserve() {}
+      unobserve(target: Element) {
+        watched.delete(target);
+      }
       disconnect() {}
     } as unknown as typeof ResizeObserver;
+    let height = 90;
     try {
-      const { fixture, el } = make({ batches: more, pool: [{ id: 'g', label: 'later', steps }] });
-      fixture.detectChanges();
-      expect(el.querySelectorAll('.bx-wg-line').length).toBe(0);
-      report!();
-      fixture.detectChanges();
-      expect(el.querySelectorAll('.bx-wg-line').length).toBe(5);
+      laidOut(
+        () => {
+          const { fixture, el } = make({ queues: ['A', 'B'], batches: waiting, allLines: true });
+          watched.get(el)!();
+          settle(fixture);
+          const end = () =>
+            [
+              ...el
+                .querySelector('[data-line="a1->a2"] .bx-wg-edge')!
+                .getAttribute('d')!
+                .matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
+            ].at(-1)![2];
+          expect(end()).toBe('340');
+          // Opened, stacked, or its font came late: the river is told by the card alone.
+          height = 150;
+          watched.get(el.querySelector('[data-batch-id="a1"]')!)!();
+          settle(fixture);
+          expect(end()).toBe('460');
+          const gone = el.querySelector('[data-batch-id="b3"]')!;
+          expect(watched.has(gone)).toBe(true);
+          fixture.componentRef.setInput('batches', waiting.slice(0, 4));
+          settle(fixture);
+          expect(watched.has(gone)).toBe(false);
+        },
+        () => height,
+      );
     } finally {
       globalThis.ResizeObserver = real;
     }
@@ -1084,33 +1389,38 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
 // B-040 (𖣂 NERV owner 2026-12-11: "no arrows", "should be already a defined style for arrows"): the river draws
 // its lines with bx-work-graph's line part: the arrowhead marker, the edge and hit paths, a label and the keyboard.
 describe('BxRiver dependency lines (B-040)', () => {
-  it("draws each line with the shared arrowhead and edge, lights the selection's lines and names each line", () => {
-    const { fixture, el } = make({ labels: { lineFrom: 'Linea da', lineTo: 'a' } });
-    const picked: { from: string; to: string }[] = [];
-    fixture.componentInstance.lineSelect.subscribe((l) => picked.push(l));
-    const lines = [...el.querySelectorAll<SVGGElement>('.bx-rv-lines .bx-wg-line')];
-    expect(lines.length).toBe(3);
-    for (const line of lines) {
-      const edge = line.querySelector('.bx-wg-edge')!;
-      expect(line.querySelector('.bx-wg-hit')?.getAttribute('stroke-width')).toBe('12');
-      const id = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
-      const marker = el.querySelector(`marker[id="${id}"]`);
-      expect(marker?.querySelector('path')?.getAttribute('d')).toBe('M 0 1 L 10 5 L 0 9 z');
-      expect(line.getAttribute('role')).toBe('button');
-      expect(line.getAttribute('tabindex')).toBe('0');
-    }
-    expect(el.querySelector('.bx-rv-lines')?.hasAttribute('aria-hidden')).toBe(false);
-    const ab = el.querySelector('.bx-wg-line[data-line="a2->b1"]')!;
-    expect(ab.getAttribute('aria-label')).toBe('Linea da a2 a b1');
-    ab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(picked).toEqual([{ from: 'a2', to: 'b1' }]);
-    (el.querySelector('[data-batch-id="a2"] button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    fixture.detectChanges();
-    const lit = [...el.querySelectorAll('.bx-wg-line.bx-dependency-lines-lit')];
-    expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->b1', 'a2->a3']);
-    expect(lit.map((l) => l.getAttribute('data-role'))).toEqual(['waits', 'waits']);
-  });
+  it("draws each line with the shared arrowhead and edge, lights the selection's lines and names each line", () =>
+    laidOut(() => {
+      const { fixture, el } = make({
+        labels: { lineFrom: 'Linea da', lineTo: 'a' },
+        allLines: true,
+      });
+      const picked: { from: string; to: string }[] = [];
+      fixture.componentInstance.lineSelect.subscribe((l) => picked.push(l));
+      const lines = [...el.querySelectorAll<SVGGElement>('.bx-rv-lines .bx-wg-line')];
+      expect(lines.length).toBe(3);
+      for (const line of lines) {
+        const edge = line.querySelector('.bx-wg-edge')!;
+        expect(line.querySelector('.bx-wg-hit')?.getAttribute('stroke-width')).toBe('12');
+        const id = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
+        const marker = el.querySelector(`marker[id="${id}"]`);
+        expect(marker?.querySelector('path')?.getAttribute('d')).toBe('M 0 1 L 10 5 L 0 9 z');
+        expect(line.getAttribute('role')).toBe('button');
+        expect(line.getAttribute('tabindex')).toBe('0');
+      }
+      expect(el.querySelector('.bx-rv-lines')?.hasAttribute('aria-hidden')).toBe(false);
+      const ab = el.querySelector('.bx-wg-line[data-line="a2->b1"]')!;
+      expect(ab.getAttribute('aria-label')).toBe('Linea da a2 a b1');
+      ab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(picked).toEqual([{ from: 'a2', to: 'b1' }]);
+      (el.querySelector('[data-batch-id="a2"] button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      fixture.detectChanges();
+      const lit = [...el.querySelectorAll('.bx-wg-line.bx-dependency-lines-lit')];
+      expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->a3', 'a2->b1']);
+      // B-105 (deliberate change): the queue's order is a solid line, only what waits on it is dashed.
+      expect(lit.map((l) => l.getAttribute('data-role'))).toEqual([null, 'waits']);
+    }));
 });
 
 // F-033-T12 (NERV F-181-T21, owner 2026-12-11: in place by default, a toggle to an A/B split, Apply or Discard in
@@ -1302,24 +1612,74 @@ describe('BxRiver lines after a live switch (B-052)', () => {
   const within = (p: number[] | undefined, [left, top, width, height]: Box) =>
     !!p && p[0]! >= left && p[0]! <= left + width && p[1]! >= top && p[1]! <= top + height;
 
+  // F-033-T54 (found by 𖣂 NERV's own line test): beside the head's words there were two tracks, so a third line shared.
+  it('gives each line that passes beside the words of the list its own track', () => {
+    // B-106 (deliberate change): the pool's lines come with a card, so four steps that wait for the picked one.
+    const steps = [0, 1, 2, 3].map((i) => ({ id: `S-${i}`, title: 'Step', dependsOn: ['a2'] }));
+    const layout: Record<string, Box> = {
+      a2: [20, 0, 100, 40],
+      b1: [132, 0, 100, 40],
+      a3: [20, 60, 100, 40],
+      b2: [132, 60, 100, 40],
+      'S-0': [20, 200, 80, 20],
+      'S-1': [20, 230, 80, 20],
+      'S-2': [20, 260, 80, 20],
+      'S-3': [20, 290, 80, 20],
+    };
+    const mock = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.matches('.bx-rv')) return rect([0, 0, 900, 400]);
+      if (this.matches('.bx-rv-pool-title')) return rect([0, 140, 438, 20]);
+      if (this.matches('.bx-rv-pool-head > :not(.bx-rv-pool-title)'))
+        return rect([700, 140, 200, 20]);
+      const id = this.getAttribute('data-batch-id') ?? this.getAttribute('data-pool-step');
+      return rect((id && layout[id]) || [0, 0, 0, 0]);
+    });
+    try {
+      const { fixture, el } = make({
+        selected: 'a2',
+        pool: [{ id: 'g', label: 'later', steps }],
+      });
+      fixture.detectChanges();
+      const passing = steps.map((s) => {
+        const d = el
+          .querySelector(`.bx-wg-line[data-line="${s.dependsOn[0]}->${s.id}"] .bx-wg-edge`)!
+          .getAttribute('d')!;
+        const p = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+        // The x of the run that passes the head's height.
+        return p.find((q, i) => p[i + 1] && q[1]! < 140 && p[i + 1]![1]! > 160)?.[0];
+      });
+      for (const [i, x] of passing.entries()) {
+        expect(x! > 438 && x! < 700, `${i} at ${x}`).toBe(true);
+        for (const y of passing.slice(i + 1)) expect(Math.abs(x! - y!)).toBeGreaterThanOrEqual(2);
+      }
+    } finally {
+      mock.mockRestore();
+    }
+  });
+
   it('routes the lines again on the new card boxes when the stacked look switches', () => {
     let layout: Record<string, Box> = {
       a2: [0, 0, 100, 40],
-      b1: [112, 0, 100, 40],
+      b1: [140, 0, 100, 40],
     };
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
       if (this.classList.contains('bx-rv')) return rect([0, 0, 1000, 1000]);
+      // B-106: a line to what waits runs in the gap between the two columns.
+      if (this.matches('.bx-rv-col'))
+        return rect([this.previousElementSibling ? 140 : 0, 0, 100, 900]);
       const id = this.getAttribute('data-batch-id') ?? this.getAttribute('data-pool-step');
       return rect((id && layout[id]) || [0, 0, 0, 0]);
     });
     try {
-      const { fixture, el } = make();
+      const { fixture, el } = make({ allLines: true });
       fixture.detectChanges();
       expect(within(ends(el, 'a2->b1').last, layout['b1']!)).toBe(true);
       // The stacked look: taller cards, b1 lower down.
-      layout = { a2: [0, 0, 100, 160], b1: [112, 300, 100, 160] };
+      layout = { a2: [0, 0, 100, 160], b1: [140, 300, 100, 160] };
       fixture.componentRef.setInput('stacked', true);
       fixture.detectChanges();
       fixture.detectChanges();
@@ -1448,7 +1808,7 @@ describe('BxRiver folds (F-033-T15)', () => {
       return { left, top, width, height, right: left! + width!, bottom: top! + height! } as DOMRect;
     });
     try {
-      const { fixture, el } = make({ pool, openGroups: [] });
+      const { fixture, el } = make({ pool, openGroups: [], selected: 'a2' });
       fixture.detectChanges();
       fixture.detectChanges();
       const d = el.querySelector('.bx-wg-line[data-line="a2->S-2"] .bx-wg-edge')?.getAttribute('d');
@@ -1696,14 +2056,15 @@ describe('BxRiver past by train (F-033-T19)', () => {
   it("heads the past with an up arrow and the host's words at both ends", () => {
     const english = make({ batches: carried, trains: landed }).el;
     const head = english.querySelector('[data-zone="past"] .bx-rv-past-head')!;
-    expect(flat(head)).toBe('▲ Past by train');
+    expect(flat(head)).toBe('▲ Past · 2 landed close · Past ▾');
     expect(head.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('▲');
     const { el } = make({
       batches: carried,
       trains: landed,
       labels: {
         past: 'Past: scroll up for earlier trains',
-        pastBy: 'per treno',
+        pastCount: '{count} arrivati',
+        pastClose: 'chiudi',
         pr: 'PR',
         prs: 'PR',
         trainChecks: 'controlli {state}',
@@ -1711,13 +2072,95 @@ describe('BxRiver past by train (F-033-T19)', () => {
       },
     });
     expect(flat(el.querySelector('.bx-rv-past-head'))).toBe(
-      '▲ Past: scroll up for earlier trains per treno',
+      '▲ Past: scroll up for earlier trains · 2 arrivati chiudi · Past: scroll up for earlier trains ▾',
     );
     expect(flat(el.querySelector('button.bx-rv-past-row'))).toBe(
       'Train #1470 · landed 18:10 · 1 PR · controlli passati',
     );
-    // With no landed train the past keeps its plain zone label.
-    expect(make().el.querySelector('.bx-rv-past-head')).toBeNull();
+  });
+
+  // F-033-T55 (approved by the owner 2026-12-22).
+  it('says on a batch what came back to it, and on the batch left what went on', () => {
+    const { el } = make({
+      batches,
+      returns: [
+        {
+          kind: 'fix',
+          what: '#507',
+          mark: '●',
+          from: { id: 't1', label: 'Train #512' },
+          to: { id: 'b1', label: 'B' },
+        },
+        {
+          kind: 'carry',
+          what: 'S-5',
+          from: { id: 'b1', label: 'B·2' },
+          to: { id: 'b-9', label: 'B·9' },
+        },
+      ],
+    });
+    const notes = [...el.querySelectorAll('[data-batch-id="b1"] .bx-bb-return')];
+    expect(notes.map(flat)).toEqual(['↩ fixing ● #507', '↩ S-5 carried to B·9']);
+    expect(notes.map((n) => n.getAttribute('data-kind'))).toEqual(['fix', 'carry']);
+    expect(notes[0]!.querySelectorAll('[aria-hidden="true"]').length).toBe(2);
+    // B·9 is not in the river: no line, so the words show.
+    expect(notes[1]!.classList.contains('bx-sr-only')).toBe(false);
+    expect(el.querySelector('.bx-rv-return')).toBeNull();
+  });
+
+  // Owner, 2026-12-22: "if train is project related should have icon too, like landers".
+  it("puts a train's project mark before its name, landed or landing, its name for a screen reader", () => {
+    const marked = [
+      { ...landed[0]!, mark: '◆', project: 'repo-red' },
+      {
+        ...landed[1]!,
+        id: 'l9',
+        landed: false,
+        label: 'Train #9',
+        mark: '●',
+        project: 'repo-blue',
+      },
+    ];
+    const { el } = make({ batches: carried, trains: marked });
+    const row = el.querySelector('button.bx-rv-past-row')!;
+    expect(flat(row)).toBe('◆ repo-red Train #1470 · landed 18:10 · 1 PR · checks passed');
+    expect(row.getAttribute('title')).toBe('repo-red · #1468 passed');
+    const head = el.querySelector('[data-zone="landing"] .bx-rv-train-open')!;
+    expect(flat(head)).toBe('● repo-blue Train #9 passed');
+    for (const n of [row, head]) {
+      expect(n.querySelector('.bx-sr-only')!.textContent).toMatch(/^repo-/);
+      expect(n.querySelector('[aria-hidden="true"]')!.textContent).toMatch(/^[◆●]$/);
+    }
+    expect(head.getAttribute('title')).toBe('repo-blue · Train #9');
+  });
+
+  // B-096 (owner, 2026-12-22): older trains and past batches show only once the reader opens the past.
+  it('starts as one line and the last landed train, and with nothing landed keeps their places', () => {
+    const { fixture, el } = make({ batches: carried, trains: landed }, true);
+    const past = el.querySelector('[data-zone="past"]')!;
+    const rows = () => [...past.querySelectorAll('.bx-rv-past-row')].map((r) => flat(r));
+    expect(flat(past.querySelector('.bx-rv-past-head'))).toBe('▲ Past · 2 landed open · Past ▸');
+    expect(rows()).toEqual(['Train #1471 · landed 19:40 · 2 PRs · checks passed']);
+    expect(past.querySelector('.bx-rv-dayline')).toBeNull();
+    // A newer train lands while the last row has the focus: the row stays until the focus leaves it.
+    const row = past.querySelector<HTMLElement>('button.bx-rv-past-row')!;
+    row.focus();
+    fixture.componentRef.setInput('trains', [
+      ...landed,
+      { ...landed[1]!, id: 'l3', label: 'Train #1475 · landed 20:10' },
+    ]);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(row);
+    expect(rows().length).toBe(2);
+    row.blur();
+    fixture.detectChanges();
+    expect(rows()).toEqual(['Train #1475 · landed 20:10 · 2 PRs · checks passed']);
+    fixture.componentRef.setInput('trains', []);
+    fixture.componentRef.setInput('batches', batches.slice(1));
+    fixture.detectChanges();
+    expect(flat(past.querySelector('.bx-rv-past-head'))).toBe('▲ Past');
+    expect(rows()).toEqual(['–']);
+    expect(past.querySelector('button')).toBeNull();
   });
 });
 
@@ -1842,6 +2285,121 @@ describe('BxRiver queue heads as the mock (F-033-T21)', () => {
       'A2, running, 21:30, 2/10 done, 8 h left, Queue A',
     );
     expect(flat(a2.querySelector('.bx-bb-note'))).toBe('F-181-T13 now');
+  });
+});
+
+// F-033-T44 (asked by 𖣂 NERV:B-441-T06): each queue's state on its head, in the host's words; the whole of it a tap away.
+describe('BxRiver queue status (F-033-T44)', () => {
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const stuck = {
+    name: 'Queue B',
+    meta: 'antigravity',
+    status: {
+      text: 'stuck since 12:54',
+      tone: 'stuck',
+      detail: 'Alpha has 21 open PRs (limit 20) · starts once they fall under it',
+    },
+  };
+  const queues = [
+    { name: 'Queue A', meta: 'claude', status: { text: 'working', tone: 'ok' } },
+    stuck,
+    { name: 'Queue C', status: { text: 'waiting since 13:40', tone: 'waiting' } },
+    'Queue D',
+  ];
+
+  it('gives a queue that needs the owner its own mark, on its head and on a phone on its tab', () => {
+    const owner = { name: 'Queue E', status: { text: 'needs you since 10:08', tone: 'owner' } };
+    const { fixture, el } = make({ queues: [stuck, owner] });
+    const marks = (all: string) =>
+      [...el.querySelectorAll(`${all} bx-icon`)].map((n) =>
+        n.querySelector('path')?.getAttribute('d'),
+      );
+    const want = [iconPaths('warning')![0], iconPaths('owner-check')![0]];
+    expect(marks('.bx-rv-head .bx-rv-status')).toEqual(want);
+    const river = fixture.componentInstance as unknown as { width: { set(w: number): void } };
+    river.width.set(390);
+    fixture.detectChanges();
+    expect(marks('[role="tab"]')).toEqual(want);
+  });
+
+  it('draws a mark and the words on each head that has a status, and none on the others', () => {
+    const { el } = make({ queues, queueMenus: true });
+    const heads = [...el.querySelectorAll('.bx-rv-head')];
+    const status = heads.map((h) => h.querySelector('button.bx-rv-status'));
+    expect(status.map(flat)).toEqual([
+      'working',
+      'stuck since 12:54',
+      'waiting since 13:40',
+      undefined,
+    ]);
+    expect(status.map((s) => s?.getAttribute('data-tone'))).toEqual([
+      'ok',
+      'stuck',
+      'waiting',
+      undefined,
+    ]);
+    const paths = (n: Element | null | undefined) =>
+      [...(n?.querySelectorAll('bx-icon path') ?? [])].map((p) => p.getAttribute('d'));
+    expect(paths(status[0])).toEqual(iconPaths('dot'));
+    expect(paths(status[1])).toEqual(iconPaths('warning'));
+    expect(paths(status[2])).toEqual(iconPaths('clock'));
+    // The name says whose status it is, and keeps the words seen.
+    expect(status[1]!.getAttribute('aria-label')).toBe('Queue B: stuck since 12:54');
+    // The head's tooltip has everything the head may cut.
+    expect(heads[1]!.getAttribute('title')).toBe(
+      'Queue B · antigravity · stuck since 12:54 · Alpha has 21 open PRs (limit 20) · starts once they fall under it',
+    );
+    expect(heads[3]!.getAttribute('title')).toBe('Queue D');
+  });
+
+  it('opens the runner, the words and the detail in full from the status, and Escape closes it', () => {
+    const { fixture, el } = make({ queues });
+    const head = [...el.querySelectorAll('.bx-rv-head')][1]!;
+    const button = head.querySelector<HTMLButtonElement>('button.bx-rv-status')!;
+    const panel =
+      document.getElementById(button.getAttribute('aria-controls')!) ??
+      head.querySelector('bx-popover')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect((panel as HTMLElement).hidden).toBe(true);
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect((panel as HTMLElement).hidden).toBe(false);
+    expect(panel.getAttribute('aria-label')).toBe('Queue B');
+    expect([...panel.querySelectorAll('p')].map(flat)).toEqual([
+      'Queue B · antigravity',
+      'stuck since 12:54',
+      'Alpha has 21 open PRs (limit 20) · starts once they fall under it',
+    ]);
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it("shows the chosen queue's status under the queue tabs on a phone", () => {
+    const { fixture, el } = make({ queues });
+    const river = fixture.componentInstance as unknown as { width: { set(w: number): void } };
+    river.width.set(390);
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.bx-rv-status')].map(flat)).toEqual(['working']);
+    // Each queue's tab has its mark, and its words for a screen reader and in the tooltip.
+    const tabs = [...el.querySelectorAll('[role="tab"]')];
+    expect(tabs.map(flat)).toEqual([
+      'Queue A working',
+      'Queue B stuck since 12:54',
+      'Queue C waiting since 13:40',
+      'Queue D',
+    ]);
+    expect(tabs.map((t) => t.querySelector('bx-icon path')?.getAttribute('d'))).toEqual([
+      iconPaths('dot')![0],
+      iconPaths('warning')![0],
+      iconPaths('clock')![0],
+      undefined,
+    ]);
+    expect(tabs[1]!.getAttribute('title')).toBe('Queue B stuck since 12:54');
+    (fixture.componentInstance as unknown as { tab: { set(q: string): void } }).tab.set('Queue B');
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.bx-rv-status')].map(flat)).toEqual(['stuck since 12:54']);
   });
 });
 
@@ -2166,6 +2724,65 @@ describe('BxRiver PR cell as the mock (F-033-T36)', () => {
       '#1480 · falliti',
     ]);
     expect(cells[1]!.getAttribute('title')).toBe('#1476 · Records · controlli 4 di 6');
+  });
+});
+
+@Component({
+  imports: [BxRiver],
+  template: `
+    <bx-river
+      [queues]="['Queue A']"
+      [batches]="batches"
+      [pool]="[{ id: 'g', label: 'Later', steps: [{ id: 'S-1', title: 'Sort the shelf' }] }]"
+      nowLabel="now"
+      [whatIf]="whatIf()"
+      whatIfView="split"
+    >
+      @if (shown()) {
+        <p bx-river-landing>board</p>
+      }
+    </bx-river>
+  `,
+})
+class LandingSlotHost {
+  readonly batches = [batch('r', 'Queue A', 'running'), batch('f', 'Queue A', 'future')];
+  readonly shown = signal(true);
+  readonly whatIf = signal<RiverWhatIf | null>(null);
+}
+
+// F-033-T49 (for 𖣂 NERV:F-238-T04): a host's landing board between the past and the now line (owner 2026-12-22).
+describe('BxRiver landing slot (F-033-T49)', () => {
+  it('places the content above the now line, in no zone of its own', () => {
+    const f = TestBed.createComponent(LandingSlotHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const slot = el.querySelector('[bx-river-landing]')!;
+    const follows = (a: Element, b: Element) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(el.querySelector('[data-zone="past"]')!, slot)).toBe(true);
+    expect(follows(slot, el.querySelector('.bx-rv-now')!)).toBe(true);
+    // A screen reader does not hear it as part of the past or the future.
+    expect(slot.closest('[data-zone]')).toBeNull();
+  });
+
+  it('draws the board once in the what-if side by side, on the what-if side', () => {
+    const f = TestBed.createComponent(LandingSlotHost);
+    const { batches } = f.componentInstance;
+    f.componentInstance.whatIf.set({ summary: '+1', baseline: { queues: ['Queue A'], batches } });
+    f.detectChanges();
+    const boards = (f.nativeElement as HTMLElement).querySelectorAll('[bx-river-landing]');
+    expect([...boards].map((b) => b.closest('[data-side]')?.getAttribute('data-side'))).toEqual([
+      'whatif',
+    ]);
+  });
+
+  it('draws nothing while the slot is empty', () => {
+    const f = TestBed.createComponent(LandingSlotHost);
+    f.componentInstance.shown.set(false);
+    f.detectChanges();
+    const slot = (f.nativeElement as HTMLElement).querySelector('.bx-rv-landing-slot')!;
+    expect(slot.matches(':empty')).toBe(true);
+    expect(getComputedStyle(slot).display).toBe('none');
   });
 });
 

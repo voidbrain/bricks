@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-089",
+  "kind": "feature",
+  "title": "bx-proposal-card shows a line diff itself and can refuse one answer with its reason",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

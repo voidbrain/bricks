@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-100-T01",
+  "parent": "B-100",
+  "title": "A whole-page browser test sometimes waits 6 s for a sample that is there after 1 s",
+  "goal": "A whole-page browser test sometimes waits 6 s for a sample that is there after 1 s",
+  "status": "implemented",
+  "acceptance": [
+    "The setup waits until each section's last deferred sample stands; 24 page loads in a row show no stall, and the fold tests pass four times running"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "e2e/catalogue.spec.ts",
+    "docs/work/records/B-100.md",
+    "docs/work/tasks/B-100-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 621,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

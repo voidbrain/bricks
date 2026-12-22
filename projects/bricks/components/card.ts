@@ -16,11 +16,19 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
  * comes from component tokens (`--bx-card-title`, `--bx-card-header-bg`, `--bx-card-header-fg`); eva fills it as a bar.
  * With `fill` the card takes its parent's height, its body scrolls inside it, and a child marked `bx-card-grow` comes
  * after the rest of the body and takes the height left (F-006-T19). With `quiet` the head is a plain line: the title in
- * sentence case, its meta on the right, no bar, no rule, the page's letter spacing reset (F-033-T29).
+ * sentence case, its meta on the right, no bar, no rule, the page's letter spacing reset (F-033-T29). A page sets the
+ * title's size with `--bx-card-title-size` on the card or an ancestor; it defaults to `--bx-font-size-sm` (F-033-T46).
+ * `compact` is the small size: less padding round the head and the body (F-006-T27). With `stretch` the card is as high as
+ * its grid or flex row, set by the tallest card there, and a `bx-card-grow` child sits at the bottom (a row of buttons).
  */
 @Component({
   selector: 'bx-card',
-  host: { '[class.bx-card-fill]': 'fill()', '[class.bx-card-quiet]': 'quiet()' },
+  host: {
+    '[class.bx-card-fill]': 'fill()',
+    '[class.bx-card-quiet]': 'quiet()',
+    '[class.bx-card-compact]': 'compact()',
+    '[class.bx-card-stretch]': 'stretch()',
+  },
   template: `
     <section
       class="bx-card"
@@ -85,7 +93,7 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       margin: 0;
       color: var(--bx-card-title);
       font-family: var(--bx-font-display);
-      font-size: var(--bx-font-size-sm);
+      font-size: var(--bx-card-title-size, var(--bx-font-size-sm));
       font-weight: var(--bx-font-weight-bold);
       letter-spacing: 0.08em;
       line-height: var(--bx-line-height-tight);
@@ -110,6 +118,17 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
     .bx-card-grow {
       display: contents;
     }
+    :host(.bx-card-compact) .bx-card-head {
+      padding: var(--bx-space-2) var(--bx-space-3);
+    }
+    :host(.bx-card-compact) .bx-card-body {
+      gap: var(--bx-space-1);
+      padding: var(--bx-space-2) var(--bx-space-3);
+      overflow-wrap: anywhere;
+    }
+    :host(.bx-card-compact.bx-card-quiet) .bx-card-head + .bx-card-body {
+      padding-block-start: var(--bx-space-1);
+    }
     :host(.bx-card-quiet) .bx-card-head {
       border-block-end: 0;
       background: none;
@@ -121,6 +140,25 @@ function toHeadingLevel(value: unknown): CardHeadingLevel {
       color: var(--bx-text);
       letter-spacing: normal;
       text-transform: none;
+    }
+    :host(.bx-card-stretch) {
+      display: flex;
+      flex-direction: column;
+    }
+    :host(.bx-card-stretch) .bx-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+    }
+    :host(.bx-card-stretch) .bx-card-body {
+      flex: 1 0 auto;
+    }
+    :host(.bx-card-stretch) .bx-card-grow {
+      display: block;
+      margin-block-start: auto;
+    }
+    :host(.bx-card-stretch) .bx-card-grow:empty {
+      display: none;
     }
     :host(.bx-card-fill) {
       display: flex;
@@ -161,6 +199,10 @@ export class BxCard {
   readonly fill = input(false, { transform: booleanAttribute });
   /** A quiet head: sentence-case title, meta on the right, no bar and no rule under it (F-033-T29). */
   readonly quiet = input(false, { transform: booleanAttribute });
+  /** The small size: less padding round the head and the body (F-006-T27). */
+  readonly compact = input(false, { transform: booleanAttribute });
+  /** As high as its grid or flex row, a `bx-card-grow` child at the bottom (F-006-T27); not together with `fill`. */
+  readonly stretch = input(false, { transform: booleanAttribute });
 
   private readonly generatedId = `bx-card-heading-${nextHeadingId++}`;
   protected readonly id = computed(() => this.headingId() || this.generatedId);

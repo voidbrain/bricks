@@ -7,7 +7,7 @@ export const BUTTON_SIZES = ['md', 'sm'] as const;
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
 /**
- * Action button on semantic and component tokens, in two sizes (`md`, compact `sm`). Bound with `[(on)]` it is a
+ * Action button on semantic and component tokens, in three sizes (`md`, compact `sm`, `lg` for a finger). Bound with `[(on)]` it is a
  * pressed toggle (F-061-T03): `aria-pressed`, a click flips it, and the on state shows as a filled box with a bar
  * under the text, not by colour alone; its text is its name (an icon beside it is `aria-hidden`, B-024).
  */
@@ -52,7 +52,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       padding: var(--bx-control-padding);
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);
-      background: var(--bx-surface-raised);
+      background: var(--bx-button-bg, var(--bx-surface-raised));
       color: var(--bx-text);
       font: inherit;
       font-size: var(--bx-font-size-md);
@@ -60,11 +60,21 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       line-height: var(--bx-line-height-tight);
       cursor: pointer;
     }
+    /* F-094-T01: the plain button only; the --bx-button-* tokens are a page's to set, unset nothing changes. */
+    @media (hover: hover) {
+      .bx-button[data-variant='secondary']:not([data-on]):hover:not(:disabled) {
+        background: var(--bx-button-bg-hover, var(--bx-button-bg, var(--bx-surface-raised)));
+      }
+    }
     .bx-button[data-size='sm'] {
       gap: var(--bx-space-1);
       min-block-size: 24px;
       padding: var(--bx-control-padding-sm);
       font-size: var(--bx-font-size-sm);
+    }
+    .bx-button[data-size='lg'] {
+      min-inline-size: 44px;
+      min-block-size: 44px;
     }
     .bx-button[data-variant='primary'] {
       background: var(--bx-accent);
@@ -72,9 +82,9 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
       color: var(--bx-on-accent);
     }
     .bx-button[data-variant='danger'] {
-      background: var(--bx-danger);
-      border-color: var(--bx-danger);
-      color: var(--bx-on-status);
+      background: var(--bx-button-danger-bg, var(--bx-danger));
+      border-color: var(--bx-button-danger-border, var(--bx-danger));
+      color: var(--bx-button-danger-fg, var(--bx-on-status));
     }
     .bx-button[data-variant='ghost'] {
       background: none;
@@ -107,8 +117,9 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
 export class BxButton {
   readonly variant = input<ButtonVariant>('secondary');
   readonly type = input<ButtonType>('button');
-  /** `sm` is the compact size for dense rows and table cells; it keeps a 24 px target. */
-  readonly size = input<ButtonSize>('md');
+  /** `sm` is the compact size for dense rows and table cells; it keeps a 24 px target. `lg` is a 44 px target for
+   * phones (F-006-T27). */
+  readonly size = input<ButtonSize | 'lg'>('md');
   /** F-009-T03: the host and its button take the container's width. Unset: sized to its content, as before. */
   readonly block = input(false, { transform: booleanAttribute });
   readonly disabled = input(false);
