@@ -1,0 +1,414 @@
+import type { BoardItem, BoardLink, BoardSide } from '@voidbrain/bricks/contract';
+
+/** F-054-T07: the grid arrows run on, in board units: two arrows side by side are at least this far apart. */
+export const TRACK = 10;
+/** The most room between two arrow ends on one side. */
+const PLACE = 40;
+/** Room kept free around a card, so an arrow's head has a straight run to it. */
+const CLEAR = 14;
+/** Room for tracks around the outermost cards. */
+const AROUND = 120;
+/** What a route pays beyond its length: a turn, a crossing, a step too near a card, and what must not happen. */
+const TURN = 40;
+const CROSS = 20;
+const NEAR = 60;
+const NEVER = 1e6;
+/** Above this many grid points, or points times arrows, routing takes too long to wait for (about a second). */
+const POINTS = 100_000;
+const WORK = 8_000_000;
+/** The radius of a rounded corner. */
+const RADIUS = 6;
+
+/** A corner or an end of a route, in board units. */
+export interface RoutePoint {
+  x: number;
+  y: number;
+}
+/** Moves on the grid: right, left, down, up; `m ^ 1` is the way back. */
+const MOVES = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+const OUT: Record<BoardSide, number> = { e: 0, w: 1, s: 2, n: 3 };
+
+/** The side an end leaves by when the link names none: up or down between rows, else left or right. */
+function facing(a: BoardItem, b: BoardItem): BoardSide {
+  if (b.y >= a.y + a.h) return 's';
+  if (b.y + b.h <= a.y) return 'n';
+  return b.x + b.w / 2 >= a.x + a.w / 2 ? 'e' : 'w';
+}
+
+/**
+ * F-054-T07: a right-angle route for each link, from its card's edge to the other card's. Every end has its own place
+ * along its side, in the order of where its arrow goes; no two routes run on top of each other and none runs through a
+ * card, as long as there is room. Routes may cross. Groups and lines are no obstacles. Empty when the map is too large.
+ */
+export function boardRoutes(
+  items: readonly BoardItem[],
+  links: readonly BoardLink[],
+): Map<string, RoutePoint[]> {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const ends = links.flatMap((link) => {
+    const from = byId.get(link.from)!;
+    const to = byId.get(link.to)!;
+    return [
+      {
+        link,
+        which: 'from' as const,
+        item: from,
+        other: to,
+        side: link.fromSide ?? facing(from, to),
+      },
+      { link, which: 'to' as const, item: to, other: from, side: link.toSide ?? facing(to, from) },
+    ];
+  });
+  type End = (typeof ends)[number];
+  const level = (e: End) => e.side === 'e' || e.side === 'w';
+  /** Where each end's arrow goes, along its side: first the other card's middle, then the first route's own way. */
+  let aim = new Map(
+    ends.map((e) => [e, level(e) ? e.other.y + e.other.h / 2 : e.other.x + e.other.w / 2]),
+  );
+  let routes = new Map<string, RoutePoint[]>();
+  const grid = new Grid(items);
+  if (grid.points > POINTS || grid.points * links.length > WORK) return routes;
+  grid.prepare();
+  for (let pass = 0; pass < 2; pass++) {
+    const places = placesOf(ends, aim, level);
+    routes = grid.route(
+      links.map((link, n) => ({
+        id: link.id,
+        from: places.get(ends[2 * n]!)!,
+        to: places.get(ends[2 * n + 1]!)!,
+        out: OUT[ends[2 * n]!.side],
+        into: OUT[ends[2 * n + 1]!.side] ^ 1,
+      })),
+    );
+    aim = new Map(
+      ends.map((e) => {
+        const r = routes.get(e.link.id)!;
+        const p = e.which === 'from' ? r : [...r].reverse();
+        const far = p[2] ?? p[1]!;
+        const own = level(e) ? p[0]!.y : p[0]!.x;
+        const at = level(e) ? far.y : far.x;
+        // Straight on: it stays where it is.
+        return [e, p.length === 2 ? own : at];
+      }),
+    );
+  }
+  return routes;
+}
+
+/** The SVG path of a route, its corners rounded. */
+export function roundedPath(points: readonly RoutePoint[]): string {
+  let d = `M${points[0]!.x} ${points[0]!.y}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i]!;
+    /** The point on the way from the corner to `q` where the curve meets the line. */
+    const near = (q: RoutePoint, r: number) =>
+      `${p.x + Math.sign(q.x - p.x) * r} ${p.y + Math.sign(q.y - p.y) * r}`;
+    const half = (q: RoutePoint) => (Math.abs(q.x - p.x) + Math.abs(q.y - p.y)) / 2;
+    const [a, b] = [points[i - 1]!, points[i + 1]!];
+    const r = Math.min(RADIUS, half(a), half(b));
+    d += `L${near(a, r)}Q${p.x} ${p.y} ${near(b, r)}`;
+  }
+  const last = points.at(-1)!;
+  return `${d}L${last.x} ${last.y}`;
+}
+
+/** A place on its side for each end: on the grid, centred, at most `PLACE` apart, closer than the grid only when full. */
+function placesOf<E extends { item: BoardItem; side: BoardSide }>(
+  ends: readonly E[],
+  aim: ReadonlyMap<E, number>,
+  level: (e: E) => boolean,
+): Map<E, RoutePoint> {
+  const sides = new Map<string, E[]>();
+  for (const e of ends) {
+    const key = `${e.side} ${e.item.id}`;
+    sides.set(key, [...(sides.get(key) ?? []), e]);
+  }
+  const places = new Map<E, RoutePoint>();
+  for (const group of sides.values()) {
+    const { item, side } = group[0]!;
+    const [start, length] = level(group[0]!) ? [item.y, item.h] : [item.x, item.w];
+    const fit = length / (group.length + 1);
+    const gap = Math.min(PLACE, fit);
+    const first = start + length / 2 - (gap * (group.length - 1)) / 2;
+    [...group]
+      .sort((a, b) => aim.get(a)! - aim.get(b)!)
+      .forEach((e, n) => {
+        const exact = first + n * gap;
+        const at = gap < TRACK ? exact : Math.round(exact / TRACK) * TRACK;
+        places.set(
+          e,
+          level(e)
+            ? { x: side === 'e' ? item.x + item.w : item.x, y: at }
+            : { x: at, y: side === 's' ? item.y + item.h : item.y },
+        );
+      });
+  }
+  return places;
+}
+
+interface Wire {
+  id: string;
+  from: RoutePoint;
+  to: RoutePoint;
+  /** The move it leaves with, and the move it arrives with. */
+  out: number;
+  into: number;
+}
+
+/** The tracks, what each step costs beside the cards, and what the routes already drawn use. */
+class Grid {
+  private readonly x0: number;
+  private readonly y0: number;
+  private readonly w: number;
+  private readonly h: number;
+  readonly points: number;
+  private readonly cards: readonly BoardItem[];
+  /** Per point: 0 free, 1 too near a card, 2 on a card. */
+  private near!: Uint8Array;
+  /** Per point: how many routes go straight level, straight upright, or turn here. */
+  private level!: Uint8Array;
+  private upright!: Uint8Array;
+  private turns!: Uint8Array;
+  /** The search's own notes, kept between routes. */
+  private cost!: Float64Array;
+  private from!: Int32Array;
+  private done!: Uint8Array;
+
+  constructor(items: readonly BoardItem[]) {
+    const cards = items.filter((i) => i.kind !== 'group' && i.kind !== 'line');
+    const down = (v: number) => Math.floor(v / TRACK) * TRACK;
+    this.x0 = down(Math.min(0, ...cards.map((i) => i.x)) - AROUND);
+    this.y0 = down(Math.min(0, ...cards.map((i) => i.y)) - AROUND);
+    this.w =
+      Math.ceil((Math.max(0, ...cards.map((i) => i.x + i.w)) + AROUND - this.x0) / TRACK) + 1;
+    this.h =
+      Math.ceil((Math.max(0, ...cards.map((i) => i.y + i.h)) + AROUND - this.y0) / TRACK) + 1;
+    this.points = this.w * this.h;
+    this.cards = cards;
+  }
+
+  /** Marks the cards; apart from the constructor so that a map too large costs nothing. */
+  prepare(): void {
+    const { cards } = this;
+    this.near = new Uint8Array(this.w * this.h);
+    this.cost = new Float64Array(this.w * this.h * 4);
+    this.from = new Int32Array(this.cost.length);
+    this.done = new Uint8Array(this.cost.length);
+    const mark = (i: BoardItem, room: number, value: number) => {
+      const [l, r] = [this.col(i.x - room), this.col(i.x + i.w + room)];
+      const [t, b] = [this.row(i.y - room), this.row(i.y + i.h + room)];
+      for (let y = Math.ceil(t); y <= b; y++)
+        for (let x = Math.ceil(l); x <= r; x++) this.near[y * this.w + x] = value;
+    };
+    for (const i of cards) mark(i, CLEAR - 1, 1);
+    for (const i of cards) mark(i, 0, 2);
+  }
+
+  private col(x: number): number {
+    return (x - this.x0) / TRACK;
+  }
+  private row(y: number): number {
+    return (y - this.y0) / TRACK;
+  }
+
+  /** The first grid point at least `CLEAR` straight out from a place on a side. */
+  private outside(p: RoutePoint, move: number): number {
+    const far = (v: number, d: number) =>
+      d > 0
+        ? Math.ceil(v + (CLEAR - 1) / TRACK)
+        : d < 0
+          ? Math.floor(v - (CLEAR - 1) / TRACK)
+          : Math.round(v);
+    const [dx, dy] = MOVES[move]!;
+    return far(this.row(p.y), dy) * this.w + far(this.col(p.x), dx);
+  }
+
+  route(wires: readonly Wire[]): Map<string, RoutePoint[]> {
+    const n = this.w * this.h;
+    this.level = new Uint8Array(n);
+    this.upright = new Uint8Array(n);
+    this.turns = new Uint8Array(n);
+    const length = (w: Wire) => Math.abs(w.from.x - w.to.x) + Math.abs(w.from.y - w.to.y);
+    const order = [...wires].sort((a, b) => length(b) - length(a));
+    // Each end's straight way out is its own before any route is drawn.
+    for (const w of wires) {
+      this.mark([this.outside(w.from, w.out)], w.out, 1);
+      this.mark([this.outside(w.to, w.into ^ 1)], w.into, 1);
+    }
+    const found = new Map<string, number[]>();
+    // The far ones first: they take the tracks nearest their card. Each is then drawn again among all the others.
+    for (let sweep = 0; sweep < 3; sweep++)
+      for (const w of order) {
+        const old = found.get(w.id);
+        if (old) this.draw(old, w, -1);
+        const path = this.search(w);
+        found.set(w.id, path);
+        this.draw(path, w, 1);
+      }
+    return new Map(wires.map((w) => [w.id, this.corners(found.get(w.id)!, w)]));
+  }
+
+  private mark(points: readonly number[], move: number, by: number): void {
+    for (const p of points) (move < 2 ? this.level : this.upright)[p]! += by;
+  }
+
+  /** Counts a route in (`by` 1) or out (-1) of the points it uses. */
+  private draw(path: readonly number[], w: Wire, by: number): void {
+    path.forEach((p, i) => {
+      const before = i ? this.move(path[i - 1]!, p) : w.out;
+      const after = i < path.length - 1 ? this.move(p, path[i + 1]!) : w.into;
+      if (before !== after) this.turns[p]! += by;
+      else this.mark([p], before, by);
+    });
+  }
+
+  private move(p: number, q: number): number {
+    return q === p + 1 ? 0 : q === p - 1 ? 1 : q > p ? 2 : 3;
+  }
+
+  /** The cheapest way (A*) from one end to the other, as grid points. */
+  private search(w: Wire): number[] {
+    const start = this.outside(w.from, w.out);
+    const goal = this.outside(w.to, w.into ^ 1);
+    // Its own ways out are free for it.
+    this.mark([start], w.out, -1);
+    this.mark([goal], w.into, -1);
+    const [gx, gy] = [goal % this.w, Math.floor(goal / this.w)];
+    const cost = this.cost.fill(Infinity);
+    const from = this.from.fill(-1);
+    const done = this.done.fill(0);
+    const queue = new Queue();
+    const rest = (p: number, m: number) => {
+      const dx = gx - (p % this.w);
+      const dy = gy - Math.floor(p / this.w);
+      const turns = dx && dy ? 1 : (dx || dy) && (m < 2 ? dy : dx) ? 1 : 0;
+      return (Math.abs(dx) + Math.abs(dy)) * TRACK + turns * TURN;
+    };
+    const first = start * 4 + w.out;
+    cost[first] = 0;
+    queue.push(rest(start, w.out), first);
+    let end = -1;
+    while (queue.size) {
+      const k = queue.pop();
+      const m = k % 4;
+      const p = (k - m) / 4;
+      if (done[k]) continue;
+      done[k] = 1;
+      if (p === goal && m === w.into) {
+        end = k;
+        break;
+      }
+      const x = p % this.w;
+      const y = (p - x) / this.w;
+      for (let t = 0; t < 4; t++) {
+        if (t === (m ^ 1)) continue;
+        // Turning here, or going straight on: what is already at this point decides what it costs.
+        const turn = t !== m;
+        if (turn && p === goal && t !== w.into) continue;
+        const here =
+          (turn ? TURN + (this.level[p]! + this.upright[p]! ? NEVER : 0) : 0) +
+          (this.turns[p]! ? NEVER : 0) +
+          (turn ? 0 : (m < 2 ? this.level : this.upright)[p]! ? NEVER : 0) +
+          (turn ? 0 : (m < 2 ? this.upright : this.level)[p]! ? CROSS : 0);
+        if (p === goal) {
+          // Turned into the end's own way.
+          const nk = p * 4 + t;
+          if (cost[k]! + here < cost[nk]!) {
+            cost[nk] = cost[k]! + here;
+            from[nk] = k;
+            queue.push(cost[nk]! + rest(p, t), nk);
+          }
+          continue;
+        }
+        const nx = x + MOVES[t]![0];
+        const ny = y + MOVES[t]![1];
+        if (nx < 0 || ny < 0 || nx >= this.w || ny >= this.h) continue;
+        const np = ny * this.w + nx;
+        const nk = np * 4 + t;
+        const near = this.near[np]!;
+        const c = cost[k]! + here + TRACK + (near === 2 ? NEVER : near ? NEAR : 0);
+        if (c < cost[nk]!) {
+          cost[nk] = c;
+          from[nk] = k;
+          queue.push(c + rest(np, t), nk);
+        }
+      }
+    }
+    this.mark([start], w.out, 1);
+    this.mark([goal], w.into, 1);
+    const path: number[] = [];
+    for (let k = end; k >= 0; k = from[k]!) {
+      const p = (k - (k % 4)) / 4;
+      if (path[0] !== p) path.unshift(p);
+    }
+    return path;
+  }
+
+  /** The route's corners, from edge to edge. */
+  private corners(path: readonly number[], w: Wire): RoutePoint[] {
+    const all = path.map((p) => ({
+      x: this.x0 + (p % this.w) * TRACK,
+      y: this.y0 + Math.floor(p / this.w) * TRACK,
+    }));
+    // A place off the grid (a full side) keeps its own way out.
+    const line = [w.from, ...all, w.to];
+    if (w.out < 2) line[1] = { ...line[1]!, y: w.from.y };
+    else line[1] = { ...line[1]!, x: w.from.x };
+    const last = line.length - 2;
+    if (w.into < 2) line[last] = { ...line[last]!, y: w.to.y };
+    else line[last] = { ...line[last]!, x: w.to.x };
+    return line.filter((p, i) => {
+      const [a, b] = [line[i - 1], line[i + 1]];
+      return !a || !b || !((a.x === p.x && p.x === b.x) || (a.y === p.y && p.y === b.y));
+    });
+  }
+}
+
+/** A min-heap of states by estimate. */
+class Queue {
+  private readonly keys: number[] = [];
+  private readonly states: number[] = [];
+  get size(): number {
+    return this.keys.length;
+  }
+  push(key: number, state: number): void {
+    const { keys, states } = this;
+    let i = keys.length;
+    while (i) {
+      const up = (i - 1) >> 1;
+      if (keys[up]! <= key) break;
+      keys[i] = keys[up]!;
+      states[i] = states[up]!;
+      i = up;
+    }
+    keys[i] = key;
+    states[i] = state;
+  }
+  pop(): number {
+    const { keys, states } = this;
+    const top = states[0]!;
+    const key = keys.pop()!;
+    const state = states.pop()!;
+    const n = keys.length;
+    if (n) {
+      let i = 0;
+      for (;;) {
+        let c = 2 * i + 1;
+        if (c >= n) break;
+        if (c + 1 < n && keys[c + 1]! < keys[c]!) c++;
+        if (keys[c]! >= key) break;
+        keys[i] = keys[c]!;
+        states[i] = states[c]!;
+        i = c;
+      }
+      keys[i] = key;
+      states[i] = state;
+    }
+    return top;
+  }
+}

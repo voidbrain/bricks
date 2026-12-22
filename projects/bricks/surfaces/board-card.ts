@@ -27,6 +27,7 @@ import {
   BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
 import { linkEnds, nearestSide, type Point } from './board-lines';
+import { boardRoutes, roundedPath } from './board-routes';
 import { itemBox, lassoed } from './board-shapes';
 import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
 
@@ -180,6 +181,18 @@ function freeId(props: Props, prefix: string): string {
   return `${prefix}-${n}`;
 }
 
+/** F-054-T07: each arrow's route on a board with the diagram look; none on any other board. */
+function routesOf(b: Props | null): ReadonlyMap<string, Point[]> {
+  return b?.look === 'diagram' ? boardRoutes(b.items, b.links) : new Map();
+}
+
+/** The longest straight run of a route: where its label goes. */
+function longestRun(points: readonly Point[]): readonly [Point, Point] {
+  const runs = points.slice(1).map((q, i) => [points[i]!, q] as const);
+  const length = ([p, q]: readonly [Point, Point]) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+  return runs.reduce((a, b) => (length(b) > length(a) ? b : a));
+}
+
 let nextBoardId = 0;
 
 /** A size within the board's limits: from the least size up, or for a line's end either way (F-054-T05). */
@@ -276,19 +289,32 @@ function clampSize(i: BoardItem, v: number): number {
             </g>
           }
           @for (k of lines(); track k.id) {
-            <line
-              class="bx-board-card-link"
-              [attr.data-link-id]="k.id"
-              [attr.data-style]="k.style"
-              [attr.data-color]="k.color"
-              [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
-              [attr.stroke-dasharray]="dashes[k.style]"
-              [attr.x1]="k.x1"
-              [attr.y1]="k.y1"
-              [attr.x2]="k.x2"
-              [attr.y2]="k.y2"
-              [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
-            />
+            @if (k.path) {
+              <path
+                class="bx-board-card-link"
+                [attr.d]="k.path"
+                [attr.data-link-id]="k.id"
+                [attr.data-style]="k.style"
+                [attr.data-color]="k.color"
+                [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
+                [attr.stroke-dasharray]="dashes[k.style]"
+                [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
+              />
+            } @else {
+              <line
+                class="bx-board-card-link"
+                [attr.data-link-id]="k.id"
+                [attr.data-style]="k.style"
+                [attr.data-color]="k.color"
+                [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
+                [attr.stroke-dasharray]="dashes[k.style]"
+                [attr.x1]="k.x1"
+                [attr.y1]="k.y1"
+                [attr.x2]="k.x2"
+                [attr.y2]="k.y2"
+                [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
+              />
+            }
             @if (k.label) {
               <text class="bx-board-card-link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
@@ -701,6 +727,7 @@ function clampSize(i: BoardItem, v: number): number {
       font-size: var(--bx-font-size-sm);
     }
     .bx-board-card-link {
+      fill: none;
       stroke: var(--bx-board-arrow, var(--bx-text-muted));
       stroke-width: 1.5;
       stroke-linecap: round;
@@ -788,7 +815,9 @@ export class BxBoardCard {
     computation: () => ({ x: 0, y: 0 }),
   });
   /** The board's extent when it arrived, so editing does not move the view. */
-  private readonly extent = computed(() => boardExtent(this.valid()?.items ?? []));
+  private readonly extent = computed(() =>
+    boardExtent(this.valid()?.items ?? [], [...this.firstRoutes().values()].flat()),
+  );
   protected readonly viewBox = computed(() =>
     boardViewBox(this.extent(), this.zoomAt(), this.pan()),
   );
@@ -825,18 +854,37 @@ export class BxBoardCard {
       return { color, label, style, text: label || this.words()[color] };
     });
   });
+  /** F-054-T07: the routes of the board as it arrived; the view leaves room for them. */
+  private readonly firstRoutes = computed(() => routesOf(this.valid()));
+  /** A press moves or resizes an item: the arrows wait for the drop. */
+  private readonly moving = signal(false);
+  private readonly routes = linkedSignal<
+    { board: Props | null; moving: boolean },
+    ReadonlyMap<string, Point[]>
+  >({
+    source: () => ({ board: this.board(), moving: this.moving() }),
+    computation: ({ board, moving }, before) =>
+      moving && before
+        ? before.value
+        : board === this.valid()
+          ? this.firstRoutes()
+          : routesOf(board),
+  });
   protected readonly lines = computed(() => {
     const b = this.board();
     if (!b) return [];
     const byId = new Map(b.items.map((i) => [i.id, i]));
     const ends = linkEnds(b.items, b.links);
+    const routes = this.routes();
     const l = this.words();
     const v2 = this.version() === 2;
     const meaning = new Map(this.legend().map((c) => [c.color, c.text]));
     return b.links.map((k) => {
       const from = byId.get(k.from)!;
       const to = byId.get(k.to)!;
-      const { start, tip } = ends.get(k.id)!;
+      const route = routes.get(k.id);
+      const { start, tip } = route ? { start: route[0]!, tip: route.at(-1)! } : ends.get(k.id)!;
+      const middle = route ? longestRun(route) : [start, tip];
       const style = k.style ?? 'solid';
       return {
         id: k.id,
@@ -849,8 +897,9 @@ export class BxBoardCard {
         y1: start.y,
         x2: tip.x,
         y2: tip.y,
-        mx: (start.x + tip.x) / 2,
-        my: (start.y + tip.y) / 2,
+        path: route ? roundedPath(route) : null,
+        mx: (middle[0]!.x + middle[1]!.x) / 2,
+        my: (middle[0]!.y + middle[1]!.y) / 2,
         text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}${k.color ? `, ${meaning.get(k.color)}` : ''}`,
       };
     });
@@ -1164,6 +1213,7 @@ export class BxBoardCard {
     const item = b.items.find((i) => i.id === d.id);
     if (!item) return;
     const patch = d.resize ? { w: clampSize(item, x), h: clampSize(item, y) } : { x, y };
+    this.moving.set(true);
     this.board.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, ...patch } : i)) });
   }
 
@@ -1171,6 +1221,7 @@ export class BxBoardCard {
     const d = this.drag;
     if (!d || event.pointerId !== d.pointer) return;
     this.drag = null;
+    this.moving.set(false);
     if (d.lasso) {
       // The items the closed path encloses become the selection; Shift adds them to it.
       const ids = lassoed(this.board()?.items ?? [], this.lassoPoints() ?? []);

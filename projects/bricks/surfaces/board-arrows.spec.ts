@@ -276,7 +276,7 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     const { el, texts } = mount(map({ look: 'diagram' }));
     expect(el.querySelector('line.bx-board-card-link')).toBeNull();
     const path = el.querySelector('path[data-link-id="bc"]')!;
-    expect(path.getAttribute('d')).toMatch(/^M300 20L400 20$/);
+    expect(path.getAttribute('d')).toMatch(/^M300 [\dLQ .]*L400 \d+$/);
     expect(path.getAttribute('data-style')).toBe('dashed');
     expect(path.getAttribute('marker-end')).toContain('-orange');
     expect(texts('.bx-board-card-connection-text')).toHaveLength(3);

@@ -298,6 +298,9 @@ export const BOARD_LINK_COLORS = [
   'strong',
 ] as const;
 export type BoardLinkColor = (typeof BOARD_LINK_COLORS)[number];
+/** F-054-T07: how a board draws: `diagram` runs its arrows at right angles, each on its own line. */
+export const BOARD_LOOKS = ['diagram'] as const;
+export type BoardLook = (typeof BOARD_LOOKS)[number];
 /** What one arrow colour means on a board. */
 export interface BoardLegendEntry {
   color: BoardLinkColor;
@@ -339,6 +342,8 @@ export interface BoardSurface {
     links: BoardLink[];
     /** What each arrow colour means (F-054-T06, version 2): one text per colour. */
     legend?: BoardLegendEntry[];
+    /** How the board draws (F-054-T07, version 2); straight arrows when absent. */
+    look?: BoardLook;
   };
 }
 
@@ -894,6 +899,7 @@ export const boardSurfaceSchemaV2 = {
             },
           },
         },
+        look: { enum: [...BOARD_LOOKS] },
         legend: {
           type: 'array',
           maxItems: BOARD_LINK_COLORS.length,
@@ -1428,7 +1434,7 @@ export function boardProps(p: unknown, version: BoardRules = 1): BoardSurface['p
     p,
     'board',
     ['title', 'readOnly', 'items', 'links'],
-    version === 2 ? ['legend'] : [],
+    version === 2 ? ['legend', 'look'] : [],
   );
   const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) =>
     boardItem(i, version),
@@ -1472,6 +1478,7 @@ export function boardProps(p: unknown, version: BoardRules = 1): BoardSurface['p
     items,
     links,
     ...(legend ? { legend } : {}),
+    ...('look' in props ? { look: oneOf(props['look'], 'look', BOARD_LOOKS) } : {}),
   };
 }
 
