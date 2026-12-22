@@ -4,10 +4,11 @@
   "parent": "B-015",
   "title": "bx-search-popover: axe-clean combobox while the popover is open with no result",
   "goal": "The search popover passes axe in every state",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-09 by 𖣂 NERV:F-169-T14: open with no result (the app's answer on its way, or nothing found), the input has aria-expanded=true and no aria-controls: axe aria-required-attr (critical)",
-    "The combobox is axe-clean open with no result, with results and closed; a catalogue test with axe that fails first"
+    "The combobox is axe-clean open with no result, with results and closed; a catalogue test with axe that fails first",
+    "2026-12-21, closed (closing sweep): #202 (CI run 48342492079), #358 (CI run 49299026179) merged with every PR check green on the final head; its test failed twice on main after #358 (49489607601, 49499804029: browser closed and a timeout under load, the shard load B-084 fixed), none since; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.34.0 (release run 49539932497)"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,9 +34,9 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-09",
-    "agentHours": 1
+    "agentHours": 0
   },
   "areas": [
     "library"
@@ -48,6 +49,10 @@
     {
       "pr": 358,
       "note": "fix; awaiting CI"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

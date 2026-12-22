@@ -1217,6 +1217,8 @@ test.describe('catalogue', () => {
       await expect(bar.locator('bx-icon-button')).toHaveCount(9);
       const first = bar.locator('bx-icon-button button').first();
       await first.focus();
+      // The tooltip follows keyboard focus (a key-up on the button), not focus by script (F-033-T39).
+      await page.keyboard.press('Shift');
       const tip = bar.locator('bx-icon-button [role="tooltip"]').first();
       await expect(tip).toBeVisible();
       await expect(tip).toHaveText('Collapse all');
@@ -1683,9 +1685,9 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe in every theme', async ({
-    page,
-  }) => {
+  // B-084-T05: one test and one page per theme. With all five themes on the page every action took about 0.5 s and
+  // every axe run about 7 s on CI, so the last theme at 320 px met the 120 s limit.
+  test.describe('F-051-T01: bx-toolbar keeps its groups on one row apart by a separator, wraps whole groups at 390 and 320 px, moves by arrows, Home and End; axe', () => {
     // Per group: the distinct rows of its direct children (1 = the group is on one line), its middle, its separator width.
     const layout = (toolbar: Locator) =>
       toolbar.locator('bx-toolbar-group').evaluateAll((groups) =>
@@ -1712,57 +1714,73 @@ test.describe('catalogue', () => {
           };
         }),
       );
-    for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const theme of THEMES) {
-        const toolbar = page.locator(
-          `section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`,
-        );
-        await expect(toolbar).toHaveAttribute('role', 'toolbar');
-        const groups = await layout(toolbar);
-        expect(groups.length).toBe(4);
-        // A group never splits unless it alone is wider than the toolbar (the filters at 320 and 390 px).
-        for (const g of groups) if (!g.tooWide) expect(g.lines, `${theme} ${width}`).toBe(1);
-        if (width === 1440) expect(groups.every((g) => !g.tooWide)).toBe(true);
-        expect(groups.slice(1).every((g) => g.separator >= 1)).toBe(true);
-        const rows = groups.reduce<number[]>(
-          (acc, g) => (acc.some((m) => Math.abs(m - g.mid) < 6) ? acc : [...acc, g.mid]),
-          [],
-        ).length;
-        if (width === 1440) expect(rows).toBe(1);
-        else expect(rows).toBeGreaterThan(1);
-        // A label sits beside its control, not above it.
-        const beside = await toolbar.locator('bx-toolbar-group > label').evaluateAll((labels) =>
-          labels.map((l) => {
-            const control = l.querySelector('select, input')!.getBoundingClientRect();
-            const text = document.createRange();
-            text.selectNodeContents(l.firstChild!);
-            const t = text.getBoundingClientRect();
-            return t.right <= control.left && t.bottom > control.top && t.top < control.bottom;
-          }),
-        );
-        expect(beside).toEqual([true, true]);
+    for (const theme of THEMES)
+      test(`in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: 900 });
+          const toolbar = page.locator(
+            `section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`,
+          );
+          await expect(toolbar).toHaveAttribute('role', 'toolbar');
+          const groups = await layout(toolbar);
+          expect(groups.length).toBe(4);
+          // A group never splits unless it alone is wider than the toolbar (the filters at 320 and 390 px).
+          for (const g of groups) if (!g.tooWide) expect(g.lines, `${theme} ${width}`).toBe(1);
+          if (width === 1440) expect(groups.every((g) => !g.tooWide)).toBe(true);
+          expect(groups.slice(1).every((g) => g.separator >= 1)).toBe(true);
+          const rows = groups.reduce<number[]>(
+            (acc, g) => (acc.some((m) => Math.abs(m - g.mid) < 6) ? acc : [...acc, g.mid]),
+            [],
+          ).length;
+          if (width === 1440) expect(rows).toBe(1);
+          else expect(rows).toBeGreaterThan(1);
+          // A label sits beside its control, not above it.
+          const beside = await toolbar.locator('bx-toolbar-group > label').evaluateAll((labels) =>
+            labels.map((l) => {
+              const control = l.querySelector('select, input')!.getBoundingClientRect();
+              const text = document.createRange();
+              text.selectNodeContents(l.firstChild!);
+              const t = text.getBoundingClientRect();
+              return t.right <= control.left && t.bottom > control.top && t.top < control.bottom;
+            }),
+          );
+          expect(beside).toEqual([true, true]);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          ).toBe(true);
+          if (width !== 1440) continue;
+          const first = toolbar.getByRole('button', { name: 'Graph' });
+          await first.focus();
+          await page.keyboard.press('ArrowRight');
+          await expect(first).toHaveAttribute('tabindex', '-1');
+          await page.keyboard.press('End');
+          await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
+          await page.keyboard.press('Home');
+          await expect(first).toBeFocused();
+          await page.keyboard.press('ArrowLeft');
+          await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      });
+
+    // The whole page also held the variant preview when its width was checked above.
+    test('the variant preview makes no page scroll sideways at 1440, 390 and 320 px @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'variant');
+      for (const width of [1440, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+          `${width}`,
         ).toBe(true);
-        if (width !== 1440) continue;
-        const first = toolbar.getByRole('button', { name: 'Graph' });
-        await first.focus();
-        await page.keyboard.press('ArrowRight');
-        await expect(first).toHaveAttribute('tabindex', '-1');
-        await page.keyboard.press('End');
-        await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
-        await page.keyboard.press('Home');
-        await expect(first).toBeFocused();
-        await page.keyboard.press('ArrowLeft');
-        await expect(toolbar.getByRole('button', { name: 'Commit' })).toBeFocused();
-        const results = await new AxeBuilder({ page })
-          .include(`section[data-bx-theme="${theme}"] [data-testid="toolbar-demo"]`)
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-          .analyze();
-        expect(results.violations.map((v) => v.id)).toEqual([]);
       }
-    }
+    });
   });
 
   test('toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in every theme', async ({
@@ -1873,6 +1891,38 @@ test.describe('catalogue', () => {
             .analyze();
           expect(results.violations.map((v) => v.id)).toEqual([]);
         });
+  });
+
+  test('F-003-T12: the emphasis column draws bolder in the main text colour, the muted column in muted text, in every theme @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const cells = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"] tbody tr:first-child td`,
+      );
+      // Columns: #, ID, Title (emphasis), Steps, Updated (muted), State, Actions.
+      const style = await cells.evaluateAll((tds) =>
+        tds.map((td) => {
+          const s = getComputedStyle(td);
+          return { weight: Number(s.fontWeight), color: s.color };
+        }),
+      );
+      const probe = await cells.nth(0).evaluate((td) => {
+        const span = document.createElement('span');
+        td.append(span);
+        span.style.color = 'var(--bx-text)';
+        const text = getComputedStyle(span).color;
+        span.style.color = 'var(--bx-text-muted)';
+        const muted = getComputedStyle(span).color;
+        span.remove();
+        return { text, muted };
+      });
+      expect(style[2]!.weight, theme).toBeGreaterThan(style[1]!.weight);
+      expect(style[2]!.color, theme).toBe(probe.text);
+      expect(style[4]!.color, theme).toBe(probe.muted);
+      expect(probe.muted, theme).not.toBe(probe.text);
+    }
   });
 
   test('B-047-T01: the order column is the default sort and a third click on another header returns to it, in every theme @one-theme', async ({
@@ -2436,6 +2486,16 @@ test.describe('catalogue', () => {
       });
       expect(geo.fill).toBeCloseTo(0.25, 2);
       expect(geo.mark).toBeCloseTo(0.75, 2);
+      // F-033-T40: a segmented meter counts its ok segments, and danger carries a cross, never colour alone.
+      const jobs = page
+        .locator(`section[data-bx-theme="${theme}"]`)
+        .getByRole('meter', { name: 'CI jobs' });
+      await expect(jobs).toHaveAttribute('aria-valuenow', '3');
+      await expect(jobs).toHaveAttribute('aria-valuemax', '6');
+      await expect(jobs.locator('.bx-meter-seg')).toHaveCount(4);
+      await expect(jobs.locator('.bx-meter-seg[data-state="danger"] .bx-meter-cross')).toHaveCount(
+        1,
+      );
     }
   });
 
@@ -2826,6 +2886,52 @@ test.describe('catalogue', () => {
           italian.getByRole('link', { name: '#1473 si apre in una nuova scheda' }),
         ).toHaveAttribute('target', '_blank');
       });
+    test('Close focused by script shows no tooltip over the facts; Tab shows it clear of them (F-033-T39) @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 1036 });
+        const section = page.locator('section[data-bx-theme="base"]');
+        const demo = section.locator('[data-testid="train-panel"]');
+        await section.locator('[data-testid="river-mock"]').scrollIntoViewIfNeeded();
+        const head = section.locator(
+          '[data-testid="river-mock"] [data-zone="landing"] button.bx-rv-train-open',
+        );
+        await head.click();
+        const panel = demo.getByRole('region', { name: 'Train #1478' });
+        const close = panel.getByRole('button', { name: 'Close' });
+        const tip = panel.locator('[role="tooltip"]');
+        await close.focus();
+        await expect(tip).toBeHidden();
+        const axe = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="train-panel"]')
+          .withRules(['color-contrast'])
+          .analyze();
+        expect(
+          axe.incomplete.map((v) => v.id),
+          `${width}`,
+        ).toEqual([]);
+        expect(
+          axe.violations.map((v) => v.id),
+          `${width}`,
+        ).toEqual([]);
+        await close.blur();
+        await panel.locator('a').first().focus();
+        await page.keyboard.press('Shift+Tab');
+        await expect(close).toBeFocused();
+        await expect(tip).toBeVisible();
+        const clear = await panel.evaluate((el) => {
+          const t = el.querySelector('[role="tooltip"]')!.getBoundingClientRect();
+          return [...el.querySelectorAll('.bx-tp-fact')].every((f) => {
+            const r = f.getBoundingClientRect();
+            return t.bottom <= r.top || t.top >= r.bottom || t.right <= r.left || t.left >= r.right;
+          });
+        });
+        expect(clear, `${width}`).toBe(true);
+        await page.keyboard.press('Escape');
+      }
+    });
     test('fits 320 px', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       const italian = page.locator('section[data-bx-theme="base"] [data-testid="train-panel-it"]');
@@ -3004,6 +3110,48 @@ test.describe('catalogue', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('batch band (F-033-T47): a tick detail in the host words ends its name and title; axe in every theme, 390 and 1440 px @one-theme', async ({
+    page,
+  }) => {
+    const names = [
+      'S-61: done, PR #71: merged',
+      'S-62: running, PR #72: checks 9/14',
+      'S-63: to do, skipped: context ran out, carried from Q2·5, PR #73: draft',
+      'S-64: to do',
+    ];
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const ticks = box
+        .locator('bx-batch-band')
+        .nth(5)
+        .locator('ul.bx-bb-steps')
+        .getByRole('button');
+      await expect(ticks).toHaveCount(names.length);
+      for (const [i, name] of names.entries()) {
+        await expect(ticks.nth(i)).toHaveAccessibleName(name);
+        await expect(ticks.nth(i)).toHaveAttribute('title', name);
+      }
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await openTheme(page, 'base');
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const band = page.locator('[data-testid="batch-bands-steps"] bx-batch-band').nth(5);
+      await expect(band.locator('ul.bx-bb-steps').getByRole('button')).toHaveCount(names.length);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     }
   });
 
@@ -3230,6 +3378,7 @@ test.describe('catalogue', () => {
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="group-panel"]`);
       const close = demo.getByRole('button', { name: 'Close' });
       await close.focus();
+      await page.keyboard.press('Shift');
       const tip = demo.locator('bx-icon-button [role="tooltip"]');
       await expect(tip).toBeVisible();
       const [panel, box] = await Promise.all([
@@ -4113,7 +4262,11 @@ test.describe('catalogue', () => {
         const queues = page.locator(
           `section[data-bx-theme="${theme}"] [data-testid="river-queues"]`,
         );
-        await expect(queues.locator('.bx-rv-train bx-meter')).toHaveCount(1);
+        // F-033-T40: the merged meter stays, and the CI jobs meter sits beside it (a second bx-meter).
+        await expect(queues.locator('.bx-rv-train bx-meter.bx-rv-train-progress')).toHaveCount(1);
+        const jobs = queues.locator('.bx-rv-train bx-meter.bx-rv-train-jobs');
+        await expect(jobs).toHaveCount(1);
+        await expect(jobs).toHaveAttribute('aria-label', /^\d+\/\d+ done · (failed|running): /);
         const results = await new AxeBuilder({ page })
           .include(`section[data-bx-theme="${theme}"] [data-testid="river-mock"]`)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
@@ -4209,6 +4362,48 @@ test.describe('catalogue', () => {
         results.violations.map((v) => v.id),
         mode,
       ).toEqual([]);
+    }
+  });
+
+  // F-033-T43 (owner layout 2026-12-18): landers over trains, one column per repository.
+  test('landing board (F-033-T43): a train card under its lander at 1440, stacked at 390; axe clean in base, light and dark @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const board = section.locator('[data-testid="landing-board"] bx-landing-board').first();
+    await board.scrollIntoViewIfNeeded();
+    const lander = board.locator('[data-repo="two"] [data-row="landers"]');
+    const trains = board.locator('[data-repo="two"] [data-row="trains"]');
+    const above = (await lander.boundingBox())!;
+    const below = (await trains.boundingBox())!;
+    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+    expect(Math.abs(below.x - above.x)).toBeLessThan(1);
+    await expect(board.locator('[data-repo="two"] [data-train-id]')).toHaveCount(2);
+    await expect(board.locator('[data-repo="none"] [data-row="trains"]')).toContainText(
+      'no train yet: 2 PRs waiting on checks',
+    );
+    await expect(board.locator('.bx-lb-arrows line')).toHaveCount(3);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(board.locator('.bx-lb-arrows')).toBeHidden();
+    const narrowLander = (await lander.boundingBox())!;
+    const narrowTrains = (await trains.boundingBox())!;
+    expect(narrowTrains.y).toBeGreaterThanOrEqual(narrowLander.y + narrowLander.height);
+    expect(narrowTrains.x + narrowTrains.width).toBeLessThanOrEqual(390 + 0.5);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const mode of ['light', 'dark']) {
+        await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+        const results = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="landing-board"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${mode} at ${width}`,
+        ).toEqual([]);
+      }
     }
   });
 
@@ -6089,7 +6284,7 @@ test.describe('catalogue', () => {
     page,
   }) => {
     // Five themes, each with drags and an axe run, pass the default 30 s on a loaded runner (F-053-T01 adds blueprint).
-    test.setTimeout(90_000);
+    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
     for (const theme of THEMES) {
       await openTheme(page, theme);
       const card = page
@@ -6906,6 +7101,32 @@ test.describe('catalogue', () => {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(results.violations, theme).toEqual([]);
+      });
+  });
+
+  test.describe('bx-work-graph (B-062-T01): each treemap step card fills its tile in every theme', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`the card's box matches its tile's in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        const board = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="work-graph-board"]`,
+        );
+        await board.locator('[data-testid="bx-wg-layout-select"]').selectOption('treemap');
+        const tiles = board.locator('.bx-wg-tm-tile');
+        const count = await tiles.count();
+        expect(count).toBeGreaterThan(1);
+        for (let i = 0; i < count; i++) {
+          const tile = (await tiles.nth(i).boundingBox())!;
+          const card = (await tiles.nth(i).locator('.bx-sc').boundingBox())!;
+          expect(Math.abs(card.width - tile.width), `${theme} tile ${i} width`).toBeLessThanOrEqual(
+            1,
+          );
+          expect(
+            Math.abs(card.height - tile.height),
+            `${theme} tile ${i} height`,
+          ).toBeLessThanOrEqual(1);
+        }
       });
   });
 

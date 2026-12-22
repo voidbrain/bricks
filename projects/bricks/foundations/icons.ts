@@ -65,6 +65,10 @@ export const ICONS = {
     'M15 11l2 2 4-4',
   ],
   'night-run': ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+  // F-033-T38: a night slot's actions in bx-calendar (𖣂 NERV F-221-T03): Pause, Stop, Resume.
+  pause: ['M8 5v14', 'M16 5v14'],
+  stop: ['M6 6h12v12H6z'],
+  play: ['M7 4l13 8-13 8z'],
   // F-033-T25: the owner's session in bx-calendar's planner, a face as NERV's approved mock.
   face: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M9 10h.01', 'M15 10h.01', 'M9 15h6'],
   'day-off': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M5.6 5.6l12.8 12.8'],

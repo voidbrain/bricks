@@ -4,12 +4,13 @@
   "parent": "F-017",
   "title": "bx-work-graph: the treemap drills down by project and area",
   "goal": "NERV's Graph tab draws with bx-work-graph (nerv:F-164-T48), one version",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found by NERV Queue A batch 43 (nerv:F-164-T48 sitting 1, docs/design/F-164-T48-map.md on NERV branch graph/bricks-switch) against 0.27.0, for owner \"a a\" 2026-12-12: add what bx-work-graph lacks first, then NERV switches the whole Graph tab at once",
     "The treemap groups tiles under project then area heads; a head opens its group (drill down) and a crumb leads back; each tile names its step in a hover title; today the treemap is one flat level",
     "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line",
-    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (2bebc5fb, work-graph-layouts.spec.ts 'BxWorkGraph treemap drill-down by project and area': treemapDrill unknown on main). bx-work-graph treemapDrill (opt-in, so the flat treemap and its tests are unchanged): project heads, then area heads, then the area's steps; each group a named role=group box with a head button; a crumb nav (aria-current on the level shown) leads back; tones come from every node so they match the legend; every treemap tile has a title 'ID · title'. Pure layoutTreemapLevel shares one slice-and-dice helper with layoutTreemap (its specs pass unchanged). Catalogue 'Treemap by project and area' in every theme; browser test drills by keyboard and pointer and back, axe clean in every theme at 1280 px and in base at 320 px (passes, with the F-017-T19 treemap tests). CHANGELOG under Unreleased; style-guide line. Found on the way and recorded as B-062: treemap step cards fill only the top of their tiles (flat treemap too)."
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (2bebc5fb, work-graph-layouts.spec.ts 'BxWorkGraph treemap drill-down by project and area': treemapDrill unknown on main). bx-work-graph treemapDrill (opt-in, so the flat treemap and its tests are unchanged): project heads, then area heads, then the area's steps; each group a named role=group box with a head button; a crumb nav (aria-current on the level shown) leads back; tones come from every node so they match the legend; every treemap tile has a title 'ID · title'. Pure layoutTreemapLevel shares one slice-and-dice helper with layoutTreemap (its specs pass unchanged). Catalogue 'Treemap by project and area' in every theme; browser test drills by keyboard and pointer and back, axe clean in every theme at 1280 px and in base at 320 px (passes, with the F-017-T19 treemap tests). CHANGELOG under Unreleased; style-guide line. Found on the way and recorded as B-062: treemap step cards fill only the top of their tiles (flat treemap too).",
+    "2026-12-21, closed (closing sweep): #285 (CI run 48965119185), #459 (CI run 50234343882) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-12 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-12",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -41,6 +42,10 @@
     {
       "pr": 459,
       "note": "PR (Queue BRK)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

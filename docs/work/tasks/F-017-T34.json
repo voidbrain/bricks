@@ -4,11 +4,13 @@
   "parent": "F-017",
   "title": "bx-work-graph: pass a host's accessible name to each card and row",
   "goal": "bx-work-graph: pass a host's accessible name to each card and row",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: bx-step-card has an ariaLabel input, but bx-work-graph never sets it, so NERV's screen-reader line (title, state, macro, queue, start, slack, working) cannot reach the card",
     "An optional WorkGraphNode.ariaLabel (or a host label function) is passed to every bx-step-card the graph draws (full, matrix, treemap box, list and tree rows); axe label-content-name-mismatch stays clean",
-    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased"
+    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased",
+    "2026-12-22: ships in the 0.40.0 release (release PR in prs).",
+    "2026-12-22, closed: #561 merged 2026-12-21 (train #590), released in @voidbrain/bricks 0.40.0 (#595; Release run 50953232450 on 970a6fe6, every job green, publish included; npm answers 0.40.0 as latest). The spec passes the name in all five layouts (situation, matrix, treemap, tree, list), committed failing first (d9bf72ab); the catalogue's work-graph-sitting nodes carry it and F-017-T27's browser tests run axe with label-content-name-mismatch on them in every theme"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,13 +31,29 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
     "reviewed": "2026-12-18",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 521,
       "note": "recorded"
+    },
+    {
+      "pr": 580,
+      "note": "records 2026-12-21: set ready (no open dependencies or owner decisions) so a Claude agent can claim and fix job PR #561"
+    },
+    {
+      "pr": 561,
+      "note": "opened by NERV"
+    },
+    {
+      "pr": 595,
+      "note": "recorded"
+    },
+    {
+      "pr": 597,
+      "note": "closed on the 0.40.0 release"
     }
   ],
   "areas": [

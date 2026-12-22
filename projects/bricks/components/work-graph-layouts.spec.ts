@@ -11,6 +11,7 @@ import {
   layoutSituationTree,
   layoutTreeRows,
   layoutTreemap,
+  layoutTreemapLevel,
   layoutWorkGraph,
   workGraphAreaLegend,
   workGraphAreaStyle,
@@ -148,6 +149,28 @@ describe('Work graph pure layouts (F-017-T11)', () => {
     expect(Math.round(totalArea)).toBe(400 * 200);
   });
 
+  it('F-017-T30: layoutTreemapLevel keeps the tiles of a light group visible and its head inside the group', () => {
+    const heavy = Array.from({ length: 14 }, (_, i) =>
+      node(`H${i}`, { project: 'big', remainingHours: 1 }),
+    );
+    const light = node('L1', { project: 'small', remainingHours: 1 });
+    // 100 x 300: the groups stack, and the 1 h group of 15 h gets a 20-unit slice, shorter than the 24-unit head.
+    const { groups } = layoutTreemapLevel([...heavy, light], [], 100, 300, {
+      other: 'other',
+      head: 24,
+    });
+    const small = groups!.find((g) => g.key === 'small')!;
+    expect(small.height).toBeLessThan(24);
+    expect(small.head).toBeLessThanOrEqual(small.height);
+    expect(small.rects.length).toBe(1);
+    for (const r of small.rects) {
+      expect(r.height).toBeGreaterThan(0);
+      expect(r.y).toBeGreaterThanOrEqual(small.head);
+      expect(r.y + r.height).toBeLessThanOrEqual(small.height + 0.01);
+    }
+    for (const g of groups!) expect(g.head).toBeLessThanOrEqual(g.height);
+  });
+
   it('layoutTreeRows builds indented rows to a goal (prerequisites) and from roots', () => {
     const toGoal = layoutTreeRows(sampleNodes, sampleEdges, 'D');
     expect(toGoal.map((r) => [r.node.id, r.depth])).toEqual([
@@ -214,6 +237,35 @@ describe('BxWorkGraph step category (F-006-T18)', () => {
     const cats = [...(f.nativeElement as HTMLElement).querySelectorAll('.bx-wg-node .bx-sc-cat')];
     // B-021-T01: the (hidden) text list's row cards carry it too; this counts the graph's cards.
     expect(cats.map((c) => c.getAttribute('title'))).toEqual(['Docs']);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `<bx-work-graph [nodes]="nodes" [edges]="[]" [layoutMode]="mode()" />`,
+})
+class AriaLabelHost {
+  readonly mode = signal<WorkGraphLayoutMode>('situation');
+  readonly nodes: WorkGraphNode[] = [
+    node('A', { rank: 1, queue: 'Q1', area: 'core', kanban: 'planned', ariaLabel: 'Spoken A' }),
+    node('B', { rank: 2, queue: 'Q1', area: 'core', kanban: 'planned' }),
+  ];
+}
+
+describe('BxWorkGraph host accessible name on each card (F-017-T34)', () => {
+  it('passes a node ariaLabel to the card in every layout and leaves other cards as they were', () => {
+    const f = TestBed.createComponent(AriaLabelHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    for (const mode of ['situation', 'matrix', 'treemap', 'tree', 'list'] as const) {
+      f.componentInstance.mode.set(mode);
+      f.detectChanges();
+      const named = [...el.querySelectorAll('[data-node-id="A"] [aria-label="Spoken A"]')];
+      expect(named.length, mode).toBeGreaterThan(0);
+      expect(el.querySelectorAll('[data-node-id="B"] [aria-label="Spoken A"]').length, mode).toBe(
+        0,
+      );
+    }
   });
 });
 

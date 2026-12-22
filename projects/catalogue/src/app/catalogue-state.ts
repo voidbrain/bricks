@@ -554,6 +554,28 @@ export class CatalogueState {
       s.id === 'S-38' ? { ...s, reason: 'context ran out' } : s,
     ),
   };
+  // F-033-T47: a tick's detail in the host's words ends its name and title; a step without one is unchanged.
+  readonly detailBand: BatchBandItem = {
+    id: 'q2-6',
+    label: 'Q2·6',
+    queue: 'Queue 2',
+    done: 1,
+    total: 4,
+    hoursLeft: 3,
+    status: 'running',
+    steps: [
+      { id: 'S-61', state: 'done', detail: 'PR #71: merged' },
+      { id: 'S-62', state: 'running', detail: 'PR #72: checks 9/14' },
+      {
+        id: 'S-63',
+        state: 'todo',
+        reason: 'context ran out',
+        carriedFrom: { id: 'q2-5', label: 'Q2·5' },
+        detail: 'PR #73: draft',
+      },
+      { id: 'S-64', state: 'todo' },
+    ],
+  };
   readonly steppedBand: BatchBandItem = {
     id: 'b-5',
     label: 'A·5',
@@ -1314,6 +1336,7 @@ export class CatalogueState {
       slack: 0,
       state: 'available',
       critical: true,
+      tooltip: 'Waits on S-01 · forecast start 2026-12-22',
     },
     {
       id: 'S-03',
@@ -1586,6 +1609,12 @@ export class CatalogueState {
       hours: 6,
       model: 'gemma4:12b',
       free: 2,
+      // F-033-T38: named icon-button actions on a night, English.
+      actions: [
+        { id: 'pause', icon: 'pause', label: 'Pause' },
+        { id: 'stop', icon: 'stop', label: 'Stop' },
+        { id: 'resume', icon: 'play', label: 'Resume' },
+      ],
     },
   ];
   /** F-029-T14: a night with a draft step and a confirmed one, in Italian. */
@@ -1599,6 +1628,12 @@ export class CatalogueState {
       ],
       hours: 4,
       model: 'locale',
+      // F-033-T38: the same actions in Italian.
+      actions: [
+        { id: 'pause', icon: 'pause', label: 'Pausa' },
+        { id: 'stop', icon: 'stop', label: 'Ferma' },
+        { id: 'resume', icon: 'play', label: 'Riprendi' },
+      ],
     },
   ];
   readonly calendarMarks = signal<readonly CalendarDayMark[]>([
@@ -1639,6 +1674,8 @@ export class CatalogueState {
     id: `alpha:${id}`,
     shortName: id,
     label,
+    // F-017-T34: the host's own spoken line, starting with the words the card shows (its id and title).
+    ariaLabel: `${id} ${label}, ${i === 2 ? 'locked' : 'available'}, step ${i + 1} in the queue`,
     rank: i + 1,
     remainingHours: i + 1,
     actualHours: null,
@@ -2004,15 +2041,16 @@ export class CatalogueState {
    * B-046-T01: short cells (ID with its icon, count, day, state, actions) stay on one line; only Title wraps.
    * B-047-T01: the rows come in the host's order, shown and sortable in the # column, the default sort.
    * F-044-T04: each action shows a short word and names its record for screen readers ("Open F-141").
+   * F-003-T12: Title is the row's title (emphasis), Updated is muted, ID and Actions never wrap (nowrap).
    */
   readonly recordColumns: readonly TableColumn[] = [
     { id: 'rank', label: '#', order: true, align: 'end' },
-    { id: 'id', label: 'ID', sortable: true },
-    { id: 'title', label: 'Title', wrap: true, sortable: true },
+    { id: 'id', label: 'ID', sortable: true, nowrap: true },
+    { id: 'title', label: 'Title', wrap: true, sortable: true, emphasis: true },
     { id: 'steps', label: 'Steps', align: 'end' },
-    { id: 'updated', label: 'Updated', sortable: true },
+    { id: 'updated', label: 'Updated', sortable: true, muted: true },
     { id: 'state', label: 'State' },
-    { id: 'act', label: 'Actions' },
+    { id: 'act', label: 'Actions', nowrap: true },
   ];
   readonly recordRows: readonly TableRow[] = [
     [

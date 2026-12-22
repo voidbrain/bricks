@@ -157,8 +157,7 @@ import { CatalogueState } from '../catalogue-state';
       (move)="s.workGraphBoardEvent.set('move: ' + $event.id + ' ' + $event.direction)"
     />
     <ng-template #workGraphSittingBody let-n>
-      <span class="wg-host-id">{{ n.shortName }}</span>
-      <span class="wg-host-title">{{ n.label }}</span>
+      <span class="wg-host-id">{{ n.shortName }}</span>&ngsp;<span class="wg-host-title">{{ n.label }}</span>
     </ng-template>
     <p class="hint">
       Edge tones on a fixed map (F-017-T29): a taken route ok, the decision route in the warn colour, a conditional

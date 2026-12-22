@@ -397,6 +397,37 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(tick.getAttribute('title')).toBe(name);
   });
 
+  // F-033-T47 (for 𖣂 NERV:F-238-T03): an optional detail in the host's words ends the tick's name and title.
+  describe('a tick detail (F-033-T47)', () => {
+    const tickOf = (step: BatchBandItem['steps'][number]) => {
+      const { el } = make({ batch: { ...moved, steps: [...moved.steps.slice(0, 6), step] } });
+      return el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick')[6]!;
+    };
+    it('appends the detail after the state', () => {
+      const tick = tickOf({ id: 'S-7', state: 'running', detail: 'PR #18: checks 9/14' });
+      const name = 'S-7: running, PR #18: checks 9/14';
+      expect(tick.getAttribute('aria-label')).toBe(name);
+      expect(tick.getAttribute('title')).toBe(name);
+    });
+    it('leaves the name as before without one', () => {
+      const tick = tickOf({ id: 'S-7', state: 'running' });
+      expect(tick.getAttribute('aria-label')).toBe('S-7: running');
+      expect(tick.getAttribute('title')).toBe('S-7: running');
+    });
+    it('comes after the reason and the carry on a carried step', () => {
+      const tick = tickOf({
+        id: 'S-7',
+        state: 'todo',
+        reason: 'context ran out',
+        carriedFrom: { id: 'q1-6', label: 'Q1·6' },
+        detail: 'PR #19: bozza',
+      });
+      const name = 'S-7: to do, skipped: context ran out, carried from Q1·6, PR #19: bozza';
+      expect(tick.getAttribute('aria-label')).toBe(name);
+      expect(tick.getAttribute('title')).toBe(name);
+    });
+  });
+
   it('takes the words through its labels input', () => {
     const { el } = make({
       batch: moved,
@@ -651,6 +682,30 @@ describe('BxBatchBand Stack toggle (F-033-T31)', () => {
   it('draws no toggle unless stackable, nor for a band without cards', () => {
     expect(make({ batch: carded }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
     expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+  });
+});
+
+// B-077-T02 (for 𖣂 NERV:B-458-T01): the band passes wrapMeta to its stacked cards; the default stays the ellipsis.
+describe('BxBatchBand wrapMeta (B-077-T02)', () => {
+  const steps = [
+    {
+      id: 'S-1',
+      state: 'todo' as const,
+      card: {
+        id: 'S-1',
+        title: 'One',
+        stateWord: 'code · to do',
+        meta: 'waits on a design · 1 h · ~12:00',
+      },
+    },
+  ];
+  const twoLine = (el: HTMLElement) =>
+    el.querySelector('.bx-bb-stack bx-step-card button.bx-sc-two') as HTMLElement;
+
+  it('keeps the cards ellipsis by default and wraps their meta when asked', () => {
+    const base = { batch: { ...batch, steps }, stacked: true };
+    expect(twoLine(make(base).el).hasAttribute('data-wrap-meta')).toBe(false);
+    expect(twoLine(make({ ...base, wrapMeta: true }).el).hasAttribute('data-wrap-meta')).toBe(true);
   });
 });
 

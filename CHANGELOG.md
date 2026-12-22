@@ -8,6 +8,32 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-22
+
+### Added
+- `TableColumn` takes `nowrap`, `emphasis` and `muted` (F-003-T12, for 𖣂 NERV:F-181-T52): a `nowrap` column's cells never break, an action's label never breaks mid-label, an `emphasis` column draws as the row's title (main text, medium weight) and a `muted` column in muted text, so a host needs no `::ng-deep` on `bx-data-table` cells. Nothing breaks.
+- `WorkGraphNode` takes an optional `ariaLabel` (F-017-T34, for 𖣂 NERV:F-235-T01): `bx-work-graph` passes it to the `bx-step-card` of that node in every layout (full, matrix, treemap box, list and tree rows), so a host's screen-reader line reaches the card. The full-size `bx-step-card` now honours its `ariaLabel` input too. A node without one keeps its card's own name. Nothing breaks.
+- `bx-calendar`: a `CalendarNightSlot` takes optional `actions` (`CalendarNightAction`: `id`, `icon`, `label` as the accessible name and tooltip), drawn as small icon buttons after the night in the week, the month and the planner; a click emits `nightAction` with the action id and the slot (F-033-T38, for 𖣂 NERV:F-221-T03). A slot without actions is unchanged. New icons `pause`, `stop` and `play`.
+- `bx-landing-board` (F-033-T43, owner layout 2026-12-18, for 𖣂 NERV bx-river's landing area): a row of landers over a row of trains, one card per repository with a lander running. The lander card lists the queues it is fed by and the PRs it waits on, with why; the train card under it holds 0 to n trains with their PRs and checks in words, or the host's words for why there is none. Arrows run from each queue to its landers and from each lander down to its trains; below 40rem the columns stack and the arrows go. Every word but the group names comes from the host. Nothing breaks.
+- `BatchBandStep.detail` (F-033-T47, for 𖣂 NERV:F-238-T03): an optional line in the host's words, such as "PR #18: checks 9/14", that `bx-batch-band` adds to the end of the step's tick name and title, after its state, reason and carry. A step without it is unchanged.
+
+### Fixed
+- `bx-batch-band` (head and stack toggle) and `bx-toolbar-overflow` (⋯) draw their focus ring in the theme's `--bx-focus`, not the accent through an undefined `--bx-focus-ring` (B-078).
+- `bx-floating-panel`: after a drag the browser cancels (`pointercancel`), the next Enter, Space or click on the title bar minimises the panel instead of being swallowed. The title button names the body it controls (`aria-controls`) and is described by a visually hidden hint that arrow keys move the panel; `moveHint` translates it (F-056-T04).
+
+## [0.39.0] - 2026-12-21
+
+### Added
+- `StepCardItem.tooltip` and `WorkGraphNode.tooltip` (F-017-T31, for 𖣂 NERV:F-235-T01): the host's hover text (what a step waits on, its forecast start) is the title of the full card, the row and the box. With none, the card keeps its present titles. Nothing breaks.
+- `bx-code-view` in the new entry point `@voidbrain/bricks/code-view` (F-006-T11, for 𖣂 NERV:F-174's Coding page): code on Monaco, the VS Code editor, loaded lazily on first render. Read-only by default; `editable` with a `codeChange` output; with `original`, a side-by-side or inline diff; the language from `fileName`; colours from the new `--bx-code-*` tokens of the theme each view sits in. `monaco-editor` (0.58) is a new optional peer; an app using the view installs it and serves Monaco's stylesheet as `monaco-editor.css` (style guide, `bx-code-view`). Nothing changes for an app that does not use it.
+- `bx-meter` `segments` (F-033-T40, for 𖣂 NERV): an optional list of `MeterSegment` (`state` ok, danger, running or neutral; `count`, default 1) in place of the single fill. Ok is green, danger is red with a cross mark (never colour alone), running is animated (still under `prefers-reduced-motion`), neutral is the empty track. The meter's range is 0 to the sum of the counts and its value the ok ones; `valueText` still says it in words. The single-value API is unchanged.
+- `bx-river` CI jobs meter (F-033-T40, for 𖣂 NERV): a train with `jobs` shows a segmented `bx-meter` beside its merged-PRs meter, one segment per job, named "2/4 done · running: e2e" or "· failed: unit" from the new `labels.jobsDone`, `jobsRunning` and `jobsFailed` (host words, en/it). Off with `trainMeter`, as the merged meter. Nothing breaks.
+- `bx-model-viewer` in the new entry point `@voidbrain/bricks/model-viewer` (F-043-T02, for 🏗️ Blueprints:F-004-T02): a 3D preview of an STL, 3MF or GLB file's bytes on three.js, loaded lazily on first render; orbit, zoom and reset by pointer and by keys; a file that does not parse, or a browser without WebGL, shows an error, not a blank picture. New tokens `--bx-model-bg` and `--bx-model-color`. `three` (0.187) is a new optional peer an app using the viewer installs. Nothing changes for an app that does not use it.
+- `bx-group-panel` row detail (F-045-T02, for 𖣂 NERV:F-207-T01): `details` (step id → an `<ng-template>` that gets the step as its implicit context) gives those steps a show/hide button with a chevron (`aria-expanded`, `aria-controls`) named `labels.detail` (default "Details for") plus the step's id and title; the detail opens closed-by-default under its own row, inside the row's width, and scrolls sideways within itself. A step without one is unchanged. Nothing breaks.
+
+### Changed
+- `bx-icon-button` tooltip (F-033-T39, for 𖣂 NERV:B-356-T01): it shows on hover and on keyboard focus (a key-up on the button, as after Tab), no longer on focus by script, so a host that focuses a button on open sees no tooltip over its content. A new `tipSide` input (`below`, the default, or `start`) places it beside the button; `bx-train-panel`'s Close uses `start`, so the tooltip never covers `.bx-tp-fact`. Nothing breaks for a host that does not focus by script.
+
 ## [0.38.0] - 2026-12-19
 
 ### Added
