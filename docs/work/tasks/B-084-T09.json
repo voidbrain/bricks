@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-084-T09",
+  "parent": "B-084",
+  "title": "Drop the repeated theme checks listed in B-084-T06, nothing more",
+  "goal": "Part 3 of B-084-T06",
+  "status": "planned",
+  "acceptance": [
+    "plain leaves the component tests; axe runs once per theme and mode, plus mono, with the token pairs of every combination still read; the five tests of a theme on its own go; the number of tests before and after is recorded"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

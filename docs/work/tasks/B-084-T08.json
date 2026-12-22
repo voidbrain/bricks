@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-084-T08",
+  "parent": "B-084",
+  "title": "Component PRs run the browser tests of what they change and of what uses it, through the shared planner",
+  "goal": "Part 2 of B-084-T06: tools/verification.mjs with a small Bricks adapter",
+  "status": "planned",
+  "acceptance": [
+    "Shared files, an unmapped file, spec lines outside a known test and any error run everything; the run's summary says what was chosen and why",
+    "Replayed on the last 20 merged PRs, and proved by a PR that must run everything; an independent review before landing",
+    "Settled before it lands: the lander merges a single ready PR directly (merge-when-green.mjs, a train of one), so that PR would reach main on its selected tests only and get its full run afterwards, on main"
+  ],
+  "dependsOn": [
+    "B-084-T07"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
