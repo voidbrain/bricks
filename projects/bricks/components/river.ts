@@ -11,6 +11,7 @@ import {
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxBadge } from './badge';
@@ -516,6 +517,7 @@ export function riverAllLinks(
  * trackpad pinch); from Month out the pool folds each group to its label and count. Zooming keeps the selected batch
  * in view, else the now line; a Now button shows while the now line is out of view. F-033-T11: narrow queue columns
  * (`--bx-river-column`), a later queue's dashed head; F-033-T31: a Stack toggle per band (`stackToggle`, `stacked`).
+ * F-033-T49: content marked `bx-river-landing` (a `bx-landing-board`) sits under the queues, before the pool.
  */
 @Component({
   selector: 'bx-river',
@@ -797,6 +799,8 @@ export function riverAllLinks(
               </div>
             }
             @if (zone === 'future') {
+              <!-- F-033-T49: a host's landing board, under the queues and before the pool. -->
+              <div class="bx-rv-landing-slot" #landingSlot><ng-content select="[bx-river-landing]" /></div>
               @if (pool().length) {
                 <bx-river-pool
                   [rows]="poolRows()"
@@ -1429,6 +1433,16 @@ export function riverAllLinks(
       padding-block-start: var(--bx-space-2);
       border-block-start: var(--bx-line-width) solid var(--bx-border);
     }
+    /* As wide as the river, so a line to the pool cannot go around it: it passes behind. */
+    .bx-rv-landing-slot {
+      position: relative;
+      z-index: 1;
+      min-inline-size: 0;
+      background: var(--bx-bg);
+    }
+    .bx-rv-landing-slot:empty {
+      display: none;
+    }
     .bx-rv-col {
       display: grid;
       align-content: start;
@@ -1984,19 +1998,27 @@ export class BxRiver {
     ];
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
+  /** F-033-T49: the host's landing board grows and shrinks by itself; the lines follow the rows it moves. */
+  private readonly landingSlot = viewChild<ElementRef<HTMLElement>>('landingSlot');
+  private readonly slotHeight = signal(0);
 
   constructor() {
     effect((onCleanup) => {
       if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(([entry]) =>
-        this.width.set(Math.round(entry!.contentRect.width)),
-      );
+      const slot = this.landingSlot()?.nativeElement;
+      const observer = new ResizeObserver((entries) => {
+        for (const { target, contentRect } of entries)
+          if (slot && target === slot) this.slotHeight.set(Math.round(contentRect.height));
+          else this.width.set(Math.round(contentRect.width));
+      });
       observer.observe(this.host);
+      if (slot) observer.observe(slot);
       onCleanup(() => observer.disconnect());
     });
     afterRenderEffect({
       earlyRead: () => {
         this.width();
+        this.slotHeight();
         this.columns();
         this.zoom();
         // B-052: every input that moves a card routes the lines again on the new boxes.
@@ -2204,7 +2226,7 @@ export class BxRiver {
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands';
+  '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot > *';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {

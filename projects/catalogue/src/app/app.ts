@@ -55,6 +55,7 @@ import { CatFilterChipSection } from './sections/filter-chip';
 import { CatPopoverSection } from './sections/popover';
 import { CatRiverSection } from './sections/river';
 import { CatRiverOwnerKindsSection } from './sections/river-owner-kinds';
+import { CatRiverLandingBoardSection } from './sections/river-landing-board';
 import { CatRiverStackedNoteSection } from './sections/river-stacked-note';
 import { CatLandingBoardSection } from './sections/landing-board';
 import { CatRiverAsTheApprovedMockSection } from './sections/river-as-the-approved-mock';
@@ -146,6 +147,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatPopoverSection,
     CatRiverSection,
     CatRiverOwnerKindsSection,
+    CatRiverLandingBoardSection,
     CatRiverStackedNoteSection,
     CatLandingBoardSection,
     CatRiverAsTheApprovedMockSection,
@@ -374,6 +376,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-river-stacked-note-section />
+        <cat-river-landing-board-section />
       }
       @defer (on immediate) {
         <cat-landing-board-section />

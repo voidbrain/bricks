@@ -4381,7 +4381,7 @@ test.describe('catalogue', () => {
         await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
         const results = await new AxeBuilder({ page })
           .include('section[data-bx-theme="base"] [data-testid="landing-board"]')
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
           .analyze();
         expect(
           results.violations.map((v) => v.id),
@@ -4390,6 +4390,81 @@ test.describe('catalogue', () => {
       }
     }
   });
+
+  for (const theme of THEMES)
+    test(`river with a landing board (F-033-T49, B-093): under the queues and before the pool, spaced dots, lines behind it and re-routed when it grows, axe at 1440 and 390 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-landing-board"]`;
+      const river = page.locator(at);
+      const board = river.locator('bx-landing-board');
+      const box = async (l: Locator) => (await l.boundingBox())!;
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await board.scrollIntoViewIfNeeded();
+        const b = await box(board);
+        for (const band of await river.locator('bx-batch-band').all()) {
+          const r = await box(band);
+          expect(b.y, `${width}`).toBeGreaterThanOrEqual(r.y + r.height);
+        }
+        expect((await box(river.locator('bx-river-pool'))).y).toBeGreaterThanOrEqual(
+          b.y + b.height,
+        );
+        // B-093: a space is drawn on each side of the dot.
+        const gaps = await board.locator('li .bx-lb-sep').evaluateAll((seps) =>
+          seps.map((s) => {
+            const r = s.getBoundingClientRect();
+            return [
+              r.left - s.previousElementSibling!.getBoundingClientRect().right,
+              s.nextElementSibling!.getBoundingClientRect().left - r.right,
+            ];
+          }),
+        );
+        expect(gaps.length).toBeGreaterThan(0);
+        for (const g of gaps.flat()) expect(g).toBeGreaterThan(1);
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+          `${width}`,
+        ).toEqual([]);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      // Points where a dependency line is on top of the board, and whether the pool step's line ends at its chip.
+      const lines = () =>
+        river.evaluate((el) => {
+          el.querySelector('bx-landing-board')!.scrollIntoView({ block: 'center' });
+          const b = el.querySelector('bx-landing-board')!.getBoundingClientRect();
+          const chip = el.querySelector('[data-pool-step="S-91"]')!.getBoundingClientRect();
+          const paths = [...el.querySelectorAll<SVGPathElement>('.bx-rv-lines .bx-wg-edge')];
+          let over = 0;
+          let toChip = 0;
+          for (const p of paths) {
+            const m = p.getScreenCTM()!;
+            const n = p.getTotalLength();
+            for (let i = 0; i <= n; i += 2) {
+              const q = p.getPointAtLength(i).matrixTransform(m);
+              const within = q.x > b.left && q.x < b.right && q.y > b.top && q.y < b.bottom;
+              if (within && document.elementFromPoint(q.x, q.y)?.closest('.bx-rv-lines')) over++;
+            }
+            const end = p.getPointAtLength(n).matrixTransform(m);
+            if (end.y >= chip.top - 1 && end.y <= chip.bottom + 1) toChip++;
+          }
+          return { paths: paths.length > 0, over, toChip: toChip > 0 };
+        });
+      const behind = { paths: true, over: 0, toChip: true };
+      await expect.poll(lines).toEqual(behind);
+      const before = (await box(board)).height;
+      await board.evaluate((el) => (el.style.paddingBlockEnd = '120px'));
+      expect((await box(board)).height).toBeGreaterThan(before + 100);
+      await expect.poll(lines).toEqual(behind);
+    });
 
   test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
     failPastHalfBudget();

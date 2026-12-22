@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-033-T49",
+  "parent": "F-033",
+  "title": "bx-river: a slot for the host's landing board, under the queues and before 'Not in a batch yet'",
+  "goal": "bx-river: a slot for the host's landing board, under the queues and before 'Not in a batch yet'",
+  "status": "implemented",
+  "acceptance": [
+    "Content marked bx-river-landing is drawn after every queue band and before the pool, once in the narrow, wide and what-if views; nothing is drawn and no space is taken while it is empty; dependency lines pass behind it and are routed again when it grows; catalogue sample with bx-landing-board in the slot, axe at 390 and 1440 px in every theme; style-guide row and changelog fragment. For 𖣂 NERV:F-238-T04 (owner layout 2026-12-18: lander cards under the queues, train cards under their lander)",
+    "2026-12-22: implemented: the slot is as wide as the river, so a line from a queue to the pool cannot go around the board: it passes behind it."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

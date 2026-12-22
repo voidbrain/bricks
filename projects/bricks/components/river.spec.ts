@@ -16,6 +16,7 @@ import {
   type RiverPoolGroup,
   type RiverPoolStep,
   type RiverTrain,
+  type RiverWhatIf,
 } from './river';
 
 // F-033-T02: the batch river, layout A (NERV docs/design/batch-river.md): zones top to bottom, the now line,
@@ -2178,6 +2179,8 @@ describe('BxRiver PR cell as the mock (F-033-T36)', () => {
       [batches]="batches"
       [pool]="[{ id: 'g', label: 'Later', steps: [{ id: 'S-1', title: 'Sort the shelf' }] }]"
       nowLabel="now"
+      [whatIf]="whatIf()"
+      whatIfView="split"
     >
       @if (shown()) {
         <p bx-river-landing>board</p>
@@ -2188,6 +2191,7 @@ describe('BxRiver PR cell as the mock (F-033-T36)', () => {
 class LandingSlotHost {
   readonly batches = [batch('r', 'Queue A', 'running'), batch('f', 'Queue A', 'future')];
   readonly shown = signal(true);
+  readonly whatIf = signal<RiverWhatIf | null>(null);
 }
 
 // F-033-T49 (for 𖣂 NERV:F-238-T04): a host's landing board under the queues, before "Not in a batch yet".
@@ -2202,6 +2206,17 @@ describe('BxRiver landing slot (F-033-T49)', () => {
     for (const id of ['r', 'f'])
       expect(follows(el.querySelector(`[data-batch-id="${id}"]`)!, slot), id).toBe(true);
     expect(follows(slot, el.querySelector('bx-river-pool')!)).toBe(true);
+  });
+
+  it('draws the board once in the what-if side by side, on the what-if side', () => {
+    const f = TestBed.createComponent(LandingSlotHost);
+    const { batches } = f.componentInstance;
+    f.componentInstance.whatIf.set({ summary: '+1', baseline: { queues: ['Queue A'], batches } });
+    f.detectChanges();
+    const boards = (f.nativeElement as HTMLElement).querySelectorAll('[bx-river-landing]');
+    expect([...boards].map((b) => b.closest('[data-side]')?.getAttribute('data-side'))).toEqual([
+      'whatif',
+    ]);
   });
 
   it('draws nothing while the slot is empty', () => {

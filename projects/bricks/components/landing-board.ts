@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import type { CardHeadingLevel } from './card';
 import { BxIcon } from './icon';
 import {
   riverPrIcon,
@@ -87,7 +88,9 @@ const DEFAULT_LABELS: LandingBoardLabels = {
               role="group"
               [attr.aria-label]="words().landers + ' · ' + l.repository"
             >
-              <h4 class="bx-lb-name">{{ l.repository }}</h4>
+              <p class="bx-lb-name" role="heading" [attr.aria-level]="headingLevel()">
+                {{ l.repository }}
+              </p>
               @if (l.queues.length) {
                 <p class="bx-lb-from">{{ words().fedBy }} {{ l.queues.join(', ') }}</p>
               }
@@ -97,7 +100,7 @@ const DEFAULT_LABELS: LandingBoardLabels = {
                   @for (w of l.waiting; track $index) {
                     <li>
                       <span class="bx-lb-label">{{ w.label }}</span>
-                      <span class="bx-lb-sep" aria-hidden="true">·</span>
+                      &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
                       <span>{{ w.why }}</span>
                     </li>
                   }
@@ -114,17 +117,17 @@ const DEFAULT_LABELS: LandingBoardLabels = {
               @for (t of l.trains; track t.id) {
                 <div class="bx-lb-train" [attr.data-train-id]="t.id" [attr.data-state]="t.state">
                   <p class="bx-lb-train-head">
-                    <bx-icon [name]="icon(t.state)" />
+                    <bx-icon [name]="icon(t.state)" />&ngsp;
                     <span class="bx-lb-label">{{ t.label }}</span>
-                    <span class="bx-lb-sep" aria-hidden="true">·</span>
+                    &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
                     <span>{{ stateWord(t.state) }}</span>
                   </p>
                   <ul class="bx-lb-list">
                     @for (pr of t.prs; track $index) {
                       <li [attr.data-state]="pr.state">
-                        <bx-icon [name]="icon(pr.state)" />
+                        <bx-icon [name]="icon(pr.state)" />&ngsp;
                         <span class="bx-lb-label">{{ pr.label }}</span>
-                        <span class="bx-lb-sep" aria-hidden="true">·</span>
+                        &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
                         <span>{{ prWord(pr) }}</span>
                       </li>
                     }
@@ -134,7 +137,7 @@ const DEFAULT_LABELS: LandingBoardLabels = {
                       @for (j of t.jobs; track $index) {
                         <li [attr.data-state]="j.state">
                           <span>{{ j.name }}</span>
-                          <span class="bx-lb-sep" aria-hidden="true">·</span>
+                          &ngsp;<span class="bx-lb-sep" aria-hidden="true">·</span>&ngsp;
                           <span>{{ words().jobs[j.state] ?? j.state }}</span>
                         </li>
                       }
@@ -276,6 +279,8 @@ export class BxLandingBoard {
   /** One lander per repository with a lander running; a repository with none is left out. */
   readonly landers = input<readonly LandingLander[]>([]);
   readonly labels = input<Partial<LandingBoardLabels>>({});
+  /** The heading level of each repository's name: one below the heading the board sits under. */
+  readonly headingLevel = input<CardHeadingLevel>(4);
 
   protected readonly words = computed<LandingBoardLabels>(() => ({
     ...DEFAULT_LABELS,

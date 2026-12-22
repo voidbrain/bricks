@@ -62,6 +62,9 @@ const TWO_TRAINS: LandingLander = {
       <bx-landing-board [queues]="queues" [landers]="twoRepos" />
       <!-- One repository with one train. -->
       <bx-landing-board [queues]="queues" [landers]="oneTrain" />
+      <!-- B-093: under a deeper heading the host sets the names' level. -->
+      <h4>Under a heading of its own</h4>
+      <bx-landing-board [queues]="queues" [landers]="oneTrain" [headingLevel]="5" />
     </div>
   `,
 })
