@@ -233,6 +233,13 @@ test.describe('catalogue', () => {
     if (info.tags.includes(ONE_THEME)) return;
     await page.goto('/');
     await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
+    // B-100-T01: until each section's last deferred sample stands: a check on a page still drawing can hang for 5 s.
+    await page.waitForFunction(
+      (themes) =>
+        document.querySelectorAll('section.theme cat-status-card-in-the-pages-words-section')
+          .length === themes,
+      THEMES.length,
+    );
   });
 
   // B-084-T03: a tagged test that never calls openTheme runs on a blank page, where absence checks pass; fail it.
