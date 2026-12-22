@@ -107,6 +107,49 @@ describe('boardRoutes (F-054-T07)', () => {
     expect(through(lines, items)).toEqual([]);
   });
 
+  it.each([3, 5])('still routes the map with %i more projects, through no card', (more) => {
+    const added = Array.from({ length: more }, (_, n) => card(`new${n}`, 2035 + n * 300, 480));
+    const map = [...items, ...added];
+    const some = [
+      ...links,
+      ...added.flatMap(({ id }) => [
+        link('rules', id),
+        link('hub', id),
+        link('screens', id),
+        link('tests', id),
+        link(id, 'list', 's', 'n'),
+      ]),
+    ];
+    const routes = boardRoutes(map, some);
+    expect(routes.size).toBe(57 + 5 * more);
+    const lines = runs(routes);
+    expect(lines.filter((r) => !r.straight)).toEqual([]);
+    expect(through(lines, map)).toEqual([]);
+    expect(onTop(lines)).toEqual([]);
+  });
+
+  it.each([
+    ['12 arrows on a 62-high side', 12, { w: 190, h: 62 }, 'e', 'w'],
+    ['30 arrows on a 120-wide side', 30, { w: 120, h: 50 }, 's', 'n'],
+  ] as const)('leaves only an overfull side straight: %s', (_, n, size, out, into) => {
+    const far = Array.from({ length: n }, (_, i) =>
+      out === 'e' ? card(`t${i}`, 700, i * 100) : card(`t${i}`, i * 160 - 900, 400, 120, 40),
+    );
+    const map = [
+      card('top', 0, 0, size.w, size.h),
+      ...far,
+      card('x', 0, 2000),
+      card('y', 500, 2300),
+    ];
+    const routes = boardRoutes(map, [
+      ...far.map((t) => link('top', t.id, out, into)),
+      link('x', 'y'),
+      link('t0', 'x'),
+    ]);
+    expect([...routes.keys()].sort()).toEqual(['t0-x-', 'x-y-']);
+    expect(through(runs(routes), map)).toEqual([]);
+  });
+
   it('starts and ends on the sides asked for, each end on its own place', () => {
     const routes = boardRoutes(items, links);
     const hub = items.find((i) => i.id === 'hub')!;
@@ -183,7 +226,7 @@ describe('boardRoutes (F-054-T07)', () => {
     expect(routes.get('g-c-e')!.at(-1)!.y).toBe(62);
   });
 
-  it('keeps a crowded side straight and apart, and routes nothing when it has no room', () => {
+  it('keeps a crowded side at right angles and apart', () => {
     const many = (n: number) => {
       const far = Array.from({ length: n }, (_, i) => card(`t${i}`, i * 160 - 900, 400, 120, 40));
       const map = [card('top', 0, 0, 120, 50), ...far];
@@ -203,7 +246,6 @@ describe('boardRoutes (F-054-T07)', () => {
       expect(onTop(lines)).toEqual([]);
       expect(through(lines, map)).toEqual([]);
     }
-    expect(many(30).routes.size).toBe(0);
   });
 
   it.each([0, 6, 12, 20])('joins cards %i units apart without a loop', (gap) => {

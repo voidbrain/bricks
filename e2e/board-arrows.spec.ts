@@ -236,6 +236,15 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
       // There is page beside the board for a finger to scroll by.
       const frame = (await card.locator('.bx-board-card-frame').boundingBox())!;
       expect(frame.height).toBeLessThanOrEqual(844 * 0.6 + 1);
+      // It opens at the top: the first card is whole.
+      const first = await board.evaluate((el) =>
+        Math.min(
+          ...[...el.querySelectorAll('[data-board-id] rect')].map(
+            (r) => r.getBoundingClientRect().y,
+          ),
+        ),
+      );
+      expect(first).toBeGreaterThanOrEqual(frame.y);
       const left = () => board.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.x);
       const was = await left();
       const b = frame;
