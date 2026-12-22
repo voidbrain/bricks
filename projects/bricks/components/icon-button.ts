@@ -1,6 +1,7 @@
 import {
   afterRenderEffect,
   Component,
+  effect,
   ElementRef,
   inject,
   input,
@@ -21,6 +22,7 @@ let nextId = 0;
 
 /**
  * An icon-only button whose `label` is its accessible name and its tooltip on hover and keyboard focus (never on focus by script; Escape hides it).
+ * On a touch screen a tap toggles the tooltip, and a tap outside hides it (F-006-T25); the click is unchanged.
  * `kind` `toggle` reports `aria-pressed`, `switch` reports `role="switch"` with `aria-checked`; both bind `[(on)]`,
  * and the on state shows as a filled box with a bar under the icon, not by colour alone. Disabled stays in place
  * and focusable (`aria-disabled`), so its name can still be read. The tooltip starts at the button's start, or at
@@ -32,13 +34,13 @@ let nextId = 0;
   imports: [BxIcon],
   host: {
     '(mouseenter)': 'hover()',
-    '(mouseleave)': 'hide()',
+    '(mouseleave)': 'leave()',
     '(keyup)': 'onKeyup($event)',
     '(focusout)': 'hide()',
-    '(pointerdown)': 'tapping = $event.pointerType === "touch"',
+    '(pointerdown)': 'press($event)',
+    // A touch that becomes a scroll or a long press sends no click; a key press is never a tap.
     '(pointercancel)': 'untap()',
     '(keydown)': 'untap()',
-    '(document:pointerdown)': 'outside($event)',
   },
   template: `
     <button
@@ -165,8 +167,21 @@ export class BxIconButton {
   protected readonly tipMax = signal<number | null>(null);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly tip = viewChild.required<ElementRef<HTMLElement>>('tip');
+  /** A tap began on this button and its click has not come yet. */
+  private tapping = false;
+  /** The tooltip was opened by a tap. */
+  private tapped = false;
 
   constructor() {
+    // Only while the tooltip is open: a page holds many icon buttons, and each would hear every press.
+    effect((onCleanup) => {
+      if (!this.tipShown()) return;
+      const outside = (event: PointerEvent) => {
+        if (!this.host.contains(event.target as Node)) this.hide();
+      };
+      document.addEventListener('pointerdown', outside);
+      onCleanup(() => document.removeEventListener('pointerdown', outside));
+    });
     afterRenderEffect(() => {
       const shown = this.tipShown();
       const tip = this.tip().nativeElement;
@@ -186,16 +201,25 @@ export class BxIconButton {
     this.tipLeft.set(Math.min(Math.max(want, start), end - width) - host.left);
   }
 
-  protected tapping = false;
+  /** Hover opens the tooltip, unless it is the mouse event a browser sends after a tap (the click toggles it then). */
+  protected hover(): void {
+    if (!this.tapping) this.show();
+  }
+
+  /** A tapped tooltip stays: a finger never hovers, and the real cursor is elsewhere. */
+  protected leave(): void {
+    if (!this.tapped) this.hide();
+  }
+
+  /** Methods, not assignments: a listener that returns false would cancel the press or the key's click. */
+  protected press(event: PointerEvent): void {
+    this.tapping = event.pointerType === 'touch';
+  }
+
   protected untap(): void {
     this.tapping = false;
   }
-  protected hover(): void {
-    if (!this.tapping) this.tipShown.set(true);
-  }
-  protected outside(event: PointerEvent): void {
-    if (this.tipShown() && !this.host.contains(event.target as Node)) this.hide();
-  }
+
   protected show(): void {
     this.tipShown.set(true);
   }
@@ -209,13 +233,15 @@ export class BxIconButton {
   }
 
   protected hide(): void {
+    this.tapped = false;
     this.tipShown.set(false);
   }
 
   protected onClick(event: MouseEvent): void {
     if (this.tapping) {
       this.tapping = false;
-      this.tipShown.update((shown) => !shown);
+      this.tapped = !this.tipShown();
+      this.tipShown.set(this.tapped);
     }
     if (this.disabled()) return;
     if (this.kind() !== 'button') this.on.update((on) => !on);
