@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "F-090-T03",
+  "parent": "F-090",
+  "title": "Wiring board: each wire in its own lane, and a wire picked and named in words, also read-only",
+  "goal": "One wire among forty can be followed and named",
+  "status": "implemented",
+  "acceptance": [
+    "Tests committed failing first. Wires that run side by side keep their own lane, at least 5 px apart at 390 px, and do not run through a part's box or over a pad label; the same board always gives the same lanes. Reuse the routes of the sketch board where they fit",
+    "A wire is picked by pointer, finger or keyboard, also on a read-only board: the picked one stands out, the others fade, and its two pads, parts and kind are said in words above the board, under the legend, as in the approved picture; picking it again or Escape lets go",
+    "Where lanes are close, a finger picks the nearest wire; a finger that moves scrolls the page instead of picking",
+    "The invented 390 px and 1440 px samples are compared with the approved pictures side by side, light and dark, and the pictures are named in the PR; the owner's look is a Blueprints step",
+    "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources"
+  ],
+  "dependsOn": [
+    "F-090-T02"
+  ],
+  "resources": [
+    "projects/bricks/surfaces/wiring-board.ts",
+    "projects/bricks/surfaces/wiring-board.spec.ts",
+    "projects/bricks/surfaces/wiring-lanes.ts",
+    "projects/bricks/surfaces/wiring-lanes.spec.ts",
+    "projects/bricks/surfaces/board-routes.ts",
+    "projects/catalogue/src/app/wiring-drawing.ts",
+    "projects/catalogue/src/app/sections/wiring-board.ts",
+    "e2e/wiring-drawing.spec.ts",
+    "docs/work/records/F-090.md",
+    "docs/work/tasks/F-090-T03.json",
+    "changelog/unreleased/F-090-T03-wiring-board.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 629,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
