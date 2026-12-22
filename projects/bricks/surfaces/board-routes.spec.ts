@@ -96,10 +96,15 @@ const through = (all: Run[], cards: readonly BoardItem[]) =>
       .map((i) => `${r.id} through ${i.id}`),
   );
 
-describe('boardRoutes (F-054-T07)', () => {
+// B-084-T16: the largest maps take a fixed number of search steps, a second here and five under CI's coverage run.
+describe('boardRoutes (F-054-T07)', { timeout: 30_000 }, () => {
+  /** The map of 57 arrows, routed once for the tests that only read it. */
+  let drawn: ReturnType<typeof boardRoutes> | undefined;
+  const wholeMap = () => (drawn ??= boardRoutes(items, links));
+
   it('gives each of 57 arrows its own right-angle line: none on another, none through a card', () => {
     expect(new Set(links.map((l) => l.id)).size).toBe(57);
-    const routes = boardRoutes(items, links);
+    const routes = wholeMap();
     expect(routes.size).toBe(57);
     const lines = runs(routes);
     expect(lines.filter((r) => !r.straight)).toEqual([]);
@@ -151,7 +156,7 @@ describe('boardRoutes (F-054-T07)', () => {
   });
 
   it('starts and ends on the sides asked for, each end on its own place', () => {
-    const routes = boardRoutes(items, links);
+    const routes = wholeMap();
     const hub = items.find((i) => i.id === 'hub')!;
     const end = routes.get('rules-hub-s')!.at(-1)!;
     expect(end.x).toBe(hub.x);
@@ -180,7 +185,7 @@ describe('boardRoutes (F-054-T07)', () => {
   });
 
   it('takes an arrow that skips two or more rows around the outside of them', () => {
-    const lines = runs(boardRoutes(items, links));
+    const lines = runs(wholeMap());
     // The cards of the two rows between the first and the last.
     const [left, right, top, bottom] = [95, 1925, 215, 542];
     const inside = (id: string) =>

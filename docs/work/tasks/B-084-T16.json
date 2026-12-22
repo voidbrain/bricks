@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-084-T16",
+  "parent": "B-084",
+  "title": "The board route unit tests have room under coverage",
+  "goal": "The board route unit tests have room under coverage",
+  "status": "implemented",
+  "acceptance": [
+    "Every map, assertion and case of board-routes.spec.ts stays; the 57-arrow map three tests check is routed once",
+    "No other library unit test takes more than half its limit under CI's coverage run, or it is treated the same",
+    "`verify` passes on the pull request that carries it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/B-084.md",
+    "docs/work/tasks/B-084-T16.json",
+    "projects/bricks/surfaces/board-routes.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
