@@ -27,7 +27,10 @@ test('B-108: a dragged window covers the windows under it, also their parts with
       });
     expect(await shownAt('notes'), theme).toBe('notes');
     // Build is the first in the list, so without a layer of its own it would be the lowest.
-    const [build, notes] = [(await win('build').boundingBox())!, (await win('notes').boundingBox())!];
+    const [build, notes] = [
+      (await win('build').boundingBox())!,
+      (await win('notes').boundingBox())!,
+    ];
     const [x, y] = [build.x + 40, build.y + 10];
     await page.mouse.move(x, y);
     await page.mouse.down();
