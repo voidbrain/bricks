@@ -1458,7 +1458,7 @@ export class BxWorkGraph {
       this.focus.set(id);
       return;
     }
-    this.selectionToggle.emit({ id, range: ev.shiftKey });
+    if (this.pickable(id)) this.selectionToggle.emit({ id, range: ev.shiftKey });
   }
 
   /** The stage point under the pointer, in layout pixels whatever the zoom. */
@@ -1496,7 +1496,8 @@ export class BxWorkGraph {
           p.x < box.x + box.width &&
           p.x + p.width > box.x &&
           p.y < box.y + box.height &&
-          p.y + p.height > box.y,
+          p.y + p.height > box.y &&
+          p.node.selectable !== false,
       )
       .map((p) => p.node.id);
     this.lassoSelect.emit({ ids, add: ev.shiftKey });
@@ -1675,6 +1676,11 @@ export class BxWorkGraph {
   /** F-017-T32: the graph's menu is on and the node has not turned its own off. */
   protected hasMenu(node: WorkGraphNode): boolean {
     return this.menu() && node.menu !== false;
+  }
+
+  /** F-017-T32: false for a card whose node leaves its checkbox out: no click and no lasso picks it. */
+  private pickable(id: string): boolean {
+    return this.nodes().find((n) => n.id === id)?.selectable !== false;
   }
 
   private menuOf(id: string): boolean {
