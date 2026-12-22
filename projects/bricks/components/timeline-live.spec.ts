@@ -34,11 +34,15 @@ function setup() {
   f.detectChanges();
   const el = f.nativeElement as HTMLElement;
   const list = el.querySelector<HTMLElement>('.bx-tl-list')!;
-  // jsdom lays nothing out: a list 100 px high over 40 px per row.
+  // jsdom lays nothing out: a list 100 px high over 40 px per row and 60 px more for an open one.
   let top = 0;
   Object.defineProperties(list, {
     clientHeight: { get: () => 100 },
-    scrollHeight: { get: () => 40 * list.querySelectorAll('bx-timeline-item').length },
+    scrollHeight: {
+      get: () =>
+        40 * list.querySelectorAll('bx-timeline-item').length +
+        60 * list.querySelectorAll('details[open]').length,
+    },
     scrollTop: {
       get: () => top,
       set: (v: number) => (top = Math.max(0, Math.min(v, list.scrollHeight - 100))),
@@ -59,8 +63,22 @@ function setup() {
   const ticks = () => [
     ...el.querySelectorAll<HTMLButtonElement>('bx-timeline-ticks:not([compact]) button'),
   ];
+  const row = (id: string) =>
+    el.querySelector<HTMLElement>(`[data-action-id="${id}"], [data-fold="${id}"]`)!;
+  const open = (id: string) => {
+    const details = row(id).querySelector('details')!;
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    f.detectChanges();
+  };
+  const change = (id: string, to: Partial<TimelineAction>) => {
+    f.componentInstance.actions.update((all) =>
+      all.map((a) => (a.id === id ? { ...a, ...to } : a)),
+    );
+    f.detectChanges();
+  };
   scroll(list.scrollHeight);
-  return { f, el, list, add, scroll, atEnd, latest, said, ticks };
+  return { f, el, list, add, scroll, atEnd, latest, said, ticks, row, open, change };
 }
 
 describe('bx-timeline that follows a live job (F-058-T02)', () => {
@@ -109,7 +127,113 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
     expect(said()).toBe('Edit src/mast.ts');
     vi.advanceTimersByTime(5000);
     f.detectChanges();
-    expect(said()).toBe('2 new actions, latest: Commit Mast');
+    expect(said()).toBe('2 updates: Commit Mast');
+  });
+
+  it('stays where the reader opened a row, once the end is out of view', () => {
+    const { list, add, open, latest } = setup();
+    open('4');
+    const kept = list.scrollTop;
+    add(NEXT);
+    expect(list.scrollTop).toBe(kept);
+    expect(latest()!.textContent!.trim()).toBe('Jump to latest (1 new)');
+  });
+
+  it('stays after Expand all', () => {
+    const { f, el, list, add } = setup();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Expand all"]')!.click();
+    f.detectChanges();
+    const kept = list.scrollTop;
+    add(NEXT);
+    expect(list.scrollTop).toBe(kept);
+  });
+
+  it('stays with the row a tick opened, and goes on following the newest one', async () => {
+    const { f, list, add, ticks, atEnd } = setup();
+    ticks()[2]!.click();
+    f.detectChanges();
+    await f.whenStable();
+    list.dispatchEvent(new Event('scroll'));
+    const kept = list.scrollTop;
+    add(NEXT);
+    expect(list.scrollTop).toBe(kept);
+    list.scrollTop = list.scrollHeight;
+    list.dispatchEvent(new Event('scroll'));
+    add(LAST);
+    expect(atEnd()).toBe(true);
+  });
+
+  it('does not move for a list that is the same, and follows a new row that opens itself', () => {
+    const { f, list, add, atEnd } = setup();
+    list.scrollTop = list.scrollTop - 10;
+    const kept = list.scrollTop;
+    f.componentInstance.actions.update((a) => [...a]);
+    f.detectChanges();
+    expect(list.scrollTop).toBe(kept);
+    add({ ...LAST, kind: 'error', result: 'exit 1' });
+    expect(atEnd()).toBe(true);
+  });
+
+  it('keeps the focus when the focused row or tick folds into a run', () => {
+    const { add, row, ticks } = setup();
+    add(NEXT);
+    row('6').querySelector('summary')!.focus();
+    add({ ...NEXT, id: '8' });
+    expect(document.activeElement).toBe(row('fold:6').querySelector('summary'));
+    add(LAST);
+    ticks().at(-1)!.focus();
+    add({ ...LAST, id: '9' });
+    expect(document.activeElement).toBe(ticks().at(-1));
+    expect(ticks().at(-1)!.getAttribute('aria-label')).toContain('ran 2 commands');
+  });
+
+  it('leaves the focus alone when the reader had moved it away', async () => {
+    const { add, row } = setup();
+    add(NEXT);
+    const summary = row('6').querySelector('summary')!;
+    summary.focus();
+    summary.blur();
+    await Promise.resolve();
+    add({ ...NEXT, id: '8' });
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('says a failure and a question that come from a running action, not a plain end', () => {
+    const { f, add, change, said } = setup();
+    add({ ...LAST, running: true });
+    expect(said()).toBe('Run command npm run build');
+    add({ ...NEXT, id: '8', running: true });
+    change('7', { kind: 'test-fail', running: false, result: '2 failed' });
+    change('8', { running: false, result: '+1 −0' });
+    vi.advanceTimersByTime(5000);
+    f.detectChanges();
+    expect(said()).toBe('2 updates: Tests failed npm run build, 2 failed');
+    change('8', { result: '+2 −0' });
+    vi.advanceTimersByTime(5000);
+    f.detectChanges();
+    expect(said()).toBe('2 updates: Tests failed npm run build, 2 failed');
+  });
+
+  it('says the same words again when the same thing happens twice', () => {
+    const { f, el, add } = setup();
+    const raw = () => el.querySelector('.bx-tl-said')!.textContent;
+    add(NEXT);
+    const first = raw();
+    add({ ...NEXT, id: '8' });
+    vi.advanceTimersByTime(5000);
+    f.detectChanges();
+    expect(raw()!.trim()).toBe(first!.trim());
+    expect(raw()).not.toBe(first);
+  });
+
+  it('says the first action of a job that starts empty', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.actions.set([]);
+    f.detectChanges();
+    f.componentInstance.actions.set([NEXT]);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.bx-tl-said')!.textContent!.trim()).toBe('Edit src/mast.ts');
   });
 
   it('starts a different job at its end, without announcing it', () => {
@@ -216,7 +340,19 @@ describe('bx-timeline-ticks (F-058-T02)', () => {
     const compact = el.querySelector<HTMLElement>('bx-timeline-ticks[compact]')!;
     expect(compact.querySelector('button')).toBeNull();
     const picture = compact.querySelector('[role="img"]')!;
-    expect(picture.getAttribute('aria-label')).toBe('At a glance: 4 actions, 1 failed');
+    expect(picture.getAttribute('aria-label')).toBe('At a glance: 5 actions, 1 failed, 1 waiting');
     expect(picture.querySelectorAll('[data-state]').length).toBe(4);
+  });
+
+  it('compact, counts actions, not rows, one alone too, and says what runs', () => {
+    const { f, el } = setup();
+    const name = () =>
+      el.querySelector('bx-timeline-ticks[compact] [role="img"]')!.getAttribute('aria-label');
+    f.componentInstance.actions.set([{ ...LAST, running: true }]);
+    f.detectChanges();
+    expect(name()).toBe('At a glance: 1 action, 1 running');
+    f.componentInstance.actions.set(ACTIONS.slice(0, 2));
+    f.detectChanges();
+    expect(name()).toBe('At a glance: 2 actions');
   });
 });

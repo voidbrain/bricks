@@ -1051,18 +1051,24 @@ test.describe('catalogue', () => {
       await expect(failed.locator('summary')).toBeInViewport();
 
       // States differ in shape, not in colour alone.
-      const heights = await strip.locator('button').evaluateAll((els) =>
-        Object.fromEntries(
-          els.map((b) => {
-            const mark = getComputedStyle(b, '::before');
-            return [
+      const heights = await strip
+        .locator('button')
+        .evaluateAll((els) =>
+          Object.fromEntries(
+            els.map((b) => [
               (b as HTMLElement).dataset['state'],
-              [mark.height, mark.borderRadius, mark.borderWidth].join(' '),
-            ];
-          }),
-        ),
-      );
-      expect(new Set(Object.values(heights)).size, theme).toBe(Object.keys(heights).length);
+              Math.round(parseFloat(getComputedStyle(b, '::before').height)),
+            ]),
+          ),
+        );
+      expect(Object.keys(heights).sort(), theme).toEqual([
+        'danger',
+        'neutral',
+        'ok',
+        'running',
+        'warn',
+      ]);
+      expect(new Set(Object.values(heights)).size, theme).toBe(5);
 
       const results = await new AxeBuilder({ page })
         .include(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`)
@@ -1073,6 +1079,56 @@ test.describe('catalogue', () => {
         theme,
       ).toEqual([]);
     }
+  });
+
+  test('F-058-T02: a row opened near the end stays put as actions arrive', async ({ page }) => {
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    const next = demo.getByRole('button', { name: 'Next action' });
+    const row = demo.locator('bx-timeline-item[data-action-id="l9"]');
+    await row.locator('summary').click();
+    await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+    const top = () => list.evaluate((el) => el.scrollTop);
+    const kept = await top();
+    await next.click();
+    await next.click();
+    await expect(demo.getByRole('button', { name: 'Jump to latest (1 new)' })).toBeVisible();
+    expect(await top()).toBe(kept);
+  });
+
+  test('F-058-T02: the way back to the newest action moves nothing on the page', async ({
+    page,
+  }) => {
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const below = () =>
+      demo.evaluate((el) => {
+        const next = [...el.querySelectorAll('button')].at(-1)!;
+        return Math.round(next.getBoundingClientRect().top - el.getBoundingClientRect().top);
+      });
+    const start = await below();
+    await demo.locator('.bx-tl-list').first().hover();
+    await page.mouse.wheel(0, -120);
+    await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+    expect(await below()).toBe(start);
+  });
+
+  test('F-058-T02: every tick shows in forced colours (Windows high contrast)', async ({
+    page,
+  }) => {
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    await page.emulateMedia({ forcedColors: 'active' });
+    const marks = await demo.locator('.bx-tk-tick:not([data-state="running"])').evaluateAll((els) =>
+      els.map((t) => {
+        const probe = document.createElement('i');
+        probe.style.color = t.matches('button') ? 'ButtonFace' : 'Canvas';
+        t.parentElement!.append(probe);
+        const behind = getComputedStyle(probe).color;
+        probe.remove();
+        return [getComputedStyle(t, '::before').backgroundColor, behind];
+      }),
+    );
+    expect(marks.length).toBeGreaterThan(10);
+    for (const [mark, behind] of marks) expect(mark).not.toBe(behind);
   });
 
   test('F-058-T02: at 390 px, with reduced motion, the live timeline jumps at once and the strip stays inside', async ({
@@ -1091,10 +1147,20 @@ test.describe('catalogue', () => {
       .toBeLessThanOrEqual(1);
     expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
     // With room, the compact picture's ticks keep their full width.
-    const small = demo.getByRole('img', { name: /^Coding job F-141-T03: \d+ actions, 1 failed$/ });
+    const small = demo.getByRole('img', {
+      name: /^Coding job F-141-T03: 11 actions, 1 failed, 1 waiting, 1 running$/,
+    });
     expect(
       await small.locator('[data-state]').evaluateAll((els) => els.map((t) => t.clientWidth)),
     ).toEqual(Array(10).fill(8));
+    // Without it, they stay wide enough to tell apart: the oldest are cut, the newest stays.
+    const crowded = await small.evaluate((el) => {
+      el.style.inlineSize = '30px';
+      const box = el.getBoundingClientRect();
+      const ticks = [...el.querySelectorAll('[data-state]')].map((t) => t.getBoundingClientRect());
+      return { width: ticks[0]!.width, last: Math.round(box.right - ticks.at(-1)!.right) };
+    });
+    expect(crowded).toEqual({ width: 5, last: 0 });
     await strip.evaluate((el) => (el.style.inlineSize = ''));
 
     await list.evaluate((el) => (el.scrollTop = 0));
