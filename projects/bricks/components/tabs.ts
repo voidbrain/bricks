@@ -118,8 +118,8 @@ let nextTabsId = 0;
       font-weight: var(--bx-font-weight-medium);
     }
     .bx-tabs-icon {
+      --bx-icon-size: 12px;
       margin-block: -2px;
-      margin-inline-end: 2px;
     }
     .bx-tabs-tab:disabled {
       opacity: 0.5;

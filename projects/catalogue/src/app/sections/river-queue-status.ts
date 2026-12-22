@@ -90,7 +90,7 @@ export class CatRiverQueueStatusSection {
   protected readonly batches = computed(() =>
     this.queues().map((q, i): RiverBatch => ({
       id: `qs-${i + 1}`,
-      label: `${q.name}·1`,
+      label: `Q-0${i + 1}·1`,
       queue: q.name,
       zone: 'running',
       done: 1,

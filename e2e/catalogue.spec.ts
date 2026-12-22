@@ -4601,6 +4601,11 @@ test.describe('catalogue', () => {
           // Each other queue's state shows on its own tab: a mark, and its words.
           const tab = river.getByRole('tab', { name: 'Q-03 stuck since 10:08' });
           await expect(tab.locator('bx-icon')).toBeVisible();
+          // The marks leave four queues on one row of a phone's River (about 324 px wide in 𖣂 NERV).
+          const widths = await river
+            .getByRole('tab')
+            .evaluateAll((all) => all.map((t) => t.getBoundingClientRect().width));
+          expect(widths.reduce((a, b) => a + b, 0) + 3 * 8).toBeLessThanOrEqual(324);
           await expect(
             river.getByRole('tab', { name: 'Q-04 needs you since 10:08' }),
           ).toBeVisible();
