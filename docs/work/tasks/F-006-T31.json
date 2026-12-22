@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-006-T31",
+  "parent": "F-006",
+  "title": "bx-git-graph: ask for a menu on a commit, by right-click and by keyboard, and mark a second commit",
+  "goal": "A page offers actions on a commit, such as comparing it with another one",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T34 (\"Compare with…\" in the git graph)",
+    "An output like `menuRequest` of `bx-work-graph`, with the commit's hash, the chip it was asked on if any, and the place for a `bx-menu`: on right-click, on Shift+F10 and the menu key, and on a long press on touch. The page draws the menu",
+    "Asking for a menu selects the commit; after the menu closes the focus is on the graph again. If the page does not listen, the browser's own menu shows as today",
+    "One commit can be marked as the first side of a comparison: a mark that is not only a colour, read out by a screen reader, kept while the selection moves and while its row is scrolled away",
+    "Failing tests first; every theme, axe clean; catalogue example with a bx-menu, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/git-graph.ts",
+    "projects/bricks/components/git-graph.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
