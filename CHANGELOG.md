@@ -8,6 +8,19 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-22
+
+### Added
+- `TableColumn` takes `nowrap`, `emphasis` and `muted` (F-003-T12, for 𖣂 NERV:F-181-T52): a `nowrap` column's cells never break, an action's label never breaks mid-label, an `emphasis` column draws as the row's title (main text, medium weight) and a `muted` column in muted text, so a host needs no `::ng-deep` on `bx-data-table` cells. Nothing breaks.
+- `WorkGraphNode` takes an optional `ariaLabel` (F-017-T34, for 𖣂 NERV:F-235-T01): `bx-work-graph` passes it to the `bx-step-card` of that node in every layout (full, matrix, treemap box, list and tree rows), so a host's screen-reader line reaches the card. The full-size `bx-step-card` now honours its `ariaLabel` input too. A node without one keeps its card's own name. Nothing breaks.
+- `bx-calendar`: a `CalendarNightSlot` takes optional `actions` (`CalendarNightAction`: `id`, `icon`, `label` as the accessible name and tooltip), drawn as small icon buttons after the night in the week, the month and the planner; a click emits `nightAction` with the action id and the slot (F-033-T38, for 𖣂 NERV:F-221-T03). A slot without actions is unchanged. New icons `pause`, `stop` and `play`.
+- `bx-landing-board` (F-033-T43, owner layout 2026-12-18, for 𖣂 NERV bx-river's landing area): a row of landers over a row of trains, one card per repository with a lander running. The lander card lists the queues it is fed by and the PRs it waits on, with why; the train card under it holds 0 to n trains with their PRs and checks in words, or the host's words for why there is none. Arrows run from each queue to its landers and from each lander down to its trains; below 40rem the columns stack and the arrows go. Every word but the group names comes from the host. Nothing breaks.
+- `BatchBandStep.detail` (F-033-T47, for 𖣂 NERV:F-238-T03): an optional line in the host's words, such as "PR #18: checks 9/14", that `bx-batch-band` adds to the end of the step's tick name and title, after its state, reason and carry. A step without it is unchanged.
+
+### Fixed
+- `bx-batch-band` (head and stack toggle) and `bx-toolbar-overflow` (⋯) draw their focus ring in the theme's `--bx-focus`, not the accent through an undefined `--bx-focus-ring` (B-078).
+- `bx-floating-panel`: after a drag the browser cancels (`pointercancel`), the next Enter, Space or click on the title bar minimises the panel instead of being swallowed. The title button names the body it controls (`aria-controls`) and is described by a visually hidden hint that arrow keys move the panel; `moveHint` translates it (F-056-T04).
+
 ## [0.39.0] - 2026-12-21
 
 ### Added

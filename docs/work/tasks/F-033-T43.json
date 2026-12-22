@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Owner layout 2026-12-18 (NERV chat): bx-river's landing area becomes two rows under the queues. Row 1, landers: one card per repository with a lander running, listing the PRs it waits on and why. Row 2, trains: one card per repository in the same column as its lander, holding 0 to n trains in flight (each with its member PRs and its checks); with none it says why (for example 'no train yet: 5 PRs waiting on checks'). Arrows from each queue to the landers its PRs went to (many to many) and from each lander straight down to its trains. A repository with no lander shows neither card. Host words only; tokens only; catalogue entry with stories for 0, 1 and 2 trains and two repositories; axe; 390 and 1440 px",
-    "2026-12-21: implemented as a new component bx-landing-board (queues, landers, labels inputs), composed by the host under the queues; bx-river itself is unchanged and its Landing zone stays for hosts that do not pass landers. Spec, catalogue section 'Landing board' (two repositories with 0 and 2 trains; one repository with 1 train), e2e at 1440 and 390 px with axe (CI only, not run in the job), style-guide row, changelog fragment. Branch queue/q1-b199, one commit; PR number is NERV's to name once it opens it (never pushed by the job)."
+    "2026-12-21: implemented as a new component bx-landing-board (queues, landers, labels inputs), composed by the host under the queues; bx-river itself is unchanged and its Landing zone stays for hosts that do not pass landers. Spec, catalogue section 'Landing board' (two repositories with 0 and 2 trains; one repository with 1 train), e2e at 1440 and 390 px with axe (CI only, not run in the job), style-guide row, changelog fragment. Branch queue/q1-b199, one commit; PR number is NERV's to name once it opens it (never pushed by the job).",
+    "2026-12-22: ships in the 0.40.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 563,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 595,
+      "note": "recorded"
     }
   ],
   "areas": [
