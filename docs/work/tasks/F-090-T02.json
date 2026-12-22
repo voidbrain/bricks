@@ -9,6 +9,7 @@
     "Tests committed failing first. A wire may carry a kind: plus, ground, signal, motor or unsure. A board without kinds validates and looks as today",
     "As approved: plus is thick, --bx-series-orange; ground is dashed, --bx-text; signal and data --bx-series-blue; motor phase dash-dot, --bx-series-violet; not sure dotted, --bx-series-neutral. Colour is never the only cue: each kind also has its own line",
     "A legend names only the kinds the board has, in the host's words (English defaults); the Wiring list and a wire's accessible name say the kind too",
+    "A wire may also carry a warning, a short text from the host (Blueprints: \"Plus goes to ground: a short circuit if soldered\"): it is drawn in the danger tone with its own mark, above the other wires and whatever its kind, and the text shows under the board, in the Wiring list and in the wire's accessible name, without picking the wire",
     "It does not take F-043-T04's place: a tone marks a state such as damaged, a kind says what the wire carries; both can be on one wire and stay readable",
     "Blueprints works out the kind and passes it, with these same five words (its blueprint_drawing answer); Bricks guesses nothing from names",
     "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources"
