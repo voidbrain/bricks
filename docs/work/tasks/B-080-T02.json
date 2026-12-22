@@ -4,9 +4,10 @@
   "parent": "B-080",
   "title": "The fifth theme (#331) pushed the catalogue browser shards to 37-40 min, and shard 1 hit the 40 min job limit",
   "goal": "Raise the catalogue shard count from 5 to 7 (the first layout had four, B-080-T01) so each shard is back to about 25 min; the 40 min job limit and the 120 s per-test budget stay. B-073-T04 still splits the slowest tests.",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "The browser matrix has seven catalogue shards plus the other-spec-files job, with --shard=N/7; the same tests run; shards of #331 finish well under 40 min."
+    "The browser matrix has seven catalogue shards plus the other-spec-files job, with --shard=N/7; the same tests run; shards of #331 finish well under 40 min.",
+    "2026-12-21, closed (closing sweep): #501 (CI run 50240338949) merged with every PR check green on the final head; seven catalogue shards plus the other-spec job; the longest browser job 16 min in the last 22 main runs; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +25,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-18",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 501,
       "note": "seven catalogue shards"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

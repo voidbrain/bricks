@@ -11,7 +11,8 @@
     "A spec committed failing first: an input of trains (id, label, state, and PR cells each with a label, a state and an optional href) draws a Landing zone between the past and the now line; past batches group under their train, with a day line per date; every state is written as a word, never colour alone",
     "Every theme and mode, axe clean, reduced motion, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK",
     "𖣂 NERV owner 2026-12-11 (via the main session): \"river, progress bar in queues (and various containers like the delivering) is nice, will be kept in final version?\": each train in the Landing zone gets a bx-meter of its PRs merged out of its PRs, said in words (\"1 of 3 merged\"); a test checks the meter (role, value, name in words) and axe",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -62,6 +63,10 @@
     {
       "pr": 245,
       "note": "Queue A batch 24"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

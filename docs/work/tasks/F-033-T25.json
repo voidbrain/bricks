@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Seen 2026-12-13 comparing F-033-T23 (bricks#314) with NERV's approved mock mock2-1440.png: the mock's Week cells show the night and the owner's session side by side in one row inside each day, every cell the same height, the session as the face icon; bx-calendar stacks session over night in two rows (narrow cells), so rows run past the cells and heights differ, and the session uses a person glyph. Make the Week cells match at 1440 and keep a readable fallback at 390; a catalogue spec measures equal cell heights and one icon row; side-by-side picture beside the mock in the evidence",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded; not in a Bricks release tag yet"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded; not in a Bricks release tag yet",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 401,
       "note": "release 0.34.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [
