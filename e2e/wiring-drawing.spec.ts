@@ -146,6 +146,128 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
       }
   });
 
+  for (const width of [1440, 390])
+    test(`F-090-T03: every wire keeps its own lane, clear of parts and labels, at ${width} px`, async ({
+      page,
+    }) => {
+      const demo = await open(page, width);
+      // As wide as a card on a phone's page; the preview's own frame takes more.
+      if (width < 800) await demo.evaluate((el) => (el.style.cssText = 'inline-size: 358px'));
+      const seen = await demo.evaluate((el) => {
+        const svg = el.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
+        const m = svg.getScreenCTM()!;
+        const wires = [...svg.querySelectorAll<SVGPathElement>('path.bx-wiring-board-wire')].map(
+          (path) => {
+            const length = path.getTotalLength();
+            const count = Math.ceil(length / 2);
+            return {
+              id: path.dataset['wireId']!,
+              points: Array.from({ length: count + 1 }, (_, n) => {
+                const p = path.getPointAtLength((length * n) / count).matrixTransform(m);
+                return [p.x, p.y] as const;
+              }),
+            };
+          },
+        );
+        const boxes = (selector: string) =>
+          [...svg.querySelectorAll(selector)].map((n) => n.getBoundingClientRect());
+        const hits = (over: DOMRect[], inset: number) =>
+          wires.filter((w) =>
+            w.points.some(([x, y]) =>
+              over.some(
+                (b) =>
+                  x > b.left + inset &&
+                  x < b.right - inset &&
+                  y > b.top + inset &&
+                  y < b.bottom - inset,
+              ),
+            ),
+          ).length;
+        let least = { room: Infinity, pair: '' };
+        wires.forEach((a, n) =>
+          wires.slice(n + 1).forEach((b) => {
+            for (const [x, y] of a.points)
+              for (const [u, v] of b.points) {
+                const room = Math.hypot(x - u, y - v);
+                if (room < least.room) least = { room, pair: `${a.id} and ${b.id}` };
+              }
+          }),
+        );
+        return {
+          wires: wires.length,
+          inParts: hits(boxes('.bx-wiring-board-item rect'), 2),
+          onLabels: hits(boxes('.bx-wiring-board-pad-label'), 0),
+          least,
+        };
+      });
+      expect(seen.wires).toBe(41);
+      expect(seen.inParts).toBe(0);
+      expect(seen.onLabels).toBe(0);
+      expect(seen.least.room, seen.least.pair).toBeGreaterThanOrEqual(5);
+    });
+
+  test('F-090-T03: a tap picks the nearest wire, a tap on it again lets go, a swipe picks nothing', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 800 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    const demo = await open(page, 390);
+    const wire = demo.locator('path[data-wire-id="fc-esc-3"]');
+    const said = demo.locator('.bx-wiring-board-picked');
+    /** The middle of the lane, brought to the middle of the screen. */
+    const middle = () =>
+      wire.evaluate((el: SVGPathElement) => {
+        const at = el.getPointAtLength(el.getTotalLength() / 2);
+        const before = at.matrixTransform(el.getScreenCTM()!);
+        scrollBy({ top: before.y - innerHeight / 2, behavior: 'instant' });
+        const { x, y } = at.matrixTransform(el.getScreenCTM()!);
+        return { x, y };
+      });
+    const lane = await middle();
+    const board = demo.locator('.bx-wiring-board-board');
+    const top = (await board.boundingBox())!.y;
+    await page.touchscreen.tap(lane.x + 1, lane.y);
+    await expect(said).toHaveText('Flight controller M1 to 4-in-1 ESC M1: signal and data');
+    await expect(wire).toHaveAttribute('aria-pressed', 'true');
+    const shown = (id: string) =>
+      demo
+        .locator(`path[data-wire-id="${id}"]`)
+        .evaluate((el) => Number(getComputedStyle(el).opacity));
+    expect(await shown('fc-esc-3')).toBe(1);
+    expect(await shown('fc-esc-4')).toBeLessThan(0.5);
+    // The words take the hint's place: the drawing stays where it was.
+    expect((await board.boundingBox())!.y).toBeCloseTo(top, 0);
+    await page.touchscreen.tap(lane.x + 1, lane.y);
+    await expect(wire).toHaveAttribute('aria-pressed', 'false');
+
+    // A pad picks its own wire.
+    const pad = demo.locator('[data-pad="rx p3"] circle');
+    await pad.scrollIntoViewIfNeeded();
+    await pad.tap({ force: true });
+    await expect(said).toHaveText('Receiver TX to Flight controller R1: signal and data');
+    await pad.tap({ force: true });
+
+    const start = await middle();
+    const touch = await context.newCDPSession(page);
+    const point = (y: number) => [{ x: start.x, y }];
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: point(start.y),
+    });
+    for (let d = 20; d <= 200; d += 20)
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: point(start.y - d),
+      });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(demo.locator('[data-wire-id][aria-pressed="true"]')).toHaveCount(0);
+    await context.close();
+  });
+
   for (const theme of LAYOUT_THEMES)
     test(`axe passes on the drawing, wide and phone, in ${theme}, light and dark`, async ({
       page,

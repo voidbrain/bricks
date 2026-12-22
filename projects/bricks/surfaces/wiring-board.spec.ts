@@ -271,4 +271,39 @@ describe('bx-wiring-board (F-043-T03)', () => {
     );
     expect(el.querySelector('.bx-wiring-board-wiring-list')!.textContent).toContain(warning);
   });
+
+  it('F-090-T03: a wire is picked by key on a read-only board, said in words, and let go again', async () => {
+    const { el, key } = await render(
+      wiring({
+        readOnly: true,
+        links: [
+          { id: 'w1', from: 'fc', to: 'esc', fromPad: 'm1', toPad: 's1', kind: 'signal' },
+          { id: 'w2', from: 'fc', to: 'esc', fromPad: 'gnd', toPad: 'gnd', kind: 'ground' },
+        ],
+      }),
+    );
+    const wire = (id: string) => el.querySelector<SVGPathElement>(`path[data-wire-id="${id}"]`)!;
+    const said = () => el.querySelector('.bx-wiring-board-picked')!.textContent!.trim();
+    expect(said()).toBe('Pick a wire or a pad to see both ends.');
+    // One tab stop for all the wires; the arrow keys go from wire to wire.
+    const stops = () => [wire('w1'), wire('w2')].map((w) => w.getAttribute('tabindex'));
+    expect(stops()).toEqual(['0', '-1']);
+    wire('w1').focus();
+    await key(wire('w1'), 'ArrowDown');
+    expect(stops()).toEqual(['-1', '0']);
+    expect(document.activeElement).toBe(wire('w2'));
+    await key(wire('w2'), 'Enter');
+    expect(said()).toBe('Flight controller GND to ESC GND: ground');
+    expect(wire('w2').getAttribute('aria-pressed')).toBe('true');
+    expect(wire('w1').getAttribute('aria-pressed')).toBe('false');
+    expect(
+      [...el.querySelectorAll('.bx-wiring-board-end')].map((p) => p.getAttribute('data-pad')),
+    ).toEqual(['fc gnd', 'esc gnd']);
+    await key(wire('w2'), 'Enter');
+    expect(wire('w2').getAttribute('aria-pressed')).toBe('false');
+    await key(wire('w2'), ' ');
+    expect(wire('w2').getAttribute('aria-pressed')).toBe('true');
+    await key(wire('w2'), 'Escape');
+    expect(said()).toBe('Pick a wire or a pad to see both ends.');
+  });
 });
