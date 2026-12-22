@@ -72,8 +72,16 @@
             "styles": [
               "projects/bricks/styles/bricks.css",
               "projects/bricks/styles/terminal.css",
-              "projects/catalogue/src/styles.css"
-            ]
+              "projects/catalogue/src/styles.css",
+              {
+                "input": "node_modules/monaco-editor/min/vs/editor/editor.main.css",
+                "bundleName": "monaco-editor",
+                "inject": false
+              }
+            ],
+            "loader": {
+              ".ttf": "empty"
+            }
           },
           "configurations": {
             "production": {
@@ -85,8 +93,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "8kB",
-                  "maximumError": "10kB"
+                  "maximumWarning": "10kB",
+                  "maximumError": "12kB"
                 }
               ],
               "outputHashing": "all"

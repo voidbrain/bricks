@@ -65,10 +65,12 @@ let nextTitleId = 0;
           class="bx-fp-title"
           [id]="titleId"
           [attr.aria-expanded]="!minimized()"
+          [attr.aria-controls]="titleId + '-body'"
+          [attr.aria-describedby]="titleId + '-hint'"
           (pointerdown)="dragStart($event)"
           (pointermove)="dragMove($event)"
           (pointerup)="dragEnd($event)"
-          (pointercancel)="dragEnd($event)"
+          (pointercancel)="dragCancel($event)"
           (click)="toggle()"
           (keydown)="key($event)"
         >
@@ -76,7 +78,8 @@ let nextTitleId = 0;
         </button>
         <span class="bx-fp-actions"><ng-content select="[bx-floating-panel-actions]" /></span>
       </div>
-      <div class="bx-fp-body" [hidden]="minimized()"><ng-content /></div>
+      <span class="bx-sr-only" [id]="titleId + '-hint'">{{ moveHint() }}</span>
+      <div class="bx-fp-body" [id]="titleId + '-body'" [hidden]="minimized()"><ng-content /></div>
     </div>
   `,
   styles: `
@@ -145,6 +148,8 @@ let nextTitleId = 0;
 export class BxFloatingPanel implements OnInit {
   /** The title on the title bar; it names the panel. */
   readonly heading = input.required<string>();
+  /** What a screen reader says of the title button after its name: how the keyboard moves the panel (F-056-T04). */
+  readonly moveHint = input('Arrow keys move the panel, with Shift in larger steps.');
   /** The place on load (px from the area's top left), unless the storage key holds one. */
   readonly x = input(16, { transform: numberAttribute });
   readonly y = input(16, { transform: numberAttribute });
@@ -192,6 +197,13 @@ export class BxFloatingPanel implements OnInit {
     if (!this.press || event.pointerId !== this.press.id) return;
     this.press = null;
     if (this.dragged) this.write();
+  }
+
+  /** No click follows a cancelled drag: the next one is a key or a new press, and it counts (F-056-T04). */
+  protected dragCancel(event: PointerEvent): void {
+    if (event.pointerId !== this.press?.id) return;
+    this.dragEnd(event);
+    this.dragged = false;
   }
 
   protected toggle(): void {

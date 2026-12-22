@@ -215,3 +215,46 @@ Merge train #519: #511, #512, merged together from main and tested by one CI run
 ## 2026-12-18 — merge train #523
 
 Merge train #523: #521, #522, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+- Record viewer follow-ups F-043-T06 from the #535/#536 reviews (#537).
+- 2026-12-19: release 0.37.0 ([#533](https://github.com/voidbrain/bricks/pull/533)): version bump and changelog only; owner's standing release OK (2026-12-15 "ok release all"). Ships F-033-T31 (Stack toggle on each band; breaking for bx-river stacked, allowed in a 0.x minor), F-033-T30, F-033-T41 and the fragments since 0.36.0.
+
+## 2026-12-19 — merge train #545
+
+Merge train #545: #537, #544, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+- 2026-12-19: release 0.38.0 ([#547](https://github.com/voidbrain/bricks/pull/547)): version bump and changelog only; owner's standing release OK (2026-12-15 "ok release all"). Ships F-033-T45 (`stackedNote` on bx-river and bx-batch-band, owner 2026-12-19 "keep the band notes", for 𖣂 NERV:F-181-T53) and B-020-T01.
+
+## 2026-12-19 — merge train #549
+
+Merge train #549: #548, #541, #535, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — full audit #553
+
+Full audit 2026-12-21 ([#553](https://github.com/voidbrain/bricks/pull/553)) on baseline `eaaf892e`: report `docs/audits/2026-12-21-full.md`; new B-088, B-089, B-090, B-091, B-092 and F-085-T03; notes on B-020, B-051 and B-091. Audit only: no reconcile while the bricks queue lands (the backlog stays 90 merged PRs behind main, F-040-T02).
+
+## 2026-12-21 — merge train #566
+
+Merge train #566: #538, #562, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — 🦺 Harness 14.8.2 → 14.9.1 reconcile ([#572](https://github.com/voidbrain/bricks/pull/572))
+
+F-085-T03: reconciled to Harness 14.9.1, taking 14.9.0 with it. Copied from the tag byte for byte (each was byte-equal to its v14.8.2 source before): tools/merge-when-green.mjs (records-only PRs land in their own trains first, F-159-T01; fork PRs never join, B-199-T01), tools/work-items.mjs and tools/task-claims.mjs (B-197-T01; a claim never holds the AGENTS.md placeholder resource `npm run new` writes, B-201-T01), tools/check-conventions.mjs (F-157-T01/T02; inert until a docs/entities.json registry exists), docs/agents/audit.md, audit-findings.md, audit-outputs.md, session-start.md, architecture-review.md, parallel-work-landing.md and parallel-work-tasks.md. Adapted from the template diff, project lines kept: the F-154-T01 closing rule (a closed record stays in place from F-154-T02; the year archive is frozen; until then `work:close` archives as before) in BACKLOG-RULES, the Closed row of docs/work/layout.json (docs/BACKLOG.md is git-ignored and built from it), docs/archive/README.md and docs/backlog/closure.md, ledger-header.md, ordering.md, records-json.md, records.md, review.md, steps.md; docs/agents/angular.md. Nine applied cleanly; BACKLOG-RULES took the two template lines by hand (its header differs). Nothing stays forked; no conflicting rule left for the owner. CI runs tests on every PR, so no records-only path list to align with the lander. Maintenance review recorded (inputs changed by template copies only). Run on the coordinator's order although the template backlog is not empty (18 open records), so the B-201 claims fix reaches parallel agents.
+
+## 2026-12-21 — merge train #578
+
+Merge train #578: #572, #569, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #579
+
+Merge train #579: #557, #554, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #585
+
+Merge train #585: #580, #581, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #587
+
+Merge train #587: #586, #583, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #590
+
+Merge train #590: #582, #588, #563, #561, #558, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

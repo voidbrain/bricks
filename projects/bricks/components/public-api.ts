@@ -34,12 +34,7 @@ export * from './sunburst-chart';
 export * from './work-graph';
 export * from './step-card';
 export * from './gantt';
-export {
-  moveGanttGroup,
-  moveGanttItem,
-  type GanttGroupMove,
-  type GanttItemMove,
-} from './gantt-move';
+export * from './gantt-move-api';
 export * from './calendar';
 export * from './sortable-list';
 export * from './form-field';
@@ -54,6 +49,7 @@ export * from './group-panel';
 export * from './search-popover';
 export * from './filter-chip';
 export * from './popover';
+export * from './landing-board';
 export * from './river';
 export * from './train-panel';
 export * from './topology-map';

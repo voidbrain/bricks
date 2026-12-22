@@ -24,7 +24,7 @@
       "disclosure": 1,
       "toolbar": 1
     },
-    "projects/catalogue/src/app/app.ts": {
+    "projects/catalogue/src/app/sections/icon-buttons.ts": {
       "toolbar": 1
     }
   }

@@ -15,6 +15,8 @@ export interface WorkGraphNode {
   /** F-017-T27: the host's short name for the node (for example the step ID without its project), in move and line names. */
   shortName?: string;
   label: string;
+  /** F-017-T34: the host's accessible name for the node's card (for example title, state, queue and slack in words). */
+  ariaLabel?: string;
   /** Queue order, 1 first. Ties break by id. */
   rank: number;
   remainingHours: number | null;
@@ -37,6 +39,8 @@ export interface WorkGraphNode {
   categoryLabel?: string;
   /** F-017-T25: the host's words for a step done but not finished (in an open PR, to verify); its card is striped. */
   waiting?: string;
+  /** F-017-T31: the host's hover text for the step (what it waits on, its forecast start), passed to its card's title. */
+  tooltip?: string;
   /** F-017-T10: caller-defined node kind (for example 'sephirah', 'note', 'box') and optional coordinates. */
   kind?: string;
   x?: number;
@@ -891,7 +895,9 @@ export interface WorkGraphTreemapGroup {
   y: number;
   width: number;
   height: number;
-  /** Tiles placed inside the group's box, below a head `head` units tall. */
+  /** The head's height: the asked head, shrunk to half the box when the box is shorter than twice the head. */
+  head: number;
+  /** Tiles placed inside the group's box, below the head. */
   rects: WorkGraphTreemapRect[];
 }
 
@@ -929,16 +935,21 @@ export function layoutTreemapLevel(
     }))
     .sort((a, b) => b.weight - a.weight || a.key.localeCompare(b.key));
   return {
-    groups: sliceAndDice(groups, width, height).map(({ item, x, y, w, h }) => ({
-      key: item.key,
-      x,
-      y,
-      width: w,
-      height: h,
-      rects: layoutTreemap(item.members, w, Math.max(0, h - options.head), tileOptions).map(
-        (r) => ({ ...r, y: r.y + options.head }),
-      ),
-    })),
+    groups: sliceAndDice(groups, width, height).map(({ item, x, y, w, h }) => {
+      const head = Math.min(options.head, h / 2);
+      return {
+        key: item.key,
+        x,
+        y,
+        width: w,
+        height: h,
+        head,
+        rects: layoutTreemap(item.members, w, h - head, tileOptions).map((r) => ({
+          ...r,
+          y: r.y + head,
+        })),
+      };
+    }),
     rects: [],
   };
 }
