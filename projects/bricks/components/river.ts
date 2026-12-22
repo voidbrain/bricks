@@ -533,9 +533,15 @@ export function riverAllLinks(
 ): RiverLink[] {
   const known = new Set([...batches, ...pool].map((b) => b.id));
   const order: readonly RiverZone[] = RIVER_ZONES;
-  const flowing = batches
-    .filter((b) => b.zone !== 'past')
-    .sort((a, b) => order.indexOf(a.zone) - order.indexOf(b.zone));
+  const later = batches.filter((b) => b.zone === 'queued' || b.zone === 'future');
+  // As they are drawn: by start once each later one has it (`timed`), else zone by zone.
+  const timed = later.every((b) => b.start !== undefined);
+  const flowing = [
+    ...batches.filter((b) => b.zone === 'running'),
+    ...later.sort((a, b) =>
+      timed ? a.start! - b.start! : order.indexOf(a.zone) - order.indexOf(b.zone),
+    ),
+  ];
   const last = new Map<string, string>();
   const follows: RiverLink[] = [];
   for (const b of flowing) {
@@ -2976,7 +2982,7 @@ const RIVER_CARDS =
 const RIVER_TEXTS =
   '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head > *, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
-  '.bx-rv-now > span, .bx-rv-head, .bx-rv-status, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
+  '.bx-rv-now > span, .bx-rv-change, .bx-rv-head, .bx-rv-status, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 
 /** F-033-T15: a chip's hours from the host's words ("2 h", "1,5 h"); 0 when they name none. */
 function hoursOf(meta: string | undefined): number {

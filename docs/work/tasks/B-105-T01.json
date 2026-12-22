@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Every batch (not past) has its line to the next of its queue, bottom edge to top edge, with allLines on or off, also where the later one depends on the earlier; on a plan of 4 queues, 20 batches of 10 steps",
-    "2026-12-22: implemented against the drawing the NERV owner saw that day (the approved return-lines picture with grey solid lines, arrow, from a batch's bottom to the next one's top). Failing tests first, on the live-size plan. The owner's rule of 2026-12-22 in F-033-T55's review, no grey line until a card is picked, no longer holds for this line; five older expectations changed with it, each named in the tests"
+    "2026-12-22: implemented against the drawing the NERV owner saw that day (the approved return-lines picture with grey solid lines, arrow, from a batch's bottom to the next one's top). Failing tests first, on the live-size plan. The owner's rule of 2026-12-22 in F-033-T55's review, no grey line until a card is picked, no longer holds for this line; five older expectations changed with it, each named in the tests",
+    "2026-12-22, review: the lines follow the order the batches start in when all later ones have a start, and none runs through a what-if's words. Two slow browser checks of the river now run one test per theme (and width), same checks"
   ],
   "dependsOn": [],
   "resources": [
