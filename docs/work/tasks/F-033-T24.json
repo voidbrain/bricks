@@ -10,7 +10,8 @@
     "The four states drawn as the mock in every theme and mode, the state still said in each step's name (never colour or shape alone), one row, 3:1 non-text contrast; nothing else changes",
     "A spec committed failing first; every theme and mode axe clean, 320 px, a catalogue sample; CHANGELOG; released only with the owner's OK",
     "2026-12-13 (Queue A, river mock 2): implemented, specs committed failing first (batch-band.spec.ts: each step in a .bx-bb-tick box with check, dot, owner-check or circle, names unchanged; e2e: the mock band's ten ticks one row of equal bordered boxes, axe in every theme at 1440 and 320 px). New icons dot and circle; the \"you\" mark a violet tag over the box corner (on the step that waits on the owner, as the mock's HTML). Picture beside the mock in the PR. No release (owner OK).",
-    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock; CI needed a rerun or had a failed run on #311 (flake history, not proof); UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: mock; CI needed a rerun or had a failed run on #311 (flake history, not proof); UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,10 @@
     {
       "pr": 315,
       "note": "release 0.33.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

@@ -11,7 +11,8 @@
     "A spec committed failing first: each BatchBandItem may carry a state (done, running, todo) and an owner flag and a waitsOnOwner flag; the band draws one icon per step with an accessible name in words; a queued band is drawn dashed and says \"waiting\" in words; the genes zoom is unchanged",
     "Every theme and mode, axe clean, 320 px; the band words in Italian and English through its labels input; CHANGELOG; released only with the owner's OK",
     "𖣂 NERV owner 2026-12-11 (via the main session): \"river, progress bar in queues (and various containers like the delivering) is nice, will be kept in final version?\": bx-batch-band keeps its bx-meter (steps done out of total) beside the per-step icons; a test checks the meter (role, value, name in words) and axe",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -62,6 +63,10 @@
     {
       "pr": 245,
       "note": "Queue A batch 24"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }
