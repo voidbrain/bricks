@@ -543,6 +543,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         font-size: var(--bx-font-size-xs);
         block-size: 1lh;
       }
+      /* B-107: its own 2 px and the gap above, no more. */
+      .bx-bb-time {
+        margin-inline-end: -5px;
+      }
       .bx-bb-head > bx-badge {
         --bx-badge-padding: 0 3px;
         --bx-badge-font-size: var(--bx-font-size-xs);
