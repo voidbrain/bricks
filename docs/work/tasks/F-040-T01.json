@@ -67,6 +67,10 @@
     {
       "pr": 322,
       "note": "2026-12-13 gap review proposals 4"
+    },
+    {
+      "pr": 620,
+      "note": "baseline after Harness B-205 noted"
     }
   ]
 }
