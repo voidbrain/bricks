@@ -12,6 +12,7 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import { projectPrefix } from './project-prefix';
 import { BxIcon } from './icon';
 import type { WorkGraphAreaStyle, WorkGraphNodeState } from './work-graph-layout';
 import type { WorkGraphHighlight, WorkGraphRole } from './work-graph';
@@ -280,7 +281,9 @@ export function areaColor(style: WorkGraphAreaStyle): string {
             @if (item().categoryIcon) {
               <bx-icon class="bx-sc-cat" [name]="item().categoryIcon!" [label]="item().categoryLabel ?? ''" />&ngsp;
             }
-            <span class="bx-sc-id">{{ item().id }}</span>
+            <span class="bx-sc-id"
+              >@if (prefix()) {<span class="bx-sc-prefix">{{ prefix() }}</span>}{{ item().id.slice(prefix().length) }}</span
+            >
             &ngsp;<span class="bx-sc-title">{{ item().title }}</span>
           </span>
           &ngsp;<span class="bx-sc-line">
@@ -814,6 +817,10 @@ export function areaColor(style: WorkGraphAreaStyle): string {
       font-weight: var(--bx-font-weight-bold);
       white-space: nowrap;
     }
+    /* F-033-T58: beside its project's mark an ID does not say the project again; the name and a copy keep it. */
+    .bx-sc-prefix {
+      font-size: 0;
+    }
     .bx-sc-rank {
       display: inline-block;
       min-inline-size: 16px;
@@ -1001,6 +1008,9 @@ export class BxStepCard {
       .join(' · ');
   });
 
+  protected readonly prefix = computed(() =>
+    this.item().projectMark ? projectPrefix(this.item().id) : '',
+  );
   protected readonly fullAriaLabel = computed(() => {
     const it = this.item();
     // B-025-T01: the row's words in the order it shows them (the category icon first), so the name holds the text.

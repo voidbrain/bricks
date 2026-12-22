@@ -487,6 +487,23 @@ describe('BxBatchBand compact head and note (F-033-T21)', () => {
     expect(make({}).el.querySelector('.bx-bb-note')).toBeNull();
   });
 
+  // F-033-T44 (review of nerv#2074): a note cut with an ellipsis is read in full with a tap or the keyboard.
+  it('opens the whole note from the note itself', () => {
+    const { fixture, el } = make({ batch: timed });
+    const note = el.querySelector('.bx-bb-note')!;
+    const button = note.querySelector('button')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(note.querySelector('bx-popover')!.hasAttribute('hidden')).toBe(true);
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const panel = note.querySelector('bx-popover')!;
+    expect(panel.id).toBe(button.getAttribute('aria-controls'));
+    expect(panel.hasAttribute('hidden')).toBe(false);
+    expect(panel.getAttribute('aria-label')).toBe('Q1·7');
+    expect(flat(panel)).toBe('F-181-T13 now · F-170-T16 ~00:40');
+  });
+
   it('leaves the queue out when its column names it, and an empty done word out of the count', () => {
     const { el } = make({ batch: timed, showQueue: false, doneLabel: '' });
     expect(el.querySelector('.bx-bb-queue')).toBeNull();

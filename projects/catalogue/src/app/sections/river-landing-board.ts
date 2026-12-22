@@ -409,7 +409,8 @@ export class CatRiverLandingBoardSection {
       label: '~16:00',
       steps: [
         { id: 'S-91', title: 'Paint the bracket', meta: '1 h', dependsOn: ['lb-a'] },
-        { id: 'S-92', title: 'Label the shelf', meta: '1 h' },
+        // F-033-T58: with a project's mark the chip leaves the project out of the ID it shows; without one it stays.
+        { id: 'Red:S-92', title: 'Label the shelf', projectMark: '🍎', meta: '1 h' },
       ],
     },
     {
@@ -417,7 +418,7 @@ export class CatRiverLandingBoardSection {
       label: '~18:30',
       steps: [
         { id: 'S-93', title: 'Sand the lid', meta: '1 h', dependsOn: ['lb-b', 'lb-b2'] },
-        { id: 'S-94', title: 'Oil the hinge', meta: '1 h', dependsOn: ['lb-b', 'lb-d'] },
+        { id: 'Blue:S-94', title: 'Oil the hinge', meta: '1 h', dependsOn: ['lb-b', 'lb-d'] },
         { id: 'S-95', title: 'Test the lamp', meta: '1 h', dependsOn: ['lb-a2', 'lb-d'] },
       ],
     },

@@ -134,6 +134,8 @@ interface Loaded {
   readonly model: MonacoApi.editor.ITextModel;
   readonly original: MonacoApi.editor.ITextModel | null;
   readonly view: MonacoApi.editor.IStandaloneCodeEditor | MonacoApi.editor.IStandaloneDiffEditor;
+  /** The diff's own model of the two texts, which computes the changes. */
+  readonly diff?: MonacoApi.editor.IDiffEditorViewModel;
 }
 
 /**
@@ -255,7 +257,12 @@ export class BxCodeView {
     inject(DestroyRef).onDestroy(() => {
       destroyed = true;
       const l = this.loaded();
+      // B-091: Monaco's diff editor does not let go of itself on dispose(). Its overview ruler and its layout observe
+      // each other, so its gutter's menu still reads disposed services on a timer; and it leaves a diff being computed
+      // to fail on disposed texts. So the ruler goes first, and the diff's model, which cancels the work, is ours.
+      if (l && 'getModifiedEditor' in l.view) l.view.updateOptions({ renderOverviewRuler: false });
       l?.view.dispose();
+      l?.diff?.dispose();
       l?.model.dispose();
       l?.original?.dispose();
     });
@@ -281,8 +288,9 @@ export class BxCodeView {
       };
     const original = monaco.editor.createModel(before, 'plaintext');
     const view = monaco.editor.createDiffEditor(this.host, { ...options, originalEditable: false });
-    view.setModel({ original, modified: model });
-    return { monaco, model, original, view };
+    const diff = view.createViewModel({ original, modified: model });
+    view.setModel(diff);
+    return { monaco, model, original, view, diff };
   }
 
   private applyLanguage(l: Loaded): void {
