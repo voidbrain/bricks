@@ -336,9 +336,14 @@
     "sourceDirs": [
       "projects"
     ],
+    "uiRoles": "projects/bricks/ui-roles.json",
     "uiTokenMap": [
-      "projects/bricks/styles/"
-    ]
+      "projects/"
+    ],
+    "uiReconciled": {
+      "version": "14.9.1",
+      "total": 12
+    }
   },
   "coverage": {
     "summary": "coverage/bricks/coverage-summary.json",

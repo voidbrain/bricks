@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "roles": [
+    { "role": "tablist", "part": "bx-tabs", "match": ["[role=tablist]"] },
+    { "role": "switch", "part": "bx-toggle", "match": ["[role=switch]"] },
+    { "role": "dialog", "part": "bx-dialog", "match": ["dialog", "[role=dialog]"] },
+    { "role": "disclosure", "part": "bx-disclosure", "match": ["details"] },
+    { "role": "menu", "part": "bx-menu", "match": ["[role=menu]"] },
+    { "role": "listbox", "part": "bx-listbox", "match": ["[role=listbox]"] },
+    { "role": "combobox", "part": "bx-combobox", "match": ["[role=combobox]"] },
+    { "role": "toolbar", "part": "bx-toolbar", "match": ["[role=toolbar]"] }
+  ]
+}
