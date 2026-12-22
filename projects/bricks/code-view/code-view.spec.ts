@@ -145,6 +145,19 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.destroy();
   });
 
+  // B-091: an error Monaco throws after dispose() is nobody's to catch, so Vitest fails the run with it.
+  it('a diff destroyed as soon as it has drawn leaves nothing of Monaco running (B-091)', async () => {
+    const { f, el, loaded } = await setup((h) => h.diff.set(true));
+    const { view, model, original } = loaded();
+    f.destroy();
+    expect(el.querySelector('.monaco-diff-editor')).toBeNull();
+    expect([model.isDisposed(), original!.isDisposed()]).toEqual([true, true]);
+    // The gutter's menu, which reads its actions on a timer, goes with the editor.
+    const gutter = (view as unknown as { _gutter: { _observers: Set<unknown> } })._gutter;
+    expect(gutter._observers.size).toBe(0);
+    await new Promise((r) => setTimeout(r, 300));
+  });
+
   it('destroyed before Monaco loads, it creates nothing and throws nothing', async () => {
     const f = TestBed.createComponent(Host);
     f.detectChanges();
