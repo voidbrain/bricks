@@ -4,13 +4,14 @@
   "parent": "F-043",
   "title": "bx-model-viewer: STL, 3MF and GLB with three.js, a lazily loaded entry point, orbit by pointer and keys",
   "goal": "A page previews a part file in 3D without loading three.js on pages that show no model",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\", yes to every recommendation of the 🏗️ Blueprints evaluation (coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "Serves blueprints:F-004-T02 (3D preview, old and new side by side before a replace); evaluation question 6: three.js (MIT) with its STLLoader, 3MFLoader and GLTFLoader",
     "A separate entry point loaded only when used; orbit, zoom and reset by pointer and by keys; a file that does not parse shows an error, not a blank canvas; the licence check passes; a browser test with invented models and axe pass",
     "Owner 2026-12-19 in chat: \"yes\" to the new dependency three (MIT), as the 🏗️ Blueprints evaluation recommended (owner 2026-12-10 \"blueprints all yes\")",
     "2026-12-19: implemented in #536, tests committed failing first (model-viewer.spec.ts; e2e F-043-T02 in every theme with axe): bx-model-viewer in the new entry point @voidbrain/bricks/model-viewer on three 0.187.0 (MIT, an optional peer; @types/three dev), loaded lazily; STL, 3MF and GLB from the host's bytes, orbit, zoom and reset by pointer (drag, wheel, Reset view) and keys (arrows, + and −, 0 or Home); a parse error, no geometry, another file kind or no WebGL shows an error line. Invented catalogue models in projects/catalogue/public/models. Catalogue initial bundle 1013.41 kB to 1019.13 kB. Assumption (cheap to undo): STL and 3MF are drawn in --bx-model-color, a GLB in its own materials. No release.",
+    "2026-12-21, closed (closing sweep): #227 (CI run 48614777936), #531 (CI run 50468160295), #536 (CI run 50507004542) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.38.0 (release run 50516689829)",
     "2026-12-21: ships in the 0.39.0 release, PR #574."
   ],
   "dependsOn": [],
@@ -34,10 +35,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Re-estimated 2026-12-13 from 3 h to 2 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 2,
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 2
   },
@@ -56,6 +57,10 @@
     {
       "pr": 536,
       "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     },
     {
       "pr": 574,

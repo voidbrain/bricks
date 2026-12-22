@@ -4,10 +4,11 @@
   "parent": "B-051",
   "title": "Split the mock compare F-052-T01 and F-052-T02 catalogue tests per theme: they pass half their CI budget",
   "goal": "Split the mock compare F-052-T01 and F-052-T02 catalogue tests per theme: they pass half their CI budget",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Measured first: on bricks#330 (run of 2026-12-14) 'F-052-T02: Over lays the screenshot ...; axe in every theme' took 16.5 s of 30 s and tripped failPastHalfBudget on a change that does not touch bx-mock-compare; on six green runs of the same day it took 10.7 to 15.0 s; on main (run 49300469338) T02 failed the guard too, and on the merge train #367 F-052-T01 failed it as well",
-    "Both tests split per theme (as B-051-T03), the T01 320 px layout check on its own, each part well under half its budget; 3 green CI runs"
+    "Both tests split per theme (as B-051-T03), the T01 320 px layout check on its own, each part well under half its budget; 3 green CI runs",
+    "2026-12-21, closed (closing sweep): #364 (CI run 49340159965) merged with every PR check green on the final head; the split F-052 tests have not failed on main since #364 (last failure 49338605218, before it merged); main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.34.0 (release run 49539932497)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,16 +26,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 364,
       "note": "recorded and implemented: F-052-T01 and F-052-T02 split per theme"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

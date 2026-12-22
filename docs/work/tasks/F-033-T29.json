@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Found by 𖣂 NERV:F-181-T38 (2026-12-14) building the River's right column (Run, calendar, Planned, Unplanned) as NERV's approved mock mock2-1440.png with bx-card: bx-card's head draws its title in uppercase with letter spacing and a rule under the head, and inherits the host page's header letter spacing; the mock's panels have a sentence-case title with its meta on the right and no rule. bx-step-card size full keeps min-block-size 88px, so a one-line slot card with chips (bodyTemplate) stands taller than its content. Add a quiet head variant to bx-card (sentence case, no rule, letter spacing reset) and let a full step card with a body template size to its content (or a slot card size); catalogue spec and a picture beside the mock. NERV drops its interim CSS in web/src/river-view.ts when it adopts the release",
-    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (b308de60, e2e/catalogue.spec.ts 'F-033-T29': uppercase title, 1px rule, 0.96px letter spacing on main). bx-card quiet: sentence-case title in --bx-text, meta on the right in --bx-text-muted, no bar, no rule, letter spacing reset on head and title. bx-step-card fit: a full card as tall as its content (opt-in, so bx-work-graph's cards keep 88 px). Catalogue: a quiet 'Planned' card with two fitted slot cards in every theme; the spec checks the head, the meta beside the title, card height under 60 px and axe in every theme (passes). Picture at 1440 px compared by eye with NERV docs/design/river-v2/mock2-1440.png's Planned panel: same head (bold sentence-case title, muted meta at the right, no rule) and one-line slot cards with a chip. CHANGELOG under Unreleased; style guide rows for bx-card and bx-step-card. NERV drops its interim CSS in web/src/river-view.ts when it adopts the release."
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (b308de60, e2e/catalogue.spec.ts 'F-033-T29': uppercase title, 1px rule, 0.96px letter spacing on main). bx-card quiet: sentence-case title in --bx-text, meta on the right in --bx-text-muted, no bar, no rule, letter spacing reset on head and title. bx-step-card fit: a full card as tall as its content (opt-in, so bx-work-graph's cards keep 88 px). Catalogue: a quiet 'Planned' card with two fitted slot cards in every theme; the spec checks the head, the meta beside the title, card height under 60 px and axe in every theme (passes). Picture at 1440 px compared by eye with NERV docs/design/river-v2/mock2-1440.png's Planned panel: same head (bold sentence-case title, muted meta at the right, no rule) and one-line slot cards with a chip. CHANGELOG under Unreleased; style guide rows for bx-card and bx-step-card. NERV drops its interim CSS in web/src/river-view.ts when it adopts the release.",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -39,6 +40,10 @@
     {
       "pr": 459,
       "note": "PR (Queue BRK)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [
