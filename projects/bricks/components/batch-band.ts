@@ -50,6 +50,18 @@ export interface BatchBandStep {
   readonly detail?: string;
 }
 
+/** F-033-T55: what came back to a batch (`fix`), or a step it took or left (`carry`), its words around `what`. */
+export interface BatchBandReturn {
+  readonly kind: 'fix' | 'carry';
+  readonly before: string;
+  readonly what: string;
+  readonly after: string;
+  readonly mark?: string;
+  readonly title: string;
+  /** For a screen reader only: the other end of a line that is drawn says it. */
+  readonly quiet?: boolean;
+}
+
 /** F-033-T14: another batch a step moved from or to: its id and its label. */
 export interface BatchBandLink {
   readonly id: string;
@@ -175,7 +187,23 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         }
         <bx-badge [tone]="tone()">{{ statusWord() }}</bx-badge>&ngsp;
         @if (!genes()) {
-          <span class="bx-bb-meta">{{ metaText() }}</span>
+          <!-- F-033-T54: with less room the start time gives way first, then words; the count of steps is never cut. -->
+          <span class="bx-bb-meta">
+            @if (batch().time; as time) {
+              <span class="bx-bb-time">{{ time }} ·</span>&ngsp;
+            }
+            <span
+              class="bx-bb-count"
+              [attr.data-short]="batch().done + '/' + batch().total"
+              [attr.data-skipped]="skipped() ? '' : null"
+              ><span>{{ doneText() }}</span></span
+            >
+            @if (hoursText(); as hours) {
+              &ngsp;<span class="bx-bb-hours"
+                ><span class="bx-bb-dot">· </span><span [attr.data-short]="batch().hoursLeft + ' ' + words().hours"><span>{{ hours }}</span></span></span
+              >
+            }
+          </span>
         }
       </span>
       @if (genes()) {
@@ -200,6 +228,19 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         />
       }
     </button>
+    @if (stackable() && !genes() && cards().length) {
+      <!-- F-033-T31, F-033-T54 (owner 2026-12-22): each band stacks or folds its own cards, from its title line. -->
+      <button
+        type="button"
+        class="bx-bb-stack-toggle"
+        [attr.aria-pressed]="stacked()"
+        [attr.aria-label]="words().stack + ' ' + batch().label"
+        [attr.title]="words().stack + ' ' + batch().label"
+        (click)="stackToggle.emit(batch().id)"
+      >
+        <bx-icon name="copy" />
+      </button>
+    }
     </div>
     @if (icons().length) {
       <ul class="bx-bb-steps" [attr.aria-label]="words().steps">
@@ -234,6 +275,16 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     @if (batch().note && !genes() && (!stacked() || stackedNote())) {
       <p class="bx-bb-note" [attr.title]="batch().note">{{ batch().note }}</p>
     }
+    <!-- F-033-T55: what came back to this batch, or went on from it. -->
+    @for (n of returns(); track $index) {
+      <p class="bx-bb-return" [class.bx-sr-only]="n.quiet" [attr.data-kind]="n.kind" [attr.title]="n.title">
+        <span aria-hidden="true">↩</span> {{ n.before }}
+        @if (n.mark) {
+          <span aria-hidden="true">{{ n.mark }}</span>&ngsp;
+        }
+        {{ n.what }}{{ n.after }}
+      </p>
+    }
     @if (stacked() && !genes() && cards().length) {
       <!-- F-033-T26: as NERV's mock: the done steps folded first, the next ones as cards, the rest folded. -->
       <div class="bx-bb-stack">
@@ -263,20 +314,6 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
           }
         }
       </div>
-    }
-    @if (stackable() && !genes() && cards().length) {
-      <!-- F-033-T31 (owner 2026-12-14): each band stacks or folds its own cards; the toggle
-           has its own row at the band's end, inside its padding, so it never covers a line or the edge. -->
-      <button
-        type="button"
-        class="bx-bb-stack-toggle"
-        [attr.aria-pressed]="stacked()"
-        [attr.aria-label]="words().stack + ' ' + batch().label"
-        [attr.title]="words().stack + ' ' + batch().label"
-        (click)="stackToggle.emit(batch().id)"
-      >
-        <bx-icon name="copy" />
-      </button>
     }
     </div>
     <ng-template #cardTpl let-s>
@@ -320,6 +357,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       border-width: calc(var(--bx-line-width) * 2);
     }
     .bx-bb-top {
+      position: relative;
       display: flex;
       align-items: start;
       min-inline-size: 0;
@@ -328,14 +366,33 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       flex: 1 1 0;
       min-inline-size: 0;
     }
-    /* F-033-T31: the Stack toggle on its own row at the band's end, inside its padding (owner 2026-12-14). */
+    .bx-bb-return {
+      margin: 0;
+      padding: 0 var(--bx-space-2) var(--bx-space-1);
+      overflow: hidden;
+      font-size: var(--bx-font-size-sm);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-bb-return[data-kind='fix'] {
+      color: var(--bx-danger);
+    }
+    .bx-bb-return[data-kind='carry'] {
+      color: var(--bx-warn);
+    }
+    /* F-033-T54: the Stack toggle at the end of the title line, which leaves it room (owner 2026-12-22). */
+    .bx-bb-top:has(.bx-bb-stack-toggle) .bx-bb-head {
+      padding-inline-end: calc(24px + var(--bx-space-1));
+    }
     .bx-bb-stack-toggle {
-      justify-self: end;
+      position: absolute;
+      inset-block-start: calc(var(--bx-space-2) - 2px);
+      inset-inline-end: var(--bx-space-2);
       display: inline-grid;
       place-items: center;
       inline-size: 24px;
       block-size: 24px;
-      margin: 0 var(--bx-space-2) var(--bx-space-2);
+      margin: 0;
       padding: 0;
       border: var(--bx-line-width) solid var(--bx-control-border, var(--bx-border));
       border-radius: var(--bx-radius-sm);
@@ -377,8 +434,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       border: calc(var(--bx-line-width) * 3) dashed var(--bx-danger);
     }
     .bx-bb-head {
+      container-type: inline-size;
       display: flex;
       align-items: center;
+      min-block-size: 20px;
       gap: var(--bx-space-1);
       white-space: nowrap;
     }
@@ -396,6 +455,72 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       text-overflow: ellipsis;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
+    }
+    .bx-bb-meta {
+      display: flex;
+      flex: 1;
+      gap: var(--bx-space-1);
+    }
+    .bx-bb-time,
+    .bx-bb-hours {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bx-bb-time {
+      flex-shrink: 1000;
+    }
+    .bx-bb-count {
+      flex: none;
+    }
+    /* "4 done, 2 skipped of 6" is long: "4/6 · 3 h", and the ticks say which were skipped. Both are short together:
+       "h left" after a count that is not drawn would not be a part of the button's name in its order. */
+    @container (max-width: 20rem) {
+      .bx-bb-count[data-skipped]::before,
+      .bx-bb-count[data-skipped] ~ .bx-bb-hours [data-short]::before {
+        content: attr(data-short);
+      }
+      .bx-bb-count[data-skipped] > span,
+      .bx-bb-count[data-skipped] ~ .bx-bb-hours [data-short] > span {
+        display: none;
+      }
+    }
+    /* In a narrow column the count and "3 h": the river's rail shows the start, the band's name says it all. */
+    @container (max-width: 14.5rem) {
+      /* Clipped to the blank side of its first digit, not removed: the words drawn stay a part of the button's name,
+         in its order (a box under 2 px counts as not drawn). */
+      .bx-bb-time {
+        flex: 0 0 2px;
+        margin-inline-end: calc(-1 * var(--bx-space-1) - 2px);
+        text-overflow: clip;
+      }
+      .bx-bb-hours [data-short]::before {
+        content: attr(data-short);
+      }
+      .bx-bb-hours [data-short] > span {
+        display: none;
+      }
+    }
+    /* Narrower still: "3/6" without its word, a smaller status word; hours that do not fit wrap out of the line whole,
+       so half a number is never read. */
+    @container (max-width: 12.5rem) {
+      .bx-bb-count::before {
+        content: attr(data-short);
+      }
+      .bx-bb-count > span {
+        display: none;
+      }
+      .bx-bb-dot {
+        margin-inline-end: -3px;
+      }
+      .bx-bb-meta {
+        flex-wrap: wrap;
+        block-size: 1lh;
+      }
+      .bx-bb-head > bx-badge {
+        --bx-badge-padding: 0 3px;
+        --bx-badge-font-size: var(--bx-font-size-xs);
+      }
     }
     .bx-bb-note {
       margin: 0;
@@ -571,6 +696,8 @@ export class BxBatchBand {
   readonly stepOpen = output<string>();
   /** F-033-T31: the Stack toggle, with the batch's id. */
   readonly stackToggle = output<string>();
+  /** F-033-T55: a line each under the head: what came back to this batch, or went on from it. */
+  readonly returns = input<readonly BatchBandReturn[]>([]);
 
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
   /**
@@ -651,10 +778,13 @@ export class BxBatchBand {
     const s = this.batch().status;
     return this.statusLabels()[s] ?? s;
   });
+  protected readonly skipped = computed(
+    () => this.batch().steps.filter((s) => s.state === 'skipped').length,
+  );
   /** F-033-T14: with skipped steps the count says them too: "4 done, 2 skipped of 6". */
   protected readonly doneText = computed(() => {
-    const { done, total, steps } = this.batch();
-    const skipped = steps.filter((s) => s.state === 'skipped').length;
+    const { done, total } = this.batch();
+    const skipped = this.skipped();
     if (!skipped) return `${done}/${total} ${this.doneLabel()}`.trim();
     const w = this.words();
     return `${done} ${this.doneLabel()}, ${skipped} ${w.skippedCount} ${w.of} ${total}`;
@@ -662,10 +792,6 @@ export class BxBatchBand {
   /** F-033-T28: a done batch has nothing left, so it says no hours left. */
   protected readonly hoursText = computed(() =>
     this.batch().status === 'done' ? '' : `${this.batch().hoursLeft} ${this.hoursLeftLabel()}`,
-  );
-  /** F-033-T21: the head's words after the badge: "21:30 · 3/10 · 9 h left". */
-  protected readonly metaText = computed(() =>
-    [this.batch().time, this.doneText(), this.hoursText()].filter(Boolean).join(' · '),
   );
   // B-013: the name starts with the words the band shows, in their order (zoomed out, or with `showQueue` off, the
   // queue is not shown, so it comes last or follows the status), so it contains the visible text.
