@@ -214,6 +214,10 @@ export const COMPONENT_TOKENS = [
   '--bx-model-bg',
   '--bx-model-color',
   '--bx-river-max-height',
+  '--bx-river-queue-1',
+  '--bx-river-queue-2',
+  '--bx-river-queue-3',
+  '--bx-river-queue-4',
   '--bx-scrollbar-thumb',
   '--bx-scrollbar-track',
 ] as const;
