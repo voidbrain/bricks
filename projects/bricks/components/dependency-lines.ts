@@ -122,7 +122,7 @@ let nextId = 0;
       stroke-width: 2.5;
     }
     .bx-wg-line.bx-dependency-lines-quiet:not(:hover, :focus-visible) {
-      opacity: 0.25;
+      opacity: var(--bx-dependency-line-quiet, 0.25);
     }
     .bx-wg-edge {
       fill: none;

@@ -60,6 +60,28 @@ export function impliedNeeds(
   });
 }
 
+/**
+ * B-106-T03: each need with no line of its own and the last batch on its way there (`through`): the line from that one
+ * says it too. `drawn`: the needs that have a line; the order of a queue only where no need leads there.
+ */
+export function throughNeeds(
+  needs: readonly RiverNeed[],
+  drawn: readonly RiverNeed[],
+  follows: readonly RiverNeed[],
+): (RiverNeed & { readonly through: string })[] {
+  const lines = [...drawn, ...follows];
+  const before = (id: string) => {
+    const seen = new Set([id]);
+    for (const at of seen) for (const l of lines) if (l.to === at) seen.add(l.from);
+    return seen;
+  };
+  return needs.flatMap((n) => {
+    if (lines.some((l) => l.from === n.from && l.to === n.to)) return [];
+    const last = lines.find((l) => l.to === n.to && before(l.from).has(n.from));
+    return last ? [{ from: n.from, to: n.to, through: last.from }] : [];
+  });
+}
+
 type Run = readonly [LinePoint, LinePoint];
 /** A run already drawn: upright or level, where it stands and from where to where. */
 interface Taken {

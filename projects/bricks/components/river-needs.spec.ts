@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { LineBox } from './river-lines';
-import { NEED_APART, TIGHT, impliedNeeds, routeNeeds, type RiverNeed } from './river-needs';
+import {
+  NEED_APART,
+  TIGHT,
+  impliedNeeds,
+  routeNeeds,
+  throughNeeds,
+  type RiverNeed,
+} from './river-needs';
 import type { LinePoint } from './river-returns';
 
 // B-106 (the owner of 𖣂 NERV 2026-12-22, "train / metro style lateral"): one line for each batch waited for.
@@ -46,6 +53,17 @@ describe('impliedNeeds (B-106)', () => {
 
   it('keeps one of two equal needs, and ends when needs go in a circle', () => {
     expect(impliedNeeds([need('a', 'b'), need('b', 'a')], []).length).toBe(2);
+  });
+});
+
+describe('throughNeeds (B-106-T03)', () => {
+  const need = (from: string, to: string) => ({ from, to });
+  it('names the last batch on the way of a need with no line of its own', () => {
+    const follows = [need('c1', 'c2'), need('a1', 'a2')];
+    const needs = [need('b1', 'a2'), need('c2', 'a2'), need('c1', 'a2')];
+    const drawn = impliedNeeds(needs, follows);
+    expect(drawn).toEqual([need('b1', 'a2'), need('c2', 'a2')]);
+    expect(throughNeeds(needs, drawn, follows)).toEqual([{ ...need('c1', 'a2'), through: 'c2' }]);
   });
 });
 

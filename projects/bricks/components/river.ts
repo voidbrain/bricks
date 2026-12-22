@@ -34,7 +34,7 @@ import {
 } from './batch-band';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { routeLines, type LineBox } from './river-lines';
-import { impliedNeeds, routeNeeds, TIGHT, type RiverNeed } from './river-needs';
+import { impliedNeeds, routeNeeds, throughNeeds, TIGHT, type RiverNeed } from './river-needs';
 import {
   lineNodes,
   linePath,
@@ -433,6 +433,8 @@ export interface RiverLabels {
   readonly lineTo: string;
   /** B-106-T03: at a line pointed at, when the host gives no reason for it. */
   readonly noReason: string;
+  /** B-106-T03: after a line's reason: batches waited for too that have no line, as `{through}` waits for them. */
+  readonly alsoThrough: string;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -500,6 +502,7 @@ const DEFAULT_LABELS: RiverLabels = {
   lineFrom: 'Line from',
   lineTo: 'to',
   noReason: 'no reason given',
+  alsoThrough: 'also {batch}, through {through}',
 };
 
 /** F-033-T20: a row of bands beside the time rail: its time words, the day line before it, its bands. */
@@ -739,6 +742,7 @@ export function riverAllLinks(
         (pointerover)="pointAt($event)"
         (pointermove)="overLines($event)"
         (pointerleave)="pointed.set(null); offLines()"
+        (click)="tapLine($event)"
         (keydown.escape)="tipAt.set(null)"
         (focusin)="focusAt($event.target)"
         (focusout)="focusAt($event.relatedTarget)"
@@ -2047,8 +2051,10 @@ export function riverAllLinks(
     }
     /* A card or a line is looked at: the lines that are not its own step back. */
     :is(.bx-rv-return, .bx-rv-return-ends)[data-quiet],
-    .bx-rv-need[data-quiet] > circle {
+    .bx-rv-need[data-quiet] {
       opacity: 0.25;
+      /* Together, so that lines on one way are no brighter than one. */
+      --bx-dependency-line-quiet: 1;
     }
     .bx-rv-return-node,
     .bx-rv-return-ends polygon {
@@ -2629,7 +2635,13 @@ export class BxRiver {
   private readonly lineFocused = signal('');
   /** Where two lines cross, the one on top. */
   protected overLines(event: PointerEvent): void {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType !== 'touch') this.lookAtLines(event);
+  }
+  /** B-106-T03: a finger has no hover: a tap on a line says why, one beside it puts the words away. */
+  protected tapLine(event: Event): void {
+    if ((event as PointerEvent).pointerType === 'touch') this.lookAtLines(event as PointerEvent);
+  }
+  private lookAtLines(event: PointerEvent): void {
     if (!(event.target instanceof Element && event.target.closest('[data-line]'))) {
       this.offLines();
       return;
@@ -2657,7 +2669,11 @@ export class BxRiver {
   private readonly lineWhys = computed(() => {
     const out = new Map<string, LineWhy>(this.boardLines());
     for (const l of [...this.paths(), ...this.needPaths().flatMap((n) => n.lines)])
-      out.set(this.lineId(l), { way: `${l.kind === 'queue'}>${l.from}`, reason: l.reason });
+      out.set(this.lineId(l), {
+        way: l.from,
+        reason: this.reasonOf(l),
+        also: this.alsoWaits().get(this.lineId(l)),
+      });
     for (const l of this.returnPaths()) {
       const r = this.returns()[l.key];
       out.set(this.lineId(l), { way: `back>${l.from}>${r?.what}`, reason: r?.reason });
@@ -2669,8 +2685,29 @@ export class BxRiver {
   protected readonly tipRows = computed(() => {
     if (!this.tipAt()) return [];
     const whys = this.lineWhys();
-    const at = (this.lineAt() || this.lineFocused()).split('\n').filter((id) => whys.has(id));
-    return [...new Set(at.map((id) => whys.get(id)?.reason?.trim() || this.words().noReason))];
+    const at = (this.lineAt() || this.lineFocused())
+      .split('\n')
+      .flatMap((id) => whys.get(id) ?? []);
+    const none = this.words().noReason;
+    return [...new Set(at.flatMap((w) => [w.reason?.trim() || none, w.also ?? []].flat()))];
+  });
+  /** B-106-T03: by line, the batches waited for too that have no line of their own, in words. */
+  private readonly alsoWaits = computed(() => {
+    const label = new Map(this.batches().map((b) => [b.id, b.label]));
+    const names = new Map<string, string[]>();
+    for (const { from, to, through } of this.drawn().through) {
+      const id = `${through}->${to}`;
+      names.set(id, [...(names.get(id) ?? []), label.get(from) ?? from]);
+    }
+    return new Map(
+      [...names].map(([id, batches]) => {
+        const through = id.split('->')[0]!;
+        const words = this.words()
+          .alsoThrough.replace('{batch}', batches.join(', '))
+          .replace('{through}', label.get(through) ?? through);
+        return [id, words] as const;
+      }),
+    );
   });
   private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
   /** Beside the pointer, below it where there is room, inside the window. */
@@ -2678,7 +2715,8 @@ export class BxRiver {
     const at = this.tipAt();
     const tip = this.tip()?.nativeElement;
     if (!at || !tip) return;
-    if (!tip.matches(':popover-open')) tip.showPopover();
+    // Without the top layer (a test's page) it stands where it is.
+    if (tip.showPopover && !tip.matches(':popover-open')) tip.showPopover();
     const [w, h] = [tip.offsetWidth, tip.offsetHeight];
     const below = at.y + 16;
     tip.style.left = `${Math.max(4, Math.min(at.x + 12, innerWidth - w - 4))}px`;
@@ -2744,6 +2782,11 @@ export class BxRiver {
   protected backLit(l: LineEnds): boolean {
     return this.looked(l).lit;
   }
+  /** B-106-T03: a line of the river is pointed at: every arrow of the landing board steps back. */
+  readonly arrowsQuiet = computed(() => {
+    const at = this.lineAt();
+    return !!at && !at.split('\n').some((id) => this.boardLines().has(id));
+  });
   /** B-106-T03: for the landing board's arrows: whether this one is pointed at, or another line is. */
   arrowLook(id: string): 'lit' | 'quiet' | null {
     const at = this.lineAt();
@@ -2769,15 +2812,15 @@ export class BxRiver {
     const all = riverAllLinks(this.batches(), this.poolSteps());
     const follows = all.filter((l) => l.kind === 'queue');
     const between = all.filter((l) => l.kind === 'needs' && shown.has(l.from) && shown.has(l.to));
+    const implied = impliedNeeds(between, follows) as RiverLink[];
     const steps = new Set(this.poolSteps().map((s) => s.id));
     const toPool = all
       .filter((l) => (steps.has(l.from) || steps.has(l.to)) && at(l))
       .map((l): RiverLink => (l.from === picked ? { ...l, kind: 'waits' } : l));
     return {
       links: [...follows, ...toPool],
-      needs: (impliedNeeds(between, follows) as RiverLink[]).filter(
-        (l) => this.allLines() || at(l),
-      ),
+      needs: implied.filter((l) => this.allLines() || at(l)),
+      through: throughNeeds(between, implied, follows),
     };
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
@@ -3260,7 +3303,7 @@ export class BxRiver {
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
     const key = JSON.stringify([
       shown,
-      [...shown, ...needs].map((l) => this.reasonOf(l)),
+      [...shown, ...needs].map((l) => this.saidAt(l)),
       [...boxes],
       gutters,
       bounds,
@@ -3283,7 +3326,7 @@ export class BxRiver {
           d,
           kind: l.kind,
           role: l.kind === 'waits' ? 'waits' : l.kind === 'queue' ? null : 'needs',
-          reason: this.reasonOf(l),
+          reason: this.saidAt(l),
         },
       ];
     });
@@ -3356,7 +3399,13 @@ export class BxRiver {
     readonly ways: readonly (readonly LinePoint[] | null)[];
   } | null = null;
 
-  private reasonOf(l: RiverLink): string | undefined {
+  /** The reason and what else the line stands for, for its name and its card. */
+  private saidAt(l: RiverLink): string | undefined {
+    const also = this.alsoWaits().get(this.lineId(l));
+    return [this.reasonOf(l), also].filter(Boolean).join('; ') || undefined;
+  }
+
+  private reasonOf(l: LineEnds & { readonly kind?: string | null }): string | undefined {
     const to: Pick<RiverBatch, 'startReason' | 'needReasons'> | undefined =
       this.batches().find((b) => b.id === l.to) ?? this.poolSteps().find((s) => s.id === l.to);
     return l.kind === 'queue' ? to?.startReason : to?.needReasons?.[l.from];
@@ -3385,7 +3434,7 @@ export class BxRiver {
             d: linePath(way, nodes),
             kind: l.kind,
             role: 'waits',
-            reason: this.reasonOf(l),
+            reason: this.saidAt(l),
           })),
         },
       ];
@@ -3452,6 +3501,7 @@ type LineEnds = { readonly from: string; readonly to: string; readonly key?: num
 export interface LineWhy {
   readonly way: string;
   readonly reason: string | undefined;
+  readonly also?: string | undefined;
 }
 
 /** B-106: the line of one batch that is waited for, as drawn: a line for each batch that waits, one way until it splits. */

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-106-T03",
+  "parent": "B-106",
+  "title": "A line pointed at says why it is there",
+  "goal": "A line pointed at says why it is there",
+  "status": "implemented",
+  "acceptance": [
+    "The owner of 𖣂 NERV, 2026-12-22: \"legend will not cover the future. minimize and dialog or skip or better, show on each line its one on hover\", then \"... but will be not legend but motivation\": no legend; beside the pointer one or two plain lines with the reason the host gives (RiverReturn.reason, a batch's needReasons and startReason, a lander's queueReasons and trainReason); with none, an input's words (\"no reason given\"), never an invented one",
+    "The line stands out and the others step back; where lines share a way, each one's reason; the same on a line focused by keyboard, Escape puts it away; a line's name and its card say the reason to a screen reader; on a phone a tap on the line shows it, one beside it puts it away",
+    "Each line has 12 px to point at, and none takes a press from a card: browser test over every kind of line",
+    "The coordinator on the picture of 2026-12-22: lines of one batch step back together, not brighter where they run on one way; a batch waited for that has no line, because another line leads there, is named at that line (\"also Q-03·1, through Q-03·2\"), so no line looks missing",
+    "2026-12-22, the owner of 𖣂 NERV on the picture where the landing board's arrows step back too while a line is pointed at: \"fade ok\""
+  ],
+  "dependsOn": [
+    "B-106-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

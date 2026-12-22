@@ -395,7 +395,7 @@ function path(
         }
       </ul>
       </div>
-      <svg class="bx-lb-arrows" aria-hidden="true">
+      <svg class="bx-lb-arrows" aria-hidden="true" [attr.data-quiet]="river?.arrowsQuiet() ? '' : null">
         @for (a of arrows(); track a.key) {
           <g [attr.data-colour]="a.colour" [attr.data-line]="'up ' + a.key" [attr.data-look]="river?.arrowLook('up ' + a.key)">
             @if (a.edge) {
@@ -935,7 +935,9 @@ function path(
       stroke-width: 12;
       pointer-events: stroke;
     }
-    .bx-lb-arrows [data-look='quiet'] {
+    /* All together, so that arrows on one way are no brighter than one. */
+    .bx-lb-arrows[data-quiet],
+    .bx-lb-arrows:not([data-quiet]) [data-look='quiet'] {
       opacity: 0.25;
     }
     .bx-lb-arrows [data-look='lit'] [data-arrow] {

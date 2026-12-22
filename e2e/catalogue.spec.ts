@@ -4191,7 +4191,10 @@ test.describe('catalogue', () => {
           river.evaluate((el) =>
             [...el.querySelectorAll('.bx-wg-line')].map((l) => ({
               line: l.getAttribute('data-line')!,
-              quiet: getComputedStyle(l).opacity !== '1',
+              // B-106-T03: lines of one batch step back together, as one group.
+              quiet: [l, l.closest('.bx-rv-need')].some(
+                (e) => e && getComputedStyle(e).opacity !== '1',
+              ),
             })),
           );
         expect((await state()).filter((l) => l.quiet)).toEqual([]);
@@ -4230,7 +4233,9 @@ test.describe('catalogue', () => {
             p.scrollIntoView({ block: 'center' });
             await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             const all = p.getTotalLength();
-            return p.getPointAtLength(end ? all - end : all / 2).matrixTransform(p.getScreenCTM()!);
+            const at = p.getPointAtLength(end ? all - end : all / 2);
+            const { x, y } = at.matrixTransform(p.getScreenCTM()!);
+            return { x, y };
           }, back);
         const at = async (line: Locator, path = '.bx-wg-edge', back = 0) => {
           const { x, y } = await middle(line, path, back);
@@ -4242,6 +4247,10 @@ test.describe('catalogue', () => {
         const box = (await tip.boundingBox())!;
         expect(box.x >= 0 && box.x + box.width <= 1440 && box.y >= 0).toBe(true);
         expect(await tip.evaluate((t) => t.matches(':popover-open'))).toBe(true);
+        // What a batch waits for with no line of its own is said at the line it is reached through.
+        const also = river.locator('.bx-wg-line[aria-label*="also "]').first();
+        await at(also, '.bx-wg-edge', 14);
+        await expect(tip).toContainText(/also [ABCD]·1\d(, [ABCD]·1\d)*, through [ABCD]·1\d/);
         await at(river.locator('[data-line="live-a1->live-a2"]'));
         await expect(tip).toHaveText(/^\s*starts when A·11 ends, about/);
         await at(river.locator('[data-line="live-a4->live-a5"]'));
@@ -4269,16 +4278,16 @@ test.describe('catalogue', () => {
           await at(board.locator(`.bx-rv-return[data-from="${from}"]`), '.bx-rv-return-line');
           await expect(said).toHaveText(new RegExp(`^\\s*${why}\\s*$`));
           await expect(board.locator('.bx-rv-return[data-lit]')).toHaveCount(1);
+          await expect(board.locator('.bx-lb-arrows')).toHaveCSS('opacity', '0.25');
         }
         const up = board.locator('.bx-lb-arrows g', {
           has: page.locator('[data-from="Queue D"][data-to="red"]'),
         });
         const start = await middle(up, '[data-arrow]', 0);
-        const foot = await up
-          .locator('[data-arrow]')
-          .evaluate((p: SVGPathElement) =>
-            p.getPointAtLength(12).matrixTransform(p.getScreenCTM()!),
-          );
+        const foot = await up.locator('[data-arrow]').evaluate((p: SVGPathElement) => {
+          const { x, y } = p.getPointAtLength(12).matrixTransform(p.getScreenCTM()!);
+          return { x, y };
+        });
         expect(start.x).toBeGreaterThan(0);
         await page.mouse.move(foot.x, foot.y);
         await expect(said).toHaveText(/^\s*#967 waits for its review\s*$/);
