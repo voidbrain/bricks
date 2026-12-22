@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import type { LineBox } from './river-lines';
+import { NEED_APART, TIGHT, impliedNeeds, routeNeeds, type RiverNeed } from './river-needs';
+import type { LinePoint } from './river-returns';
+
+// B-106 (the owner of 𖣂 NERV 2026-12-22, "train / metro style lateral"): one line for each batch waited for.
+const WIDE = 208;
+const TALL = 86;
+
+/** Cards in columns with `gap` between them: `[id, column, row]`. */
+function plan(gap: number, cards: readonly (readonly [string, number, number])[], columns = 4) {
+  const cols = Array.from({ length: columns }, (_, c) => ({
+    left: 56 + c * (WIDE + gap),
+    right: 56 + c * (WIDE + gap) + WIDE,
+  }));
+  const columnOf = new Map(cards.map(([id, column]) => [id, column]));
+  const boxes = new Map(
+    cards.map(([id, column, row]): [string, LineBox] => {
+      const top = 100 + row * (TALL + 20);
+      return [id, { ...cols[column]!, top, bottom: top + TALL }];
+    }),
+  );
+  const route = (needs: readonly RiverNeed[], taken: readonly (readonly LinePoint[])[] = []) =>
+    routeNeeds(needs, boxes, columnOf, cols, [], taken);
+  return { boxes, cols, route };
+}
+const runs = (way: readonly LinePoint[]) => way.slice(1).map((p, i) => [way[i]!, p] as const);
+
+/** Four queues of five batches one after the other, each waiting on two others before it. */
+const live = Array.from({ length: 20 }, (_, i) => [`${i}`, i % 4, i] as const);
+const needsOf = live.flatMap(([, , i]) =>
+  [3, 6].flatMap((by) => (i >= by ? [{ from: `${i - by}`, to: `${i}` }] : [])),
+);
+
+describe('impliedNeeds (B-106)', () => {
+  const need = (from: string, to: string) => ({ from, to });
+  it('leaves out a need that the order of a queue or other needs say already', () => {
+    const follows = [need('a1', 'a2'), need('a2', 'a3')];
+    expect(impliedNeeds([need('a1', 'b1'), need('b1', 'c1'), need('a1', 'c1')], [])).toEqual([
+      need('a1', 'b1'),
+      need('b1', 'c1'),
+    ]);
+    expect(impliedNeeds([need('a1', 'b2'), need('a2', 'b2')], follows)).toEqual([need('a2', 'b2')]);
+    expect(impliedNeeds([need('a1', 'a3')], follows)).toEqual([]);
+  });
+
+  it('keeps one of two equal needs, and ends when needs go in a circle', () => {
+    expect(impliedNeeds([need('a', 'b'), need('b', 'a')], []).length).toBe(2);
+  });
+});
+
+describe('routeNeeds (B-106)', () => {
+  it("goes from the side of the card waited for to the side of the one that waits, never over a card's face", () => {
+    for (const gap of [26, 36, 40]) {
+      const { boxes, route } = plan(gap, live);
+      const ways = route(needsOf);
+      expect(ways.filter(Boolean).length, `${gap}`).toBeGreaterThan(10);
+      ways.forEach((way, i) => {
+        if (!way) return;
+        const [from, to] = [boxes.get(needsOf[i]!.from)!, boxes.get(needsOf[i]!.to)!];
+        expect([from.left, from.right]).toContain(way[0]![0]);
+        expect([to.left, to.right]).toContain(way.at(-1)![0]);
+        expect(way.at(-1)![1]).toBeGreaterThan(to.top);
+        expect(way.at(-1)![1]).toBeLessThan(to.bottom);
+        for (const [a, b] of runs(way))
+          for (const box of boxes.values())
+            expect(
+              Math.max(a[0], b[0]) > box.left &&
+                Math.min(a[0], b[0]) < box.right &&
+                Math.max(a[1], b[1]) > box.top &&
+                Math.min(a[1], b[1]) < box.bottom,
+            ).toBe(false);
+      });
+    }
+  });
+
+  it('keeps two lines side by side at least 10 px apart, and off the lines that go back', () => {
+    const { cols, route } = plan(40, live);
+    const x = cols[0]!.right + 20;
+    const back: LinePoint[] = [
+      [cols[0]!.right, 110],
+      [x, 110],
+      [x, 1500],
+      [cols[1]!.left, 1500],
+    ];
+    const ways = route(needsOf, [back]);
+    const all = [
+      ...runs(back).map((run) => ({ from: '', run })),
+      ...ways.flatMap((w, i) => (w ? runs(w).map((run) => ({ from: needsOf[i]!.from, run })) : [])),
+    ].map(({ from, run: [a, b] }) => {
+      const upright = a[0] === b[0] ? 1 : 0;
+      const [p, q] = [a[upright]!, b[upright]!];
+      return {
+        from,
+        upright,
+        at: a[1 - upright]!,
+        low: Math.min(p, q),
+        high: Math.max(p, q),
+      };
+    });
+    const near = all.flatMap((a, i) =>
+      all
+        .slice(i + 1)
+        .filter(
+          (b) =>
+            a.from !== b.from &&
+            a.upright === b.upright &&
+            Math.abs(a.at - b.at) < NEED_APART &&
+            a.low < b.high &&
+            b.low < a.high,
+        ),
+    );
+    expect(near).toEqual([]);
+  });
+
+  it('is one way to all that wait for the same batch until it splits', () => {
+    const { route } = plan(40, [
+      ['a', 0, 0],
+      ['b', 1, 2],
+      ['c', 1, 4],
+      ['d', 3, 3],
+    ]);
+    const ways = route(['b', 'c', 'd'].map((to) => ({ from: 'a', to })));
+    expect(ways.every(Boolean)).toBe(true);
+    const [first] = ways;
+    for (const way of ways) {
+      expect(way![0]).toEqual(first![0]);
+      expect(way![1]![0]).toBe(first![1]![0]);
+    }
+  });
+
+  it('finds a way beside two lines that go back in the least gap, when it may stand closer', () => {
+    const { boxes, cols } = plan(
+      26,
+      [
+        ['a', 0, 0],
+        ['b', 1, 2],
+      ],
+      2,
+    );
+    const need = [{ from: 'a', to: 'b' }];
+    const columnOf = new Map([
+      ['a', 0],
+      ['b', 1],
+    ]);
+    const back = [8, 16].map((x): LinePoint[] => [
+      [cols[0]!.right + x, 0],
+      [cols[0]!.right + x, 900],
+    ]);
+    expect(routeNeeds(need, boxes, columnOf, cols, [], back)).toEqual([null]);
+    expect(routeNeeds(need, boxes, columnOf, cols, [], back, TIGHT)[0]).not.toBeNull();
+  });
+
+  it('gives null, for the words, where a gap has no room left', () => {
+    const cards = Array.from({ length: 12 }, (_, i) => [`${i}`, i < 6 ? 0 : 1, i % 6] as const);
+    const needs = Array.from({ length: 5 }, (_, i) => ({ from: `${i}`, to: `${11 - i}` }));
+    const ways = plan(26, cards, 2).route(needs);
+    expect(ways.some((w) => w === null)).toBe(true);
+    expect(ways.some(Boolean)).toBe(true);
+    // No gap at all: none is drawn.
+    expect(
+      plan(8, cards, 2)
+        .route(needs)
+        .every((w) => w === null),
+    ).toBe(true);
+  });
+});

@@ -11,13 +11,22 @@ export interface RiverNeed {
 export const NEED_APART = 10;
 /** Between two ends on one side of a card. */
 const END_ROOM = 14;
-/** Room for the ring at a line's start, and for a rounded corner and an arrowhead at its end. */
-const START_ROOM = 9;
-const HEAD_ROOM = 17;
+/** Between lines, between the tracks tried, for the ring at a line's start, and for a rounded corner and an arrowhead at its end. */
+interface Room {
+  readonly apart: number;
+  readonly step: number;
+  readonly start: number;
+  readonly head: number;
+}
+const ROOMY: Room = { apart: NEED_APART, step: 5, start: 9, head: 17 };
+/** For the few lines of one card looked at, in a gap that is full: all others step back then. */
+export const TIGHT: Room = { apart: 4, step: 1, start: 5, head: 12 };
 /** Between a line and a card it passes. */
 const CLEAR = 4;
 /** How far from an end a line looks for room across the columns. */
 const REACH = 200;
+/** What a batch not reached costs a way, more than any length. */
+const UNREACHED = 1e5;
 
 /**
  * B-106: the needs no other line says already: one that follows from the order of a queue (`follows`) or from other
@@ -97,17 +106,18 @@ export function routeNeeds(
   columns: readonly { readonly left: number; readonly right: number }[],
   obstacles: readonly LineBox[],
   taken: readonly (readonly LinePoint[])[],
+  room: Room = ROOMY,
 ): (readonly LinePoint[] | null)[] {
   const out: (readonly LinePoint[] | null)[] = needs.map(() => null);
   const drawn: Taken[] = taken.flatMap((points) => runsOf(points).map((run) => takenOf('', run)));
   /** The ring or the arrowhead at an end: no other line runs through it. */
   const marks: { key: string; box: LineBox }[] = taken.flatMap((p) =>
-    [p[0]!, p.at(-1)!].map((at) => ({ key: '', box: boxOf([at, at], START_ROOM) })),
+    [p[0]!, p.at(-1)!].map((at) => ({ key: '', box: boxOf([at, at], room.start) })),
   );
   const cards = [...columnOf].flatMap(([id, column]) =>
     boxes.has(id) ? [{ column, box: boxes.get(id)! }] : [],
   );
-  const free = (key: string, ...run: Run) => {
+  const isFree = (key: string, ...run: Run) => {
     const box = boxOf(run, 1);
     const { upright, at, low, high } = takenOf(key, run);
     return (
@@ -117,12 +127,20 @@ export function routeNeeds(
         (t) =>
           t.key === key ||
           t.upright !== upright ||
-          Math.abs(t.at - at) >= NEED_APART ||
+          Math.abs(t.at - at) >= room.apart ||
           t.high + CLEAR <= low ||
           high + CLEAR <= t.low,
       ) &&
       marks.every((m) => m.key === key || !meet(m.box, box))
     );
+  };
+  /** The answers for the line in hand; the next one starts anew, as this one is then drawn. */
+  const known = new Map<string, boolean>();
+  const free = (key: string, a: LinePoint, b: LinePoint) => {
+    const run = `${a[0]} ${a[1]} ${b[0]} ${b[1]}`;
+    let answer = known.get(run);
+    if (answer === undefined) known.set(run, (answer = isFree(key, a, b)));
+    return answer;
   };
   /** The places for an end on a card's side, from its head down. */
   const places = (box: LineBox) => {
@@ -134,7 +152,7 @@ export function routeNeeds(
   const tracks = (gap: number, near: 'left' | 'right') => {
     const [left, right] = [columns[gap - 1]!.right, columns[gap]!.left];
     const at: number[] = [];
-    for (let x = START_ROOM; x <= right - left - START_ROOM; x += NEED_APART / 2)
+    for (let x = room.start; x <= right - left - room.start; x += room.step)
       at.push(near === 'left' ? left + x : right - x);
     return at;
   };
@@ -169,17 +187,17 @@ export function routeNeeds(
     let best: LinePoint[] | null = null;
     for (const side of sides(column)) {
       const enter = side > column ? to.right : to.left;
-      const room = (at: number) => Math.abs(at - enter) >= HEAD_ROOM;
+      const fits = (at: number) => Math.abs(at - enter) >= room.head;
       const near = side > column ? 'left' : 'right';
       for (const y of places(to)) {
         const found = ((): LinePoint[] | null => {
           const head: LinePoint[] = [start, [x, start[1]]];
           if (side === gap)
-            return room(x) && free(key, head[1]!, [x, y]) && free(key, [x, y], [enter, y])
+            return fits(x) && free(key, head[1]!, [x, y]) && free(key, [x, y], [enter, y])
               ? [...head, [x, y], [enter, y]]
               : null;
           const downs = tracks(side, near).filter(
-            (down) => room(down) && free(key, [down, y], [enter, y]),
+            (down) => fits(down) && free(key, [down, y], [enter, y]),
           );
           if (!downs.length) return null;
           // A lane this line has already, then the nearest: one on the way there first.
@@ -216,6 +234,7 @@ export function routeNeeds(
       .map((n, i) => ({ i, to: boxes.get(n.to), column: columnOf.get(n.to) }))
       .filter((t) => needs[t.i]!.from === from && t.to && t.column !== undefined)
       .sort((a, b) => a.to!.top - b.to!.top);
+    known.clear();
     let best: { ways: { i: number; way: LinePoint[] }[]; cost: number } | null = null;
     for (const gap of sides(column))
       ways: for (const y of places(box))
@@ -223,14 +242,17 @@ export function routeNeeds(
           const start: LinePoint = [gap > column ? box.right : box.left, y];
           if (!free(from, start, [x, y])) continue;
           const lanes: number[] = [];
-          const ways = targets.flatMap((t) => {
+          const ways: { i: number; way: LinePoint[] }[] = [];
+          let cost = 0;
+          for (const t of targets) {
             const way = branch(from, start, x, gap, t.to!, t.column!, lanes);
-            if (!way) return [];
+            cost += way ? length(way) : UNREACHED;
+            // Worse than the best so far already.
+            if (best && cost >= best.cost) break;
+            if (!way) continue;
             if (way.length === 6) lanes.push(way[2]![1]);
-            return [{ i: t.i, way }];
-          });
-          const cost =
-            ways.reduce((n, w) => n + length(w.way), 0) + 1e5 * (targets.length - ways.length);
+            ways.push({ i: t.i, way });
+          }
           if (ways.length && (!best || cost < best.cost)) best = { ways, cost };
           // Every batch reached: another place on this side is no better.
           if (ways.length === targets.length) break ways;

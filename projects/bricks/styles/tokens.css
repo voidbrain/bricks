@@ -245,6 +245,13 @@
   --bx-river-gap-min: 0.75rem;
   /* F-033-T55: the least gap while a line goes back through one: two tracks and an arrowhead. */
   --bx-river-gap-return: 1.625rem;
+  /* B-106: the gap wished for while every dependency line shows, if the columns leave it: two lines 10 px apart, a ring and an arrowhead. */
   --bx-river-gap-needs: 2.25rem;
+  /* B-106 (owner 2026-12-22, "colour per queue"): what waits for a queue's batches. Cyan, pink, lime, indigo: clear of
+     the red, amber and grey lines, and between the projects' colours. */
+  --bx-river-queue-1: color-mix(in oklch, var(--bx-series-green), var(--bx-series-blue));
+  --bx-river-queue-2: color-mix(in oklch, var(--bx-danger), var(--bx-series-violet));
+  --bx-river-queue-3: color-mix(in oklch, var(--bx-series-green) 65%, var(--bx-warn));
+  --bx-river-queue-4: color-mix(in oklch, var(--bx-series-blue), var(--bx-series-violet));
   --bx-topology-map-height: 16rem;
 }

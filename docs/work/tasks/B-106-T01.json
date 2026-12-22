@@ -4,21 +4,28 @@
   "parent": "B-106",
   "title": "Metro lines for dependencies: one per batch waited for",
   "goal": "Metro lines for dependencies: one per batch waited for",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
-    "One line per batch waited for, splitting to its targets (ring at the start, dot at a split, arrow at the end), 2 px, rounded corners, a gap at a crossing; parallel lines at least 10 px apart; no line for a dependency implied by the queue's order or by another line; when a gap is full, words on the card and no line; seen by the owner on a real NERV screenshot at 1440 with a plan of the live size"
+    "One line per batch waited for, splitting to its targets (ring at the start, dot at a split, arrow at the end), 2 px, rounded corners, a gap at a crossing; parallel lines at least 10 px apart; no line for a dependency implied by the queue's order or by another line; when a gap is full, words on the card and no line; seen by the owner on a real NERV screenshot at 1440 with a plan of the live size",
+    "2026-12-22, the owner of 𖣂 NERV on the first picture: \"ok but all the same color?\", then on the colour proposal: \"colour per queue\". Each dashed line, its ring, dot and arrow in the colour of the queue it waits for (cyan, pink, lime, indigo mixed from tokens, 3:1 in every theme and mode); a mark in that colour at the queue's name while such a line is drawn; from the fifth queue the same colours with a longer dash; a queue keeps its colour by its own number; lines between a queue's batches stay grey. Approved picture: docs/design/river-lines/waits-on-colours.png",
+    "2026-12-22, accepted by the coordinator: gaps of 36 px while every line shows, as far as the columns leave them (the river never scrolls for it); a pool step's line only with its card; no lines for past batches; a host may switch the words off (`waitsWords`); the card or line looked at stands out and the others step back; the lines follow a card that changes its size by itself",
+    "2026-12-22, review of B-105: the words of a what-if stand left of the card's middle, so the line to the queue's next batch stays straight"
   ],
   "dependsOn": [
     "B-105-T01"
   ],
   "resources": [
-    "projects/bricks/components/river.ts",
-    "projects/bricks/components/river-lines.ts",
-    "projects/bricks/components/river-returns.ts",
-    "projects/bricks/components/dependency-lines.ts",
-    "projects/bricks/components/river.spec.ts",
+    "docs/STYLE-GUIDE.md",
+    "docs/design/river-lines/waits-on-colours.png",
     "e2e/catalogue.spec.ts",
-    "docs/STYLE-GUIDE.md"
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/landing-board.ts",
+    "projects/bricks/components/river-lines.ts",
+    "projects/bricks/components/river-needs.ts",
+    "projects/bricks/components/river-returns.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/bricks/styles/tokens.css"
   ],
   "capabilities": [
     "bounded-edit"
@@ -35,7 +42,7 @@
     "estimate": "8 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 8
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
