@@ -22,6 +22,7 @@ import { BxMeter, type MeterSegment } from './meter';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
 import {
+  type BatchBandReturn,
   BxBatchBand,
   type BatchBandItem,
   type BatchBandLabels,
@@ -32,6 +33,15 @@ import {
 import { GANTT_ZOOMS, type GanttZoom } from './gantt';
 import { BxDependencyLines, type DependencyLine } from './dependency-lines';
 import { routeLines, type LineBox } from './river-lines';
+import {
+  lineNodes,
+  linePath,
+  planReturns,
+  RETURN_LANE,
+  routeReturns,
+  type LinePoint,
+  type RiverReturn,
+} from './river-returns';
 import { BxSelect } from './select';
 import { BxTabPanel, BxTabs } from './tabs';
 import { BxRiverPool, type RiverPoolRow, type RiverPoolView } from './river-pool';
@@ -314,6 +324,10 @@ export interface RiverLabels {
   readonly pastCount: string;
   readonly pastOpen: string;
   readonly pastClose: string;
+  /** F-033-T55: on a batch: what it fixes, and the step it took from another batch or left to one. */
+  readonly fixing: string;
+  readonly carriedFrom: string;
+  readonly carriedTo: string;
   /** F-033-T28: the heading of a day's past batches that no train carried. */
   readonly pastLoose: string;
   /** F-033-T19: a landed train's row: its PR count's word (`pr` for one) and its checks, `{state}` filled in. */
@@ -401,6 +415,9 @@ const DEFAULT_LABELS: RiverLabels = {
   pastCount: '{count} landed',
   pastOpen: 'open',
   pastClose: 'close',
+  fixing: 'fixing {what}',
+  carriedFrom: '{what} carried from {batch}',
+  carriedTo: '{what} carried to {batch}',
   pastLoose: 'Not in a train',
   prs: 'PRs',
   pr: 'PR',
@@ -648,6 +665,7 @@ export function riverAllLinks(
         [attr.data-zoom]="zoom()"
         [style.--bx-rv-columns]="columns().length"
         [attr.data-rail]="rail() && !phoneBoard() ? '' : null"
+        [attr.data-returns]="goesBack() ? '' : null"
         [attr.data-phone-board]="phoneBoard() ? '' : null"
         (wheel)="wheel($event)"
       >
@@ -898,6 +916,26 @@ export function riverAllLinks(
             (lineSelect)="lineSelect.emit($event)"
           />
         </svg>
+        @if (returnPaths().length) {
+          <!-- F-033-T55: the words at both ends say it to a screen reader. -->
+          <svg class="bx-rv-lines bx-rv-returns" aria-hidden="true">
+            @for (l of returnPaths(); track l.key) {
+              <svg:g class="bx-rv-return" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
+                <svg:path class="bx-rv-return-edge" [attr.d]="l.d" />
+                <svg:path class="bx-rv-return-line" [attr.d]="l.d" />
+              </svg:g>
+            }
+            @for (l of returnPaths(); track l.key) {
+              <svg:g class="bx-rv-return-ends" [attr.data-kind]="l.kind">
+                <svg:polygon [attr.points]="l.head" />
+                <svg:circle class="bx-rv-return-start" r="4.5" [attr.cx]="l.start[0]" [attr.cy]="l.start[1]" />
+                @for (n of l.nodes; track $index) {
+                  <svg:circle class="bx-rv-return-node" r="3" [attr.cx]="n[0]" [attr.cy]="n[1]" />
+                }
+              </svg:g>
+            }
+          </svg>
+        }
       </div>
       </div>
     </ng-template>
@@ -1005,6 +1043,7 @@ export function riverAllLinks(
         [hoursLeftLabel]="words().hoursLeft"
         [labels]="bandWords()"
         [showQueue]="false"
+        [returns]="bandReturns().get(b.id) ?? []"
         [queued]="b.zone === 'queued'"
         [stacked]="isStacked(b.id)"
         [stackedNote]="stackedNote()"
@@ -1450,8 +1489,9 @@ export function riverAllLinks(
     /* F-033-T52: with less room the gaps shrink first, then the columns; past both leasts the river scrolls sideways. */
     .bx-rv {
       --bx-rv-gaps: max(var(--bx-rv-columns, 1) - 1, 1);
+      --bx-rv-gap-min: var(--bx-river-gap-min);
       --bx-rv-gap: clamp(
-        var(--bx-river-gap-min),
+        var(--bx-rv-gap-min),
         calc((100% - var(--bx-rv-columns, 1) * var(--bx-river-column)) / var(--bx-rv-gaps)),
         var(--bx-river-gap)
       );
@@ -1467,8 +1507,11 @@ export function riverAllLinks(
       gap: var(--bx-space-3);
       min-inline-size: calc(
         var(--bx-rv-rail, 0px) + var(--bx-rv-columns, 1) * var(--bx-river-column-min) +
-          (var(--bx-rv-columns, 1) - 1) * var(--bx-river-gap-min)
+          (var(--bx-rv-columns, 1) - 1) * var(--bx-rv-gap-min)
       );
+    }
+    .bx-rv[data-returns] {
+      --bx-rv-gap-min: max(var(--bx-river-gap-min), var(--bx-river-gap-return));
     }
     .bx-rv[data-rail] {
       --bx-rv-rail: 3.5rem;
@@ -1630,7 +1673,44 @@ export function riverAllLinks(
     .bx-rv-lane {
       inline-size: fit-content;
     }
+    /* F-033-T55: over the cards' edges, where the lines start and end, and the now line. */
+    .bx-rv-returns {
+      z-index: 2;
+    }
+    .bx-rv-returns [data-kind='fix'] {
+      --bx-rv-return: var(--bx-danger);
+      --bx-rv-return-dash: 9 5;
+    }
+    .bx-rv-returns [data-kind='carry'] {
+      --bx-rv-return: var(--bx-warn);
+      --bx-rv-return-dash: 0 5;
+    }
+    .bx-rv-return path {
+      fill: none;
+    }
+    .bx-rv-return-edge {
+      stroke: var(--bx-surface);
+      stroke-width: calc(var(--bx-line-width) * 6);
+    }
+    .bx-rv-return-line {
+      stroke: var(--bx-rv-return);
+      stroke-width: calc(var(--bx-line-width) * 2);
+      stroke-dasharray: var(--bx-rv-return-dash);
+    }
+    .bx-rv-return[data-kind='carry'] .bx-rv-return-line {
+      stroke-linecap: round;
+    }
+    .bx-rv-return-ends :is(polygon, .bx-rv-return-node) {
+      fill: var(--bx-rv-return);
+    }
+    .bx-rv-return-start {
+      fill: var(--bx-surface);
+      stroke: var(--bx-rv-return);
+      stroke-width: calc(var(--bx-line-width) * 2);
+    }
     .bx-rv-lines {
+      /* F-033-T55 (owner 2026-12-22): every line of the river is as thick; the lit ones stay thicker. */
+      --bx-dependency-line-width: calc(var(--bx-line-width) * 2);
       position: absolute;
       inset: 0;
       inline-size: 100%;
@@ -2156,6 +2236,61 @@ export class BxRiver {
     ];
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
+
+  /** F-033-T55: work sent back, failed or skipped, and the batch that has it now; see `RiverReturn`. */
+  readonly returns = input<readonly RiverReturn[]>([]);
+  /** Set by the `bx-landing-board` in the slot: the column of each lander and train it draws, by id. */
+  readonly boardColumns = signal<ReadonlyMap<string, number>>(new Map());
+  private readonly returnPlan = computed(() => {
+    const columns = this.columns();
+    const batches = new Map(
+      this.batches()
+        .filter((b) => b.zone !== 'past' && columns.includes(b.queue))
+        .map((b) => [b.id, columns.indexOf(b.queue)] as const),
+    );
+    const board = this.boardColumns();
+    return this.narrow()
+      ? { lines: this.returns().map(() => null), lanes: 0 }
+      : planReturns(this.returns(), board, batches, columns.length, board.size > 0);
+  });
+  /** Whether a line goes back through the gaps: they are then wide enough for it. */
+  protected readonly goesBack = computed(() => this.returnPlan().lines.some((l) => l));
+  /** The lanes the board keeps free above the now line. */
+  readonly returnLanes = computed(() => this.returnPlan().lanes);
+  /** The lines with no room left in their gap: words only. */
+  private readonly unrouted = signal('');
+  protected readonly returnPaths = signal<readonly ReturnPath[]>([]);
+  private isDrawn(r: RiverReturn): boolean {
+    const i = this.returns().indexOf(r);
+    return !!this.returnPlan().lines[i] && !this.unrouted().split(' ').includes(String(i));
+  }
+  /** What goes back from a lander or a train, and whether its line says so too. */
+  returnsFrom(id: string): { readonly of: RiverReturn; readonly drawn: boolean }[] {
+    return this.returns()
+      .filter((r) => r.kind === 'fix' && r.from.id === id)
+      .map((of) => ({ of, drawn: this.isDrawn(of) }));
+  }
+  protected readonly bandReturns = computed(() => {
+    const out = new Map<string, BatchBandReturn[]>();
+    const { fixing, carriedFrom, carriedTo } = this.words();
+    const add = (id: string, r: RiverReturn, words: string, batch: string, quiet: boolean) => {
+      const [before = '', after = ''] = words.replace('{batch}', batch).split('{what}');
+      const note = { kind: r.kind, before, after, what: r.what, title: before + r.what + after };
+      out.set(id, [
+        ...(out.get(id) ?? []),
+        { ...note, quiet, ...(r.mark ? { mark: r.mark } : {}) },
+      ]);
+    };
+    for (const r of this.returns()) {
+      if (!r.to) continue;
+      if (r.kind === 'fix') add(r.to.id, r, fixing, '', false);
+      else {
+        add(r.from.id, r, carriedTo, r.to.label, this.isDrawn(r));
+        add(r.to.id, r, carriedFrom, r.from.label, false);
+      }
+    }
+    return out;
+  });
   /** F-033-T49: the host's landing board grows and shrinks by itself; the lines follow the rows it moves. */
   private readonly landingSlot = viewChild<ElementRef<HTMLElement>>('landingSlot');
   private readonly slotHeight = signal(0);
@@ -2203,11 +2338,17 @@ export class BxRiver {
         this.parked();
         this.lanes();
         this.split();
+        this.returnPlan();
         // B-053: no route before the width is known: the width's first report would route again at once.
-        if (!this.width() && typeof ResizeObserver !== 'undefined') return [];
+        if (!this.width() && typeof ResizeObserver !== 'undefined') return null;
         return this.measure(this.drawn());
       },
-      write: (paths) => this.paths.set(paths()),
+      write: (drawn) => {
+        const d = drawn();
+        this.paths.set(d?.lines ?? []);
+        this.returnPaths.set(d?.returns ?? []);
+        this.unrouted.set(d?.unrouted ?? '');
+      },
     });
     // B-096: each render, before it is painted.
     afterEveryRender({ mixedReadWrite: () => this.keepPlace() });
@@ -2420,9 +2561,9 @@ export class BxRiver {
    * a band to the top edge of the next (`routeLines`); inside the river's own box; the selection's lines lit
    * (F-033-T05).
    */
-  private measure(links: readonly (RiverLink & { strong: boolean })[]): DependencyLine[] {
+  private measure(links: readonly (RiverLink & { strong: boolean })[]): RiverLines | null {
     const river = this.host.querySelector('.bx-rv');
-    if (!river) return [];
+    if (!river) return null;
     const origin = river.getBoundingClientRect();
     const local = (r: DOMRect): LineBox => ({
       left: r.left - origin.left,
@@ -2447,9 +2588,21 @@ export class BxRiver {
         foldOf.set(step.id, id);
       }
     }
-    // A line inside one folded group would start and end at its head: it is not drawn.
+    const cols = [...this.host.querySelectorAll('.bx-rv-zone > .bx-rv-cols > .bx-rv-col')]
+      .slice(0, this.columns().length)
+      .map((c) => local(c.getBoundingClientRect()));
+    const { routes, tracks } = this.routeBack(boxes, cols, local);
+    const carried = new Set(
+      this.returns().flatMap((r, i) =>
+        r.kind === 'carry' && routes[i] ? [`${r.from.id}>${r.to!.id}`] : [],
+      ),
+    );
+    // A line inside one folded group would start and end at its head: it is not drawn. F-033-T55: nor beside the line
+    // of a step carried between the same two batches.
     const shown = links.filter(
-      (l) => !foldOf.has(l.from) || foldOf.get(l.from) !== foldOf.get(l.to),
+      (l) =>
+        !carried.has(`${l.from}>${l.to}`) &&
+        (!foldOf.has(l.from) || foldOf.get(l.from) !== foldOf.get(l.to)),
     );
     const texts = [...this.host.querySelectorAll(RIVER_TEXTS)]
       .filter((t) => !t.hasAttribute('data-pool-fold') && !t.hasAttribute('data-pool-more'))
@@ -2459,22 +2612,32 @@ export class BxRiver {
       const r = local(p.getBoundingClientRect());
       return { ...r, left: r.left - 4, right: r.left + 6 };
     });
-    const cols = [...this.host.querySelectorAll('.bx-rv-zone > .bx-rv-cols > .bx-rv-col')]
-      .slice(0, this.columns().length)
-      .map((c) => local(c.getBoundingClientRect()));
     // The gap as drawn; one column alone has the least one beside it.
     const gap = cols.length > 1 ? cols[1]!.left - cols[0]!.right : 12;
     // A rail lane every 4 px in the gap before, between and after the columns.
-    const gutters = cols.flatMap((c, i) =>
-      [...(i ? [] : [c.left - gap]), c.right].flatMap((from) =>
-        Array.from({ length: Math.max(0, Math.floor(gap / 4) - 1) }, (_, k) => from + 4 * (k + 1)),
-      ),
-    );
+    const gutters = cols
+      .flatMap((c, i) =>
+        [...(i ? [] : [c.left - gap]), c.right].flatMap((from) =>
+          Array.from(
+            { length: Math.max(0, Math.floor(gap / 4) - 1) },
+            (_, k) => from + 4 * (k + 1),
+          ),
+        ),
+      )
+      .filter((x) => tracks.every((t) => Math.abs(t - x) > 3));
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
-    const key = JSON.stringify([shown, [...boxes], gutters, bounds, obstacles]);
-    if (key === this.routed?.key) return this.routed.lines;
+    const key = JSON.stringify([
+      shown,
+      [...boxes],
+      gutters,
+      bounds,
+      obstacles,
+      routes,
+      this.returns(),
+    ]);
+    if (key === this.routed?.key) return this.routed.drawn;
     const paths = routeLines(shown, boxes, gutters, bounds, obstacles);
     const lines = shown.flatMap((l, i): DependencyLine[] => {
       const d = paths[i];
@@ -2490,11 +2653,84 @@ export class BxRiver {
         },
       ];
     });
-    this.routed = { key, lines };
-    return lines;
+    const drawn: RiverLines = {
+      lines,
+      returns: this.returnsOn(routes),
+      unrouted: routes.flatMap((r, i) => (r || !this.returnPlan().lines[i] ? [] : [i])).join(' '),
+    };
+    this.routed = { key, drawn };
+    return drawn;
+  }
+
+  /** F-033-T55: the ways of the lines that go back, on the cards as drawn, and the x of their upright runs. */
+  private routeBack(
+    batches: ReadonlyMap<string, LineBox>,
+    cols: readonly LineBox[],
+    local: (r: DOMRect) => LineBox,
+  ) {
+    const plan = this.returnPlan();
+    if (!plan.lines.some((l) => l)) return { routes: [] as null[], tracks: [] };
+    const boxes = new Map(batches);
+    const slot = this.landingSlot()?.nativeElement;
+    for (const card of slot?.querySelectorAll('[data-lander-id], [data-train-id]') ?? []) {
+      const id = card.getAttribute('data-lander-id') ?? card.getAttribute('data-train-id')!;
+      boxes.set(id, local(card.getBoundingClientRect()));
+    }
+    const lanes =
+      (slot ? local(slot.getBoundingClientRect()).bottom : 0) - RETURN_LANE * plan.lanes;
+    const routes = routeReturns(this.returns(), plan, boxes, cols, lanes);
+    return { routes, tracks: routes.flatMap((r) => (r ? [r[1]![0], r.at(-2)![0]] : [])) };
+  }
+
+  private returnsOn(routes: readonly (readonly LinePoint[] | null)[]): ReturnPath[] {
+    return this.returns().flatMap((r, i): ReturnPath[] => {
+      const points = routes[i];
+      if (!points) return [];
+      // One PR or step that goes to two batches: its lines share their way until they split.
+      const same = this.returns().flatMap((o, j) =>
+        o.kind === r.kind && o.from.id === r.from.id && o.what === r.what && routes[j]
+          ? [routes[j]]
+          : [],
+      );
+      const nodes = lineNodes(same);
+      const [x, y] = points.at(-1)!;
+      const back = Math.sign(points.at(-2)![0] - x) * 8;
+      // The line ends inside its arrowhead, whose tip touches the card.
+      const line = [...points.slice(0, -1), [x + back * 0.75, y] as const];
+      return [
+        {
+          key: i,
+          kind: r.kind,
+          from: r.from.id,
+          to: r.to!.id,
+          d: linePath(line, nodes),
+          head: `${x},${y} ${x + back},${y - 5} ${x + back},${y + 5}`,
+          start: points[0]!,
+          nodes: nodes.filter((n) => points.some((p) => p[0] === n[0] && p[1] === n[1])),
+        },
+      ];
+    });
   }
   /** B-056: the last lines routed and what they were routed on. */
-  private routed: { readonly key: string; readonly lines: DependencyLine[] } | null = null;
+  private routed: { readonly key: string; readonly drawn: RiverLines } | null = null;
+}
+
+interface RiverLines {
+  readonly lines: readonly DependencyLine[];
+  readonly returns: readonly ReturnPath[];
+  readonly unrouted: string;
+}
+
+/** F-033-T55: a line that goes back, as drawn. */
+interface ReturnPath {
+  readonly key: number;
+  readonly kind: RiverReturn['kind'];
+  readonly from: string;
+  readonly to: string;
+  readonly d: string;
+  readonly head: string;
+  readonly start: LinePoint;
+  readonly nodes: readonly LinePoint[];
 }
 
 /** B-096: the cards a reader looks at. */

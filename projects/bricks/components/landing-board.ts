@@ -21,6 +21,7 @@ import type { IconName } from '@voidbrain/bricks/foundations';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { LANE_FIRST, LANE_STEP, landingArrows, type QueuePlace } from './landing-arrows';
+import { lineNodes, linePath, RETURN_LANE, type LinePoint } from './river-returns';
 import { BxMeter, type MeterTone } from './meter';
 import {
   BxRiver,
@@ -119,6 +120,9 @@ export interface LandingBoardLabels {
   readonly details: string;
   /** F-033-T54: names a card's Stack button, before the card's name. */
   readonly stack: string;
+  /** F-033-T55: on the card a PR was sent back or failed on: the batch that fixes it, or nobody. */
+  readonly fixedIn: string;
+  readonly nobody: string;
 }
 
 const DEFAULT_LABELS: LandingBoardLabels = {
@@ -143,6 +147,8 @@ const DEFAULT_LABELS: LandingBoardLabels = {
   newTab: 'opens in a new tab',
   details: 'details',
   stack: 'Stack',
+  fixedIn: '{what} fixed in {batch}',
+  nobody: '{what} sent back · nobody on it',
 };
 
 const TRAIN_TONE: Record<RiverCheckState, MeterTone> = {
@@ -161,6 +167,9 @@ interface DrawnArrow {
   readonly colour: number;
   readonly d: string;
   readonly head: string;
+  /** The page-colour edge under a line that crosses others', and the dots where its project's lines join. */
+  readonly edge?: string;
+  readonly nodes?: readonly LinePoint[];
 }
 
 /** The most PRs of one list before "+N more". */
@@ -187,10 +196,13 @@ function checkName(c: LandingCheck): string {
   return typeof c === 'string' ? c : c.name;
 }
 
-function path(points: readonly (readonly [number, number])[]): { d: string; head: string } {
+function path(
+  points: readonly LinePoint[],
+  nodes: readonly LinePoint[] = [],
+): { d: string; head: string } {
   const [x, y] = points.at(-1)!;
   return {
-    d: 'M' + points.map((p) => p.join(' ')).join('L'),
+    d: linePath(points, nodes),
     head: `${x},${y} ${x - 5},${y + 9} ${x + 5},${y + 9}`,
   };
 }
@@ -222,7 +234,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
         [attr.role]="phone() && landers().length > 1 ? 'tabpanel' : null"
         [attr.aria-labelledby]="phone() && landers().length > 1 ? tabList()?.tabId(tab()) : null"
       >
-      <ul class="bx-lb-board" [style.--bx-lb-count]="drawn().length">
+      <ul class="bx-lb-board" [style.--bx-lb-count]="drawn().length" [style.--bx-lb-returns]="river?.returnLanes() ?? 0">
         @for (l of drawn(); track l.id; let first = $first) {
           <li class="bx-lb-repo" [attr.data-repo]="l.id">
             <section
@@ -260,7 +272,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                         ><span>{{ checksOrState(t) }}</span></span
                       >
                       @if (t.expectedMerge) {
-                        &ngsp;<span class="bx-lb-time">· {{ t.expectedMerge }}</span>
+                        &ngsp;<span class="bx-lb-time"><span class="bx-lb-dot">· </span>{{ t.expectedMerge }}</span>
                       }
                     </span>
                     <ng-container *ngTemplateOutlet="stack; context: { $implicit: t.id, name: t.label }" />
@@ -278,6 +290,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                   @if (unnamed.length) {
                     <p class="bx-lb-failed">{{ words().failedChecks }} <ng-container *ngTemplateOutlet="checks; context: { $implicit: unnamed }" /></p>
                   }
+                  <ng-container *ngTemplateOutlet="back; context: { $implicit: t.id }" />
                   @if (t.prs.length) {
                     @if (!isStacked(t.id)) {
                       <ng-container *ngTemplateOutlet="prList; context: { $implicit: t, failed: true }" />
@@ -303,6 +316,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
             <section
               class="bx-lb-card bx-lb-lander"
               data-row="landers"
+              [attr.data-lander-id]="l.id"
               role="group"
               [attr.aria-label]="words().landers + ' · ' + l.repository"
             >
@@ -330,7 +344,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
               @if (l.waiting.length && !isStacked(l.id)) {
                 <ul class="bx-lb-chips" [attr.aria-label]="words().waitingOn">
                   @for (w of capped(l.waiting, 'l:' + l.id, chipCap); track w.label) {
-                    <li class="bx-lb-chip" [attr.data-state]="w.state ?? 'waiting'" [attr.title]="chipTitle(w)">
+                    <li class="bx-lb-chip" [attr.data-state]="w.state ?? 'waiting'" [attr.data-nobody]="nobodyOn(l.id, w.label) ? '' : null" [attr.title]="chipTitle(w)">
                       <bx-icon [name]="icon(w.state ?? 'waiting')" />&ngsp;<ng-container
                         *ngTemplateOutlet="prLabel; context: { $implicit: w, title: chipTitle(w) }"
                       />&ngsp;<span class="bx-lb-chip-words bx-sr-only">· {{ chipWords(w) }}</span>
@@ -365,6 +379,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                 </ul>
                 <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id }" />
               }
+              <ng-container *ngTemplateOutlet="back; context: { $implicit: l.id }" />
             </section>
             @if (l.queues.length && phone()) {
               <p class="bx-lb-from">
@@ -378,6 +393,9 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       <svg class="bx-lb-arrows" aria-hidden="true">
         @for (a of arrows(); track a.key) {
           <g [attr.data-colour]="a.colour">
+            @if (a.edge) {
+              <path class="bx-lb-edge" [attr.d]="a.edge" />
+            }
             <path
               [attr.data-arrow]="a.kind"
               [attr.data-from]="a.from"
@@ -385,6 +403,9 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
               [attr.d]="a.d"
             />
             <polygon [attr.points]="a.head" />
+            @for (n of a.nodes; track $index) {
+              <circle r="3" [attr.cx]="n[0]" [attr.cy]="n[1]" />
+            }
           </g>
         }
       </svg>
@@ -428,6 +449,11 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
             {{ chips ? '+' + (list.length - chipCap) : moreWord(list, cap) }}
           }
         </button>
+      }
+    </ng-template>
+    <ng-template #back let-id>
+      @for (r of returnWords(id); track $index) {
+        <p class="bx-lb-return" [class.bx-sr-only]="r.quiet" [attr.title]="r.text">{{ r.text }}</p>
       }
     </ng-template>
     <ng-template #marked let-mark>
@@ -498,7 +524,9 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       margin-inline-start: var(--bx-rv-rail, 0);
       padding: 0;
       /* Room for one lane per lander, then the now line. */
-      padding-block-end: calc(${LANE_FIRST}px + ${LANE_STEP}px * var(--bx-lb-count));
+      padding-block-end: calc(
+        ${LANE_FIRST}px + ${LANE_STEP}px * var(--bx-lb-count) + ${RETURN_LANE}px * var(--bx-lb-returns, 0)
+      );
       list-style: none;
     }
     .bx-lb-repo {
@@ -634,6 +662,15 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
         clip-path: inset(50%);
       }
     }
+    /* F-033-T55: narrower still beside a Stack button, the bar says the checks and the title counts them. */
+    @container (max-width: 13.6rem) {
+      .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks:has(+ .bx-lb-time)::before {
+        content: none;
+      }
+      .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks + .bx-lb-time > .bx-lb-dot {
+        display: none;
+      }
+    }
     .bx-lb-from,
     .bx-lb-origin,
     .bx-lb-reason {
@@ -689,6 +726,17 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     }
     .bx-lb-chip:is([data-state='failed'], [data-state='sent-back']) {
       border-color: var(--bx-danger);
+    }
+    .bx-lb-chip.bx-lb-chip[data-nobody] {
+      border: var(--bx-line-width) dashed var(--bx-danger);
+    }
+    .bx-lb-return {
+      margin: 0;
+      overflow: hidden;
+      color: var(--bx-danger);
+      font-size: var(--bx-font-size-xs);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .bx-lb-stack {
       flex: none;
@@ -841,9 +889,14 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     }
     .bx-lb-arrows path {
       fill: none;
-      stroke-width: calc(var(--bx-line-width) * 1.5);
+      stroke-width: calc(var(--bx-line-width) * 2);
     }
-    .bx-lb-arrows polygon {
+    /* F-033-T55: where two projects' lines cross, the one under shows a gap, so the crossing never looks like a node. */
+    .bx-lb-arrows .bx-lb-edge {
+      stroke: var(--bx-surface);
+      stroke-width: calc(var(--bx-line-width) * 6);
+    }
+    .bx-lb-arrows :is(polygon, circle) {
       stroke: none;
     }
   `,
@@ -869,7 +922,7 @@ export class BxLandingBoard {
   readonly trainOpen = output<LandingTrain>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly river = inject(BxRiver, { optional: true });
+  protected readonly river = inject(BxRiver, { optional: true });
   private readonly resized = signal(0);
   protected readonly arrows = signal<readonly DrawnArrow[]>([]);
 
@@ -914,7 +967,17 @@ export class BxLandingBoard {
       effect(() =>
         river.boardTrains.set(new Set(this.landers().flatMap((l) => l.trains.map((t) => t.id)))),
       );
+      effect(() =>
+        river.boardColumns.set(
+          new Map(
+            this.drawn().flatMap((l, i) =>
+              [l.id, ...l.trains.map((t) => t.id)].map((id) => [id, i]),
+            ),
+          ),
+        ),
+      );
       inject(DestroyRef).onDestroy(() => {
+        river.boardColumns.set(new Map());
         river.board.set(null);
         river.boardTrains.set(new Set());
       });
@@ -935,10 +998,26 @@ export class BxLandingBoard {
         // What moves the river's columns without changing its size.
         this.river?.queues();
         this.river?.batches();
+        this.river?.returnLanes();
         return this.measure(this.drawn());
       },
       write: (arrows) => this.arrows.set(arrows()),
     });
+  }
+
+  /** F-033-T55: what went back from a card, in words: a screen reader's only while its line says it. */
+  protected returnWords(id: string): { readonly text: string; readonly quiet: boolean }[] {
+    return (this.river?.returnsFrom(id) ?? []).map(({ of, drawn }) => ({
+      text: this.words()
+        [of.to ? 'fixedIn' : 'nobody'].replace('{what}', of.what)
+        .replace('{batch}', of.to?.label ?? ''),
+      quiet: drawn,
+    }));
+  }
+
+  /** Whether a waiting PR was sent back with nobody on it. */
+  protected nobodyOn(lander: string, pr: string): boolean {
+    return (this.river?.returnsFrom(lander) ?? []).some(({ of }) => of.what === pr && !of.to);
   }
 
   /** Whether the river draws every queue of this lander, so that the arrows say what feeds it. */
@@ -964,16 +1043,38 @@ export class BxLandingBoard {
       heads.set(head.getAttribute('data-queue')!, box(head));
     const repos = [...this.host.querySelectorAll('.bx-lb-repo')];
     const cards = repos.map((r) => box(r.querySelector('.bx-lb-lander')!));
-    const feeds = landingArrows(
+    const arrows = landingArrows(
       cards.map((c, i) => ({ x: c.x, bottom: c.bottom, queues: landers[i]!.queues })),
       heads,
-    ).map((a): DrawnArrow => ({
+    );
+    const nodes = landers.map((_, j) =>
+      lineNodes(arrows.filter((a) => a.lander === j).map((a) => a.points)),
+    );
+    // Down to under the last lane: the now line stays whole.
+    const under =
+      Math.max(0, ...cards.map((c) => c.bottom)) + LANE_FIRST + LANE_STEP * landers.length;
+    const feeds = arrows.map((a, i): DrawnArrow => ({
       key: `${a.queue}>${landers[a.lander]!.id}`,
       kind: 'queue',
       from: a.queue,
       to: landers[a.lander]!.id,
       colour: a.lander % COLOURS,
-      ...path(a.points),
+      ...path(a.points, nodes[a.lander]),
+      // Under all of its lander's lines, with the first of them: it cuts the others' lines, not their joins.
+      edge:
+        arrows[i - 1]?.lander === a.lander
+          ? undefined
+          : arrows
+              .filter((o) => o.lander === a.lander)
+              .map((o) =>
+                linePath(
+                  o.points.map(([x, y]): LinePoint => [x, Math.min(y, under)]),
+                  nodes[o.lander]!,
+                ),
+              )
+              .join(''),
+      // Drawn with the last of its lines, over them all.
+      nodes: arrows[i + 1]?.lander === a.lander ? [] : nodes[a.lander]!,
     }));
     const lands = cards.map((c, i): DrawnArrow => ({
       key: `>${landers[i]!.id}`,

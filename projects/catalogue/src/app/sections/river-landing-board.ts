@@ -7,6 +7,7 @@ import {
   type LandingLander,
   type LandingTrain,
   type RiverPoolGroup,
+  type RiverReturn,
   type RiverTrain,
 } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
@@ -236,6 +237,10 @@ const GREEN: LandingLander = {
       <button type="button" data-stack-all [attr.aria-pressed]="stacked().length > 0" (click)="toggleAll()">
         Stack all
       </button>
+      <!-- F-033-T55: work sent back, failed or skipped, from its card to the batch that has it now. -->
+      <button type="button" data-return-lines [attr.aria-pressed]="back()" (click)="back.set(!back())">
+        Return lines
+      </button>
     </p>
     <div class="river-fit" data-testid="river-fit">
       <bx-river
@@ -245,6 +250,7 @@ const GREEN: LandingLander = {
         [pool]="pool"
         nowLabel="now 11:00"
         nowTime="11:00"
+        [returns]="back() ? returns : []"
         [stacked]="stacked()"
         (stackToggle)="toggle($event)"
         [labels]="{ done: '' }"
@@ -326,6 +332,30 @@ export class CatRiverLandingBoardSection {
   protected toggleAll(): void {
     this.stacked.update((ids) => (ids.length ? [] : this.cards));
   }
+  protected readonly back = signal(false);
+  protected readonly returns: readonly RiverReturn[] = [
+    {
+      kind: 'fix',
+      what: '#965',
+      mark: RED.mark!,
+      from: { id: RED.id, label: RED.repository },
+      to: { id: 'lb-c', label: 'C·31' },
+    },
+    { kind: 'fix', what: '#967', from: { id: RED.id, label: RED.repository } },
+    {
+      kind: 'fix',
+      what: '#507',
+      mark: BLUE.mark!,
+      from: { id: BLUE.trains[0]!.id, label: BLUE.trains[0]!.label },
+      to: { id: 'lb-b', label: 'B·7' },
+    },
+    {
+      kind: 'carry',
+      what: 'S-105',
+      from: { id: 'lb-a', label: 'A·14' },
+      to: { id: 'lb-a2', label: 'A·15' },
+    },
+  ];
   protected readonly latePast = signal(false);
   protected readonly lateMore = signal(false);
   protected readonly lateLanders = signal(false);

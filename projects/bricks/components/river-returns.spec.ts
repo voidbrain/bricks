@@ -155,6 +155,12 @@ describe('planReturns and routeReturns', () => {
     for (const r of routes) expect(Math.abs(r!.at(-1)![0] - x(r!))).toBeGreaterThanOrEqual(17);
   });
 
+  it('keeps the arrowheads on both sides of one gap apart', () => {
+    const { routes } = route([fix('#1', 't1', 'b'), fix('#2', 'red', 'c')]);
+    const y = (r: readonly LinePoint[]) => r.at(-1)![1];
+    expect(Math.abs(y(routes[0]!) - y(routes[1]!))).toBeGreaterThanOrEqual(16);
+  });
+
   it('draws one PR that goes back to two batches as one line that splits', () => {
     const { plan, routes } = route([fix('#1', 'red', 'a'), fix('#1', 'red', 'a2')]);
     expect(plan.lanes).toBe(0);

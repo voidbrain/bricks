@@ -243,5 +243,7 @@
   --bx-river-column-min: 13rem;
   --bx-river-gap: 2.5rem;
   --bx-river-gap-min: 0.75rem;
+  /* F-033-T55: the least gap while a line goes back through one: two tracks and an arrowhead. */
+  --bx-river-gap-return: 1.625rem;
   --bx-topology-map-height: 16rem;
 }

@@ -51,6 +51,18 @@ export interface BatchBandStep {
 }
 
 /** F-033-T14: another batch a step moved from or to: its id and its label. */
+/** F-033-T55: what came back to a batch (`fix`), or a step it took or left (`carry`), its words around `what`. */
+export interface BatchBandReturn {
+  readonly kind: 'fix' | 'carry';
+  readonly before: string;
+  readonly what: string;
+  readonly after: string;
+  readonly mark?: string;
+  readonly title: string;
+  /** For a screen reader only: the other end of a line that is drawn says it. */
+  readonly quiet?: boolean;
+}
+
 export interface BatchBandLink {
   readonly id: string;
   readonly label: string;
@@ -258,6 +270,16 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     @if (batch().note && !genes() && (!stacked() || stackedNote())) {
       <p class="bx-bb-note" [attr.title]="batch().note">{{ batch().note }}</p>
     }
+    <!-- F-033-T55: what came back to this batch, or went on from it. -->
+    @for (n of returns(); track $index) {
+      <p class="bx-bb-return" [class.bx-sr-only]="n.quiet" [attr.data-kind]="n.kind" [attr.title]="n.title">
+        <span aria-hidden="true">↩</span> {{ n.before }}
+        @if (n.mark) {
+          <span aria-hidden="true">{{ n.mark }}</span>&ngsp;
+        }
+        {{ n.what }}{{ n.after }}
+      </p>
+    }
     @if (stacked() && !genes() && cards().length) {
       <!-- F-033-T26: as NERV's mock: the done steps folded first, the next ones as cards, the rest folded. -->
       <div class="bx-bb-stack">
@@ -338,6 +360,20 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-top > .bx-bb {
       flex: 1 1 0;
       min-inline-size: 0;
+    }
+    .bx-bb-return {
+      margin: 0;
+      padding: 0 var(--bx-space-2) var(--bx-space-1);
+      overflow: hidden;
+      font-size: var(--bx-font-size-sm);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bx-bb-return[data-kind='fix'] {
+      color: var(--bx-danger);
+    }
+    .bx-bb-return[data-kind='carry'] {
+      color: var(--bx-warn);
     }
     /* F-033-T54: the Stack toggle at the end of the title line, which leaves it room (owner 2026-12-22). */
     .bx-bb-top:has(.bx-bb-stack-toggle) .bx-bb-head {
@@ -622,6 +658,8 @@ export class BxBatchBand {
   readonly stepOpen = output<string>();
   /** F-033-T31: the Stack toggle, with the batch's id. */
   readonly stackToggle = output<string>();
+  /** F-033-T55: a line each under the head: what came back to this batch, or went on from it. */
+  readonly returns = input<readonly BatchBandReturn[]>([]);
 
   protected readonly words = computed(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
   /**

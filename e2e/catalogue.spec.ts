@@ -4794,6 +4794,121 @@ test.describe('catalogue', () => {
       }
     });
 
+  // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
+  for (const theme of THEMES)
+    test(`river return lines (F-033-T55): from the card's edge to the batch's, in the gaps and over the now line, off every card and text; words at both ends, on a phone words only; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-fit"]`;
+      const river = page.locator(`${at} bx-river`);
+      const toggle = page.locator(`section[data-bx-theme="${theme}"] [data-return-lines]`);
+      await river.scrollIntoViewIfNeeded();
+      const now = () =>
+        river.evaluate(
+          (el) =>
+            el.querySelector('.bx-rv-now')!.getBoundingClientRect().top -
+            el.querySelector('.bx-rv-scroll')!.getBoundingClientRect().top,
+        );
+      const y = await now();
+      await toggle.evaluate((b: HTMLElement) => b.click());
+      const lines = river.locator('.bx-rv-return');
+      await expect(lines).toHaveCount(3);
+      await page.waitForTimeout(200);
+      // The gaps and one lane more: the reader's now line stays.
+      expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
+      await expect(river.locator('.bx-bb-return[data-kind="fix"]')).toHaveText([
+        /↩\s*fixing\s*\S+\s*#507/,
+        /↩\s*fixing\s*\S+\s*#965/,
+      ]);
+      await expect(river.locator('.bx-lb-return:not(.bx-sr-only)')).toHaveText([
+        '#967 sent back · nobody on it',
+      ]);
+      await expect(river.locator('.bx-lb-return.bx-sr-only')).toHaveText([
+        '#965 fixed in C·31',
+        '#507 fixed in B·7',
+      ]);
+      for (const look of ['full', 'compact']) {
+        if (look === 'compact')
+          await page
+            .locator(`section[data-bx-theme="${theme}"] [data-stack-all]`)
+            .evaluate((b: HTMLElement) => b.click());
+        await page.waitForTimeout(200);
+        const seen = await river.evaluate((el) => {
+          const svg = el.querySelector('.bx-rv-returns')!.getBoundingClientRect();
+          const texts = [
+            ...el.querySelectorAll(
+              '.bx-lb-card, bx-batch-band .bx-bb-frame, .bx-rv-head, .bx-rv-now > span, .bx-rv-rail',
+            ),
+          ].map((n) => n.getBoundingClientRect());
+          const width = (n: Element) => parseFloat(getComputedStyle(n).strokeWidth);
+          return {
+            over: [...el.querySelectorAll<SVGPathElement>('.bx-rv-return-line')].map((p) => {
+              const length = p.getTotalLength();
+              let hits = 0;
+              // Off its two ends, which touch their cards.
+              for (let at = 3; at < length - 3; at += 2) {
+                const { x, y } = p.getPointAtLength(at);
+                const [px, py] = [svg.left + x, svg.top + y];
+                if (
+                  texts.some(
+                    (r) =>
+                      px > r.left + 1 && px < r.right - 1 && py > r.top + 1 && py < r.bottom - 1,
+                  )
+                )
+                  hits++;
+              }
+              return hits;
+            }),
+            widths: [
+              ...new Set(
+                [
+                  ...el.querySelectorAll(
+                    '.bx-rv-return-line, .bx-lb-arrows [data-arrow], .bx-wg-line:not(.bx-dependency-lines-lit) .bx-wg-edge',
+                  ),
+                ].map(width),
+              ),
+            ],
+            // Nothing cut on a train's title line.
+            cut: [...el.querySelectorAll('.bx-lb-train .bx-lb-head *')].some(
+              (n) =>
+                n.scrollWidth > n.clientWidth + 1 &&
+                getComputedStyle(n).textOverflow === 'ellipsis',
+            ),
+            // Queue A and D join the red lander's lane at its ends; B and C, and the lane under the lander, are nodes.
+            dots: el.querySelectorAll('.bx-lb-arrows circle').length,
+            gap:
+              el.querySelectorAll('.bx-rv-head')[1]!.getBoundingClientRect().left -
+              el.querySelectorAll('.bx-rv-head')[0]!.getBoundingClientRect().right,
+            sideways:
+              el.querySelector('.bx-rv-scroll')!.scrollWidth >
+              el.querySelector('.bx-rv-scroll')!.clientWidth,
+          };
+        });
+        expect(seen.over, look).toEqual([0, 0, 0]);
+        expect(seen.widths).toEqual([2]);
+        expect(seen.cut).toBe(false);
+        expect(seen.dots).toBeGreaterThan(0);
+        expect(seen.gap).toBeGreaterThanOrEqual(25.5);
+        expect(seen.sideways).toBe(false);
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+      await page.setViewportSize({ width: 390, height: 900 });
+      await expect(lines).toHaveCount(0);
+      await expect(river.locator('.bx-lb-return').first()).toBeVisible();
+      await expect(river.locator('.bx-lb-return.bx-sr-only')).toHaveCount(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
+
   // B-096 (owner, 2026-12-22, on the live River): the past loaded late pushed the now line down.
   test.describe('river keeps the place (B-096)', () => {
     const open = async (page: Page, width: number) => {
