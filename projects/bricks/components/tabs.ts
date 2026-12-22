@@ -9,6 +9,8 @@ import {
   input,
   model,
 } from '@angular/core';
+import type { IconName } from '@voidbrain/bricks/foundations';
+import { BxIcon } from './icon';
 
 export interface TabItem {
   readonly id: string;
@@ -18,6 +20,8 @@ export interface TabItem {
   readonly controls?: string;
   /** F-033-T51: words after the label for a screen reader only (what a mark in the label means). */
   readonly note?: string;
+  /** F-033-T44: a mark before the label, in the tab's own colour; `note` says what it means, in the tooltip too. */
+  readonly icon?: IconName;
   /** A host test id, set as the tab's `data-testid`. */
   readonly testId?: string;
 }
@@ -42,7 +46,7 @@ let nextTabsId = 0;
  */
 @Component({
   selector: 'bx-tabs',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, BxIcon],
   template: `
     <div class="bx-tabs-tablist" role="tablist" [attr.aria-label]="label()">
       @for (tab of tabs(); track tab.id) {
@@ -54,11 +58,15 @@ let nextTabsId = 0;
           [attr.aria-selected]="tab.id === selected()"
           [attr.aria-controls]="tablistOnly() ? (tab.controls ?? null) : panelId(tab.id)"
           [attr.data-testid]="tab.testId ?? null"
+          [attr.title]="tab.icon && tab.note ? tab.label + ' ' + tab.note : null"
           [tabindex]="tab.id === selected() ? 0 : -1"
           [disabled]="tab.disabled ?? false"
           (click)="choose(tab.id)"
           (keydown)="onKey($event, tab.id)"
         >
+          @if (tab.icon) {
+            <bx-icon class="bx-tabs-icon" [name]="tab.icon" />
+          }
           {{ tab.label }}
           @if (tab.note) {
             &ngsp;<span class="bx-sr-only">{{ tab.note }}</span>
@@ -108,6 +116,10 @@ let nextTabsId = 0;
       border-color: var(--bx-tabs-active-border);
       color: var(--bx-tabs-active-fg);
       font-weight: var(--bx-font-weight-medium);
+    }
+    .bx-tabs-icon {
+      --bx-icon-size: 12px;
+      margin-block: -2px;
     }
     .bx-tabs-tab:disabled {
       opacity: 0.5;

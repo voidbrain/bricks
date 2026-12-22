@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { editor } from 'monaco-editor/editor/editor.api';
 import { BxCodeView, languageFor, tokenClassRules, type DiffLayout } from './code-view';
 import { loadOnce } from './load-once';
@@ -86,6 +86,15 @@ async function setup(init: (host: Host) => void = () => undefined) {
 
 // Monaco's first import is a large module graph: under CI's coverage run it takes longer than the default 5 s.
 describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
+  // B-099-T01: loaded once here, with a limit of its own: a busy Mac took more than the first test's 25 s.
+  beforeAll(async () => {
+    await Promise.all([
+      import('monaco-editor/editor/editor.api'),
+      import('monaco-editor/features/register.all'),
+      import('monaco-editor/languages/definitions/register.all'),
+    ]);
+  }, 120_000);
+
   it('shows the code read-only by default, named by its label, in the language of the file name', async () => {
     const { f, el, loaded } = await setup();
     expect(el.querySelector('bx-code-view')!.getAttribute('aria-label')).toBe('Relay source');
@@ -140,9 +149,20 @@ describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
     f.detectChanges();
     await f.whenStable();
     expect(loaded().original!.getValue()).toBe('const answer = 40;\n');
-    // Monaco's diff toolbar settles on a timer; destroying before it does logs from inside Monaco.
-    await new Promise((r) => setTimeout(r, 100));
     f.destroy();
+  });
+
+  // B-091: an error Monaco throws after dispose() is nobody's to catch, so Vitest fails the run with it.
+  it('a diff destroyed as soon as it has drawn leaves nothing of Monaco running (B-091)', async () => {
+    const { f, el, loaded } = await setup((h) => h.diff.set(true));
+    const { view, model, original } = loaded();
+    f.destroy();
+    expect(el.querySelector('.monaco-diff-editor')).toBeNull();
+    expect([model.isDisposed(), original!.isDisposed()]).toEqual([true, true]);
+    // The gutter's menu, which reads its actions on a timer, goes with the editor.
+    const gutter = (view as unknown as { _gutter: { _observers: Set<unknown> } })._gutter;
+    expect(gutter._observers.size).toBe(0);
+    await new Promise((r) => setTimeout(r, 300));
   });
 
   it('destroyed before Monaco loads, it creates nothing and throws nothing', async () => {

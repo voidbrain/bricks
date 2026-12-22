@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-099-T01",
+  "parent": "B-099",
+  "title": "The first code view test times out on a busy Mac",
+  "goal": "The first code view test times out on a busy Mac",
+  "status": "implemented",
+  "acceptance": [
+    "Monaco loads once before the tests, with its own limit; each test keeps its 25 s wait and its checks unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/code-view/code-view.spec.ts",
+    "docs/work/records/B-099.md",
+    "docs/work/tasks/B-099-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

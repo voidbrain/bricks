@@ -106,7 +106,7 @@ function landingBatch(
   queue: string,
   time: string,
   done: number,
-  open: readonly (readonly [id: string, title: string, time: string])[],
+  open: readonly (readonly [id: string, title: string, time: string, projectMark?: string])[],
 ): RiverBatch {
   const zone = done ? 'running' : 'queued';
   return {
@@ -120,7 +120,7 @@ function landingBatch(
     total: done + open.length,
     hoursLeft: open.length,
     status: zone === 'running' ? 'running' : 'waiting',
-    steps: open.map(([step, title, time], i) => {
+    steps: open.map(([step, title, time, projectMark], i) => {
       const running = zone === 'running' && i === 0;
       return {
         id: step,
@@ -128,6 +128,7 @@ function landingBatch(
         card: {
           id: step,
           title,
+          projectMark,
           stateWord: running ? 'code · runs now' : 'code · to do',
           meta: time,
         },
@@ -963,7 +964,7 @@ export class CatalogueState {
       ['S-105', 'Check the phone layout', '~14:00'],
     ]),
     landingBatch('lb-b', 'B·7', 'Queue B', '11:00', 4, [
-      ['S-107', 'Landing cards by repository', '~11:40'],
+      ['Blue:S-107', 'Landing cards by repository', '~11:40', '🫐'],
     ]),
     landingBatch('lb-c', 'C·31', 'Queue C', '11:00', 1, [
       ['S-131', 'Lander waits for the lock', '~12:30'],

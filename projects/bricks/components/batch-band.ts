@@ -4,8 +4,11 @@ import { BxBadge, type BadgeTone } from './badge';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { BxMeter, type MeterTone } from './meter';
+import { BxPopover } from './popover';
 import { AREA_COLOR_TOKEN, BxStepCard, type StepCardItem } from './step-card';
 import type { WorkGraphAreaStyle } from './work-graph-layout';
+
+let nextNoteId = 0;
 
 export const BATCH_BAND_STATUSES = ['running', 'waiting', 'done', 'blocked'] as const;
 export type BatchBandStatus = (typeof BATCH_BAND_STATUSES)[number];
@@ -164,7 +167,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
  */
 @Component({
   selector: 'bx-batch-band',
-  imports: [NgTemplateOutlet, BxBadge, BxDisclosure, BxIcon, BxMeter, BxStepCard],
+  imports: [NgTemplateOutlet, BxBadge, BxDisclosure, BxIcon, BxMeter, BxPopover, BxStepCard],
   host: {
     '[attr.data-status]': 'batch().status',
     '[attr.data-genes]': 'genes() || null',
@@ -273,7 +276,21 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     <!-- F-033-T45: a stacked band keeps its note with stackedNote, between the head and the cards. -->
     @if (batch().note && !genes() && (!stacked() || stackedNote())) {
-      <p class="bx-bb-note" [attr.title]="batch().note">{{ batch().note }}</p>
+      <!-- F-033-T44: the note is one line, cut when long; a press opens it in full. -->
+      <p class="bx-bb-note" [attr.title]="batch().note">
+        <button
+          type="button"
+          class="bx-bb-note-text"
+          [attr.aria-expanded]="pop.open()"
+          [attr.aria-controls]="noteId"
+          (click)="pop.toggle()"
+        >{{ batch().note }}</button>
+        <bx-popover #pop class="bx-bb-note-pop" [id]="noteId" [label]="batch().label">
+          @if (pop.open()) {
+            {{ batch().note }}
+          }
+        </bx-popover>
+      </p>
     }
     <!-- F-033-T55: what came back to this batch, or went on from it. -->
     @for (n of returns(); track $index) {
@@ -449,7 +466,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-queue,
     .bx-bb-meta,
-    .bx-bb-note {
+    .bx-bb-note-text {
       min-inline-size: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -515,6 +532,8 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
       .bx-bb-meta {
         flex-wrap: wrap;
+        gap: 3px;
+        font-size: var(--bx-font-size-xs);
         block-size: 1lh;
       }
       .bx-bb-head > bx-badge {
@@ -523,9 +542,35 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
     }
     .bx-bb-note {
+      position: relative;
       margin: 0;
-      padding: 0 var(--bx-space-2) var(--bx-space-2);
+      padding: 0 var(--bx-space-2);
+      font-size: var(--bx-font-size-sm);
       white-space: nowrap;
+    }
+    .bx-bb-note-text {
+      display: block;
+      max-inline-size: 100%;
+      min-block-size: 24px;
+      /* The room under the note is the button's: a 24 px target, and the line keeps its place. */
+      padding: 0 0 var(--bx-space-2);
+      border: 0;
+      background: none;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    .bx-bb-note-text:hover {
+      text-decoration: underline;
+    }
+    .bx-bb-note-text:focus-visible {
+      outline: var(--bx-focus-width, 2px) solid var(--bx-focus);
+      outline-offset: 2px;
+    }
+    .bx-bb-note-pop {
+      /* No wider than its band: the last column stands at the river's edge. */
+      max-inline-size: 100%;
+      white-space: normal;
     }
     .bx-bb-steps {
       display: flex;
@@ -659,6 +704,7 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
   `,
 })
 export class BxBatchBand {
+  protected readonly noteId = `bx-batch-note-${nextNoteId++}`;
   readonly batch = input.required<BatchBandItem>();
   /** Zoomed out: a strip of one cell per step instead of the meter and the counts. */
   readonly genes = input(false);
