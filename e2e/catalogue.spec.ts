@@ -6599,7 +6599,14 @@ test.describe('catalogue', () => {
         });
         // B-096 (deliberate change): reaching the top opens the past above the reader; from then on the top is the top.
         await expect(river.locator('.bx-rv-past-open')).toHaveAttribute('aria-expanded', 'true');
-        await area.evaluate((el) => (el.scrollTop = 0));
+        // The river keeps the reader's place a frame or more after the past opens (B-096), later on a busy machine.
+        await expect
+          .poll(async () => {
+            await area.evaluate((el) => (el.scrollTop = 0));
+            await page.waitForTimeout(200);
+            return top();
+          })
+          .toBe(0);
         const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(
