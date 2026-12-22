@@ -207,8 +207,8 @@ let nextWiringId = 0;
           </ul>
         }
         @if (wires().length) {
-          <p class="bx-wiring-board-picked" role="status" [class.bx-wiring-board-muted]="!followed()">
-            {{ followed()?.said ?? (b.readOnly ? l.pickWireOrPad : l.pickWire) }}
+          <p class="bx-wiring-board-picked" role="status" [attr.data-room]="longest()" [class.bx-wiring-board-muted]="!followed()">
+            <span>{{ followed()?.said ?? (b.readOnly ? l.pickWireOrPad : l.pickWire) }}</span>
           </p>
         }
         @if (editing(); as e) {
@@ -296,6 +296,7 @@ let nextWiringId = 0;
             <g
               class="bx-wiring-board-pad"
               [class.bx-wiring-board-end]="followed()?.pads.includes(p.key)"
+              [attr.data-kind]="followed()?.pads.includes(p.key) ? followed()?.kind : null"
               [attr.data-pad]="p.key"
               [attr.role]="b.readOnly ? 'img' : 'button'"
               [attr.tabindex]="b.readOnly ? null : 0"
@@ -485,11 +486,22 @@ let nextWiringId = 0;
       stroke-width: 11;
     }
     .bx-wiring-board-picked {
+      display: grid;
       margin: 0;
       font-size: var(--bx-font-size-sm);
     }
+    /* The room of the longest wire's words, so the drawing stays under the finger that picks one. */
+    .bx-wiring-board-picked::after {
+      content: attr(data-room);
+      visibility: hidden;
+      font-weight: var(--bx-font-weight-bold);
+    }
+    .bx-wiring-board-picked span,
+    .bx-wiring-board-picked::after {
+      grid-area: 1 / 1;
+    }
     .bx-wiring-board-picked:not(.bx-wiring-board-muted) {
-      font-weight: var(--bx-font-weight-medium);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wiring-board-item rect {
       fill: var(--bx-surface-raised);
@@ -506,34 +518,40 @@ let nextWiringId = 0;
       font-size: var(--bx-font-size-sm);
     }
     .bx-wiring-board-item .bx-wiring-board-part-label {
-      font-weight: var(--bx-font-weight-medium);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wiring-board-wire {
       fill: none;
-      stroke: var(--bx-text);
+      stroke: var(--bx-wiring-kind, var(--bx-text));
       stroke-width: 2;
       stroke-linecap: round;
     }
     /* F-090-T02: each kind has its own colour and its own line, so colour is never the only cue. */
+    [data-kind='plus'] {
+      --bx-wiring-kind: var(--bx-series-orange);
+    }
+    [data-kind='signal'] {
+      --bx-wiring-kind: var(--bx-series-blue);
+    }
+    [data-kind='motor'] {
+      --bx-wiring-kind: var(--bx-series-violet);
+    }
+    [data-kind='unsure'] {
+      --bx-wiring-kind: var(--bx-series-neutral);
+    }
     .bx-wiring-board-wire[data-kind='plus'] {
-      stroke: var(--bx-series-orange);
       stroke-width: 4;
     }
     .bx-wiring-board-wire[data-kind='ground'] {
       stroke-dasharray: 9 4;
       stroke-linecap: butt;
     }
-    .bx-wiring-board-wire[data-kind='signal'] {
-      stroke: var(--bx-series-blue);
-    }
     .bx-wiring-board-wire[data-kind='motor'] {
-      stroke: var(--bx-series-violet);
       stroke-width: 2.5;
       stroke-dasharray: 9 3 2 3;
       stroke-linecap: butt;
     }
     .bx-wiring-board-wire[data-kind='unsure'] {
-      stroke: var(--bx-series-neutral);
       stroke-dasharray: 0 5;
     }
     .bx-wiring-board-wire[data-warning] {
@@ -599,12 +617,12 @@ let nextWiringId = 0;
       pointer-events: none;
     }
     .bx-wiring-board-end circle {
-      fill: var(--bx-accent);
-      stroke-width: 3;
+      r: 7px;
+      fill: var(--bx-wiring-kind, var(--bx-text));
     }
     .bx-wiring-board-end .bx-wiring-board-pad-label {
       fill: var(--bx-text);
-      font-weight: var(--bx-font-weight-medium);
+      font-weight: var(--bx-font-weight-bold);
     }
     .bx-wiring-board-wiring-panel {
       display: grid;
@@ -798,6 +816,9 @@ export class BxWiringBoard {
   /** F-090-T03: the wire picked, and the one the Tab key stops at: the last one focused, else the first. */
   protected readonly followed = computed(() =>
     this.wires().find((k) => k.id === this.pickedWire()),
+  );
+  protected readonly longest = computed(() =>
+    this.wires().reduce((most, k) => (k.said.length > most.length ? k.said : most), ''),
   );
   protected readonly stop = computed(() => {
     const drawn = this.drawnWires();

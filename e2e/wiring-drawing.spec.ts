@@ -17,12 +17,21 @@ async function open(page: Page, width: number) {
   return demo;
 }
 
+/** As wide as a card on a 390 px page: the preview's own frame leaves less. */
+const asOnPhone = (el: HTMLElement | SVGElement) => {
+  el.style.cssText = 'inline-size: 358px';
+};
+
 test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
   for (const width of [1440, 390])
     test(`F-090-T01: names clear of pads, the drawing's own height, labels readable at ${width} px`, async ({
       page,
     }) => {
       const demo = await open(page, width);
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      if (width < 800) await demo.evaluate(asOnPhone);
       const seen = await demo.evaluate((el) => {
         const svg = el.querySelector('svg.bx-wiring-board-board')!;
         const frame = svg.getBoundingClientRect();
@@ -46,7 +55,6 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
             ),
           ),
           label: Math.min(...boxes('.bx-wiring-board-pad-label').map((b) => b.height)),
-          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
       expect(seen.names).toBe(12);
@@ -58,7 +66,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
       }
       expect(seen.sides).toBeGreaterThanOrEqual(2);
       expect(seen.label).toBeGreaterThan(11);
-      if (width < 800) expect(seen.page).toBeLessThanOrEqual(0);
+      if (width < 800) expect(sideways).toBeLessThanOrEqual(0);
     });
 
   test('F-090-T01: a finger on a read-only drawing scrolls the page; an editable board keeps its own drag', async ({
@@ -151,8 +159,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
       page,
     }) => {
       const demo = await open(page, width);
-      // As wide as a card on a phone's page; the preview's own frame takes more.
-      if (width < 800) await demo.evaluate((el) => (el.style.cssText = 'inline-size: 358px'));
+      if (width < 800) await demo.evaluate(asOnPhone);
       const seen = await demo.evaluate((el) => {
         const svg = el.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!;
         const m = svg.getScreenCTM()!;
@@ -216,6 +223,8 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     });
     const page = await context.newPage();
     const demo = await open(page, 390);
+    // The theme with the widest letters: there the words of a wire take two lines.
+    await page.selectOption('#variant-theme', 'simple');
     const wire = demo.locator('path[data-wire-id="fc-esc-3"]');
     const said = demo.locator('.bx-wiring-board-picked');
     /** The middle of the lane, brought to the middle of the screen. */
@@ -241,6 +250,11 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     expect(await shown('fc-esc-4')).toBeLessThan(0.5);
     // The words take the hint's place: the drawing stays where it was.
     expect((await board.boundingBox())!.y).toBeCloseTo(top, 0);
+    const colours = await demo.evaluate((el) => [
+      getComputedStyle(el.querySelector('path[data-wire-id="fc-esc-3"]')!).stroke,
+      getComputedStyle(el.querySelector('[data-pad="fc p22"] circle')!).fill,
+    ]);
+    expect(colours[1]).toBe(colours[0]);
     await page.touchscreen.tap(lane.x + 1, lane.y);
     await expect(wire).toHaveAttribute('aria-pressed', 'false');
 
