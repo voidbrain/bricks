@@ -4,13 +4,20 @@
   "parent": "B-098",
   "title": "bx-ring-meter: the threshold tick reads at 3:1 on the filled arc too",
   "goal": "bx-ring-meter: the threshold tick reads at 3:1 on the filled arc too",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "A browser test, committed failing first, measures the tick against what is next to it, on the arc and on the track, at 3:1 or more in every tone, theme and mode (for example with a thin outline around the tick in the surface colour); the value and threshold geometry is unchanged; axe clean; the catalogue has an example with the tick on the arc; the tick of bx-meter (.bx-meter-mark) is checked for the same fault, and fixed or recorded"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/ring-meter.ts",
+    "projects/bricks/components/meter.ts",
+    "projects/catalogue/src/app/sections/ring-meter.ts",
+    "projects/catalogue/src/app/sections/meter.ts",
+    "e2e/meter-tick.spec.ts",
+    "changelog/unreleased/B-098-T01-meter-tick.md",
+    "docs/work/records/B-098.md",
+    "docs/work/tasks/B-098-T01.json"
   ],
   "capabilities": [
     "bounded-edit"
