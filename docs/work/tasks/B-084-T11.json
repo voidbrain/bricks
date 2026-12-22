@@ -4,12 +4,13 @@
   "parent": "B-084",
   "title": "F-033-T08's river flow browser test opens one theme per page",
   "goal": "F-033-T08's river flow browser test opens one theme per page",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The themes, states, assertions and the 320 px page-width check are the same as before; one theme per page load; no timeout raised, no retry, nothing skipped",
     "The cause is measured from the traces of the failed CI runs before the change; CI's shards pass on #603",
     "2026-12-22: implemented in #603, whose CI it stopped: one test per theme (base, plain, eva, simple, blueprint) on its own page with the same assertions, and one test on the whole page for the 320 px width. Cause: slow, no hang (B-084). Open: its times on CI.",
-    "2026-12-22: on PR #603's CI (run 51030482318, 8e03a52e) all six tests pass and at least four of the five themes end within 31 s of the first start. The log gives starts only."
+    "2026-12-22: on PR #603's CI (run 51030482318, 8e03a52e) all six tests pass and at least four of the five themes end within 31 s of the first start. The log gives starts only.",
+    "2026-12-23, closed (derived closing, F-034-T02): #614 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [
     "B-084-T05"
@@ -32,7 +33,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
