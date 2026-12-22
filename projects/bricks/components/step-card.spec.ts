@@ -238,6 +238,26 @@ describe('BxStepCard two-line row (F-033-T26)', () => {
     f.destroy();
   });
 
+  it('sets the project of an ID apart only beside a mark (F-033-T58), the whole ID in the text and the name', () => {
+    for (const [projectMark, prefix] of [
+      ['🫐', 'Blue:'],
+      [undefined, undefined],
+    ]) {
+      const f = TestBed.createComponent(BxStepCard);
+      f.componentRef.setInput('item', { ...SAMPLE, id: 'Blue:F-001-T60', projectMark });
+      f.componentRef.setInput('size', 'row');
+      f.componentRef.setInput('twoLines', true);
+      f.detectChanges();
+      const id: HTMLElement = f.nativeElement.querySelector('.bx-sc-id');
+      expect(id.textContent).toBe('Blue:F-001-T60');
+      expect(id.querySelector('.bx-sc-prefix')?.textContent).toBe(prefix);
+      expect(f.nativeElement.querySelector('button').getAttribute('aria-label')).toContain(
+        'Blue:F-001-T60',
+      );
+      f.destroy();
+    }
+  });
+
   // F-033-T33 (found by 𖣂 NERV:F-185-T19): a long meta is cut with an ellipsis; its whole text stays in its tooltip.
   it('keeps a long meta on one cut line with the whole text in its tooltip and the name', () => {
     const meta = 'code · from A·0 · skipped: waits on a design review by the owner · 1 h · ~12:00';
