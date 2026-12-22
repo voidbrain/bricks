@@ -922,6 +922,7 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     Element.prototype.scrollIntoView = spy;
     try {
       const { fixture, el } = make({ labels: { now: 'Adesso' } });
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
       expect(el.querySelector('.bx-rv-nowbtn')).toBeNull();
       const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
@@ -933,6 +934,8 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
       expect(btn.textContent).toContain('Adesso');
       btn.click();
       expect(spy.mock.contexts.at(-1)).toBe(now);
+      // The button goes as the now line comes back: the focus is on the river, not lost.
+      expect(focus.mock.contexts.at(-1)).toBe(area);
       now.getBoundingClientRect = () => ({ top: 100, bottom: 120 }) as DOMRect;
       area.dispatchEvent(new Event('scroll'));
       fixture.detectChanges();

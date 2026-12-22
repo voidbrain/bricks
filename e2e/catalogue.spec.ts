@@ -6287,6 +6287,8 @@ test.describe('catalogue', () => {
     await now.click();
     await expect(river.locator('.bx-rv-now')).toBeInViewport();
     await expect(now).toHaveCount(0);
+    // F-033-T56: the button is gone; the focus is on the river, not lost.
+    await expect(area).toBeFocused();
   });
 
   test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({

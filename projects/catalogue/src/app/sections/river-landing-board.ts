@@ -303,6 +303,7 @@ const GREEN: LandingLander = {
       [queues]="queues"
       [batches]="s.landingBatches"
       nowLabel="now 11:00"
+      nowTime="11:00"
     >
       <bx-landing-board bx-river-landing [landers]="one" [headingLevel]="5" />
     </bx-river>

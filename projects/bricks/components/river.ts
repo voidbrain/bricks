@@ -617,7 +617,7 @@ export function riverAllLinks(
     @if (tools() && nowAway()) {
       <!-- Over the river's top edge: as it comes and goes, nothing moves. -->
       <div class="bx-rv-tools">
-        <button type="button" class="bx-rv-nowbtn" (click)="toNow()">
+        <button type="button" class="bx-rv-nowbtn" (click)="nowPressed()">
           <span aria-hidden="true">↕</span>&ngsp;{{ words().now }}
         </button>
       </div>
@@ -2504,6 +2504,11 @@ export class BxRiver {
     const a = area.getBoundingClientRect();
     const n = now.getBoundingClientRect();
     this.nowAway.set(n.bottom < a.top || n.top > a.bottom);
+  }
+  /** The button goes once the now line is back: the river takes its focus. */
+  protected nowPressed(): void {
+    this.toNow();
+    this.scrollArea()?.nativeElement.focus({ preventScroll: true });
   }
   /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
   toNow(): void {
