@@ -4663,9 +4663,10 @@ test.describe('catalogue', () => {
     });
 
   // Reviews of #600 and #603, 2026-12-22: a long reason cut the PR's number; long queue names were cut on a phone.
-  test('landing board (F-033-T49, F-033-T51): a long reason leaves the PR number whole; "fed by" wraps at 390 px', async ({
+  test('landing board (F-033-T49, F-033-T51): a long reason leaves the PR number whole; "fed by" wraps at 390 px @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
@@ -5153,37 +5154,46 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
+  // B-084-T11: one test and one page per theme. With all five themes on the page each theme took about 22 s on CI, so
+  // the test met the 120 s limit at its last step.
+  test.describe('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe', () => {
+    for (const theme of THEMES)
+      test(`in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river"]');
+        const events = section.locator('[data-testid="river-events"]');
+        const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+        await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
+        await expect(flow.locator('.bx-rv-milestone')).toHaveText(
+          /Milestone:\s*~12 Dec · Docs complete/,
+        );
+        await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
+        await expect(events).toHaveText('step: S-51');
+        await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
+        await expect(events).toHaveText('menu: S-52');
+        await flow.getByRole('button', { name: /S-53/ }).focus();
+        await page.keyboard.press('Shift+F10');
+        await expect(events).toHaveText('menu: S-53');
+        const more = flow.getByRole('button', { name: 'next week · 6 steps' });
+        await more.click();
+        await expect(more).toHaveAttribute('aria-expanded', 'true');
+        await expect(events).toHaveText('expand: g-3');
+        await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(
+          /Parked \(1\)/,
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await more.click();
+      });
+  });
+
+  test('river (F-033-T08): no page wider than a 320 px screen, the flow drawn, all themes on the page', async ({
     page,
   }) => {
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const river = section.locator('[data-testid="river"]');
-      const events = section.locator('[data-testid="river-events"]');
-      const flow = river.getByRole('group', { name: 'Not in a batch yet' });
-      await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
-      await expect(flow.locator('.bx-rv-milestone')).toHaveText(
-        /Milestone:\s*~12 Dec · Docs complete/,
-      );
-      await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
-      await expect(events).toHaveText('step: S-51');
-      await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
-      await expect(events).toHaveText('menu: S-52');
-      await flow.getByRole('button', { name: /S-53/ }).focus();
-      await page.keyboard.press('Shift+F10');
-      await expect(events).toHaveText('menu: S-53');
-      const more = flow.getByRole('button', { name: 'next week · 6 steps' });
-      await more.click();
-      await expect(more).toHaveAttribute('aria-expanded', 'true');
-      await expect(events).toHaveText('expand: g-3');
-      await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(/Parked \(1\)/);
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await more.click();
-    }
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
     const overflow = await page.evaluate(
