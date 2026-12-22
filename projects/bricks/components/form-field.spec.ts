@@ -60,8 +60,8 @@ describe('BxFormField (F-003-T02)', () => {
     const label = el.querySelector('label')!;
     expect(label.textContent).toContain('Station code');
     expect(label.contains(control())).toBe(true);
-    expect(el.querySelector('.hint')).toBeNull();
-    expect(el.querySelector('.error')).toBeNull();
+    expect(el.querySelector('.bx-form-field-hint')).toBeNull();
+    expect(el.querySelector('.bx-form-field-error')).toBeNull();
     expect(control().hasAttribute('aria-describedby')).toBe(false);
     expect(control().hasAttribute('aria-invalid')).toBe(false);
     expect(control().hasAttribute('aria-required')).toBe(false);
@@ -71,7 +71,7 @@ describe('BxFormField (F-003-T02)', () => {
     const { fixture, el, control } = setup();
     fixture.componentInstance.hint.set('Letters and digits, up to 12 characters.');
     fixture.detectChanges();
-    const hint = el.querySelector('.hint')!;
+    const hint = el.querySelector('.bx-form-field-hint')!;
     expect(hint.textContent).toContain('Letters and digits');
     expect(hint.id).toBeTruthy();
     expect(control().getAttribute('aria-describedby')).toBe(hint.id);
@@ -83,8 +83,8 @@ describe('BxFormField (F-003-T02)', () => {
     fixture.componentInstance.hint.set('A number from 1 to 65535.');
     fixture.componentInstance.error.set('Enter a number between 1 and 65535.');
     fixture.detectChanges();
-    const hint = el.querySelector('.hint')!;
-    const error = el.querySelector('.error')!;
+    const hint = el.querySelector('.bx-form-field-hint')!;
+    const error = el.querySelector('.bx-form-field-error')!;
     expect(error.getAttribute('role')).toBe('alert');
     expect(error.textContent).toContain('Enter a number');
     expect(control().getAttribute('aria-describedby')).toBe(`${hint.id} ${error.id}`);
@@ -95,7 +95,7 @@ describe('BxFormField (F-003-T02)', () => {
     const { fixture, el, control } = setup();
     fixture.componentInstance.error.set('Required value.');
     fixture.detectChanges();
-    const error = el.querySelector('.error')!;
+    const error = el.querySelector('.bx-form-field-error')!;
     expect(control().getAttribute('aria-describedby')).toBe(error.id);
     expect(control().getAttribute('aria-invalid')).toBe('true');
   });
@@ -105,7 +105,7 @@ describe('BxFormField (F-003-T02)', () => {
     fixture.componentInstance.required.set(true);
     fixture.detectChanges();
     expect(control().getAttribute('aria-required')).toBe('true');
-    const marker = el.querySelector('.required')!;
+    const marker = el.querySelector('.bx-form-field-required')!;
     expect(marker.getAttribute('aria-hidden')).toBe('true');
     expect(marker.textContent).toBe('*');
   });
@@ -121,9 +121,9 @@ describe('BxFormField (F-003-T02)', () => {
     fixture.componentInstance.error.set('');
     fixture.componentInstance.required.set(false);
     fixture.detectChanges();
-    expect(el.querySelector('.hint')).toBeNull();
-    expect(el.querySelector('.error')).toBeNull();
-    expect(el.querySelector('.required')).toBeNull();
+    expect(el.querySelector('.bx-form-field-hint')).toBeNull();
+    expect(el.querySelector('.bx-form-field-error')).toBeNull();
+    expect(el.querySelector('.bx-form-field-required')).toBeNull();
     expect(control().hasAttribute('aria-describedby')).toBe(false);
     expect(control().hasAttribute('aria-invalid')).toBe(false);
     expect(control().hasAttribute('aria-required')).toBe(false);
@@ -134,8 +134,8 @@ describe('BxFormField (F-003-T02)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const select = el.querySelector('select')!;
-    const hint = el.querySelector('.hint')!;
-    const error = el.querySelector('.error')!;
+    const hint = el.querySelector('.bx-form-field-hint')!;
+    const error = el.querySelector('.bx-form-field-error')!;
     expect(select.closest('label')).not.toBeNull();
     expect(select.getAttribute('aria-describedby')).toBe(`${hint.id} ${error.id}`);
     expect(select.getAttribute('aria-invalid')).toBe('true');
@@ -145,7 +145,7 @@ describe('BxFormField (F-003-T02)', () => {
     const fixture = TestBed.createComponent(PairHost);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const hints = Array.from(el.querySelectorAll('.hint')).map((node) => node.id);
+    const hints = Array.from(el.querySelectorAll('.bx-form-field-hint')).map((node) => node.id);
     expect(hints).toHaveLength(2);
     expect(new Set(hints).size).toBe(2);
     const controls = Array.from(el.querySelectorAll('input'));
@@ -158,6 +158,6 @@ describe('BxFormField (F-003-T02)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('label')!.textContent).toContain('Empty');
-    expect(el.querySelector('.hint')!.textContent).toContain('No control here.');
+    expect(el.querySelector('.bx-form-field-hint')!.textContent).toContain('No control here.');
   });
 });

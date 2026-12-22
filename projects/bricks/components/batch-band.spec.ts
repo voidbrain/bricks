@@ -52,6 +52,14 @@ describe('BxBatchBand', () => {
     );
   });
 
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a finished batch has nothing left, so its band says no hours left.
+  it('leaves hours left out of a done batch, in its words and its name', () => {
+    const { el } = make({ batch: { ...batch, status: 'done', done: 10, hoursLeft: 0 } });
+    expect(button(el).textContent).toContain('10/10 done');
+    expect(button(el).textContent).not.toContain('h left');
+    expect(button(el).getAttribute('aria-label')).toBe('Q1·7, Queue 1, done, 10/10 done');
+  });
+
   it('draws progress as a decorative meter of steps done', () => {
     const { el } = make({});
     const meter = el.querySelector('bx-meter')!;
@@ -158,7 +166,8 @@ describe('BxBatchBand', () => {
       'todo',
       'todo',
     ]);
-    expect(items.map((i) => i.querySelector('bx-icon svg')?.getAttribute('aria-label'))).toEqual([
+    // B-074-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): the name is the tick button's, not the icon's.
+    expect(items.map((i) => i.querySelector('.bx-bb-tick')?.getAttribute('aria-label'))).toEqual([
       'S-1: done',
       'S-2: running',
       'S-3: to do, yours',
@@ -193,7 +202,8 @@ describe('BxBatchBand', () => {
       },
     });
     expect(el.querySelector('ul.bx-bb-steps')?.getAttribute('aria-label')).toBe('Passi');
-    const names = [...el.querySelectorAll('ul.bx-bb-steps bx-icon svg')].map((i) =>
+    // B-074-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): the name is the tick button's, not the icon's.
+    const names = [...el.querySelectorAll('ul.bx-bb-steps .bx-bb-tick')].map((i) =>
       i.getAttribute('aria-label'),
     );
     expect(names).toEqual([
@@ -323,9 +333,14 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(skipped.getAttribute('data-state')).toBe('skipped');
     expect(skipped.querySelector('.bx-bb-skip')?.textContent?.trim()).toBe('↷');
     expect(skipped.querySelector('.bx-bb-skip')?.getAttribute('aria-hidden')).toBe('true');
-    expect(skipped.getAttribute('title')).toBe('S-5: skipped, needs an owner decision');
-    expect(skipped.querySelector('.bx-bb-sr')?.textContent?.trim()).toBe(
-      'S-5: skipped, needs an owner decision',
+    // B-074-T01, B-075-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): the tick button carries the
+    // title and the name, the carry included.
+    const tick = skipped.querySelector('.bx-bb-tick')!;
+    expect(tick.getAttribute('title')).toBe(
+      'S-5: skipped, needs an owner decision, carried to Q1·8',
+    );
+    expect(tick.getAttribute('aria-label')).toBe(
+      'S-5: skipped, needs an owner decision, carried to Q1·8',
     );
     const text = button(el).textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('4 done, 2 skipped of 6');
@@ -334,32 +349,105 @@ describe('BxBatchBand skipped and carried steps (F-033-T14)', () => {
     expect(button(make({}).el).textContent).toContain('6/10 done');
   });
 
-  it('a carried step says where it came from, a skipped one where it went; each emits itemSelect with both ids', () => {
+  // B-075-T01 (owner 2026-12-17, "title on hover of tick, tick as link"): no "from"/"to" text link and no
+  // itemSelect: the tick names where the step went and emits stepOpen; the host opens the step.
+  it('a carried tick names where the step came from, a skipped one where it went; each emits stepOpen', () => {
     const { el, fixture } = make({ batch: moved });
-    const selected: unknown[] = [];
-    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
-    const links = [...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps button.bx-bb-carry')];
-    expect(links.map((b) => b.textContent!.trim())).toEqual(['to Q1·8', 'from Q1·6']);
-    links[0]!.click();
-    links[1]!.click();
-    expect(selected).toEqual([
-      { step: 'S-5', batch: 'q1-8' },
-      { step: 'S-7', batch: 'q1-6' },
-    ]);
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    const ticks = [...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps button.bx-bb-tick')];
+    expect(ticks[6]!.getAttribute('title')).toBe('S-7: to do, carried from Q1·6');
+    expect(el.querySelector('.bx-bb-carry')).toBeNull();
+    ticks[4]!.click();
+    ticks[6]!.click();
+    expect(opened).toEqual(['S-5', 'S-7']);
+  });
+
+  // F-033-T34 (found by 𖣂 NERV:F-185-T19): a stacked band whose steps have no cards (a past band) still draws
+  // each step's state, so a skipped step's ↷, its reason and its carry show in a stacked queue too.
+  it('stacked with no step cards, draws the step ticks', () => {
+    const { el } = make({ batch: moved, stacked: true });
+    const ticks = el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick');
+    expect(ticks.length).toBe(7);
+    expect(ticks[4]!.getAttribute('title')).toBe(
+      'S-5: skipped, needs an owner decision, carried to Q1·8',
+    );
+    expect(ticks[6]!.getAttribute('title')).toBe('S-7: to do, carried from Q1·6');
+    expect(el.querySelector('.bx-bb-stack')).toBeNull();
+  });
+
+  // F-033-T35 (found by 𖣂 NERV:F-185-T19): a carried step says why it was skipped in the batch it came from.
+  it('a carried step with a reason says it in its tick name and title', () => {
+    const carried: BatchBandItem = {
+      ...moved,
+      steps: [
+        ...moved.steps.slice(0, 6),
+        {
+          id: 'S-7',
+          state: 'todo',
+          reason: 'context ran out',
+          carriedFrom: { id: 'q1-6', label: 'Q1·6' },
+        },
+      ],
+    };
+    const { el } = make({ batch: carried });
+    const tick = el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick')[6]!;
+    const name = 'S-7: to do, skipped: context ran out, carried from Q1·6';
+    expect(tick.getAttribute('aria-label')).toBe(name);
+    expect(tick.getAttribute('title')).toBe(name);
+  });
+
+  // F-033-T47 (for 𖣂 NERV:F-238-T03): an optional detail in the host's words ends the tick's name and title.
+  describe('a tick detail (F-033-T47)', () => {
+    const tickOf = (step: BatchBandItem['steps'][number]) => {
+      const { el } = make({ batch: { ...moved, steps: [...moved.steps.slice(0, 6), step] } });
+      return el.querySelectorAll('ul.bx-bb-steps button.bx-bb-tick')[6]!;
+    };
+    it('appends the detail after the state', () => {
+      const tick = tickOf({ id: 'S-7', state: 'running', detail: 'PR #18: checks 9/14' });
+      const name = 'S-7: running, PR #18: checks 9/14';
+      expect(tick.getAttribute('aria-label')).toBe(name);
+      expect(tick.getAttribute('title')).toBe(name);
+    });
+    it('leaves the name as before without one', () => {
+      const tick = tickOf({ id: 'S-7', state: 'running' });
+      expect(tick.getAttribute('aria-label')).toBe('S-7: running');
+      expect(tick.getAttribute('title')).toBe('S-7: running');
+    });
+    it('comes after the reason and the carry on a carried step', () => {
+      const tick = tickOf({
+        id: 'S-7',
+        state: 'todo',
+        reason: 'context ran out',
+        carriedFrom: { id: 'q1-6', label: 'Q1·6' },
+        detail: 'PR #19: bozza',
+      });
+      const name = 'S-7: to do, skipped: context ran out, carried from Q1·6, PR #19: bozza';
+      expect(tick.getAttribute('aria-label')).toBe(name);
+      expect(tick.getAttribute('title')).toBe(name);
+    });
   });
 
   it('takes the words through its labels input', () => {
     const { el } = make({
       batch: moved,
       doneLabel: 'fatti',
-      labels: { skipped: 'saltato', skippedCount: 'saltati', of: 'su', from: 'da', to: 'a' },
+      labels: {
+        skipped: 'saltato',
+        skippedCount: 'saltati',
+        of: 'su',
+        from: 'portato da',
+        to: 'portato a',
+      },
     });
     expect(button(el).textContent!.replace(/\s+/g, ' ')).toContain('4 fatti, 2 saltati su 6');
-    const links = [...el.querySelectorAll('button.bx-bb-carry')].map((b) => b.textContent!.trim());
-    expect(links).toEqual(['a Q1·8', 'da Q1·6']);
-    expect(el.querySelectorAll('ul.bx-bb-steps li')[5]!.getAttribute('title')).toBe(
-      'S-6: saltato, context ran out',
+    // B-075-T01 (owner 2026-12-17): the carry words sit in the tick's title, not in a text link.
+    const titles = [...el.querySelectorAll('ul.bx-bb-steps .bx-bb-tick')].map((t) =>
+      t.getAttribute('title'),
     );
+    expect(titles[4]).toBe('S-5: saltato, needs an owner decision, portato a Q1·8');
+    expect(titles[5]).toBe('S-6: saltato, context ran out');
+    expect(titles[6]).toBe('S-7: to do, portato da Q1·6');
   });
 });
 
@@ -435,14 +523,9 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
     expect(paths(ticks[2])).toEqual(iconPaths('owner-check'));
     expect(paths(ticks[3])).toEqual(iconPaths('circle'));
     expect(ticks[4]!.textContent).toContain('↷');
-    // The state stays in each step's name, never in the shape or colour alone.
-    expect(
-      ticks.map(
-        (t) =>
-          t.querySelector('svg')?.getAttribute('aria-label') ??
-          t.querySelector('.bx-bb-sr')?.textContent?.trim(),
-      ),
-    ).toEqual([
+    // The state stays in each step's name, never in the shape or colour alone. B-074-T01 (owner 2026-12-17): the
+    // name is the tick button's.
+    expect(ticks.map((t) => t.getAttribute('aria-label'))).toEqual([
       'S-1: done',
       'S-2: running',
       'S-3: to do, yours',
@@ -452,6 +535,82 @@ describe('BxBatchBand step ticks (F-033-T24)', () => {
     // The "you" mark sits on the step that waits on the owner, outside its box.
     expect(el.querySelectorAll('.bx-bb-you').length).toBe(1);
     expect(el.querySelectorAll('li')[3]!.querySelector(':scope > .bx-bb-you')).not.toBeNull();
+  });
+});
+
+// F-033-T30 (owner 2026-12-14 on NERV's River, "really not the same" as the approved mock mock2-1440.png, band B·7):
+// a stacked band is its head and its cards only; the step now's card is marked for its accent outline; each card's
+// edge takes its step's category colour (violet for an owner check).
+describe('BxBatchBand stacked, second look (F-033-T30)', () => {
+  const kind = (colorSlot: 'series-blue' | 'series-green' | 'series-violet') => ({
+    area: colorSlot,
+    colorSlot,
+    pattern: 'solid' as const,
+  });
+  const card = (id: string) => ({
+    id,
+    title: `Step ${id}`,
+    stateWord: 'code · to do',
+    meta: '1 h',
+  });
+  const b7: BatchBandItem = {
+    ...batch,
+    time: '20:40',
+    note: 'F-185-T06 now · F-033-T07 ~00:00',
+    done: 1,
+    total: 4,
+    steps: [
+      { id: 'S-1', state: 'done', card: card('S-1'), category: kind('series-blue') },
+      { id: 'S-2', state: 'running', card: card('S-2'), category: kind('series-blue') },
+      { id: 'S-3', state: 'todo', card: card('S-3'), category: kind('series-green') },
+      { id: 'S-4', state: 'todo', owner: true, card: card('S-4'), category: kind('series-violet') },
+    ],
+  };
+
+  it('draws no meter and no note under its head; a band not stacked keeps both', () => {
+    const { el } = make({ batch: b7, stacked: true });
+    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(el.querySelector('.bx-bb-note')).toBeNull();
+    expect(el.querySelector('.bx-bb-head')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Q1·7 Queue 1 running 20:40 · 1/4 done · 9.5 h left',
+    );
+    const flat = make({ batch: b7 }).el;
+    expect(flat.querySelector('bx-meter')).not.toBeNull();
+    expect(flat.querySelector('.bx-bb-note')).not.toBeNull();
+  });
+
+  // F-033-T45 (owner 2026-12-19, "keep the band notes"): a host that stacks by default keeps the note line.
+  it('keeps the note line when stacked with stackedNote, under the head and above the cards, still no meter', () => {
+    const { el } = make({ batch: b7, stacked: true, stackedNote: true });
+    const note = el.querySelector('.bx-bb-note')!;
+    expect(note.textContent?.trim()).toBe('F-185-T06 now · F-033-T07 ~00:00');
+    expect(note.getAttribute('title')).toBe('F-185-T06 now · F-033-T07 ~00:00');
+    expect(note.previousElementSibling?.classList.contains('bx-bb-top')).toBe(true);
+    expect(note.nextElementSibling?.classList.contains('bx-bb-stack')).toBe(true);
+    expect(el.querySelector('bx-meter')).toBeNull();
+    expect(
+      make({
+        batch: { ...b7, note: undefined },
+        stacked: true,
+        stackedNote: true,
+      }).el.querySelector('.bx-bb-note'),
+    ).toBeNull();
+  });
+
+  it("marks the step now's card, and only it, for the accent outline", () => {
+    const { el } = make({ batch: b7, stacked: true });
+    const open = [...el.querySelectorAll('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.hasAttribute('data-now'))).toEqual([true, false, false]);
+  });
+
+  it("edges each card in its step's category colour, violet included", () => {
+    const { el } = make({ batch: b7, stacked: true });
+    const open = [...el.querySelectorAll<HTMLElement>('.bx-bb-stack > bx-step-card')];
+    expect(open.map((c) => c.style.getPropertyValue('--bx-sc-edge'))).toEqual([
+      'var(--bx-series-blue)',
+      'var(--bx-series-green)',
+      'var(--bx-series-violet)',
+    ]);
   });
 });
 
@@ -470,9 +629,8 @@ describe('BxBatchBand owner kinds (F-074-T01)', () => {
     [...el.querySelectorAll('ul.bx-bb-steps li')].map((li) => ({
       glyph: li.querySelector('.bx-bb-glyph')?.textContent?.trim() ?? null,
       hidden: li.querySelector('.bx-bb-glyph')?.getAttribute('aria-hidden') ?? null,
-      name:
-        li.querySelector('bx-icon svg')?.getAttribute('aria-label') ??
-        li.querySelector('.bx-bb-sr')?.textContent?.trim(),
+      // B-074-T01 (owner 2026-12-17): the name is the tick button's.
+      name: li.querySelector('.bx-bb-tick')?.getAttribute('aria-label'),
       owner: li.hasAttribute('data-owner'),
     }));
 
@@ -502,5 +660,179 @@ describe('BxBatchBand owner kinds (F-074-T01)', () => {
       'S-3: da fare, yours',
       'S-4: done, tuo da decidere',
     ]);
+  });
+});
+
+// F-033-T31: a band's own Stack toggle, only when the host asks and the band has cards to show.
+describe('BxBatchBand Stack toggle (F-033-T31)', () => {
+  const carded: BatchBandItem = {
+    ...batch,
+    steps: [{ id: 'S-1', state: 'todo', card: { id: 'S-1', title: 'Step' } }],
+  };
+  it('emits the batch id, says its state with aria-pressed and is named with the label', () => {
+    const { el, fixture } = make({ batch: carded, stackable: true, stacked: true });
+    const toggle = el.querySelector<HTMLButtonElement>('.bx-bb-stack-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.getAttribute('aria-label')).toBe('Stack Q1·7');
+    const got: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((id) => got.push(id));
+    toggle.click();
+    expect(got).toEqual(['q1-7']);
+  });
+  it('draws no toggle unless stackable, nor for a band without cards', () => {
+    expect(make({ batch: carded }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+    expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
+  });
+});
+
+// B-077-T02 (for 𖣂 NERV:B-458-T01): the band passes wrapMeta to its stacked cards; the default stays the ellipsis.
+describe('BxBatchBand wrapMeta (B-077-T02)', () => {
+  const steps = [
+    {
+      id: 'S-1',
+      state: 'todo' as const,
+      card: {
+        id: 'S-1',
+        title: 'One',
+        stateWord: 'code · to do',
+        meta: 'waits on a design · 1 h · ~12:00',
+      },
+    },
+  ];
+  const twoLine = (el: HTMLElement) =>
+    el.querySelector('.bx-bb-stack bx-step-card button.bx-sc-two') as HTMLElement;
+
+  it('keeps the cards ellipsis by default and wraps their meta when asked', () => {
+    const base = { batch: { ...batch, steps }, stacked: true };
+    expect(twoLine(make(base).el).hasAttribute('data-wrap-meta')).toBe(false);
+    expect(twoLine(make({ ...base, wrapMeta: true }).el).hasAttribute('data-wrap-meta')).toBe(true);
+  });
+});
+
+// F-033-T30 (found by 𖣂 NERV:F-181-T45): a host that drops the head's count word ("6/10", as the mock) still gets
+// "✓ 6 done" on the done fold: the fold says the step word.
+describe('BxBatchBand done fold word (F-033-T30)', () => {
+  it('says the step word "done" even with an empty count word', () => {
+    const steps = [
+      { id: 'S-1', state: 'done' as const, card: { id: 'S-1', title: 'One' } },
+      { id: 'S-2', state: 'todo' as const, card: { id: 'S-2', title: 'Two' } },
+    ];
+    const { el } = make({
+      batch: { ...batch, steps },
+      stacked: true,
+      doneLabel: '',
+      labels: { done: 'fatto' },
+    });
+    expect(el.querySelector('.bx-bb-stack bx-disclosure summary')?.textContent?.trim()).toBe(
+      '✓ 1 fatto',
+    );
+  });
+});
+
+// F-033-T30 (owner 2026-12-14 "try area"): a card's edge carries its category's pattern too, as the area's zone does;
+// the done fold's marker follows its words, as the mock.
+describe('BxBatchBand edge pattern and fold marker (F-033-T30)', () => {
+  it("passes the step's category pattern to its card, and folds with the marker at the end", () => {
+    const steps = [
+      { id: 'S-1', state: 'done' as const, card: { id: 'S-1', title: 'One' } },
+      {
+        id: 'S-2',
+        state: 'todo' as const,
+        card: { id: 'S-2', title: 'Two' },
+        category: { area: 'web', colorSlot: 'series-green' as const, pattern: 'stripe' as const },
+      },
+    ];
+    const { el } = make({ batch: { ...batch, steps }, stacked: true });
+    const card = el.querySelector('.bx-bb-stack > bx-step-card')!;
+    expect(card.getAttribute('data-edge-pattern')).toBe('stripe');
+    const summary = el.querySelector('.bx-bb-stack bx-disclosure summary')!;
+    expect(summary.lastElementChild?.classList.contains('bx-disclosure-chevron')).toBe(true);
+  });
+});
+
+// B-074-T01 and B-075-T01 (owner 2026-12-17 on 𖣂 NERV's river: "title on hover of tick, tick as link"): every tick is
+// the control itself, a button whose title and name are the step's full name, carry included; no text link beside it.
+describe('BxBatchBand ticks as links (B-074-T01, B-075-T01)', () => {
+  const every: BatchBandItem = {
+    ...batch,
+    steps: [
+      { id: 'S-1', state: 'done' },
+      { id: 'S-2', state: 'running' },
+      { id: 'S-3', state: 'todo' },
+      { id: 'S-4', state: 'todo', owner: true },
+      { id: 'S-5', state: 'todo', owner: 'do' },
+      { id: 'S-6', state: 'todo', owner: 'decide' },
+      { id: 'S-7', state: 'todo', waitsOnOwner: true },
+      { id: 'S-8', state: 'skipped', reason: 'context ran out' },
+      {
+        id: 'S-9',
+        state: 'skipped',
+        reason: 'needs an owner decision',
+        carriedTo: { id: 'a-21', label: 'A·21' },
+      },
+      { id: 'S-10', state: 'todo', carriedFrom: { id: 'b-17', label: 'B·17' } },
+    ],
+  };
+  const ticks = (el: HTMLElement) => [
+    ...el.querySelectorAll<HTMLButtonElement>('ul.bx-bb-steps li > button.bx-bb-tick'),
+  ];
+
+  it("makes every state's tick a button whose title and name are the step's full name", () => {
+    const { el } = make({ batch: every });
+    const t = ticks(el);
+    expect(t.length).toBe(10);
+    const names = [
+      'S-1: done',
+      'S-2: running',
+      'S-3: to do',
+      'S-4: to do, yours',
+      'S-5: to do, yours to do',
+      'S-6: to do, yours to decide',
+      'S-7: to do, waits on you',
+      'S-8: skipped, context ran out',
+      'S-9: skipped, needs an owner decision, carried to A·21',
+      'S-10: to do, carried from B·17',
+    ];
+    expect(t.map((b) => b.getAttribute('type'))).toEqual(Array(10).fill('button'));
+    expect(t.map((b) => b.getAttribute('title'))).toEqual(names);
+    expect(t.map((b) => b.getAttribute('aria-label'))).toEqual(names);
+    // The visuals inside say nothing more: the button's name is the one name.
+    for (const b of t) {
+      expect(b.querySelector('[role="img"], [aria-label]')).toBeNull();
+      expect(b.querySelector('.bx-bb-sr')).toBeNull();
+    }
+  });
+
+  it('a carried tick names its carry and emits stepOpen with the step; no text link and no itemSelect', () => {
+    const { el, fixture } = make({ batch: every });
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    const t = ticks(el);
+    t[8]!.click();
+    t[9]!.click();
+    t[0]!.click();
+    expect(opened).toEqual(['S-9', 'S-10', 'S-1']);
+    expect(el.querySelector('.bx-bb-carry')).toBeNull();
+    expect(el.querySelectorAll('ul.bx-bb-steps button').length).toBe(10);
+    expect('itemSelect' in fixture.componentInstance).toBe(false);
+    // The tick's words are in its title, never as text in the row.
+    expect(el.querySelector('ul.bx-bb-steps')!.textContent).not.toContain('B·17');
+  });
+
+  it('takes the carry words in Italian through its labels input', () => {
+    const { el } = make({
+      batch: every,
+      labels: {
+        todo: 'da fare',
+        skipped: 'saltato',
+        from: 'portato da',
+        to: 'portato a',
+      },
+    });
+    const t = ticks(el);
+    expect(t[8]!.getAttribute('title')).toBe(
+      'S-9: saltato, needs an owner decision, portato a A·21',
+    );
+    expect(t[9]!.getAttribute('aria-label')).toBe('S-10: da fare, portato da B·17');
   });
 });

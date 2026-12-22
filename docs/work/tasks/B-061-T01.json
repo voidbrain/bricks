@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-061-T01",
+  "parent": "B-061",
+  "title": "One rail label when now and a band's start coincide",
+  "goal": "One rail label when now and a band's start coincide",
+  "status": "implemented",
+  "acceptance": [
+    "One rail label when the now time and the first later row's time coincide; spec failing first",
+    "2026-12-14: implemented, specs first (batch-band, step-card and river specs; e2e 'river as the mock, second look' in every theme with axe). Catalogue River mock sample shows it; screenshots beside mock2-1440.png in NERV:F-181-T45. Waits on the next release after the owner's OK.",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 382,
+      "note": "implemented"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -4,10 +4,12 @@
   "parent": "B-026",
   "title": "Find why the eva primary button reads below contrast under load; fix with a failing test first",
   "goal": "The proposal surface's axe run passes on a loaded machine",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found 2026-12-10 (NERV Queue C batch 1): one color-contrast failure on the eva primary Send button in a full browser run under load; three passes alone",
-    "The cause is shown (for example colours read mid-transition) and fixed with a failing test first, or the reason it cannot recur is recorded"
+    "The cause is shown (for example colours read mid-transition) and fixed with a failing test first, or the reason it cannot recur is recorded",
+    "2026-12-15 (Queue BRK, branch queue/brk-1215): implemented, spec committed failing first (fa0d3a96, e2e/catalogue.spec.ts 'B-026-T01': right after the Send button is enabled it read opacity 0.65 with one transition running). Cause: bx-button faded opacity both ways (0.5 to 1 over 120 ms), so axe run at once after enabling read the eva primary button mid-fade, below contrast; a loaded machine widens the window. Fix: the transition sits on :disabled only, so a button fades into disabled and is at full opacity at once when enabled. The new spec and the proposal and owner check surface specs pass 3 of 3 locally.",
+    "2026-12-21, closed (closing sweep): #226 (CI run 48577421025), #459 (CI run 50234343882) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,10 +35,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-10",
-    "agentHours": 1
+    "agentHours": 0
   },
   "areas": [
     "library"
@@ -45,6 +47,14 @@
     {
       "pr": 226,
       "note": "Queue C batch 1, recorded"
+    },
+    {
+      "pr": 459,
+      "note": "PR (Queue BRK)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

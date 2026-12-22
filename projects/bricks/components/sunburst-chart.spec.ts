@@ -36,11 +36,11 @@ async function render() {
   const fixture = TestBed.createComponent(SunburstHost);
   await fixture.whenStable();
   const el: HTMLElement = fixture.nativeElement;
-  const arcs = () => [...el.querySelectorAll<SVGGElement>('g.datum')];
+  const arcs = () => [...el.querySelectorAll<SVGGElement>('g.bx-chart-datum')];
   const labels = () => arcs().map((a) => a.getAttribute('aria-label'));
-  const readout = () => el.querySelector('.readout')?.textContent?.trim() ?? null;
+  const readout = () => el.querySelector('.bx-chart-frame-readout')?.textContent?.trim() ?? null;
   const rows = () =>
-    [...el.querySelectorAll('table.data-table tbody tr')].map((r) =>
+    [...el.querySelectorAll('table.bx-chart-frame-data-table tbody tr')].map((r) =>
       [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()),
     );
   const key = async (target: Element, k: string) => {
@@ -99,7 +99,7 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     ]);
     expect(rows()[0]).toEqual(['Alpha', '6', '75 %']);
     expect(rows().at(-1)).toEqual(['Total', '8', '100 %']);
-    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('8 h');
+    expect(el.querySelector('text.bx-chart-centre-value')?.textContent?.trim()).toBe('8 h');
   });
 
   it('shows a label only where it fits; the rest read from the tooltip', async () => {
@@ -113,7 +113,7 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     });
     await fixture.whenStable();
     expect(
-      arcs().map((a) => a.querySelector('text.arc-label')?.textContent?.trim() ?? null),
+      arcs().map((a) => a.querySelector('text.bx-chart-arc-label')?.textContent?.trim() ?? null),
     ).toEqual(['Big', null]);
     expect(arcs()[1]!.querySelector('title')?.textContent).toBe(
       'A long name that cannot fit in a sliver: 1 h (1 %)',
@@ -139,7 +139,7 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
 
     await key(arcs()[0]!, 'Enter');
     expect(labels()[0]).toBe('Alpha › Frontend: 4 h (66.7 %)');
-    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('6 h');
+    expect(el.querySelector('text.bx-chart-centre-value')?.textContent?.trim()).toBe('6 h');
     expect(document.activeElement).toBe(arcs()[0]);
     // a leaf does not zoom
     await key(arcs()[3]!, 'Enter');
@@ -151,10 +151,10 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
 
   it('zooms out from the centre button, named in the given language', async () => {
     const { fixture, el, arcs, labels } = await render();
-    expect(el.querySelector('g.centre[role="button"]')).toBeNull();
+    expect(el.querySelector('g.bx-chart-centre[role="button"]')).toBeNull();
     arcs()[0]!.dispatchEvent(new MouseEvent('click'));
     await fixture.whenStable();
-    const centre = el.querySelector<SVGGElement>('g.centre[role="button"]')!;
+    const centre = el.querySelector<SVGGElement>('g.bx-chart-centre[role="button"]')!;
     expect(centre.getAttribute('aria-label')).toBe('Indietro: Solution');
     centre.dispatchEvent(new MouseEvent('click'));
     await fixture.whenStable();
@@ -170,8 +170,8 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     arcs()[0]!.dispatchEvent(new MouseEvent('click'));
     await fixture.whenStable();
     expect(readout()).toBe('');
-    expect(document.activeElement).toBe(el.querySelector('g.centre'));
-    el.querySelector('g.centre')!.dispatchEvent(new MouseEvent('click'));
+    expect(document.activeElement).toBe(el.querySelector('g.bx-chart-centre'));
+    el.querySelector('g.bx-chart-centre')!.dispatchEvent(new MouseEvent('click'));
     await fixture.whenStable();
     expect(readout()).toBe('');
 
@@ -185,11 +185,11 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
 
   it('a long legend label wraps left-aligned and its value never breaks (B-017-T01)', async () => {
     const { el } = await render();
-    const btn = el.querySelector<HTMLElement>('.legend-btn')!;
+    const btn = el.querySelector<HTMLElement>('.bx-chart-frame-legend-btn')!;
     expect(getComputedStyle(btn).textAlign).toBe('start');
-    expect(getComputedStyle(el.querySelector<HTMLElement>('.legend-detail')!).whiteSpace).toBe(
-      'nowrap',
-    );
+    expect(
+      getComputedStyle(el.querySelector<HTMLElement>('.bx-chart-frame-legend-detail')!).whiteSpace,
+    ).toBe('nowrap');
   });
 
   it('renders labels as text, never markup, and shows the empty state', async () => {
@@ -200,7 +200,7 @@ describe('bx-sunburst-chart (F-020-T01)', () => {
     });
     await fixture.whenStable();
     expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('g.datum')?.getAttribute('aria-label')).toContain('<img');
+    expect(el.querySelector('g.bx-chart-datum')?.getAttribute('aria-label')).toContain('<img');
     fixture.componentInstance.data.set(null);
     await fixture.whenStable();
     expect(el.querySelector('svg')).toBeNull();
@@ -223,7 +223,8 @@ describe('a branch colour chosen by the consumer (F-027-T01)', () => {
     });
     await fixture.whenStable();
     const fill = (label: string) =>
-      el.querySelector<SVGPathElement>(`g.datum[aria-label^="${label}:"] path`)?.style.fill ?? '';
+      el.querySelector<SVGPathElement>(`g.bx-chart-datum[aria-label^="${label}:"] path`)?.style
+        .fill ?? '';
     expect(fill('Beta')).toContain('--bx-series-violet');
     expect(fill('Alpha')).toContain('--bx-series-green');
     expect(fill('Alpha › Frontend')).toContain('--bx-series-green');
@@ -253,7 +254,8 @@ describe('zoomed-in branch colours and interactive legend (F-028-T01, F-028-T02)
     });
     await fixture.whenStable();
     const fill = (label: string) =>
-      el.querySelector<SVGPathElement>(`g.datum[aria-label^="${label}:"] path`)?.style.fill ?? '';
+      el.querySelector<SVGPathElement>(`g.bx-chart-datum[aria-label^="${label}:"] path`)?.style
+        .fill ?? '';
     // Unzoomed: Alpha and its children share Alpha's orange tone
     expect(fill('Alpha')).toContain('--bx-series-orange');
     expect(fill('Alpha › Frontend')).toContain('--bx-series-orange');
@@ -265,7 +267,7 @@ describe('zoomed-in branch colours and interactive legend (F-028-T01, F-028-T02)
     expect(fill('Alpha › Frontend')).toContain('--bx-series-blue');
     expect(fill('Alpha › Frontend › F-001')).toContain('--bx-series-blue');
     expect(fill('Alpha › Backend')).not.toBe(fill('Alpha › Frontend'));
-    const legendLabels = [...el.querySelectorAll('.legend-label')].map((n) =>
+    const legendLabels = [...el.querySelectorAll('.bx-chart-frame-legend-label')].map((n) =>
       n.textContent?.trim(),
     );
     expect(legendLabels).toEqual(['Frontend', 'Backend']);
@@ -273,7 +275,7 @@ describe('zoomed-in branch colours and interactive legend (F-028-T01, F-028-T02)
 
   it('toggles branches on and off from the interactive legend', async () => {
     const { fixture, el, labels } = await render();
-    const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.legend-btn')];
+    const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.bx-chart-frame-legend-btn')];
     expect(buttons().length).toBe(2);
     expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('true');
 
@@ -281,14 +283,14 @@ describe('zoomed-in branch colours and interactive legend (F-028-T01, F-028-T02)
     buttons()[0]!.click();
     await fixture.whenStable();
     expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('false');
-    expect(buttons()[0]!.classList.contains('legend-hidden')).toBe(true);
+    expect(buttons()[0]!.classList.contains('bx-chart-frame-legend-hidden')).toBe(true);
     expect(labels()).toEqual(['Beta: 2 h (100 %)']);
-    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('2 h');
+    expect(el.querySelector('text.bx-chart-centre-value')?.textContent?.trim()).toBe('2 h');
 
     // Re-enable Alpha -> restored
     buttons()[0]!.click();
     await fixture.whenStable();
     expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('true');
-    expect(el.querySelector('text.centre-value')?.textContent?.trim()).toBe('8 h');
+    expect(el.querySelector('text.bx-chart-centre-value')?.textContent?.trim()).toBe('8 h');
   });
 });

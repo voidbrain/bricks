@@ -4,18 +4,24 @@
   "parent": "F-037",
   "title": "bx-terminal: a themed terminal view",
   "goal": "NERV shows a real terminal in its own look",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Demand: 𖣂 NERV F-174-T02 and F-174-T03 (web terminals design, docs/decisions/web-terminals.md in NERV, proposed 2026-12-09); owner 2026-12-03: \"part of the porting of herdr, with windows with magnetic borders\"",
     "bx-terminal wraps a terminal emulator (xterm.js, a new dependency named in CHANGELOG): output bytes come in through an input or a write method; typed keys, pastes and the size in columns and rows go out as outputs; no socket, HTTP or storage inside",
     "Colours, font and cursor from semantic tokens in every theme (the ANSI palette as component tokens); it refits on resize; it has an accessible name and the screen-reader mode of the emulator",
     "A failing spec first: bytes written appear, a key and a paste are emitted, a resize emits the new size",
-    "In the catalogue in every theme; axe clean; usable at 320 px"
+    "In the catalogue in every theme; axe clean; usable at 320 px",
+    "2026-12-14: implemented in #416 (branch feat/f-044-t04-t05-table-cells) (queue B), spec committed failing first (bytes written appear, a key and a paste are emitted, a resize emits the size): `bx-terminal` on `@xterm/xterm` 6 and `@xterm/addon-fit` (MIT, `check:licences` passes; lazy chunk, so the catalogue's first bundle stays under budget), 21 `--bx-terminal-*` tokens, `styles/terminal.css`; catalogue Terminal demo in every theme (coloured output, keys echoed by the host); browser test (output, theme background, typing, axe in every theme); CHANGELOG; STYLE-GUIDE rows. The design it serves (𖣂 NERV docs/decisions/web-terminals.md) is still proposed; nothing here depends on its open questions (pty, gate, redaction)",
+    "2026-12-15: review of #416. Assumption (cheap to undo before release): `@xterm/xterm` and `@xterm/addon-fit` are optional peerDependencies (peerDependenciesMeta) rather than dependencies, so apps without the terminal install nothing; `bricks.css` no longer imports `styles/terminal.css`, an app using `bx-terminal` installs both packages and imports it (README, STYLE-GUIDE row, catalogue hint, changelog); the catalogue imports it in angular.json. The colours now follow a theme, mode or accent change, and `write()` rejects when the terminal is destroyed before xterm loads (changed in the re-check below)",
+    "2026-12-15: re-check of #416: a consumer without xterm could not build, because esbuild resolves the lazy import of `@xterm/xterm` inside `@voidbrain/bricks/components`. `bx-terminal` moved to its own entry point `@voidbrain/bricks/terminal` (projects/bricks/terminal/, listed in the library's package.json exports, which the Angular library builder reads; no ng-package.json in this repository); `components` holds no xterm reference. `npm run test:consumer` (CI, after the build), committed failing first: the packed package bundles `@voidbrain/bricks/components` with esbuild in a project without xterm, and `@voidbrain/bricks/terminal` with it. Deliberate change of the earlier review fix: `write()` and `resize()` now settle without effect (never reject) when destroyed before xterm loads, because a rejection made every fire-and-forget `void write()` (the catalogue's own demo) an unhandled error",
+    "2026-12-17 (coordinator, landing #416): #481 had made xterm a `dependencies` entry; #416's reviewed design wins: optional peers and the `@voidbrain/bricks/terminal` entry. The merge drops #481's dependencies, its allowedNonPeerDependencies and its changelog fragment (the terminal fragment says it). A host installs xterm when it first uses bx-terminal (NERV:F-174-T02/T03).",
+    "2026-12-21, closed (closing sweep): #189 (CI run 48234356059), #481 (CI run 50135601136), #416 (CI run 50230674113) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
     "projects/bricks/components/**",
     "projects/bricks/styles/**",
+    "projects/bricks/terminal/**",
     "docs/STYLE-GUIDE.md",
     "docs/work/records/F-037.md",
     "CHANGELOG.md",
@@ -38,10 +44,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 2.5 h to 1.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-09 at agent speed. Not a measurement. Re-estimated 2026-12-13 from 2.5 h to 1.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and new-component steps took about half to two thirds of their baseline (F-014-T03, F-020-T01, F-022-T01, F-023-T01, F-026-T01, F-017-T07, F-017-T09). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
@@ -53,6 +59,18 @@
     {
       "pr": 189,
       "note": "recorded"
+    },
+    {
+      "pr": 481,
+      "note": "dependency"
+    },
+    {
+      "pr": 416,
+      "note": "implementation"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

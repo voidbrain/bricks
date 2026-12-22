@@ -37,9 +37,9 @@ const ICON: Record<ToastTone, IconName> = {
   },
   imports: [BxIcon],
   template: `
-    <bx-icon class="icon" [name]="icon()" />
-    <span class="message">{{ message() }}</span>
-    <button type="button" class="dismiss" [attr.aria-label]="dismissLabel()" (click)="dismiss()">
+    <bx-icon class="bx-toast-icon" [name]="icon()" />
+    <span class="bx-toast-message">{{ message() }}</span>
+    <button type="button" class="bx-toast-dismiss" [attr.aria-label]="dismissLabel()" (click)="dismiss()">
       <bx-icon name="close" />
     </button>
   `,
@@ -71,15 +71,15 @@ const ICON: Record<ToastTone, IconName> = {
     :host([data-tone='danger']) {
       --tone: var(--bx-danger);
     }
-    .icon {
+    .bx-toast-icon {
       color: var(--tone);
     }
-    .message {
+    .bx-toast-message {
       flex: 1 1 auto;
       min-inline-size: 0;
       overflow-wrap: anywhere;
     }
-    .dismiss {
+    .bx-toast-dismiss {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -92,7 +92,7 @@ const ICON: Record<ToastTone, IconName> = {
       color: var(--bx-text-muted);
       cursor: pointer;
     }
-    .dismiss:hover {
+    .bx-toast-dismiss:hover {
       color: var(--bx-text);
     }
     @keyframes bx-toast-in {

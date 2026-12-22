@@ -148,7 +148,7 @@ describe('BxTabs (F-003-T02)', () => {
     expect(tab('status').tabIndex).toBe(-1);
     expect(panel('queue').hidden).toBe(false);
     expect(panel('status').hidden).toBe(true);
-    expect(el.querySelector('.tablist')!.getAttribute('aria-label')).toBe('Relay views');
+    expect(el.querySelector('.bx-tabs-tablist')!.getAttribute('aria-label')).toBe('Relay views');
   });
 
   it('clicking the selected tab or a disabled one emits nothing', () => {

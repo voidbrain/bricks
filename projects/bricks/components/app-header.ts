@@ -16,21 +16,21 @@ export interface AppHeaderLink {
 @Component({
   selector: 'bx-app-header',
   template: `
-    <header class="bar" part="bar">
+    <header class="bx-app-header-bar" part="bar">
       <a
-        class="brand"
+        class="bx-app-header-brand"
         part="brand"
         [href]="brand().href"
         [attr.aria-current]="current() === brand().id ? 'page' : null"
         (click)="select($event, brand())"
         >{{ brand().label }}</a
       >
-      <nav class="nav" [attr.aria-label]="label()">
-        <ul class="links">
+      <nav class="bx-app-header-nav" [attr.aria-label]="label()">
+        <ul class="bx-app-header-links">
           @for (link of links(); track link.id) {
             <li>
               <a
-                class="link"
+                class="bx-app-header-link"
                 part="link"
                 [href]="link.href"
                 [attr.aria-current]="current() === link.id ? 'page' : null"
@@ -47,7 +47,7 @@ export interface AppHeaderLink {
     :host {
       display: block;
     }
-    .bar {
+    .bx-app-header-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -57,13 +57,13 @@ export interface AppHeaderLink {
       border-block-end: var(--bx-line-width) solid var(--bx-app-header-border);
       background: var(--bx-app-header-bg);
     }
-    .brand {
+    .bx-app-header-brand {
       color: var(--bx-accent);
       font-size: var(--bx-font-size-xl);
       font-weight: var(--bx-font-weight-bold);
       text-decoration: none;
     }
-    .links {
+    .bx-app-header-links {
       display: flex;
       flex-wrap: wrap;
       gap: var(--bx-app-header-gap);
@@ -71,16 +71,16 @@ export interface AppHeaderLink {
       padding: 0;
       list-style: none;
     }
-    .link {
+    .bx-app-header-link {
       color: var(--bx-accent);
       text-underline-offset: 0.2em;
     }
-    .link[aria-current='page'] {
+    .bx-app-header-link[aria-current='page'] {
       font-weight: var(--bx-font-weight-bold);
       text-decoration-thickness: 2px;
     }
-    .brand,
-    .link {
+    .bx-app-header-brand,
+    .bx-app-header-link {
       display: inline-block;
       min-block-size: 24px;
       line-height: 24px;

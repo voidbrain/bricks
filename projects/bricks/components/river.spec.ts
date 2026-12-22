@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
+import { iconPaths } from '@voidbrain/bricks/foundations';
 import { BxBatchBand } from './batch-band';
 import { GANTT_ZOOMS } from './gantt';
 import {
@@ -315,7 +316,8 @@ describe('BxRiver', () => {
     expect(bands.length).toBe(batches.length);
     for (const text of bands) {
       expect(text).toMatch(/\d+\/10 fatti/);
-      expect(text).toMatch(/\d+ h rimaste/);
+      // F-033-T28 (deliberate change): a past band (a1) leaves out hours left.
+      if (!text.includes('A1')) expect(text).toMatch(/\d+ h rimaste/);
       expect(text).not.toContain('h left');
     }
     expect(el.textContent).toContain('in corso');
@@ -380,11 +382,12 @@ describe('BxRiver', () => {
     expect(rows.map((r) => r.getAttribute('data-train-id'))).toEqual(['t4']);
     expect(flat(rows[0]!.querySelector('.bx-rv-train-head'))).toBe('Train 4 running');
     const cells = [...rows[0]!.querySelectorAll('.bx-rv-pr')];
+    // F-033-T36 (deliberate change): a middle dot before the state word, as NERV's mock.
     // B-055-T01 (deliberate change): a PR link also says, to screen readers, that it opens in a new tab.
     expect(cells.map((c) => flat(c))).toEqual([
-      '#14 opens in a new tab passed',
-      '#15 failed',
-      '#16 waiting',
+      '#14 opens in a new tab · passed',
+      '#15 · failed',
+      '#16 · waiting',
     ]);
     expect(cells.map((c) => c.getAttribute('data-state'))).toEqual(['passed', 'failed', 'waiting']);
     expect(cells[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/14');
@@ -417,6 +420,20 @@ describe('BxRiver', () => {
     fixture.detectChanges();
     expect(opened).toEqual([trains[2]]);
     expect(row.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  // F-033-T37 (for 𖣂 NERV:B-356-T01): when the host's train panel closes, focus goes back to the train's head.
+  it('focusTrain puts focus back on a train head, landing or landed', () => {
+    const { fixture, el } = make({ batches: trainBatches, trains });
+    const river = fixture.componentInstance;
+    river.focusTrain('t4');
+    expect(document.activeElement).toBe(
+      el.querySelector('[data-train-id="t4"] button.bx-rv-train-open'),
+    );
+    river.focusTrain('t3');
+    expect(document.activeElement).toBe(
+      el.querySelector('[data-train-id="t3"] button.bx-rv-past-row'),
+    );
   });
 
   it('opens every PR link in a new tab, and says so to screen readers', () => {
@@ -470,6 +487,76 @@ describe('BxRiver', () => {
     expect(ids(past.querySelector(':scope > .bx-rv-cols')!)).toEqual(['p0']);
   });
 
+  // F-033-T28 (found by 𖣂 NERV:F-181-T31): a past batch in no train goes under a day line for its day, in time
+  // order among the train groups; a past band leaves out hours left.
+  it('puts a past batch with no train under a day line for its day, in time order among the trains', () => {
+    const at = (d: number, h: number) => Date.UTC(2026, 11, d, h);
+    const landedAt: Record<string, number> = { t1: at(9, 10), t2: at(9, 14), t3: at(10, 10) };
+    const timed: readonly RiverTrain[] = trains.map((t) =>
+      landedAt[t.id] ? { ...t, at: landedAt[t.id] } : t,
+    );
+    const { el } = make({
+      trains: timed,
+      batches: [
+        ...trainBatches,
+        { ...batch('q1', 'Queue A', 'past'), day: 'Mon 8 Dec', start: at(8, 9) },
+        { ...batch('q2', 'Queue B', 'past'), day: 'Tue 9 Dec', start: at(9, 12) },
+        { ...batch('q3', 'Queue A', 'past'), day: 'Tue 9 Dec', start: at(9, 13) },
+        { ...batch('q4', 'Queue A', 'past'), day: 'Wed 10 Dec', start: at(10, 23) },
+      ],
+    });
+    const past = el.querySelector('[data-zone="past"]')!;
+    const sequence = [...past.querySelectorAll('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')].map(
+      (n) => n.getAttribute('data-train-id') ?? (ids(n).join(' ') || flat(n)),
+    );
+    expect(sequence).toEqual([
+      'Mon 8 Dec',
+      'q1',
+      'Tue 9 Dec',
+      't1',
+      // The group draws its bands by queue column: q3 (Queue A) before q2 (Queue B).
+      'q3 q2',
+      't2',
+      'Wed 10 Dec',
+      't3',
+      'q4',
+    ]);
+    const day = past.querySelector('.bx-rv-past-day')!;
+    expect(day.getAttribute('role')).toBe('group');
+    expect(day.getAttribute('aria-label')).toBe('Mon 8 Dec');
+    // Coordinator's visual check of #430: its own heading, so it never reads as the train row above's content.
+    expect(flat(day.querySelector('.bx-rv-past-loose'))).toBe('Not in a train');
+    const it = make({
+      batches: [{ ...batch('q9', 'Queue A', 'past'), day: 'Mon 8 Dec' }],
+      labels: { pastLoose: 'Fuori dai treni' },
+    }).el;
+    expect(flat(it.querySelector('.bx-rv-past-loose'))).toBe('Fuori dai treni');
+    // q2 and q3 sit in their queues' columns; a batch with no day stays in the zone's own columns.
+    const tue = past.querySelectorAll('.bx-rv-past-day')[1]!;
+    expect(ids(tue.querySelectorAll('.bx-rv-col')[1]!)).toEqual(['q2']);
+    expect(ids(past.querySelector(':scope > .bx-rv-cols')!)).toEqual(['p0']);
+  });
+
+  it('places a past batch with no train after the trains of its day when the trains give no time', () => {
+    const { el } = make({
+      trains,
+      batches: [...trainBatches, { ...batch('q2', 'Queue B', 'past'), day: 'Tue 9 Dec' }],
+    });
+    const past = el.querySelector('[data-zone="past"]')!;
+    const sequence = [...past.querySelectorAll('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')].map(
+      (n) => n.getAttribute('data-train-id') ?? (ids(n).join(' ') || flat(n)),
+    );
+    expect(sequence).toEqual(['Tue 9 Dec', 't1', 't2', 'q2', 'Wed 10 Dec', 't3']);
+  });
+
+  it('leaves hours left out of a past band', () => {
+    const { el } = make({ batches: trainBatches, trains });
+    const band = el.querySelector('[data-zone="past"] [data-batch-id="p0"]')!;
+    expect(band.textContent).toContain('10/10 done');
+    expect(band.textContent).not.toContain('h left');
+    expect(el.querySelector('[data-batch-id="a2"]')?.textContent).toContain('8 h left');
+  });
+
   it('draws no Landing zone without trains, and takes its words from labels', () => {
     expect(make().el.querySelector('[data-zone="landing"]')).toBeNull();
     const { el } = make({
@@ -481,9 +568,9 @@ describe('BxRiver', () => {
     expect(landing.getAttribute('aria-label')).toBe('Atterraggio');
     expect(flat(landing.querySelector('.bx-rv-zone-label'))).toBe('Atterraggio');
     expect([...landing.querySelectorAll('.bx-rv-pr')].map((c) => flat(c))).toEqual([
-      '#14 opens in a new tab passed',
-      '#15 fallito',
-      '#16 in attesa',
+      '#14 opens in a new tab · passed',
+      '#15 · fallito',
+      '#16 · in attesa',
     ]);
   });
 
@@ -685,6 +772,50 @@ describe('BxRiver', () => {
       '1 di 3 uniti',
     );
   });
+  // F-033-T40: the CI jobs as a segmented meter beside the merged-PRs meter.
+  it('shows the CI jobs in a segmented meter beside the merged meter, with words from the host', () => {
+    const jobs = [
+      { name: 'lint', state: 'passed' },
+      { name: 'unit', state: 'passed' },
+      { name: 'e2e', state: 'running' },
+      { name: 'build', state: 'queued' },
+    ] as const;
+    const t = trains.map((x) => (x.landed ? x : { ...x, jobs }));
+    const { el } = make({ batches: trainBatches, trains: t });
+    const row = el.querySelector('[data-zone="landing"] .bx-rv-train')!;
+    const meters = row.querySelectorAll('bx-meter');
+    expect(meters.length).toBe(2);
+    expect(meters[0]!.getAttribute('aria-label')).toBe('1 of 3 merged');
+    const ci = row.querySelector('bx-meter.bx-rv-train-jobs')!;
+    expect(ci.getAttribute('role')).toBe('meter');
+    expect(ci.getAttribute('aria-valuemin')).toBe('0');
+    expect(ci.getAttribute('aria-valuemax')).toBe('4');
+    expect(ci.getAttribute('aria-valuenow')).toBe('2');
+    expect(ci.getAttribute('aria-label')).toBe('2/4 done · running: e2e');
+    expect(
+      Array.from(ci.querySelectorAll('.bx-meter-seg')).map((s) => s.getAttribute('data-state')),
+    ).toEqual(['ok', 'ok', 'running', 'neutral']);
+
+    const failed = trains.map((x) =>
+      x.landed ? x : { ...x, jobs: [jobs[0], { name: 'unit', state: 'failed' }] as const },
+    );
+    const f = make({
+      batches: trainBatches,
+      trains: failed,
+      labels: {
+        jobsDone: '{done}/{total} fatti',
+        jobsFailed: 'fallito: {job}',
+      },
+    }).el;
+    expect(f.querySelector('bx-meter.bx-rv-train-jobs')?.getAttribute('aria-label')).toBe(
+      '1/2 fatti · fallito: unit',
+    );
+    expect(f.querySelector('bx-meter.bx-rv-train-jobs .bx-meter-cross')).not.toBeNull();
+    // No jobs, no CI meter.
+    expect(
+      make({ batches: trainBatches, trains }).el.querySelector('.bx-rv-train-jobs'),
+    ).toBeNull();
+  });
   // F-033-T27: NERV's mock (docs/design/river-v2/mock2-1440.png, Landing zone).
   it('heads the zone with the train and its merged count, the train with started and expected time, the meter optional', () => {
     const t = trains.map((x) =>
@@ -758,28 +889,38 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     expect(starts[0]!.textContent).toContain('starts tomorrow 01:00');
   });
 
-  it('a Stack toggle per queue head emits stackToggle; stacked (all or a list) passes the stacked look', () => {
-    const { fixture, el } = make();
-    const toggled: string[] = [];
-    fixture.componentInstance.stackToggle.subscribe((q) => toggled.push(q));
-    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.bx-rv-head button.bx-rv-stack')];
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
-    expect(buttons[0]!.textContent?.trim()).toBe('Stack');
-    expect(buttons[1]!.getAttribute('aria-label')).toBe('Stack Queue B');
-    buttons[1]!.click();
-    expect(toggled).toEqual(['Queue B']);
+  // F-033-T31 (deliberate change, owner 2026-12-14): the toggle moved from the queue heads to each band, and `stacked`
+  // lists batch ids.
+  it('stacked (all or a list of batch ids) passes the stacked look', () => {
+    const { fixture } = make();
     const stackedOf = () =>
       fixture.debugElement
         .queryAll(By.directive(BxBatchBand))
         .filter((d) => (d.componentInstance as BxBatchBand).stacked())
         .map((d) => d.nativeElement.getAttribute('data-batch-id'));
-    fixture.componentRef.setInput('stacked', ['Queue B']);
+    expect(stackedOf()).toEqual([]);
+    fixture.componentRef.setInput('stacked', ['b1', 'b2']);
     fixture.detectChanges();
-    expect(buttons[1]!.getAttribute('aria-pressed')).toBe('true');
     expect(stackedOf()).toEqual(['b1', 'b2']);
     fixture.componentRef.setInput('stacked', true);
     fixture.detectChanges();
     expect(stackedOf().length).toBe(batches.length);
+  });
+
+  // F-033-T45 (owner 2026-12-19, "keep the band notes").
+  it('stackedNote keeps the note on every stacked band, off by default', () => {
+    const card = { id: 'S-4', title: 'Write the guide', stateWord: 'to do' };
+    const withNote = batches.map((b) =>
+      b.id === 'b1'
+        ? { ...b, note: 'waiting for review', steps: [{ id: 'S-4', state: 'todo' as const, card }] }
+        : b,
+    );
+    const noteOf = (el: HTMLElement) =>
+      el.querySelector('[data-batch-id="b1"] .bx-bb-note')?.textContent?.trim() ?? null;
+    expect(noteOf(make({ batches: withNote, stacked: true }).el)).toBeNull();
+    expect(noteOf(make({ batches: withNote, stacked: true, stackedNote: true }).el)).toBe(
+      'waiting for review',
+    );
   });
 
   it("passes a stacked band's step card click on as stepOpen with the card's id (B-041)", () => {
@@ -904,13 +1045,13 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     // B-040 (deliberate change): the lines are the shared dependency-line part's (lit, not data-strong)
     const lines = () => [...el.querySelectorAll('.bx-wg-line')];
     expect(lines().length).toBe(5);
-    expect(lines().filter((l) => l.classList.contains('lit'))).toEqual([]);
+    expect(lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'))).toEqual([]);
     expect(el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]').length).toBe(1);
     (el.querySelector('[data-batch-id="b1"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
     fixture.detectChanges();
     expect(lines().length).toBe(5);
-    const strong = lines().filter((l) => l.classList.contains('lit'));
+    const strong = lines().filter((l) => l.classList.contains('bx-dependency-lines-lit'));
     expect(strong.map((l) => l.getAttribute('data-edge-kind'))).toEqual(['needs', 'waits']);
   });
 
@@ -966,7 +1107,7 @@ describe('BxRiver dependency lines (B-040)', () => {
     (el.querySelector('[data-batch-id="a2"] button') as HTMLButtonElement).click();
     fixture.detectChanges();
     fixture.detectChanges();
-    const lit = [...el.querySelectorAll('.bx-wg-line.lit')];
+    const lit = [...el.querySelectorAll('.bx-wg-line.bx-dependency-lines-lit')];
     expect(lit.map((l) => l.getAttribute('data-line'))).toEqual(['a2->b1', 'a2->a3']);
     expect(lit.map((l) => l.getAttribute('data-role'))).toEqual(['waits', 'waits']);
   });
@@ -1093,7 +1234,9 @@ describe('BxRiver what-if', () => {
 });
 
 describe('BxRiver skipped and carried steps (F-033-T14)', () => {
-  it('a band step carried from an earlier batch emits itemSelect from the river with both ids, words passed through', () => {
+  // B-075-T01: requirement changed by the owner 2026-12-17 ("title on hover of tick, tick as link"): no "from"/"to"
+  // text link and no itemSelect; the carried tick names its carry and emits stepOpen, which the river passes on.
+  it('a band step carried from an earlier batch names its carry on its tick and emits stepOpen from the river', () => {
     const carried: readonly RiverBatch[] = [
       {
         ...batch('a1', 'Queue A', 'past'),
@@ -1109,14 +1252,18 @@ describe('BxRiver skipped and carried steps (F-033-T14)', () => {
     const { fixture, el } = make({
       queues: ['Queue A'],
       batches: carried,
-      labels: { band: { from: 'da', to: 'a' } },
+      labels: { band: { from: 'portato da', to: 'portato a' } },
     });
-    const selected: unknown[] = [];
-    fixture.componentInstance.itemSelect.subscribe((e) => selected.push(e));
-    const links = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-carry')];
-    expect(links.map((b) => b.textContent!.trim())).toEqual(['a A2', 'da A1']);
-    links[1]!.click();
-    expect(selected).toEqual([{ step: 'S-1', batch: 'a1' }]);
+    const opened: string[] = [];
+    fixture.componentInstance.stepOpen.subscribe((id) => opened.push(id));
+    const ticks = [...el.querySelectorAll<HTMLButtonElement>('bx-batch-band button.bx-bb-tick')];
+    expect(ticks.map((b) => b.getAttribute('title'))).toEqual([
+      'S-1: skipped, context, portato a A2',
+      'S-1: to do, portato da A1',
+    ]);
+    expect(el.querySelector('.bx-bb-carry')).toBeNull();
+    ticks[1]!.click();
+    expect(opened).toEqual(['S-1']);
   });
 });
 
@@ -1127,7 +1274,8 @@ describe('BxRiver queue heads (B-035-T01)', () => {
     const heads = [...el.querySelectorAll('.bx-rv-head')].map((h) =>
       h.textContent?.replace(/\s+/g, ' ').trim(),
     );
-    expect(heads).toEqual(['Queue A Stack', 'Queue B starts 01:00 Stack']);
+    // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on the heads.
+    expect(heads).toEqual(['Queue A', 'Queue B starts 01:00']);
   });
 });
 
@@ -1373,8 +1521,8 @@ describe('BxRiver train jobs, reruns, expected merge time and PR cells (F-033-T1
     );
     const prs = [...train.querySelectorAll('.bx-rv-pr')];
     expect(prs.map((p) => flat(p))).toEqual([
-      '📡 Relay #144 opens in a new tab Wire the packet parser passed',
-      '🛰 Beacon #88 Calibrate the sweep running',
+      '📡 Relay #144 opens in a new tab Wire the packet parser · passed',
+      '🛰 Beacon #88 Calibrate the sweep · running',
     ]);
     expect(prs[0]!.querySelector('.bx-rv-pr-mark')?.getAttribute('aria-hidden')).toBe('true');
     expect(prs[0]!.querySelector('a')?.getAttribute('href')).toBe('https://example.test/pr/144');
@@ -1536,8 +1684,8 @@ describe('BxRiver past by train (F-033-T19)', () => {
     expect(row.getAttribute('aria-expanded')).toBe('true');
     const group = el.querySelector('[data-zone="past"] [data-train-id="l2"]')!;
     expect([...group.querySelectorAll('.bx-rv-pr')].map((c) => flat(c))).toEqual([
-      '#1469 passed',
-      '#1470 Queue heads passed',
+      '#1469 · passed',
+      '#1470 Queue heads · passed',
     ]);
     expect(ids(group)).toEqual(['p1']);
     row.click();
@@ -1661,7 +1809,8 @@ describe('BxRiver queue heads as the mock (F-033-T21)', () => {
     });
     const heads = [...el.querySelectorAll('.bx-rv-head')];
     expect(flat(heads[0]!.querySelector('.bx-rv-head-meta'))).toBe('claude');
-    expect(heads.map((h) => flat(h))).toEqual(['Queue A claude Stack ⋯', 'Queue B Stack ⋯']);
+    // F-033-T31 (deliberate change, owner 2026-12-14): no Stack on the heads.
+    expect(heads.map((h) => flat(h))).toEqual(['Queue A claude ⋯', 'Queue B ⋯']);
     const menus: { id: string; x: number; y: number }[] = [];
     fixture.componentInstance.queueMenu.subscribe((m) => menus.push(m));
     const more = heads[0]!.querySelector<HTMLButtonElement>('button.bx-rv-more')!;
@@ -1802,6 +1951,221 @@ describe('BxRiver pool flow (F-033-T22)', () => {
         (c) => c.classList.contains('bx-rv-blocked') || c.classList.contains('bx-rv-parked'),
       ),
     ).toEqual([true, true]);
+  });
+});
+
+// F-033-T31 (owner 2026-12-14 on NERV's River: "in river stack expands all the cards in the column. remove col stack,
+// add button each card. stack all is ok."): no Stack on the queue heads; each band has its own toggle.
+describe('BxRiver Stack per band (F-033-T31)', () => {
+  it('draws no Stack on the queue heads and one toggle per band, which emits its batch id', () => {
+    const carded = batches.map((b) => ({
+      ...b,
+      steps: [
+        { id: `${b.id}-s`, state: 'todo' as const, card: { id: `${b.id}-s`, title: 'Step' } },
+      ],
+    }));
+    const { fixture, el } = make({ batches: carded, stacked: ['b1'] });
+    expect(el.querySelectorAll('.bx-rv-head button.bx-rv-stack').length).toBe(0);
+    const toggles = [
+      ...el.querySelectorAll<HTMLButtonElement>('bx-batch-band .bx-bb-stack-toggle'),
+    ];
+    const ids = toggles.map((t) => t.closest('bx-batch-band')!.getAttribute('data-batch-id'));
+    expect(ids).toContain('b1');
+    const b1 = toggles[ids.indexOf('b1')]!;
+    expect(b1.getAttribute('aria-pressed')).toBe('true');
+    expect(b1.getAttribute('aria-label')).toBe('Stack B1');
+    expect(toggles[ids.indexOf('a2')]!.getAttribute('aria-pressed')).toBe('false');
+    const toggled: string[] = [];
+    fixture.componentInstance.stackToggle.subscribe((q) => toggled.push(q));
+    toggles[ids.indexOf('a2')]!.click();
+    expect(toggled).toEqual(['a2']);
+  });
+});
+
+// B-061 (owner 2026-12-14 on NERV's River, "now is doubled"): with no running band, the now time and the first later
+// band's start at the same time drew two labels on the rail, one over the other.
+describe('BxRiver time rail, now beside a start at the same time (B-061)', () => {
+  it('draws one label when they coincide', () => {
+    const queued = (id: string, q: string, at: number, time: string): RiverBatch => ({
+      ...batch(id, q, 'queued'),
+      start: at,
+      time,
+    });
+    const { el } = make({
+      batches: [
+        queued('a1', 'Queue A', Date.UTC(2026, 11, 14, 18, 11), '18:11'),
+        queued('a2', 'Queue A', Date.UTC(2026, 11, 14, 23, 15), '23:15'),
+      ],
+      nowTime: '18:11',
+    });
+    const rail = [...el.querySelectorAll('.bx-rv-rail')].map((r) => r.textContent?.trim());
+    expect(rail.filter((t) => t === '18:11').length).toBe(1);
+    expect(rail).toContain('23:15');
+  });
+
+  it('keeps both labels when a running band is on another day than the next start', () => {
+    const at = (
+      id: string,
+      zone: RiverBatch['zone'],
+      start: number,
+      time: string,
+      day: string,
+    ): RiverBatch => ({
+      ...batch(id, 'Queue A', zone),
+      start,
+      time,
+      day,
+    });
+    const { el } = make({
+      batches: [
+        at('a1', 'running', Date.UTC(2026, 11, 14, 17), '17:00', 'Mon 14'),
+        at('a2', 'queued', Date.UTC(2026, 11, 15, 18, 11), '18:11', 'Tue 15'),
+      ],
+      nowTime: '18:11',
+    });
+    const rail = [...el.querySelectorAll('.bx-rv-rail')].map((r) => r.textContent?.trim());
+    expect(rail.filter((t) => t === '18:11').length).toBe(2);
+  });
+});
+
+// F-033-T41 (for 𖣂 NERV:B-451, owner 2026-12-18: "now should be now, what we have now on the table, working or
+// stuck. the following are just not now"): with the host's `next` words, the running zone holds only the running
+// bands; every timed band after them sits under a Next heading, with the same rail times and day lines.
+describe('BxRiver Next band (F-033-T41)', () => {
+  const at = (b: RiverBatch, start: number, time: string, day: string): RiverBatch => ({
+    ...b,
+    start,
+    time,
+    day,
+  });
+  const timed: readonly RiverBatch[] = [
+    batch('a1', 'Queue A', 'past'),
+    { ...batch('a2', 'Queue A', 'running'), day: 'Thu 11 Dec' },
+    { ...batch('b1', 'Queue B', 'running'), day: 'Thu 11 Dec' },
+    at(batch('b3', 'Queue B', 'queued'), 2000, '01:00', 'Fri 12 Dec'),
+    at(batch('a3', 'Queue A', 'queued', ['a2']), 3000, '07:30', 'Fri 12 Dec'),
+    at(batch('b2', 'Queue B', 'future', ['b1']), 3000, '07:30', 'Fri 12 Dec'),
+  ];
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('keeps only the running bands under the now line and the rest under the Next heading', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30', next: 'Next' });
+    const running = el.querySelector('[data-zone="running"]')!;
+    expect(ids(running)).toEqual(['a2', 'b1']);
+    const next = el.querySelector('[data-zone="queued"]')!;
+    expect(next.getAttribute('aria-label')).toBe('Next');
+    expect(flat(next.querySelector('.bx-rv-next'))).toBe('Next');
+    const rows = [...next.querySelectorAll(':scope > .bx-rv-cols')];
+    expect(rows.map((r) => ids(r))).toEqual([['b3'], ['a3', 'b2']]);
+    expect(rows.map((r) => flat(r.querySelector('.bx-rv-rail')))).toEqual(['01:00', '07:30']);
+    expect([...next.querySelectorAll('.bx-rv-axisday')].map((l) => flat(l))).toEqual([
+      'Fri 12 Dec',
+    ]);
+    const order = [...el.querySelectorAll('[data-zone], .bx-rv-now')].map(
+      (n) => n.getAttribute('data-zone') ?? 'now',
+    );
+    expect(order).toEqual(['past', 'now', 'running', 'queued', 'future']);
+  });
+
+  it('takes the heading words from the host', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30', next: 'Prossimi' });
+    const next = el.querySelector('[data-zone="queued"]')!;
+    expect(next.getAttribute('aria-label')).toBe('Prossimi');
+    expect(flat(next.querySelector('.bx-rv-next'))).toBe('Prossimi');
+  });
+
+  it('without the words draws one flow as before', () => {
+    const { el } = make({ batches: timed, nowTime: '22:30' });
+    expect(el.querySelector('[data-zone="queued"]')).toBeNull();
+    expect(el.querySelector('.bx-rv-next')).toBeNull();
+    expect(ids(el.querySelector('[data-zone="running"]')!)).toEqual(['a2', 'b1', 'b3', 'a3', 'b2']);
+  });
+});
+
+// F-033-T36 (for 𖣂 NERV:F-181-T46, NERV's Landing PR chips against mock2-1440.png): a state icon first, the project
+// icon, the PR as a plain link opening a new tab, its title, then a middle dot and the state word; a running PR with job
+// counts says its checks done of total.
+describe('BxRiver PR cell as the mock (F-033-T36)', () => {
+  const flat = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim();
+  const paths = (n: Element | null | undefined) =>
+    [...(n?.querySelectorAll('path') ?? [])].map((p) => p.getAttribute('d'));
+  const mockTrain: RiverTrain = {
+    id: 't-mock',
+    label: 'Train #1478',
+    state: 'running',
+    prs: [
+      {
+        projectMark: '𖣂',
+        label: '#1473',
+        title: 'Queue B batch 6',
+        state: 'passed',
+        href: 'https://example.test/pr/1473',
+      },
+      {
+        projectMark: '𖣂',
+        label: '#1476',
+        title: 'Records',
+        state: 'running',
+        checksDone: 4,
+        checksTotal: 6,
+      },
+      { projectMark: '𖣂', label: '#1477', title: 'Queue A batch 13', state: 'waiting' },
+      { label: '#1479', state: 'running' },
+      { label: '#1480', state: 'failed' },
+    ],
+  };
+
+  it('starts each cell with its state icon, then the project icon, the link, the title, a middle dot and the state word', () => {
+    const { el } = make({ trains: [mockTrain] });
+    const cells = [...el.querySelectorAll('[data-zone="landing"] .bx-rv-pr')];
+    expect(cells.map((c) => flat(c))).toEqual([
+      '𖣂 #1473 opens in a new tab Queue B batch 6 · passed',
+      '𖣂 #1476 Records · checks 4 of 6',
+      '𖣂 #1477 Queue A batch 13 · waiting',
+      '#1479 · running',
+      '#1480 · failed',
+    ]);
+    const icons = cells.map((c) => c.firstElementChild);
+    expect(icons.every((i) => i?.matches('bx-icon.bx-rv-pr-state'))).toBe(true);
+    // Each state its own shape, so a failed PR is never told by colour alone.
+    expect(icons.map((i) => paths(i))).toEqual([
+      iconPaths('check'),
+      iconPaths('circle'),
+      iconPaths('clock'),
+      iconPaths('circle'),
+      iconPaths('error'),
+    ]);
+    expect(icons[0]!.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    // The middle dot is decoration; the state word stays in words.
+    expect(cells[0]!.querySelector('.bx-rv-pr-sep')?.getAttribute('aria-hidden')).toBe('true');
+    const link = cells[0]!.querySelector('a')!;
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+  });
+
+  it("takes the checks count's words from labels, in Italian too", () => {
+    const { el } = make({
+      trains: [mockTrain],
+      labels: {
+        checksOf: 'controlli {done} di {total}',
+        checks: {
+          passed: 'superati',
+          waiting: 'in attesa',
+          running: 'in corso',
+          failed: 'falliti',
+        },
+        newTab: 'si apre in una nuova scheda',
+      },
+    });
+    const cells = [...el.querySelectorAll('[data-zone="landing"] .bx-rv-pr')];
+    expect(cells.map((c) => flat(c))).toEqual([
+      '𖣂 #1473 si apre in una nuova scheda Queue B batch 6 · superati',
+      '𖣂 #1476 Records · controlli 4 di 6',
+      '𖣂 #1477 Queue A batch 13 · in attesa',
+      '#1479 · in corso',
+      '#1480 · falliti',
+    ]);
+    expect(cells[1]!.getAttribute('title')).toBe('#1476 · Records · controlli 4 di 6');
   });
 });
 

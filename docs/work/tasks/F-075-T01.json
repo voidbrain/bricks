@@ -4,9 +4,10 @@
   "parent": "F-075",
   "title": "bx-topology-map: nodes, links, live state, keyboard, axe in every theme",
   "goal": "bx-topology-map: nodes, links, live state, keyboard, axe in every theme",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "A bx-topology-map part (nodes and links as data, a state per node and link in words and tone, optional packets on a link, a selected node), keyboard (arrows between nodes, Enter selects), named for screen readers, reduced motion and a hidden page stop the motion, every theme, axe clean in every theme, 320 px, catalogue demo with invented data, released; 𖣂 NERV:F-130-T32 can use it."
+    "A bx-topology-map part (nodes and links as data, a state per node and link in words and tone, optional packets on a link, a selected node), keyboard (arrows between nodes, Enter selects), named for screen readers, reduced motion and a hidden page stop the motion, every theme, axe clean in every theme, 320 px, catalogue demo with invented data, released; 𖣂 NERV:F-130-T32 can use it.",
+    "2026-12-21, closed (closing sweep): #415 (CI run 49581562585), #451 (CI run 49849722454) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.36.0 (release run 50164163994)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,16 +25,24 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "4 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-15",
-    "agentHours": 4
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 415,
       "note": "recorded"
+    },
+    {
+      "pr": 451,
+      "note": "PR (queue QB2)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

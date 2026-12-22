@@ -14,18 +14,18 @@ const TONE: Record<NoticeSurface['props']['tone'], BadgeTone> = {
   imports: [BxCard, BxBadge],
   template: `
     <bx-card>
-      <h3 class="topic">{{ view().topic }}</h3>
-      <p class="message">{{ view().message }}</p>
+      <h3 class="bx-notice-card-topic">{{ view().topic }}</h3>
+      <p class="bx-notice-card-message">{{ view().message }}</p>
       <bx-badge [tone]="view().badge" [live]="true">{{ view().tone.toUpperCase() }}</bx-badge>
     </bx-card>
   `,
   styles: `
-    .topic {
+    .bx-notice-card-topic {
       margin: 0;
       font-size: var(--bx-font-size-lg);
       font-weight: var(--bx-font-weight-medium);
     }
-    .message {
+    .bx-notice-card-message {
       margin: 0;
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-md);

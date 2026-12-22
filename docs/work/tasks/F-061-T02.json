@@ -4,12 +4,14 @@
   "parent": "F-061",
   "title": "bx-popover: one popover part for bx-toolbar-overflow and bx-filter-chip",
   "goal": "One popover part instead of two copies of the same panel, Escape and outside-click code",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Found by F-061-T01 (#345, design review 2026-12-14): bx-filter-chip copies bx-toolbar-overflow's popover panel and its close() and outside() code; two copies now. Searched Bricks' records, steps and open PRs 2026-12-14: no popover or overlay step fits (B-002-T01 is the combobox popup, B-015-T01 search-popover axe)",
     "bx-popover in projects/bricks/components: a panel under its anchor (start or end edge), role group named by a label input, hidden when closed, on --bx-combobox-popover-z; Escape (stopped there) or a click outside closes it, focus inside returns to the opener",
     "bx-toolbar-overflow and bx-filter-chip use it; a refactor: no behaviour change, the same unit and browser tests pass unchanged before and after",
-    "Catalogue, style-guide line, CHANGELOG under Unreleased"
+    "Catalogue, style-guide line, CHANGELOG under Unreleased",
+    "2026-12-17 (merge of main into #430): fresh-context review (design-reviewer): no code blockers; the doc comment and the style-guide row now say the parent must be positioned. Open SHOULDs on F-033-T28 (mock side-by-side not done; NERV must pass RiverTrain.at) are in #430's review comment and F-033-T28's notes.",
+    "2026-12-21, closed (closing sweep): #429 (CI run 49626258324), #430 (CI run 50076289667) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -37,10 +39,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed, against F-061-T01 (2 h). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed, against F-061-T01 (2 h). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
@@ -52,6 +54,14 @@
     {
       "pr": 429,
       "note": "recorded"
+    },
+    {
+      "pr": 430,
+      "note": "implemented (Queue BT2)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

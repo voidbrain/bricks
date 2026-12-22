@@ -114,7 +114,7 @@ describe('bx-combobox popup overlay (B-002)', () => {
     const input = el.querySelector<HTMLInputElement>('bx-combobox input[role="combobox"]')!;
     input.dispatchEvent(new FocusEvent('focus'));
     await fixture.whenStable();
-    const popup = el.querySelector<HTMLElement>('bx-combobox .popup')!;
+    const popup = el.querySelector<HTMLElement>('bx-combobox .bx-combobox-popup')!;
     expect(getComputedStyle(popup).position).toBe('absolute');
   });
 });
@@ -146,11 +146,9 @@ describe('bx-combobox groups, filter, sort and forms (F-018-T02)', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     const codingOptions = Array.from(el.querySelectorAll('bx-listbox [role="option"]'));
-    expect(codingOptions.map((o) => o.querySelector('.label')?.textContent?.trim())).toEqual([
-      'Dev 14B',
-      'Code 3B',
-      'Beta Draft',
-    ]);
+    expect(
+      codingOptions.map((o) => o.querySelector('.bx-listbox-label')?.textContent?.trim()),
+    ).toEqual(['Dev 14B', 'Code 3B', 'Beta Draft']);
 
     // F-006-T20 changed this on purpose: the filter makes its first match (Dev 14B) active, so one ArrowDown moves to
     // the second (Code 3B, past the group header) and Enter selects it
@@ -185,7 +183,7 @@ describe('bx-combobox groups, filter, sort and forms (F-018-T02)', () => {
     await fixture.whenStable();
 
     const visibleLabels = () =>
-      Array.from(el.querySelectorAll('bx-listbox [role="option"] .label')).map((n) =>
+      Array.from(el.querySelectorAll('bx-listbox [role="option"] .bx-listbox-label')).map((n) =>
         n.textContent?.trim(),
       );
 
@@ -247,18 +245,18 @@ describe('bx-combobox matches option hints (F-018-T03)', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     const options = Array.from(el.querySelectorAll('bx-listbox [role="option"]'));
-    expect(options.map((o) => o.querySelector('.label')?.textContent?.trim())).toEqual([
+    expect(options.map((o) => o.querySelector('.bx-listbox-label')?.textContent?.trim())).toEqual([
       'Beta Draft',
     ]);
-    expect(options[0]!.querySelector('.description mark')?.textContent).toBe('offline');
+    expect(options[0]!.querySelector('.bx-listbox-description mark')?.textContent).toBe('offline');
 
     input.value = '14b';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     const dev = el.querySelector('bx-listbox [role="option"]')!;
-    expect(dev.querySelector('.label mark')?.textContent).toBe('14B');
-    expect(dev.querySelector('.description mark')?.textContent).toBe('14B');
-    expect(dev.querySelector('.label')?.textContent?.trim()).toBe('Dev 14B');
+    expect(dev.querySelector('.bx-listbox-label mark')?.textContent).toBe('14B');
+    expect(dev.querySelector('.bx-listbox-description mark')?.textContent).toBe('14B');
+    expect(dev.querySelector('.bx-listbox-label')?.textContent?.trim()).toBe('Dev 14B');
   });
 
   it('renders a hint as text, never markup', async () => {
@@ -273,7 +271,7 @@ describe('bx-combobox matches option hints (F-018-T03)', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(el.querySelector('bx-listbox img')).toBeNull();
-    expect(el.querySelector('bx-listbox .description')?.textContent).toContain('<img');
+    expect(el.querySelector('bx-listbox .bx-listbox-description')?.textContent).toContain('<img');
   });
 });
 
@@ -286,7 +284,7 @@ describe('bx-combobox active option when the list opens (F-006-T20)', () => {
     const input = el.querySelector<HTMLInputElement>('bx-combobox input[role="combobox"]')!;
     const optionId = (label: string) =>
       Array.from(el.querySelectorAll('bx-listbox [role="option"]')).find(
-        (o) => o.querySelector('.label')?.textContent?.trim() === label,
+        (o) => o.querySelector('.bx-listbox-label')?.textContent?.trim() === label,
       )?.id;
     return { fixture, input, optionId };
   };

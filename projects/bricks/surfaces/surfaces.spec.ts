@@ -40,7 +40,7 @@ describe('surface cards', () => {
       component: 'nerv-notice-card',
       props: { topic: 't', message: 'm', tone: 'info' },
     });
-    expect(el.querySelector('.detail')?.textContent).toBe('Invalid surface');
+    expect(el.querySelector('.bx-status-card-detail')?.textContent).toBe('Invalid surface');
   });
 
   it('notice card maps the tone to a badge', async () => {
@@ -70,7 +70,7 @@ describe('surface cards', () => {
     expect(el.querySelector('img')?.getAttribute('src')).toBe('/api/photos/p1');
     expect(el.querySelector('img')?.getAttribute('alt')).toBe('Pot');
     expect(el.querySelector('figcaption')?.textContent).toBe('Step 1 — Pot');
-    expect(el.querySelector('.working')).toBeNull();
+    expect(el.querySelector('.bx-recipe-card-working')).toBeNull();
   });
 });
 
@@ -101,13 +101,13 @@ describe('checklist card', () => {
     const fixture = TestBed.createComponent(ChecklistHost);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.count')?.textContent).toBe('1/2');
+    expect(el.querySelector('.bx-checklist-card-count')?.textContent).toBe('1/2');
 
     const box = el.querySelector<HTMLInputElement>('input')!;
     box.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles).toEqual([{ listId: 'l1', itemId: 'a', done: true }]);
-    expect(el.querySelector('.count')?.textContent).toBe('2/2');
+    expect(el.querySelector('.bx-checklist-card-count')?.textContent).toBe('2/2');
 
     const rowB = el.querySelectorAll('li')[1];
     fixture.componentInstance.surface.set(
@@ -121,7 +121,7 @@ describe('checklist card', () => {
     const rows = el.querySelectorAll('li');
     expect(rows.length).toBe(3);
     expect(rows[0]).toBe(rowB);
-    expect(el.querySelector('.count')?.textContent).toBe('2/3');
+    expect(el.querySelector('.bx-checklist-card-count')?.textContent).toBe('2/3');
   });
 });
 
@@ -226,8 +226,10 @@ describe('image-choice card', () => {
     expect(radio('c1').getAttribute('tabindex')).toBe('0');
     expect(radio('c2').getAttribute('tabindex')).toBe('-1');
     expect(el.querySelector('img')?.getAttribute('alt')).toBe('A bowl of soup');
-    expect(radio('c1').querySelector('.caption')?.textContent).toBe('Anon · Openverse · CC0');
-    expect(radio('c1').querySelector('.source-url')?.textContent).toBe(
+    expect(radio('c1').querySelector('.bx-image-choice-card-caption')?.textContent).toBe(
+      'Anon · Openverse · CC0',
+    );
+    expect(radio('c1').querySelector('.bx-image-choice-card-source-url')?.textContent).toBe(
       'https://openverse.test/photo/c1',
     );
     expect(el.querySelector('a')).toBeNull();
@@ -250,7 +252,9 @@ describe('image-choice card', () => {
     );
     noMarkup(el);
     expect(el.querySelector('img')?.getAttribute('alt')).toBe(hostile);
-    expect(el.querySelector('.caption')?.textContent).toContain('<script>bad()</script>');
+    expect(el.querySelector('.bx-image-choice-card-caption')?.textContent).toContain(
+      '<script>bad()</script>',
+    );
   });
 
   it('shows a fallback for a payload of another component', async () => {
@@ -259,7 +263,7 @@ describe('image-choice card', () => {
       component: 'nerv-notice-card',
       props: { topic: 't', message: 'm', tone: 'info' },
     });
-    expect(el.querySelector('.invalid')?.textContent).toBe('Invalid surface');
+    expect(el.querySelector('.bx-image-choice-card-invalid')?.textContent).toBe('Invalid surface');
     expect(el.querySelector('[role=radio]')).toBeNull();
   });
 
@@ -331,10 +335,10 @@ describe('image-choice card', () => {
       imageChoice([{ id: 'c1', imageUrl: dataImage, alt: 'Placeholder' }]),
     );
     fixture.detectChanges();
-    expect(el.querySelector('.invalid')?.textContent).toBe('Invalid surface');
+    expect(el.querySelector('.bx-image-choice-card-invalid')?.textContent).toBe('Invalid surface');
     fixture.componentInstance.pattern.set(/^data:image\//);
     fixture.detectChanges();
-    expect(el.querySelector('.invalid')).toBeNull();
+    expect(el.querySelector('.bx-image-choice-card-invalid')).toBeNull();
     expect(el.querySelector('img')?.getAttribute('src')).toBe(dataImage);
   });
 });

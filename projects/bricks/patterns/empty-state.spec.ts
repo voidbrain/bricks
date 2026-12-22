@@ -37,27 +37,29 @@ function setup() {
 describe('BxEmptyState (F-003-T05)', () => {
   it('shows a title and a hint', () => {
     const { el } = setup();
-    expect(el.querySelector('.title')?.textContent).toContain('No relays yet');
-    expect(el.querySelector('.hint')?.textContent).toContain('Pair a relay to see it here.');
+    expect(el.querySelector('.bx-empty-state-title')?.textContent).toContain('No relays yet');
+    expect(el.querySelector('.bx-empty-state-hint')?.textContent).toContain(
+      'Pair a relay to see it here.',
+    );
   });
 
   it('the hint is optional', () => {
     const { fixture, el } = setup();
     fixture.componentInstance.hint.set('');
     fixture.detectChanges();
-    expect(el.querySelector('.hint')).toBeNull();
+    expect(el.querySelector('.bx-empty-state-hint')).toBeNull();
   });
 
   it('projects an icon or illustration into the icon slot, decorative by default', () => {
     const { fixture, el } = setup();
-    const icon = el.querySelector('.icon bx-icon svg')!;
+    const icon = el.querySelector('.bx-empty-state-icon bx-icon svg')!;
     expect(icon).not.toBeNull();
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     fixture.componentInstance.icon.set(false);
     fixture.detectChanges();
-    expect(el.querySelector('.icon bx-icon')).toBeNull();
+    expect(el.querySelector('.bx-empty-state-icon bx-icon')).toBeNull();
     // ng-content leaves comment anchors; no element child means the slot is empty (:empty hides it).
-    expect(el.querySelector('.icon')?.children.length).toBe(0);
+    expect(el.querySelector('.bx-empty-state-icon')?.children.length).toBe(0);
   });
 
   it('shows an action button only when a label is given, and emits action on press', () => {
@@ -92,9 +94,11 @@ describe('BxEmptyState (F-003-T05)', () => {
     fixture.componentInstance.title.set('<img src=x onerror=alert(1)>');
     fixture.componentInstance.hint.set('<b>pair</b>');
     fixture.detectChanges();
-    expect(el.querySelector('.title img')).toBeNull();
-    expect(el.querySelector('.title')?.textContent).toContain('<img src=x onerror=alert(1)>');
-    expect(el.querySelector('.hint b')).toBeNull();
-    expect(el.querySelector('.hint')?.textContent).toContain('<b>pair</b>');
+    expect(el.querySelector('.bx-empty-state-title img')).toBeNull();
+    expect(el.querySelector('.bx-empty-state-title')?.textContent).toContain(
+      '<img src=x onerror=alert(1)>',
+    );
+    expect(el.querySelector('.bx-empty-state-hint b')).toBeNull();
+    expect(el.querySelector('.bx-empty-state-hint')?.textContent).toContain('<b>pair</b>');
   });
 });

@@ -115,7 +115,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
     >
       @if (model(); as m) {
         <svg
-          class="svg"
+          class="bx-chart-svg"
           [attr.viewBox]="'0 0 ' + viewWidth + ' ' + m.h"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
@@ -126,7 +126,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
 
           @for (b of m.bands; track $index) {
             <rect
-              class="band"
+              class="bx-chart-band"
               [attr.x]="b.x"
               [attr.y]="b.y"
               [attr.width]="b.w"
@@ -134,7 +134,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               [style.--band-color]="b.color"
             />
             <line
-              class="band-edge"
+              class="bx-chart-band-edge"
               [attr.x1]="b.x"
               [attr.x2]="b.x + b.w"
               [attr.y1]="b.y"
@@ -142,7 +142,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               [style.stroke]="b.color"
             />
             <line
-              class="band-edge"
+              class="bx-chart-band-edge"
               [attr.x1]="b.x"
               [attr.x2]="b.x + b.w"
               [attr.y1]="b.y + b.h"
@@ -153,20 +153,20 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
 
           @for (t of m.yTicks; track $index) {
             <line
-              class="grid"
+              class="bx-chart-grid"
               [attr.x1]="pad.l"
               [attr.x2]="viewWidth - pad.r"
               [attr.y1]="t.y"
               [attr.y2]="t.y"
             />
-            <text class="tick" [attr.x]="pad.l - 6" [attr.y]="t.y + 4" text-anchor="end">
+            <text class="bx-chart-tick" [attr.x]="pad.l - 6" [attr.y]="t.y + 4" text-anchor="end">
               {{ t.text }}
             </text>
           }
 
           @for (mk of m.markers; track $index) {
             <line
-              class="marker"
+              class="bx-chart-marker"
               [attr.x1]="mk.x"
               [attr.x2]="mk.x"
               [attr.y1]="pad.t"
@@ -179,7 +179,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
           @for (s of m.lines; track s.key) {
             @if (s.path) {
               <path
-                class="line"
+                class="bx-chart-line"
                 [attr.d]="s.path"
                 [style.stroke]="s.color"
                 [attr.stroke-dasharray]="s.dash || null"
@@ -190,7 +190,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
           @for (p of m.points; track p.flatIndex) {
             <g
               #datumEl
-              class="datum"
+              class="bx-chart-datum"
               role="button"
               [attr.tabindex]="tabStopIndex() === p.flatIndex ? 0 : -1"
               [attr.aria-label]="p.ariaLabel"
@@ -202,11 +202,11 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               (click)="selectPoint(p)"
               (keydown)="onKey($event, p)"
             >
-              <circle class="hit" [attr.cx]="p.cx" [attr.cy]="p.cy" r="10" />
+              <circle class="bx-chart-hit" [attr.cx]="p.cx" [attr.cy]="p.cy" r="10" />
               @switch (p.shape) {
                 @case ('square') {
                   <rect
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.x]="p.cx - 3.5"
                     [attr.y]="p.cy - 3.5"
                     width="7"
@@ -216,21 +216,21 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
                 }
                 @case ('diamond') {
                   <polygon
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.points]="diamondPoints(p.cx, p.cy, 4.5)"
                     [style.fill]="p.color"
                   />
                 }
                 @case ('triangle') {
                   <polygon
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.points]="trianglePoints(p.cx, p.cy, 4.5)"
                     [style.fill]="p.color"
                   />
                 }
                 @default {
                   <circle
-                    class="glyph"
+                    class="bx-chart-glyph"
                     [attr.cx]="p.cx"
                     [attr.cy]="p.cy"
                     r="3.5"
@@ -241,10 +241,10 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
             </g>
           }
 
-          <text class="tick" [attr.x]="pad.l" [attr.y]="m.h - 6">{{ m.xStart }}</text>
+          <text class="bx-chart-tick" [attr.x]="pad.l" [attr.y]="m.h - 6">{{ m.xStart }}</text>
           @if (m.xMid) {
             <text
-              class="tick"
+              class="bx-chart-tick"
               [attr.x]="(pad.l + viewWidth - pad.r) / 2"
               [attr.y]="m.h - 6"
               text-anchor="middle"
@@ -252,7 +252,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
               {{ m.xMid }}
             </text>
           }
-          <text class="tick" [attr.x]="viewWidth - pad.r" [attr.y]="m.h - 6" text-anchor="end">
+          <text class="bx-chart-tick" [attr.x]="viewWidth - pad.r" [attr.y]="m.h - 6" text-anchor="end">
             {{ m.xEnd }}
           </text>
         </svg>
@@ -264,7 +264,7 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
       display: block;
       min-inline-size: 0;
     }
-    .svg {
+    .bx-chart-svg {
       display: block;
       inline-size: 100%;
       block-size: auto;
@@ -272,52 +272,52 @@ function validDomain(d: readonly [number, number] | null): readonly [number, num
       border: var(--bx-line-width) solid var(--bx-chart-border);
       border-radius: var(--bx-chart-radius);
     }
-    .band {
+    .bx-chart-band {
       fill: color-mix(in srgb, var(--band-color) var(--bx-chart-band-tint), transparent);
     }
-    .band-edge {
+    .bx-chart-band-edge {
       stroke-dasharray: 4 4;
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .grid {
+    .bx-chart-grid {
       stroke: var(--bx-chart-grid);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .marker {
+    .bx-chart-marker {
       stroke: var(--bx-chart-axis);
       stroke-dasharray: 3 3;
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .tick {
+    .bx-chart-tick {
       fill: var(--bx-chart-axis);
       font-size: var(--bx-font-size-sm);
       font-family: var(--bx-font);
     }
-    .line {
+    .bx-chart-line {
       fill: none;
       stroke-width: 2;
       vector-effect: non-scaling-stroke;
     }
-    .datum {
+    .bx-chart-datum {
       cursor: pointer;
       outline: none;
     }
-    .hit {
+    .bx-chart-hit {
       fill: transparent;
     }
-    .glyph {
+    .bx-chart-glyph {
       stroke: var(--bx-chart-bg);
       stroke-width: 1.5;
     }
-    .datum[data-hovered] .hit {
+    .bx-chart-datum[data-hovered] .bx-chart-hit {
       stroke: var(--bx-chart-axis);
       stroke-width: 1;
     }
-    .datum:focus-visible .hit,
-    .datum:focus .hit {
+    .bx-chart-datum:focus-visible .bx-chart-hit,
+    .bx-chart-datum:focus .bx-chart-hit {
       stroke: var(--bx-focus);
       stroke-width: var(--bx-focus-width);
     }

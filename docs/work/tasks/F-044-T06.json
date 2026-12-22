@@ -4,11 +4,12 @@
   "parent": "F-044",
   "title": "bx-data-table: a column head as an icon, its name and description on hover and focus; mark columns centred",
   "goal": "bx-data-table: a column head as an icon, its name and description on hover and focus; mark columns centred",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "𖣂 NERV:F-166-T26 (owner 2026-12-08 on NERV's Projects table: \"can also use icons for table headers and 'Keep the rules working / Whether the project's rules and checks still catch what they should' on hover (align center - as ✓ and ✗)\"): a TableColumn may name an icon (bx-icon name or a short symbol); the head then draws the icon alone, its label and hint show on hover and focus and are the head's accessible name, sorting still works",
     "A column of mark cells can be centred (align center), head and cells",
-    "Failing tests first; catalogue; axe in every theme; CHANGELOG"
+    "Failing tests first; catalogue; axe in every theme; CHANGELOG",
+    "2026-12-21, closed (closing sweep): #365 (CI run 49310080380), #373 (CI run 49628010771), #439 (CI run 49727159763) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.25 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-14",
-    "agentHours": 1.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,8 +39,16 @@
       "note": "recorded"
     },
     {
+      "pr": 373,
+      "note": "built and landed in train #444; status set on queue/qb-1216"
+    },
+    {
       "pr": 439,
       "note": "release 0.35.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

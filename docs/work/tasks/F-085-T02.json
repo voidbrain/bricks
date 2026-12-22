@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-085-T02",
+  "parent": "F-085",
+  "title": "Reconcile v14.8.2 and list Bricks' token sources",
+  "goal": "Reconcile v14.8.2 and list Bricks' token sources",
+  "status": "closed",
+  "acceptance": [
+    "check-harness --strict matches v14.8.2; tools/check-conventions.mjs, work-items.mjs, rule-load.mjs, parallel-work.md and parallel-work-queues.md re-copied; AGENTS ask-first line, step-fields.md and angular.md carried; .harness.json conventions.uiTokenMap is ['projects/bricks/styles/'] (owner decision 2026-12-17, project-harness:B-198), so #421's token definitions under styles/ are not hand-built; checks and CI green",
+    "2026-12-21, closed (closing sweep): #475 (CI run 50470755336) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-17 at agent speed. Not a measurement. Closed 2026-12-21.",
+    "reviewed": "2026-12-17",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 475,
+      "note": "reconcile v14.8.2, uiTokenMap"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "B-082-T01",
+  "parent": "B-082",
+  "title": "Find the slow step of the search popover axe test from a CI trace and make it fit its budget",
+  "goal": "Find the slow step of the search popover axe test from a CI trace and make it fit its budget",
+  "status": "closed",
+  "acceptance": [
+    "The test passes in 20 consecutive CI shard runs, or the slow step is named from a trace and fixed (for example one axe pass per theme scoped to the popover); no assertion skipped or loosened",
+    "2026-12-18: implemented (landing lane): the test is now a describe with one test per theme, three axe passes each, every assertion kept; locally 4 of 4 pass in 32 s with the 320 px test.",
+    "2026-12-19, closed (derived closing, F-034-T02): #489 merged 2026-12-18 and #498 merged 2026-12-18, on green CI; validation automated"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 489,
+      "note": "recorded"
+    },
+    {
+      "pr": 498,
+      "note": "recorded"
+    },
+    {
+      "pr": 522,
+      "note": "derived closing 2026-12-19"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -10,7 +10,8 @@
     "A planner input or projected slot puts host content on the tabs' row; a week can start on the anchor day; the day-mark buttons can be left out; an optional legend line in the host's words; nothing else changes by default",
     "A spec committed failing first; every theme and mode axe clean, 320 px, a catalogue sample; CHANGELOG; released only with the owner's OK",
     "2026-12-13 (Queue A, river mock 2): implemented, specs committed failing first (calendar.spec.ts and e2e calendar-mock): showLabel and dayMarks inputs (default on), weekFrom: 'anchor' (default 'monday'), a bx-calendar-tools slot at the head row's far end, and a legend input; the catalogue's mock planner has Nights and Me toggles. Assumption: the mock's head has no title, so showLabel was added beside the record's three inputs (cheap to undo). The clicked day's sessions under the calendar stay the host's. No release (owner OK).",
-    "2026-12-14, kept implemented (closing sweep): CI needed a rerun or had a failed run on #311 (flake history, not proof); UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): CI needed a rerun or had a failed run on #311 (flake history, not proof); UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -46,6 +47,10 @@
     {
       "pr": 315,
       "note": "release 0.33.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

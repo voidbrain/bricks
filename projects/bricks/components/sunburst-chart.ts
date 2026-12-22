@@ -164,7 +164,7 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
     >
       @if (model(); as m) {
         <svg
-          class="svg"
+          class="bx-chart-svg"
           [attr.viewBox]="'0 0 ' + size + ' ' + size"
           role="group"
           [attr.aria-labelledby]="svgTitleId"
@@ -176,7 +176,7 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
           @for (a of m.arcs; track a.path.join('\\u0000')) {
             <g
               #arcEl
-              class="datum"
+              class="bx-chart-datum"
               role="button"
               [attr.tabindex]="roving.tabStop() === a.index ? 0 : -1"
               [attr.aria-label]="a.ariaLabel"
@@ -190,13 +190,13 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
             >
               <title>{{ a.ariaLabel }}</title>
               <path
-                class="arc"
+                class="bx-chart-arc"
                 [attr.d]="a.d"
                 [style.fill]="a.color"
                 [style.fill-opacity]="a.opacity"
               />
               @if (a.text) {
-                <text class="arc-label" text-anchor="middle" dominant-baseline="central" [attr.transform]="a.textTransform">
+                <text class="bx-chart-arc-label" text-anchor="middle" dominant-baseline="central" [attr.transform]="a.textTransform">
                   {{ a.text }}
                 </text>
               }
@@ -204,18 +204,18 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
           }
           <g
             #centreEl
-            class="centre"
+            class="bx-chart-centre"
             [attr.role]="zoom().length ? 'button' : null"
             [attr.tabindex]="zoom().length ? 0 : null"
             [attr.aria-label]="zoom().length ? zoomOutLabel() + ': ' + m.parentLabel : null"
             (click)="zoomOut(true)"
             (keydown)="onCentreKey($event)"
           >
-            <circle class="hole" [attr.cx]="center" [attr.cy]="center" [attr.r]="hole" />
-            <text class="centre-label" [attr.x]="center" [attr.y]="center - 6" text-anchor="middle">
+            <circle class="bx-chart-hole" [attr.cx]="center" [attr.cy]="center" [attr.r]="hole" />
+            <text class="bx-chart-centre-label" [attr.x]="center" [attr.y]="center - 6" text-anchor="middle">
               {{ m.focusLabel }}
             </text>
-            <text class="centre-value" [attr.x]="center" [attr.y]="center + 10" text-anchor="middle">
+            <text class="bx-chart-centre-value" [attr.x]="center" [attr.y]="center + 10" text-anchor="middle">
               {{ m.totalText }}
             </text>
           </g>
@@ -228,18 +228,18 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
       display: block;
       min-inline-size: 0;
     }
-    .svg {
+    .bx-chart-svg {
       display: block;
       inline-size: 100%;
       max-inline-size: calc(var(--bx-space-4) * 20);
       block-size: auto;
       margin-inline: auto;
     }
-    .arc {
+    .bx-chart-arc {
       stroke: var(--bx-chart-bg);
       stroke-width: 1;
     }
-    .arc-label {
+    .bx-chart-arc-label {
       fill: var(--bx-chart-fg);
       font-family: var(--bx-font);
       font-size: var(--bx-font-size-xs);
@@ -250,32 +250,32 @@ function focusNode(root: SunburstNode, zoom: readonly string[]): SunburstNode | 
       stroke-width: 3px;
       stroke-linejoin: round;
     }
-    .hole {
+    .bx-chart-hole {
       fill: var(--bx-chart-bg);
       stroke: var(--bx-chart-axis);
     }
-    .centre-label {
+    .bx-chart-centre-label {
       fill: var(--bx-chart-axis);
       font-family: var(--bx-font);
       font-size: var(--bx-font-size-xs);
     }
-    .centre-value {
+    .bx-chart-centre-value {
       fill: var(--bx-chart-fg);
       font-family: var(--bx-font);
       font-size: var(--bx-font-size-md);
       font-weight: var(--bx-font-weight-bold);
       font-variant-numeric: tabular-nums;
     }
-    .datum,
-    .centre[role='button'] {
+    .bx-chart-datum,
+    .bx-chart-centre[role='button'] {
       cursor: pointer;
       outline: none;
     }
-    .datum[data-hovered] .arc {
+    .bx-chart-datum[data-hovered] .bx-chart-arc {
       fill-opacity: var(--bx-chart-hover-opacity);
     }
-    .datum:focus .arc,
-    .centre:focus .hole {
+    .bx-chart-datum:focus .bx-chart-arc,
+    .bx-chart-centre:focus .bx-chart-hole {
       stroke: var(--bx-focus);
       stroke-width: var(--bx-focus-width);
     }

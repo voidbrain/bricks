@@ -4,9 +4,10 @@
   "parent": "B-074",
   "title": "Failing spec, then every tick carries its name and state as its tooltip",
   "goal": "Failing spec, then every tick carries its name and state as its tooltip",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Every tick shows its step's name and state (and a skipped step its reason) on hover and on keyboard focus, in en and it; a spec covers each state"
+    "Every tick shows its step's name and state (and a skipped step its reason) on hover and on keyboard focus, in en and it; a spec covers each state",
+    "2026-12-18, closed (derived closing, F-034-T02): #467 merged 2026-12-17 and #469 merged 2026-12-17, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,13 +28,21 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
     "reviewed": "2026-12-16",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 467,
       "note": "recorded"
+    },
+    {
+      "pr": 469,
+      "note": "implemented"
+    },
+    {
+      "pr": 485,
+      "note": "derived closing 2026-12-18"
     }
   ],
   "areas": [

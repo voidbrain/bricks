@@ -92,8 +92,11 @@ test.describe('bx-file-drop (F-043-T01)', () => {
   });
 
   test('axe passes in every theme, light and dark', async ({ page }) => {
-    // Eight axe runs: about 16 s locally, so twice the default budget for CI's slower runner.
-    test.setTimeout(60_000);
+    // Eight axe runs: about 16 s locally, so CI's 90 s budget (B-073-T02), as the catalogue's every-theme groups.
+    test.setTimeout(process.env['CI'] ? 120_000 : 90_000); // B-073-T03
+    // The variant preview alone (B-084-T02): on the whole page, with each section its own lazy component (B-020), the
+    // eight runs passed CI's 120 s once; the samples checked are the same.
+    await page.goto('/?theme=variant');
     for (const theme of THEMES)
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-theme', theme);

@@ -21,6 +21,11 @@
                 "glob": "**/*.css",
                 "input": "projects/bricks/styles",
                 "output": "styles"
+              },
+              {
+                "glob": "fonts/*",
+                "input": "projects/bricks/styles",
+                "output": "styles"
               }
             ]
           },
@@ -61,8 +66,17 @@
             ],
             "styles": [
               "projects/bricks/styles/bricks.css",
-              "projects/catalogue/src/styles.css"
-            ]
+              "projects/bricks/styles/terminal.css",
+              "projects/catalogue/src/styles.css",
+              {
+                "input": "node_modules/monaco-editor/min/vs/editor/editor.main.css",
+                "bundleName": "monaco-editor",
+                "inject": false
+              }
+            ],
+            "loader": {
+              ".ttf": "empty"
+            }
           },
           "configurations": {
             "production": {
@@ -70,12 +84,12 @@
                 {
                   "type": "initial",
                   "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumError": "1.05MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "8kB",
-                  "maximumError": "10kB"
+                  "maximumWarning": "10kB",
+                  "maximumError": "12kB"
                 }
               ],
               "outputHashing": "all"

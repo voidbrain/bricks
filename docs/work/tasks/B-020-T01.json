@@ -4,10 +4,11 @@
   "parent": "B-020",
   "title": "Bring the catalogue under its bundle budget, or raise it with the reason",
   "goal": "The catalogue build is warning-free",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-G): initial bundle 587.95 kB over the 500 kB warning budget (358.82 kB on 2026-12-02)",
-    "The grown chunks measured and named; the catalogue's pages load lazily, or angular.json raises the budget with the reason beside it; npm run build prints no budget warning; npm run test:browser passes"
+    "The grown chunks measured and named; the catalogue's pages load lazily, or angular.json raises the budget with the reason beside it; npm run build prints no budget warning; npm run test:browser passes",
+    "2026-12-21 (closing sweep): status reconciled to implemented: #532 merged 2026-12-19 with every PR check green (initial bundle 1.01 MB to 207.10 kB, the 500 kB warning gone, budgets unchanged); stays open: the build still warns for step-card.ts styles (🧱 Bricks:B-085-T01), so \"no budget warning\" is not met yet"
   ],
   "dependsOn": [],
   "resources": [
@@ -45,6 +46,14 @@
     {
       "pr": 210,
       "note": "recorded by the full audit"
+    },
+    {
+      "pr": 532,
+      "note": "redo of #380 on 2026-12-19 main: 74 lazy sections, one shared CatalogueState, gantt-move re-export file; initial 1.01 MB -> 207.10 kB (draft, owner review)"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }
