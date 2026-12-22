@@ -4543,24 +4543,59 @@ test.describe('catalogue', () => {
       await expect(open).toBeFocused();
     });
 
-  // The phone keeps the Landing zone until its own drawing is built.
-  test('river with a landing board on a phone (F-033-T49): the Landing zone, no board, no sideways scroll, axe @one-theme', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 900 });
-    await openTheme(page, 'base');
-    const at = 'section[data-bx-theme="base"] [data-testid="river-landing-board"]';
-    await expect(page.locator(`${at} [data-zone="landing"]`)).toBeVisible();
-    await expect(page.locator(`${at} bx-landing-board`)).toHaveCount(0);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
-    const results = await new AxeBuilder({ page })
-      .include(at)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-      .analyze();
-    expect(results.violations.map((v) => v.id)).toEqual([]);
-  });
+  // F-033-T51 (phone drawing approved 2026-12-22): one repository at a time, trains over lander over the now line.
+  for (const theme of THEMES)
+    test(`river with a landing board on a phone (F-033-T51): one repository by tabs, trains above the lander, the now line, then the queue tabs; no sideways scroll, axe at 390 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-landing-board"]`;
+      const river = page.locator(at);
+      await expect(river.locator('[data-zone="landing"]')).toHaveCount(0);
+      const box = async (l: Locator) => (await l.boundingBox())!;
+      const landerTabs = river.getByRole('tablist', { name: 'Landers' });
+      const queueTabs = river.getByRole('tablist', { name: 'Queues' });
+      const width = (await box(river)).width;
+      for (const [tab, trains] of [
+        ['🍎 Red lander', 2],
+        ['🫐 Blue lander ✗', 1],
+        ['🍏 Green lander', 1],
+      ] as const) {
+        await landerTabs.getByRole('tab', { name: tab }).click();
+        await expect(river.locator('[data-repo]')).toHaveCount(1);
+        const cards = river.locator('[data-row="trains"] .bx-lb-card');
+        await expect(cards).toHaveCount(trains);
+        const stack = [
+          landerTabs,
+          ...(await cards.all()),
+          river.locator('[data-row="landers"]'),
+          river.locator('.bx-lb-from'),
+          river.locator('.bx-rv-now'),
+          queueTabs,
+          river.locator('[data-zone="running"] bx-batch-band').first(),
+        ];
+        const boxes = [];
+        for (const l of stack) boxes.push(await box(l));
+        for (const [i, b] of boxes.slice(1).entries())
+          expect(b.y, `${tab} ${i}`).toBeGreaterThanOrEqual(boxes[i]!.y + boxes[i]!.height - 1);
+        for (const l of [cards.first(), river.locator('[data-row="landers"]'), stack.at(-1)!])
+          expect((await box(l)).width, tab).toBeGreaterThan(width - 8);
+      }
+      await queueTabs.getByRole('tab', { name: 'Queue C' }).click();
+      await expect(river.locator('[data-batch-id="lb-c"]')).toBeVisible();
+      await expect(river.locator('[data-batch-id="lb-a"]')).toHaveCount(0);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+      const results = await new AxeBuilder({ page })
+        .include(at)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+      ).toEqual([]);
+    });
 
   test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
     failPastHalfBudget();

@@ -354,3 +354,88 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     expect(el.querySelector('a, button, [tabindex]')).toBeNull();
   });
 });
+
+// F-033-T51 (phone drawing the owner approved 2026-12-22): one repository at a time, then the now line and the queues.
+describe('BxLandingBoard on a phone (F-033-T51)', () => {
+  function phone(run: (f: ReturnType<typeof TestBed.createComponent<RiverHost>>) => void) {
+    const real = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(private readonly cb: ResizeObserverCallback) {}
+      observe(target: Element) {
+        this.cb(
+          [{ target, contentRect: { width: 390, height: 0 } } as ResizeObserverEntry],
+          this as never,
+        );
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const f = TestBed.createComponent(RiverHost);
+      f.detectChanges();
+      f.detectChanges();
+      run(f);
+    } finally {
+      globalThis.ResizeObserver = real;
+    }
+  }
+  const tablist = (el: HTMLElement, name: string) =>
+    el.querySelector(`[role="tablist"][aria-label="${name}"]`)!;
+
+  it('shows one repository by tabs, a cross on the one whose train failed', () => {
+    phone((f) => {
+      const el: HTMLElement = f.nativeElement;
+      const repos = () =>
+        [...el.querySelectorAll('[data-repo]')].map((r) => r.getAttribute('data-repo'));
+      const tabs = [...tablist(el, 'Landers').querySelectorAll<HTMLElement>('[role="tab"]')];
+      expect(tabs.map(words)).toEqual(['◆ repo-red', 'repo-blue ✗', 'repo-green']);
+      expect(repos()).toEqual(['red']);
+      tabs[1]!.click();
+      f.detectChanges();
+      expect(repos()).toEqual(['blue']);
+      // The chosen repository leaves: the first one shows.
+      f.componentInstance.landers.set([landers[0]!, landers[2]!]);
+      f.detectChanges();
+      expect(repos()).toEqual(['red']);
+    });
+  });
+
+  it('stands in place of the Landing zone, with the queue tabs under the now line', () => {
+    phone((f) => {
+      const el: HTMLElement = f.nativeElement;
+      expect(el.querySelector('[data-zone="landing"]')).toBeNull();
+      const order = [
+        el.querySelector('[data-zone="past"]')!,
+        tablist(el, 'Landers'),
+        el.querySelector('[data-repo] [data-row="trains"]')!,
+        el.querySelector('[data-repo] [data-row="landers"]')!,
+        el.querySelector('.bx-lb-from')!,
+        el.querySelector('.bx-rv-now')!,
+        tablist(el, 'Queues'),
+        el.querySelector('[data-zone="running"]')!,
+      ];
+      for (const [i, n] of order.slice(1).entries())
+        expect(
+          order[i]!.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING,
+          String(i),
+        ).toBeTruthy();
+      expect(words(el.querySelector('.bx-lb-from'))).toBe('↑ fed by Queue A, Queue B, Queue D');
+      expect(el.querySelector('.bx-lb-from')!.classList.contains('bx-sr-only')).toBe(false);
+    });
+  });
+
+  it('has no tabs for one repository, and leaves the phone as it was without a board', () => {
+    phone((f) => {
+      const el: HTMLElement = f.nativeElement;
+      f.componentInstance.landers.set([landers[0]!]);
+      f.detectChanges();
+      expect(tablist(el, 'Landers')).toBeNull();
+      f.componentInstance.landers.set([]);
+      f.detectChanges();
+      expect(el.querySelector('[data-zone="landing"]')).not.toBeNull();
+      expect(tablist(el, 'Queues').compareDocumentPosition(el.querySelector('.bx-rv')!)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+  });
+});
