@@ -245,6 +245,8 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
         ),
       );
       expect(first).toBeGreaterThanOrEqual(frame.y);
+      const law = (await card.locator('[data-board-id="law"] rect').boundingBox())!;
+      expect(Math.abs(law.x + law.width / 2 - (frame.x + frame.width / 2))).toBeLessThan(2);
       const left = () => board.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.x);
       const was = await left();
       const b = frame;

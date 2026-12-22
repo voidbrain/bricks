@@ -389,4 +389,37 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     expect(path()).toMatch(/ 190$/);
     vi.useRealTimers();
   });
+
+  it('opens centred on the top card where the frame shows only a part of the board (F-054-T07)', () => {
+    let measured: (width: number) => void = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(done: (e: { contentRect: { width: number } }[]) => void) {
+          measured = (width) => done([{ contentRect: { width } }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const wide = diagram();
+    wide.props.items = wide.props.items.map((i) => ({ ...i, x: i.id === 'b' ? 3000 : 0 }));
+    const { el, f } = mount(wide);
+    const left = () => {
+      const [x, , w] = el
+        .querySelector('svg.bx-board-card-board')!
+        .getAttribute('viewBox')!
+        .split(' ');
+      return { x: Number(x), w: Number(w) };
+    };
+    const all = left();
+    measured(4000);
+    f.detectChanges();
+    expect(left()).toEqual(all);
+    measured(350);
+    f.detectChanges();
+    // The first card's middle is nearer the edge than half the 500 units shown: the view stops at the board's edge.
+    expect(left().x).toBe(all.x - (all.w - 500) / 2);
+    vi.unstubAllGlobals();
+  });
 });

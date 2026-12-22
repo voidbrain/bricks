@@ -143,6 +143,8 @@ test.describe('bx-edit-table (F-067-T01)', () => {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 800 });
       const phone = await read();
+      // A name or a link shows some 20 letters.
+      expect(Math.min(phone.columns[0]!, phone.columns[2]!), `${width}`).toBeGreaterThan(190);
       expect(phone.scrolls, `${width}`).toBe(true);
       expect(phone.page, `${width}`).toBeLessThanOrEqual(0);
     }
