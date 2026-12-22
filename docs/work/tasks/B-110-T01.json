@@ -23,7 +23,6 @@
   "escalation": [
     "Material scope growth or effort increase goes to the owner before adoption"
   ],
-  "ownerLink": "docs/work/records/B-110.md",
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
