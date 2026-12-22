@@ -3774,174 +3774,174 @@ test.describe('catalogue', () => {
   // F-033-T16: the side-rail routing runs in every theme; kept under half its time budget.
   test.describe('river lines', () => {
     failPastHalfBudget();
-    test('river lines (B-040, B-049, F-033-T16): side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths, every theme, 1440 and 320 px', async ({
-      page,
-    }) => {
-      const geometry = (river: Locator) =>
-        river.evaluate((root) => {
-          const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
-          const cards = new Map(
-            [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
-              const r = c.getBoundingClientRect();
-              const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
-              return [
-                id,
+    const geometry = (river: Locator) =>
+      river.evaluate((root) => {
+        const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+        const cards = new Map(
+          [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
+            const r = c.getBoundingClientRect();
+            const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
+            return [
+              id,
+              {
+                left: r.left - origin.left,
+                top: r.top - origin.top,
+                right: r.right - origin.left,
+                bottom: r.bottom - origin.top,
+              },
+            ] as const;
+          }),
+        );
+        // F-033-T16: the words and the pool's time axis no line crosses.
+        const range = document.createRange();
+        const texts = [
+          ...root.querySelectorAll(
+            '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span',
+          ),
+        ].flatMap((t) => {
+          range.selectNodeContents(t);
+          const r = range.getBoundingClientRect();
+          return r.width
+            ? [
                 {
                   left: r.left - origin.left,
                   top: r.top - origin.top,
                   right: r.right - origin.left,
                   bottom: r.bottom - origin.top,
                 },
-              ] as const;
-            }),
-          );
-          // F-033-T16: the words and the pool's time axis no line crosses.
-          const range = document.createRange();
-          const texts = [
-            ...root.querySelectorAll(
-              '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span',
-            ),
-          ].flatMap((t) => {
-            range.selectNodeContents(t);
-            const r = range.getBoundingClientRect();
-            return r.width
-              ? [
-                  {
-                    left: r.left - origin.left,
-                    top: r.top - origin.top,
-                    right: r.right - origin.left,
-                    bottom: r.bottom - origin.top,
-                  },
-                ]
-              : [];
-          });
-          const axes = [...root.querySelectorAll('.bx-rv-pool')].map((p) => {
-            const r = p.getBoundingClientRect();
-            return {
-              left: r.left - origin.left,
-              top: r.top - origin.top,
-              right: r.left - origin.left + 2,
-              bottom: r.bottom - origin.top,
-            };
-          });
-          const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
-            const [from, to] = g.getAttribute('data-line')!.split('->');
-            const kind = g.getAttribute('data-edge-kind');
-            const edge = g.querySelector('.bx-wg-edge')!;
-            const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
-            const points = [
-              ...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
-            ].map((m) => [Number(m[1]), Number(m[2])] as const);
-            return {
-              from: from!,
-              to: to!,
-              kind,
-              points,
-              arrow: !!root.querySelector(`marker[id="${marker}"]`),
-            };
-          });
+              ]
+            : [];
+        });
+        const axes = [...root.querySelectorAll('.bx-rv-pool')].map((p) => {
+          const r = p.getBoundingClientRect();
           return {
-            cards: [...cards.entries()],
-            lines,
-            texts: [...texts, ...axes],
-            width: origin.width,
-            height: origin.height,
+            left: r.left - origin.left,
+            top: r.top - origin.top,
+            right: r.left - origin.left + 2,
+            bottom: r.bottom - origin.top,
           };
         });
-      const check = async (river: Locator) => {
-        const { cards, lines, texts, width, height } = await geometry(river);
-        const box = new Map(cards);
-        expect(lines.length).toBeGreaterThan(0);
-        // F-033-T16: a card's row, with the cards on one line at most 8 px apart (pool chips).
-        const row = (id: string) => {
-          let r = box.get(id)!;
-          for (let grown = true; grown;) {
-            grown = false;
-            for (const [, c] of cards) {
-              const level = c.top < r.bottom && r.top < c.bottom;
-              const near = Math.max(c.left, r.left) - Math.min(c.right, r.right) <= 8;
-              if (level && near && (c.left < r.left || c.right > r.right)) {
-                r = { ...r, left: Math.min(r.left, c.left), right: Math.max(r.right, c.right) };
-                grown = true;
-              }
-            }
-          }
-          return r;
-        };
-        const side = (
-          p: readonly (readonly [number, number])[],
-          r: (typeof cards)[number][1],
-          name: string,
-        ) => {
-          const [x, y] = p[0]!;
-          const [nx, ny] = p[1]!;
-          const left = Math.abs(x - r.left) < 1;
-          const right = Math.abs(x - r.right) < 1;
-          expect(left || right, `${name} at a row edge`).toBe(true);
-          expect(y > r.top && y < r.bottom, `${name} inside the row's height`).toBe(true);
-          expect(Math.abs(ny - y) < 0.5 && (left ? nx < x : nx > x), `${name} from the side`).toBe(
-            true,
+        const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+          const [from, to] = g.getAttribute('data-line')!.split('->');
+          const kind = g.getAttribute('data-edge-kind');
+          const edge = g.querySelector('.bx-wg-edge')!;
+          const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
+          const points = [...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(
+            (m) => [Number(m[1]), Number(m[2])] as const,
           );
-        };
-        const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
-        lines.forEach((l, i) => {
-          expect(l.arrow).toBe(true);
-          const from = box.get(l.from)!;
-          const to = box.get(l.to)!;
-          const [x1, y1] = l.points[0]!;
-          const [x2, y2] = l.points.at(-1)!;
-          if (l.kind === 'queue') {
-            expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
-            expect(x1 > from.left && x1 < from.right).toBe(true);
-            expect(Math.abs(y2 - to.top)).toBeLessThan(1);
-            expect(x2 > to.left && x2 < to.right).toBe(true);
-          } else {
-            // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
-            side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
-            side([...l.points].reverse(), row(l.to), `${l.from}->${l.to} enters`);
-          }
-          for (const [[ax, ay], [bx, by]] of segs[i]!)
-            for (const [id, c] of [...cards, ...texts.map((t, k) => [`text ${k}`, t] as const)]) {
-              const crosses =
-                Math.max(ax, bx) > c.left + 1 &&
-                Math.min(ax, bx) < c.right - 1 &&
-                Math.max(ay, by) > c.top + 1 &&
-                Math.min(ay, by) < c.bottom - 1;
-              expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
-            }
+          return {
+            from: from!,
+            to: to!,
+            kind,
+            points,
+            arrow: !!root.querySelector(`marker[id="${marker}"]`),
+          };
         });
-        // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
-        for (const l of lines)
-          for (const [x, y] of l.points) {
-            expect(
-              x >= 0 && x <= width && y >= 0 && y <= height,
-              `${l.from}->${l.to} leaves the river`,
-            ).toBe(true);
+        return {
+          cards: [...cards.entries()],
+          lines,
+          texts: [...texts, ...axes],
+          width: origin.width,
+          height: origin.height,
+        };
+      });
+    const check = async (river: Locator) => {
+      const { cards, lines, texts, width, height } = await geometry(river);
+      const box = new Map(cards);
+      expect(lines.length).toBeGreaterThan(0);
+      // F-033-T16: a card's row, with the cards on one line at most 8 px apart (pool chips).
+      const row = (id: string) => {
+        let r = box.get(id)!;
+        for (let grown = true; grown;) {
+          grown = false;
+          for (const [, c] of cards) {
+            const level = c.top < r.bottom && r.top < c.bottom;
+            const near = Math.max(c.left, r.left) - Math.min(c.right, r.right) <= 8;
+            if (level && near && (c.left < r.left || c.right > r.right)) {
+              r = { ...r, left: Math.min(r.left, c.left), right: Math.max(r.right, c.right) };
+              grown = true;
+            }
           }
-        const run = (p1: number, p2: number, q1: number, q2: number) =>
-          Math.min(Math.max(p1, p2), Math.max(q1, q2)) -
-          Math.max(Math.min(p1, p2), Math.min(q1, q2));
-        segs.forEach((a, i) =>
-          segs.slice(i + 1).forEach((b, j) => {
-            for (const [[ax1, ay1], [ax2, ay2]] of a)
-              for (const [[bx1, by1], [bx2, by2]] of b) {
-                const near =
-                  (ax1 === ax2 &&
-                    bx1 === bx2 &&
-                    Math.abs(ax1 - bx1) < 2 &&
-                    run(ay1, ay2, by1, by2) > 0.5) ||
-                  (ay1 === ay2 &&
-                    by1 === by2 &&
-                    Math.abs(ay1 - by1) < 2 &&
-                    run(ax1, ax2, bx1, bx2) > 0.5);
-                expect(
-                  near,
-                  `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
-                ).toBe(false);
-              }
-          }),
+        }
+        return r;
+      };
+      const side = (
+        p: readonly (readonly [number, number])[],
+        r: (typeof cards)[number][1],
+        name: string,
+      ) => {
+        const [x, y] = p[0]!;
+        const [nx, ny] = p[1]!;
+        const left = Math.abs(x - r.left) < 1;
+        const right = Math.abs(x - r.right) < 1;
+        expect(left || right, `${name} at a row edge`).toBe(true);
+        expect(y > r.top && y < r.bottom, `${name} inside the row's height`).toBe(true);
+        expect(Math.abs(ny - y) < 0.5 && (left ? nx < x : nx > x), `${name} from the side`).toBe(
+          true,
         );
       };
+      const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
+      lines.forEach((l, i) => {
+        expect(l.arrow).toBe(true);
+        const from = box.get(l.from)!;
+        const to = box.get(l.to)!;
+        const [x1, y1] = l.points[0]!;
+        const [x2, y2] = l.points.at(-1)!;
+        if (l.kind === 'queue') {
+          expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
+          expect(x1 > from.left && x1 < from.right).toBe(true);
+          expect(Math.abs(y2 - to.top)).toBeLessThan(1);
+          expect(x2 > to.left && x2 < to.right).toBe(true);
+        } else {
+          // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
+          side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
+          side([...l.points].reverse(), row(l.to), `${l.from}->${l.to} enters`);
+        }
+        for (const [[ax, ay], [bx, by]] of segs[i]!)
+          for (const [id, c] of [...cards, ...texts.map((t, k) => [`text ${k}`, t] as const)]) {
+            const crosses =
+              Math.max(ax, bx) > c.left + 1 &&
+              Math.min(ax, bx) < c.right - 1 &&
+              Math.max(ay, by) > c.top + 1 &&
+              Math.min(ay, by) < c.bottom - 1;
+            expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
+          }
+      });
+      // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
+      for (const l of lines)
+        for (const [x, y] of l.points) {
+          expect(
+            x >= 0 && x <= width && y >= 0 && y <= height,
+            `${l.from}->${l.to} leaves the river`,
+          ).toBe(true);
+        }
+      const run = (p1: number, p2: number, q1: number, q2: number) =>
+        Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
+      segs.forEach((a, i) =>
+        segs.slice(i + 1).forEach((b, j) => {
+          for (const [[ax1, ay1], [ax2, ay2]] of a)
+            for (const [[bx1, by1], [bx2, by2]] of b) {
+              const near =
+                (ax1 === ax2 &&
+                  bx1 === bx2 &&
+                  Math.abs(ax1 - bx1) < 2 &&
+                  run(ay1, ay2, by1, by2) > 0.5) ||
+                (ay1 === ay2 &&
+                  by1 === by2 &&
+                  Math.abs(ay1 - by1) < 2 &&
+                  run(ax1, ax2, bx1, bx2) > 0.5);
+              expect(
+                near,
+                `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
+              ).toBe(false);
+            }
+        }),
+      );
+    };
+
+    test('river lines (B-040, B-049, F-033-T16): side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths, every theme, 1440 and 320 px', async ({
+      page,
+    }) => {
       for (const theme of LAYOUT_THEMES) {
         const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await river.scrollIntoViewIfNeeded();
@@ -3963,44 +3963,179 @@ test.describe('catalogue', () => {
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
     });
+
+    // F-033-T52 (𖣂 NERV:F-238-T04, owner drawing 2026-12-22): four queues beside a 320 px panel at 1440 px.
+    test('river fits beside a panel (F-033-T52): columns from 264 down to 208 px, one width for queues, landers and trains, lines still off the cards; narrower it scrolls sideways', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1100 });
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"]');
+      const river = demo.locator('bx-river');
+      // F-033-T55 (deliberate change): the lines of every card, by the host's switch.
+      await page
+        .locator('section[data-bx-theme="base"] [data-all-lines]')
+        .evaluate((b: HTMLElement) => b.click());
+      await river.scrollIntoViewIfNeeded();
+      const measure = () =>
+        river.evaluate((el) => {
+          const box = (n: Element) => n.getBoundingClientRect();
+          const area = el.querySelector('.bx-rv-scroll')!;
+          const heads = [...el.querySelectorAll('.bx-rv-head')].map(box);
+          const row = [
+            ...el.querySelectorAll('.bx-rv-zone[data-zone="running"] bx-batch-band'),
+          ].map(box);
+          const repos = [...el.querySelectorAll('[data-repo]')].map((repo) => ({
+            lander: box(repo.querySelector('[data-row="landers"]')!),
+            train: box(repo.querySelector('[data-row="trains"] .bx-lb-card')!),
+          }));
+          const arrows = [...el.querySelectorAll<SVGPathElement>('[data-arrow="queue"]')].map(
+            (a) => {
+              const m = a.getScreenCTM()!;
+              const at = (n: number) => a.getPointAtLength(n).matrixTransform(m).x;
+              return {
+                queue: a.getAttribute('data-from')!,
+                to: a.getAttribute('data-to')!,
+                start: at(0),
+                end: at(a.getTotalLength()),
+              };
+            },
+          );
+          const ids = [...el.querySelectorAll('[data-repo]')].map((n) =>
+            n.getAttribute('data-repo')!,
+          );
+          return {
+            sideways: area.scrollWidth - area.clientWidth,
+            right: box(area).right,
+            heads: heads.map((b) => ({ left: b.left, right: b.right, width: b.width })),
+            cards: [...row, ...repos.flatMap((x) => [x.lander, x.train])].map((b) => ({
+              left: b.left,
+              width: b.width,
+            })),
+            arrows,
+            ids,
+          };
+        });
+      const hold = async (width: number | null, column: [number, number], sideways: boolean) => {
+        await demo.evaluate((el, w) => {
+          (el as HTMLElement).style.inlineSize = w === null ? '' : `${w}px`;
+        }, width);
+        // The lines and arrows follow on the next frames.
+        await expect
+          .poll(async () => {
+            const m = await measure();
+            return m.arrows.every((a) => {
+              const h = m.heads[['Queue A', 'Queue B', 'Queue C', 'Queue D'].indexOf(a.queue)]!;
+              const l = m.heads[m.ids.indexOf(a.to)]!;
+              return (
+                a.start > h.left &&
+                a.start < h.right &&
+                Math.abs(a.end - (l.left + l.right) / 2) < 1.5
+              );
+            });
+          })
+          .toBe(true);
+        const m = await measure();
+        expect(m.heads.length).toBe(4);
+        expect(m.arrows.length).toBe(7);
+        for (const h of m.heads) {
+          expect(h.width, String(width)).toBeGreaterThanOrEqual(column[0] - 0.5);
+          expect(h.width, String(width)).toBeLessThanOrEqual(column[1] + 0.5);
+        }
+        for (const c of m.cards) {
+          const h = m.heads.find((x) => Math.abs(x.left - c.left) < 1);
+          expect(h, 'a card stands in a queue column').toBeDefined();
+          expect(Math.abs(c.width - m.heads[0]!.width)).toBeLessThan(1);
+        }
+        for (const [i, h] of m.heads.slice(1).entries())
+          expect(h.left - m.heads[i]!.right).toBeGreaterThanOrEqual(11.5);
+        if (sideways) expect(m.sideways).toBeGreaterThan(0);
+        else {
+          expect(m.sideways).toBe(0);
+          expect(m.heads.at(-1)!.right).toBeLessThanOrEqual(m.right + 0.5);
+        }
+        await check(river);
+      };
+      // Beside the panel, then a river as wide as the drawing's, then narrower than the least.
+      await hold(null, [208, 263], false);
+      await hold(1276, [208, 212], false);
+      await hold(1100, [208, 208], true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    });
   });
 
-  test('river (F-033-T03, F-033-T11): the Zoom select and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
-    page,
-  }) => {
-    for (const theme of LAYOUT_THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const river = section.locator('[data-testid="river"]');
-      const zoom = river.getByRole('combobox', { name: 'Zoom' });
-      await expect(zoom).toHaveValue('day');
-      await zoom.selectOption({ label: 'Week' });
-      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'week');
-      await river.locator('.bx-rv').hover();
-      await page.keyboard.down('Control');
-      await page.mouse.wheel(0, -100);
-      await page.keyboard.up('Control');
-      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'day');
-      await zoom.selectOption({ label: 'Month' });
+  // F-033-T56 (owner 2026-12-22, deliberate change): the Zoom select and Ctrl-wheel tests of F-033-T03 and T11 go.
+  for (const theme of LAYOUT_THEMES)
+    test(`river list (F-033-T56): Group by on its head, Day by default; a change moves neither the now line nor what stands above the list; a small select on a phone; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river"]`;
+      const river = page.locator(at);
+      const area = river.locator('.bx-rv-scroll');
+      const group = river.getByRole('group', { name: 'Group by' });
+      await expect(river.getByRole('combobox')).toHaveCount(0);
+      await expect(group.getByRole('button', { name: 'Day' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const places = () =>
+        river.evaluate((el) =>
+          ['.bx-rv-now', '.bx-rv-pool-head'].map(
+            (s) =>
+              el.querySelector(s)!.getBoundingClientRect().top -
+              el.querySelector('.bx-rv-scroll')!.getBoundingClientRect().top,
+          ),
+        );
+      const axe = async () => {
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      };
+      // With the list at the end of a short area, where a shorter list leaves less to scroll, and in a tall one.
+      for (const height of ['320px', '2000px']) {
+        await river.evaluate(
+          (el, h) => (el as HTMLElement).style.setProperty('--bx-river-max-height', h),
+          height,
+        );
+        await group.scrollIntoViewIfNeeded();
+        await area.evaluate((el) => (el.scrollTop = 100000));
+        await group.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+        await page.waitForTimeout(150);
+        for (const name of ['Month', 'All', 'Week', 'Day']) {
+          const before = await places();
+          await group.getByRole('button', { name }).click();
+          await expect(group.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+          await page.waitForTimeout(100);
+          const after = await places();
+          for (const i of [0, 1])
+            expect(Math.abs(after[i]! - before[i]!), `${name}, ${height}`).toBeLessThanOrEqual(1);
+          if (name === 'All') await expect(river.locator('[data-pool-step]')).toHaveCount(0);
+        }
+      }
+      await axe();
+      await page.setViewportSize({ width: 390, height: 800 });
+      const select = river.getByRole('combobox', { name: 'Group by' });
+      await expect(select).toHaveValue('day');
+      await expect(group).toHaveCount(0);
+      await select.selectOption({ label: 'Month' });
       await expect(river.locator('[data-pool-step]')).toHaveCount(0);
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await zoom.selectOption({ label: 'Day' });
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect(
-      page
-        .locator('[data-testid="river"]')
-        .first()
-        .getByRole('group', { name: 'Not in a batch yet' }),
-    ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      const head = (await river.locator('.bx-rv-pool-head').boundingBox())!;
+      const box = (await select.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(head.x + head.width + 1);
+      await axe();
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(river.getByRole('group', { name: 'Not in a batch yet' })).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
 
   test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
     page,
@@ -4022,6 +4157,8 @@ test.describe('catalogue', () => {
       await expect(merged).toHaveAttribute('aria-valuenow', '1');
       await expect(merged).toHaveAttribute('aria-valuemax', '4');
       const past = river.locator('[data-zone="past"]');
+      // B-096 (deliberate change): the past starts as one line and its last train.
+      await past.getByRole('button', { name: 'open · ' }).click();
       await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
       await expect(past.locator('.bx-rv-dayline bx-icon svg')).toBeVisible();
       // F-033-T19 (deliberate change): a landed train is one row; a click shows the batches it carried.
@@ -4158,9 +4295,11 @@ test.describe('catalogue', () => {
           await river.scrollIntoViewIfNeeded();
           const past = river.locator('[data-zone="past"]');
           await expect(past.locator('.bx-rv-past-head')).toHaveText(
-            /▲\s*Past: scroll up for earlier trains\s*by train/,
+            /▲\s*Past: scroll up for earlier trains\s*· 1 landed/,
           );
-          await expect(past.locator('.bx-rv-dayline')).toHaveText('Thu 11 Dec');
+          // B-096 (deliberate change): one line and the last train; with no older one there is nothing to open.
+          await expect(past.locator('.bx-rv-dayline')).toHaveCount(0);
+          await expect(past.locator('.bx-rv-past-open')).toHaveCount(0);
           const row = past.getByRole('button', { name: /^Train #1471/ });
           await expect(row).toHaveText('Train #1471 · landed 19:40 · 2 PRs · checks passed');
           await expect(past.locator('bx-meter')).toHaveCount(0);
@@ -4204,6 +4343,8 @@ test.describe('catalogue', () => {
           const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
           await river.scrollIntoViewIfNeeded();
           const past = river.locator('[data-zone="past"]');
+          // B-096 (deliberate change): the past starts as one line and its last train.
+          await past.getByRole('button', { name: 'open · ' }).click();
           await expect(past.locator('.bx-rv-dayline')).toHaveText('Tue 9 Dec');
           const order = await past
             .locator('.bx-rv-dayline, .bx-rv-past, .bx-rv-past-day')
@@ -4390,47 +4531,911 @@ test.describe('catalogue', () => {
     }
   });
 
-  // F-033-T43 (owner layout 2026-12-18): landers over trains, one column per repository.
-  test('landing board (F-033-T43): a train card under its lander at 1440, stacked at 390; axe clean in base, light and dark @one-theme', async ({
+  // F-033-T49 (owner layout approved 2026-12-22): from the bottom up the queues, the now line, the landers, the trains.
+  for (const theme of THEMES)
+    test(`river with a landing board (F-033-T49, B-093): landers as wide as a queue column, trains above them, all above the now line, arrows up from the queues clear of every text; axe at 1440 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1100 });
+      await openTheme(page, theme);
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river-landing-board"]');
+      await river.scrollIntoViewIfNeeded();
+      await expect(river.locator('[data-zone="landing"]')).toHaveCount(0);
+      const measure = (root: Locator) =>
+        root.evaluate((el) => {
+          const box = (n: Element) => {
+            const r = n.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+          };
+          const inside = (x: number, y: number, r: ReturnType<typeof box>) =>
+            x > r.left && x < r.right && y > r.top && y < r.bottom;
+          const repos = [...el.querySelectorAll('[data-repo]')].map((repo) => ({
+            id: repo.getAttribute('data-repo')!,
+            lander: box(repo.querySelector('[data-row="landers"]')!),
+            trains: [...repo.querySelectorAll('[data-row="trains"] .bx-lb-card')].map(box),
+          }));
+          const heads = [...el.querySelectorAll('.bx-rv-head')].map(box);
+          const now = box(el.querySelector('.bx-rv-now')!);
+          const texts = [
+            ...el.querySelectorAll(
+              '.bx-lb-card, .bx-rv-now > span, .bx-rv-head > *, .bx-rv-past-row, .bx-rv-zone-label',
+            ),
+          ].map(box);
+          const points = (p: SVGGeometryElement) => {
+            const m = p.getScreenCTM()!;
+            const n = p.getTotalLength();
+            return Array.from({ length: Math.floor(n / 2) + 1 }, (_, i) =>
+              p.getPointAtLength(i * 2).matrixTransform(m),
+            );
+          };
+          const arrows = [...el.querySelectorAll<SVGGeometryElement>('[data-arrow]')].map((a) => {
+            const at = points(a);
+            return {
+              kind: a.getAttribute('data-arrow'),
+              repo: a.getAttribute('data-to'),
+              queue: a.getAttribute('data-from'),
+              start: { x: at[0]!.x, y: at[0]!.y },
+              end: { x: at.at(-1)!.x, y: at.at(-1)!.y },
+              overText: at.filter((q) => texts.some((r) => inside(q.x, q.y, r))).length,
+            };
+          });
+          const cards = [...el.querySelectorAll('.bx-lb-card')].map(
+            (c) => getComputedStyle(c).backgroundColor,
+          );
+          const lines = [...el.querySelectorAll<SVGGeometryElement>('.bx-rv-lines .bx-wg-edge')];
+          const boards = [...el.querySelectorAll('.bx-lb-card')].map(box);
+          const overCards = lines
+            .flatMap(points)
+            .filter((q) => boards.some((r) => inside(q.x, q.y, r))).length;
+          return { repos, heads, now, arrows, cards, lines: lines.length, overCards };
+        });
+
+      const m = await measure(river);
+      expect(m.repos.map((r) => r.id)).toEqual(['red', 'blue', 'green']);
+      expect(m.heads.length).toBe(4);
+      m.repos.forEach((r, i) => {
+        // Under the same column as the queue below it, and no wider.
+        expect(Math.abs(r.lander.width - m.heads[i]!.width), r.id).toBeLessThan(1);
+        expect(Math.abs(r.lander.left - m.heads[i]!.left), r.id).toBeLessThan(1);
+        expect(r.lander.bottom, r.id).toBeLessThan(m.now.top);
+        expect(Math.abs(r.lander.bottom - m.repos[0]!.lander.bottom), r.id).toBeLessThan(1);
+        expect(r.trains.length, r.id).toBe([2, 1, 1][i]);
+        r.trains.forEach((t, k) => {
+          const below = r.trains[k + 1] ?? r.lander;
+          expect(t.bottom, `${r.id} ${k}`).toBeLessThan(below.top);
+          expect(Math.abs(t.left - r.lander.left), `${r.id} ${k}`).toBeLessThan(1);
+          expect(Math.abs(t.width - r.lander.width), `${r.id} ${k}`).toBeLessThan(1);
+        });
+      });
+      expect(m.now.bottom).toBeLessThanOrEqual(m.heads[0]!.top);
+
+      const feeds = m.arrows.filter((a) => a.kind === 'queue');
+      expect(feeds.map((a) => `${a.queue}>${a.repo}`)).toEqual([
+        'Queue A>red',
+        'Queue B>red',
+        'Queue C>red',
+        'Queue D>red',
+        'Queue B>blue',
+        'Queue A>green',
+        'Queue C>green',
+      ]);
+      const names = ['Queue A', 'Queue B', 'Queue C', 'Queue D'];
+      for (const a of m.arrows) {
+        const repo = m.repos.find((r) => r.id === a.repo)!;
+        expect(a.overText, `${a.kind} ${a.queue} ${a.repo}`).toBe(0);
+        expect(a.end.y, 'arrows go up').toBeLessThan(a.start.y);
+        expect(Math.abs(a.end.x - (repo.lander.left + repo.lander.right) / 2)).toBeLessThan(1.5);
+        if (a.kind === 'train') {
+          expect(Math.abs(a.start.y - repo.lander.top)).toBeLessThan(2);
+          expect(Math.abs(a.end.y - repo.trains.at(-1)!.bottom)).toBeLessThan(2);
+          continue;
+        }
+        const head = m.heads[names.indexOf(a.queue!)]!;
+        expect(a.start.x).toBeGreaterThan(head.left);
+        expect(a.start.x).toBeLessThan(head.right);
+        expect(a.start.y).toBeGreaterThan(m.now.bottom - 1);
+        expect(Math.abs(a.end.y - repo.lander.bottom)).toBeLessThan(2);
+      }
+      expect(m.arrows.filter((a) => a.kind === 'train').map((a) => a.repo)).toEqual([
+        'red',
+        'blue',
+        'green',
+      ]);
+
+      // B-093 review: a painted, opaque card, and no dependency line of the river across one.
+      expect(m.lines).toBeGreaterThan(0);
+      expect(m.overCards).toBe(0);
+      for (const colour of m.cards) {
+        const alpha = await page.evaluate((c) => {
+          const g = document.createElement('canvas').getContext('2d')!;
+          g.fillStyle = c;
+          g.fillRect(0, 0, 1, 1);
+          return g.getImageData(0, 0, 1, 1).data[3];
+        }, colour);
+        expect(alpha, colour).toBe(255);
+      }
+
+      // One repository alone keeps the width of a queue column.
+      const one = await measure(section.locator('[data-testid="river-landing-board-one"]'));
+      expect(one.repos.length).toBe(1);
+      expect(Math.abs(one.repos[0]!.lander.width - one.heads[0]!.width)).toBeLessThan(1);
+      expect(one.repos[0]!.lander.width).toBeLessThan(320);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river-landing-board"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+      ).toEqual([]);
+
+      // The arrows follow the cards when the board grows.
+      await river.locator('[data-repo="green"] [data-row="landers"]').evaluate((el) => {
+        (el as HTMLElement).style.paddingBlockEnd = '90px';
+      });
+      await expect
+        .poll(async () => {
+          const again = await measure(river);
+          return again.arrows.every((a) => {
+            const l = again.repos.find((r) => r.id === a.repo)!.lander;
+            return (
+              a.overText === 0 &&
+              Math.abs(a.kind === 'train' ? a.start.y - l.top : a.end.y - l.bottom) < 2
+            );
+          });
+        })
+        .toBe(true);
+    });
+
+  for (const theme of LAYOUT_THEMES)
+    test(`landing board details (F-033-T50): PR links, failed checks by name, a train opened and closed by click and keyboard; axe at 1440 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1100 });
+      await openTheme(page, theme);
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river-landing-board"]');
+      const link = river.getByRole('link', { name: '#965 opens in a new tab' });
+      await expect(link).toHaveAttribute('href', 'https://git.example.test/pull/965');
+      await expect(link).toHaveAttribute('rel', 'noopener');
+      const failed = river.locator('[data-train-id="lb-512"]');
+      await expect(failed.locator('.bx-lb-head')).toContainText('1 check failed');
+      // Named once, on its PR (review of #601).
+      await expect(failed.getByText('browser 3')).toHaveCount(1);
+      // F-033-T53: a failed check links to its run, as the Landing zone's failed job.
+      const run = failed
+        .locator('.bx-lb-row')
+        .getByRole('link', { name: 'browser 3 opens in a new tab' });
+      await expect(run).toHaveAttribute('href', 'https://git.example.test/runs/31');
+      await expect(run).toHaveAttribute('rel', 'noopener');
+      const open = river.getByRole('button', { name: 'Train #512 details' });
+      expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+      const panel = section.locator('[data-testid="river-landing-board-panel"] bx-train-panel');
+      await open.click();
+      await expect(panel).toContainText('Train #512');
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river-landing-board"]`)
+        .include(`section[data-bx-theme="${theme}"] [data-testid="river-landing-board-panel"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+      ).toEqual([]);
+      await panel.getByRole('button', { name: 'Close' }).click();
+      await expect(open).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(panel).toHaveCount(1);
+      await panel.getByRole('button', { name: 'Close' }).focus();
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+      await expect(open).toBeFocused();
+    });
+
+  // Reviews of #600 and #603, 2026-12-22: a long reason cut the PR's number; long queue names were cut on a phone.
+  test('landing board (F-033-T49, F-033-T51): a long reason leaves the PR number whole; "fed by" wraps at 390 px @one-theme', async ({
     page,
   }) => {
     await openTheme(page, 'base');
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const section = page.locator('section[data-bx-theme="base"]');
-    const board = section.locator('[data-testid="landing-board"] bx-landing-board').first();
-    await board.scrollIntoViewIfNeeded();
-    const lander = board.locator('[data-repo="two"] [data-row="landers"]');
-    const trains = board.locator('[data-repo="two"] [data-row="trains"]');
-    const above = (await lander.boundingBox())!;
-    const below = (await trains.boundingBox())!;
-    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
-    expect(Math.abs(below.x - above.x)).toBeLessThan(1);
-    await expect(board.locator('[data-repo="two"] [data-train-id]')).toHaveCount(2);
-    await expect(board.locator('[data-repo="none"] [data-row="trains"]')).toContainText(
-      'no train yet: 2 PRs waiting on checks',
-    );
-    await expect(board.locator('.bx-lb-arrows line')).toHaveCount(3);
-    await page.setViewportSize({ width: 390, height: 900 });
-    await expect(board.locator('.bx-lb-arrows')).toBeHidden();
-    const narrowLander = (await lander.boundingBox())!;
-    const narrowTrains = (await trains.boundingBox())!;
-    expect(narrowTrains.y).toBeGreaterThanOrEqual(narrowLander.y + narrowLander.height);
-    expect(narrowTrains.x + narrowTrains.width).toBeLessThanOrEqual(390 + 0.5);
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const mode of ['light', 'dark']) {
-        await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+      const rows = river.locator('.bx-lb-row');
+      await expect(rows.first()).toBeVisible();
+      const cut = await rows.evaluateAll((els) =>
+        // Not the folded ones, which have no boxes.
+        els
+          .filter((row) => row.checkVisibility())
+          .map((row) => {
+            row.querySelector('.bx-lb-word')!.textContent = 'a very long reason '.repeat(9);
+            row.querySelector('.bx-lb-origin')!.textContent = 'a long queue name '.repeat(4);
+            const label = row.querySelector('.bx-lb-label')!.getBoundingClientRect();
+            const box = row.getBoundingClientRect();
+            const probe = document.createRange();
+            probe.selectNodeContents(row.querySelector('.bx-lb-label')!.firstChild!);
+            const text = probe.getBoundingClientRect();
+            return (
+              box.right > row.closest('.bx-lb-card')!.getBoundingClientRect().right ||
+              text.right > label.right + 0.5 ||
+              row.lastElementChild!.getBoundingClientRect().right > box.right + 0.5
+            );
+          }),
+      );
+      expect(cut.length).toBeGreaterThan(2);
+      expect(cut, String(width)).not.toContain(true);
+    }
+    const from = await river.locator('.bx-lb-from').evaluate((p) => {
+      p.textContent = 'fed by ' + 'a long queue name, '.repeat(8);
+      const now = p.closest('.bx-rv')!.querySelector('.bx-rv-now')!.getBoundingClientRect();
+      const b = p.getBoundingClientRect();
+      return { cut: p.scrollWidth > p.clientWidth, over: b.bottom > now.top, height: b.height };
+    });
+    expect(from.cut).toBe(false);
+    expect(from.over).toBe(false);
+    expect(from.height).toBeGreaterThan(30);
+  });
+
+  // F-033-T54 (compact look the owner approved 2026-12-22): the host keeps what is stacked.
+  for (const theme of LAYOUT_THEMES)
+    test(`river compact (F-033-T54): Stack all folds batches, landers and trains and moves nothing in view; the buttons on the title lines, the hours left whole; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-fit"]`;
+      const river = page.locator(`${at} bx-river`);
+      // A short area, so it has room to keep its place in both looks.
+      await river.evaluate((el) =>
+        (el as HTMLElement).style.setProperty('--bx-river-max-height', '420px'),
+      );
+      await river.scrollIntoViewIfNeeded();
+      const area = river.locator('.bx-rv-scroll');
+      const now = () =>
+        area.evaluate(
+          (el) =>
+            el.querySelector('.bx-rv-now')!.getBoundingClientRect().top -
+            el.getBoundingClientRect().top,
+        );
+      /** Every button on its card's title line, a 24 px target, over no word; the hours left not cut. */
+      const heads = () =>
+        river.evaluate((el) =>
+          [...el.querySelectorAll('.bx-lb-card:not([data-empty]), bx-batch-band')].map((card) => {
+            const rect = (n: Element) => n.getBoundingClientRect();
+            const b = rect(card.querySelector('.bx-lb-stack, .bx-bb-stack-toggle')!);
+            const name = rect(card.querySelector('.bx-lb-name, .bx-bb-label')!);
+            const meta = card.querySelector('.bx-lb-meta, .bx-bb-meta')!;
+            const whole = card.querySelector('.bx-bb-hours, .bx-lb-time');
+            return (
+              b.width >= 24 &&
+              b.height >= 24 &&
+              b.right <= rect(card).right &&
+              Math.abs((b.top + b.bottom - name.top - name.bottom) / 2) <= 2.5 &&
+              b.left >= rect(meta).right - 0.5 &&
+              (!whole || rect(whole).right <= rect(meta).right + 0.5)
+            );
+          }),
+        );
+      const axe = async () => {
         const results = await new AxeBuilder({ page })
-          .include('section[data-bx-theme="base"] [data-testid="landing-board"]')
+          .include(at)
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(
-          results.violations.map((v) => v.id),
-          `${mode} at ${width}`,
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+        ).toEqual([]);
+      };
+      expect(await heads()).not.toContain(false);
+      // Further down than the board gets shorter, so the area has room to keep its place.
+      await area.evaluate((el) => (el.scrollTop = 220));
+      await page.waitForTimeout(100);
+      const board = river.locator('bx-landing-board');
+      const tall = (await board.boundingBox())!.height;
+      const all = page.locator(`section[data-bx-theme="${theme}"] [data-stack-all]`);
+      let y = await now();
+      await all.evaluate((b: HTMLElement) => b.click());
+      await expect(river.locator('.bx-lb-chip')).toHaveCount(7);
+      expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
+      expect((await board.boundingBox())!.height).toBeLessThan(tall - 60);
+      await expect(river.locator('.bx-bb-stack')).toHaveCount(0);
+      expect(await heads()).not.toContain(false);
+      // Of a train only what failed: its PR and the check, linked.
+      await expect(river.locator('.bx-lb-train .bx-lb-row')).toHaveCount(1);
+      await expect(river.getByRole('link', { name: 'browser 3 opens in a new tab' })).toBeVisible();
+      await axe();
+      // One card by its own button, which stays under the pointer and keeps the focus.
+      const one = river.getByRole('button', { name: 'Stack Red lander' });
+      await one.click();
+      await expect(one).toHaveAttribute('aria-pressed', 'true');
+      await expect(one).toBeFocused();
+      await expect(river.locator('.bx-lb-chip')).toHaveCount(4);
+      for (const chips of [7, 0]) {
+        await area.evaluate((el) => (el.scrollTop = 260));
+        await page.waitForTimeout(100);
+        y = await now();
+        await all.evaluate((b: HTMLElement) => b.click());
+        await expect(river.locator('.bx-lb-chip')).toHaveCount(chips);
+        expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
+      }
+    });
+
+  // F-033-T54: a number on a title line is never cut; the word for done, the hours or the status gives way first.
+  for (const theme of LAYOUT_THEMES)
+    test(`river compact (F-033-T54): a batch's count of steps is never cut, nor a train's checks beside five digits, with return lines and without, stacked or in full, in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const river = section.locator('[data-testid="river-fit"] bx-river');
+      // GitHub's Linux draws the system font as DejaVu Sans, about a sixth wider than a Mac's; Verdana is as wide.
+      if (theme === 'base')
+        await river.evaluate((el) =>
+          (el as HTMLElement).style.setProperty('font-family', "'DejaVu Sans', Verdana"),
+        );
+      const click = (at: string) => section.locator(at).evaluate((b: HTMLElement) => b.click());
+      for (const width of [1440, 1366, 1280, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const lines of ['without lines', 'with lines']) {
+          for (const look of ['one look', 'other look']) {
+            await page.waitForTimeout(150);
+            const seen = await river.evaluate((el) => {
+              const cut: string[] = [];
+              const counts = [...el.querySelectorAll('.bx-bb-count')].filter(
+                (n) => n.getClientRects().length,
+              );
+              for (const n of counts) {
+                const head = n.closest('.bx-bb-head')!;
+                const right = head.getBoundingClientRect().right;
+                const end = right - parseFloat(getComputedStyle(head).paddingInlineEnd);
+                const hours = head.querySelector('.bx-bb-hours');
+                if (hours && hours.getBoundingClientRect().top > n.getBoundingClientRect().top + 2)
+                  cut.push(`hours not drawn ${head.textContent}`);
+                for (const part of [n, head.querySelector('.bx-bb-hours')])
+                  if (
+                    part &&
+                    (part.scrollWidth > part.clientWidth ||
+                      part.getBoundingClientRect().right > end + 0.5)
+                  )
+                    cut.push(
+                      `${part.className} ${part.scrollWidth}/${part.clientWidth} ${head.textContent}`,
+                    );
+              }
+              for (const head of el.querySelectorAll('.bx-lb-train .bx-lb-head')) {
+                const words = [...head.querySelector('.bx-lb-name')!.childNodes].find((n) =>
+                  n.textContent!.includes('Train #'),
+                )!;
+                const own = words.textContent!;
+                // With four digits the finish time is drawn too; with five it goes whole before a number is cut.
+                words.textContent = own.replace(/#\d+/, '#1969');
+                const [checks, time] = ['.bx-lb-checks', '.bx-lb-time'].map((s) =>
+                  head.querySelector(s)?.getBoundingClientRect(),
+                );
+                if (checks && time && time.top > checks.top + 2) cut.push('finish time not drawn');
+                words.textContent = own.replace(/#\d+/, '#10969');
+                for (const n of head.querySelectorAll('.bx-lb-name, .bx-lb-checks, .bx-lb-time'))
+                  if (n.scrollWidth > n.clientWidth)
+                    cut.push(`${n.className} ${n.scrollWidth}/${n.clientWidth}`);
+                words.textContent = own;
+              }
+              return { counts: counts.length, cut };
+            });
+            expect(seen.counts).toBeGreaterThanOrEqual(width === 390 ? 1 : 6);
+            expect.soft(seen.cut, `${width} ${lines} ${look}`).toEqual([]);
+            await click('[data-stack-all]');
+          }
+          await click('[data-return-lines]');
+        }
+      }
+    });
+
+  test('river compact (F-033-T54): no line runs through the head of the steps in no batch, stacked or in full, at 1440 and 390 px @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"] bx-river');
+    // F-033-T55 (deliberate change): the lines of every card, by the host's switch.
+    await page
+      .locator('section[data-bx-theme="base"] [data-all-lines]')
+      .evaluate((b: HTMLElement) => b.click());
+    for (const width of [1440, 390])
+      for (const look of ['one', 'other']) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page
+          .locator('section[data-bx-theme="base"] [data-stack-all]')
+          .evaluate((b: HTMLElement) => b.click());
+        await river.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        const seen = await river.evaluate((el) => {
+          const origin = el.querySelector('.bx-rv')!.getBoundingClientRect();
+          const texts = [...el.querySelectorAll('.bx-rv-pool-head > *')].map((n) =>
+            n.getBoundingClientRect(),
+          );
+          return [...el.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+            const p = g.querySelector<SVGPathElement>('.bx-wg-edge')!;
+            let hits = 0;
+            for (let at = 0; at < p.getTotalLength(); at += 2) {
+              const q = p.getPointAtLength(at);
+              const [x, y] = [origin.left + q.x, origin.top + q.y];
+              if (texts.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) hits++;
+            }
+            return `${g.getAttribute('data-line')} ${hits}`;
+          });
+        });
+        // On a phone a card fills the width: no line leaves its side.
+        if (width === 1440) expect(seen, look).toContain('lb-a->S-91 0');
+        expect(
+          seen.filter((s) => !s.endsWith(' 0')),
+          `${width} ${look}`,
         ).toEqual([]);
       }
-    }
   });
+
+  // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
+  for (const theme of LAYOUT_THEMES)
+    test(`river return lines (F-033-T55): from the card's edge to the batch's, in the gaps and over the now line, off every card and text; words at both ends, on a phone words only; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-fit"]`;
+      const river = page.locator(`${at} bx-river`);
+      const toggle = page.locator(`section[data-bx-theme="${theme}"] [data-return-lines]`);
+      await river.scrollIntoViewIfNeeded();
+      const now = () =>
+        river.evaluate(
+          (el) =>
+            el.querySelector('.bx-rv-now')!.getBoundingClientRect().top -
+            el.querySelector('.bx-rv-scroll')!.getBoundingClientRect().top,
+        );
+      const y = await now();
+      await toggle.evaluate((b: HTMLElement) => b.click());
+      const lines = river.locator('.bx-rv-return');
+      await expect(lines).toHaveCount(3);
+      // As in the approved picture: no grey line until the reader points at a card, or has the focus on it.
+      const needs = river.locator('.bx-wg-line');
+      await expect(needs).toHaveCount(0);
+      const band = river.locator('[data-batch-id="lb-c"]');
+      await band.hover({ position: { x: 20, y: 12 } });
+      await expect(needs).toHaveCount(1);
+      await expect(needs).toHaveAttribute('data-line', 'lb-c->lb-a2');
+      await page.mouse.move(1, 1);
+      await expect(needs).toHaveCount(0);
+      await band.locator('button').first().focus();
+      await expect(needs).toHaveCount(1);
+      await page.waitForTimeout(200);
+      // The gaps and one lane more: the reader's now line stays.
+      expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
+      await expect(river.locator('.bx-bb-return[data-kind="fix"]')).toHaveText([
+        /↩\s*fixing\s*\S+\s*#507/,
+        /↩\s*fixing\s*\S+\s*#965/,
+      ]);
+      await expect(river.locator('.bx-lb-return:not(.bx-sr-only)')).toHaveText([
+        '#967 sent back · nobody on it',
+      ]);
+      await expect(river.locator('.bx-lb-return.bx-sr-only')).toHaveText([
+        '#965 fixed in C·31',
+        '#507 fixed in B·7',
+      ]);
+      for (const look of ['full', 'compact']) {
+        if (look === 'compact')
+          await page
+            .locator(`section[data-bx-theme="${theme}"] [data-stack-all]`)
+            .evaluate((b: HTMLElement) => b.click());
+        await page.waitForTimeout(200);
+        const seen = await river.evaluate((el) => {
+          const svg = el.querySelector('.bx-rv-returns')!.getBoundingClientRect();
+          const texts = [
+            ...el.querySelectorAll(
+              '.bx-lb-card, bx-batch-band .bx-bb-frame, .bx-rv-head, .bx-rv-now > span, .bx-rv-rail',
+            ),
+          ].map((n) => n.getBoundingClientRect());
+          const width = (n: Element) => parseFloat(getComputedStyle(n).strokeWidth);
+          return {
+            over: [...el.querySelectorAll<SVGPathElement>('.bx-rv-return-line')].map((p) => {
+              const length = p.getTotalLength();
+              let hits = 0;
+              // Off its two ends, which touch their cards.
+              for (let at = 3; at < length - 3; at += 2) {
+                const { x, y } = p.getPointAtLength(at);
+                const [px, py] = [svg.left + x, svg.top + y];
+                if (
+                  texts.some(
+                    (r) =>
+                      px > r.left + 1 && px < r.right - 1 && py > r.top + 1 && py < r.bottom - 1,
+                  )
+                )
+                  hits++;
+              }
+              return hits;
+            }),
+            widths: [
+              ...new Set(
+                [
+                  ...el.querySelectorAll(
+                    '.bx-rv-return-line, .bx-lb-arrows [data-arrow], .bx-wg-line:not(.bx-dependency-lines-lit) .bx-wg-edge',
+                  ),
+                ].map(width),
+              ),
+            ],
+            // The approved picture keeps the count beside the finish time.
+            checks: [...el.querySelectorAll('.bx-lb-train .bx-lb-checks:has(+ .bx-lb-time)')].map(
+              (n) => getComputedStyle(n, '::before').content.split(' / ')[0],
+            ),
+            // Nothing cut on a train's title line.
+            cut: [...el.querySelectorAll('.bx-lb-train .bx-lb-head *')].some(
+              (n) =>
+                n.scrollWidth > n.clientWidth + 1 &&
+                getComputedStyle(n).textOverflow === 'ellipsis',
+            ),
+            // Queue A and D join the red lander's lane at its ends; B and C, and the lane under the lander, are nodes.
+            dots: el.querySelectorAll('.bx-lb-arrows circle').length,
+            gap:
+              el.querySelectorAll('.bx-rv-head')[1]!.getBoundingClientRect().left -
+              el.querySelectorAll('.bx-rv-head')[0]!.getBoundingClientRect().right,
+            sideways:
+              el.querySelector('.bx-rv-scroll')!.scrollWidth >
+              el.querySelector('.bx-rv-scroll')!.clientWidth,
+          };
+        });
+        expect(seen.over, look).toEqual([0, 0, 0]);
+        expect(seen.widths).toEqual([2]);
+        expect(seen.cut).toBe(false);
+        expect(seen.checks).toEqual(['"12/14"', '"3/14"']);
+        expect(seen.dots).toBeGreaterThan(0);
+        expect(seen.gap).toBeGreaterThanOrEqual(25.5);
+        expect(seen.sideways).toBe(false);
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+      // The count of checks is never cut, nor the finish time or the train's number, as measured, four digits too.
+      for (const width of [1440, 1366, 1280, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(200);
+        const cut = await river.evaluate((el) => {
+          const out: string[] = [];
+          for (const digits of ['#969', '#1969'])
+            for (const head of el.querySelectorAll('.bx-lb-train .bx-lb-head')) {
+              const words = [...head.querySelector('.bx-lb-name')!.childNodes].find((n) =>
+                n.textContent!.includes('Train #'),
+              )!;
+              const own = words.textContent!;
+              words.textContent = own.replace(/#\d+/, digits);
+              for (const part of head.querySelectorAll(
+                '.bx-lb-name, .bx-lb-meta, .bx-lb-checks, .bx-lb-time',
+              )) {
+                const box = part.getBoundingClientRect();
+                const shown = head.getBoundingClientRect();
+                if (part.scrollWidth > part.clientWidth || box.right > shown.right + 0.5)
+                  out.push(`${part.className} ${part.scrollWidth}/${part.clientWidth} ${digits}`);
+              }
+              words.textContent = own;
+            }
+          // A long name of a lander gives way (its title has it whole), the count of PRs waiting never.
+          for (const head of el.querySelectorAll('.bx-lb-head')) {
+            const meta = head.querySelector('.bx-lb-meta');
+            const words = [...(head.querySelector('.bx-lb-name')?.childNodes ?? [])].find((n) =>
+              n.textContent!.includes('lander'),
+            );
+            if (!meta || !words) continue;
+            const own = words.textContent!;
+            words.textContent = 'Coordinator lander';
+            if (meta.scrollWidth > meta.clientWidth)
+              out.push(`waiting ${meta.scrollWidth}/${meta.clientWidth}`);
+            words.textContent = own;
+            // With nothing waiting there is no count: the Stack button stays at the card's end.
+            const end = head.querySelector('.bx-lb-stack')!;
+            const x = end.getBoundingClientRect().right;
+            (meta as HTMLElement).style.display = 'none';
+            if (Math.abs(end.getBoundingClientRect().right - x) > 1) out.push('Stack moved');
+            (meta as HTMLElement).style.display = '';
+          }
+          return out;
+        });
+        expect(cut, `${width}`).toEqual([]);
+      }
+      await page.setViewportSize({ width: 390, height: 900 });
+      await expect(lines).toHaveCount(0);
+      await expect(river.locator('.bx-lb-return').first()).toBeVisible();
+      await expect(river.locator('.bx-lb-return.bx-sr-only')).toHaveCount(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
+
+  // B-096 (owner, 2026-12-22, on the live River): the past loaded late pushed the now line down.
+  test.describe('river keeps the place (B-096)', () => {
+    const open = async (page: Page, width: number) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/?theme=base');
+      const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
+      await river.scrollIntoViewIfNeeded();
+      await expect(river.locator('[data-zone="running"] bx-batch-band').first()).toBeVisible();
+      await page.waitForTimeout(300);
+      return river;
+    };
+    /** Where `at` stands in the river's area at every frame while the data `late` arrives. */
+    const during = (river: Locator, late: string, at: string) =>
+      river.evaluate(
+        async (el, [late, at]) => {
+          const area = el.querySelector('.bx-rv-scroll')!;
+          const target = el.querySelector(at!)!;
+          const top = () => target.getBoundingClientRect().top - area.getBoundingClientRect().top;
+          const seen = [top()];
+          const height = area.scrollHeight;
+          el.parentElement!.querySelector<HTMLElement>(`[data-late="${late}"]`)!.click();
+          for (let i = 0; i < 12; i++) {
+            await new Promise((done) => requestAnimationFrame(done));
+            // After this frame's layout and its resize observers: what was painted.
+            await new Promise((done) => setTimeout(done));
+            seen.push(top());
+          }
+          return {
+            moved: Math.max(...seen.map((y) => Math.abs(y - seen[0]!))),
+            grew: area.scrollHeight - height,
+            top: area.scrollTop,
+          };
+        },
+        [late, at] as const,
+      );
+    const area = (river: Locator) => river.locator('.bx-rv-scroll');
+
+    for (const width of [1440, 390])
+      for (const order of [
+        ['past', 'landers', 'more'],
+        ['landers', 'past', 'more'],
+      ])
+        test(`late ${order.join(', ')} at ${width} px: the now line stays on first load, and what is in view elsewhere`, async ({
+          page,
+        }) => {
+          let river = await open(page, width);
+          for (const late of order) {
+            const { moved, grew } = await during(river, late, '.bx-rv-now');
+            expect(moved, late).toBeLessThanOrEqual(1);
+            if (late === 'landers') expect(grew).toBeGreaterThan(100);
+          }
+          // Under the now line, with it out of view: the first card in view stays.
+          river = await open(page, width);
+          await area(river).evaluate((el) => (el.scrollTop = 260));
+          await page.waitForTimeout(100);
+          for (const late of order)
+            expect((await during(river, late, '.bx-rv-now')).moved, late).toBeLessThanOrEqual(1);
+        });
+
+    // Review of #607, 2026-12-22: with the area not full yet, there was nothing to scroll the now line back by.
+    for (const [width, height] of [
+      [1440, 900],
+      [1440, 1100],
+      [390, 844],
+    ] as const)
+      test(`late landers and past in an area with room to spare at ${width} x ${height} px: the now line stays, no empty gap, and scrolling up grows the area again`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/?theme=base');
+        const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
+        for (const room of [`${height - 90}px`, '2000px', 'none']) {
+          await page.reload();
+          await river.evaluate(
+            (el, room) => (el as HTMLElement).style.setProperty('--bx-river-max-height', room),
+            room,
+          );
+          await river.scrollIntoViewIfNeeded();
+          await expect(river.locator('[data-zone="running"] bx-batch-band').first()).toBeVisible();
+          await page.waitForTimeout(300);
+          /** How far the river's end is under the area's, and whether all of it shows. */
+          const end = () =>
+            area(river).evaluate((el) => ({
+              gap:
+                el.getBoundingClientRect().bottom -
+                el.querySelector('.bx-rv')!.getBoundingClientRect().bottom,
+              whole: el.scrollHeight <= el.clientHeight + 1,
+              full: el.clientHeight,
+            }));
+          const before = await end();
+          for (const late of ['landers', 'past', 'more'])
+            expect(
+              (await during(river, late, '.bx-rv-now')).moved,
+              `${late}, ${room}`,
+            ).toBeLessThanOrEqual(1);
+          expect((await end()).gap).toBeLessThanOrEqual(Math.max(before.gap, 0) + 1);
+          // The reader scrolls up to what arrived: the area takes the room it has again.
+          await area(river).evaluate((el) => (el.scrollTop = 0));
+          await page.waitForTimeout(200);
+          await area(river).evaluate((el) => (el.scrollTop = 0));
+          await page.waitForTimeout(200);
+          const after = await end();
+          expect(after.gap).toBeLessThanOrEqual(1);
+          if (room !== `${height - 90}px`) expect(after.whole).toBe(true);
+          else expect(after.full).toBeGreaterThan(before.full);
+        }
+      });
+
+    test('the past is one line and its last train at one height from the first paint; "open" shows the rest', async ({
+      page,
+    }) => {
+      for (const width of [1440, 390]) {
+        const river = await open(page, width);
+        const past = river.locator('[data-zone="past"]');
+        const height = async () => (await past.boundingBox())!.height;
+        const empty = await height();
+        await during(river, 'past', '.bx-rv-now');
+        expect(await height()).toBe(empty);
+        await expect(past.locator('.bx-rv-past-head')).toContainText('8 landed');
+        await expect(past.locator('button.bx-rv-past-row')).toHaveText(/^\s*Train #913/);
+        await during(river, 'more', '.bx-rv-now');
+        expect(await height()).toBe(empty);
+        // The reader opens it: the line they pressed stays, and keeps the focus.
+        const button = past.getByRole('button', { name: 'open' });
+        await button.focus();
+        const y = (await button.boundingBox())!.y;
+        await page.keyboard.press('Enter');
+        const close = past.getByRole('button', { name: 'close' });
+        await expect(close).toBeFocused();
+        await expect(past.locator('button.bx-rv-past-row')).toHaveCount(13);
+        await expect(past.locator('[data-batch-id="late-loose"]')).toHaveCount(1);
+        expect(Math.abs((await close.boundingBox())!.y - y)).toBeLessThanOrEqual(1);
+      }
+    });
+
+    test('scrolling up to the top shows the older trains above, and nothing in view moves', async ({
+      page,
+    }) => {
+      const river = await open(page, 1440);
+      await during(river, 'past', '.bx-rv-now');
+      await during(river, 'landers', '.bx-rv-now');
+      await area(river).evaluate((el) => (el.scrollTop = 0));
+      const rows = river.locator('button.bx-rv-past-row');
+      await expect(rows).toHaveCount(8);
+      const last = await rows.last().boundingBox();
+      const frame = (await area(river).boundingBox())!;
+      expect(last!.y).toBeGreaterThan(frame.y);
+      expect(last!.y).toBeLessThan(frame.y + 80);
+      // At the very top, older trains that arrive do not pull the reader away.
+      await area(river).evaluate((el) => (el.scrollTop = 0));
+      await page.waitForTimeout(100);
+      const { top, grew } = await during(river, 'more', '.bx-rv-past-head');
+      expect(grew).toBeGreaterThan(100);
+      expect(top).toBe(0);
+    });
+
+    test('the focus stays, and a drag goes on from the same place, as trains arrive', async ({
+      page,
+    }) => {
+      const river = await open(page, 1440);
+      const step = river.locator('[data-zone="running"] bx-batch-band button').first();
+      await step.focus();
+      await during(river, 'past', '.bx-rv-now');
+      await expect(step).toBeFocused();
+      const box = (await area(river).boundingBox())!;
+      const now = async () => (await river.locator('.bx-rv-now').boundingBox())!.y;
+      // The empty strip at the right of the last queue.
+      await page.mouse.move(box.x + box.width - 30, box.y + 300);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 30, box.y + 270);
+      await page.mouse.move(box.x + box.width - 30, box.y + 260);
+      await expect(area(river)).toHaveAttribute('data-panning', '');
+      expect((await during(river, 'landers', '.bx-rv-now')).moved).toBeLessThanOrEqual(1);
+      const before = await now();
+      await page.mouse.move(box.x + box.width - 30, box.y + 280);
+      expect(Math.abs((await now()) - before - 20)).toBeLessThanOrEqual(1);
+      await page.mouse.up();
+    });
+  });
+
+  // Second review of #603, 2026-12-22: at 240 px the ellipsis ate the finish time.
+  for (const theme of LAYOUT_THEMES)
+    test(`landing board beside a panel (F-033-T52): the finish time whole beside short checks, a cut reason leaves its run link in reach, in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"]`;
+      const river = page.locator(`${at} [data-testid="river-fit"] bx-river`);
+      await river.scrollIntoViewIfNeeded();
+      const heads = await river
+        .locator('.bx-lb-train[data-state="running"], .bx-lb-train[data-state="passed"]')
+        .evaluateAll((cards) =>
+          cards.map((card) => {
+            const meta = card.querySelector('.bx-lb-meta')!;
+            const time = meta.querySelector('.bx-lb-time')!;
+            const box = time.getBoundingClientRect();
+            return {
+              short: getComputedStyle(meta.querySelector('.bx-lb-checks')!, '::before').content,
+              whole:
+                time.scrollWidth <= time.clientWidth + 1 &&
+                box.right <= card.getBoundingClientRect().right &&
+                box.width > 20,
+              read: meta.textContent!.replace(/\s+/g, ' ').trim(),
+            };
+          }),
+        );
+      expect(heads.map((h) => h.whole)).toEqual([true, true]);
+      expect(heads.map((h) => h.short.split(' / ')[0])).toEqual(['"12/14"', '"3/14"']);
+      expect(heads.map((h) => h.read)).toEqual([
+        'checks 12 of 14 · ~11:20',
+        'checks 3 of 14 · ~11:45',
+      ]);
+      const row = river.locator('.bx-lb-row[data-state="sent-back"]');
+      const hit = await row.evaluate((el) => {
+        el.querySelector('.bx-lb-why')!.textContent = 'a very long reason '.repeat(9);
+        const name = el.querySelector('.bx-lb-checked')!.getBoundingClientRect();
+        const under = document.elementFromPoint(name.right - 4, (name.top + name.bottom) / 2);
+        return {
+          inside: name.right <= el.getBoundingClientRect().right + 0.5 && name.width > 10,
+          reached: !!under?.closest('.bx-lb-checked'),
+        };
+      });
+      expect(hit).toEqual({ inside: true, reached: true });
+      // With the room of a phone's whole width, the checks in words.
+      await page.setViewportSize({ width: 390, height: 900 });
+      await expect
+        .poll(() =>
+          page
+            .locator(`${at} [data-testid="river-landing-board"] .bx-lb-checks`)
+            .first()
+            .evaluate((el) => getComputedStyle(el, '::before').content),
+        )
+        .toBe('none');
+    });
+
+  // F-033-T51 (phone drawing approved 2026-12-22): one repository at a time, trains over lander over the now line.
+  for (const theme of LAYOUT_THEMES)
+    test(`river with a landing board on a phone (F-033-T51): one repository by tabs, trains above the lander, the now line, then the queue tabs; no sideways scroll, axe at 390 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river-landing-board"]`;
+      const river = page.locator(at);
+      await expect(river.locator('[data-zone="landing"]')).toHaveCount(0);
+      const box = async (l: Locator) => (await l.boundingBox())!;
+      const landerTabs = river.getByRole('tablist', { name: 'Landers' });
+      const queueTabs = river.getByRole('tablist', { name: 'Queues' });
+      const width = (await box(river)).width;
+      for (const [tab, trains, repo] of [
+        ['🍎 Red lander', 2, 'red'],
+        ['🫐 Blue lander ✗', 1, 'blue'],
+        ['🍏 Green lander', 1, 'green'],
+      ] as const) {
+        await landerTabs.getByRole('tab', { name: tab }).click();
+        await expect(river.locator(`[data-repo="${repo}"]`)).toHaveCount(1);
+        await expect(river.locator('[data-repo]')).toHaveCount(1);
+        const cards = river.locator('[data-row="trains"] .bx-lb-card');
+        await expect(cards).toHaveCount(trains);
+        const stack = [
+          landerTabs,
+          ...(await cards.all()),
+          river.locator('[data-row="landers"]'),
+          river.locator('.bx-lb-from'),
+          river.locator('.bx-rv-now'),
+          queueTabs,
+          river.locator('[data-zone="running"] bx-batch-band').first(),
+        ];
+        const boxes = [];
+        for (const l of stack) boxes.push(await box(l));
+        for (const [i, b] of boxes.slice(1).entries())
+          expect(b.y, `${tab} ${i}`).toBeGreaterThanOrEqual(boxes[i]!.y + boxes[i]!.height - 1);
+        for (const l of [cards.first(), river.locator('[data-row="landers"]'), stack.at(-1)!])
+          expect((await box(l)).width, tab).toBeGreaterThan(width - 8);
+      }
+      await queueTabs.getByRole('tab', { name: 'Queue C' }).click();
+      await expect(river.locator('[data-batch-id="lb-c"]')).toBeVisible();
+      await expect(river.locator('[data-batch-id="lb-a"]')).toHaveCount(0);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+      const results = await new AxeBuilder({ page })
+        .include(at)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+      ).toEqual([]);
+    });
 
   test.describe('river as the mock, second look (F-033-T30, F-033-T31)', () => {
     failPastHalfBudget();
@@ -4502,15 +5507,19 @@ test.describe('catalogue', () => {
         await expect(b7.locator('.bx-bb-stack-toggle')).toHaveAttribute('aria-pressed', 'true');
         const a14Toggle = a14.locator('.bx-bb-stack-toggle');
         await expect(a14Toggle).toHaveAttribute('aria-pressed', 'false');
-        // Owner 2026-12-14: the toggle sits inside the band, below its last line, never on its edge or over a line.
+        // F-033-T54 (deliberate change, owner 2026-12-22): the toggle stands on the title line, at the end of the head,
+        // over none of its words.
         for (const band of [b7, a14]) {
           const box = (await band.locator('.bx-bb-frame').boundingBox())!;
           const toggle = (await band.locator('.bx-bb-stack-toggle').boundingBox())!;
-          expect(toggle.y + toggle.height).toBeLessThanOrEqual(box.y + box.height);
+          const label = (await band.locator('.bx-bb-label').boundingBox())!;
+          const meta = (await band.locator('.bx-bb-meta').boundingBox())!;
+          expect(toggle.y).toBeGreaterThanOrEqual(box.y);
           expect(toggle.x + toggle.width).toBeLessThanOrEqual(box.x + box.width);
-          const above = band.locator('.bx-bb-frame > :not(.bx-bb-stack-toggle)').last();
-          const last = (await above.boundingBox())!;
-          expect(toggle.y).toBeGreaterThanOrEqual(last.y + last.height - 0.5);
+          expect(toggle.x).toBeGreaterThanOrEqual(meta.x + meta.width);
+          expect(
+            Math.abs(toggle.y + toggle.height / 2 - label.y - label.height / 2),
+          ).toBeLessThanOrEqual(2);
         }
         await a14Toggle.click();
         await expect(a14Toggle).toHaveAttribute('aria-pressed', 'true');
@@ -4770,37 +5779,46 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe in every theme, 320 px', async ({
+  // B-084-T11: one test and one page per theme. With all five themes on the page each theme took about 22 s on CI, so
+  // the test met the 120 s limit at its last step.
+  test.describe('river (F-033-T08): the future as a flow under the queues, chips open, drag and ask for a menu, a folded group expands, milestones, Blocked and Parked; axe', () => {
+    for (const theme of LAYOUT_THEMES)
+      test(`in ${theme} @one-theme`, async ({ page }) => {
+        await openTheme(page, theme);
+        const section = page.locator(`section[data-bx-theme="${theme}"]`);
+        const river = section.locator('[data-testid="river"]');
+        const events = section.locator('[data-testid="river-events"]');
+        const flow = river.getByRole('group', { name: 'Not in a batch yet' });
+        await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
+        await expect(flow.locator('.bx-rv-milestone')).toHaveText(
+          /Milestone:\s*~12 Dec · Docs complete/,
+        );
+        await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
+        await expect(events).toHaveText('step: S-51');
+        await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
+        await expect(events).toHaveText('menu: S-52');
+        await flow.getByRole('button', { name: /S-53/ }).focus();
+        await page.keyboard.press('Shift+F10');
+        await expect(events).toHaveText('menu: S-53');
+        const more = flow.getByRole('button', { name: 'next week · 6 steps' });
+        await more.click();
+        await expect(more).toHaveAttribute('aria-expanded', 'true');
+        await expect(events).toHaveText('expand: g-3');
+        await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(
+          /Parked \(1\)/,
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+        await more.click();
+      });
+  });
+
+  test('river (F-033-T08): no page wider than a 320 px screen, the flow drawn, all themes on the page', async ({
     page,
   }) => {
-    for (const theme of LAYOUT_THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const river = section.locator('[data-testid="river"]');
-      const events = section.locator('[data-testid="river-events"]');
-      const flow = river.getByRole('group', { name: 'Not in a batch yet' });
-      await expect(flow.locator('.bx-rv-dayline')).toHaveText(['Fri 12 Dec', 'Mon 15 Dec']);
-      await expect(flow.locator('.bx-rv-milestone')).toHaveText(
-        /Milestone:\s*~12 Dec · Docs complete/,
-      );
-      await flow.getByRole('button', { name: /S-51 Write the river guide/ }).click();
-      await expect(events).toHaveText('step: S-51');
-      await flow.getByRole('button', { name: /S-52/ }).click({ button: 'right' });
-      await expect(events).toHaveText('menu: S-52');
-      await flow.getByRole('button', { name: /S-53/ }).focus();
-      await page.keyboard.press('Shift+F10');
-      await expect(events).toHaveText('menu: S-53');
-      const more = flow.getByRole('button', { name: 'next week · 6 steps' });
-      await more.click();
-      await expect(more).toHaveAttribute('aria-expanded', 'true');
-      await expect(events).toHaveText('expand: g-3');
-      await expect(river.locator('bx-disclosure.bx-rv-parked summary')).toHaveText(/Parked \(1\)/);
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await more.click();
-    }
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page.locator('[data-testid="river"] .bx-rv-pool').first()).toBeVisible();
     const overflow = await page.evaluate(
@@ -5314,6 +6332,9 @@ test.describe('catalogue', () => {
           el.scrollTop = 0;
           el.scrollIntoView({ block: 'center' });
         });
+        // B-096 (deliberate change): reaching the top opens the past above the reader; from then on the top is the top.
+        await expect(river.locator('.bx-rv-past-open')).toHaveAttribute('aria-expanded', 'true');
+        await area.evaluate((el) => (el.scrollTop = 0));
         const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(
@@ -5406,6 +6427,8 @@ test.describe('catalogue', () => {
     await now.click();
     await expect(river.locator('.bx-rv-now')).toBeInViewport();
     await expect(now).toHaveCount(0);
+    // F-033-T56: the button is gone; the focus is on the river, not lost.
+    await expect(area).toBeFocused();
   });
 
   test('river (F-033-T02): at 390 px one queue at a time with tabs, and no horizontal scroll', async ({
@@ -5417,6 +6440,8 @@ test.describe('catalogue', () => {
     await expect(tabs).toBeVisible();
     // F-033-T19 (deliberate change): the landed train's batch shows once its row is opened.
     // F-033-T28 (deliberate change): Queue A's train-less past batch r-8 shows under its day line.
+    // B-096 (deliberate change): the past batch shows once the past is open.
+    await river.locator('.bx-rv-past-open').click();
     await expect(river.locator('bx-batch-band')).toHaveCount(4);
     await expect(river.locator('[data-batch-id="r-8"]')).toBeVisible();
     await tabs.getByRole('tab', { name: 'Queue B' }).click();

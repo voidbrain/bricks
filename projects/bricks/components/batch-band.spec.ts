@@ -679,6 +679,21 @@ describe('BxBatchBand Stack toggle (F-033-T31)', () => {
     toggle.click();
     expect(got).toEqual(['q1-7']);
   });
+  // F-033-T54 (compact look approved by the owner 2026-12-22): the toggle stands on the title line, in both looks.
+  it('stands beside the title, and the hours left are a part of their own', () => {
+    for (const stacked of [true, false]) {
+      const { el } = make({ batch: { ...carded, time: '21:30' }, stackable: true, stacked });
+      const toggle = el.querySelector('.bx-bb-stack-toggle')!;
+      expect(toggle.previousElementSibling).toBe(button(el));
+      expect(toggle.parentElement!.classList.contains('bx-bb-top')).toBe(true);
+      const hours = el.querySelector('.bx-bb-meta .bx-bb-hours')!;
+      expect(hours.textContent!.replace(/\s+/g, ' ').trim()).toBe('· 9.5 h left');
+      expect(hours.querySelector('[data-short]')!.getAttribute('data-short')).toBe('9.5 h');
+      expect(el.querySelector('.bx-bb-meta')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+        '21:30 · 6/10 done · 9.5 h left',
+      );
+    }
+  });
   it('draws no toggle unless stackable, nor for a band without cards', () => {
     expect(make({ batch: carded }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
     expect(make({ stackable: true }).el.querySelector('.bx-bb-stack-toggle')).toBeNull();
