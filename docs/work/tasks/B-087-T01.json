@@ -4,13 +4,17 @@
   "parent": "B-087",
   "title": "Raise the app shell page's range to the current release and check its start example against it",
   "goal": "Raise the app shell page's range to the current release and check its start example against it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "app-shell.md names the current published minor as its range (install line included), its file blocks still render against that version, and the changelog notes the change"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "docs/adoption/app-shell.md",
+    "tools/app-shell.test.mjs",
+    "changelog/unreleased/B-087-T01-app-shell-range.md",
+    "docs/work/records/B-087.md",
+    "docs/work/tasks/B-087-T01.json"
   ],
   "capabilities": [
     "bounded-edit"
