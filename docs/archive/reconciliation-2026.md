@@ -291,3 +291,7 @@ Merge train #613: #608, #609, #610, merged together from main and tested by one 
 ## 2026-12-22 — Archive entries B-068 and B-044 whole again (#615)
 
 Records only: a merge of two entries added at the same place had moved the closing lines of B-068 into B-044 (project-harness B-219). Both are back as they were, B-068 from 1b75bb98a546 and B-044 from 2265fb978e75, with every line main had since kept.
+
+## 2026-12-22 — merge train #617
+
+Merge train #617: #611, #615, #616, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
