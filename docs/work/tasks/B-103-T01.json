@@ -4,7 +4,7 @@
   "parent": "B-103",
   "title": "bx-chat-popover takes the focus when the page draws it already open",
   "goal": "Only opening the chat moves the focus into it",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "A popover that is open at its first draw leaves the focus where it is; opening it later, by the button or by `[(open)]`, still moves the focus to the panel's first field",
     "A unit test for each case; the first fails before the change; style guide and changelog"
