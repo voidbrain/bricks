@@ -19,6 +19,7 @@ A change adds its entry as its own file in `changelog/unreleased/`, never as a l
 
 ### Fixed
 - `bx-batch-band` (head and stack toggle) and `bx-toolbar-overflow` (⋯) draw their focus ring in the theme's `--bx-focus`, not the accent through an undefined `--bx-focus-ring` (B-078).
+- `bx-floating-panel`: after a drag the browser cancels (`pointercancel`), the next Enter, Space or click on the title bar minimises the panel instead of being swallowed. The title button names the body it controls (`aria-controls`) and is described by a visually hidden hint that arrow keys move the panel; `moveHint` translates it (F-056-T04).
 
 ## [0.39.0] - 2026-12-21
 
