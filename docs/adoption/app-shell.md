@@ -105,6 +105,9 @@ import { applyThemeChoice } from '@voidbrain/bricks/themes';
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
     .shell {
       --bx-safe-min: var(--bx-space-4);
       min-block-size: 100dvh;
@@ -126,7 +129,7 @@ export class App {
 }
 ```
 
-The theme root is the app element, so a stored choice (a settings page, a theme switch) calls `applyThemeChoice` on the same element again. A project that keeps the user's choice reads it with `themeChoice()`, which falls back to the defaults for an unknown value.
+The theme root is the app element, a block so that it draws the theme's page ground (without it a dark page stays white), so a stored choice (a settings page, a theme switch) calls `applyThemeChoice` on the same element again. A project that keeps the user's choice reads it with `themeChoice()`, which falls back to the defaults for an unknown value.
 
 ## 5. After the start
 
