@@ -1011,6 +1011,48 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     ]);
   });
 
+  // B-105: the owner of the first host, on a real plan: "where are the follow lines?".
+  it('always joins each batch to the next of its queue, also where the later one needs the earlier (4 queues, 20 batches)', () => {
+    const queues = ['A', 'B', 'C', 'D'];
+    const plan = queues.flatMap((q, c) =>
+      Array.from({ length: 5 }, (_, i) =>
+        batch(
+          `${q}${i}`,
+          q,
+          i ? 'queued' : 'running',
+          i ? [...(i % 2 ? [`${q}${i - 1}`] : []), `${queues[(c + 1) % 4]}${i - 1}`] : [],
+        ),
+      ),
+    );
+    const follow = queues.flatMap((q) => [1, 2, 3, 4].map((i) => `${q}${i - 1}->${q}${i}`));
+    const { fixture, el } = make({ queues, batches: plan });
+    const drawn = (kind: string) => {
+      fixture.detectChanges();
+      fixture.detectChanges();
+      return [...el.querySelectorAll(`.bx-wg-line[data-edge-kind="${kind}"]`)]
+        .map((l) => l.getAttribute('data-line')!)
+        .sort();
+    };
+    expect(drawn('queue')).toEqual(follow);
+    expect(drawn('needs')).toEqual([]);
+    fixture.componentRef.setInput('allLines', true);
+    expect(drawn('queue')).toEqual(follow);
+    // The queue's order says it already: no second line between the same two batches.
+    expect(drawn('needs').filter((l) => follow.includes(l))).toEqual([]);
+    expect(drawn('needs').length).toBe(16);
+    // Picked, a card's line to its neighbour is the same one, lit.
+    fixture.componentRef.setInput('selected', 'A1');
+    expect(drawn('queue')).toEqual(follow);
+    expect(
+      [...el.querySelectorAll('.bx-wg-line')].filter(
+        (l) => l.getAttribute('data-line') === 'A0->A1',
+      ).length,
+    ).toBe(1);
+    expect(
+      el.querySelector('[data-line="A0->A1"]')!.classList.contains('bx-dependency-lines-lit'),
+    ).toBe(true);
+  });
+
   // F-033-T55 (deliberate change, the picture the owner approved 2026-12-22 has no grey lines): a line shows for the
   // card the reader picked, points at or has the focus on; `allLines` draws them all, as before.
   it('draws only the lines of the card picked, pointed at or focused, and keeps them while one of them is', () => {

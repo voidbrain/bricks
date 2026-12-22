@@ -3964,6 +3964,47 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
     });
 
+    // B-105: on a plan as large as a host's live one, where the small samples hid the bug.
+    test('river follow lines (B-105): every batch is joined to the next of its queue, straight from edge to edge and plain to see, with the dependency lines on or off @one-theme', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1100 });
+      await openTheme(page, 'base');
+      const at = page.locator('section[data-bx-theme="base"]');
+      const river = at.locator('[data-testid="river-live-size"]');
+      await river.scrollIntoViewIfNeeded();
+      const follow = ['a', 'b', 'c', 'd'].flatMap((q) =>
+        [1, 2, 3, 4].map((i) => `live-${q}${i}->live-${q}${i + 1}`),
+      );
+      for (const on of [false, true]) {
+        if (on) await at.locator('[data-live-lines]').click();
+        await expect(river.locator('.bx-wg-line[data-edge-kind="queue"]')).toHaveCount(16);
+        const { cards, lines } = await geometry(river);
+        const box = new Map(cards);
+        const order = lines.filter((l) => l.kind === 'queue');
+        expect(order.map((l) => `${l.from}->${l.to}`).sort()).toEqual(follow);
+        for (const l of order) {
+          const [from, to] = [box.get(l.from)!, box.get(l.to)!];
+          const name = `${l.from}->${l.to}, dependency lines ${on ? 'on' : 'off'}`;
+          expect(l.points.length, `${name} is straight`).toBe(2);
+          expect(Math.abs(l.points[0]![1] - from.bottom), name).toBeLessThan(1);
+          expect(Math.abs(l.points[1]![1] - to.top), name).toBeLessThan(1);
+        }
+        if (!on) expect(lines.length, 'no dependency line until asked').toBe(16);
+      }
+      // Not the border's colour, which is too faint for a line that is always there.
+      const line = river.locator('.bx-wg-line[data-edge-kind="queue"] .bx-wg-edge').first();
+      await expect(line).toHaveCSS('stroke-width', '2px');
+      const muted = await river.evaluate((el) => {
+        const probe = el.appendChild(document.createElement('i'));
+        probe.style.color = 'var(--bx-text-muted)';
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
+      await expect(line).toHaveCSS('stroke', muted);
+    });
+
     // F-033-T52 (𖣂 NERV:F-238-T04, owner drawing 2026-12-22): four queues beside a 320 px panel at 1440 px.
     test('river fits beside a panel (F-033-T52): columns from 264 down to 208 px, one width for queues, landers and trains, lines still off the cards; narrower it scrolls sideways', async ({
       page,
@@ -5255,8 +5296,9 @@ test.describe('catalogue', () => {
       await toggle.evaluate((b: HTMLElement) => b.click());
       const lines = river.locator('.bx-rv-return');
       await expect(lines).toHaveCount(3);
-      // As in the approved picture: no grey line until the reader points at a card, or has the focus on it.
-      const needs = river.locator('.bx-wg-line');
+      // No dependency line until the reader points at a card, or has the focus on it. B-105 (deliberate change, the
+      // owner 2026-12-22): the line to the next batch of a queue always shows.
+      const needs = river.locator('.bx-wg-line:not([data-edge-kind="queue"])');
       await expect(needs).toHaveCount(0);
       const band = river.locator('[data-batch-id="lb-c"]');
       await band.hover({ position: { x: 20, y: 12 } });
@@ -5267,6 +5309,33 @@ test.describe('catalogue', () => {
       await band.locator('button').first().focus();
       await expect(needs).toHaveCount(1);
       await page.waitForTimeout(200);
+      // B-105: beside the lines that go back, also between two batches a carried step joins; never along one of them.
+      const follow = await river.evaluate((el) => {
+        const upright = (d: string) => {
+          const p = [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map(
+            (m) => [+m[1]!, +m[2]!] as const,
+          );
+          return p
+            .slice(1)
+            .flatMap(([x, y], i) =>
+              Math.abs(p[i]![0] - x) < 0.5 ? [[x, p[i]![1], y] as const] : [],
+            );
+        };
+        const back = [...el.querySelectorAll('.bx-rv-return-line')].flatMap((l) =>
+          upright(l.getAttribute('d')!),
+        );
+        return [...el.querySelectorAll('.bx-wg-line[data-edge-kind="queue"]')].map((l) => {
+          const [x, top, bottom] = upright(l.querySelector('.bx-wg-edge')!.getAttribute('d')!)[0]!;
+          const beside = back.filter(
+            (b) => Math.min(b[1], b[2]) < bottom && Math.max(b[1], b[2]) > top,
+          );
+          return [l.getAttribute('data-line'), beside.every((b) => Math.abs(b[0] - x) >= 10)];
+        });
+      });
+      expect(follow).toEqual([
+        ['lb-b->lb-b2', true],
+        ['lb-a->lb-a2', true],
+      ]);
       // The gaps and one lane more: the reader's now line stays.
       expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);
       await expect(river.locator('.bx-bb-return[data-kind="fix"]')).toHaveText([
