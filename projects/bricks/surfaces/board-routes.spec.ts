@@ -136,6 +136,26 @@ describe('boardRoutes (F-054-T07)', () => {
     expect(crossings).toEqual([]);
   });
 
+  it('takes an arrow that skips two or more rows around the outside of them', () => {
+    const lines = runs(boardRoutes(items, links));
+    // The cards of the two rows between the first and the last.
+    const [left, right, top, bottom] = [95, 1925, 215, 542];
+    const inside = (id: string) =>
+      lines.some(
+        (r) =>
+          r.id === id &&
+          r.upright &&
+          left < r.at &&
+          r.at < right &&
+          Math.min(r.to, bottom) > Math.max(r.from, top),
+      );
+    expect(
+      ['rules-hub-s', 'rules-list-s', 'rules-list-w', 'hub-rules-n'].filter((id) => inside(id)),
+    ).toEqual([]);
+    // One row between: straight through, as before.
+    expect(inside('rules-clay-')).toBe(true);
+  });
+
   it('keeps cards off the grid, side by side or on top of each other from breaking it', () => {
     const near = [card('a', 3, 7), card('b', 200, 11), card('c', 100, 40)];
     const routes = boardRoutes(near, [link('a', 'b'), link('b', 'c'), link('c', 'a')]);

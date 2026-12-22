@@ -161,7 +161,7 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
               const m = p.getScreenCTM()!;
               for (let at = 0; at < p.getTotalLength(); at += 4) {
                 const q = p.getPointAtLength(at).matrixTransform(m);
-                if (overlaps(title, new DOMRect(q.x, q.y, 1, 1))) return true;
+                if (overlaps(title, new DOMRect(q.x - 4, q.y - 4, 8, 8))) return true;
               }
               return false;
             },
@@ -186,6 +186,19 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
       expect(wide.onTitle).toBe(0);
       expect(wide.smallest).toBeGreaterThanOrEqual(11);
       expect(wide.cut).toBe(0);
+      // The legend's sample has an arrow head in the arrow's colour.
+      const sample = await card
+        .locator('.bx-board-card-swatch')
+        .first()
+        .evaluate((el) => {
+          const head = getComputedStyle(el, '::after');
+          return [
+            head.borderInlineStartColor,
+            head.borderInlineStartWidth,
+            getComputedStyle(el).color,
+          ];
+        });
+      expect(sample).toEqual([sample[2], '8px', sample[2]]);
 
       const axe = async (width: number) => {
         const results = await new AxeBuilder({ page })

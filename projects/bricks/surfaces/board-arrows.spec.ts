@@ -351,7 +351,8 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
       /^M(\d+)/.exec(el.querySelector('path[data-link-id]')!.getAttribute('d')!)![1],
     );
     // The title starts at the left edge without an arrow there; this one runs through that place.
-    expect(x > arrow || x + 60 < arrow).toBe(true);
+    // Clear of it by 8 units at least.
+    expect(x >= arrow + 8 || x + 60 <= arrow - 8).toBe(true);
     const old = diagram({ links: [], legend: [] });
     delete (old.props as Record<string, unknown>)['look'];
     expect(mount(old).el.querySelector('.bx-board-card-group text')!.getAttribute('x')).toBe('-12');
