@@ -15,6 +15,7 @@
     "projects/bricks/components/river.spec.ts",
     "projects/bricks/components/batch-band.ts",
     "projects/bricks/components/batch-band.spec.ts",
+    "projects/bricks/components/popover.ts",
     "projects/catalogue/src/app/sections/river-queue-status.ts",
     "projects/catalogue/src/app/app.ts",
     "e2e/catalogue.spec.ts",
