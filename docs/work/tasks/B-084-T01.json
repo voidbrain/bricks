@@ -4,9 +4,10 @@
   "parent": "B-084",
   "title": "Measure the catalogue shards' time per test and find what grew; propose the fix",
   "goal": "Measure the catalogue shards' time per test and find what grew; propose the fix",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "One measured cause (runner CPU, shard size, axe per theme, Angular build per shard) and a change that keeps every catalogue shard under its budget in ten consecutive train runs; no test timeout raised without the cause; B-069 and B-070 closed or folded in."
+    "One measured cause (runner CPU, shard size, axe per theme, Angular build per shard) and a change that keeps every catalogue shard under its budget in ten consecutive train runs; no test timeout raised without the cause; B-069 and B-070 closed or folded in.",
+    "2026-12-21, closed (closing sweep): #518 (CI run 50394951090) merged with every PR check green on the final head; B-069 and B-070 closed in this sweep (folded in); main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-18",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +39,10 @@
     {
       "pr": 518,
       "note": "axe batched in the calendar tests; cause measured"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

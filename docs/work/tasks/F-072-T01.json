@@ -4,10 +4,11 @@
   "parent": "F-072",
   "title": "Per-item actions menu in bx-group-panel",
   "goal": "Per-item actions menu in bx-group-panel",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each item can carry its own actions menu (bx-menu), keyboard reachable, named for screen readers, emitting the item and action; catalogue demo; unit and e2e tests with axe in every theme",
-    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; bx-group-panel itemActions (by step id) gives a step a ⋯ bx-icon-button named 'Actions for <id> <title>' (labels.itemActions, Italian in the spec) that opens a bx-menu of the same name; a choice emits itemAction {stepId, action}; Escape in the menu closes only the menu (the panel now ignores an Escape a menu already handled); catalogue demo 'Batch A·3, item actions'; e2e: Enter opens, arrows and Enter choose, a disabled item stays announced, Escape closes the menu only, axe clean with the menu open in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:F-185-T18 waits on the release."
+    "2026-12-15, implemented in #414 (Queue BL): spec committed failing first; bx-group-panel itemActions (by step id) gives a step a ⋯ bx-icon-button named 'Actions for <id> <title>' (labels.itemActions, Italian in the spec) that opens a bx-menu of the same name; a choice emits itemAction {stepId, action}; Escape in the menu closes only the menu (the panel now ignores an Escape a menu already handled); catalogue demo 'Batch A·3, item actions'; e2e: Enter opens, arrows and Enter choose, a disabled item stays announced, Escape closes the menu only, axe clean with the menu open in every theme; CHANGELOG and STYLE-GUIDE. Not yet released; NERV:F-185-T18 waits on the release.",
+    "2026-12-21, closed (closing sweep): #414 (CI run 49580900822), #439 (CI run 49727159763) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-15",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 439,
       "note": "release 0.35.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [
