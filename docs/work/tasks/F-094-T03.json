@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-094-T03",
+  "parent": "F-094",
+  "title": "A compact size for bx-input, bx-select and bx-checkbox",
+  "goal": "Dense side panels keep their height with Bricks fields",
+  "status": "ready",
+  "acceptance": [
+    "Needed by 🏚️ OpenBando: request R7 of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for openbando:F-060-T04 (87 inputs, 16 selects, 30 checkboxes)",
+    "`bx-input`, `bx-select` and `bx-checkbox` take `size=\"sm\"`, the same word as `bx-button`. Today inputs are 36 px and the checkbox 32 px with 14 px text; OpenBando's have 12 px text and 3 px padding",
+    "An `sm` input, select and button on one row have the same height, from the shared control tokens; no new literal size",
+    "A pointer target is at least 24 by 24 px, the row of a checkbox included; on touch the style guide says to use the normal size",
+    "It works inside `bx-form-field` with hint and error",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/input.ts",
+    "projects/bricks/components/select.ts",
+    "projects/bricks/components/checkbox.ts",
+    "projects/bricks/components/form-field.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

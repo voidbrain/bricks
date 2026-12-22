@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-094",
+  "kind": "feature",
+  "title": "Seven gaps for OpenBando: button colours, own pictures, compact fields, segmented control, range, file button, menu parts",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
