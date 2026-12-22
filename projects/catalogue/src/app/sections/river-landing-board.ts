@@ -20,6 +20,8 @@ function jobs(passed: number, total: number): NonNullable<LandingTrain['jobs']> 
   }));
 }
 
+const BROWSER_3 = { name: 'browser 3', href: 'https://git.example.test/runs/31' };
+
 const RED: LandingLander = {
   id: 'red',
   repository: 'Red lander',
@@ -116,7 +118,7 @@ const BLUE: LandingLander = {
       id: 'lb-512',
       label: 'Train #512',
       state: 'failed',
-      failedChecks: ['browser 3'],
+      failedChecks: [BROWSER_3],
       jobs: jobs(7, 11),
       prs: [
         {
@@ -130,7 +132,7 @@ const BLUE: LandingLander = {
           href: 'https://git.example.test/pull/507',
           from: 'Queue B',
           state: 'failed',
-          failedChecks: ['browser 3'],
+          failedChecks: [BROWSER_3],
         },
       ],
     },

@@ -1356,10 +1356,28 @@ export function riverAllLinks(
       cursor: grabbing;
       user-select: none;
     }
+    /* F-033-T52: with less room the gaps shrink first, then the columns; past both leasts the river scrolls sideways. */
     .bx-rv {
+      --bx-rv-gaps: max(var(--bx-rv-columns, 1) - 1, 1);
+      --bx-rv-gap: clamp(
+        var(--bx-river-gap-min),
+        calc((100% - var(--bx-rv-columns, 1) * var(--bx-river-column)) / var(--bx-rv-gaps)),
+        var(--bx-river-gap)
+      );
+      --bx-rv-column: clamp(
+        var(--bx-river-column-min),
+        calc((100% - (var(--bx-rv-columns, 1) - 1) * var(--bx-rv-gap)) / var(--bx-rv-columns, 1)),
+        var(--bx-river-column)
+      );
       position: relative;
       display: grid;
+      /* No zone wider than the river: a long word is cut, not the columns moved. */
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--bx-space-3);
+      min-inline-size: calc(
+        var(--bx-rv-rail, 0px) + var(--bx-rv-columns, 1) * var(--bx-river-column-min) +
+          (var(--bx-rv-columns, 1) - 1) * var(--bx-river-gap-min)
+      );
     }
     .bx-rv[data-rail] {
       --bx-rv-rail: 3.5rem;
@@ -1380,8 +1398,9 @@ export function riverAllLinks(
       position: relative;
       margin-inline-start: var(--bx-rv-rail, 0);
       display: grid;
-      grid-template-columns: repeat(var(--bx-rv-columns, 1), minmax(0, var(--bx-river-column)));
-      gap: var(--bx-river-gap);
+      grid-template-columns: repeat(var(--bx-rv-columns, 1), var(--bx-rv-column));
+      column-gap: var(--bx-rv-gap);
+      row-gap: var(--bx-river-gap);
     }
     .bx-rv-head,
     .bx-rv-zone-label {
@@ -2198,11 +2217,11 @@ export class BxRiver {
       const r = local(p.getBoundingClientRect());
       return { ...r, left: r.left - 4, right: r.left + 6 };
     });
-    const row = this.host.querySelector('.bx-rv-zone > .bx-rv-cols');
-    const gap = row ? parseFloat(getComputedStyle(row).columnGap) || 12 : 12;
     const cols = [...this.host.querySelectorAll('.bx-rv-zone > .bx-rv-cols > .bx-rv-col')]
       .slice(0, this.columns().length)
       .map((c) => local(c.getBoundingClientRect()));
+    // The gap as drawn; one column alone has the least one beside it.
+    const gap = cols.length > 1 ? cols[1]!.left - cols[0]!.right : 12;
     // A rail lane every 4 px in the gap before, between and after the columns.
     const gutters = cols.flatMap((c, i) =>
       [...(i ? [] : [c.left - gap]), c.right].flatMap((from) =>

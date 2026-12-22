@@ -29,6 +29,9 @@ import {
 } from './river';
 import { BxTabs } from './tabs';
 
+/** F-033-T53: a failed check: its name, or its name and the address of its run (http or https), which links it. */
+export type LandingCheck = string | { readonly name: string; readonly href?: string };
+
 /** A PR a lander waits on, and why, in the host's words ("checks running"). */
 export interface LandingWaiting {
   readonly label: string;
@@ -40,21 +43,21 @@ export interface LandingWaiting {
   /** F-033-T50: the PR's address: an http or https one makes its label a link that opens a new tab. */
   readonly href?: string;
   /** F-033-T50: the checks that failed, by name, said after `why`. */
-  readonly failedChecks?: readonly string[];
+  readonly failedChecks?: readonly LandingCheck[];
 }
 
 /** One PR of a train on the board (F-033-T49): a `RiverPrCell` that can say where it comes from. */
 export interface LandingPr extends RiverPrCell {
   readonly from?: string;
   /** F-033-T50: the checks that failed, by name, said in place of the state's word. */
-  readonly failedChecks?: readonly string[];
+  readonly failedChecks?: readonly LandingCheck[];
 }
 
 /** A train on the board (F-033-T49): a `RiverTrain` whose PRs can say where they come from. */
 export interface LandingTrain extends RiverTrain {
   readonly prs: readonly LandingPr[];
   /** F-033-T50: the checks that failed, by name: counted beside the train's name and named on a line of their own. */
-  readonly failedChecks?: readonly string[];
+  readonly failedChecks?: readonly LandingCheck[];
 }
 
 /**
@@ -94,7 +97,7 @@ export interface LandingBoardLabels {
   /** How many checks of a train failed, `{count}` filled in: one, or more. */
   readonly checkFailed: string;
   readonly checksFailed: string;
-  /** Said after a PR link, which opens in a new tab. */
+  /** Said after a PR's or a run's link, which opens in a new tab. */
   readonly newTab: string;
   /** Said after a train's label on the button that opens its details. */
   readonly details: string;
@@ -215,8 +218,8 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                       [tone]="tone[t.state]"
                     />
                   }
-                  @if (failedNames(t); as names) {
-                    <p class="bx-lb-failed">{{ words().failedChecks }} {{ names }}</p>
+                  @if (t.failedChecks?.length) {
+                    <p class="bx-lb-failed">{{ words().failedChecks }} <ng-container *ngTemplateOutlet="checks; context: { $implicit: t.failedChecks }" /></p>
                   }
                   @if (t.prs.length) {
                     <ul class="bx-lb-list">
@@ -226,8 +229,8 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
  *ngTemplateOutlet="prLabel; context: { $implicit: pr }"
  />&ngsp;<span class="bx-lb-origin">{{ pr.from }}</span
                           >&ngsp;<span class="bx-lb-word" [attr.title]="failedNames(pr)">
-                            @if (failedNames(pr); as names) {
-                              <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;{{ names }}
+                            @if (pr.failedChecks?.length) {
+                              <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: pr.failedChecks }" />
                             } @else {
                               {{ prWord(pr) }}
                             }
@@ -285,8 +288,8 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
  />&ngsp;<span class="bx-lb-origin">{{ w.from }}</span
                       >&ngsp;<span class="bx-lb-word" [attr.title]="failedNames(w)">
                         {{ w.why }}
-                        @if (failedNames(w); as names) {
-                          · <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;{{ names }}
+                        @if (w.failedChecks?.length) {
+                          · <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: w.failedChecks }" />
                         }
                       </span>
                     </li>
@@ -311,6 +314,20 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
         }
       </svg>
     }
+    <ng-template #checks let-list>
+      @for (c of list; track $index; let last = $last) {
+        @if (c.href && isLink(c.href)) {
+          <a class="bx-lb-run" [href]="c.href" target="_blank" rel="noopener"
+            >{{ c.name }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
+          >
+        } @else {
+          <span>{{ c.name ?? c }}</span>
+        }
+        @if (!last) {
+          <span>,</span>&ngsp;
+        }
+      }
+    </ng-template>
     <ng-template #prLabel let-pr>
       @if (pr.href && isLink(pr.href)) {
         <a
@@ -333,17 +350,14 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     }
     /* The river's own columns: the same width and gap, however many repositories there are. */
     .bx-lb-board {
-      --bx-lb-columns: var(--bx-rv-columns, var(--bx-lb-count));
       display: grid;
+      /* Outside a river the widest column, or an even share. */
       grid-template-columns: repeat(
         var(--bx-lb-count),
-        min(
-          var(--bx-river-column),
-          calc((100% - (var(--bx-lb-columns) - 1) * var(--bx-river-gap)) / var(--bx-lb-columns))
-        )
+        var(--bx-rv-column, minmax(0, var(--bx-river-column)))
       );
       grid-template-rows: auto auto;
-      column-gap: var(--bx-river-gap);
+      column-gap: var(--bx-rv-gap, var(--bx-river-gap));
       margin: 0;
       margin-inline-start: var(--bx-rv-rail, 0);
       padding: 0;
@@ -479,6 +493,12 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     a.bx-lb-label {
       min-inline-size: 24px;
       color: var(--bx-text);
+      line-height: 24px;
+    }
+    .bx-lb-run {
+      display: inline-block;
+      min-inline-size: 24px;
+      color: inherit;
       line-height: 24px;
     }
     .bx-lb-list:has(a) {
@@ -703,8 +723,10 @@ export class BxLandingBoard {
   protected readonly isLink = isLink;
 
   /** The names of the failed checks in one line; null with none. */
-  protected failedNames(of: { readonly failedChecks?: readonly string[] }): string | null {
-    return of.failedChecks?.length ? of.failedChecks.join(', ') : null;
+  protected failedNames(of: { readonly failedChecks?: readonly LandingCheck[] }): string | null {
+    return of.failedChecks?.length
+      ? of.failedChecks.map((c) => (typeof c === 'string' ? c : c.name)).join(', ')
+      : null;
   }
   protected readonly tone = TRAIN_TONE;
 

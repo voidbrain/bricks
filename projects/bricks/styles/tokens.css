@@ -240,6 +240,8 @@
   --bx-model-color: var(--bx-accent);
   --bx-river-max-height: 70vh;
   --bx-river-column: 16.5rem;
+  --bx-river-column-min: 13rem;
   --bx-river-gap: 2.5rem;
+  --bx-river-gap-min: 0.75rem;
   --bx-topology-map-height: 16rem;
 }
