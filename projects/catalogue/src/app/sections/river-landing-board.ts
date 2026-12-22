@@ -207,6 +207,7 @@ const GREEN: LandingLander = {
     <!-- F-033-T49: from the bottom up the queues, the now line, one lander per repository, its trains, the past. -->
     <bx-river
       data-testid="river-landing-board"
+      [allLines]="true"
       [queues]="queues"
       [batches]="s.landingBatches"
       [trains]="trains"
@@ -241,6 +242,9 @@ const GREEN: LandingLander = {
       <button type="button" data-return-lines [attr.aria-pressed]="back()" (click)="back.set(!back())">
         Return lines
       </button>
+      <button type="button" data-all-lines [attr.aria-pressed]="all()" (click)="all.set(!all())">
+        All dependency lines
+      </button>
     </p>
     <div class="river-fit" data-testid="river-fit">
       <bx-river
@@ -251,6 +255,7 @@ const GREEN: LandingLander = {
         nowLabel="now 11:00"
         nowTime="11:00"
         [returns]="back() ? returns : []"
+        [allLines]="all()"
         [stacked]="stacked()"
         (stackToggle)="toggle($event)"
         [labels]="{ done: '' }"
@@ -298,6 +303,7 @@ const GREEN: LandingLander = {
       [queues]="queues"
       [batches]="s.landingBatches"
       nowLabel="now 11:00"
+      nowTime="11:00"
     >
       <bx-landing-board bx-river-landing [landers]="one" [headingLevel]="5" />
     </bx-river>
@@ -333,6 +339,7 @@ export class CatRiverLandingBoardSection {
     this.stacked.update((ids) => (ids.length ? [] : this.cards));
   }
   protected readonly back = signal(false);
+  protected readonly all = signal(false);
   protected readonly returns: readonly RiverReturn[] = [
     {
       kind: 'fix',

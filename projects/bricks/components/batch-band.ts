@@ -53,7 +53,6 @@ export interface BatchBandStep {
   readonly detail?: string;
 }
 
-/** F-033-T14: another batch a step moved from or to: its id and its label. */
 /** F-033-T55: what came back to a batch (`fix`), or a step it took or left (`carry`), its words around `what`. */
 export interface BatchBandReturn {
   readonly kind: 'fix' | 'carry';
@@ -66,6 +65,7 @@ export interface BatchBandReturn {
   readonly quiet?: boolean;
 }
 
+/** F-033-T14: another batch a step moved from or to: its id and its label. */
 export interface BatchBandLink {
   readonly id: string;
   readonly label: string;

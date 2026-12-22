@@ -4,4 +4,4 @@
 
 ### Changed
 
-- `bx-river`: the Now button lies over the river's top edge, so nothing moves as it comes and goes; a list that gets shorter keeps the reader's place (F-033-T56).
+- `bx-river`: the Now button lies over the river's top edge, so nothing moves as it comes and goes, and once pressed the focus is on the river; a list that gets shorter keeps the reader's place (F-033-T56).

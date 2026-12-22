@@ -1,6 +1,6 @@
 ### Fixed
 
-- `bx-river`: the past, trains or landers that load late no longer push the now line, or the card in view, down, also when the river does not fill its area: the area then keeps its height, and takes the room it has as the reader scrolls up (B-096-T01, for 𖣂 NERV's River).
+- `bx-river`: the past, trains or landers that load late no longer push the now line, or the card in view, down, also when the river does not fill its area: the area then keeps its height, and takes the room it has as the reader scrolls up, with `--bx-river-max-height: none` too (B-096-T01, for 𖣂 NERV's River).
 
 ### Changed
 
