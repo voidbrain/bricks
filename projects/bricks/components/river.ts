@@ -124,6 +124,9 @@ export interface RiverPrCell {
 export interface RiverTrain {
   readonly id: string;
   readonly label: string;
+  /** F-033-T54: its project's mark, drawn before the label, and the project's name, for a screen reader and the title. */
+  readonly mark?: string;
+  readonly project?: string;
   readonly state: RiverCheckState;
   readonly prs: readonly RiverPrCell[];
   readonly landed?: boolean;
@@ -784,7 +787,7 @@ export function riverAllLinks(
                     (focus)="pastFocus.set(g.train.id)"
                     (blur)="pastFocus.set(null)"
                   >
-                    {{ pastText(g.train) }}
+                    <ng-container *ngTemplateOutlet="project; context: { $implicit: g.train }" />{{ pastText(g.train) }}
                   </button>
                   @if (g.open) {
                     <ng-container *ngTemplateOutlet="prList; context: { $implicit: g.train }" />
@@ -898,13 +901,26 @@ export function riverAllLinks(
       </div>
       </div>
     </ng-template>
+    <ng-template #project let-t>
+      @if (t.mark) {
+        <span aria-hidden="true">{{ t.mark }}</span>&ngsp;
+      }
+      @if (t.project) {
+        <span class="bx-sr-only">{{ t.project }}</span>&ngsp;
+      }
+    </ng-template>
     <ng-template #train let-t>
       <div class="bx-rv-train" role="group" [attr.data-train-id]="t.id" [attr.aria-label]="t.label">
         <p class="bx-rv-train-head">
           <!-- B-055-T01: the head is one button, named by the label and the checks; it emits trainOpen.
                F-033-T32: as NERV's mock, the name in plain bold; the checks are said, not drawn. -->
-          <button type="button" class="bx-rv-train-open" (click)="trainOpen.emit(t)">
-            <span class="bx-rv-train-label">{{ t.label }}</span
+          <button
+            type="button"
+            class="bx-rv-train-open"
+            [attr.title]="t.project ? t.project + ' · ' + t.label : null"
+            (click)="trainOpen.emit(t)"
+          >
+            <ng-container *ngTemplateOutlet="project; context: { $implicit: t }" /><span class="bx-rv-train-label">{{ t.label }}</span
             ><span class="bx-sr-only"> {{ checkWord(t.state) }}</span>
           </button>&ngsp;
           @if (t.reruns !== undefined) {
@@ -1931,7 +1947,7 @@ export class BxRiver {
     const prs = t.prs.map((pr) =>
       [pr.label, pr.title, this.checkWord(pr.state)].filter(Boolean).join(' '),
     );
-    return prs.length ? prs.join(' · ') : null;
+    return [t.project, ...prs].filter(Boolean).join(' · ') || null;
   }
   protected readonly landed = computed(() => this.trains().filter((t) => t.landed));
   /** F-033-T28: the past batches with no landed train but a day, one group per day, in time order. */

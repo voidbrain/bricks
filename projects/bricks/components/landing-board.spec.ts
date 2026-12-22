@@ -102,7 +102,7 @@ describe('BxLandingBoard', () => {
   it("says a train's checks and merge time beside its name, with a meter of its jobs", () => {
     const el: HTMLElement = make({ landers }).nativeElement;
     const t1 = el.querySelector('[data-train-id="t1"]')!;
-    expect(words(t1.querySelector('.bx-lb-head'))).toBe('Train 1 checks 1 of 2 · ~11:20');
+    expect(words(t1.querySelector('.bx-lb-head'))).toBe('◆ Train 1 checks 1 of 2 · ~11:20');
     expect(t1.querySelector('bx-meter')?.getAttribute('aria-valuetext')).toBe('checks 1 of 2');
     expect([...t1.querySelectorAll('li')].map(words)).toEqual([
       '#1 Queue A passed',
@@ -329,12 +329,12 @@ describe('BxLandingBoard details (F-033-T50)', () => {
       '#9 sent back · controlli falliti: lint',
     ]);
     const card = el.querySelector('[data-train-id="t1"]')!;
-    expect(words(card.querySelector('.bx-lb-head'))).toBe('Train 1 2 controlli falliti · ~11:20');
+    expect(words(card.querySelector('.bx-lb-head'))).toBe('◆ Train 1 2 controlli falliti · ~11:20');
     expect(words(card.querySelector('.bx-lb-failed'))).toBe('controlli falliti: browser 3, build');
     f.componentRef.setInput('landers', one({}, { state: 'failed', failedChecks: ['build'] }));
     f.detectChanges();
     expect(words(el.querySelector('[data-train-id="t1"] .bx-lb-head'))).toBe(
-      'Train 1 1 controllo fallito · ~11:20',
+      '◆ Train 1 1 controllo fallito · ~11:20',
     );
   });
 
@@ -585,8 +585,8 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     f.componentInstance.trainOpen.subscribe((t) => opened.push(t.id));
     const buttons = [...el.querySelectorAll('button')];
     expect(buttons.map((b) => [b.type, words(b)])).toEqual([
-      ['button', 'Train 1 dettagli'],
-      ['button', 'Train 2 dettagli'],
+      ['button', '◆ Train 1 dettagli'],
+      ['button', '◆ Train 2 dettagli'],
       ['button', 'Train 3 dettagli'],
     ]);
     buttons[1]!.click();

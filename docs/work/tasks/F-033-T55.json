@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-033-T55",
+  "parent": "F-033",
+  "title": "River return lines: a PR sent back or a failed train to the batch that fixes it, a skipped step to the batch that took it",
+  "goal": "River return lines: a PR sent back or a failed train to the batch that fixes it, a skipped step to the batch that took it",
+  "status": "planned",
+  "acceptance": [
+    "Picture the owner approved 2026-12-22 (return-lines-1440, for 𖣂 NERV:F-238-T04). Every line of the river is 2 px: solid in the project's colour upwards, red dashed back from a sent-back PR or a failed train, amber dotted for a skipped step (the existing link restyled); rounded corners, an open ring at the start, an arrowhead with a straight run before it. A dot only where lines of one project join or split, none on a corner, a straight line or a crossing, which keeps a thin page-colour gap; lines of two projects leaving one queue start side by side. Only in the gaps and the lane above the now line. The batch says \"fixing #N\"; nobody on it: no line, a dashed red chip and words; a target not drawn: words. Words at both ends, said to a screen reader; on a phone words only. The host passes the links"
+  ],
+  "dependsOn": [
+    "F-033-T54"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

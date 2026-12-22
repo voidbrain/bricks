@@ -117,6 +117,8 @@ export interface LandingBoardLabels {
   readonly newTab: string;
   /** Said after a train's label on the button that opens its details. */
   readonly details: string;
+  /** F-033-T54: names a card's Stack button, before the card's name. */
+  readonly stack: string;
 }
 
 const DEFAULT_LABELS: LandingBoardLabels = {
@@ -140,6 +142,7 @@ const DEFAULT_LABELS: LandingBoardLabels = {
   checksFailed: '{count} checks failed',
   newTab: 'opens in a new tab',
   details: 'details',
+  stack: 'Stack',
 };
 
 const TRAIN_TONE: Record<RiverCheckState, MeterTone> = {
@@ -162,6 +165,8 @@ interface DrawnArrow {
 
 /** The most PRs of one list before "+N more". */
 const ROWS = 5;
+/** F-033-T54: the most chips of a compact lander before "+N". */
+const CHIPS = 3;
 
 /** Tells the boards on one page apart in the ids of their panels. */
 let boards = 0;
@@ -240,12 +245,15 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                       <button
                         type="button"
                         class="bx-lb-name bx-lb-train-open"
+                        [attr.title]="(t.project ?? l.repository) + ' · ' + t.label"
                         (click)="trainOpen.emit(t)"
                       >
-                        {{ t.label }}<span class="bx-sr-only"> {{ words().details }}</span>
+                        <ng-container *ngTemplateOutlet="marked; context: { $implicit: t.mark ?? l.mark }" />{{ t.label }}<span class="bx-sr-only"> {{ words().details }}</span>
                       </button>&ngsp;
                     } @else {
-                      <span class="bx-lb-name">{{ t.label }}</span>&ngsp;
+                      <span class="bx-lb-name" [attr.title]="(t.project ?? l.repository) + ' · ' + t.label"
+                        ><ng-container *ngTemplateOutlet="marked; context: { $implicit: t.mark ?? l.mark }" />{{ t.label }}</span
+                      >&ngsp;
                     }
                     <span class="bx-lb-meta" [attr.title]="trainWord(t)">
                       <span class="bx-lb-checks" [attr.data-short]="checksShort(t)"
@@ -255,6 +263,7 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                         &ngsp;<span class="bx-lb-time">· {{ t.expectedMerge }}</span>
                       }
                     </span>
+                    <ng-container *ngTemplateOutlet="stack; context: { $implicit: t.id, name: t.label }" />
                   </p>
                   @if (t.jobs?.length) {
                     <bx-meter
@@ -270,7 +279,9 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                     <p class="bx-lb-failed">{{ words().failedChecks }} <ng-container *ngTemplateOutlet="checks; context: { $implicit: unnamed }" /></p>
                   }
                   @if (t.prs.length) {
-                    @if (phone() && i) {
+                    @if (!isStacked(t.id)) {
+                      <ng-container *ngTemplateOutlet="prList; context: { $implicit: t, failed: true }" />
+                    } @else if (phone() && i) {
                       <bx-disclosure [summary]="prsText(t)" [open]="t.state === 'failed'" [markerEnd]="true">
                         <ng-container *ngTemplateOutlet="prList; context: { $implicit: t }" />
                       </bx-disclosure>
@@ -303,22 +314,37 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                   class="bx-lb-name"
                   [attr.title]="l.repository"
                   role="heading" [attr.aria-level]="headingLevel()">
-                  @if (l.mark) {
-                    <span aria-hidden="true">{{ l.mark }}</span
-                    >&ngsp;
-                  }
+                  <ng-container *ngTemplateOutlet="marked; context: { $implicit: l.mark }" />
                   {{ l.repository }}
                 </p>
                 @if (l.waiting.length) {
                   &ngsp;<span class="bx-lb-meta">{{ waitingWord(l.waiting.length) }}</span>
                 }
+                <ng-container *ngTemplateOutlet="stack; context: { $implicit: l.id, name: l.repository }" />
               </div>
               @if (l.queues.length && !phone()) {
                 <p class="bx-lb-from" [class.bx-sr-only]="shown(l)">
                   {{ words().fedBy }} {{ l.queues.join(', ') }}
                 </p>
               }
-              @if (l.waiting.length) {
+              @if (l.waiting.length && !isStacked(l.id)) {
+                <ul class="bx-lb-chips" [attr.aria-label]="words().waitingOn">
+                  @for (w of capped(l.waiting, 'l:' + l.id, chipCap); track w.label) {
+                    <li class="bx-lb-chip" [attr.data-state]="w.state ?? 'waiting'" [attr.title]="chipTitle(w)">
+                      <bx-icon [name]="icon(w.state ?? 'waiting')" />&ngsp;<ng-container
+                        *ngTemplateOutlet="prLabel; context: { $implicit: w, title: chipTitle(w) }"
+                      />&ngsp;<span class="bx-lb-chip-words bx-sr-only">· {{ chipWords(w) }}</span>
+                    </li>
+                  }
+                  @if (l.waiting.length > chipCap) {
+                    <li>
+                      <ng-container
+                        *ngTemplateOutlet="moreRows; context: { $implicit: l.waiting, key: 'l:' + l.id, chips: true }"
+                      />
+                    </li>
+                  }
+                </ul>
+              } @else if (l.waiting.length) {
                 <ul class="bx-lb-list" [attr.aria-label]="words().waitingOn">
                   @for (w of capped(l.waiting, 'l:' + l.id); track w.label) {
                     <li class="bx-lb-row" [attr.data-state]="w.state ?? 'waiting'">
@@ -363,14 +389,17 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
         }
       </svg>
     }
-    <ng-template #prList let-t>
+    <ng-template #prList let-t let-failed="failed">
                     <ul class="bx-lb-list">
-                      @for (pr of prsOf(t); track pr.label) {
+                      @for (pr of failed ? failedPrs(t) : prsOf(t); track pr.label) {
                         <li class="bx-lb-row" [attr.data-state]="pr.state">
                           <bx-icon [name]="icon(pr.state)" />&ngsp;<ng-container
  *ngTemplateOutlet="prLabel; context: { $implicit: pr }"
- />&ngsp;<span class="bx-lb-origin" [attr.title]="pr.from">{{ pr.from }}</span
-                          >&ngsp;<span class="bx-lb-word" [attr.title]="pr.failedChecks?.length ? reason('', pr) : prWord(pr)">
+ />&ngsp;
+                          @if (!failed) {
+                            <span class="bx-lb-origin" [attr.title]="pr.from">{{ pr.from }}</span>&ngsp;
+                          }
+                          <span class="bx-lb-word" [attr.title]="pr.failedChecks?.length ? reason('', pr) : prWord(pr)">
                             @if (pr.failedChecks?.length) {
                               <span class="bx-sr-only">{{ words().failedChecks }}</span>&ngsp;<ng-container *ngTemplateOutlet="checks; context: { $implicit: pr.failedChecks }" />
                             } @else {
@@ -380,17 +409,44 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
                         </li>
                       }
                     </ul>
+      @if (!failed) {
       <ng-container *ngTemplateOutlet="moreRows; context: { $implicit: t.prs, key: 't:' + t.id }" />
+      }
     </ng-template>
-    <ng-template #moreRows let-list let-key="key">
-      @if (list.length > cap) {
+    <ng-template #moreRows let-list let-key="key" let-chips="chips">
+      @if (list.length > (chips ? chipCap : cap)) {
         <button
           type="button"
           class="bx-lb-more"
           [attr.aria-expanded]="opened().has(key)"
+          [attr.aria-label]="chips && !opened().has(key) ? moreWord(list, chipCap) : null"
           (click)="toggleRows(key)"
         >
-          {{ opened().has(key) ? words().less : moreWord(list) }}
+          @if (opened().has(key)) {
+            {{ words().less }}
+          } @else {
+            {{ chips ? '+' + (list.length - chipCap) : moreWord(list, cap) }}
+          }
+        </button>
+      }
+    </ng-template>
+    <ng-template #marked let-mark>
+      @if (mark) {
+        <span aria-hidden="true">{{ mark }}</span>&ngsp;
+      }
+    </ng-template>
+    <!-- F-033-T54: as a batch's Stack toggle; the host keeps the state. -->
+    <ng-template #stack let-id let-name="name">
+      @if (stackable()) {
+        &ngsp;<button
+          type="button"
+          class="bx-lb-stack"
+          [attr.aria-pressed]="isStacked(id)"
+          [attr.aria-label]="words().stack + ' ' + name"
+          [attr.title]="words().stack + ' ' + name"
+          (click)="stackToggle.emit(id)"
+        >
+          <bx-icon name="copy" />
         </button>
       }
     </ng-template>
@@ -408,18 +464,18 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
         }
       }
     </ng-template>
-    <ng-template #prLabel let-pr>
+    <ng-template #prLabel let-pr let-title="title">
       @if (pr.href && isLink(pr.href)) {
         <a
           class="bx-lb-label"
           [href]="pr.href"
-          [attr.title]="pr.label"
+          [attr.title]="title ?? pr.label"
           target="_blank"
           rel="noopener"
           >{{ pr.label }}<span class="bx-sr-only"> {{ words().newTab }}</span></a
         >
       } @else {
-        <span class="bx-lb-label" [attr.title]="pr.label">{{ pr.label }}</span>
+        <span class="bx-lb-label" [attr.title]="title ?? pr.label">{{ pr.label }}</span>
       }
     </ng-template>
   `,
@@ -597,6 +653,55 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
       flex: none;
       max-inline-size: 100%;
     }
+    .bx-lb-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .bx-lb-chip {
+      --bx-icon-size: 1em;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      max-inline-size: 100%;
+      min-block-size: 24px;
+      padding-inline: var(--bx-space-1);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      font-size: var(--bx-font-size-xs);
+    }
+    .bx-lb-chip[data-state='passed'] {
+      border-color: var(--bx-ok);
+    }
+    .bx-lb-chip[data-state='running'] {
+      border-color: var(--bx-accent);
+    }
+    .bx-lb-chip:is([data-state='failed'], [data-state='sent-back']) {
+      border-color: var(--bx-danger);
+    }
+    .bx-lb-stack {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      align-self: center;
+      inline-size: 24px;
+      block-size: 24px;
+      padding: 0;
+      border: var(--bx-line-width) solid var(--bx-control-border, var(--bx-border));
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface);
+      color: var(--bx-text-muted);
+      cursor: pointer;
+    }
+    .bx-lb-stack[aria-pressed='true'] {
+      border-color: var(--bx-accent);
+      color: var(--bx-accent);
+    }
     .bx-lb-more {
       justify-self: start;
       min-block-size: 24px;
@@ -652,20 +757,20 @@ function path(points: readonly (readonly [number, number])[]): { d: string; head
     :is(.bx-lb-train-open, .bx-lb-more):hover {
       text-decoration: underline;
     }
-    :is(.bx-lb-train-open, .bx-lb-more):focus-visible {
+    :is(.bx-lb-train-open, .bx-lb-more, .bx-lb-stack):focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
       outline-offset: var(--bx-focus-offset);
     }
-    .bx-lb-row[data-state='passed'] :is(bx-icon, .bx-lb-word) {
+    :is(.bx-lb-row, .bx-lb-chip)[data-state='passed'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-ok);
     }
-    .bx-lb-row[data-state='running'] :is(bx-icon, .bx-lb-word) {
+    :is(.bx-lb-row, .bx-lb-chip)[data-state='running'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-accent);
     }
-    .bx-lb-row:is([data-state='failed'], [data-state='sent-back']) :is(bx-icon, .bx-lb-word) {
+    :is(.bx-lb-row, .bx-lb-chip):is([data-state='failed'], [data-state='sent-back']) :is(bx-icon, .bx-lb-word) {
       color: var(--bx-danger);
     }
-    .bx-lb-row[data-state='waiting'] :is(bx-icon, .bx-lb-word) {
+    :is(.bx-lb-row, .bx-lb-chip)[data-state='waiting'] :is(bx-icon, .bx-lb-word) {
       color: var(--bx-text-muted);
     }
     /* F-033-T51: a phone: the queues under the card in words, a train's PRs on running lines. */
@@ -745,6 +850,15 @@ export class BxLandingBoard {
   readonly headingLevel = input<CardHeadingLevel, unknown>(4, { transform: toHeadingLevel });
   /** F-033-T50: each train's name is a button that emits `trainOpen`; off, a train has nothing to focus. */
   readonly trainDetails = input(false, { transform: booleanAttribute });
+  /**
+   * F-033-T54: the landers and trains drawn in full, each PR on a row of its own: every card, or the lander and train
+   * ids listed; the others are compact (a lander's PRs as chips, of a train only what failed).
+   */
+  readonly stacked = input<boolean | readonly string[]>(true);
+  /** F-033-T54: a Stack button on each card, which emits `stackToggle`; the host changes `stacked`. */
+  readonly stackable = input(false, { transform: booleanAttribute });
+  /** F-033-T54: a card's Stack button, with the lander's or the train's id. */
+  readonly stackToggle = output<string>();
   /** A train's button was pressed: the host shows its details, such as a `bx-train-panel`. */
   readonly trainOpen = output<LandingTrain>();
 
@@ -893,6 +1007,25 @@ export class BxLandingBoard {
     return (t.failedChecks ?? []).filter((c) => !named.has(checkName(c)));
   }
 
+  protected isStacked(id: string): boolean {
+    const stacked = this.stacked();
+    return typeof stacked === 'boolean' ? stacked : stacked.includes(id);
+  }
+
+  protected failedPrs(t: LandingTrain): readonly LandingPr[] {
+    return t.prs.filter(needsWork);
+  }
+
+  /** A chip's words beside its PR: where it comes from and why it waits. */
+  protected chipWords(w: LandingWaiting): string {
+    return [w.from, this.reason(w.why, w)].filter(Boolean).join(' · ');
+  }
+
+  protected chipTitle(w: LandingWaiting): string {
+    return `${w.label} · ${this.chipWords(w)}`;
+  }
+
+  protected readonly chipCap = CHIPS;
   protected readonly cap = ROWS;
   /** The long lists shown whole, by lander or train. */
   protected readonly opened = signal<ReadonlySet<string>>(new Set());
@@ -909,10 +1042,11 @@ export class BxLandingBoard {
   protected capped<T extends { readonly state?: LandingWaitingState }>(
     list: readonly T[],
     key: string,
+    cap = ROWS,
   ): readonly T[] {
-    if (list.length <= ROWS || this.opened().has(key)) return list;
+    if (list.length <= cap || this.opened().has(key)) return list;
     const kept = new Set(
-      [...list.filter(needsWork), ...list.filter((p) => !needsWork(p))].slice(0, ROWS),
+      [...list.filter(needsWork), ...list.filter((p) => !needsWork(p))].slice(0, cap),
     );
     return list.filter((p) => kept.has(p));
   }
@@ -922,10 +1056,13 @@ export class BxLandingBoard {
     return this.capped(t.prs, 't:' + t.id);
   }
 
-  protected moreWord(list: readonly { readonly state?: LandingWaitingState }[]): string {
-    const more = this.words().more.replace('{count}', String(list.length - ROWS));
+  protected moreWord(
+    list: readonly { readonly state?: LandingWaitingState }[],
+    cap: number,
+  ): string {
+    const more = this.words().more.replace('{count}', String(list.length - cap));
     // The failed ones take the shown rows first.
-    const bad = list.filter(needsWork).length - ROWS;
+    const bad = list.filter(needsWork).length - cap;
     if (bad <= 0) return more;
     const word = this.words()[bad === 1 ? 'needsWork' : 'needWork'];
     return `${more} · ${word.replace('{count}', String(bad))}`;
