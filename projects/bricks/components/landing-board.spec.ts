@@ -464,6 +464,112 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     expect(el.querySelector('.bx-lb-lander .bx-lb-name')!.getAttribute('title')).toBe('repo-red');
   });
 
+  // F-033-T54 (compact look approved by the owner 2026-12-22, for 𖣂 NERV:F-238-T04).
+  describe('compact (F-033-T54)', () => {
+    const run = { name: 'browser 3', href: 'https://git.example.test/runs/3' };
+    const board = (waiting: number) =>
+      one(
+        {},
+        {
+          state: 'failed',
+          failedChecks: [run],
+          jobs: [{ name: 'a', state: 'failed' }],
+          prs: [
+            pr({ label: '#1', from: 'Queue A' }),
+            pr({ label: '#2', state: 'failed', failedChecks: [run] }),
+          ],
+        },
+      ).map((l) => ({
+        ...l,
+        waiting: Array.from({ length: waiting }, (_, i) => ({
+          label: `#${i + 10}`,
+          why: i === 4 ? 'sent back' : 'in review',
+          state: i === 4 ? ('sent-back' as const) : ('waiting' as const),
+          from: 'Queue B',
+          href: `https://git.example.test/pull/${i + 10}`,
+        })),
+      }));
+
+    it('draws a lander as its name, how many wait and one chip per PR, the rest behind "+N"', () => {
+      const f = make({ landers: board(6), stacked: false });
+      const lander = (f.nativeElement as HTMLElement).querySelector('.bx-lb-lander')!;
+      expect(words(lander.querySelector('.bx-lb-head'))).toBe('◆ repo-red 6 waiting');
+      const chips = () => [...lander.querySelectorAll('.bx-lb-chip')];
+      expect(chips().map((c) => c.getAttribute('data-state'))).toEqual([
+        'waiting',
+        'waiting',
+        'sent-back',
+      ]);
+      // The state is an icon; its words are for a screen reader and the title.
+      expect(words(chips()[2])).toBe('#14 opens in a new tab · Queue B · sent back');
+      expect(words(chips()[2]!.querySelector('.bx-lb-chip-words'))).toBe('· Queue B · sent back');
+      expect(chips()[2]!.querySelector('.bx-lb-chip-words')!.classList).toContain('bx-sr-only');
+      expect(chips()[2]!.getAttribute('title')).toBe('#14 · Queue B · sent back');
+      expect(chips()[2]!.querySelector('bx-icon')).not.toBeNull();
+      expect(lander.querySelector('.bx-lb-row')).toBeNull();
+      const more = lander.querySelector<HTMLButtonElement>('.bx-lb-more')!;
+      expect([words(more), more.getAttribute('aria-label')]).toEqual(['+3', '+3 more']);
+      more.click();
+      f.detectChanges();
+      expect(chips().length).toBe(6);
+    });
+
+    it('draws a train as its name, checks and bar, and only the PR and check that failed', () => {
+      const el: HTMLElement = make({ landers: board(1), stacked: false }).nativeElement;
+      const card = el.querySelector('[data-train-id="t1"]')!;
+      expect(words(card.querySelector('.bx-lb-head'))).toBe('◆ Train 1 1 check failed · ~11:20');
+      expect(card.querySelector('bx-meter')).not.toBeNull();
+      expect([...card.querySelectorAll('.bx-lb-row')].map(words)).toEqual([
+        '#2 failed checks: browser 3 opens in a new tab',
+      ]);
+      const fine: HTMLElement = make({ landers, stacked: false }).nativeElement;
+      expect(fine.querySelector('[data-train-id="t1"] .bx-lb-row')).toBeNull();
+    });
+
+    it('has a Stack button per lander and train when the host asks, and leaves the state to it', () => {
+      const f = make({ landers, stackable: true, stacked: ['red', 't2'] });
+      const el: HTMLElement = f.nativeElement;
+      const toggles = [...el.querySelectorAll<HTMLButtonElement>('.bx-lb-stack')];
+      expect(
+        toggles.map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-pressed')]),
+      ).toEqual([
+        ['Stack Train 1', 'false'],
+        ['Stack Train 2', 'true'],
+        ['Stack repo-red', 'true'],
+        ['Stack Train 3', 'false'],
+        ['Stack repo-blue', 'false'],
+        ['Stack repo-green', 'false'],
+      ]);
+      const got: string[] = [];
+      f.componentInstance.stackToggle.subscribe((id) => got.push(id));
+      toggles[0]!.click();
+      toggles[2]!.click();
+      f.detectChanges();
+      expect(got).toEqual(['t1', 'red']);
+      expect(toggles[0]!.getAttribute('aria-pressed')).toBe('false');
+      expect(make({ landers }).nativeElement.querySelector('.bx-lb-stack')).toBeNull();
+    });
+  });
+
+  // Owner, 2026-12-22: "if train is project related should have icon too, like landers".
+  it("puts the project's mark before a train's name: the train's own, else its lander's", () => {
+    const el: HTMLElement = make({
+      landers: one({}, { prs: [] }).map((l) => ({
+        ...l,
+        trains: [...l.trains, { ...train('t2', 'Train 2'), mark: '●', project: 'repo-two' }],
+      })),
+    }).nativeElement;
+    const name = (id: string) => el.querySelector(`[data-train-id="${id}"] .bx-lb-name`)!;
+    expect([words(name('t1')), words(name('t2'))]).toEqual(['◆ Train 1', '● Train 2']);
+    expect(name('t1').querySelector('[aria-hidden]')!.textContent).toBe('◆');
+    expect(name('t1').getAttribute('title')).toBe('repo-red · Train 1');
+    expect(name('t2').getAttribute('title')).toBe('repo-two · Train 2');
+    // A screen reader hears the project from the group of trains.
+    expect(el.querySelector('[data-row="trains"]')!.getAttribute('aria-label')).toBe(
+      'Trains · repo-red',
+    );
+  });
+
   it('says nothing of failed checks for an empty list', () => {
     const el: HTMLElement = make({
       landers: one({ failedChecks: [] }, { failedChecks: [], prs: [pr({ failedChecks: [] })] }),

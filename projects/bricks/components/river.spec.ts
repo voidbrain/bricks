@@ -1725,6 +1725,32 @@ describe('BxRiver past by train (F-033-T19)', () => {
     );
   });
 
+  // Owner, 2026-12-22: "if train is project related should have icon too, like landers".
+  it("puts a train's project mark before its name, landed or landing, its name for a screen reader", () => {
+    const marked = [
+      { ...landed[0]!, mark: '◆', project: 'repo-red' },
+      {
+        ...landed[1]!,
+        id: 'l9',
+        landed: false,
+        label: 'Train #9',
+        mark: '●',
+        project: 'repo-blue',
+      },
+    ];
+    const { el } = make({ batches: carried, trains: marked });
+    const row = el.querySelector('button.bx-rv-past-row')!;
+    expect(flat(row)).toBe('◆ repo-red Train #1470 · landed 18:10 · 1 PR · checks passed');
+    expect(row.getAttribute('title')).toBe('repo-red · #1468 passed');
+    const head = el.querySelector('[data-zone="landing"] .bx-rv-train-open')!;
+    expect(flat(head)).toBe('● repo-blue Train #9 passed');
+    for (const n of [row, head]) {
+      expect(n.querySelector('.bx-sr-only')!.textContent).toMatch(/^repo-/);
+      expect(n.querySelector('[aria-hidden="true"]')!.textContent).toMatch(/^[◆●]$/);
+    }
+    expect(head.getAttribute('title')).toBe('repo-blue · Train #9');
+  });
+
   // B-096 (owner, 2026-12-22): older trains and past batches show only once the reader opens the past.
   it('starts as one line and the last landed train, and with nothing landed keeps their places', () => {
     const { fixture, el } = make({ batches: carried, trains: landed }, true);
