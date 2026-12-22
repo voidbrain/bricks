@@ -7,23 +7,27 @@
   "status": "ready",
   "acceptance": [
     "Owner 2026-12-22 (chat, via the coordinator), on the drawing: 'blocks should be smaller'; 'shared parts panel?'; 'say what proj do'. The meaning of a colour stays in the legend (F-054-T06): no words on lines, none in arrow colours on cards",
+    "Owner 2026-12-22 (chat, via the coordinator), on version 8 of the drawing: 'nerv ecosystem i would approve.' The approved picture: docs/design/board-diagram/approved-2026-12-22.png",
     "A project card shows its icon and name centred, its `description` under them in the quiet text colour; it takes an optional named `color` for its border; a group is a plain frame whose title no arrow crosses",
     "At 1440 px the whole board fits and a name is at least 11 px high; at 390 px the board opens at a readable size on its middle and is panned, instead of shrinking the names",
-    "Screenshots at 1440 and 390 px beside the drawing"
+    "Screenshots at 1440 and 390 px beside the drawing",
+    "The style guide's `bx-board-card` row and series token row say the colours, the legend and the diagram look (open: on 2026-12-22 docs/STYLE-GUIDE.md was claimed by F-033-T44)"
   ],
   "dependsOn": [
     "F-054-T07"
   ],
   "resources": [
+    "changelog/unreleased/F-054-T08-diagram-cards.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/design/board-diagram/approved-2026-12-22.png",
+    "docs/work/records/F-054.md",
+    "docs/work/tasks/F-054-T08.json",
+    "e2e/board-arrows.spec.ts",
     "projects/bricks/contract/surface.ts",
+    "projects/bricks/surfaces/board-arrows.spec.ts",
     "projects/bricks/surfaces/board-card.ts",
     "projects/bricks/surfaces/board-view.ts",
-    "projects/bricks/surfaces/board-arrows.spec.ts",
-    "projects/catalogue/src/app/samples.ts",
-    "e2e/board-arrows.spec.ts",
-    "changelog/unreleased/F-054-T08-diagram-cards.md",
-    "docs/work/tasks/F-054-T08.json",
-    "docs/work/records/F-054.md"
+    "projects/catalogue/src/app/samples.ts"
   ],
   "capabilities": [
     "bounded-edit"

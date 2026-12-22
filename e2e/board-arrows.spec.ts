@@ -126,3 +126,108 @@ test.describe('board arrow colours (F-054-T06)', () => {
       }
     });
 });
+
+// F-054-T07, T08: one test per theme, on that theme's page alone.
+test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
+  for (const theme of THEMES)
+    test(`right-angle arrows drawn apart, routed again on a drop; the whole board fits at 1440 px, readable and panned at 390 px; axe in ${theme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/?theme=${theme}`);
+      const card = page
+        .locator(`section[data-bx-theme="${theme}"] bx-board-card`)
+        .filter({ hasText: 'Diagram of parts' });
+      await card.scrollIntoViewIfNeeded();
+      await card.evaluate((el) => {
+        el.setAttribute('data-sample', 'diagram');
+        // The catalogue's grid gives a sample one column: here it takes the page's width, as in a host.
+        el.closest<HTMLElement>('.grid > div')!.style.gridColumn = '1 / -1';
+      });
+      const board = card.locator('svg.bx-board-card-board');
+      await expect(card.locator('path[data-link-id]')).toHaveCount(19);
+      const read = () =>
+        board.evaluate((el) => {
+          const svg = el as SVGSVGElement;
+          const box = svg.getBoundingClientRect();
+          const scale = svg.getScreenCTM()!.a;
+          const view = svg.viewBox.baseVal;
+          const overlaps = (a: DOMRect, b: DOMRect) =>
+            a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const title = svg.querySelector('.bx-board-card-group text')!.getBoundingClientRect();
+          // Points along each arrow, on screen: none on the group's title.
+          const onTitle = [...svg.querySelectorAll<SVGPathElement>('path[data-link-id]')].filter(
+            (p) => {
+              const m = p.getScreenCTM()!;
+              for (let at = 0; at < p.getTotalLength(); at += 4) {
+                const q = p.getPointAtLength(at).matrixTransform(m);
+                if (overlaps(title, new DOMRect(q.x, q.y, 1, 1))) return true;
+              }
+              return false;
+            },
+          ).length;
+          const names = [...svg.querySelectorAll('.bx-board-card-project strong')].map((s) => {
+            const text = s.closest('.bx-board-card-text')!;
+            return {
+              size: parseFloat(getComputedStyle(s).fontSize) * scale,
+              cut: text.scrollHeight > text.clientHeight || text.scrollWidth > text.clientWidth,
+            };
+          });
+          return {
+            scale,
+            whole: view.width * scale <= box.width + 1 && view.height * scale <= box.height + 1,
+            onTitle,
+            smallest: Math.min(...names.map((n) => n.size)),
+            cut: names.filter((n) => n.cut).length,
+          };
+        });
+      const wide = await read();
+      expect(wide.whole).toBe(true);
+      expect(wide.onTitle).toBe(0);
+      expect(wide.smallest).toBeGreaterThanOrEqual(11);
+      expect(wide.cut).toBe(0);
+
+      const axe = async (width: number) => {
+        const results = await new AxeBuilder({ page })
+          .include(`section[data-bx-theme="${theme}"] bx-board-card[data-sample="diagram"]`)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${width} px`,
+        ).toEqual([]);
+      };
+      await axe(1440);
+
+      // A dragged card: its arrows wait, then meet it where it was dropped.
+      const maps = card.locator('[data-board-id="atlas"]');
+      const arrow = card.locator('path[data-link-id="d4"]');
+      const before = await arrow.getAttribute('d');
+      await maps.scrollIntoViewIfNeeded();
+      const at = (await maps.locator('rect').boundingBox())!;
+      await page.mouse.move(at.x + 10, at.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(at.x + 10, at.y + 50 * wide.scale + 10, { steps: 3 });
+      expect(await arrow.getAttribute('d')).toBe(before);
+      await page.mouse.up();
+      await expect(arrow).not.toHaveAttribute('d', before!);
+      const top = Number(await maps.locator('rect').getAttribute('y'));
+      expect(await arrow.getAttribute('d')).toMatch(new RegExp(` ${top}$`));
+
+      // A phone shows the middle at a size that can be read, and pans with the finger.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await board.scrollIntoViewIfNeeded();
+      const narrow = await read();
+      expect(narrow.scale).toBeGreaterThanOrEqual(0.69);
+      expect(narrow.smallest).toBeGreaterThanOrEqual(11);
+      const left = () => board.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.x);
+      const was = await left();
+      const b = (await board.boundingBox())!;
+      await page.mouse.move(b.x + 20, b.y + 8);
+      await page.mouse.down();
+      await page.mouse.move(b.x + 90, b.y + 8, { steps: 3 });
+      await page.mouse.up();
+      expect(Math.abs(was - (await left()) - 70 / narrow.scale)).toBeLessThan(2);
+      await axe(390);
+    });
+});

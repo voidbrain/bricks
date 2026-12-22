@@ -215,6 +215,17 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     ]);
   });
 
+  it("lists the legend in the board's own order", () => {
+    const legend = [
+      { color: 'orange', label: 'Second kind' },
+      { color: 'green', label: 'First kind' },
+    ];
+    expect(mount(map({ legend })).texts('.bx-board-card-legend li')).toEqual([
+      'Second kind',
+      'First kind',
+    ]);
+  });
+
   it('says the meaning of each arrow in the connections list', () => {
     expect(mount(map()).texts('.bx-board-card-connection-text')).toEqual([
       'Rules → Screens, solid, Rules for each part',
@@ -260,7 +271,7 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     meaning.value = ' Calls home ';
     meaning.dispatchEvent(new Event('change'));
     f.detectChanges();
-    expect(texts('.bx-board-card-legend li')).toEqual(['orange', 'Calls home']);
+    expect(texts('.bx-board-card-legend li')).toEqual(['Calls home', 'orange']);
     const again = el.querySelector<HTMLInputElement>('input[data-legend="blue"]')!;
     again.value = '';
     again.dispatchEvent(new Event('change'));

@@ -271,6 +271,8 @@ export interface BoardItem {
   icon?: string;
   /** A project card's description (version 2). */
   description?: string;
+  /** A project card's own colour, by name (version 2, F-054-T08); the diagram look draws its border in it. */
+  color?: BoardLinkColor;
   /** A line's style, solid when missing (version 2, F-054-T05). */
   style?: BoardLinkStyle;
   /** A wiring board part's pads (F-043-T03); their ids are unique on the part. */
@@ -882,6 +884,7 @@ export const boardSurfaceSchemaV2 = {
               h: { type: 'number', minimum: -4000, maximum: 4000 },
               icon: { type: 'string', minLength: 1, maxLength: 16 },
               description: { type: 'string', maxLength: 500 },
+              color: { enum: [...BOARD_LINK_COLORS] },
               style: { enum: [...BOARD_LINK_STYLES] },
             },
           },
@@ -1342,7 +1345,7 @@ function boardItem(raw: unknown, version: BoardRules): BoardItem {
     version === 1
       ? ['group', 'by']
       : version === 2
-        ? ['group', 'icon', 'description', 'style', 'by']
+        ? ['group', 'icon', 'description', 'color', 'style', 'by']
         : ['pads', 'by'],
   );
   const { place, minSize, maxSize } = BOARD_LIMITS;
@@ -1360,9 +1363,9 @@ function boardItem(raw: unknown, version: BoardRules): BoardItem {
       pads.map((p) => p.id),
       'pad id',
     );
-  if (kind !== 'project' && ('icon' in f || 'description' in f))
+  if (kind !== 'project' && ('icon' in f || 'description' in f || 'color' in f))
     throw new PropsError(
-      'Invalid surface props: only a project card has an icon or a description.',
+      'Invalid surface props: only a project card has an icon, a description or a colour.',
     );
   if (kind !== 'line' && 'style' in f)
     throw new PropsError('Invalid surface props: only a line has a style.');
@@ -1385,6 +1388,7 @@ function boardItem(raw: unknown, version: BoardRules): BoardItem {
     ...('description' in f
       ? { description: text(f['description'], 'item description', 0, BOARD_LIMITS.description) }
       : {}),
+    ...('color' in f ? { color: oneOf(f['color'], 'item color', BOARD_LINK_COLORS) } : {}),
     ...('style' in f ? { style: oneOf(f['style'], 'item style', BOARD_LINK_STYLES) } : {}),
     ...(pads ? { pads } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
