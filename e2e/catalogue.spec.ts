@@ -4979,10 +4979,6 @@ test.describe('catalogue', () => {
     const river = page.locator(`${at} bx-river`);
     const chip = river.locator('[data-pool-step="Red:S-92"]');
     const card = river.locator('[data-step-id="Blue:S-107"]');
-    if (!(await card.isVisible()))
-      await page
-        .locator('section[data-bx-theme="base"] [data-stack-all]')
-        .evaluate((b: HTMLElement) => b.click());
     /** The part of an ID that takes room on the screen. */
     const drawn = (id: Locator) =>
       id.evaluate((el) => {
