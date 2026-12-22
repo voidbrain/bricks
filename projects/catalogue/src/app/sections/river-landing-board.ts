@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import {
+  BxCard,
   BxLandingBoard,
   BxRiver,
   BxTrainPanel,
@@ -166,8 +167,23 @@ const GREEN: LandingLander = {
 /** The catalogue's "River with a landing board" section (F-033-T49), loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-river-landing-board-section',
-  imports: [BxLandingBoard, BxRiver, BxTrainPanel],
-  styles: [':host { display: contents; }', CATALOGUE_STYLES],
+  imports: [BxCard, BxLandingBoard, BxRiver, BxTrainPanel],
+  styles: [
+    ':host { display: contents; }',
+    CATALOGUE_STYLES,
+    `
+      .river-fit {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: var(--bx-space-4);
+      }
+      @media (max-width: 60rem) {
+        .river-fit {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    `,
+  ],
   template: `
     <h3>River with a landing board</h3>
     <!-- F-033-T49: from the bottom up the queues, the now line, one lander per repository, its trains, the past. -->
@@ -196,6 +212,23 @@ const GREEN: LandingLander = {
         <bx-train-panel [train]="t" (closed)="openTrain.set(null); board.focusTrain(t.id)" />
       }
     </div>
+    <h4>Beside a panel</h4>
+    <!-- F-033-T52: the queues' columns and gaps shrink before the river scrolls sideways. -->
+    <div class="river-fit" data-testid="river-fit">
+      <bx-river
+        [queues]="queues"
+        [batches]="fitBatches"
+        [trains]="trains"
+        [pool]="pool"
+        nowLabel="now 11:00"
+        nowTime="11:00"
+        [stacked]="true"
+        [labels]="{ done: '' }"
+      >
+        <bx-landing-board bx-river-landing [landers]="landers" [headingLevel]="5" />
+      </bx-river>
+      <bx-card heading="Plan" [headingLevel]="5" quiet>A panel of 320 px.</bx-card>
+    </div>
     <h4>One repository</h4>
     <!-- Its card stays as wide as a queue's column. -->
     <bx-river
@@ -216,6 +249,14 @@ export class CatRiverLandingBoardSection {
     { name: 'Queue C', meta: 'runner 3' },
     { name: 'Queue D', meta: 'runner 4' },
   ];
+  /** The same batches, with needs across the queues: their lines run in the gaps. */
+  protected readonly fitBatches = this.s.landingBatches.map((b) =>
+    b.id === 'lb-b2'
+      ? { ...b, dependsOn: ['lb-a', 'lb-d'] }
+      : b.id === 'lb-a2'
+        ? { ...b, dependsOn: ['lb-c'] }
+        : b,
+  );
   protected readonly landers = [RED, BLUE, GREEN];
   protected readonly one = [BLUE];
   protected readonly openTrain = signal<LandingTrain | null>(null);

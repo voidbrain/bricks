@@ -3733,174 +3733,174 @@ test.describe('catalogue', () => {
   // F-033-T16: the side-rail routing runs in every theme; kept under half its time budget.
   test.describe('river lines', () => {
     failPastHalfBudget();
-    test('river lines (B-040, B-049, F-033-T16): side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths, every theme, 1440 and 320 px', async ({
-      page,
-    }) => {
-      const geometry = (river: Locator) =>
-        river.evaluate((root) => {
-          const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
-          const cards = new Map(
-            [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
-              const r = c.getBoundingClientRect();
-              const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
-              return [
-                id,
+    const geometry = (river: Locator) =>
+      river.evaluate((root) => {
+        const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+        const cards = new Map(
+          [...root.querySelectorAll('[data-batch-id], [data-pool-step]')].map((c) => {
+            const r = c.getBoundingClientRect();
+            const id = c.getAttribute('data-batch-id') ?? c.getAttribute('data-pool-step')!;
+            return [
+              id,
+              {
+                left: r.left - origin.left,
+                top: r.top - origin.top,
+                right: r.right - origin.left,
+                bottom: r.bottom - origin.top,
+              },
+            ] as const;
+          }),
+        );
+        // F-033-T16: the words and the pool's time axis no line crosses.
+        const range = document.createRange();
+        const texts = [
+          ...root.querySelectorAll(
+            '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span',
+          ),
+        ].flatMap((t) => {
+          range.selectNodeContents(t);
+          const r = range.getBoundingClientRect();
+          return r.width
+            ? [
                 {
                   left: r.left - origin.left,
                   top: r.top - origin.top,
                   right: r.right - origin.left,
                   bottom: r.bottom - origin.top,
                 },
-              ] as const;
-            }),
-          );
-          // F-033-T16: the words and the pool's time axis no line crosses.
-          const range = document.createRange();
-          const texts = [
-            ...root.querySelectorAll(
-              '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span',
-            ),
-          ].flatMap((t) => {
-            range.selectNodeContents(t);
-            const r = range.getBoundingClientRect();
-            return r.width
-              ? [
-                  {
-                    left: r.left - origin.left,
-                    top: r.top - origin.top,
-                    right: r.right - origin.left,
-                    bottom: r.bottom - origin.top,
-                  },
-                ]
-              : [];
-          });
-          const axes = [...root.querySelectorAll('.bx-rv-pool')].map((p) => {
-            const r = p.getBoundingClientRect();
-            return {
-              left: r.left - origin.left,
-              top: r.top - origin.top,
-              right: r.left - origin.left + 2,
-              bottom: r.bottom - origin.top,
-            };
-          });
-          const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
-            const [from, to] = g.getAttribute('data-line')!.split('->');
-            const kind = g.getAttribute('data-edge-kind');
-            const edge = g.querySelector('.bx-wg-edge')!;
-            const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
-            const points = [
-              ...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
-            ].map((m) => [Number(m[1]), Number(m[2])] as const);
-            return {
-              from: from!,
-              to: to!,
-              kind,
-              points,
-              arrow: !!root.querySelector(`marker[id="${marker}"]`),
-            };
-          });
+              ]
+            : [];
+        });
+        const axes = [...root.querySelectorAll('.bx-rv-pool')].map((p) => {
+          const r = p.getBoundingClientRect();
           return {
-            cards: [...cards.entries()],
-            lines,
-            texts: [...texts, ...axes],
-            width: origin.width,
-            height: origin.height,
+            left: r.left - origin.left,
+            top: r.top - origin.top,
+            right: r.left - origin.left + 2,
+            bottom: r.bottom - origin.top,
           };
         });
-      const check = async (river: Locator) => {
-        const { cards, lines, texts, width, height } = await geometry(river);
-        const box = new Map(cards);
-        expect(lines.length).toBeGreaterThan(0);
-        // F-033-T16: a card's row, with the cards on one line at most 8 px apart (pool chips).
-        const row = (id: string) => {
-          let r = box.get(id)!;
-          for (let grown = true; grown;) {
-            grown = false;
-            for (const [, c] of cards) {
-              const level = c.top < r.bottom && r.top < c.bottom;
-              const near = Math.max(c.left, r.left) - Math.min(c.right, r.right) <= 8;
-              if (level && near && (c.left < r.left || c.right > r.right)) {
-                r = { ...r, left: Math.min(r.left, c.left), right: Math.max(r.right, c.right) };
-                grown = true;
-              }
-            }
-          }
-          return r;
-        };
-        const side = (
-          p: readonly (readonly [number, number])[],
-          r: (typeof cards)[number][1],
-          name: string,
-        ) => {
-          const [x, y] = p[0]!;
-          const [nx, ny] = p[1]!;
-          const left = Math.abs(x - r.left) < 1;
-          const right = Math.abs(x - r.right) < 1;
-          expect(left || right, `${name} at a row edge`).toBe(true);
-          expect(y > r.top && y < r.bottom, `${name} inside the row's height`).toBe(true);
-          expect(Math.abs(ny - y) < 0.5 && (left ? nx < x : nx > x), `${name} from the side`).toBe(
-            true,
+        const lines = [...root.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+          const [from, to] = g.getAttribute('data-line')!.split('->');
+          const kind = g.getAttribute('data-edge-kind');
+          const edge = g.querySelector('.bx-wg-edge')!;
+          const marker = /^url\(#(.+)\)$/.exec(edge.getAttribute('marker-end') ?? '')?.[1];
+          const points = [...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(
+            (m) => [Number(m[1]), Number(m[2])] as const,
           );
-        };
-        const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
-        lines.forEach((l, i) => {
-          expect(l.arrow).toBe(true);
-          const from = box.get(l.from)!;
-          const to = box.get(l.to)!;
-          const [x1, y1] = l.points[0]!;
-          const [x2, y2] = l.points.at(-1)!;
-          if (l.kind === 'queue') {
-            expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
-            expect(x1 > from.left && x1 < from.right).toBe(true);
-            expect(Math.abs(y2 - to.top)).toBeLessThan(1);
-            expect(x2 > to.left && x2 < to.right).toBe(true);
-          } else {
-            // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
-            side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
-            side([...l.points].reverse(), row(l.to), `${l.from}->${l.to} enters`);
-          }
-          for (const [[ax, ay], [bx, by]] of segs[i]!)
-            for (const [id, c] of [...cards, ...texts.map((t, k) => [`text ${k}`, t] as const)]) {
-              const crosses =
-                Math.max(ax, bx) > c.left + 1 &&
-                Math.min(ax, bx) < c.right - 1 &&
-                Math.max(ay, by) > c.top + 1 &&
-                Math.min(ay, by) < c.bottom - 1;
-              expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
-            }
+          return {
+            from: from!,
+            to: to!,
+            kind,
+            points,
+            arrow: !!root.querySelector(`marker[id="${marker}"]`),
+          };
         });
-        // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
-        for (const l of lines)
-          for (const [x, y] of l.points) {
-            expect(
-              x >= 0 && x <= width && y >= 0 && y <= height,
-              `${l.from}->${l.to} leaves the river`,
-            ).toBe(true);
+        return {
+          cards: [...cards.entries()],
+          lines,
+          texts: [...texts, ...axes],
+          width: origin.width,
+          height: origin.height,
+        };
+      });
+    const check = async (river: Locator) => {
+      const { cards, lines, texts, width, height } = await geometry(river);
+      const box = new Map(cards);
+      expect(lines.length).toBeGreaterThan(0);
+      // F-033-T16: a card's row, with the cards on one line at most 8 px apart (pool chips).
+      const row = (id: string) => {
+        let r = box.get(id)!;
+        for (let grown = true; grown;) {
+          grown = false;
+          for (const [, c] of cards) {
+            const level = c.top < r.bottom && r.top < c.bottom;
+            const near = Math.max(c.left, r.left) - Math.min(c.right, r.right) <= 8;
+            if (level && near && (c.left < r.left || c.right > r.right)) {
+              r = { ...r, left: Math.min(r.left, c.left), right: Math.max(r.right, c.right) };
+              grown = true;
+            }
           }
-        const run = (p1: number, p2: number, q1: number, q2: number) =>
-          Math.min(Math.max(p1, p2), Math.max(q1, q2)) -
-          Math.max(Math.min(p1, p2), Math.min(q1, q2));
-        segs.forEach((a, i) =>
-          segs.slice(i + 1).forEach((b, j) => {
-            for (const [[ax1, ay1], [ax2, ay2]] of a)
-              for (const [[bx1, by1], [bx2, by2]] of b) {
-                const near =
-                  (ax1 === ax2 &&
-                    bx1 === bx2 &&
-                    Math.abs(ax1 - bx1) < 2 &&
-                    run(ay1, ay2, by1, by2) > 0.5) ||
-                  (ay1 === ay2 &&
-                    by1 === by2 &&
-                    Math.abs(ay1 - by1) < 2 &&
-                    run(ax1, ax2, bx1, bx2) > 0.5);
-                expect(
-                  near,
-                  `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
-                ).toBe(false);
-              }
-          }),
+        }
+        return r;
+      };
+      const side = (
+        p: readonly (readonly [number, number])[],
+        r: (typeof cards)[number][1],
+        name: string,
+      ) => {
+        const [x, y] = p[0]!;
+        const [nx, ny] = p[1]!;
+        const left = Math.abs(x - r.left) < 1;
+        const right = Math.abs(x - r.right) < 1;
+        expect(left || right, `${name} at a row edge`).toBe(true);
+        expect(y > r.top && y < r.bottom, `${name} inside the row's height`).toBe(true);
+        expect(Math.abs(ny - y) < 0.5 && (left ? nx < x : nx > x), `${name} from the side`).toBe(
+          true,
         );
       };
+      const segs = lines.map((l) => l.points.slice(1).map((q, i) => [l.points[i]!, q] as const));
+      lines.forEach((l, i) => {
+        expect(l.arrow).toBe(true);
+        const from = box.get(l.from)!;
+        const to = box.get(l.to)!;
+        const [x1, y1] = l.points[0]!;
+        const [x2, y2] = l.points.at(-1)!;
+        if (l.kind === 'queue') {
+          expect(Math.abs(y1 - from.bottom)).toBeLessThan(1);
+          expect(x1 > from.left && x1 < from.right).toBe(true);
+          expect(Math.abs(y2 - to.top)).toBeLessThan(1);
+          expect(x2 > to.left && x2 < to.right).toBe(true);
+        } else {
+          // F-033-T16 (deliberate change, owner 2026-12-13: "go side rails"): every line ends at a row edge from the side.
+          side(l.points, row(l.from), `${l.from}->${l.to} leaves`);
+          side([...l.points].reverse(), row(l.to), `${l.from}->${l.to} enters`);
+        }
+        for (const [[ax, ay], [bx, by]] of segs[i]!)
+          for (const [id, c] of [...cards, ...texts.map((t, k) => [`text ${k}`, t] as const)]) {
+            const crosses =
+              Math.max(ax, bx) > c.left + 1 &&
+              Math.min(ax, bx) < c.right - 1 &&
+              Math.max(ay, by) > c.top + 1 &&
+              Math.min(ay, by) < c.bottom - 1;
+            expect(crosses, `${l.from}->${l.to} crosses ${id}`).toBe(false);
+          }
+      });
+      // B-049: inside the river's own box, and no two lines closer than 2 px on a common run.
+      for (const l of lines)
+        for (const [x, y] of l.points) {
+          expect(
+            x >= 0 && x <= width && y >= 0 && y <= height,
+            `${l.from}->${l.to} leaves the river`,
+          ).toBe(true);
+        }
+      const run = (p1: number, p2: number, q1: number, q2: number) =>
+        Math.min(Math.max(p1, p2), Math.max(q1, q2)) - Math.max(Math.min(p1, p2), Math.min(q1, q2));
+      segs.forEach((a, i) =>
+        segs.slice(i + 1).forEach((b, j) => {
+          for (const [[ax1, ay1], [ax2, ay2]] of a)
+            for (const [[bx1, by1], [bx2, by2]] of b) {
+              const near =
+                (ax1 === ax2 &&
+                  bx1 === bx2 &&
+                  Math.abs(ax1 - bx1) < 2 &&
+                  run(ay1, ay2, by1, by2) > 0.5) ||
+                (ay1 === ay2 &&
+                  by1 === by2 &&
+                  Math.abs(ay1 - by1) < 2 &&
+                  run(ax1, ax2, bx1, bx2) > 0.5);
+              expect(
+                near,
+                `${lines[i]!.from}->${lines[i]!.to} and ${lines[i + 1 + j]!.from}->${lines[i + 1 + j]!.to} share a run`,
+              ).toBe(false);
+            }
+        }),
+      );
+    };
+
+    test('river lines (B-040, B-049, F-033-T16): side rails from row edge to row edge, order lines bottom to top, in the gutters inside the river, never over a card, a text or the time axis, no shared paths, every theme, 1440 and 320 px', async ({
+      page,
+    }) => {
       for (const theme of THEMES) {
         const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
         await river.scrollIntoViewIfNeeded();
@@ -3921,6 +3921,102 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+
+    // F-033-T52 (𖣂 NERV:F-238-T04, owner drawing 2026-12-22): four queues beside a 320 px panel at 1440 px.
+    test('river fits beside a panel (F-033-T52): columns from 264 down to 208 px, one width for queues, landers and trains, lines still off the cards; narrower it scrolls sideways', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1100 });
+      const demo = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"]');
+      const river = demo.locator('bx-river');
+      await river.scrollIntoViewIfNeeded();
+      const measure = () =>
+        river.evaluate((el) => {
+          const box = (n: Element) => n.getBoundingClientRect();
+          const area = el.querySelector('.bx-rv-scroll')!;
+          const heads = [...el.querySelectorAll('.bx-rv-head')].map(box);
+          const row = [
+            ...el.querySelectorAll('.bx-rv-zone[data-zone="running"] bx-batch-band'),
+          ].map(box);
+          const repos = [...el.querySelectorAll('[data-repo]')].map((repo) => ({
+            lander: box(repo.querySelector('[data-row="landers"]')!),
+            train: box(repo.querySelector('[data-row="trains"] .bx-lb-card')!),
+          }));
+          const arrows = [...el.querySelectorAll<SVGPathElement>('[data-arrow="queue"]')].map(
+            (a) => {
+              const m = a.getScreenCTM()!;
+              const at = (n: number) => a.getPointAtLength(n).matrixTransform(m).x;
+              return {
+                queue: a.getAttribute('data-from')!,
+                to: a.getAttribute('data-to')!,
+                start: at(0),
+                end: at(a.getTotalLength()),
+              };
+            },
+          );
+          const ids = [...el.querySelectorAll('[data-repo]')].map((n) =>
+            n.getAttribute('data-repo')!,
+          );
+          return {
+            sideways: area.scrollWidth - area.clientWidth,
+            right: box(area).right,
+            heads: heads.map((b) => ({ left: b.left, right: b.right, width: b.width })),
+            cards: [...row, ...repos.flatMap((x) => [x.lander, x.train])].map((b) => ({
+              left: b.left,
+              width: b.width,
+            })),
+            arrows,
+            ids,
+          };
+        });
+      const hold = async (width: number | null, column: [number, number], sideways: boolean) => {
+        await demo.evaluate((el, w) => {
+          (el as HTMLElement).style.inlineSize = w === null ? '' : `${w}px`;
+        }, width);
+        // The lines and arrows follow on the next frames.
+        await expect
+          .poll(async () => {
+            const m = await measure();
+            return m.arrows.every((a) => {
+              const h = m.heads[['Queue A', 'Queue B', 'Queue C', 'Queue D'].indexOf(a.queue)]!;
+              const l = m.heads[m.ids.indexOf(a.to)]!;
+              return (
+                a.start > h.left &&
+                a.start < h.right &&
+                Math.abs(a.end - (l.left + l.right) / 2) < 1.5
+              );
+            });
+          })
+          .toBe(true);
+        const m = await measure();
+        expect(m.heads.length).toBe(4);
+        expect(m.arrows.length).toBe(7);
+        for (const h of m.heads) {
+          expect(h.width, String(width)).toBeGreaterThanOrEqual(column[0] - 0.5);
+          expect(h.width, String(width)).toBeLessThanOrEqual(column[1] + 0.5);
+        }
+        for (const c of m.cards) {
+          const h = m.heads.find((x) => Math.abs(x.left - c.left) < 1);
+          expect(h, 'a card stands in a queue column').toBeDefined();
+          expect(Math.abs(c.width - m.heads[0]!.width)).toBeLessThan(1);
+        }
+        for (const [i, h] of m.heads.slice(1).entries())
+          expect(h.left - m.heads[i]!.right).toBeGreaterThanOrEqual(11.5);
+        if (sideways) expect(m.sideways).toBeGreaterThan(0);
+        else {
+          expect(m.sideways).toBe(0);
+          expect(m.heads.at(-1)!.right).toBeLessThanOrEqual(m.right + 0.5);
+        }
+        await check(river);
+      };
+      // Beside the panel, then a river as wide as the drawing's, then narrower than the least.
+      await hold(null, [208, 263], false);
+      await hold(1276, [208, 212], false);
+      await hold(1100, [208, 208], true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
     });
   });
 
@@ -4519,7 +4615,13 @@ test.describe('catalogue', () => {
       await expect(link).toHaveAttribute('rel', 'noopener');
       const failed = river.locator('[data-train-id="lb-512"]');
       await expect(failed.locator('.bx-lb-head')).toContainText('1 check failed');
-      await expect(failed.locator('.bx-lb-failed')).toHaveText('failed checks: browser 3');
+      await expect(failed.locator('.bx-lb-failed')).toContainText('failed checks: browser 3');
+      // F-033-T53: a failed check links to its run, as the Landing zone's failed job.
+      const run = failed
+        .locator('.bx-lb-row')
+        .getByRole('link', { name: 'browser 3 opens in a new tab' });
+      await expect(run).toHaveAttribute('href', 'https://git.example.test/runs/31');
+      await expect(run).toHaveAttribute('rel', 'noopener');
       const open = river.getByRole('button', { name: 'Train #512 details' });
       expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(24);
       const panel = section.locator('[data-testid="river-landing-board-panel"] bx-train-panel');

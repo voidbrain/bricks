@@ -323,6 +323,41 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     );
   });
 
+  // F-033-T53: the Landing zone's failed job linked to its run; the board keeps that on the check's name.
+  it("links a failed check's name to its run, for http and https only", () => {
+    const run = { name: 'browser 3', href: 'https://git.example.test/runs/3' };
+    const bad = { name: 'lint', href: 'javascript:alert(1)' };
+    const el: HTMLElement = make({
+      landers: one(
+        { failedChecks: [run, 'build'] },
+        {
+          state: 'failed',
+          failedChecks: [run, bad],
+          prs: [pr({ state: 'failed', failedChecks: [bad, run] })],
+        },
+      ),
+    }).nativeElement;
+    const links = [...el.querySelectorAll('a')];
+    expect(links.map((a) => [a.getAttribute('href'), a.target, a.rel, words(a)])).toEqual(
+      Array.from({ length: 3 }, () => [
+        'https://git.example.test/runs/3',
+        '_blank',
+        'noopener',
+        'browser 3 opens in a new tab',
+      ]),
+    );
+    expect(words(el.querySelector('.bx-lb-failed'))).toBe(
+      'failed checks: browser 3 opens in a new tab, lint',
+    );
+    expect([...el.querySelectorAll('li.bx-lb-row')].map(words)).toEqual([
+      '#1 failed checks: lint, browser 3 opens in a new tab',
+      '#9 sent back · failed checks: browser 3 opens in a new tab, build',
+    ]);
+    expect(words(el.querySelector('[data-train-id="t1"] .bx-lb-head'))).toContain(
+      '2 checks failed',
+    );
+  });
+
   it('says nothing of failed checks for an empty list', () => {
     const el: HTMLElement = make({
       landers: one({ failedChecks: [] }, { failedChecks: [], prs: [pr({ failedChecks: [] })] }),
