@@ -4,7 +4,7 @@
   "parent": "F-007",
   "title": "Migration note for Hobo and the release that carries it",
   "goal": "Hobo can switch with one documented change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/adoption/hobo.md; a hobo theme when the owner chose one",
     "Released in a published version named here",
@@ -47,5 +47,11 @@
   },
   "areas": [
     "adoption"
+  ],
+  "prs": [
+    {
+      "pr": 425,
+      "note": "queue BO, awaiting CI"
+    }
   ]
 }

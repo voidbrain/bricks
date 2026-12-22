@@ -195,7 +195,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
           <h2 id="theme-variants">Theme · Mode · Accent</h2>
           <p class="flush">
-            Every theme takes a mode and an accent, simple and eva also take mono (greys only), and blueprint draws in its own blue ink: 46 combinations. Pick one to see every component in it.
+            Every theme takes a mode and an accent, simple and eva also take mono (greys only), blueprint draws in its own blue ink, and hobo keeps its teal: 48 combinations. Pick one to see every component in it.
           </p>
           <bx-theme-switch
             class="controls"
