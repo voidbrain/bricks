@@ -4531,6 +4531,206 @@ test.describe('catalogue', () => {
     }
   });
 
+  // F-033-T44 (asked by 𖣂 NERV:B-441-T06): a queue's runner and state ran over the next head and its ⋯ covered it.
+  for (const theme of LAYOUT_THEMES)
+    test(`river queue status (F-033-T44): name, status and ⋯ never overlap with 1 to 6 queues, no card moves, all of it opens in full; axe (${theme}) @one-theme`, async ({
+      page,
+    }) => {
+      test.setTimeout(process.env['CI'] ? 120_000 : 90_000);
+      await openTheme(page, theme);
+      const root = page.locator('[data-testid="river-queue-status"]');
+      const river = root.locator('bx-river');
+      const axe = async (what: string) => {
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="river-queue-status"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`),
+          what,
+        ).toEqual([]);
+      };
+      for (const width of [1440, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        let top: number | null = null;
+        for (const [language, names] of [
+          ['en', 'short'],
+          ['en', 'long'],
+          ['it', 'long'],
+          ['it', 'short'],
+        ]) {
+          for (const count of [1, 2, 3, 6, 4]) {
+            await root.getByRole('button', { name: `Queues: ${count}` }).click();
+            const what = `${width} px, ${count} queues, ${language}, ${names} names`;
+            await expect(river.locator('.bx-rv-status'), what).toHaveCount(
+              width === 390 ? 1 : count,
+            );
+            const bad = await river.evaluate((el, short) => {
+              const out: string[] = [];
+              const box = (n: Element) => n.getBoundingClientRect();
+              const heads = [...el.querySelectorAll('.bx-rv-head')];
+              heads.forEach((head, i) => {
+                const parts = [
+                  ...head.querySelectorAll(
+                    '.bx-rv-head-name, .bx-rv-head-start, .bx-rv-head-meta, .bx-rv-more, .bx-rv-status',
+                  ),
+                ];
+                for (const [a, part] of parts.entries()) {
+                  const p = box(part);
+                  if (p.right > box(head).right + 0.5) out.push(`${i} ${part.className} runs over`);
+                  for (const other of parts.slice(a + 1)) {
+                    const o = box(other);
+                    const across = Math.min(p.right, o.right) - Math.max(p.left, o.left);
+                    const down = Math.min(p.bottom, o.bottom) - Math.max(p.top, o.top);
+                    // The status is a 24 px target round smaller words: it may reach 6 px into the line above.
+                    const status = other.classList.contains('bx-rv-status');
+                    if (across > 0.5 && down > (status ? 6.5 : 0.5) && p.width > 0)
+                      out.push(`${i} ${part.className} on ${other.className}`);
+                  }
+                }
+                const words = head.querySelector('.bx-rv-status > span')!;
+                if (words.scrollWidth > words.clientWidth) out.push(`${i} status cut`);
+                // The approved drawing: the runner at the column's right end, right before the ⋯.
+                const runner = head.querySelector('.bx-rv-head-meta');
+                const menu = head.querySelector('.bx-rv-more');
+                const runnerText = document.createRange();
+                if (runner) runnerText.selectNodeContents(runner);
+                if (
+                  short &&
+                  runner &&
+                  menu &&
+                  box(menu).left - runnerText.getBoundingClientRect().right > 8
+                )
+                  out.push(`${i} the runner is away from the ⋯`);
+                const name = head.querySelector('.bx-rv-head-name');
+                if (short && name && name.scrollWidth > name.clientWidth) out.push(`${i} name cut`);
+              });
+              return out;
+            }, names === 'short');
+            expect(bad, what).toEqual([]);
+            // No card moves, a later queue's dashed head (the sixth) included. Six tabs take two rows on a phone.
+            const y = await river.evaluate(
+              (el) =>
+                el.querySelector('bx-batch-band')!.getBoundingClientRect().top -
+                el.getBoundingClientRect().top,
+            );
+            if (width > 390) expect(Math.abs(y - (top ??= y)), what).toBeLessThan(0.5);
+          }
+          if (names === 'long' && language === 'en')
+            await root.getByRole('button', { name: 'English / Italiano' }).click();
+          else await root.getByRole('button', { name: 'Short / long names' }).click();
+        }
+        await root.getByRole('button', { name: 'Short / long names' }).click();
+        await root.getByRole('button', { name: 'English / Italiano' }).click();
+        if (width === 390) {
+          // Each other queue's state shows on its own tab: a mark, and its words.
+          const tab = river.getByRole('tab', { name: 'Q-03 stuck since 10:08' });
+          await expect(tab.locator('bx-icon')).toBeVisible();
+          // The marks leave four queues on one row of a phone's River (about 324 px wide in 𖣂 NERV).
+          const widths = await river
+            .getByRole('tab')
+            .evaluateAll((all) => all.map((t) => t.getBoundingClientRect().width));
+          expect(widths.reduce((a, b) => a + b, 0) + 3 * 8).toBeLessThanOrEqual(324);
+          await expect(
+            river.getByRole('tab', { name: 'Q-04 needs you since 10:08' }),
+          ).toBeVisible();
+          await river.getByRole('tab', { name: 'Q-04' }).click();
+        }
+        // A stuck queue and one that needs the owner differ by their mark, on the heads and on the tabs.
+        const marks = await river
+          .locator(
+            width === 390
+              ? '[role="tab"] bx-icon path:first-child'
+              : '.bx-rv-status bx-icon path:first-child',
+          )
+          .evaluateAll((all) => all.map((p) => p.getAttribute('d')));
+        expect(new Set(marks).size, `${width} px: ${marks.join(' | ')}`).toBe(4);
+        // The last queue's whole status, by keyboard; Escape closes it and focus stays on the opener.
+        const status = river.locator('.bx-rv-status').last();
+        await expect(status).toHaveAccessibleName('Q-04: needs you since 10:08');
+        await status.focus();
+        await page.keyboard.press('Enter');
+        const panel = river.locator('bx-popover.bx-rv-status-pop:visible');
+        await expect(panel).toHaveCount(1);
+        await expect(panel).toBeInViewport({ ratio: 0.99 });
+        const over = await panel.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 6));
+        });
+        expect(over, `${width} px: the panel lies over the cards`).toBe(true);
+        await axe(`${width} px, open`);
+        // A press on its words is not a drag of the river: it stays open and keeps the focus.
+        await panel.locator('p').last().click();
+        await expect(panel).toBeVisible();
+        expect(await panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+        // A dialog opened from it gives the focus back to it.
+        await panel.evaluate((el) => {
+          const dialog = document.createElement('dialog');
+          dialog.id = 'over-panel';
+          dialog.innerHTML = '<button type="button">Save</button>';
+          document.body.append(dialog);
+          const open = document.createElement('button');
+          open.type = 'button';
+          open.id = 'open-dialog';
+          open.textContent = 'Rename';
+          open.addEventListener('click', () => dialog.showModal());
+          el.append(open);
+        });
+        await page.locator('#open-dialog').click();
+        await page.locator('#over-panel button').click();
+        await expect(page.locator('#over-panel button')).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#open-dialog')).toBeFocused();
+        await expect(panel).toBeVisible();
+        await page.evaluate(() => {
+          document.querySelector('#over-panel')!.remove();
+        });
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveCount(0);
+        await page.evaluate(() => document.querySelector('#open-dialog')!.remove());
+        await expect(status).toBeFocused();
+        // The focus ring stays under the name and the runner.
+        const ring = await status.evaluate((el) => {
+          const line = el.closest('.bx-rv-head')!.querySelector('.bx-rv-head-name');
+          if (!line) return null;
+          const words = document.createRange();
+          words.selectNodeContents(line);
+          const own = getComputedStyle(el);
+          const inner = getComputedStyle(el, '::after');
+          const drawn = own.outlineStyle !== 'none' ? own : inner;
+          const inset = drawn === inner ? parseFloat(inner.top) : 0;
+          return {
+            style: drawn.outlineStyle,
+            top:
+              el.getBoundingClientRect().top +
+              inset -
+              parseFloat(drawn.outlineWidth) -
+              parseFloat(drawn.outlineOffset),
+            words: words.getBoundingClientRect().bottom,
+          };
+        });
+        if (width > 390) {
+          expect(ring!.style).toBe('solid');
+          expect(ring!.top, `${width} px: the ring`).toBeGreaterThanOrEqual(ring!.words - 0.5);
+        }
+        // Tab away closes it, so it hides nothing that has the focus.
+        await page.keyboard.press('Enter');
+        await expect(panel).toHaveCount(1);
+        await page.keyboard.press('Tab');
+        await expect(status).not.toBeFocused();
+        await expect(panel).toHaveCount(0);
+        const note = river.locator('.bx-bb-note-text').last();
+        await note.focus();
+        await page.keyboard.press('Enter');
+        const whole = river.locator('bx-popover.bx-bb-note-pop:visible');
+        await expect(whole).toHaveText('S-92 now · S-93 ~12:30, then the closing sweep');
+        await expect(whole).toBeInViewport({ ratio: 0.99 });
+        await axe(`${width} px, note open`);
+        await page.keyboard.press('Escape');
+        await expect(whole).toHaveCount(0);
+      }
+    });
+
   // F-033-T49 (owner layout approved 2026-12-22): from the bottom up the queues, the now line, the landers, the trains.
   for (const theme of THEMES)
     test(`river with a landing board (F-033-T49, B-093): landers as wide as a queue column, trains above them, all above the now line, arrows up from the queues clear of every text; axe at 1440 px in ${theme} @one-theme`, async ({
@@ -4967,6 +5167,71 @@ test.describe('catalogue', () => {
           `${width} ${look}`,
         ).toEqual([]);
       }
+  });
+
+  // F-033-T58 (found by 𖣂 NERV): the project's mark says the project, so the ID beside it does not say it again.
+  test('river short IDs (F-033-T58): a chip and a step card with a project mark show the ID without its project and keep it whole in the name and tooltip; without a mark it stays @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openTheme(page, 'base');
+    const at = 'section[data-bx-theme="base"] [data-testid="river-fit"]';
+    const river = page.locator(`${at} bx-river`);
+    const chip = river.locator('[data-pool-step="Red:S-92"]');
+    const card = river.locator('[data-step-id="Blue:S-107"]');
+    /** The part of an ID that takes room on the screen. */
+    const drawn = (id: Locator) =>
+      id.evaluate((el) => {
+        const range = document.createRange();
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let out = '';
+        while (walk.nextNode()) {
+          range.selectNodeContents(walk.currentNode);
+          if (range.getBoundingClientRect().width > 0.5) out += walk.currentNode.textContent;
+        }
+        return out;
+      });
+    expect(await drawn(chip.locator('.bx-rv-chip-id'))).toBe('S-92');
+    expect(await drawn(card.locator('.bx-sc-id'))).toBe('S-107');
+    await expect(chip).toHaveAccessibleName(/^Red:S-92 Label the shelf/);
+    await expect(chip).toHaveAttribute('title', /Red:S-92 Label the shelf/);
+    await expect(card.getByRole('button')).toHaveAccessibleName(/Blue:S-107 · Landing cards/);
+    // The band puts the tooltip on the whole card.
+    await expect(river.locator('bx-step-card[title*="S-107"]')).toHaveAttribute(
+      'title',
+      /^Blue:S-107 /,
+    );
+    // What the browser itself tells a screen reader.
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    expect(nodes.map((n) => n.name?.value).filter((n) => /^Red:S-92 Label/.test(n))).not.toEqual(
+      [],
+    );
+    const bare = river.locator('[data-pool-step="Blue:S-94"] .bx-rv-chip-id');
+    expect(await drawn(bare)).toBe('Blue:S-94');
+    const results = await new AxeBuilder({ page })
+      .include(at)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('river compact (F-033-T58): ten hours left fit beside the count on a 208 px card in the widest font @one-theme', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openTheme(page, 'eva');
+    const river = page.locator('section[data-bx-theme="eva"] [data-testid="river-fit"] bx-river');
+    const lost = await river.evaluate((el) =>
+      [...el.querySelectorAll('.bx-bb-hours')]
+        .filter((hours) => {
+          hours.querySelector('[data-short]')!.setAttribute('data-short', '10 h');
+          const count = hours.parentElement!.querySelector('.bx-bb-count')!;
+          return hours.getBoundingClientRect().top > count.getBoundingClientRect().top + 2;
+        })
+        .map((hours) => hours.closest('bx-batch-band')!.getAttribute('data-batch-id')),
+    );
+    expect(lost).toEqual([]);
   });
 
   // F-033-T55 (picture and rules the owner approved 2026-12-22): sent back, failed or skipped, to the batch that has it.
@@ -6334,7 +6599,14 @@ test.describe('catalogue', () => {
         });
         // B-096 (deliberate change): reaching the top opens the past above the reader; from then on the top is the top.
         await expect(river.locator('.bx-rv-past-open')).toHaveAttribute('aria-expanded', 'true');
-        await area.evaluate((el) => (el.scrollTop = 0));
+        // The river keeps the reader's place a frame or more after the past opens (B-096), later on a busy machine.
+        await expect
+          .poll(async () => {
+            await area.evaluate((el) => (el.scrollTop = 0));
+            await page.waitForTimeout(200);
+            return top();
+          })
+          .toBe(0);
         const head = (await river.locator('.bx-rv-past-head').first().boundingBox())!;
         // The press must land on the area's empty space: name what is under the pointer when it does not.
         const under = await area.evaluate(
@@ -10669,6 +10941,11 @@ test.describe('catalogue', () => {
           );
           await expect(it.locator('.bx-sc-draft')).toHaveText('Bozza');
           await expect(it.getByRole('button')).toHaveAccessibleName(/^Bozza, Riordina i log/);
+          // F-029-T15: the view buttons and their group in Italian.
+          const itCal = section.locator('[data-testid="calendar-drafts-it"]');
+          await expect(itCal.getByRole('group', { name: 'Vista delle notti' })).toBeVisible();
+          await expect(itCal.getByRole('button', { name: 'Settimana' })).toBeVisible();
+          await expect(itCal.getByRole('button', { name: 'Mese' })).toBeVisible();
           for (const cal of [
             'bx-calendar:not([data-testid])',
             '[data-testid="calendar-drafts-it"]',
