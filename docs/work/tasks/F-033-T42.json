@@ -2,15 +2,18 @@
   "version": 1,
   "id": "F-033-T42",
   "parent": "F-033",
-  "title": "bx-river PR cell: an optional review state (needs review, running, approved, changes, outdated) in the host's words",
-  "goal": "bx-river PR cell: an optional review state (needs review, running, approved, changes, outdated) in the host's words",
-  "status": "ready",
+  "title": "bx-landing-board PR line: the review state (approved, review running, outdated) in the host's words",
+  "goal": "bx-landing-board PR line: the review state (approved, review running, outdated) in the host's words",
+  "status": "planned",
   "acceptance": [
-    "For NERV:F-241-T03: RiverPrCell gains an optional review field (needs, running, approved, changes, outdated) with host-supplied words; the chip shows it beside the checks words, approved with ✓ and changes with ✋, said to screen readers; absent, the cell is unchanged",
-    "Component tests for each state and for its absence; the catalogue shows a train with every review state; axe clean at 390 and 1440 px"
+    "For NERV:F-241-T03: a PR's line on bx-landing-board can say approved, review running and outdated in the host's words, beside its checks or its reason, said to screen readers too. \"Waiting for review\" and \"sent back\" are already there (bricks#603)",
+    "First: a waiting PR's `why` is already free text from the host. If that is enough for the three words, NERV says them there and this step closes with no new field; a field is added only for what `why` cannot do (review and checks said together, a mark of its own, a PR in a train, which has no `why`)",
+    "If a field is added: failing component tests first, for each state and for its absence, with the line unchanged without it; the catalogue shows a lander and a train with each state; axe clean at 390 and 1440 px",
+    "2026-12-22, rewritten (coordinator): the first version put the field on bx-river's PR cell, which 𖣂 NERV's River no longer draws since nerv#2392. Its PR #540 was approved but never landed; closed as replaced by #603, branch coding/f-033-t42-512da83d kept"
   ],
   "dependsOn": [
-    "F-033-T36"
+    "F-033-T49",
+    "F-033-T50"
   ],
   "resources": [
     "AGENTS.md"
@@ -28,8 +31,8 @@
   "effort": {
     "size": "medium",
     "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-18",
+    "basis": "Estimated 2026-12-22 at agent speed, for the field; less if `why` is enough. Not a measurement.",
+    "reviewed": "2026-12-22",
     "agentHours": 2
   },
   "category": "code",
@@ -41,6 +44,14 @@
     {
       "pr": 581,
       "note": "ready (River close-out)"
+    },
+    {
+      "pr": 540,
+      "note": "first version, closed unmerged: replaced by #603"
+    },
+    {
+      "pr": 606,
+      "note": "rewritten for the landing board"
     }
   ],
   "areas": [
