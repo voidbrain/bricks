@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild, type TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BxDock, BxDockPanel, type DockLabels } from './dock';
@@ -11,7 +11,9 @@ import { BxDock, BxDockPanel, type DockLabels } from './dock';
     <button type="button" id="opener" (click)="step.set('S-1')">Open step</button>
     <bx-dock label="Side panels" storageKey="bx-test-dock" [labels]="labels()">
       <ng-template bxDockPanel="run" heading="Run" summary="4 agents" folded>Run body</ng-template>
-      <ng-template bxDockPanel="calendar" heading="Calendar" summary="Week">Week body</ng-template>
+      <ng-template bxDockPanel="calendar" heading="Calendar" summary="Week" [control]="control()"
+        >Week body</ng-template
+      >
       <ng-template bxDockPanel="planned" heading="Planned" fill>Planned body</ng-template>
       @if (step(); as id) {
         <ng-template
@@ -21,14 +23,22 @@ import { BxDock, BxDockPanel, type DockLabels } from './dock';
           closable
           (closed)="step.set(null)"
         >
-          <button type="button" id="inside">Inside</button>
+          <button type="button" id="inside" (click)="batch.set('B-1')">Inside</button>
         </ng-template>
       }
+      @if (batch()) {
+        <ng-template bxDockPanel="batch" heading="Batch" closable (closed)="batch.set(null)" />
+      }
     </bx-dock>
+    <ng-template #view><button type="button" id="view">Week view</button></ng-template>
   `,
 })
 class Host {
+  readonly dock = viewChild.required(BxDock);
+  readonly view = viewChild.required<TemplateRef<unknown>>('view');
+  readonly control = signal<TemplateRef<unknown> | null>(null);
   readonly step = signal<string | null>(null);
+  readonly batch = signal<string | null>(null);
   readonly labels = signal<Partial<DockLabels>>({});
 }
 
@@ -224,5 +234,75 @@ describe('bx-dock (F-056-T05)', () => {
     );
     await key(title('run'), 'ArrowDown');
     expect(said()).toBe('Run in posizione 2 di 3.');
+  });
+
+  it('show() unfolds a panel, brings it to the front and focuses it; closing it goes back to who asked', async () => {
+    const { act, body, el, f, panel, title } = await render();
+    const opener = el.querySelector<HTMLElement>('#opener')!;
+    await act(() => opener.click());
+    await act(() => title('step').click());
+    expect(body('step').hidden).toBe(true);
+    opener.focus();
+    await act(() => {
+      f.componentInstance.step.set('S-2');
+      f.componentInstance.dock().show('step');
+    });
+    expect(body('step').hidden).toBe(false);
+    expect(title('step').textContent).toContain('S-2');
+    expect(panel('step').classList).toContain('bx-dock-front');
+    expect(document.activeElement).toBe(title('step'));
+    await act(() => panel('step').querySelector<HTMLElement>('bx-icon-button button')!.click());
+    expect(document.activeElement).toBe(opener);
+    // Closed: the app adds it in the same click, and it opens by itself.
+    await act(() => {
+      f.componentInstance.step.set('S-3');
+      f.componentInstance.dock().show('step');
+    });
+    expect(document.activeElement).toBe(title('step'));
+  });
+
+  it('closing a panel opened from inside another one gives the focus back there, never to the page body', async () => {
+    const { act, el, f, key, title } = await render();
+    await act(() => el.querySelector<HTMLElement>('#opener')!.click());
+    const inside = el.querySelector<HTMLElement>('#inside')!;
+    inside.focus();
+    await act(() => inside.click());
+    expect(document.activeElement).toBe(title('batch'));
+    await key(title('batch'), 'Escape');
+    expect(document.activeElement).toBe(inside);
+    // The opener has gone meanwhile: the first panel gets it.
+    await act(() => inside.click());
+    await act(() => f.componentInstance.step.set(null));
+    await key(title('batch'), 'Escape');
+    expect(document.activeElement).toBe(title('run'));
+  });
+
+  it('a reset from the menu keeps the focus on the grip', async () => {
+    const { menu, panel, names } = await render();
+    await menu('planned', 'Move up');
+    await menu('planned', 'Move up');
+    await menu('planned', 'Reset all panels');
+    expect(names()).toEqual(['run', 'calendar', 'planned']);
+    expect(document.activeElement).toBe(panel('planned').querySelector('.bx-dock-grip'));
+  });
+
+  it('an open panel can carry a small control in its bar in place of the summary; it does not fold the panel', async () => {
+    const { act, body, el, f, title } = await render();
+    await act(() => f.componentInstance.control.set(f.componentInstance.view()));
+    const control = el.querySelector<HTMLElement>('.bx-dock-bar #view')!;
+    expect(title('calendar').contains(control)).toBe(false);
+    expect(title('calendar').textContent!.trim()).toBe('Calendar');
+    await act(() => control.click());
+    expect(body('calendar').hidden).toBe(false);
+    await act(() => title('calendar').click());
+    expect(el.querySelector('.bx-dock-bar #view')).toBeNull();
+    expect(title('calendar').textContent).toContain('Week');
+  });
+
+  it('the arrow-key hints describe the titles and are not read on their own', async () => {
+    const { title } = await render();
+    const hint = document.getElementById(title('run').getAttribute('aria-describedby')!)!;
+    expect(hint.textContent).toContain('arrow keys');
+    expect(hint.hidden).toBe(true);
   });
 });

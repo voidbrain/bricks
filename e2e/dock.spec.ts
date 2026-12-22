@@ -9,7 +9,7 @@ const box = async (l: Locator) => (await l.boundingBox())!;
 async function open(page: Page, theme = 'simple') {
   await page.goto(`/?theme=${theme}`);
   const stage = page.locator('[data-testid="dock-stage"]');
-  await expect(stage.locator('[data-panel]')).toHaveCount(4);
+  await expect(stage.locator('[data-panel]')).toHaveCount(5);
   await page.evaluate(() => document.fonts.ready);
   // The sections above load lazily and push this one down: wait until it stands still.
   let y = NaN;
@@ -29,7 +29,7 @@ function parts(stage: Locator) {
     title: (id: string) => panel(id).locator('.bx-dock-title'),
     body: (id: string) => panel(id).locator('.bx-dock-body'),
     drop: stage.locator('.bx-dock-drop'),
-    said: stage.locator('bx-dock [role="status"]').last(),
+    said: stage.locator('.bx-dock-said'),
     order: () =>
       stage
         .locator('[data-panel]')
@@ -56,12 +56,12 @@ test.describe('bx-dock (F-056-T05)', () => {
       expect((await box(d.panel(id))).width, id).toBe(320);
     expect((await box(d.panel('run'))).height).toBeLessThanOrEqual(32);
     const column = await box(d.dock);
-    const last = await box(d.panel('unplanned'));
+    const last = await box(d.panel('notes'));
     expect(Math.abs(last.y + last.height - (column.y + column.height))).toBeLessThanOrEqual(1);
     const planned = await box(d.panel('planned'));
     await d.title('calendar').click();
     await expect(d.body('calendar')).toBeHidden();
-    await expect(d.title('calendar')).toContainText('Week');
+    await expect(d.title('calendar')).toContainText('Thu 11 Dec');
     expect((await box(d.panel('calendar'))).height).toBeLessThanOrEqual(32);
     // What the folded panel gave up goes to the one that fills.
     await expect
@@ -130,9 +130,9 @@ test.describe('bx-dock (F-056-T05)', () => {
     await dragTo(page, d.title('unplanned'), run.x + 100, run.y + 4);
     await expect(d.drop).toHaveText('Drop here: Unplanned snaps back');
     await page.mouse.up();
-    await expect.poll(d.order).toEqual(['unplanned', 'run', 'calendar', 'planned']);
+    await expect.poll(d.order).toEqual(['unplanned', 'run', 'calendar', 'planned', 'notes']);
     await expect(d.drop).toHaveCount(0);
-    await expect(d.said).toHaveText('Unplanned moved to position 1 of 4.');
+    await expect(d.said).toHaveText('Unplanned moved to position 1 of 5.');
     await expect(d.body('unplanned')).toBeVisible();
     // The next press of a key on the title counts.
     await d.title('unplanned').focus();
@@ -184,9 +184,9 @@ test.describe('bx-dock (F-056-T05)', () => {
     await expect(d.drop).toHaveText('Drop here: Planned snaps back');
     await page.mouse.up();
     await expect(planned).not.toHaveClass(/bx-dock-floating/);
-    await expect.poll(d.order).toEqual(['run', 'calendar', 'planned', 'unplanned']);
+    await expect.poll(d.order).toEqual(['run', 'calendar', 'planned', 'unplanned', 'notes']);
     expect((await box(planned)).width).toBe(320);
-    await expect(d.said).toHaveText('Planned is back in the column, position 3 of 4.');
+    await expect(d.said).toHaveText('Planned is back in the column, position 3 of 5.');
   });
 
   test('the column and a docked panel resize at their edges, within limits', async ({ page }) => {
@@ -233,7 +233,7 @@ test.describe('bx-dock (F-056-T05)', () => {
     const floated = await box(d.panel('planned'));
 
     d = await open(page);
-    expect(await d.order()).toEqual(['calendar', 'run', 'planned', 'unplanned']);
+    expect(await d.order()).toEqual(['calendar', 'run', 'planned', 'unplanned', 'notes']);
     await expect(d.body('unplanned')).toBeHidden();
     await expect
       .poll(async () => {
@@ -273,7 +273,7 @@ test.describe('bx-dock (F-056-T05)', () => {
       [KEY],
     );
     d = await open(page);
-    await expect(d.stage.locator('[data-panel]')).toHaveCount(4);
+    await expect(d.stage.locator('[data-panel]')).toHaveCount(5);
     await expect.poll(async () => (await box(d.dock)).width).toBe(560);
     await expect
       .poll(async () => {
@@ -300,8 +300,8 @@ test.describe('bx-dock (F-056-T05)', () => {
     await page.keyboard.press('Space');
     await expect(d.body('run')).toBeVisible();
     await page.keyboard.press('ArrowDown');
-    await expect.poll(d.order).toEqual(['calendar', 'run', 'planned', 'unplanned']);
-    await expect(d.said).toHaveText('Run moved to position 2 of 4.');
+    await expect.poll(d.order).toEqual(['calendar', 'run', 'planned', 'unplanned', 'notes']);
+    await expect(d.said).toHaveText('Run moved to position 2 of 5.');
     await expect(d.title('run')).toBeFocused();
 
     await choose('planned', 'Float over the page');
@@ -324,8 +324,108 @@ test.describe('bx-dock (F-056-T05)', () => {
     await expect.poll(async () => (await box(d.panel('run'))).width).toBe(368);
     await choose('calendar', 'Reset all panels');
     await expect.poll(async () => (await box(d.panel('run'))).width).toBe(320);
-    await expect.poll(d.order).toEqual(['run', 'calendar', 'planned', 'unplanned']);
+    await expect.poll(d.order).toEqual(['run', 'calendar', 'planned', 'unplanned', 'notes']);
     await expect(d.body('run')).toBeHidden();
+  });
+
+  test('dragged out, a long panel keeps the height it had', async ({ page }) => {
+    const d = await open(page);
+    await d.title('notes').click();
+    await expect(d.body('notes')).toBeVisible();
+    await d.title('notes').hover();
+    const was = (await box(d.panel('notes'))).height;
+    await dragTo(page, d.title('notes'), 600, 300);
+    await page.mouse.up();
+    await expect(d.panel('notes')).toHaveClass(/bx-dock-floating/);
+    expect(Math.round((await box(d.panel('notes'))).height)).toBe(Math.round(was));
+    expect((await box(d.panel('notes'))).y).toBeGreaterThan(200);
+  });
+
+  test('Escape cancels a drag: the panel stays open where it was, and the drop place goes', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    await d.beside.getByRole('button', { name: /S-106/ }).first().click();
+    await expect(d.title('step')).toBeFocused();
+    const order = await d.order();
+    const low = await box(d.panel('run'));
+    await dragTo(page, d.title('step'), low.x + 100, low.y + 200);
+    await expect(d.drop).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(d.drop).toHaveCount(0);
+    await expect(d.panel('step')).not.toHaveClass(/bx-dock-floating/);
+    await page.mouse.move(500, 300);
+    await expect(d.panel('step')).not.toHaveClass(/bx-dock-floating/);
+    await page.mouse.up();
+    expect(await d.order()).toEqual(order);
+    await expect(d.body('step')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(d.panel('step')).toHaveCount(0);
+  });
+
+  test('the panel in use stays open when the window shrinks; those folded for room are announced', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    await d.stage.evaluate((el) => el.style.setProperty('--bx-dock-height', '768px'));
+    await d.panel('calendar').getByRole('button', { name: 'Week' }).focus();
+    await d.stage.evaluate((el) => el.style.setProperty('--bx-dock-height', '360px'));
+    await expect(d.body('unplanned')).toBeHidden();
+    await expect(d.body('calendar')).toBeVisible();
+    await expect(d.stage.locator('.bx-dock-room')).toHaveText(/Unplanned.* folded to make room\./);
+  });
+
+  test('a panel keeps its scroll and the focus when the order changes', async ({ page }) => {
+    const d = await open(page);
+    await d.title('notes').click();
+    const scrolled = () => d.body('notes').evaluate((b) => b.scrollTop);
+    await d.body('notes').evaluate((b) => (b.scrollTop = 40));
+    for (let i = 0; i < 3; i++) {
+      await d.title('notes').focus();
+      await page.keyboard.press('ArrowUp');
+      await expect(d.said).toHaveText(`Notes moved to position ${4 - i} of 5.`);
+      expect(await scrolled()).toBe(40);
+    }
+    // By pointer too: the focus stays on what was dragged.
+    const run = await box(d.panel('run'));
+    await dragTo(page, d.title('notes'), run.x + 100, run.y + 4);
+    await page.mouse.up();
+    await expect(d.said).toHaveText('Notes moved to position 1 of 5.');
+    expect(await scrolled()).toBe(40);
+    await expect(d.title('notes')).toBeFocused();
+  });
+
+  test('the control in the bar neither folds nor drags; the rest of the bar does', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    const week = d.panel('calendar').getByRole('button', { name: 'Week' });
+    await week.click();
+    await expect(page.getByRole('menu', { name: 'Calendar view' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(d.body('calendar')).toBeVisible();
+    await week.hover();
+    await page.mouse.down();
+    await page.mouse.move(600, 300, { steps: 5 });
+    await expect(d.panel('calendar')).not.toHaveClass(/bx-dock-floating/);
+    await page.mouse.up();
+    const bar = await box(d.panel('calendar'));
+    await page.mouse.click(bar.x + bar.width - 12, bar.y + 14);
+    await expect(d.body('calendar')).toBeHidden();
+  });
+
+  test('the drop place is readable over the dragged panel', async ({ page }) => {
+    const d = await open(page);
+    const calendar = await box(d.panel('calendar'));
+    await dragTo(page, d.title('planned'), calendar.x + 100, calendar.y + 4);
+    await expect(d.drop).toBeVisible();
+    expect(
+      await d.drop.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === el;
+      }),
+    ).toBe(true);
+    await page.mouse.up();
   });
 
   for (const theme of THEMES)
@@ -343,6 +443,9 @@ test.describe('bx-dock (F-056-T05)', () => {
           what,
         ).toEqual([]);
       };
+      await d.title('notes').click();
+      await expect(d.body('notes')).toBeVisible();
+      expect(await d.body('notes').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
       await axe('docked');
       await d.beside.getByRole('button', { name: /S-106/ }).first().click();
       await dragTo(page, d.title('planned'), 700, 300);

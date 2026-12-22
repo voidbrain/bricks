@@ -91,8 +91,8 @@ describe('the dock arrangement (F-056-T05)', () => {
   });
 
   it('folds nothing while the panels fit, or while the column is not measured', () => {
-    expect([...foldForRoom([room('a'), room('b')], 408, null)]).toEqual([]);
-    expect([...foldForRoom([room('a'), room('b')], 0, null)]).toEqual([]);
+    expect([...foldForRoom([room('a'), room('b')], 408, [])]).toEqual([]);
+    expect([...foldForRoom([room('a'), room('b')], 0, [])]).toEqual([]);
   });
 
   it('when room is short folds the others: resident ones from the top, then the filling one, then opened ones', () => {
@@ -105,15 +105,24 @@ describe('the dock arrangement (F-056-T05)', () => {
       room('unplanned'),
     ];
     // All open they need 5 × 200 + 32 + 5 gaps of 8 = 1072.
-    expect([...foldForRoom(all, 1000, 'step')]).toEqual(['calendar']);
-    expect([...foldForRoom(all, 800, 'step')]).toEqual(['calendar', 'unplanned']);
-    expect([...foldForRoom(all, 600, 'step')]).toEqual(['calendar', 'unplanned', 'planned']);
+    expect([...foldForRoom(all, 1000, ['step'])]).toEqual(['calendar']);
+    expect([...foldForRoom(all, 800, ['step'])]).toEqual(['calendar', 'unplanned']);
+    expect([...foldForRoom(all, 600, ['step'])]).toEqual(['calendar', 'unplanned', 'planned']);
     // The one just opened never folds, however small the column.
-    expect([...foldForRoom(all, 100, 'step')]).toEqual([
+    expect([...foldForRoom(all, 100, ['step'])]).toEqual([
       'calendar',
       'unplanned',
       'planned',
       'batch',
     ]);
+  });
+
+  it('never folds one in use, and folds first those already folded, so moving the focus moves nothing', () => {
+    const all = [room('calendar'), room('planned', { fill: true }), room('unplanned')];
+    // All open they need 616.
+    const before = foldForRoom(all, 500, ['calendar']);
+    expect([...before]).toEqual(['unplanned']);
+    expect([...foldForRoom(all, 500, ['planned'], before)]).toEqual(['unplanned']);
+    expect([...foldForRoom(all, 100, ['calendar', 'unplanned'])]).toEqual(['planned']);
   });
 });
