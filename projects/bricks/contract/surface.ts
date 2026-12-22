@@ -381,10 +381,28 @@ export type Surface =
 
 /**
  * The default imageUrl pattern: relative paths only (root-relative `/…` or a relative segment), never a
- * scheme (`https:`, `javascript:`, `data:`) and never protocol-relative (`//host`). A consumer passes its own
+ * scheme (`https:`, `javascript:`, `data:`), never protocol-relative (`//host`), no backslash and no control
+ * character, which a browser reads as a slash or drops (B-101). A consumer passes its own
  * pattern through SurfaceValidationOptions (NERV: same-origin `/api/…`), so the card loads no third-party image.
  */
-export const DEFAULT_IMAGE_URL_PATTERN = /^(?!\/\/)(?![A-Za-z][A-Za-z0-9+.-]*:)\S+$/;
+export const DEFAULT_IMAGE_URL_PATTERN =
+  /^(?!\/\/)(?![A-Za-z][A-Za-z0-9+.-]*:)(?!.*\s)[!-[\]-~\u00a1-\uffff]+$/;
+
+/** Printable characters only, without the backslash (`!` to `~`, then past the control characters) and no space. */
+const IMAGE_URL_CHARACTERS = /^(?!.*\s)[!-[\]-~\u00a1-\uffff]+$/;
+const RECIPE_PHOTO_PATTERN = /^\/api\/photos\/[A-Za-z0-9-]+$/;
+
+/**
+ * B-101: the one check of every image address in a surface. Whatever the pattern: no space, backslash or control
+ * character, and an address without a scheme stays on the page's own origin. The page's address is not needed for
+ * that: a path keeps the origin of any page it is resolved against, and `//host` or `/\host` keeps none.
+ */
+function imageUrlAllowed(url: string, pattern: RegExp): boolean {
+  if (!IMAGE_URL_CHARACTERS.test(url) || !pattern.test(url)) return false;
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url)) return true;
+  const page = 'https://page.invalid';
+  return URL.canParse(url, page) && new URL(url, page).origin === page;
+}
 
 export const statusSurfaceSchema = {
   type: 'object',
@@ -2036,7 +2054,7 @@ export function validateSurfaceResult(
         if (!record(raw) || typeof raw['id'] !== 'string' || typeof raw['url'] !== 'string') {
           return { ok: false, reason: 'Invalid surface props: photo requires string id and url.' };
         }
-        if (!/^\/api\/photos\/[A-Za-z0-9-]+$/.test(raw['url'])) {
+        if (!imageUrlAllowed(raw['url'], RECIPE_PHOTO_PATTERN)) {
           return {
             ok: false,
             reason: 'Invalid surface props: photo url must be /api/photos/<id>.',
@@ -2201,7 +2219,7 @@ export function validateSurfaceResult(
             'Invalid surface props: imageUrl must be a non-empty string up to 2000 characters.',
         };
       }
-      if (!imageUrlPattern.test(raw['imageUrl'])) {
+      if (!imageUrlAllowed(raw['imageUrl'], imageUrlPattern)) {
         return {
           ok: false,
           reason: 'Invalid surface props: imageUrl does not match the allowed pattern.',
