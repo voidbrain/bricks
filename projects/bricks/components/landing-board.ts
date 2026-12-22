@@ -458,7 +458,7 @@ function path(
     </ng-template>
     <ng-template #marked let-mark>
       @if (mark) {
-        <span aria-hidden="true">{{ mark }}</span>&ngsp;
+        <span class="bx-lb-mark" aria-hidden="true">{{ mark }}</span>&ngsp;
       }
     </ng-template>
     <!-- F-033-T54: as a batch's Stack toggle; the host keeps the state. -->
@@ -617,6 +617,14 @@ function path(
       text-align: end;
       text-overflow: ellipsis;
     }
+    /* F-033-T55: a lander's long name gives way (its title has it whole); how many wait is never cut. */
+    .bx-lb-card:not(.bx-lb-train) > .bx-lb-head > .bx-lb-name {
+      flex: 0 1 auto;
+      max-inline-size: none;
+    }
+    .bx-lb-card:not(.bx-lb-train) > .bx-lb-head > .bx-lb-meta {
+      flex: 1 0 auto;
+    }
     .bx-lb-train .bx-lb-meta,
     .bx-lb-split {
       display: flex;
@@ -672,6 +680,12 @@ function path(
         font-size: var(--bx-font-size-xs);
       }
       .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks + .bx-lb-time > .bx-lb-dot {
+        display: none;
+      }
+    }
+    /* At the least column width the count comes before the mark, which the lander under the train shows too. */
+    @container (max-width: 13rem) {
+      .bx-lb-head:has(.bx-lb-stack):has(.bx-lb-checks + .bx-lb-time) .bx-lb-mark {
         display: none;
       }
     }
@@ -744,6 +758,7 @@ function path(
     }
     .bx-lb-stack {
       flex: none;
+      margin-inline-start: auto;
       display: inline-grid;
       place-items: center;
       align-self: center;

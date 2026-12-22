@@ -9,4 +9,5 @@
 
 ### Fixed
 
-- `bx-river`: a dependency line to a step in no batch passes beside the words and switches of that list's head, not through them (F-033-T54).
+- `bx-river`: a dependency line to a step in no batch passes beside the words and switches of that list's head, not through them, each on its own track (F-033-T54).
+- `bx-landing-board`: beside a Stack button how many PRs wait is never cut: a lander's long name gives way, and its title has it whole (F-033-T54).

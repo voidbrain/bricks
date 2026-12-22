@@ -251,7 +251,7 @@ const GREEN: LandingLander = {
         [queues]="queues"
         [batches]="fitBatches"
         [trains]="trains"
-        [pool]="pool"
+        [pool]="fitPool"
         nowLabel="now 11:00"
         nowTime="11:00"
         [returns]="back() ? returns : []"
@@ -401,6 +401,26 @@ export class CatRiverLandingBoardSection {
     },
     ...RED.trains,
     ...BLUE.trains,
+  ];
+  /** More steps that wait on a batch: their lines pass the list's head side by side. */
+  protected readonly fitPool: readonly RiverPoolGroup[] = [
+    {
+      id: 'lb-g',
+      label: '~16:00',
+      steps: [
+        { id: 'S-91', title: 'Paint the bracket', meta: '1 h', dependsOn: ['lb-a'] },
+        { id: 'S-92', title: 'Label the shelf', meta: '1 h' },
+      ],
+    },
+    {
+      id: 'lb-g2',
+      label: '~18:30',
+      steps: [
+        { id: 'S-93', title: 'Sand the lid', meta: '1 h', dependsOn: ['lb-b', 'lb-b2'] },
+        { id: 'S-94', title: 'Oil the hinge', meta: '1 h', dependsOn: ['lb-b', 'lb-d'] },
+        { id: 'S-95', title: 'Test the lamp', meta: '1 h', dependsOn: ['lb-a2', 'lb-d'] },
+      ],
+    },
   ];
   protected readonly pool: readonly RiverPoolGroup[] = [
     {

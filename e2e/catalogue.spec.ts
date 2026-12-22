@@ -5159,6 +5159,52 @@ test.describe('catalogue', () => {
           .analyze();
         expect(results.violations.map((v) => v.id)).toEqual([]);
       }
+      // The count of checks is never cut, nor the finish time or the train's number, as measured, four digits too.
+      for (const width of [1440, 1366, 1280, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(200);
+        const cut = await river.evaluate((el) => {
+          const out: string[] = [];
+          for (const digits of ['#969', '#1969'])
+            for (const head of el.querySelectorAll('.bx-lb-train .bx-lb-head')) {
+              const words = [...head.querySelector('.bx-lb-name')!.childNodes].find((n) =>
+                n.textContent!.includes('Train #'),
+              )!;
+              const own = words.textContent!;
+              words.textContent = own.replace(/#\d+/, digits);
+              for (const part of head.querySelectorAll(
+                '.bx-lb-name, .bx-lb-meta, .bx-lb-checks, .bx-lb-time',
+              )) {
+                const box = part.getBoundingClientRect();
+                const shown = head.getBoundingClientRect();
+                if (part.scrollWidth > part.clientWidth || box.right > shown.right + 0.5)
+                  out.push(`${part.className} ${part.scrollWidth}/${part.clientWidth} ${digits}`);
+              }
+              words.textContent = own;
+            }
+          // A long name of a lander gives way (its title has it whole), the count of PRs waiting never.
+          for (const head of el.querySelectorAll('.bx-lb-head')) {
+            const meta = head.querySelector('.bx-lb-meta');
+            const words = [...(head.querySelector('.bx-lb-name')?.childNodes ?? [])].find((n) =>
+              n.textContent!.includes('lander'),
+            );
+            if (!meta || !words) continue;
+            const own = words.textContent!;
+            words.textContent = 'Coordinator lander';
+            if (meta.scrollWidth > meta.clientWidth)
+              out.push(`waiting ${meta.scrollWidth}/${meta.clientWidth}`);
+            words.textContent = own;
+            // With nothing waiting there is no count: the Stack button stays at the card's end.
+            const end = head.querySelector('.bx-lb-stack')!;
+            const x = end.getBoundingClientRect().right;
+            (meta as HTMLElement).style.display = 'none';
+            if (Math.abs(end.getBoundingClientRect().right - x) > 1) out.push('Stack moved');
+            (meta as HTMLElement).style.display = '';
+          }
+          return out;
+        });
+        expect(cut, `${width}`).toEqual([]);
+      }
       await page.setViewportSize({ width: 390, height: 900 });
       await expect(lines).toHaveCount(0);
       await expect(river.locator('.bx-lb-return').first()).toBeVisible();
@@ -9049,6 +9095,24 @@ test.describe('catalogue', () => {
     await input.fill('relay-09');
     await expect(input).toHaveValue('relay-09');
     expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  });
+
+  test('F-003-T11: a select and an input in form fields share one control height, in every theme at 1440 and 390 px @one-theme', async ({
+    page,
+  }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of THEMES) {
+        await openTheme(page, theme);
+        const fields = page.locator(
+          `section[data-bx-theme="${theme}"] [data-testid="form-fields"]`,
+        );
+        const input = await fields.getByRole('textbox', { name: 'Station code' }).boundingBox();
+        const select = await fields.getByRole('combobox', { name: 'Channel' }).boundingBox();
+        expect(select!.height, `${theme} ${width}`).toBe(input!.height);
+        expect(input!.height, `${theme} ${width}`).toBe(36);
+      }
+    }
   });
 
   test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003)', async ({
