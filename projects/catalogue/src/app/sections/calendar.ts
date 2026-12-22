@@ -42,6 +42,7 @@ import { CatalogueState } from '../catalogue-state';
       [weekdayNames]="['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']"
       [dayMarks]="false"
       draftLabel="Bozza"
+      [viewLabels]="{ week: 'Settimana', month: 'Mese', group: 'Vista del calendario' }"
       moveHint="Usa le frecce o trascina per spostarla a un altro giorno."
       [nightSlots]="s.calendarDraftsIt"
     />

@@ -4,7 +4,7 @@
   "parent": "F-029",
   "title": "bx-calendar: Week and Month and the view group's name in the host's words",
   "goal": "A calendar in Italian says Settimana and Mese, not Week and Month",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-14 building F-029-T14's Italian catalogue demo: bx-calendar's Week and Month buttons and the view group's name ('<label> view') are English whatever the page language; add a word input (as markLabels) with English defaults. Failing tests first; catalogue Italian demo; axe in every theme; CHANGELOG"
   ],

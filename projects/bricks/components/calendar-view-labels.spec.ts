@@ -24,9 +24,9 @@ describe('BxCalendar view words (F-029-T15)', () => {
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector('[data-cal-view="week"]')!.textContent?.trim()).toBe('Settimana');
     expect(el.querySelector('[data-cal-view="month"]')!.textContent?.trim()).toBe('Mese');
-    expect(el.querySelector('[data-cal-view="week"]')!.parentElement!.getAttribute('aria-label')).toBe(
-      'Calendario: vista',
-    );
+    expect(
+      el.querySelector('[data-cal-view="week"]')!.parentElement!.getAttribute('aria-label'),
+    ).toBe('Calendario: vista');
   });
 
   it('keeps the English defaults', () => {
@@ -35,8 +35,8 @@ describe('BxCalendar view words (F-029-T15)', () => {
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector('[data-cal-view="week"]')!.textContent?.trim()).toBe('Week');
     expect(el.querySelector('[data-cal-view="month"]')!.textContent?.trim()).toBe('Month');
-    expect(el.querySelector('[data-cal-view="week"]')!.parentElement!.getAttribute('aria-label')).toBe(
-      'Plan view',
-    );
+    expect(
+      el.querySelector('[data-cal-view="week"]')!.parentElement!.getAttribute('aria-label'),
+    ).toBe('Plan view');
   });
 });

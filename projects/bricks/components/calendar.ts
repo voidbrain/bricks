@@ -82,6 +82,15 @@ export interface CalendarMarkLabels {
   readonly mark: string;
 }
 
+/** F-029-T15: the view buttons' words; `group` is the buttons' group name, "<label> view" when not given. */
+export interface CalendarViewLabels {
+  readonly week: string;
+  readonly month: string;
+  readonly group?: string;
+}
+
+const VIEW_LABELS: CalendarViewLabels = { week: 'Week', month: 'Month' };
+
 const MARK_LABELS: CalendarMarkLabels = { off: 'Day off', holiday: 'Holiday', mark: 'Mark days' };
 const MARK_ICONS: Record<CalendarMarkKind, string> = { off: 'day-off', holiday: 'holiday' };
 const MARK_KINDS: readonly CalendarMarkKind[] = ['off', 'holiday'];
@@ -252,7 +261,11 @@ function mondayOf(day: number): number {
           <span class="bx-cal-title">{{ label() }}</span>
         }
         <div class="bx-cal-tools">
-          <div class="bx-cal-group" role="group" [attr.aria-label]="label() + ' view'">
+          <div
+            class="bx-cal-group"
+            role="group"
+            [attr.aria-label]="viewWords().group ?? label() + ' view'"
+          >
             <button
               type="button"
               class="bx-cal-btn"
@@ -261,7 +274,7 @@ function mondayOf(day: number): number {
               data-cal-view="week"
               (click)="view.set('week')"
             >
-              Week
+              {{ viewWords().week }}
             </button>
             <button
               type="button"
@@ -271,7 +284,7 @@ function mondayOf(day: number): number {
               data-cal-view="month"
               (click)="view.set('month')"
             >
-              Month
+              {{ viewWords().month }}
             </button>
           </div>
           @if (dayMarks()) {
@@ -987,6 +1000,9 @@ export class BxCalendar {
   /** F-034-T01: days off and holidays, each marked with an icon and words. */
   readonly marks = input<readonly CalendarDayMark[]>([]);
   readonly markLabels = input<Partial<CalendarMarkLabels>>({});
+  /** F-029-T15: the Week and Month buttons and the view group's name in the host's words; English by default. */
+  readonly viewLabels = input<Partial<CalendarViewLabels>>({});
+  protected readonly viewWords = computed(() => ({ ...VIEW_LABELS, ...this.viewLabels() }));
   /** F-034-T01: in a mark mode, a day's toggle asks the host to add or remove that mark; the host saves it. */
   readonly dayToggle = output<{ date: string; kind: CalendarMarkKind }>();
   protected readonly markMode = signal<CalendarMarkKind | null>(null);
