@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A spec committed failing first: no line segment crosses a band, a step card or a pool chip box; every segment stays inside the river's box; two lines never share a segment (each offset in its gutter); axe; 320 px",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 287,
       "note": "release 0.28.0"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

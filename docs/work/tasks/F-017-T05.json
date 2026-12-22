@@ -4,12 +4,13 @@
   "parent": "F-017",
   "title": "Release the work graph component",
   "goal": "bx-work-graph is in a released bricks version a consumer can install",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The release is tagged; the changelog names bx-work-graph; nerv:F-160 can depend on the version",
     "Owner 2026-12-03 in the 𖣂 NERV chat: \"0.9.0\" (approves releasing the queue-order work graph as 0.9.0)",
     "Owner 2026-12-04 in a 𖣂 NERV session, asked whether the Workshop's blocks and lines are Bricks elements reused for flowcharts and the Sephirot: \"well yes, briks, i would say\" (nerv:F-164-T47): the release includes F-017-T08 to F-017-T10, so NERV adopts one component for the Workshop, the Sephirot and Boards",
-    "2026-12-14 (queue B, branch feat/f-044-t04-t05-table-cells): already delivered, no new release made: tag v0.9.0 (CHANGELOG [0.9.0] - 2026-12-03 names bx-work-graph, F-017-T04 and T06) and @voidbrain/bricks 0.9.0 on npm; T08 in 0.11.0, T09 in 0.12.0, T11 in 0.13.0, T10 and T12 in 0.14.0, all tagged and on npm, so a consumer (𖣂 NERV:F-160) installs one released version (0.14.0 or later) with the whole work graph. Nothing published by this step"
+    "2026-12-14 (queue B, branch feat/f-044-t04-t05-table-cells): already delivered, no new release made: tag v0.9.0 (CHANGELOG [0.9.0] - 2026-12-03 names bx-work-graph, F-017-T04 and T06) and @voidbrain/bricks 0.9.0 on npm; T08 in 0.11.0, T09 in 0.12.0, T11 in 0.13.0, T10 and T12 in 0.14.0, all tagged and on npm, so a consumer (𖣂 NERV:F-160) installs one released version (0.14.0 or later) with the whole work graph. Nothing published by this step",
+    "2026-12-21, closed (closing sweep): #37 (CI run 46018162688), #70 (CI run 46993676982), #416 (CI run 50230674113) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.37.0 (release run 50487725378)"
   ],
   "dependsOn": [
     "F-017-T06",
@@ -39,10 +40,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Version bump, changelog and the release as for F-015-T02. Estimated 2026-11-27. Not a measurement. Re-estimated 2026-12-13 from 0.75 h to 0.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and release steps took half or less (F-004-T06 2 h to 0.25 h, F-005-T02 1 h to 0.5 h). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Version bump, changelog and the release as for F-015-T02. Estimated 2026-11-27. Not a measurement. Re-estimated 2026-12-13 from 0.75 h to 0.5 h: the calibration over 16 closed steps since 2026-11-25 reads a median actual/baseline of 0.63, and release steps took half or less (F-004-T06 2 h to 0.25 h, F-005-T02 1 h to 0.5 h). Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-13",
-    "agentHours": 0.5,
+    "agentHours": 0,
     "baselineAgentHours": 0.75,
     "estimateAgentHours": 0.5
   },
@@ -58,6 +59,10 @@
     {
       "pr": 416,
       "note": "implementation"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [

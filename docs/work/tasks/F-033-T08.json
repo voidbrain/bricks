@@ -11,7 +11,8 @@
     "𖣂 NERV owner review 2026-12-11 of the river v2 mock (NERV F-181-T20, second pass; NERV docs/design/river-v2.md, \"Second pass\", and docs/design/river-v2/mock2.html): the layout is the one the owner picks there: a flow on the river's time axis (the labels as positions on a line continuing the now line, with day lines; proposed) or the grouped list of the first pass; the step builds the picked one only",
     "The days input and its night bands and marks are removed (no dead code); the CHANGELOG says so as a breaking change for the next minor release",
     "Every theme and mode, axe clean, 320 px; a catalogue sample; CHANGELOG; released only with the owner's OK",
-    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded"
+    "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
   ],
   "dependsOn": [],
   "resources": [
@@ -62,6 +63,10 @@
     {
       "pr": 245,
       "note": "Queue A batch 24"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ]
 }

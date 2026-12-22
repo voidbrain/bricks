@@ -4,10 +4,11 @@
   "parent": "B-066",
   "title": "Port from BRICKS_E2E_PORT, no reuse of another worktree's server, docs note, test",
   "goal": "Port from BRICKS_E2E_PORT, no reuse of another worktree's server, docs note, test",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Two worktrees run the browser suite at the same time, each against its own build; a test fails if the config reuses a server that serves another worktree.",
-    "2026-12-15, implemented: tools/e2e-port.test.mjs committed failing first (config reads BRICKS_E2E_PORT and passes it to the server, default 4300, reuseExistingServer false, e2e/serve.mjs listens on BRICKS_E2E_PORT); playwright.config.ts and e2e/serve.mjs read BRICKS_E2E_PORT (serve.mjs no longer reads PORT); reuse is off, so a second lane on a busy port stops instead of testing another worktree's build; docs/agents/areas.md, Catalogue and accessibility, says parallel lanes set their own port. Browser suite run with BRICKS_E2E_PORT=4391: 408 passed."
+    "2026-12-15, implemented: tools/e2e-port.test.mjs committed failing first (config reads BRICKS_E2E_PORT and passes it to the server, default 4300, reuseExistingServer false, e2e/serve.mjs listens on BRICKS_E2E_PORT); playwright.config.ts and e2e/serve.mjs read BRICKS_E2E_PORT (serve.mjs no longer reads PORT); reuse is off, so a second lane on a busy port stops instead of testing another worktree's build; docs/agents/areas.md, Catalogue and accessibility, says parallel lanes set their own port. Browser suite run with BRICKS_E2E_PORT=4391: 408 passed.",
+    "2026-12-21, closed (closing sweep): #404 (CI run 49599836794) merged with every PR check green on the final head; main CI green on its first attempt in each of the last 22 runs (2026-12-18 22:47 UTC to 2026-12-21 00:21 UTC, all 8 browser jobs each, longest 16 min; newest run 50700271607); released in Bricks v0.35.0 (release run 49809278850)"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,7 +27,7 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-21.",
     "reviewed": "2026-12-15",
     "agentHours": 0,
     "actualAgentHours": 0.75,
@@ -37,6 +38,10 @@
     {
       "pr": 404,
       "note": "recorded"
+    },
+    {
+      "pr": 568,
+      "note": "closing sweep"
     }
   ],
   "areas": [
