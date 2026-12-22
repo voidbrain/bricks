@@ -4,13 +4,21 @@
   "parent": "B-106",
   "title": "Metro lines for dependencies: one per batch waited for",
   "goal": "Metro lines for dependencies: one per batch waited for",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "One line per batch waited for, splitting to its targets (ring at the start, dot at a split, arrow at the end), 2 px, rounded corners, a gap at a crossing; parallel lines at least 10 px apart; no line for a dependency implied by the queue's order or by another line; when a gap is full, words on the card and no line; seen by the owner on a real NERV screenshot at 1440 with a plan of the live size"
   ],
-  "dependsOn": [],
+  "dependsOn": [
+    "B-105-T01"
+  ],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/river-lines.ts",
+    "projects/bricks/components/river-returns.ts",
+    "projects/bricks/components/dependency-lines.ts",
+    "projects/bricks/components/river.spec.ts",
+    "e2e/catalogue.spec.ts",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "bounded-edit"

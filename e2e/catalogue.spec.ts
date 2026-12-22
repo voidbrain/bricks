@@ -3753,9 +3753,10 @@ test.describe('catalogue', () => {
       await expect(river.locator('[data-batch-id="r-2"]')).toHaveAttribute('data-link', 'needs');
       await expect(river.locator('[data-batch-id="r-4"]')).toHaveAttribute('data-link', 'waits');
       await expect(river.locator('.bx-wg-line.bx-dependency-lines-lit')).toHaveCount(2);
+      // B-105 (deliberate change): the batch that waits is the next of its queue: the solid line between them is lit.
       await expect(
-        river.locator('.bx-wg-line.bx-dependency-lines-lit[data-role="waits"]'),
-      ).toHaveCount(1);
+        river.locator('.bx-wg-line.bx-dependency-lines-lit[data-edge-kind="queue"]'),
+      ).toHaveAttribute('data-line', 'r-3->r-4');
       // F-033-T06 (deliberate change): blocked work is a folded Blocked (N) group of step rows, red only for a problem
       const blocked = river.locator('bx-disclosure.bx-rv-blocked');
       await expect(blocked.locator('summary')).toHaveText(/Blocked \(2\)/);
