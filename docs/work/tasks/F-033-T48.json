@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-033-T48",
+  "parent": "F-033",
+  "title": "bx-river PR cell: the review word and its mark stay visible at 390 px beside a long title",
+  "goal": "A narrow PR cell never cuts off the review state",
+  "status": "planned",
+  "acceptance": [
+    "First: a catalogue sample with a project, an ID and a long title and a review state, rendered at 390 px, shows whether the review word and its mark are cut off",
+    "If they are: a browser test committed failing first, then a fix that keeps the review word and its mark visible at 390 px (the title gives way first); a cell without a review is unchanged; axe clean in every theme",
+    "Found 2026-12-22 by the review of #540 (F-033-T42): the review comes last in the cell (river.ts:946-952, 1285-1291 and 1322-1327 at 4b62cebe). Read from the CSS, not rendered: a candidate, not a confirmed bug"
+  ],
+  "dependsOn": [
+    "F-033-T42"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 599,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}
