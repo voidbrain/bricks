@@ -1,5 +1,5 @@
 import type { BoardItem, BoardLink, BoardSide } from '@voidbrain/bricks/contract';
-import { distanceTo, wiringLanes, type Lane } from './wiring-lanes';
+import { distanceTo, partName, wiringLanes, type Lane } from './wiring-lanes';
 
 const part = (
   id: string,
@@ -51,6 +51,10 @@ const inside = (lane: Lane, i: BoardItem) =>
   along(lane).some(
     (p) => p.x > i.x + 0.5 && p.x < i.x + i.w - 0.5 && p.y > i.y + 0.5 && p.y < i.y + i.h - 0.5,
   );
+const named = (i: BoardItem, label: string): BoardItem => ({ ...i, label });
+/** The parts whose name a lane runs through. */
+const through = (lane: Lane, items: readonly BoardItem[]) =>
+  items.filter((i) => inside(lane, { ...i, ...partName(i)! })).map((i) => i.id);
 const apart = (lanes: readonly Lane[]) =>
   lanes.forEach((a, n) =>
     lanes.slice(n + 1).forEach((b) => expect(room(a, b)).toBeGreaterThanOrEqual(5.3)),
@@ -93,5 +97,45 @@ describe('wiring lanes (F-090-T03)', () => {
     expect(first.at(-1)).toEqual({ x: 360, y: 33 });
     expect(room(lanes.get(links[0]!.id)!, lanes.get(links[1]!.id)!)).toBeGreaterThanOrEqual(5.3);
     expect(wiringLanes(items, links)).toEqual(lanes);
+  });
+
+  it("puts a part's name where no wire leaves: below a part with top pads, beside the pads when it has both", () => {
+    const at = (pads: Parameters<typeof part>[5]) => partName(part('a', 10, 20, 100, 60, pads))!;
+    expect(at({ e: 1 }).y).toBeLessThan(20);
+    expect(at({ n: 1 }).y).toBeGreaterThan(80);
+    const both = at({ n: 2, s: 1 });
+    expect(both.y).toBeLessThan(20);
+    expect(both.x).toBeGreaterThan(10 + (100 * 2) / 3);
+  });
+
+  it('runs no wire between top pads through a name, of its own parts or of one on the way', () => {
+    const items = [
+      named(part('a', 0, 60, 120, 80, { n: 2 }), 'Flight controller'),
+      named(part('mid', 180, 60, 120, 80, { e: 1 }), 'Voltage regulator'),
+      named(part('b', 360, 60, 120, 80, { n: 2, s: 1 }), 'Video sender'),
+    ];
+    const links = [wire('a', 'n1', 'b', 'n2'), wire('a', 'n2', 'b', 'n1')];
+    const lanes = wiringLanes(items, links);
+    for (const l of links) {
+      expect(through(lanes.get(l.id)!, items), l.id).toEqual([]);
+      for (const i of items) expect(inside(lanes.get(l.id)!, i), `${l.id} in ${i.id}`).toBe(false);
+    }
+  });
+
+  it('goes around the name of a part with a top pad too', () => {
+    const items = [
+      part('a', 0, 100, 100, 100, { e: 2 }),
+      named(part('wall', 180, 0, 100, 240, { n: 1 }), 'Distribution board'),
+      named(part('hub', 180, 320, 100, 100, { n: 1, s: 1 }), 'Camera switch'),
+      part('b', 360, 100, 100, 100, { w: 2 }),
+    ];
+    const links = [
+      wire('a', 'e1', 'b', 'w1'),
+      wire('a', 'e2', 'b', 'w2'),
+      wire('wall', 'n1', 'hub', 'n1'),
+      wire('hub', 's1', 'a', 'e1'),
+    ];
+    const lanes = wiringLanes(items, links);
+    for (const l of links) expect(through(lanes.get(l.id)!, items), l.id).toEqual([]);
   });
 });

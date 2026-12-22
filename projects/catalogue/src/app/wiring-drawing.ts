@@ -138,6 +138,49 @@ function kindOf(pad: string): WireKind {
   return pad.startsWith('BZ') ? 'unsure' : 'signal';
 }
 
+/** F-090-T03: an invented little build whose parts have pads on top, where their wires leave. */
+export function wiringTopPads(title: string) {
+  const part = (id: string, x: number, y: number, label: string, sides: string) => ({
+    id,
+    kind: 'box' as const,
+    x,
+    y,
+    w: 130,
+    h: 90,
+    label,
+    pads: [...sides].map((side, n): BoardPad => {
+      const names: Partial<Record<string, string>> = { n: n % 2 ? 'GND' : '5V' };
+      return { id: `p${n + 1}`, label: names[side] ?? 'SIG', side: side as BoardSide };
+    }),
+  });
+  const wire = (from: string, a: number, to: string, z: number, kind: WireKind) => ({
+    id: `${from}-${to}-${a}`,
+    from,
+    to,
+    fromPad: `p${a}`,
+    toPad: `p${z}`,
+    kind,
+  });
+  return {
+    title,
+    readOnly: true,
+    items: [
+      part('reg', 0, 60, 'Voltage regulator', 'nne'),
+      part('fan', 200, 60, 'Fan', 'ww'),
+      part('lamp', 400, 60, 'Lamp driver', 'nns'),
+      part('sense', 200, 240, 'Light sensor', 'nns'),
+    ],
+    links: [
+      wire('reg', 1, 'lamp', 1, 'plus'),
+      wire('reg', 2, 'lamp', 2, 'ground'),
+      wire('reg', 3, 'fan', 1, 'signal'),
+      wire('sense', 1, 'reg', 1, 'plus'),
+      wire('sense', 2, 'reg', 2, 'ground'),
+      wire('sense', 3, 'lamp', 3, 'signal'),
+    ],
+  };
+}
+
 /** F-090-T02: an invented wrong wire, plus to ground, with the host's warning. */
 export function wiringWarning(title: string) {
   const pads = (side: BoardSide): BoardPad[] => [

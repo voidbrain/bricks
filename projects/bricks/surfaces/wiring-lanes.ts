@@ -16,8 +16,11 @@ const FACING = 16;
 const TRACK = 12;
 /** Above this many grid points a drawing is too large to route around its parts: such a wire stays a curve. */
 const POINTS = 100_000;
-/** Room for a part's name above it. */
+/** Room for a part's name above or below it, and between the two. */
 const NAME = 26;
+const NAME_GAP = 6;
+/** A letter's width at most, near enough to keep a long name inside a drawing and clear of the wires. */
+const LETTER = 8;
 /** The straight pieces a curve is measured with. */
 const PIECES = 24;
 
@@ -42,6 +45,31 @@ interface Wire {
   to: BoardItem;
   out: BoardSide;
   into: BoardSide;
+}
+
+/** A place on the board. */
+export interface NameBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Where a part's name stands, clear of the wires that leave it: above the part; below it when it has pads on top; and
+ * above it, after its last top pad, when it has pads on both. Null for a note, whose text is inside it.
+ */
+export function partName(i: BoardItem): NameBox | null {
+  if (i.kind !== 'box') return null;
+  const tops = (i.pads ?? []).filter((p) => p.side === 'n');
+  const below = tops.length > 0 && !i.pads!.some((p) => p.side === 's');
+  const after = below ? [] : tops.map((p) => padPoint(i, p.id)!.x + 2 * NAME_GAP);
+  return {
+    x: Math.max(i.x, ...after),
+    y: below ? i.y + i.h + NAME_GAP : i.y - NAME,
+    w: i.label.length * LETTER,
+    h: NAME - NAME_GAP,
+  };
 }
 
 /** How far a point is from a line. */
@@ -71,7 +99,8 @@ export function halfway(line: readonly RoutePoint[]): RoutePoint {
 /**
  * F-090-T03: a lane for each wire of a wiring board, always the same for the same board. Pads that face each other are
  * joined by a curve; pads on the same side by a lane outside the parts, the shortest nearest them; the rest, and what a
- * part stands in the way of, goes around on the grid of the sketch board's arrows, beside the lanes already taken. While a part is `moving` those stay curves: the way around takes too long for each move.
+ * part stands in the way of, goes around on the grid of the sketch board's arrows, beside the lanes already taken. None runs through a part's name. While a part is `moving` those stay curves: the way
+ * around takes too long for each move.
  */
 export function wiringLanes(
   items: readonly BoardItem[],
@@ -93,7 +122,10 @@ export function wiringLanes(
     };
   });
   const lanes = new Map<string, Lane>();
-  const free = (w: Wire, lane: Lane) => !items.some((i) => meets(lane.points, i, w));
+  const names = items.map(partName).filter((n) => n !== null);
+  const free = (w: Wire, lane: Lane) =>
+    !items.some((i) => meets(lane.points, i, i === w.from || i === w.to ? -1 : CLEAR)) &&
+    !names.some((n) => meets(lane.points, n, 0));
 
   // Facing pads, by the two parts they join.
   const pairs = new Map<string, Wire[]>();
@@ -180,9 +212,8 @@ function apart(pair: readonly Wire[], curves: readonly Lane[]): boolean {
   );
 }
 
-/** Whether a line runs through a part, or too near one it does not end on. */
-function meets(line: readonly RoutePoint[], i: BoardItem, w: Wire): boolean {
-  const room = i === w.from || i === w.to ? -1 : CLEAR;
+/** Whether a line runs through a part or a name, or nearer to it than `room`. */
+function meets(line: readonly RoutePoint[], i: NameBox, room: number): boolean {
   return line.slice(1).some((q, n) => {
     const p = line[n]!;
     const count = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 4));
@@ -200,12 +231,15 @@ function around(
   wires: readonly Wire[],
   lanes: readonly Lane[],
 ): Map<string, RoutePoint[]> | null {
-  // A part's name is in the way too, unless a pad stands on that edge.
-  const cards = items.map((i) =>
-    i.kind === 'box' && !i.pads?.some((p) => p.side === 'n')
-      ? { ...i, y: i.y - NAME, h: i.h + NAME }
-      : i,
-  );
+  // A part's name is in the way too: with its part, or by itself beside the pads of a part that has them on that edge.
+  const cards = items.flatMap((i): BoardItem[] => {
+    const name = partName(i);
+    if (!name) return [i];
+    if (name.y > i.y) return [{ ...i, h: i.h + NAME }];
+    return i.pads?.some((p) => p.side === 'n')
+      ? [i, { id: `${i.id} name`, kind: 'note', label: '', ...name }]
+      : [{ ...i, y: i.y - NAME, h: i.h + NAME }];
+  });
   const grid = new Grid(cards, links, TRACK);
   if (grid.points > POINTS) return null;
   grid.prepare();

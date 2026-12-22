@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
-import { wiringDrawing, wiringWarning } from '../wiring-drawing';
+import { wiringDrawing, wiringTopPads, wiringWarning } from '../wiring-drawing';
 
 /** The catalogue's "Wiring board" section, loaded lazily with the page (B-020). */
 @Component({
@@ -22,6 +22,10 @@ import { wiringDrawing, wiringWarning } from '../wiring-drawing';
     <div data-testid="wiring-drawing-phone" style="max-inline-size: 358px">
       <bx-wiring-board headingLevel="5" [board]="phone()" />
     </div>
+    <h4>Pads on top</h4>
+    <div data-testid="wiring-top-pads">
+      <bx-wiring-board headingLevel="5" [board]="topPads()" />
+    </div>
     <h4>A wire with a warning</h4>
     <div data-testid="wiring-warning" style="max-inline-size: 358px">
       <bx-wiring-board headingLevel="5" [board]="warned()" />
@@ -32,6 +36,7 @@ export class CatWiringBoardSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
   protected readonly wide = computed(() => wiringDrawing(`Toy quad (${this.key()})`, false));
+  protected readonly topPads = computed(() => wiringTopPads(`Lamp (${this.key()})`));
   protected readonly warned = computed(() => wiringWarning(`Lights (${this.key()})`));
   protected readonly phone = computed(() => wiringDrawing(`Toy quad, phone (${this.key()})`, true));
 }

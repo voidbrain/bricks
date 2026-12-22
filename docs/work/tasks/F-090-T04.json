@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-090-T04",
+  "parent": "F-090",
+  "title": "Wiring board: arrow-key moves stay quick on a large board, and a shared pad goes from wire to wire",
+  "goal": "A part on a board of a hundred wires moves with the keys without waiting, and every wire of a shared ground pad can be reached from the pad",
+  "status": "ready",
+  "acceptance": [
+    "Tests committed failing first. While a part is moved with the arrow keys its blocked wires are plain curves, as while it is dragged, and go around once the keys rest or the focus leaves; measured on an invented board of about 100 wires, where each press took 0.6 to 1 s in F-090's review",
+    "On a read-only board, a press on a pad with several wires picks the first, the next press the next one, and the press after the last lets go; one wire on the pad works as today"
+  ],
+  "dependsOn": [
+    "F-090-T03"
+  ],
+  "resources": [
+    "projects/bricks/surfaces/wiring-board.ts",
+    "projects/bricks/surfaces/wiring-board.spec.ts",
+    "e2e/wiring-drawing.spec.ts",
+    "docs/work/records/F-090.md",
+    "docs/work/tasks/F-090-T04.json",
+    "changelog/unreleased/F-090-T04-wiring-board.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

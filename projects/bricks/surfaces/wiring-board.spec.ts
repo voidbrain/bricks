@@ -307,6 +307,19 @@ describe('bx-wiring-board (F-043-T03)', () => {
     expect(said()).toBe('Pick a wire or a pad to see both ends.');
   });
 
+  it('F-090-T03: a plain click, as a screen reader sends it, picks a wire; the click after a press does not undo it', async () => {
+    const { el, fixture } = await render(wiring({ readOnly: true }));
+    const wire = el.querySelector<SVGPathElement>('path[data-wire-id="w1"]')!;
+    const click = async (detail: number) => {
+      wire.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+      await fixture.whenStable();
+      return wire.getAttribute('aria-pressed');
+    };
+    expect(await click(0)).toBe('true');
+    expect(await click(1)).toBe('true');
+    expect(await click(0)).toBe('false');
+  });
+
   it('F-090-T03: while a part is dragged its blocked wires are plain curves, and go around once it is let go', async () => {
     const wall = { id: 'wall', kind: 'box' as const, x: 200, y: 300, w: 60, h: 300, label: 'Wall' };
     const { el, part, fixture } = await render(wiring({ items: [...wiring().items, wall] }));

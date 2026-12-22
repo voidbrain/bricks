@@ -29,7 +29,7 @@ import {
   WIRE_KINDS,
 } from '@voidbrain/bricks/contract';
 import { padPoint, type Point } from './board-lines';
-import { distanceTo, halfway, wiringLanes } from './wiring-lanes';
+import { distanceTo, halfway, partName, wiringLanes } from './wiring-lanes';
 import { ZOOMS, ZOOM_START, boardExtent, boardViewBox, type Extent } from './board-view';
 
 /** The wiring board's words; English defaults, the consumer passes its own. */
@@ -127,11 +127,10 @@ const BIG_STEP = 50;
 /** F-090-T03: how near a press is to the wire it picks, and how far it may move before it is a drag, in pixels. */
 const REACH = { finger: 24, other: 8 };
 const STILL = 6;
-/** F-090-T01: how far a part's name stands above its box, clear of a pad on the edge, and the room it takes. */
-const NAME_GAP = 10;
-const NAME_ROOM = 26;
-/** A letter's width at most, near enough to keep a long name inside a read-only drawing. */
-const LETTER = 8;
+/** F-090-T01: the line a part's name stands on, from the top of its place. */
+const NAME_BASE = 16;
+/** F-090-T03: the room the view leaves around what the keyboard is on. */
+const SHOWN = 16;
 /** The room around a read-only drawing, and the most it is enlarged on a wide page. */
 const EDGE = 10;
 const LARGEST = 1.1;
@@ -144,13 +143,12 @@ const OUT: Record<BoardSide, Point> = {
 
 /** F-090-T01: what a read-only board draws: its items, the names above its parts, its wires and a little room. */
 function drawingExtent(items: readonly BoardItem[], wires: readonly Point[]): Extent {
-  const name = (i: BoardItem) => (i.kind === 'box' ? i.label.length * LETTER : 0);
   const [xs, ys] = [wires.map((p) => p.x), wires.map((p) => p.y)];
+  const boxes = [...items, ...items.map(partName).filter((n) => n !== null)];
   const x = Math.min(...xs, ...items.map((i) => i.x)) - EDGE;
-  const top = Math.min(...items.map((i) => (i.kind === 'box' ? i.y - NAME_ROOM : i.y)));
-  const y = Math.min(top - EDGE / 2, ...ys.map((at) => at - EDGE));
-  const right = Math.max(...xs, ...items.map((i) => i.x + Math.max(i.w, name(i)))) + EDGE;
-  const bottom = Math.max(...ys, ...items.map((i) => i.y + i.h)) + EDGE;
+  const y = Math.min(...boxes.map((i) => i.y - EDGE / 2), ...ys.map((at) => at - EDGE));
+  const right = Math.max(...xs, ...boxes.map((i) => i.x + i.w)) + EDGE;
+  const bottom = Math.max(...ys, ...boxes.map((i) => i.y + i.h)) + EDGE;
   return { x, y, w: right - x, h: bottom - y };
 }
 
@@ -170,7 +168,7 @@ let nextWiringId = 0;
  * on their four sides; a wire joins a pad of one part to a pad of another and follows them when a part moves. The owner
  * edits by pointer (drag a part, drag the board to pan, press a pad then another) or by keys, and the Wiring list under
  * the board does every edit with plain form controls. Each edit is a validated `BoardOp` emitted as `changed`.
- * F-090-T01: a part's name stands above its box; a read-only board is as tall as its drawing (an editable one keeps
+ * F-090-T01: a part's name stands outside its box (`partName`); a read-only board is as tall as its drawing (an editable one keeps
  * `--bx-board-height`), a finger on it scrolls the page, and it pans sideways only when zoomed in. F-090-T02: a wire may
  * carry a `kind` (each drawn with its own colour and line, named in a legend) and a `warning`, drawn in the danger tone
  * with a mark and written under the board. F-090-T03: each wire has its own lane; a press near one, or on its pad when
@@ -235,6 +233,7 @@ let nextWiringId = 0;
           [attr.aria-label]="title()"
           [attr.aria-describedby]="helpId"
           [attr.viewBox]="viewBox()"
+          (focusin)="onFocus($event)"
           (keydown)="onBoardKey($event)"
           (pointerdown)="onBoardDown($event)"
           (pointermove)="onPointerMove($event)"
@@ -249,6 +248,7 @@ let nextWiringId = 0;
               [attr.tabindex]="k.id === stop() ? 0 : -1"
               [attr.aria-pressed]="k.id === followed()?.id"
               (focus)="wireStop.set(k.id)"
+              (click)="onWireClick($event, k.id)"
               (keydown)="onWireKey($event, k.id)"
               [attr.data-wire-id]="k.id"
               [attr.data-kind]="k.kind"
@@ -285,8 +285,8 @@ let nextWiringId = 0;
                   {{ i.label }}
                 </text>
               } @else {
-                <!-- F-090-T01: above the box, clear of a pad on its top edge. -->
-                <text class="bx-wiring-board-part-label" [attr.x]="i.x" [attr.y]="i.y - nameGap" aria-hidden="true">
+                <!-- F-090-T01: outside the box, clear of its pads and their wires. -->
+                <text class="bx-wiring-board-part-label" [attr.x]="nameOf(i).x" [attr.y]="nameOf(i).y + nameBase" aria-hidden="true">
                   {{ i.label }}
                 </text>
               }
@@ -734,7 +734,7 @@ export class BxWiringBoard {
     const zoom = ZOOMS[this.zoomAt()]!;
     return { ratio: `${w / zoom} / ${h}`, height: h * zoom * LARGEST };
   });
-  protected readonly nameGap = NAME_GAP;
+  protected readonly nameBase = NAME_BASE;
 
   protected readonly padPart = signal('');
   protected readonly padSide = signal<BoardSide>('n');
@@ -851,6 +851,10 @@ export class BxWiringBoard {
           this.host.querySelector<HTMLInputElement>('input.bx-wiring-board-label-field')?.focus();
       },
     });
+  }
+
+  protected nameOf(i: BoardItem): Point {
+    return partName(i)!;
   }
 
   protected name(i: BoardItem): string {
@@ -1064,6 +1068,37 @@ export class BxWiringBoard {
   private follow(id: string): void {
     this.pickedWire.update((was) => (was === id ? null : id));
     this.wireStop.set(id);
+  }
+
+  /** A click without a pointer, as a screen reader or voice control sends it; a press has already picked its wire. */
+  protected onWireClick(event: MouseEvent, id: string): void {
+    if (event.detail === 0) this.follow(id);
+  }
+
+  /** The view follows the keyboard: it moves as little as shows the wire, part or pad that has the focus. */
+  protected onFocus(event: FocusEvent): void {
+    const at = event.target as Element;
+    if (!at.matches(':focus-visible')) return;
+    const wire = this.wires().find((k) => k.id === at.getAttribute('data-wire-id'));
+    const pad = this.pads().find((p) => p.key === at.getAttribute('data-pad'));
+    const part = this.state()?.items.find((i) => i.id === at.getAttribute('data-board-id'));
+    const points =
+      wire?.points ??
+      (pad ? [pad] : part ? [part, { x: part.x + part.w, y: part.y + part.h }] : null);
+    if (!points) return;
+    const [x, y, w, h] = this.viewBox().split(' ').map(Number) as [number, number, number, number];
+    // What is larger than the view shows its middle.
+    const middle = wire
+      ? halfway(wire.points)
+      : { x: part ? part.x + part.w / 2 : 0, y: part ? part.y + part.h / 2 : 0 };
+    const by = (k: 'x' | 'y', from: number, size: number) => {
+      const all = points.map((p) => p[k]);
+      let [low, high] = [Math.min(...all) - SHOWN, Math.max(...all) + SHOWN];
+      if (high - low > size) [low, high] = [middle[k] - SHOWN, middle[k] + SHOWN];
+      return low < from ? low - from : high > from + size ? high - from - size : 0;
+    };
+    const move = { x: by('x', x, w), y: by('y', y, h) };
+    if (move.x || move.y) this.panTo(this.pan().x + move.x, this.pan().y + move.y);
   }
 
   protected onWireKey(event: KeyboardEvent, id: string): void {

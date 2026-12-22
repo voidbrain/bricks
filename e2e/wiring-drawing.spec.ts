@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { MODES, THEMES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
 
@@ -280,6 +280,98 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(demo.locator('[data-wire-id][aria-pressed="true"]')).toHaveCount(0);
     await context.close();
+  });
+
+  test('F-090-T03: zoomed in, the view follows the wire, part or pad the keyboard is on, and a press moves nothing', async ({
+    page,
+  }) => {
+    /** Whether the focused thing is inside the board's frame: a wire by its middle, the rest whole. */
+    const inView = (board: Locator) =>
+      board.evaluate((svg: SVGSVGElement) => {
+        const at = document.activeElement!;
+        if (!svg.contains(at) || at === svg) return 'the focus is not in the board';
+        const f = svg.getBoundingClientRect();
+        let b: { left: number; right: number; top: number; bottom: number };
+        if (at instanceof SVGPathElement) {
+          const p = at
+            .getPointAtLength(at.getTotalLength() / 2)
+            .matrixTransform(at.getScreenCTM()!);
+          b = { left: p.x, right: p.x, top: p.y, bottom: p.y };
+        } else b = (at.querySelector('rect, circle') ?? at).getBoundingClientRect();
+        const seen =
+          b.left >= f.left - 1 &&
+          b.right <= f.right + 1 &&
+          b.top >= f.top - 1 &&
+          b.bottom <= f.bottom + 1;
+        return seen ? 'seen' : `${at.getAttribute('aria-label')} is out of view`;
+      });
+    const wide = await open(page, 1440);
+    const drawing = wide.locator('svg.bx-wiring-board-board');
+    for (let n = 0; n < 3; n++) await wide.getByRole('button', { name: 'Zoom in' }).click();
+    await wide.getByRole('button', { name: 'Reset view' }).focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    for (let n = 0; n < 41; n++) {
+      expect.soft(await inView(drawing)).toBe('seen');
+      await page.keyboard.press('ArrowDown');
+    }
+
+    // On a board the owner edits, up and down too.
+    const demo = page.locator('[data-testid="variant-preview"] [data-testid="wiring-board"]');
+    const board = demo.locator('svg.bx-wiring-board-board');
+    await demo.scrollIntoViewIfNeeded();
+    for (let n = 0; n < 4; n++) await demo.getByRole('button', { name: 'Zoom in' }).click();
+    await demo.getByRole('button', { name: 'Reset view' }).focus();
+    await page.keyboard.press('Tab');
+    const stops = await board.locator('[tabindex="0"]').count();
+    expect(stops).toBeGreaterThan(5);
+    for (let n = 0; n < stops; n++) {
+      await page.keyboard.press('Tab');
+      expect.soft(await inView(board)).toBe('seen');
+    }
+
+    // A press on what is in view moves nothing under the pointer.
+    const view = await board.getAttribute('viewBox');
+    const pad = await board.evaluate((svg) => {
+      const f = svg.getBoundingClientRect();
+      const c = [...svg.querySelectorAll('.bx-wiring-board-pad circle')]
+        .map((n) => n.getBoundingClientRect())
+        .find((b) => b.left > f.left && b.right < f.right && b.top > f.top && b.bottom < f.bottom)!;
+      return { x: c.left + c.width / 2, y: c.top + c.height / 2 };
+    });
+    await page.mouse.click(pad.x, pad.y);
+    expect(await board.getAttribute('viewBox')).toBe(view);
+  });
+
+  test('F-090-T03: no wire runs through a name on parts with pads on top', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?theme=variant');
+    const demo = page.locator('[data-testid="variant-preview"] [data-testid="wiring-top-pads"]');
+    await expect(demo.locator('.bx-wiring-board-part-label')).toHaveCount(4);
+    for (const theme of LAYOUT_THEMES) {
+      await page.selectOption('#variant-theme', theme);
+      const hit = await demo.evaluate((el) => {
+        const names = [...el.querySelectorAll('.bx-wiring-board-part-label')].map((n) => ({
+          name: n.textContent!.trim(),
+          b: n.getBoundingClientRect(),
+        }));
+        const m = el.querySelector<SVGSVGElement>('svg.bx-wiring-board-board')!.getScreenCTM()!;
+        return [
+          ...el.querySelectorAll<SVGPathElement>('path.bx-wiring-board-wire[data-wire-id]'),
+        ].flatMap((path) => {
+          const length = path.getTotalLength();
+          const points = Array.from({ length: Math.ceil(length) + 1 }, (_, n) =>
+            path.getPointAtLength(n).matrixTransform(m),
+          );
+          return names
+            .filter(({ b }) =>
+              points.some((p) => p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom),
+            )
+            .map(({ name }) => `${path.dataset['wireId']} through ${name}`);
+        });
+      });
+      expect(hit, theme).toEqual([]);
+    }
   });
 
   for (const theme of LAYOUT_THEMES)

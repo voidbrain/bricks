@@ -31,7 +31,8 @@
     "projects/bricks/surfaces/wiring-lanes.spec.ts",
     "projects/bricks/surfaces/board-routes.ts",
     "docs/work/tasks/F-090-T03.json",
-    "changelog/unreleased/F-090-T03-wiring-board.md"
+    "changelog/unreleased/F-090-T03-wiring-board.md",
+    "docs/work/tasks/F-090-T04.json"
   ],
   "capabilities": [
     "bounded-edit"
