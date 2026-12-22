@@ -4,7 +4,7 @@
   "parent": "F-080",
   "title": "Image item on the board, in the version-2 board contract",
   "goal": "Image item on the board, in the version-2 board contract",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "An image item (source, alt text, position and size) in the version-2 board schema written by F-043-T03, validated, added and removed by the board operations, drawn with its alt text and moved by keyboard; version 1 unchanged; catalogue demo; unit and browser tests with axe in every theme; style guide and changelog"
   ],
@@ -12,7 +12,18 @@
     "F-043-T03"
   ],
   "resources": [
-    "AGENTS.md"
+    "changelog/unreleased/F-080-T01-board-image.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/notes/F-080",
+    "docs/work/tasks/F-080-T01.json",
+    "e2e/board-image.spec.ts",
+    "projects/bricks/contract/surface.ts",
+    "projects/bricks/surfaces/board-card.spec.ts",
+    "projects/bricks/surfaces/board-card.ts",
+    "projects/bricks/surfaces/surface-renderer.ts",
+    "projects/catalogue/src/app/samples.ts",
+    "docs/work/records/F-080.md",
+    "docs/work/tasks/F-080-T02.json"
   ],
   "capabilities": [
     "bounded-edit"
@@ -36,6 +47,10 @@
     {
       "pr": 419,
       "note": "recorded"
+    },
+    {
+      "pr": 623,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
