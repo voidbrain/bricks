@@ -26,6 +26,9 @@ HTMLCanvasElement.prototype.getContext = (() =>
 document.head.append(
   Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'monaco-editor.css' }),
 );
+// B-099-T01: jsdom's user agent reads as Safari's, where Monaco listens to every click on the page for its clipboard: also
+// in the test files that run after this one, which then failed on `ClipboardItem`.
+Object.defineProperty(navigator, 'userAgent', { value: 'Chrome/140.0.0.0', configurable: true });
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}

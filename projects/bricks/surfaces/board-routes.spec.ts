@@ -96,7 +96,8 @@ const through = (all: Run[], cards: readonly BoardItem[]) =>
       .map((i) => `${r.id} through ${i.id}`),
   );
 
-describe('boardRoutes (F-054-T07)', () => {
+// The largest maps take a second or two, and several times that under CI's coverage run: past the default 5 s.
+describe('boardRoutes (F-054-T07)', { timeout: 30_000 }, () => {
   it('gives each of 57 arrows its own right-angle line: none on another, none through a card', () => {
     expect(new Set(links.map((l) => l.id)).size).toBe(57);
     const routes = boardRoutes(items, links);
