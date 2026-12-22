@@ -71,11 +71,12 @@ export function halfway(line: readonly RoutePoint[]): RoutePoint {
 /**
  * F-090-T03: a lane for each wire of a wiring board, always the same for the same board. Pads that face each other are
  * joined by a curve; pads on the same side by a lane outside the parts, the shortest nearest them; the rest, and what a
- * part stands in the way of, goes around on the grid of the sketch board's arrows, beside the lanes already taken.
+ * part stands in the way of, goes around on the grid of the sketch board's arrows, beside the lanes already taken. While a part is `moving` those stay curves: the way around takes too long for each move.
  */
 export function wiringLanes(
   items: readonly BoardItem[],
   links: readonly BoardLink[],
+  moving = false,
 ): Map<string, Lane> {
   const byId = new Map(items.map((i) => [i.id, i]));
   const wires = links.map((k): Wire => {
@@ -137,7 +138,7 @@ export function wiringLanes(
   }
 
   const rest = wires.filter((w) => !lanes.has(w.id));
-  const found = rest.length ? around(items, links, rest, [...lanes.values()]) : null;
+  const found = rest.length && !moving ? around(items, links, rest, [...lanes.values()]) : null;
   for (const w of rest) {
     const points = found?.get(w.id);
     lanes.set(w.id, points ? { d: roundedPath(points), points } : curve(w, LEADS[0]!));

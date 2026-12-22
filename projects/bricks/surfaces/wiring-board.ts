@@ -706,9 +706,11 @@ export class BxWiringBoard {
     source: this.valid,
     computation: () => ({ x: 0, y: 0 }),
   });
+  /** Whether a part is being dragged. */
+  private readonly moving = signal(false);
   private readonly lanes = computed(() => {
     const b = this.state();
-    return wiringLanes(b?.items ?? [], b?.links ?? []);
+    return wiringLanes(b?.items ?? [], b?.links ?? [], this.moving());
   });
   private readonly extent = computed(() => {
     const b = this.valid();
@@ -1093,6 +1095,7 @@ export class BxWiringBoard {
     if (!p || !b) return;
     const x = Math.round(d.ox + p.x - d.x);
     const y = Math.round(d.oy + p.y - d.y);
+    this.moving.set(true);
     this.state.set({ ...b, items: b.items.map((i) => (i.id === d.id ? { ...i, x, y } : i)) });
   }
 
@@ -1105,6 +1108,7 @@ export class BxWiringBoard {
       if (!d.moved && event.type === 'pointerup') this.pickNear(event, d.pad ?? null);
       return;
     }
+    this.moving.set(false);
     const b = this.state()!;
     const item = b.items.find((i) => i.id === d.id);
     if (!item || (item.x === d.ox && item.y === d.oy)) return;
