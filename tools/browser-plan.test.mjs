@@ -1,0 +1,158 @@
+// Tests for tools/browser-plan.mjs and the jobs of .github/workflows/ci.yml that use it (B-084-T07).
+// Run with `npm run test:tools`. The workflow is read as text (no YAML parser here); the gate's script is run in bash.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { BROWSER_JOBS, browserPlan, passedInFull, readChange } from './browser-plan.mjs';
+
+const pr = (files, headRef = 'records/close-steps') => browserPlan({ event: 'pull_request', headRef, files }).browser;
+const push = (over) =>
+  browserPlan({ event: 'push', ref: 'refs/heads/main', files: ['docs/a.md'], sameTreeRun: 7, ...over }).browser;
+
+test('a pull request that changes only records, docs or the changelog runs no browser job', () => {
+  assert.equal(pr(['docs/work/tasks/B-001-T01.json', 'docs/STYLE-GUIDE.md']), 'none');
+  assert.equal(pr(['changelog/unreleased/a.md', 'CHANGELOG.md', 'README.md', 'LICENSE']), 'none');
+});
+
+test('any other path, an unknown change or an empty one runs everything', () => {
+  for (const file of [
+    'projects/bricks/components/menu.ts',
+    'projects/bricks/README.md',
+    'e2e/catalogue.spec.ts',
+    'tools/browser-plan.mjs',
+    '.github/workflows/ci.yml',
+    '.harness.json',
+    'package-lock.json',
+    'docs',
+    'mydocs/a.md',
+  ])
+    assert.equal(pr(['docs/a.md', file]), 'full', file);
+  assert.equal(pr([]), 'full');
+  assert.equal(pr(null), 'full');
+});
+
+test('a merge train always runs everything, recognised by its branch name (NERV:B-509)', () => {
+  assert.equal(pr(['docs/a.md'], 'train/597-568'), 'full');
+  assert.equal(pr(['docs/a.md'], 'docs/train/1'), 'none');
+});
+
+test('main skips the browser jobs only when the same tree passed a full run; a tag or another event never does', () => {
+  assert.equal(push({}), 'none');
+  assert.equal(push({ sameTreeRun: null }), 'full');
+  assert.equal(push({ ref: 'refs/tags/v1.0.0' }), 'full');
+  for (const event of ['workflow_dispatch', 'merge_group', 'schedule', undefined]) assert.equal(push({ event }), 'full');
+});
+
+const run = {
+  event: 'pull_request',
+  conclusion: 'success',
+  head_sha: 'abc',
+  path: '.github/workflows/ci.yml',
+  head_repository: { full_name: 'o/r' },
+};
+const jobs = ['verify', ...BROWSER_JOBS, 'check'].map((name) => ({ name, conclusion: 'success' }));
+
+test('a full run is a green CI run of this repository on that head, with every browser job run and passed', () => {
+  const want = { head: 'abc', repo: 'o/r' };
+  assert.equal(passedInFull(run, jobs, want), true);
+  for (const change of [
+    { event: 'push' },
+    { conclusion: 'failure' },
+    { head_sha: 'abd' },
+    { path: '.github/workflows/other.yml' },
+    { head_repository: { full_name: 'fork/r' } },
+    { head_repository: null },
+  ])
+    assert.equal(passedInFull({ ...run, ...change }, jobs, want), false, JSON.stringify(change));
+  for (const name of ['verify', 'check', ...BROWSER_JOBS]) {
+    assert.equal(
+      passedInFull(run, jobs.filter((j) => j.name !== name), want),
+      false,
+      `without ${name}`,
+    );
+    assert.equal(
+      passedInFull(run, jobs.map((j) => (j.name === name ? { name, conclusion: 'skipped' } : j)), want),
+      false,
+      `${name} skipped`,
+    );
+  }
+});
+
+test('the change is read from the merge commit: its files, both names of a rename, and whether its tree is the merged head', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'browser-plan-'));
+  try {
+    const git = (...a) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a], { cwd: dir, encoding: 'utf8' }).trim();
+    const write = (file, text) => {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
+      writeFileSync(join(dir, file), text);
+      git('add', '-A');
+    };
+    git('init', '-q', '-b', 'main');
+    write('src/a.ts', 'a long enough line to be found as a rename\n');
+    git('commit', '-qm', 'base');
+    assert.deepEqual(readChange(dir), { files: null, mergedHead: null });
+    git('switch', '-qc', 'work');
+    mkdirSync(join(dir, 'docs'));
+    git('mv', 'src/a.ts', 'docs/è.md');
+    git('commit', '-qm', 'move');
+    const head = git('rev-parse', 'HEAD');
+    git('switch', '-q', 'main');
+    git('merge', '-q', '--no-ff', '-m', 'merge', 'work');
+    assert.deepEqual(readChange(dir), { files: ['docs/è.md', 'src/a.ts'], mergedHead: head });
+    // main moved on before the merge: the merged tree is not the one the pull request tested
+    git('reset', '-q', '--hard', 'HEAD^1');
+    write('b.ts', 'b\n');
+    git('commit', '-qm', 'other');
+    git('merge', '-q', '--no-ff', '-m', 'merge', 'work');
+    assert.equal(readChange(dir).mergedHead, null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+const job = (name) => {
+  const lines = workflow.split('\n');
+  const start = lines.indexOf(`  ${name}:`);
+  assert.notEqual(start, -1, `ci.yml has no ${name} job`);
+  const end = lines.findIndex((line, i) => i > start && /^ {2}[^\s#]/.test(line));
+  return lines.slice(start, end === -1 ? undefined : end).join('\n');
+};
+
+test('the browser jobs run unless the plan says none, and are the ones a full run is known by', () => {
+  assert.match(job('browser'), /^ {4}needs: plan$/m);
+  assert.match(job('browser'), /^ {4}if: needs\.plan\.outputs\.browser != 'none'$/m);
+  const parts = job('browser').match(/part: \[(.*)\]/)[1].split(', ');
+  assert.deepEqual(
+    parts.map((p) => (p === 'other' ? 'browser (other spec files)' : `browser (catalogue ${p} of 7)`)),
+    BROWSER_JOBS,
+  );
+});
+
+test('the required check passes only when every job passed, or the browser jobs were skipped by plan', () => {
+  const gate = job('check');
+  assert.match(gate, /^ {4}needs: \[plan, verify, browser\]$/m);
+  assert.match(gate, /^ {4}if: always\(\)$/m);
+  const script = gate
+    .slice(gate.indexOf('run: |\n') + 7)
+    .split('\n')
+    .map((l) => l.slice(10))
+    .join('\n');
+  const passes = (PLAN, VERIFY, BROWSER, CHOICE) =>
+    spawnSync('bash', ['-e', '-c', script], { env: { PATH: process.env.PATH, PLAN, VERIFY, BROWSER, CHOICE } }).status === 0;
+  assert.equal(passes('success', 'success', 'success', 'full'), true);
+  assert.equal(passes('success', 'success', 'skipped', 'none'), true);
+  for (const bad of ['failure', 'cancelled', 'skipped', '']) {
+    assert.equal(passes(bad, 'success', 'success', 'full'), false, `plan ${bad}`);
+    assert.equal(passes(bad, 'success', 'skipped', 'none'), false, `plan ${bad}, none`);
+    assert.equal(passes('success', bad, 'success', 'full'), false, `verify ${bad}`);
+    assert.equal(passes('success', 'success', bad, 'full'), false, `browser ${bad}`);
+  }
+  assert.equal(passes('success', 'success', 'skipped', ''), false, 'no choice');
+  assert.equal(passes('success', 'success', 'failure', 'none'), false);
+  assert.equal(passes('success', 'success', 'cancelled', 'none'), false);
+});
