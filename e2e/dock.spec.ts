@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { THEMES } from '../projects/bricks/themes/themes';
+import { LAYOUT_THEMES } from './layout-themes';
 
 const KEY = 'bricks-catalogue-dock-simple';
 
@@ -477,7 +477,7 @@ test.describe('bx-dock (F-056-T05)', () => {
     await page.mouse.up();
   });
 
-  for (const theme of THEMES)
+  for (const theme of LAYOUT_THEMES)
     test(`axe clean in ${theme}, docked, floating and with the menu open`, async ({ page }) => {
       const d = await open(page, theme);
       const axe = async (what: string) => {
