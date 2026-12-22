@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   BxCard,
   BxLandingBoard,
@@ -17,6 +17,18 @@ function jobs(passed: number, total: number): NonNullable<LandingTrain['jobs']> 
   return Array.from({ length: total }, (_, i) => ({
     name: `job ${i + 1}`,
     state: i < passed ? 'passed' : 'running',
+  }));
+}
+
+/** Landed trains numbered `from` to `to`, oldest first. */
+function landedTrains(from: number, to: number, day: string): readonly RiverTrain[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => ({
+    id: `late-${from + i}`,
+    label: `Train #${900 + from + i} · landed`,
+    state: 'passed',
+    landed: true,
+    day,
+    prs: [{ label: `#${800 + from + i}`, state: 'passed', merged: true }],
   }));
 }
 
@@ -179,6 +191,9 @@ const GREEN: LandingLander = {
         grid-template-columns: minmax(0, 1fr) 320px;
         gap: var(--bx-space-4);
       }
+      .river-late {
+        --bx-river-max-height: 26rem;
+      }
       @media (max-width: 60rem) {
         .river-fit {
           grid-template-columns: minmax(0, 1fr);
@@ -231,6 +246,31 @@ const GREEN: LandingLander = {
       </bx-river>
       <bx-card heading="Plan" [headingLevel]="5" quiet>A panel of 320 px.</bx-card>
     </div>
+    <h4>Late data</h4>
+    <!-- B-096: the past and the landers arrive after the queues; the now line stays where the reader has it. -->
+    <p class="hint">
+      <button type="button" data-late="past" (click)="latePast.set(true)">Load the past</button>
+      <button type="button" data-late="more" (click)="lateMore.set(true)">Load older trains</button>
+      <button type="button" data-late="landers" (click)="lateLanders.set(true)">Load the landers</button>
+    </p>
+    <bx-river
+      class="river-late"
+      data-testid="river-late"
+      [queues]="queues"
+      [batches]="lateBatches()"
+      [trains]="lateTrains()"
+      [pool]="pool"
+      nowLabel="now 11:00"
+      nowTime="11:00"
+      [stacked]="true"
+      [labels]="{ done: '' }"
+    >
+      <bx-landing-board
+        bx-river-landing
+        [landers]="lateLanders() ? landers : []"
+        [headingLevel]="5"
+      />
+    </bx-river>
     <h4>One repository</h4>
     <!-- Its card stays as wide as a queue's column. -->
     <bx-river
@@ -261,6 +301,30 @@ export class CatRiverLandingBoardSection {
   );
   protected readonly landers = [RED, BLUE, GREEN];
   protected readonly one = [BLUE];
+  protected readonly latePast = signal(false);
+  protected readonly lateMore = signal(false);
+  protected readonly lateLanders = signal(false);
+  protected readonly lateBatches = computed(() => [
+    ...(this.latePast()
+      ? [
+          {
+            ...this.s.landingBatches[0]!,
+            id: 'late-loose',
+            label: 'A·12',
+            zone: 'past' as const,
+            day: 'Thu 11 Dec',
+            start: undefined,
+            time: undefined,
+          },
+        ]
+      : []),
+    ...this.s.landingBatches,
+  ]);
+  protected readonly lateTrains = computed(() => [
+    ...(this.lateMore() ? landedTrains(1, 5, 'Wed 10 Dec') : []),
+    ...(this.latePast() ? landedTrains(6, 13, 'Thu 11 Dec') : []),
+    ...(this.lateLanders() ? [...RED.trains, ...BLUE.trains] : []),
+  ]);
   protected readonly openTrain = signal<LandingTrain | null>(null);
   /** The river's own trains: the landed one is the past; the others show in its Landing zone on a phone. */
   protected readonly trains: readonly RiverTrain[] = [

@@ -4688,6 +4688,136 @@ test.describe('catalogue', () => {
     expect(from.height).toBeGreaterThan(30);
   });
 
+  // B-096 (owner, 2026-12-22, on the live River): the past loaded late pushed the now line down.
+  test.describe('river keeps the place (B-096)', () => {
+    const open = async (page: Page, width: number) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/?theme=base');
+      const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
+      await river.scrollIntoViewIfNeeded();
+      await expect(river.locator('[data-zone="running"] bx-batch-band').first()).toBeVisible();
+      await page.waitForTimeout(300);
+      return river;
+    };
+    /** Where `at` stands in the river's area at every frame while the data `late` arrives. */
+    const during = (river: Locator, late: string, at: string) =>
+      river.evaluate(
+        async (el, [late, at]) => {
+          const area = el.querySelector('.bx-rv-scroll')!;
+          const target = el.querySelector(at!)!;
+          const top = () => target.getBoundingClientRect().top - area.getBoundingClientRect().top;
+          const seen = [top()];
+          const height = area.scrollHeight;
+          el.parentElement!.querySelector<HTMLElement>(`[data-late="${late}"]`)!.click();
+          for (let i = 0; i < 12; i++) {
+            await new Promise((done) => requestAnimationFrame(done));
+            // After this frame's layout and its resize observers: what was painted.
+            await new Promise((done) => setTimeout(done));
+            seen.push(top());
+          }
+          return {
+            moved: Math.max(...seen.map((y) => Math.abs(y - seen[0]!))),
+            grew: area.scrollHeight - height,
+            top: area.scrollTop,
+          };
+        },
+        [late, at] as const,
+      );
+    const area = (river: Locator) => river.locator('.bx-rv-scroll');
+
+    for (const width of [1440, 390])
+      for (const order of [
+        ['past', 'landers', 'more'],
+        ['landers', 'past', 'more'],
+      ])
+        test(`late ${order.join(', ')} at ${width} px: the now line stays on first load, and what is in view elsewhere`, async ({
+          page,
+        }) => {
+          let river = await open(page, width);
+          for (const late of order) {
+            const { moved, grew } = await during(river, late, '.bx-rv-now');
+            expect(moved, late).toBeLessThanOrEqual(1);
+            if (late === 'landers') expect(grew).toBeGreaterThan(100);
+          }
+          // Under the now line, with it out of view: the first card in view stays.
+          river = await open(page, width);
+          await area(river).evaluate((el) => (el.scrollTop = 260));
+          await page.waitForTimeout(100);
+          for (const late of order)
+            expect((await during(river, late, '.bx-rv-now')).moved, late).toBeLessThanOrEqual(1);
+        });
+
+    test('the past is one line and its last train at one height from the first paint; "open" shows the rest', async ({
+      page,
+    }) => {
+      for (const width of [1440, 390]) {
+        const river = await open(page, width);
+        const past = river.locator('[data-zone="past"]');
+        const height = async () => (await past.boundingBox())!.height;
+        const empty = await height();
+        await during(river, 'past', '.bx-rv-now');
+        expect(await height()).toBe(empty);
+        await expect(past.locator('.bx-rv-past-head')).toContainText('8 landed');
+        await expect(past.locator('button.bx-rv-past-row')).toHaveText(/^\s*Train #913/);
+        await during(river, 'more', '.bx-rv-now');
+        expect(await height()).toBe(empty);
+        // The reader opens it: the line they pressed stays, and keeps the focus.
+        const button = past.getByRole('button', { name: 'open' });
+        await button.focus();
+        const y = (await button.boundingBox())!.y;
+        await page.keyboard.press('Enter');
+        const close = past.getByRole('button', { name: 'close' });
+        await expect(close).toBeFocused();
+        await expect(past.locator('button.bx-rv-past-row')).toHaveCount(13);
+        await expect(past.locator('[data-batch-id="late-loose"]')).toHaveCount(1);
+        expect(Math.abs((await close.boundingBox())!.y - y)).toBeLessThanOrEqual(1);
+      }
+    });
+
+    test('scrolling up to the top shows the older trains above, and nothing in view moves', async ({
+      page,
+    }) => {
+      const river = await open(page, 1440);
+      await during(river, 'past', '.bx-rv-now');
+      await during(river, 'landers', '.bx-rv-now');
+      await area(river).evaluate((el) => (el.scrollTop = 0));
+      const rows = river.locator('button.bx-rv-past-row');
+      await expect(rows).toHaveCount(8);
+      const last = await rows.last().boundingBox();
+      const frame = (await area(river).boundingBox())!;
+      expect(last!.y).toBeGreaterThan(frame.y);
+      expect(last!.y).toBeLessThan(frame.y + 80);
+      // At the very top, older trains that arrive do not pull the reader away.
+      await area(river).evaluate((el) => (el.scrollTop = 0));
+      await page.waitForTimeout(100);
+      const { top, grew } = await during(river, 'more', '.bx-rv-past-head');
+      expect(grew).toBeGreaterThan(100);
+      expect(top).toBe(0);
+    });
+
+    test('a drag goes on from the same place, and the focus stays, as trains arrive', async ({
+      page,
+    }) => {
+      const river = await open(page, 1440);
+      const step = river.locator('[data-zone="running"] bx-batch-band button').first();
+      await step.focus();
+      const box = (await area(river).boundingBox())!;
+      const now = async () => (await river.locator('.bx-rv-now').boundingBox())!.y;
+      // The empty strip at the right of the last queue.
+      await page.mouse.move(box.x + box.width - 30, box.y + 300);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 30, box.y + 270);
+      await page.mouse.move(box.x + box.width - 30, box.y + 260);
+      await expect(area(river)).toHaveAttribute('data-panning', '');
+      expect((await during(river, 'landers', '.bx-rv-now')).moved).toBeLessThanOrEqual(1);
+      const before = await now();
+      await page.mouse.move(box.x + box.width - 30, box.y + 280);
+      expect(Math.abs((await now()) - before - 20)).toBeLessThanOrEqual(1);
+      await page.mouse.up();
+      await expect(step).toBeFocused();
+    });
+  });
+
   // F-033-T51 (phone drawing approved 2026-12-22): one repository at a time, trains over lander over the now line.
   for (const theme of THEMES)
     test(`river with a landing board on a phone (F-033-T51): one repository by tabs, trains above the lander, the now line, then the queue tabs; no sideways scroll, axe at 390 px in ${theme} @one-theme`, async ({
