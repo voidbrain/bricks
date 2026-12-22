@@ -4,10 +4,9 @@
   "parent": "B-108",
   "title": "The dragged window is on top",
   "goal": "A dragged window covers everything under it",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T03 (windows with magnetic borders)",
-    "Condition: build it once the owner has said yes to 𖣂 NERV's Coding page pictures (at rest, dragging, phone; NERV:F-174). They were sent to the owner on 2026-12-22; no answer is recorded here yet",
     "Browser test committed first, failing: a window is dragged over one that holds an element with its own z-index, and `document.elementFromPoint` finds the dragged one",
     "Every window keeps the layers of its content to itself, and the window being dragged or resized is above the others; the state is a real one of the part, not the last place in the list. The drawing did it with `isolation: isolate` and a z-index on the dragged one",
     "Only while dragging: after a drop windows do not overlap. A menu or popover opened inside a window still shows as today (existing tests, plus one look at a menu near the edge)"
