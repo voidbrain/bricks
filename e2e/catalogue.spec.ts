@@ -4908,6 +4908,10 @@ test.describe('catalogue', () => {
                 ].map(width),
               ),
             ],
+            // The approved picture keeps the count beside the finish time.
+            checks: [...el.querySelectorAll('.bx-lb-train .bx-lb-checks:has(+ .bx-lb-time)')].map(
+              (n) => getComputedStyle(n, '::before').content.split(' / ')[0],
+            ),
             // Nothing cut on a train's title line.
             cut: [...el.querySelectorAll('.bx-lb-train .bx-lb-head *')].some(
               (n) =>
@@ -4927,6 +4931,7 @@ test.describe('catalogue', () => {
         expect(seen.over, look).toEqual([0, 0, 0]);
         expect(seen.widths).toEqual([2]);
         expect(seen.cut).toBe(false);
+        expect(seen.checks).toEqual(['"12/14"', '"3/14"']);
         expect(seen.dots).toBeGreaterThan(0);
         expect(seen.gap).toBeGreaterThanOrEqual(25.5);
         expect(seen.sideways).toBe(false);
