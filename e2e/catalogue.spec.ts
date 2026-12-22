@@ -1877,6 +1877,38 @@ test.describe('catalogue', () => {
         });
   });
 
+  test('F-003-T12: the emphasis column draws bolder in the main text colour, the muted column in muted text, in every theme @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const cells = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="table-records-demo"] tbody tr:first-child td`,
+      );
+      // Columns: #, ID, Title (emphasis), Steps, Updated (muted), State, Actions.
+      const style = await cells.evaluateAll((tds) =>
+        tds.map((td) => {
+          const s = getComputedStyle(td);
+          return { weight: Number(s.fontWeight), color: s.color };
+        }),
+      );
+      const probe = await cells.nth(0).evaluate((td) => {
+        const span = document.createElement('span');
+        td.append(span);
+        span.style.color = 'var(--bx-text)';
+        const text = getComputedStyle(span).color;
+        span.style.color = 'var(--bx-text-muted)';
+        const muted = getComputedStyle(span).color;
+        span.remove();
+        return { text, muted };
+      });
+      expect(style[2]!.weight, theme).toBeGreaterThan(style[1]!.weight);
+      expect(style[2]!.color, theme).toBe(probe.text);
+      expect(style[4]!.color, theme).toBe(probe.muted);
+      expect(probe.muted, theme).not.toBe(probe.text);
+    }
+  });
+
   test('B-047-T01: the order column is the default sort and a third click on another header returns to it, in every theme @one-theme', async ({
     page,
   }) => {
@@ -3062,6 +3094,48 @@ test.describe('catalogue', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('batch band (F-033-T47): a tick detail in the host words ends its name and title; axe in every theme, 390 and 1440 px @one-theme', async ({
+    page,
+  }) => {
+    const names = [
+      'S-61: done, PR #71: merged',
+      'S-62: running, PR #72: checks 9/14',
+      'S-63: to do, skipped: context ran out, carried from Q2·5, PR #73: draft',
+      'S-64: to do',
+    ];
+    for (const theme of THEMES) {
+      await openTheme(page, theme);
+      const box = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`,
+      );
+      const ticks = box
+        .locator('bx-batch-band')
+        .nth(5)
+        .locator('ul.bx-bb-steps')
+        .getByRole('button');
+      await expect(ticks).toHaveCount(names.length);
+      for (const [i, name] of names.entries()) {
+        await expect(ticks.nth(i)).toHaveAccessibleName(name);
+        await expect(ticks.nth(i)).toHaveAttribute('title', name);
+      }
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="batch-bands-steps"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    }
+    await openTheme(page, 'base');
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const band = page.locator('[data-testid="batch-bands-steps"] bx-batch-band').nth(5);
+      await expect(band.locator('ul.bx-bb-steps').getByRole('button')).toHaveCount(names.length);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     }
   });
 
@@ -4282,6 +4356,48 @@ test.describe('catalogue', () => {
         results.violations.map((v) => v.id),
         mode,
       ).toEqual([]);
+    }
+  });
+
+  // F-033-T43 (owner layout 2026-12-18): landers over trains, one column per repository.
+  test('landing board (F-033-T43): a train card under its lander at 1440, stacked at 390; axe clean in base, light and dark @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const section = page.locator('section[data-bx-theme="base"]');
+    const board = section.locator('[data-testid="landing-board"] bx-landing-board').first();
+    await board.scrollIntoViewIfNeeded();
+    const lander = board.locator('[data-repo="two"] [data-row="landers"]');
+    const trains = board.locator('[data-repo="two"] [data-row="trains"]');
+    const above = (await lander.boundingBox())!;
+    const below = (await trains.boundingBox())!;
+    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+    expect(Math.abs(below.x - above.x)).toBeLessThan(1);
+    await expect(board.locator('[data-repo="two"] [data-train-id]')).toHaveCount(2);
+    await expect(board.locator('[data-repo="none"] [data-row="trains"]')).toContainText(
+      'no train yet: 2 PRs waiting on checks',
+    );
+    await expect(board.locator('.bx-lb-arrows line')).toHaveCount(3);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(board.locator('.bx-lb-arrows')).toBeHidden();
+    const narrowLander = (await lander.boundingBox())!;
+    const narrowTrains = (await trains.boundingBox())!;
+    expect(narrowTrains.y).toBeGreaterThanOrEqual(narrowLander.y + narrowLander.height);
+    expect(narrowTrains.x + narrowTrains.width).toBeLessThanOrEqual(390 + 0.5);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const mode of ['light', 'dark']) {
+        await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+        const results = await new AxeBuilder({ page })
+          .include('section[data-bx-theme="base"] [data-testid="landing-board"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => v.id),
+          `${mode} at ${width}`,
+        ).toEqual([]);
+      }
     }
   });
 

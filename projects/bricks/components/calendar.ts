@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { BxIcon } from './icon';
+import { BxIconButton } from './icon-button';
 import { BxStepCard, type StepCardItem } from './step-card';
 
 export type CalendarView = 'week' | 'month';
@@ -97,6 +98,16 @@ export interface CalendarNightSlot {
   readonly free?: number;
   /** F-033-T10: kept, planned or unplanned, in words in the planner's cells. */
   readonly state?: CalendarSlotState;
+  /** F-033-T38: named icon buttons drawn on the slot (Pause, Stop, Resume); a click emits `nightAction`. */
+  readonly actions?: readonly CalendarNightAction[];
+}
+
+/** F-033-T38: an action on a night slot: an icon button named by `label` (its accessible name and tooltip). */
+export interface CalendarNightAction {
+  readonly id: string;
+  /** The icon's name in the set (`ICON_NAMES`). */
+  readonly icon: string;
+  readonly label: string;
 }
 
 /** F-073-T01: a merge train (several PRs landed in one CI run) or a single PR. */
@@ -233,7 +244,7 @@ function mondayOf(day: number): number {
  */
 @Component({
   selector: 'bx-calendar',
-  imports: [BxIcon, BxStepCard, NgTemplateOutlet],
+  imports: [BxIcon, BxIconButton, BxStepCard, NgTemplateOutlet],
   template: `
     <div class="bx-cal" data-testid="bx-calendar">
       <div class="bx-cal-head">
@@ -419,6 +430,7 @@ function mondayOf(day: number): number {
                       <span class="bx-sr-only">{{ slotWords()[n.state] }}</span>
                     }
                   </button>
+                  <ng-container *ngTemplateOutlet="nightActions; context: { $implicit: n }" />
                 } @else {
                   <ng-container *ngTemplateOutlet="nightBlock; context: { $implicit: n }" />
                 }
@@ -538,6 +550,23 @@ function mondayOf(day: number): number {
         <button type="button" class="bx-cal-free" [attr.data-cal-free]="n.id" (click)="slotSelect.emit(n)">
           {{ n.free }} {{ freeLabel() }}
         </button>
+      }
+      <ng-container *ngTemplateOutlet="nightActions; context: { $implicit: n }" />
+    </ng-template>
+    <!-- F-033-T38: a night's named actions, icon buttons beside its chip or card, never inside the chip's button. -->
+    <ng-template #nightActions let-n>
+      @if (n.actions?.length) {
+        <div class="bx-cal-actions" role="group" [attr.aria-label]="n.hours + ' h · ' + n.model">
+          @for (a of n.actions; track a.id) {
+            <bx-icon-button
+              size="sm"
+              [icon]="a.icon"
+              [label]="a.label"
+              [attr.data-cal-night-action]="a.id"
+              (pressed)="nightAction.emit({ action: a.id, slot: n })"
+            />
+          }
+        </div>
       }
     </ng-template>
     <ng-template #itemCards let-items>
@@ -864,6 +893,12 @@ function mondayOf(day: number): number {
       text-align: start;
       cursor: pointer;
     }
+    /* F-033-T38: a night's actions in a row after it, wrapping in a narrow cell. */
+    .bx-cal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1);
+    }
     .bx-cal-free:hover {
       border-color: var(--bx-accent);
       color: var(--bx-text);
@@ -929,6 +964,8 @@ export class BxCalendar {
   readonly sessionSelect = output<CalendarSession>();
   /** F-033-T13: a click or Enter on a night (chip or card) gives it. */
   readonly nightSelect = output<CalendarNightSlot>();
+  /** F-033-T38: a click on one of a night's actions gives the action's id and the slot. */
+  readonly nightAction = output<{ action: string; slot: CalendarNightSlot }>();
   /** F-073-T01: merge trains and single PRs, each in its day's landings lane. */
   readonly landings = input<readonly CalendarLanding[]>([]);
   readonly landingLabels = input<Partial<CalendarLandingLabels>>({});
