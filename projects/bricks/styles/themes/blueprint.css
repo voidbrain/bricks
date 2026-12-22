@@ -185,7 +185,8 @@
   content: attr(data-bx-measure) / '';
   box-sizing: border-box;
   inline-size: fit-content;
-  max-inline-size: 100%;
+  /* Both arrowheads stay in sight. */
+  max-inline-size: calc(100% - 2 * var(--bx-space-4));
   margin-inline: auto;
   padding-inline: var(--bx-space-2);
   block-size: var(--bx-space-4);

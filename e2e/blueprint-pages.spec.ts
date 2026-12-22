@@ -45,7 +45,7 @@ for (const mode of ['light', 'dark'])
     expect(patch).toBeGreaterThan(20);
     expect(patch).toBeLessThan(90);
 
-    // A measure longer than its line stays on one line, inside its element.
+    // A measure longer than its line stays on one line, between the two arrowheads (8 px each).
     const long = await mark.evaluate((el) => {
       const was = el.getAttribute('data-bx-measure')!;
       el.setAttribute('data-bx-measure', '120 mm between the two outer holes, '.repeat(12));
@@ -60,7 +60,7 @@ for (const mode of ['light', 'dark'])
       el.setAttribute('data-bx-measure', was);
       return now;
     });
-    expect(long.measure).toBeLessThanOrEqual(long.element);
+    expect(long.measure).toBeLessThan(long.element - 16);
     expect(long.height).toBe(long.line);
     expect(long.wrap).toBe('nowrap');
 
