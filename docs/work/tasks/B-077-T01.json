@@ -4,13 +4,19 @@
   "parent": "B-077",
   "title": "A step card's meta line runs past the card's edge",
   "goal": "A step card's meta line runs past the card's edge",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing spec first: the meta line stays inside the card (wraps or ellipsis with the full text in its title), en and it, at 390 and 1440 px"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "projects/bricks/components/step-card.ts",
+    "projects/bricks/components/step-card.spec.ts",
+    "e2e/step-card-meta.spec.ts",
+    "projects/catalogue/src/app/sections/step-card-five-sizes.ts",
+    "changelog/unreleased/B-077-T01-step-card-meta.md",
+    "docs/work/records/B-077.md",
+    "docs/work/tasks/B-077-T01.json"
   ],
   "capabilities": [
     "bounded-edit"
