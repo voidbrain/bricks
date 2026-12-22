@@ -154,6 +154,8 @@ describe('bx-work-graph area folds (F-017-T28)', () => {
       [nodes]="nodes()"
       [edges]="edges()"
       [movable]="true"
+      [layoutMode]="mode()"
+      [selectedIds]="selected()"
       [(foldedAreas)]="folded"
       [(focus)]="kept"
       (lassoSelect)="lassoed.set($event.ids)"
@@ -167,6 +169,8 @@ class HeadHost {
   readonly edges = signal<readonly WorkGraphEdge[]>(edges);
   readonly folded = signal<readonly string[]>(['Library']);
   readonly kept = signal<string | null>(null);
+  readonly mode = signal<'queue' | 'situation'>('queue');
+  readonly selected = signal<readonly string[]>([]);
   readonly lassoed = signal<readonly string[]>([]);
   readonly seen = signal<readonly string[]>([]);
   readonly lines = signal<readonly { from: string; to: string }[]>([]);
@@ -287,5 +291,47 @@ describe('a folded area head is not a step (F-017-T28 review)', () => {
     expect(
       [...el.querySelectorAll('[data-highlight="dim"]')].map((n) => n.getAttribute('data-node-id')),
     ).not.toContain('B-01');
+  });
+
+  it('draws a line to the head as a named picture, not a button that does nothing', async () => {
+    const { el } = await render();
+    const line = (name: string) => el.querySelector(`.bx-wg-stage [aria-label="${name}"]`)!;
+    const merged = line('Line from Library to B-01');
+    expect([merged.getAttribute('role'), merged.getAttribute('tabindex')]).toEqual(['img', null]);
+    const own = line('Line from B-01 to C-01');
+    expect([own.getAttribute('role'), own.getAttribute('tabindex')]).toEqual(['button', '0']);
+  });
+
+  it('keeps the other cards numbers in the situation layout too', async () => {
+    const { fixture, el, host } = await render();
+    const ranks = () =>
+      ['B-01', 'C-01'].map((id) =>
+        el.querySelector(`.bx-wg-node[data-node-id="${id}"] .bx-wg-rank`)?.textContent?.trim(),
+      );
+    host.mode.set('situation');
+    host.folded.set([]);
+    await fixture.whenStable();
+    expect(ranks()).toEqual(['3', '4']);
+    host.folded.set(['Library']);
+    await fixture.whenStable();
+    expect(ranks()).toEqual(['3', '4']);
+  });
+
+  it('says on the head that a step inside is selected, in focus or waiting', async () => {
+    const { fixture, head, host } = await render();
+    const text = () => head().textContent?.replace(/\s+/g, ' ').trim();
+    expect(text()).toBe('Library · 2 steps');
+    expect(head().hasAttribute('data-marked')).toBe(false);
+    host.selected.set(['A-01', 'A-02', 'B-01']);
+    host.kept.set('A-02');
+    host.nodes.set(nodes.map((n) => (n.id === 'A-01' ? { ...n, waiting: 'in PR' } : n)));
+    await fixture.whenStable();
+    expect(text()).toBe('Library · 2 steps 2 selected · in focus · 1 waiting');
+    expect(head().hasAttribute('data-marked')).toBe(true);
+    host.selected.set(['B-01']);
+    host.kept.set('B-01');
+    host.nodes.set(nodes);
+    await fixture.whenStable();
+    expect(text()).toBe('Library · 2 steps');
   });
 });
