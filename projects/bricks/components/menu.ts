@@ -26,6 +26,31 @@ export interface MenuPoint {
 const EDGE = 8;
 /** What can say that it opens a menu. */
 const BUTTON = 'button, [role="button"]';
+/** What each marked button's menus say: open or not. */
+const SAID = new WeakMap<HTMLElement, Map<BxMenu, boolean>>();
+
+/**
+ * B-097-T01: says on a button that it opens a menu and whether one is open; `open` null takes this menu's word away.
+ * A button that opens something else, or says its own state, is left as it is.
+ */
+function say(button: HTMLElement, menu: BxMenu, open: boolean | null): void {
+  let menus = SAID.get(button);
+  if (!menus) {
+    const own = ['aria-haspopup', 'aria-expanded'].some((a) => button.hasAttribute(a));
+    if (own || open === null) return;
+    SAID.set(button, (menus = new Map()));
+  }
+  if (open === null) menus.delete(menu);
+  else menus.set(menu, open);
+  if (menus.size) {
+    button.setAttribute('aria-haspopup', 'menu');
+    button.setAttribute('aria-expanded', String([...menus.values()].includes(true)));
+  } else {
+    button.removeAttribute('aria-haspopup');
+    button.removeAttribute('aria-expanded');
+    SAID.delete(button);
+  }
+}
 
 /**
  * A menu popup (F-030-T01): `items` at an `anchor` element (below it, or above when there is no room) or at a `point`,
@@ -33,8 +58,8 @@ const BUTTON = 'button, [role="button"]';
  * itself when every item is disabled. ArrowUp and ArrowDown move (skipping disabled items, wrapping), Home and End
  * jump, Enter and Space choose (`chosen` emits the value). Escape, Tab and a pointer press outside close it; every
  * close returns focus to the element that had it when the menu opened. `[(open)]` carries the open state; `label`
- * names the menu for screen readers. The anchor's button (itself, or the first one in it) gets `aria-haspopup` and
- * `aria-expanded`, unless it sets `aria-expanded` itself (B-097-T01).
+ * names the menu for screen readers. The button it opens from (the anchor, or the one in it) gets `aria-haspopup`
+ * and `aria-expanded`, unless it has either of its own (B-097-T01).
  */
 @Component({
   selector: 'bx-menu',
@@ -123,6 +148,8 @@ export class BxMenu {
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
   private opener: HTMLElement | null = null;
   private placed: HTMLElement | null = null;
+  /** The opener, kept after the menu closes. */
+  private readonly openedBy = signal<HTMLElement | null>(null);
 
   constructor() {
     // Once the menu is in the page: remember the opener, place it inside the viewport and focus the first enabled item.
@@ -143,21 +170,26 @@ export class BxMenu {
       this.placed = el;
       const active = document.activeElement;
       this.opener = active instanceof HTMLElement && !el.contains(active) ? active : this.anchor();
+      this.openedBy.set(this.opener);
       this.position.set(this.place(el.getBoundingClientRect()));
       this.focusFirst(el);
     });
     afterRenderEffect((onCleanup) => {
-      const anchor = this.anchor();
-      const button = anchor?.matches(BUTTON) ? anchor : anchor?.querySelector(BUTTON);
-      const open = this.open() && !this.usablePoint();
-      if (!button || button.hasAttribute('aria-expanded')) return;
-      button.setAttribute('aria-haspopup', 'menu');
-      button.setAttribute('aria-expanded', String(open));
-      onCleanup(() => {
-        button.removeAttribute('aria-haspopup');
-        button.removeAttribute('aria-expanded');
-      });
+      const button = this.anchorButton();
+      if (!button) return;
+      say(button, this, this.open() && !this.usablePoint());
+      onCleanup(() => say(button, this, null));
     });
+  }
+
+  /** The button that opens this menu: the anchor, the one in it that opened it last, or the only one in it. */
+  private anchorButton(): HTMLElement | null {
+    const anchor = this.anchor();
+    const last = this.openedBy();
+    if (!anchor || anchor.matches(BUTTON)) return anchor;
+    if (last?.matches(BUTTON) && anchor.contains(last)) return last;
+    const all = anchor.querySelectorAll<HTMLElement>(BUTTON);
+    return all.length === 1 ? all[0]! : null;
   }
 
   /** The first enabled item, or the menu itself when there is none: its keys work only with the focus inside. */

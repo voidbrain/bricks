@@ -9,6 +9,7 @@ import {
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { BxButton, BxCard, BxIcon, BxIconButton } from '@voidbrain/bricks/components';
 import { isIconName } from '@voidbrain/bricks/foundations';
@@ -30,7 +31,7 @@ import {
 import { linkEnds, nearestSide, type Point } from './board-lines';
 import { boardRoutes, roundedPath } from './board-routes';
 import { itemBox, lassoed } from './board-shapes';
-import { ZOOMS, ZOOM_START, boardExtent, boardViewBox } from './board-view';
+import { ZOOMS, ZOOM_START, boardExtent, boardViewBox, openingShift } from './board-view';
 
 /** The board card's words; English defaults, the consumer passes its own (Italian in 𖣂 NERV). */
 export interface BoardLabels {
@@ -182,7 +183,7 @@ function freeId(props: Props, prefix: string): string {
   return `${prefix}-${n}`;
 }
 
-/** F-054-T08: the diagram look is never drawn smaller than this; a narrow screen opens at its top middle and pans. */
+/** F-054-T08: the diagram look is never drawn smaller than this; a narrow screen opens on its top card and pans. */
 const READABLE = 0.7;
 /** How long the arrow keys rest before the arrows are routed again. */
 const KEYS_REST = 200;
@@ -260,7 +261,7 @@ function clampSize(i: BoardItem, v: number): number {
             />
           </label>
         }
-        <div class="bx-board-card-frame" [class.bx-board-card-diagram-frame]="diagram()">
+        <div #frame class="bx-board-card-frame" [class.bx-board-card-diagram-frame]="diagram()">
           <svg
             class="bx-board-card-board"
             [class.bx-board-card-diagram]="diagram()"
@@ -902,9 +903,16 @@ export class BxBoardCard {
   protected readonly extent = computed(() =>
     boardExtent(this.valid()?.items ?? [], [...this.firstRoutes().values()].flat()),
   );
-  protected readonly viewBox = computed(() =>
-    boardViewBox(this.extent(), this.zoomAt(), this.pan()),
+  /** The width the board has on the page, in pixels; 0 until it is measured. */
+  private readonly frame = signal(0);
+  private readonly frameBox = viewChild<ElementRef<HTMLElement>>('frame');
+  private readonly shift = computed(() =>
+    this.diagram() ? openingShift(this.extent(), this.valid()!.items, this.frame(), READABLE) : 0,
   );
+  protected readonly viewBox = computed(() => {
+    const { x, y } = this.pan();
+    return boardViewBox(this.extent(), this.zoomAt(), { x: x + this.shift(), y });
+  });
 
   protected readonly groups = computed(
     () => this.board()?.items.filter((i) => i.kind === 'group') ?? [],
@@ -1056,6 +1064,13 @@ export class BxBoardCard {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.keysRest));
+    afterRenderEffect((onCleanup) => {
+      const el = this.frameBox()?.nativeElement;
+      if (!el || !this.diagram() || typeof ResizeObserver !== 'function') return;
+      const observer = new ResizeObserver(([e]) => this.frame.set(e!.contentRect.width));
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    });
     // The label field takes focus when it opens.
     afterRenderEffect({
       write: () => {

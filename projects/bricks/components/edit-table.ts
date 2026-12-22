@@ -293,7 +293,7 @@ export function parsePastedRows(
     input:not([type='checkbox']) {
       box-sizing: border-box;
       inline-size: 100%;
-      min-inline-size: 6rem;
+      min-inline-size: 12rem;
       min-block-size: 32px;
       padding: var(--bx-control-padding-sm);
       border: var(--bx-line-width) solid var(--bx-control-border);
