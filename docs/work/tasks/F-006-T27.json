@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "Compact bx-card that stretches to its row, and a 44 px bx-button for touch",
   "goal": "Compact bx-card that stretches to its row, and a 44 px bx-button for touch",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Compact: `bx-card` takes a compact size: heading, meta and body with small padding, so a card with a heading and badge, two lines of text and a row of `sm` buttons is about 118 px high in the Plain theme (226 px today), without the page setting card tokens",
     "Stretch: cards in one grid row have the same height, set by the tallest, with a last row (buttons) at the bottom; today `fill` needs a fixed height and collapses to its border in an automatic grid row (measured in the drawing of nerv:F-265)",
@@ -13,8 +13,16 @@
   ],
   "dependsOn": [],
   "resources": [
+    "changelog/unreleased/F-006-T27-compact-card.md",
+    "docs/work/records/F-006.md",
+    "docs/work/tasks/F-006-T27.json",
+    "e2e/card-compact.spec.ts",
+    "projects/bricks/components/button.ts",
+    "projects/bricks/components/card-compact.spec.ts",
     "projects/bricks/components/card.ts",
-    "projects/bricks/components/button.ts"
+    "projects/catalogue/src/app/sections/button.ts",
+    "projects/catalogue/src/app/sections/card.ts",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "bounded-edit"
