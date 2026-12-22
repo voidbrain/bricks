@@ -13,6 +13,7 @@ import {
   BxButton,
   BxCard,
   BxDisclosure,
+  BxIcon,
   BxIconButton,
   BxToolbar,
 } from '@voidbrain/bricks/components';
@@ -25,6 +26,7 @@ import {
   type BoardSide,
   type BoardSurface,
   BOARD_SIDES,
+  WIRE_KINDS,
 } from '@voidbrain/bricks/contract';
 import { padPoint, type Point } from './board-lines';
 import { ZOOMS, ZOOM_START, boardExtent, boardViewBox, type Extent } from './board-view';
@@ -60,6 +62,15 @@ export interface WiringBoardLabels {
   instructions: string;
   readOnlyInstructions: string;
   invalid: string;
+  /** F-090-T02: the legend's name, each kind's words, "to" between a wire's two pads, and the word before a warning. */
+  legend: string;
+  plus: string;
+  ground: string;
+  signal: string;
+  motor: string;
+  unsure: string;
+  to: string;
+  warning: string;
 }
 
 const ENGLISH: WiringBoardLabels = {
@@ -93,6 +104,14 @@ const ENGLISH: WiringBoardLabels = {
     'Arrow keys move a part (Shift: further), Enter on a part edits its label. Enter or Space on a pad picks it, and on a pad of another part wires the two; Escape drops the pick. On the board itself, arrow keys pan. The Wiring list under the board adds and removes pads and wires.',
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid wiring board',
+  legend: 'Kinds of wire',
+  plus: 'Plus',
+  ground: 'Ground',
+  signal: 'Signal and data',
+  motor: 'Motor phase',
+  unsure: 'Not sure',
+  to: 'to',
+  warning: 'Warning',
 };
 
 type Props = BoardSurface['props'];
@@ -142,11 +161,13 @@ let nextWiringId = 0;
  * edits by pointer (drag a part, drag the board to pan, press a pad then another) or by keys, and the Wiring list under
  * the board does every edit with plain form controls. Each edit is a validated `BoardOp` emitted as `changed`.
  * F-090-T01: a part's name stands above its box; a read-only board is as tall as its drawing (an editable one keeps
- * `--bx-board-height`), a finger on it scrolls the page, and it pans sideways only when zoomed in.
+ * `--bx-board-height`), a finger on it scrolls the page, and it pans sideways only when zoomed in. F-090-T02: a wire may
+ * carry a `kind` (each drawn with its own colour and line, named in a legend) and a `warning`, drawn in the danger tone
+ * with a mark and written under the board.
  */
 @Component({
   selector: 'bx-wiring-board',
-  imports: [BxCard, BxButton, BxDisclosure, BxIconButton, BxToolbar],
+  imports: [BxCard, BxButton, BxDisclosure, BxIcon, BxIconButton, BxToolbar],
   template: `
     @let l = words();
     <bx-card [label]="title()">
@@ -162,6 +183,18 @@ let nextWiringId = 0;
           <bx-button size="sm" [disabled]="zoomAt() === 0" (pressed)="zoomBy(-1)">{{ l.zoomOut }}</bx-button>
           <bx-button size="sm" (pressed)="resetView()">{{ l.resetView }}</bx-button>
         </bx-toolbar>
+        @if (legend().length) {
+          <ul class="bx-wiring-board-legend" [attr.aria-label]="l.legend">
+            @for (kind of legend(); track kind) {
+              <li>
+                <svg viewBox="0 0 34 8" aria-hidden="true">
+                  <path class="bx-wiring-board-wire" [attr.data-kind]="kind" d="M0 4H34" />
+                </svg>
+                {{ l[kind] }}
+              </li>
+            }
+          </ul>
+        }
         @if (editing(); as e) {
           <label class="bx-wiring-board-label-edit">
             <span>{{ l.labelField }}</span>
@@ -191,8 +224,22 @@ let nextWiringId = 0;
           (pointerup)="onPointerUp($event)"
           (pointercancel)="onPointerUp($event)"
         >
-          @for (k of wires(); track k.id) {
-            <path class="bx-wiring-board-wire" [attr.data-wire-id]="k.id" [attr.d]="k.d" />
+          @for (k of drawnWires(); track k.id) {
+            <path
+              class="bx-wiring-board-wire"
+              role="img"
+              [attr.data-wire-id]="k.id"
+              [attr.data-kind]="k.kind"
+              [attr.data-warning]="k.warning ? '' : null"
+              [attr.aria-label]="k.name"
+              [attr.d]="k.d"
+            />
+            @if (k.warning) {
+              <g class="bx-wiring-board-warning-mark" aria-hidden="true" [attr.transform]="'translate(' + k.mx + ' ' + k.my + ')'">
+                <path d="M0 -10L10 8H-10Z" />
+                <text y="5" text-anchor="middle">!</text>
+              </g>
+            }
             @if (k.label) {
               <text class="bx-wiring-board-wire-label" [attr.x]="k.mx" [attr.y]="k.my - 6" text-anchor="middle" aria-hidden="true">
                 {{ k.label }}
@@ -242,6 +289,16 @@ let nextWiringId = 0;
           }
         </svg>
         <p class="bx-sr-only" [id]="helpId">{{ b.readOnly ? l.readOnlyInstructions : l.instructions }}</p>
+        @if (warned().length) {
+          <ul class="bx-wiring-board-warnings">
+            @for (k of warned(); track k.id) {
+              <li>
+                <bx-icon name="warning" [label]="l.warning" />
+                <span>{{ k.ends }}: {{ k.warning }}</span>
+              </li>
+            }
+          </ul>
+        }
         <bx-disclosure class="bx-wiring-board-wiring-panel" [summary]="l.wiringList">
           <ul class="bx-wiring-board-wiring-list">
             @for (i of parts(); track i.id) {
@@ -415,6 +472,67 @@ let nextWiringId = 0;
       stroke-width: 2;
       stroke-linecap: round;
     }
+    /* F-090-T02: each kind has its own colour and its own line, so colour is never the only cue. */
+    .bx-wiring-board-wire[data-kind='plus'] {
+      stroke: var(--bx-series-orange);
+      stroke-width: 4;
+    }
+    .bx-wiring-board-wire[data-kind='ground'] {
+      stroke-dasharray: 9 4;
+      stroke-linecap: butt;
+    }
+    .bx-wiring-board-wire[data-kind='signal'] {
+      stroke: var(--bx-series-blue);
+    }
+    .bx-wiring-board-wire[data-kind='motor'] {
+      stroke: var(--bx-series-violet);
+      stroke-width: 2.5;
+      stroke-dasharray: 9 3 2 3;
+      stroke-linecap: butt;
+    }
+    .bx-wiring-board-wire[data-kind='unsure'] {
+      stroke: var(--bx-series-neutral);
+      stroke-dasharray: 0 5;
+    }
+    .bx-wiring-board-wire[data-warning] {
+      stroke: var(--bx-danger);
+      stroke-width: 4;
+    }
+    .bx-wiring-board-warning-mark path {
+      fill: var(--bx-danger);
+      stroke: var(--bx-surface);
+      stroke-width: 2;
+      paint-order: stroke;
+    }
+    .bx-wiring-board-warning-mark text {
+      fill: var(--bx-on-status);
+      font-size: var(--bx-font-size-xs);
+      font-weight: var(--bx-font-weight-medium);
+    }
+    .bx-wiring-board-legend,
+    .bx-wiring-board-warnings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1) var(--bx-space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+    }
+    .bx-wiring-board-legend li,
+    .bx-wiring-board-warnings li {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .bx-wiring-board-legend svg {
+      inline-size: 34px;
+      block-size: 8px;
+    }
+    .bx-wiring-board-warnings bx-icon {
+      flex: none;
+      color: var(--bx-danger);
+    }
     .bx-wiring-board-pad circle {
       fill: var(--bx-surface);
       stroke: var(--bx-text);
@@ -572,16 +690,42 @@ export class BxWiringBoard {
       const z = padPoint(to, k.toPad!)!;
       const oa = OUT[from.pads!.find((p) => p.id === k.fromPad)!.side];
       const oz = OUT[to.pads!.find((p) => p.id === k.toPad)!.side];
-      const padName = (i: BoardItem, id: string) => i.pads!.find((p) => p.id === id)!.label;
+      const l = this.words();
+      const end = (i: BoardItem, id: string) =>
+        `${i.label || i.id} ${i.pads!.find((p) => p.id === id)!.label}`;
+      const [first, last] = [end(from, k.fromPad!), end(to, k.toPad!)];
+      const kind = k.kind ?? null;
+      // The words after a wire's two ends: its label, what it carries, what is wrong with it.
+      const about =
+        [k.label, kind && l[kind].charAt(0).toLowerCase() + l[kind].slice(1)]
+          .filter(Boolean)
+          .map((word, n) => `${n ? ', ' : ': '}${word}`)
+          .join('') + (k.warning ? `. ${l.warning}: ${k.warning}` : '');
       return {
+        kind,
+        warning: k.warning ?? '',
+        ends: `${first} ${l.to} ${last}`,
+        name: `${first} ${l.to} ${last}${about}`,
         id: k.id,
         label: k.label ?? '',
         d: `M${a.x} ${a.y} C${a.x + oa.x * LEAD} ${a.y + oa.y * LEAD} ${z.x + oz.x * LEAD} ${z.y + oz.y * LEAD} ${z.x} ${z.y}`,
         mx: (a.x + z.x) / 2,
         my: (a.y + z.y) / 2,
-        text: `${from.label || from.id} ${padName(from, k.fromPad!)} → ${to.label || to.id} ${padName(to, k.toPad!)}${k.label ? `: ${k.label}` : ''}`,
+        text: `${first} → ${last}${about}`,
       };
     });
+  });
+
+  protected readonly warned = computed(() => this.wires().filter((k) => k.warning));
+  /** The wires as drawn: one with a warning lies over the others. */
+  protected readonly drawnWires = computed(() => [
+    ...this.wires().filter((k) => !k.warning),
+    ...this.warned(),
+  ]);
+  /** The kinds the board has, in the contract's order. */
+  protected readonly legend = computed(() => {
+    const kinds = new Set(this.wires().map((k) => k.kind));
+    return WIRE_KINDS.filter((kind) => kinds.has(kind));
   });
 
   private drag: {
