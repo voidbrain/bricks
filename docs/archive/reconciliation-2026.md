@@ -272,6 +272,14 @@ Merge train #598: #597, #568, merged together from main and tested by one CI run
 
 Merge train #605: #599, #591, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
 
+## 2026-12-22 — closing sweep #611, main `3beb3c0`
+
+Closing sweep ([#611](https://github.com/voidbrain/bricks/pull/611)). Merged since `1d3ba61`, each on green PR CI: #570, #559, #560, #555, #576, #584, #574, #503, #594, #593, #592, #595 and #597, #568, #599, #591, with the trains #578, #579, #585, #587, #590, #598 and #605 (a train is named here, its PRs in their own records). Main's own CI failed on five pushes of 2026-12-21 (1d3ba61e, 274351cc, 3d695870, cefe6061, 55fc8589): browser tests that load all themes on one page failed, most at their time limit (F-033-T08, F-033-T09, F-051-T01, F-047-T01, F-003-T09, F-006-T22), all B-084's.
+
+26 steps closed (the planned B-079-T01 among them, done by #480), 23 kept implemented, each with its reason in the step. New evidence against the sweep of 2026-12-21: 𖣂 NERV's side-by-side pictures of Bricks 0.39.0 with the approved River mock, looked at again here, close the calendar, tick, rail, card and Stack steps; for five others the earlier "visual" reason did not match their acceptance. Kept: what open #603 and draft #607 replace, open bugs (B-072, B-076, B-091), tests that wait for B-084, and parts not yet shown. F-017-T28 is untouched: its code and its record are in open #436.
+
+Checked again the same day against main `054ae9a7` (#614, the river with its landing board): all 26 stay closed. Each step's tests are still in the code and passed, all eight browser jobs, on #614's run 51073733263, whose tree is main's; main's own run therefore skipped them. What #614 moved is not in a closed step's acceptance: the Stack toggle is still one per batch, now on the title line (F-033-T31), and the Landing zone's trains keep both meters (F-033-T40). #603 and #607 are now in main through #614, so the steps kept open for them wait for the next sweep.
+
 ## 2026-12-22 — merge train #612
 
 Merge train #612: #526, #421, #556, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

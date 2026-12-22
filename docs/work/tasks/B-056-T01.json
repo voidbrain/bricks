@@ -4,12 +4,13 @@
   "parent": "B-056",
   "title": "bx-river draws NERV's River as fast as 0.31.0 did",
   "goal": "bx-river draws NERV's River as fast as 0.31.0 did",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A spec committed failing first that times routeLines (or a river open) on a river of 0.32.0's shape (queue heads under the now line, past rows, flow rows, a time rail) within a bound near 0.31.0's; NERV's test/workshop-river-budget.browser.mjs passes on the release (River within twice the Timeline plus 50 ms)",
     "2026-12-13 (Queue A, river mock 2): implemented, specs committed failing first (river-lines.spec.ts: a route across a full-width text within 1.5 times the time without it, 0.32.0 2.5 times; river.spec.ts: equal inputs keep the routed lines). Cause, profiled on NERV's queue-a/batch-57 build: the pool head (.bx-rv-pool-head) runs across the river, so every band-to-pool route crossed it and A* searched the whole grid (about 14 000 states per line, 140 ms per routing), and NERV sets equal inputs again once the River is open, so it routed twice. Fix: the A* estimate counts the full-width texts between a point and the end; measure() keeps its lines for equal inputs; rowsOf takes each box once; a typed-array heap. Routes identical to 0.32.0 on NERV's captured River inputs. NERV's budget test on the same machine: 0.32.0 about 420 ms, this fix about 210 ms (budget about 215 to 230 ms), 0.31.0 about 160 ms; routing now about 30 ms (0.31.0 43 ms), the rest is layout and change detection of 0.32.0's new rows. No release (owner OK).",
     "2026-12-14, kept implemented (closing sweep): CI needed a rerun or had a failed run on #311 (flake history, not proof); UI against an approved mock/visual: no accepted screenshot comparison recorded",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #311 merged 2026-12-13; released in Bricks v0.33.0 (Release run 49183276673), so also in 0.40.0. The two B-056 specs (river-lines.spec.ts, river.spec.ts) are in the code and pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). The last part was NERV's test/workshop-river-budget.browser.mjs: it passes since 0.33.0 (recorded in 𖣂 NERV:F-181-T33, closed 2026-12-21). A speed check, not a visual one; windowing is B-056-T02"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "2 h agent",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -45,6 +46,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

@@ -4,10 +4,11 @@
   "parent": "B-080",
   "title": "A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job",
   "goal": "A merge train takes 60-75 min (2 h+ on a busy runner) because the browser suite runs in one job",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The browser suite runs in 3-4 parallel shard jobs, each with its own report and trace on failure; a required 'check' still reports one result for branch protection (a final job needing all shards); main's run time measured before and after (target ~25 min); a time limit per shard about 1.5x its slowest run (with B-079); the same tests run.",
-    "2026-12-21 (closing sweep): status reconciled to implemented: #480 merged (four browser shards, one required check); B-080-T02 (#501) took it to seven shards, longest browser job 16 min in the last 22 main runs; the per-shard time limit (with B-079) is not shown yet"
+    "2026-12-21 (closing sweep): status reconciled to implemented: #480 merged (four browser shards, one required check); B-080-T02 (#501) took it to seven shards, longest browser job 16 min in the last 22 main runs; the per-shard time limit (with B-079) is not shown yet",
+    "2026-12-22, closed (closing sweep): #480 merged 2026-12-17: the suite runs in parallel jobs (four shards, seven since B-080-T02), each with its report and traces on failure, one required check, and a 40 min limit per shard (about 1.5 times 16 to 26 min). Before: 60 to 75 min in one job; after: the longest browser job of main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs) took 16 min. That run's 68 min were waiting for runners, which this step does not cover (B-084)"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "2.5 h agent",
     "basis": "Estimated 2026-12-17 at agent speed. Not a measurement.",
     "reviewed": "2026-12-17",
-    "agentHours": 2.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
