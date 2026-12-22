@@ -107,13 +107,13 @@ describe('bx-icon-button', () => {
   });
 
   // F-006-T25 review (2026-12-17): a touch that becomes a scroll or a long press ends in pointercancel and no click;
-  // the button must not stay deaf to focus, nor toggle its tooltip on the next keyboard press.
-  it('a cancelled tap leaves focus opening the tooltip, and a key press after it does not toggle it', async () => {
+  // the button must not stay deaf to keyboard focus, nor toggle its tooltip on the next keyboard press.
+  it('a cancelled tap leaves keyboard focus opening the tooltip, and a key press after it does not toggle it', async () => {
     const { fixture, button, tip } = await render();
     const b = button('plain');
     b.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
     b.dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }));
-    b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    b.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
     await fixture.whenStable();
     expect(tip('plain').hasAttribute('hidden')).toBe(false);
     b.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
@@ -123,13 +123,36 @@ describe('bx-icon-button', () => {
     expect(tip('plain').hasAttribute('hidden')).toBe(false);
   });
 
-  it('a mouse click leaves the hover tooltip open', async () => {
+  // A finger never hovers: on Linux and Windows the browser reports the real cursor, elsewhere, right after a tap.
+  it('a mouse leave after a tap keeps the tapped tooltip open; after a hover it closes it', async () => {
+    const { fixture, el, button, tip } = await render();
+    const host = el.querySelector('#plain') as HTMLElement;
+    const b = button('plain');
+    b.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    b.click();
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(false);
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(tip('plain').hasAttribute('hidden')).toBe(true);
+  });
+
+  it('a mouse click leaves the hover tooltip open, and its press is not cancelled', async () => {
     const { fixture, el, button, tip } = await render();
     const host = el.querySelector('#plain') as HTMLElement;
     host.dispatchEvent(new MouseEvent('mouseenter'));
-    button('plain').dispatchEvent(
-      new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true }),
-    );
+    const press = new PointerEvent('pointerdown', {
+      pointerType: 'mouse',
+      bubbles: true,
+      cancelable: true,
+    });
+    button('plain').dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
     button('plain').click();
     await fixture.whenStable();
     expect(tip('plain').hasAttribute('hidden')).toBe(false);
