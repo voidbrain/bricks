@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { landingArrows } from './landing-arrows';
 import { BxLandingBoard, type LandingLander } from './landing-board';
 import { BxRiver, type RiverTrain } from './river';
+import type { RiverReturn } from './river-returns';
 
 // F-033-T43, reworked by F-033-T49 to the layout the owner approved 2026-12-22: one lander card per repository, its
 // trains stacked above it, arrows up from the river's own queue columns.
@@ -166,8 +167,8 @@ describe('BxLandingBoard', () => {
 @Component({
   imports: [BxLandingBoard, BxRiver],
   template: `
-    <bx-river [queues]="queues" [batches]="[]" [trains]="trains()" nowLabel="now">
-      <bx-landing-board bx-river-landing [landers]="landers()" />
+    <bx-river [queues]="queues" [batches]="[]" [trains]="trains()" [returns]="returns()" nowLabel="now">
+      <bx-landing-board bx-river-landing [landers]="landers()" [stacked]="stacked()" />
     </bx-river>
   `,
 })
@@ -175,6 +176,8 @@ class RiverHost {
   readonly queues = ['Queue A', { name: 'Queue B', start: 'tomorrow' }, 'Queue C', 'Queue D'];
   readonly trains = signal<readonly RiverTrain[]>([train('t1', 'Train 1')]);
   readonly landers = signal(landers);
+  readonly returns = signal<readonly RiverReturn[]>([]);
+  readonly stacked = signal(true);
 }
 
 // F-033-T49: the board replaces the river's Landing zone, and stands between the past and the now line.
@@ -205,6 +208,34 @@ describe('BxLandingBoard in a river (F-033-T49)', () => {
     f.detectChanges();
     expect(el.querySelector('[data-zone="landing"]')).not.toBeNull();
     expect(getComputedStyle(slot()).display).toBe('none');
+  });
+
+  // F-033-T55 (approved by the owner 2026-12-22).
+  it('says on a card who fixes what went back, and that nobody does, with a dashed chip and no line', () => {
+    const f = TestBed.createComponent(RiverHost);
+    f.componentInstance.returns.set([
+      { kind: 'fix', what: '#8', from: { id: 'red', label: 'repo-red' } },
+      {
+        kind: 'fix',
+        what: '#2',
+        from: { id: 't3', label: 'Train 3' },
+        to: { id: 'x', label: 'B·7' },
+      },
+    ]);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    const said = (card: string) =>
+      [...el.querySelectorAll(`${card} .bx-lb-return`)].map((p) => [
+        words(p),
+        p.classList.contains('bx-sr-only'),
+      ]);
+    expect(said('[data-lander-id="red"]')).toEqual([['#8 sent back · nobody on it', false]]);
+    // B·7 is not in the river: no line, so the words show.
+    expect(said('[data-train-id="t3"]')).toEqual([['#2 fixed in B·7', false]]);
+    f.componentInstance.stacked.set(false);
+    f.detectChanges();
+    const chips = [...el.querySelectorAll('[data-lander-id="red"] .bx-lb-chip')];
+    expect(chips.map((c) => c.hasAttribute('data-nobody'))).toEqual([false, true]);
   });
 
   it('says "fed by" to a screen reader only where the arrows show it', () => {

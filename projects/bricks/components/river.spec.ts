@@ -1725,6 +1725,35 @@ describe('BxRiver past by train (F-033-T19)', () => {
     );
   });
 
+  // F-033-T55 (approved by the owner 2026-12-22).
+  it('says on a batch what came back to it, and on the batch left what went on', () => {
+    const { el } = make({
+      batches,
+      returns: [
+        {
+          kind: 'fix',
+          what: '#507',
+          mark: '●',
+          from: { id: 't1', label: 'Train #512' },
+          to: { id: 'b1', label: 'B' },
+        },
+        {
+          kind: 'carry',
+          what: 'S-5',
+          from: { id: 'b1', label: 'B·2' },
+          to: { id: 'b-9', label: 'B·9' },
+        },
+      ],
+    });
+    const notes = [...el.querySelectorAll('[data-batch-id="b1"] .bx-bb-return')];
+    expect(notes.map(flat)).toEqual(['↩ fixing ● #507', '↩ S-5 carried to B·9']);
+    expect(notes.map((n) => n.getAttribute('data-kind'))).toEqual(['fix', 'carry']);
+    expect(notes[0]!.querySelectorAll('[aria-hidden="true"]').length).toBe(2);
+    // B·9 is not in the river: no line, so the words show.
+    expect(notes[1]!.classList.contains('bx-sr-only')).toBe(false);
+    expect(el.querySelector('.bx-rv-return')).toBeNull();
+  });
+
   // Owner, 2026-12-22: "if train is project related should have icon too, like landers".
   it("puts a train's project mark before its name, landed or landing, its name for a screen reader", () => {
     const marked = [
