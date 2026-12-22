@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { THEMES } from '../projects/bricks/themes/themes';
+import { LAYOUT_THEMES } from './layout-themes';
 
 test.describe('bx-work-graph area folds (F-017-T28)', () => {
   test('an area folds into one head that keeps its steps counted and opens again, by click and keyboard', async ({
@@ -31,10 +31,10 @@ test.describe('bx-work-graph area folds (F-017-T28)', () => {
     await expect(demo.locator('.bx-wg-node[data-node-id="A-01"] .bx-wg-title')).toBeFocused();
   });
 
-  test("the host's Collapse all folds every area and Expand all opens them, no step hidden; axe in every theme", async ({
+  test("the host's Collapse all folds every area and Expand all opens them, no step hidden; axe in every layout theme", async ({
     page,
   }) => {
-    for (const theme of THEMES) {
+    for (const theme of LAYOUT_THEMES) {
       await page.goto(`/?theme=${theme}`);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="work-graph-areas"]`,
