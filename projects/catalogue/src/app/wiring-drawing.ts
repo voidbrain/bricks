@@ -167,7 +167,7 @@ export function wiringWarning(title: string) {
         fromPad: 'plus',
         toPad: 'minus',
         kind: 'plus' as const,
-        warning: 'Plus goes to ground: a short circuit if soldered',
+        warning: 'Plus may go to ground here: check before soldering, it could be a short circuit',
       },
       { ...wire, id: 'data', fromPad: 'data', toPad: 'data', kind: 'signal' as const },
     ],
