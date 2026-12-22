@@ -11,6 +11,7 @@ import { CatalogueState } from '../catalogue-state';
   template: `
     <h3>River</h3>
     <bx-river
+      [allLines]="true"
       data-testid="river"
       [queues]="['Queue A', 'Queue B']"
       [batches]="s.riverBatches"
@@ -41,6 +42,7 @@ import { CatalogueState } from '../catalogue-state';
     <p class="hint" data-testid="river-events">{{ s.riverEvent() || 'no event yet' }}</p>
     <h4>A queue that starts later, stacked on demand</h4>
     <bx-river
+      [allLines]="true"
       data-testid="river-queues"
       [queues]="['Queue A', { name: 'Queue C', start: 'starts tomorrow 01:00' }]"
       [batches]="s.riverQueueBatches"
