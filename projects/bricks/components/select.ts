@@ -86,7 +86,7 @@ function optionKey(value: SelectValue | undefined): string {
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
-      min-block-size: 36px;
+      block-size: 36px;
       padding: var(--bx-control-padding);
       border: var(--bx-line-width) solid var(--bx-control-border);
       border-radius: var(--bx-control-radius);

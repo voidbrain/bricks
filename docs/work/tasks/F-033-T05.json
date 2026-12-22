@@ -12,7 +12,8 @@
     "Every theme and mode, axe clean, reduced motion, 320 px (the outside column folds under the queues on a phone); CHANGELOG; a minor release after the owner's OK",
     "2026-12-11 (𖣂 NERV F-181-T12, river v2): the outside column is replaced by the bottom pool of F-033-T08: lines to a step in no batch end at its pool chip there; build this step after F-033-T08 and drop the outside column input",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: phone; UI against an approved mock/visual: no accepted screenshot comparison recorded",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, kept implemented (closing sweep): the lines change with open #603 (new gutters, landing arrows); compare them with the mock on the release that carries it"
   ],
   "dependsOn": [
     "F-033-T08"
@@ -65,6 +66,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-006-T27",
+  "parent": "F-006",
+  "title": "Compact bx-card that stretches to its row, and a 44 px bx-button for touch",
+  "goal": "Compact bx-card that stretches to its row, and a 44 px bx-button for touch",
+  "status": "planned",
+  "acceptance": [
+    "Compact: `bx-card` takes a compact size: heading, meta and body with small padding, so a card with a heading and badge, two lines of text and a row of `sm` buttons is about 118 px high in the Plain theme (226 px today), without the page setting card tokens",
+    "Stretch: cards in one grid row have the same height, set by the tallest, with a last row (buttons) at the bottom; today `fill` needs a fixed height and collapses to its border in an automatic grid row (measured in the drawing of nerv:F-265)",
+    "Touch: `bx-button` offers a 44 px high target for phones (`md` is 36 px, `sm` 24 px)",
+    "Every theme and mode, 320 px without overflow, long Italian words wrap; a card without the new inputs looks as before (existing tests unchanged); catalogue examples, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/card.ts",
+    "projects/bricks/components/button.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Two components read for this step. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 616,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

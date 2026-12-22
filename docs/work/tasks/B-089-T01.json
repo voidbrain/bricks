@@ -4,10 +4,11 @@
   "parent": "B-089",
   "title": "Remove the unused @angular/router dependency",
   "goal": "Remove the unused @angular/router dependency",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "@angular/router removed from package.json and package-lock.json; npm ci, build, npm test and test:browser pass",
-    "2026-12-21: implemented for queue branch queue/q3-b30 (job worktree commits: failing test first 83f36786, then the removal; pushed by NERV, PR number to be named once opened). The router is gone from package.json and package-lock.json, and tools/root-manifest.test.mjs fails if either names it again; npm ci --offline --ignore-scripts passes on the new lockfile. Open: build, npm test and test:browser were not run, because the Angular CLI cannot read its global config in the job sandbox and browser tests run in CI only; the PR's CI runs all three."
+    "2026-12-21: implemented for queue branch queue/q3-b30 (job worktree commits: failing test first 83f36786, then the removal; pushed by NERV, PR number to be named once opened). The router is gone from package.json and package-lock.json, and tools/root-manifest.test.mjs fails if either names it again; npm ci --offline --ignore-scripts passes on the new lockfile. Open: build, npm test and test:browser were not run, because the Angular CLI cannot read its global config in the job sandbox and browser tests run in CI only; the PR's CI runs all three.",
+    "2026-12-22, closed (closing sweep): #592 merged 2026-12-22, in 0.40.0. package.json and package-lock.json do not name @angular/router and tools/root-manifest.test.mjs keeps it so; the build, unit and browser runs that were open pass: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs)"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-21 at agent speed. Not a measurement.",
     "reviewed": "2026-12-21",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -39,6 +40,10 @@
     {
       "pr": 592,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

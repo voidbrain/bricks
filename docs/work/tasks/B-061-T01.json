@@ -4,11 +4,12 @@
   "parent": "B-061",
   "title": "One rail label when now and a band's start coincide",
   "goal": "One rail label when now and a band's start coincide",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "One rail label when the now time and the first later row's time coincide; spec failing first",
     "2026-12-14: implemented, specs first (batch-band, step-card and river specs; e2e 'river as the mock, second look' in every theme with axe). Catalogue River mock sample shows it; screenshots beside mock2-1440.png in NERV:F-181-T45. Waits on the next release after the owner's OK.",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #382 merged 2026-12-17; released in Bricks v0.37.0 (Release run 50487725378), so also in 0.40.0. The B-061 spec (river.spec.ts) passes: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). 𖣂 NERV's side by side with the approved mock on Bricks 0.39.0 (NERV docs/design/river-v2/side-by-side-2026-12-21-sweep-en-dark-1440.png beside mock2-1440.png), looked at again in this sweep: the rail reads 11:00 once beside the running bands"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -40,6 +41,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
