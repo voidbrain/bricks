@@ -53,9 +53,10 @@ export function passedInFull(run, jobs, { head, repo }) {
 }
 
 /**
- * What the checked-out merge commit changes on its first parent (both names of a rename), and the merged head when
- * the merge has exactly its tree. Then every main the head was tested with is already in it, so its pull request run
- * tested this tree too. Not a merge: nothing is known.
+ * What the checked-out merge commit changes on its first parent (both names of a rename), and the merged head when its
+ * pull request run tested this very tree: the merge has exactly the head's tree, and the main it landed on is an
+ * ancestor of the head. Without the second, the run may have tested the head with a change main took back since. Not a
+ * merge: nothing is known.
  */
 export function readChange(cwd = process.cwd()) {
   const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -64,7 +65,8 @@ export function readChange(cwd = process.cwd()) {
   const [, head] = parents;
   const files = git('diff', '--name-only', '--no-renames', '-z', parents[0], 'HEAD').split('\0').filter(Boolean);
   const same = git('rev-parse', 'HEAD^{tree}') === git('rev-parse', `${head}^{tree}`);
-  return { files, mergedHead: same ? head : null };
+  const holdsMain = git('merge-base', parents[0], head).trim() === parents[0];
+  return { files, mergedHead: same && holdsMain ? head : null };
 }
 
 /** The full run that passed `head`, or null. */
