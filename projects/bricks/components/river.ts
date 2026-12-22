@@ -115,6 +115,10 @@ export interface RiverBatch extends BatchBandItem {
   readonly start?: number;
   /** F-033-T20: the day it starts, in the host's words ("Fri 12"): a day line across the queues where it changes. */
   readonly day?: string;
+  /** B-106-T03: why it waits on each batch or step of `dependsOn`, by id, in the host's words: shown at the line. */
+  readonly needReasons?: Readonly<Record<string, string>>;
+  /** B-106-T03: what its start waits for ("starts when Q-01·14 ends"): shown at the line from its queue's batch before. */
+  readonly startReason?: string;
 }
 
 /** A check's state, said in words (F-033-T07). */
@@ -245,6 +249,8 @@ export interface RiverPoolStep {
   readonly owner?: boolean | OwnerKind;
   /** Batches or pool steps it needs: a line to it ends at its chip. */
   readonly dependsOn?: readonly string[];
+  /** B-106-T03: as a batch's. */
+  readonly needReasons?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -425,6 +431,8 @@ export interface RiverLabels {
   /** Each dependency line's name: "{lineFrom} {from} {lineTo} {to}" (B-040). */
   readonly lineFrom: string;
   readonly lineTo: string;
+  /** B-106-T03: at a line pointed at, when the host gives no reason for it. */
+  readonly noReason: string;
 }
 
 const DEFAULT_LABELS: RiverLabels = {
@@ -491,6 +499,7 @@ const DEFAULT_LABELS: RiverLabels = {
   plan: 'Plan',
   lineFrom: 'Line from',
   lineTo: 'to',
+  noReason: 'no reason given',
 };
 
 /** F-033-T20: a row of bands beside the time rail: its time words, the day line before it, its bands. */
@@ -728,7 +737,9 @@ export function riverAllLinks(
         [attr.data-needs]="joins() ? (allLines() ? 'all' : 'some') : null"
         [attr.data-phone-board]="phoneBoard() ? '' : null"
         (pointerover)="pointAt($event)"
-        (pointerleave)="pointed.set(null)"
+        (pointermove)="overLines($event)"
+        (pointerleave)="pointed.set(null); offLines()"
+        (keydown.escape)="tipAt.set(null)"
         (focusin)="focusAt($event.target)"
         (focusout)="focusAt($event.relatedTarget)"
       >
@@ -994,11 +1005,7 @@ export function riverAllLinks(
           }
           </div>
         }
-        <svg
-          class="bx-rv-lines"
-          (pointermove)="overLines($event)"
-          (pointerleave)="lineAt.set('')"
-        >
+        <svg class="bx-rv-lines">
           <svg:g
             bxDependencyLines
             [lines]="shownPaths()"
@@ -1036,9 +1043,10 @@ export function riverAllLinks(
           <!-- F-033-T55: the words at both ends say it to a screen reader. -->
           <svg class="bx-rv-lines bx-rv-returns" aria-hidden="true">
             @for (l of returnPaths(); track l.key) {
-              <svg:g class="bx-rv-return" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
+              <svg:g class="bx-rv-return" [attr.data-line]="lineId(l)" [attr.data-lit]="backLit(l) ? '' : null" [attr.data-quiet]="backQuiet(l) ? '' : null" [attr.data-kind]="l.kind" [attr.data-from]="l.from" [attr.data-to]="l.to">
                 <svg:path class="bx-rv-return-edge" [attr.d]="l.d" />
                 <svg:path class="bx-rv-return-line" [attr.d]="l.d" />
+                <svg:path class="bx-rv-return-hit" [attr.d]="l.d" />
               </svg:g>
             }
             @for (l of returnPaths(); track l.key) {
@@ -1051,6 +1059,14 @@ export function riverAllLinks(
               </svg:g>
             }
           </svg>
+        }
+        @if (tipRows().length) {
+          <!-- B-106-T03: a line's name says its reason to a screen reader. -->
+          <div class="bx-rv-tip" popover="manual" aria-hidden="true" #tip>
+            @for (why of tipRows(); track why) {
+              <span>{{ why }}</span>
+            }
+          </div>
         }
       </div>
       </div>
@@ -1171,6 +1187,9 @@ export function riverAllLinks(
         (stepOpen)="stepOpen.emit($event)"
       />
       <ng-container *ngTemplateOutlet="change; context: { $implicit: b.id }" />
+      @for (why of cardReasons().get(b.id); track $index) {
+        <p class="bx-sr-only bx-rv-card-why">{{ why }}</p>
+      }
     </ng-template>
     <ng-template #chip let-s let-pooled="pooled" let-flow="flow">
       <button
@@ -1947,6 +1966,42 @@ export function riverAllLinks(
       stroke-width: calc(var(--bx-line-width) * 2);
       stroke-dasharray: var(--bx-rv-return-dash);
     }
+    /* B-106-T03: as wide as a dependency line's; the cards keep their own presses, as a line only touches their edge. */
+    .bx-rv-return-hit {
+      stroke: transparent;
+      stroke-width: 12;
+      pointer-events: stroke;
+    }
+    .bx-rv-return[data-lit] .bx-rv-return-line {
+      stroke-width: calc(var(--bx-line-width) * 3);
+    }
+    /* In the browser's top layer: no scroll area cuts it. It never stands between the pointer and the river. */
+    .bx-rv-tip {
+      position: fixed;
+      inset: auto;
+      box-sizing: border-box;
+      inline-size: max-content;
+      max-inline-size: min(22rem, calc(100vw - 2 * var(--bx-space-2)));
+      margin: 0;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: 0;
+      border-radius: var(--bx-control-radius);
+      background: var(--bx-text);
+      color: var(--bx-surface);
+      font-size: var(--bx-font-size-sm);
+      line-height: var(--bx-line-height-tight);
+      pointer-events: none;
+    }
+    .bx-rv-tip > span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
+    }
+    .bx-rv-tip > span + span {
+      margin-block-start: var(--bx-space-1);
+    }
     .bx-rv-return[data-kind='carry'] .bx-rv-return-line {
       stroke-linecap: round;
     }
@@ -2546,7 +2601,7 @@ export class BxRiver {
   /** The card an event is on, null beside every card; undefined on a line, which keeps the card it is drawn for. */
   private cardAt(target: EventTarget | null): string | null | undefined {
     const at = target instanceof Element && this.host.contains(target) ? target : null;
-    if (at?.closest('.bx-wg-line')) return undefined;
+    if (at?.closest('[data-line]')) return undefined;
     const card = at?.closest('[data-batch-id], [data-pool-step]');
     return card?.getAttribute('data-batch-id') ?? card?.getAttribute('data-pool-step') ?? null;
   }
@@ -2559,20 +2614,87 @@ export class BxRiver {
     if (id !== undefined) this.focused.set(id);
     const line = target instanceof Element ? target.closest('.bx-wg-line') : null;
     this.lineFocused.set(line?.getAttribute('data-line') ?? '');
+    // The keyboard's: at the middle of the line. A press focuses a line too, but there the pointer has the tip.
+    const way = line?.querySelector<SVGPathElement>('.bx-wg-edge');
+    const at = way?.getScreenCTM?.();
+    if (!line?.matches(':focus-visible') || !way || !at) {
+      if (!this.lineAt()) this.tipAt.set(null);
+      return;
+    }
+    const p = way.getPointAtLength(way.getTotalLength() / 2).matrixTransform(at);
+    this.tipAt.set({ x: p.x, y: p.y });
   }
   /** B-106: the lines under the pointer, one per row: where they share a way, all of them. */
-  protected readonly lineAt = signal('');
+  private readonly lineAt = signal('');
   private readonly lineFocused = signal('');
   /** Where two lines cross, the one on top. */
   protected overLines(event: PointerEvent): void {
     if (event.pointerType === 'touch') return;
+    if (!(event.target instanceof Element && event.target.closest('[data-line]'))) {
+      this.offLines();
+      return;
+    }
     const lines = document
       .elementsFromPoint(event.clientX, event.clientY)
-      .flatMap((e) => (this.host.contains(e) ? (e.closest('.bx-wg-line') ?? []) : []))
+      .flatMap((e) => (this.host.contains(e) ? (e.closest('[data-line]') ?? []) : []))
       .map((l) => l.getAttribute('data-line')!);
-    const own = lines.filter((l) => l.split('->')[0] === lines[0]!.split('->')[0]);
-    this.lineAt.set([...new Set(own)].join('\n'));
+    const whys = this.lineWhys();
+    const way = whys.get(lines[0] ?? '')?.way;
+    this.lineAt.set([...new Set(lines.filter((l) => whys.get(l)?.way === way))].join('\n'));
+    this.tipAt.set({ x: event.clientX, y: event.clientY });
   }
+  protected offLines(): void {
+    if (!this.lineAt()) return;
+    this.lineAt.set('');
+    this.tipAt.set(null);
+  }
+  protected lineId(l: LineEnds): string {
+    return l.key === undefined ? `${l.from}->${l.to}` : `back ${l.key}`;
+  }
+  /** B-106-T03: set by the `bx-landing-board` in the slot: its arrows, by the id each has as `data-line`. */
+  readonly boardLines = signal<ReadonlyMap<string, LineWhy>>(new Map());
+  /** B-106-T03: each line's reason, and the way it shares with others until they split. */
+  private readonly lineWhys = computed(() => {
+    const out = new Map<string, LineWhy>(this.boardLines());
+    for (const l of [...this.paths(), ...this.needPaths().flatMap((n) => n.lines)])
+      out.set(this.lineId(l), { way: `${l.kind === 'queue'}>${l.from}`, reason: l.reason });
+    for (const l of this.returnPaths()) {
+      const r = this.returns()[l.key];
+      out.set(this.lineId(l), { way: `back>${l.from}>${r?.what}`, reason: r?.reason });
+    }
+    return out;
+  });
+  /** B-106-T03: where the tip stands: at the pointer, or on the line that has the keyboard's focus. */
+  protected readonly tipAt = signal<{ readonly x: number; readonly y: number } | null>(null);
+  protected readonly tipRows = computed(() => {
+    if (!this.tipAt()) return [];
+    const whys = this.lineWhys();
+    const at = (this.lineAt() || this.lineFocused()).split('\n').filter((id) => whys.has(id));
+    return [...new Set(at.map((id) => whys.get(id)?.reason?.trim() || this.words().noReason))];
+  });
+  private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
+  /** Beside the pointer, below it where there is room, inside the window. */
+  private placeTip(): void {
+    const at = this.tipAt();
+    const tip = this.tip()?.nativeElement;
+    if (!at || !tip) return;
+    if (!tip.matches(':popover-open')) tip.showPopover();
+    const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+    const below = at.y + 16;
+    tip.style.left = `${Math.max(4, Math.min(at.x + 12, innerWidth - w - 4))}px`;
+    tip.style.top = `${below + h > innerHeight - 4 ? Math.max(4, at.y - h - 8) : below}px`;
+  }
+  /** B-106-T03: the reasons of the lines that end at a card, read out after it. */
+  protected readonly cardReasons = computed(() => {
+    const out = new Map<string, string[]>();
+    const add = (to: string, why?: string) => {
+      if (why) out.set(to, [...new Set([...(out.get(to) ?? []), why])]);
+    };
+    for (const l of [...this.paths(), ...this.needPaths().flatMap((n) => n.lines)])
+      add(l.to, l.reason);
+    for (const r of this.returns()) if (r.to) add(r.to.id, r.reason);
+    return out;
+  });
   /**
    * B-106: the lines looked at: those under the pointer, of the card under it, then the same for the focus, then the
    * picked card's. Null with none: no line steps back.
@@ -2585,9 +2707,16 @@ export class BxRiver {
     ];
     const lines = (keys: string) => {
       const set = new Set(keys.split('\n'));
-      return (l: LineEnds) => set.has(`${l.from}->${l.to}`);
+      return (l: LineEnds) => set.has(this.lineId(l));
     };
     const card = (id: string | null) => (l: LineEnds) => l.from === id || l.to === id;
+    // An arrow of the landing board: every line of the river steps back.
+    if (
+      this.lineAt()
+        .split('\n')
+        .some((id) => this.boardLines().has(id))
+    )
+      return () => false;
     return (
       [
         lines(this.lineAt()),
@@ -2611,6 +2740,15 @@ export class BxRiver {
   );
   protected backQuiet(l: LineEnds): boolean {
     return this.looked(l).quiet;
+  }
+  protected backLit(l: LineEnds): boolean {
+    return this.looked(l).lit;
+  }
+  /** B-106-T03: for the landing board's arrows: whether this one is pointed at, or another line is. */
+  arrowLook(id: string): 'lit' | 'quiet' | null {
+    const at = this.lineAt();
+    if (!at) return null;
+    return at.split('\n').includes(id) ? 'lit' : 'quiet';
   }
   /** B-106: a queue's colour, 1 to 4, and whether its dash is the longer one. */
   protected colourOf(queue: string): { readonly colour: number; readonly long: boolean } {
@@ -2812,6 +2950,10 @@ export class BxRiver {
         this.unrouted.set(d?.unrouted ?? '');
       },
     });
+    afterRenderEffect(() => {
+      this.tipRows();
+      this.placeTip();
+    });
     // B-096: each render, before it is painted.
     afterEveryRender({ mixedReadWrite: () => this.keepPlace() });
     // F-033-T11: new content or width may move the now line out of view (or back).
@@ -2931,6 +3073,7 @@ export class BxRiver {
   }
 
   protected scrolled(): void {
+    this.offLines();
     const top = this.scrollArea()?.nativeElement.scrollTop ?? 0;
     const from = this.held;
     if (Math.abs(top - from) >= 1) {
@@ -3117,6 +3260,7 @@ export class BxRiver {
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
     const key = JSON.stringify([
       shown,
+      [...shown, ...needs].map((l) => this.reasonOf(l)),
       [...boxes],
       gutters,
       bounds,
@@ -3139,6 +3283,7 @@ export class BxRiver {
           d,
           kind: l.kind,
           role: l.kind === 'waits' ? 'waits' : l.kind === 'queue' ? null : 'needs',
+          reason: this.reasonOf(l),
         },
       ];
     });
@@ -3211,6 +3356,12 @@ export class BxRiver {
     readonly ways: readonly (readonly LinePoint[] | null)[];
   } | null = null;
 
+  private reasonOf(l: RiverLink): string | undefined {
+    const to: Pick<RiverBatch, 'startReason' | 'needReasons'> | undefined =
+      this.batches().find((b) => b.id === l.to) ?? this.poolSteps().find((s) => s.id === l.to);
+    return l.kind === 'queue' ? to?.startReason : to?.needReasons?.[l.from];
+  }
+
   /** B-106: the lines of one batch waited for, together: its ring, its splits, and what each reaches. */
   private needsOn(
     needs: readonly RiverLink[],
@@ -3234,6 +3385,7 @@ export class BxRiver {
             d: linePath(way, nodes),
             kind: l.kind,
             role: 'waits',
+            reason: this.reasonOf(l),
           })),
         },
       ];
@@ -3293,7 +3445,14 @@ export class BxRiver {
   private routed: { readonly key: string; readonly drawn: RiverLines } | null = null;
 }
 
-type LineEnds = { readonly from: string; readonly to: string };
+/** `key`: only a line that goes back has one. */
+type LineEnds = { readonly from: string; readonly to: string; readonly key?: number };
+
+/** B-106-T03: what is said at a line; lines of one `way` run together until they split. */
+export interface LineWhy {
+  readonly way: string;
+  readonly reason: string | undefined;
+}
 
 /** B-106: the line of one batch that is waited for, as drawn: a line for each batch that waits, one way until it splits. */
 interface NeedPath {

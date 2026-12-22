@@ -4219,6 +4219,88 @@ test.describe('catalogue', () => {
         await expect(river.locator('.bx-dependency-lines-quiet').first()).toBeAttached();
       });
 
+      // B-106-T03: the owner of 𖣂 NERV 2026-12-22: "show on each line its one on hover", "not legend but motivation".
+      test('a line pointed at says why, on every kind of line; one without a reason says so; no line takes a press from a card @one-theme', async ({
+        page,
+      }) => {
+        const river = await open(page, 'base');
+        const tip = river.locator('.bx-rv-tip');
+        const middle = (line: Locator, path: string, back = 0) =>
+          line.locator(path).evaluate(async (p: SVGPathElement, end) => {
+            p.scrollIntoView({ block: 'center' });
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const all = p.getTotalLength();
+            return p.getPointAtLength(end ? all - end : all / 2).matrixTransform(p.getScreenCTM()!);
+          }, back);
+        const at = async (line: Locator, path = '.bx-wg-edge', back = 0) => {
+          const { x, y } = await middle(line, path, back);
+          await page.mouse.move(x, y);
+        };
+        const needs = river.locator('.bx-wg-line[data-edge-kind="needs"]');
+        await at(needs.first(), '.bx-wg-edge', 14);
+        await expect(tip).toContainText('waits: S-');
+        const box = (await tip.boundingBox())!;
+        expect(box.x >= 0 && box.x + box.width <= 1440 && box.y >= 0).toBe(true);
+        expect(await tip.evaluate((t) => t.matches(':popover-open'))).toBe(true);
+        await at(river.locator('[data-line="live-a1->live-a2"]'));
+        await expect(tip).toHaveText(/^\s*starts when A·11 ends, about/);
+        await at(river.locator('[data-line="live-a4->live-a5"]'));
+        await expect(tip).toHaveText(/^\s*no reason given\s*$/);
+        await page.mouse.move(1, 1);
+        await expect(tip).toHaveCount(0);
+        // By keyboard, and Escape puts it away.
+        await river.locator('[data-line="live-a1->live-a2"]').evaluate((l: SVGElement) => {
+          l.focus({ focusVisible: true } as FocusOptions);
+        });
+        await expect(tip).toHaveText(/^\s*starts when A·11 ends/);
+        await page.keyboard.press('Escape');
+        await expect(tip).toHaveCount(0);
+
+        const section = page.locator('section[data-bx-theme="base"]');
+        const board = section.locator('[data-testid="river-fit"] bx-river');
+        await section.locator('[data-return-lines]').click();
+        await expect(board.locator('.bx-rv-return')).toHaveCount(3);
+        const said = board.locator('.bx-rv-tip');
+        for (const [from, why] of [
+          ['red', '#965 sent back: the lint check fails on two files'],
+          ['lb-512', '#507 failed: browser 3, a card loses its focus'],
+          ['lb-a', 'S-105 moved: it waits for an answer until tomorrow'],
+        ] as const) {
+          await at(board.locator(`.bx-rv-return[data-from="${from}"]`), '.bx-rv-return-line');
+          await expect(said).toHaveText(new RegExp(`^\\s*${why}\\s*$`));
+          await expect(board.locator('.bx-rv-return[data-lit]')).toHaveCount(1);
+        }
+        const up = board.locator('.bx-lb-arrows g', {
+          has: page.locator('[data-from="Queue D"][data-to="red"]'),
+        });
+        const start = await middle(up, '[data-arrow]', 0);
+        const foot = await up
+          .locator('[data-arrow]')
+          .evaluate((p: SVGPathElement) =>
+            p.getPointAtLength(12).matrixTransform(p.getScreenCTM()!),
+          );
+        expect(start.x).toBeGreaterThan(0);
+        await page.mouse.move(foot.x, foot.y);
+        await expect(said).toHaveText(/^\s*#967 waits for its review\s*$/);
+        await expect(up).toHaveAttribute('data-look', 'lit');
+        await expect(board.locator('.bx-rv-return[data-quiet]')).toHaveCount(3);
+
+        // Inside its edge a card is under no line: a press on it is the card's.
+        const covered = await board.evaluate((el) =>
+          [...el.querySelectorAll('bx-batch-band .bx-bb-frame, .bx-lb-card')].flatMap((c) => {
+            c.scrollIntoView({ block: 'center' });
+            const r = c.getBoundingClientRect();
+            const spots: string[] = [];
+            for (let y = r.top + 2; y < r.bottom - 2; y += 6)
+              for (const x of [r.left + 2, r.right - 2])
+                if (document.elementFromPoint(x, y)?.closest('[data-line]'))
+                  spots.push(`${c.className} ${Math.round(x - r.left)},${Math.round(y - r.top)}`);
+            return spots;
+          }),
+        );
+        expect(covered).toEqual([]);
+      });
+
       test('the lines follow a card that grows by itself, and the stacked look @one-theme', async ({
         page,
       }) => {

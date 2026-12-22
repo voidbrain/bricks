@@ -27,6 +27,7 @@ import {
   BxRiver,
   riverPrIcon,
   riverPrWord,
+  type LineWhy,
   type RiverCheckState,
   type RiverPrCell,
   type RiverTrain,
@@ -84,6 +85,10 @@ export interface LandingLander {
   readonly noTrain: string;
   /** F-033-T49: under `noTrain`, why ("2 PRs wait for their checks"). */
   readonly noTrainReason?: string;
+  /** B-106-T03: what the work of each queue waits for here, by the queue's name ("#513 waits for its review"). */
+  readonly queueReasons?: Readonly<Record<string, string>>;
+  /** B-106-T03: what its PRs wait for on the way to the train ("#1941 waits for its checks, 9 of 14"). */
+  readonly trainReason?: string;
 }
 
 /** The board's own words (English by default); every other word comes from the host's data. */
@@ -392,7 +397,7 @@ function path(
       </div>
       <svg class="bx-lb-arrows" aria-hidden="true">
         @for (a of arrows(); track a.key) {
-          <g [attr.data-colour]="a.colour">
+          <g [attr.data-colour]="a.colour" [attr.data-line]="'up ' + a.key" [attr.data-look]="river?.arrowLook('up ' + a.key)">
             @if (a.edge) {
               <path class="bx-lb-edge" [attr.d]="a.edge" />
             }
@@ -402,6 +407,7 @@ function path(
               [attr.data-to]="a.to"
               [attr.d]="a.d"
             />
+            <path class="bx-lb-hit" [attr.d]="a.d" />
             <polygon [attr.points]="a.head" />
             @for (n of a.nodes; track $index) {
               <circle r="3" [attr.cx]="n[0]" [attr.cy]="n[1]" />
@@ -924,6 +930,17 @@ function path(
       stroke: var(--bx-surface);
       stroke-width: calc(var(--bx-line-width) * 6);
     }
+    .bx-lb-arrows .bx-lb-hit {
+      stroke: transparent;
+      stroke-width: 12;
+      pointer-events: stroke;
+    }
+    .bx-lb-arrows [data-look='quiet'] {
+      opacity: 0.25;
+    }
+    .bx-lb-arrows [data-look='lit'] [data-arrow] {
+      stroke-width: calc(var(--bx-line-width) * 3);
+    }
     .bx-lb-arrows :is(polygon, circle) {
       stroke: none;
     }
@@ -1004,7 +1021,21 @@ export class BxLandingBoard {
           ),
         ),
       );
+      effect(() =>
+        river.boardLines.set(
+          new Map(
+            this.drawn().flatMap((l): [string, LineWhy][] => [
+              ...l.queues.map((q): [string, LineWhy] => [
+                `up ${q}>${l.id}`,
+                { way: `up>${l.id}`, reason: l.queueReasons?.[q] },
+              ]),
+              [`up >${l.id}`, { way: `train>${l.id}`, reason: l.trainReason }],
+            ]),
+          ),
+        ),
+      );
       inject(DestroyRef).onDestroy(() => {
+        river.boardLines.set(new Map());
         river.boardColumns.set(new Map());
         river.board.set(null);
         river.boardTrains.set(new Set());

@@ -1262,6 +1262,38 @@ describe('BxRiver: what a batch waits on (B-106)', () => {
       expect(marks(el).length).toBe(2);
     }));
 
+  // B-106-T03 (owner 2026-12-22: "show on each line its one on hover", "will be not legend but motivation").
+  it('says why at a line: in its name and after the card it ends at, never invented', () =>
+    laidOut(() => {
+      const [a1, b1, a2, ...rest] = waiting;
+      const why = {
+        needReasons: { b1: 'A2 waits: S-2 needs S-1' },
+        startReason: 'starts when A1 ends',
+      };
+      const { fixture, el } = make({
+        queues: ['A', 'B'],
+        batches: [a1!, b1!, { ...a2!, ...why }, ...rest],
+        allLines: true,
+      });
+      settle(fixture);
+      const name = (line: string) =>
+        el.querySelector(`.bx-wg-line[data-line="${line}"]`)!.getAttribute('aria-label');
+      expect(name('b1->a2')).toMatch(/: A2 waits: S-2 needs S-1$/);
+      expect(name('a1->a2')).toMatch(/: starts when A1 ends$/);
+      expect(name('a1->b2')).toBe('Line from a1 to b2');
+      const card = [...el.querySelectorAll('.bx-rv-card-why')].map((p) => p.textContent);
+      expect(card).toEqual(['starts when A1 ends', 'A2 waits: S-2 needs S-1']);
+      // New words from the host on the same lines.
+      fixture.componentRef.setInput('batches', [
+        a1!,
+        b1!,
+        { ...a2!, ...why, startReason: 'waits for the queue' },
+        ...rest,
+      ]);
+      settle(fixture);
+      expect(name('a1->a2')).toMatch(/: waits for the queue$/);
+    }));
+
   it('shows the marks only while a coloured line is drawn, and has none where no batch waits', () =>
     laidOut(() => {
       const shown = (el: HTMLElement) => el.querySelectorAll('.bx-rv-head-mark[data-shown]').length;
