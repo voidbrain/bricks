@@ -233,6 +233,13 @@ test.describe('catalogue', () => {
     if (info.tags.includes(ONE_THEME)) return;
     await page.goto('/');
     await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
+    // B-100-T01: until each section's last deferred sample stands: a check on a page still drawing can hang for 5 s.
+    await page.waitForFunction(
+      (themes) =>
+        document.querySelectorAll('section.theme cat-status-card-in-the-pages-words-section')
+          .length === themes,
+      THEMES.length,
+    );
   });
 
   // B-084-T03: a tagged test that never calls openTheme runs on a blank page, where absence checks pass; fail it.
@@ -8729,6 +8736,67 @@ test.describe('catalogue', () => {
           await expect(graph.locator('td[data-column="planned"] .bx-wg-cell-item')).toHaveCount(2);
           await expect(graph.locator('.bx-wg-recap')).toHaveCount(0);
         });
+  });
+
+  test.describe('bx-work-graph pick order (F-017-T32)', () => {
+    failPastHalfBudget();
+    for (const theme of THEMES)
+      test(`numbers the picked cards in order, a card without checkbox or menu stays out; axe clean in ${theme} at 1440 and 390 px @one-theme`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openTheme(page, theme);
+        const graph = page
+          .locator(`section[data-bx-theme="${theme}"] cat-work-graph-section bx-work-graph`)
+          .first();
+        const card = (id: string) => graph.locator(`.bx-wg-node[data-node-id="${id}"]`);
+        await card('S-03').getByRole('checkbox').check();
+        await card('S-02').getByRole('checkbox').check();
+        await expect(card('S-03').locator('.bx-sc-pick')).toHaveText('1');
+        await expect(card('S-02').locator('.bx-sc-pick')).toHaveText('2');
+        await expect(card('S-02').getByRole('checkbox')).toHaveAccessibleName(
+          'Select S-02 Build core, picked as 2',
+        );
+        await expect(card('S-04').getByRole('checkbox')).toHaveCount(0);
+        await expect(card('S-04').getByRole('button', { name: /More actions/ })).toHaveCount(0);
+        await card('S-04')
+          .locator('.bx-wg-node-meta')
+          .click({ modifiers: ['ControlOrMeta'] });
+        await expect(graph.locator('.bx-sc-pick')).toHaveCount(2);
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          await card('S-02').scrollIntoViewIfNeeded();
+          // The number widens the card's corner bar: no word of the card may run under it.
+          const covered = await card('S-02').evaluate((el) => {
+            const bar = el.querySelector('.bx-sc-bar')!.getBoundingClientRect();
+            const words = document.createTreeWalker(
+              el.querySelector('.bx-wg-title')!,
+              NodeFilter.SHOW_TEXT,
+            );
+            const under: string[] = [];
+            for (let n = words.nextNode(); n; n = words.nextNode()) {
+              const range = document.createRange();
+              range.selectNodeContents(n);
+              for (const r of range.getClientRects())
+                if (
+                  r.width &&
+                  r.right > bar.left &&
+                  r.left < bar.right &&
+                  r.bottom > bar.top + 1 &&
+                  r.top < bar.bottom - 1
+                )
+                  under.push(n.textContent!.trim());
+            }
+            return under;
+          });
+          expect(covered, `${theme} at ${width}`).toEqual([]);
+          const results = await new AxeBuilder({ page })
+            .include(`section[data-bx-theme="${theme}"] .bx-wg-node[data-node-id="S-02"]`)
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(results.violations, `${theme} at ${width}`).toEqual([]);
+        }
+      });
   });
 
   // B-051, B-051-T03: one test per width and theme, so the axe passes stay under half the budget.

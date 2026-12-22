@@ -1,6 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { editor } from 'monaco-editor/editor/editor.api';
 import { BxCodeView, languageFor, tokenClassRules, type DiffLayout } from './code-view';
 import { loadOnce } from './load-once';
@@ -26,6 +26,9 @@ HTMLCanvasElement.prototype.getContext = (() =>
 document.head.append(
   Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'monaco-editor.css' }),
 );
+// B-099-T01: jsdom's user agent reads as Safari's, where Monaco listens to every click on the page for its clipboard: also
+// in the test files that run after this one, which then failed on `ClipboardItem`.
+Object.defineProperty(navigator, 'userAgent', { value: 'Chrome/140.0.0.0', configurable: true });
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -86,6 +89,15 @@ async function setup(init: (host: Host) => void = () => undefined) {
 
 // Monaco's first import is a large module graph: under CI's coverage run it takes longer than the default 5 s.
 describe('BxCodeView (F-006-T11)', { timeout: 30_000 }, () => {
+  // B-099-T01: loaded once here, with a limit of its own: a busy Mac took more than the first test's 25 s.
+  beforeAll(async () => {
+    await Promise.all([
+      import('monaco-editor/editor/editor.api'),
+      import('monaco-editor/features/register.all'),
+      import('monaco-editor/languages/definitions/register.all'),
+    ]);
+  }, 120_000);
+
   it('shows the code read-only by default, named by its label, in the language of the file name', async () => {
     const { f, el, loaded } = await setup();
     expect(el.querySelector('bx-code-view')!.getAttribute('aria-label')).toBe('Relay source');

@@ -659,7 +659,7 @@ describe('board image item (F-080-T01)', () => {
     w: 120,
     h: 90,
     label: '',
-    src: '/images/bed.png',
+    imageUrl: '/images/bed.png',
     alt: 'Photo of the garden bed',
   };
   const v2 = (items: unknown[] = [photo]) => ({
@@ -678,9 +678,14 @@ describe('board image item (F-080-T01)', () => {
     ['version 1', { ...v2(), version: 1 }],
     ['no alt text', v2([{ ...photo, alt: undefined }])],
     ['an empty alt text', v2([{ ...photo, alt: '' }])],
-    ['no source', v2([{ ...photo, src: undefined }])],
-    ['an absolute source', v2([{ ...photo, src: 'https://example.test/a.png' }])],
-    ['a data source', v2([{ ...photo, src: 'data:image/png;base64,AAAA' }])],
+    ['no source', v2([{ ...photo, imageUrl: undefined }])],
+    ['an absolute source', v2([{ ...photo, imageUrl: 'https://example.test/a.png' }])],
+    [
+      'a source that leads elsewhere by a backslash',
+      v2([{ ...photo, imageUrl: '/\\evil.test/a.png' }]),
+    ],
+    ['a `src` in place of the address', v2([{ ...photo, imageUrl: undefined, src: '/a.png' }])],
+    ['a data source', v2([{ ...photo, imageUrl: 'data:image/png;base64,AAAA' }])],
     [
       'a source on a box',
       v2([
@@ -688,14 +693,14 @@ describe('board image item (F-080-T01)', () => {
         { ...photo, id: 'q', alt: undefined },
       ]),
     ],
-    ['an alt text on a note', v2([{ ...photo, id: 'q', kind: 'note', src: undefined }])],
+    ['an alt text on a note', v2([{ ...photo, id: 'q', kind: 'note', imageUrl: undefined }])],
     ['a size under 20', v2([{ ...photo, w: 10 }])],
   ])('rejects %s', (_, surface) => {
     expect(validateSurfaceResult(JSON.parse(JSON.stringify(surface))).ok).toBe(false);
   });
 
   it('takes the consumer pattern for the source', () => {
-    const surface = v2([{ ...photo, src: 'data:image/png;base64,AAAA' }]);
+    const surface = v2([{ ...photo, imageUrl: 'data:image/png;base64,AAAA' }]);
     expect(validateSurfaceResult(surface, { imageUrlPattern: /^data:image\// }).ok).toBe(true);
   });
 
@@ -744,8 +749,10 @@ describe('board image item (F-080-T01)', () => {
   it('is in the version 2 JSON schema and not in version 1', () => {
     const item = boardSurfaceSchemaV2.properties.props.properties.items.items;
     expect(item.properties.kind.enum).toContain('image');
-    expect(item.properties).toHaveProperty('src');
+    expect(item.properties).toHaveProperty('imageUrl');
     expect(item.properties).toHaveProperty('alt');
+    expect(new RegExp(item.properties.imageUrl.pattern).test('/images/bed.png')).toBe(true);
+    expect(new RegExp(item.properties.imageUrl.pattern).test('//evil.test/a.png')).toBe(false);
   });
 
   it('draws the picture named by its alt text and moves by keyboard', async () => {
@@ -757,5 +764,22 @@ describe('board image item (F-080-T01)', () => {
     expect(el.querySelector('.bx-board-card-toolbar')!.textContent).not.toContain('image');
     await key(node('p'), 'ArrowRight');
     expect(host.ops).toEqual([{ op: 'move', by: 'owner', id: 'p', x: 20, y: 20 }]);
+  });
+
+  it('opens no label editor on a picture, and tells it by its alt text in the Connections list', async () => {
+    const { el, node, key, host, fixture } = await render();
+    const box = { id: 'b', kind: 'box', x: 200, y: 20, w: 40, h: 40, label: 'Bed' };
+    const surface = v2([photo, box]);
+    host.surface.set({
+      ...surface,
+      props: { ...surface.props, links: [{ id: 'k', from: 'p', to: 'b' }] as never },
+    });
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Photo of the garden bed → Bed');
+    const fields = el.querySelectorAll('input').length;
+    await key(node('p'), 'Enter');
+    expect(el.querySelectorAll('input').length).toBe(fields);
+    await key(node('b'), 'Enter');
+    expect(el.querySelectorAll('input').length).toBe(fields + 1);
   });
 });
