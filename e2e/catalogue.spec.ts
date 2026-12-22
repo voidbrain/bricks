@@ -4782,7 +4782,7 @@ test.describe('catalogue', () => {
         await page.setViewportSize({ width, height });
         await page.goto('/?theme=base');
         const river = page.locator('section[data-bx-theme="base"] [data-testid="river-late"]');
-        for (const room of [`${height - 90}px`, '2000px']) {
+        for (const room of [`${height - 90}px`, '2000px', 'none']) {
           await page.reload();
           await river.evaluate(
             (el, room) => (el as HTMLElement).style.setProperty('--bx-river-max-height', room),
@@ -4814,7 +4814,7 @@ test.describe('catalogue', () => {
           await page.waitForTimeout(200);
           const after = await end();
           expect(after.gap).toBeLessThanOrEqual(1);
-          if (room === '2000px') expect(after.whole).toBe(true);
+          if (room !== `${height - 90}px`) expect(after.whole).toBe(true);
           else expect(after.full).toBeGreaterThan(before.full);
         }
       });
