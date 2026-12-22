@@ -3946,6 +3946,10 @@ test.describe('catalogue', () => {
       await page.setViewportSize({ width: 1440, height: 1100 });
       const demo = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"]');
       const river = demo.locator('bx-river');
+      // F-033-T55 (deliberate change): the lines of every card, by the host's switch.
+      await page
+        .locator('section[data-bx-theme="base"] [data-all-lines]')
+        .evaluate((b: HTMLElement) => b.click());
       await river.scrollIntoViewIfNeeded();
       const measure = () =>
         river.evaluate((el) => {
@@ -4799,6 +4803,10 @@ test.describe('catalogue', () => {
   }) => {
     await openTheme(page, 'base');
     const river = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"] bx-river');
+    // F-033-T55 (deliberate change): the lines of every card, by the host's switch.
+    await page
+      .locator('section[data-bx-theme="base"] [data-all-lines]')
+      .evaluate((b: HTMLElement) => b.click());
     for (const width of [1440, 390])
       for (const look of ['one', 'other']) {
         await page.setViewportSize({ width, height: 1000 });
@@ -4853,6 +4861,17 @@ test.describe('catalogue', () => {
       await toggle.evaluate((b: HTMLElement) => b.click());
       const lines = river.locator('.bx-rv-return');
       await expect(lines).toHaveCount(3);
+      // As in the approved picture: no grey line until the reader points at a card, or has the focus on it.
+      const needs = river.locator('.bx-wg-line');
+      await expect(needs).toHaveCount(0);
+      const band = river.locator('[data-batch-id="lb-c"]');
+      await band.hover({ position: { x: 20, y: 12 } });
+      await expect(needs).toHaveCount(1);
+      await expect(needs).toHaveAttribute('data-line', 'lb-c->lb-a2');
+      await page.mouse.move(1, 1);
+      await expect(needs).toHaveCount(0);
+      await band.locator('button').first().focus();
+      await expect(needs).toHaveCount(1);
       await page.waitForTimeout(200);
       // The gaps and one lane more: the reader's now line stays.
       expect(Math.abs((await now()) - y)).toBeLessThanOrEqual(1);

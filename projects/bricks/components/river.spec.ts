@@ -1042,10 +1042,55 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     ]);
   });
 
+  // F-033-T55 (deliberate change, the picture the owner approved 2026-12-22 has no grey lines): a line shows for the
+  // card the reader picked, points at or has the focus on; `allLines` draws them all, as before.
+  it('draws only the lines of the card picked, pointed at or focused, and keeps them while one of them is', () => {
+    const { fixture, el } = make({
+      batches: more,
+      pool: [{ id: 'g', label: 'later', steps }],
+    });
+    const lines = () => {
+      fixture.detectChanges();
+      fixture.detectChanges();
+      return [...el.querySelectorAll('.bx-wg-line')].map((l) => l.getAttribute('data-line'));
+    };
+    const on = (selector: string, type: string, init: object = {}) =>
+      el.querySelector(selector)!.dispatchEvent(new PointerEvent(type, { bubbles: true, ...init }));
+    expect(lines()).toEqual([]);
+    on('[data-batch-id="a3"] button', 'pointerover', { pointerType: 'mouse' });
+    expect(lines()).toEqual(['a2->a3', 'a3->S-1', 'a3->a4']);
+    // On the line itself they stay; over empty space they go.
+    on('.bx-wg-line[data-line="a3->S-1"]', 'pointerover', { pointerType: 'mouse' });
+    expect(lines().length).toBe(3);
+    on('.bx-rv-now', 'pointerover', { pointerType: 'mouse' });
+    expect(lines()).toEqual([]);
+    // A finger does not hover.
+    on('[data-batch-id="a3"] button', 'pointerover', { pointerType: 'touch' });
+    expect(lines()).toEqual([]);
+    const focus = (selector: string) => el.querySelector<HTMLElement>(selector)!.focus();
+    document.body.append(el);
+    focus('[data-pool-step="S-1"]');
+    expect(lines()).toEqual(['a3->S-1']);
+    focus('.bx-wg-line');
+    // The line with the focus stays first, as others come with the pointer.
+    on('[data-batch-id="b2"] button', 'pointerover', { pointerType: 'mouse' });
+    expect(lines()).toEqual(['a3->S-1', 'b1->b2']);
+    (document.activeElement as HTMLElement).blur();
+    expect(lines()).toEqual(['b1->b2']);
+    on('.bx-rv', 'pointerleave');
+    expect(lines()).toEqual([]);
+    (el.querySelector('[data-batch-id="a3"] button') as HTMLButtonElement).click();
+    expect(lines()).toEqual(['a2->a3', 'a3->S-1', 'a3->a4']);
+    fixture.componentRef.setInput('allLines', true);
+    expect(lines().length).toBe(5);
+    el.remove();
+  });
+
   it("draws every line thin with no selection, and the selected batch's lines stronger", () => {
     const { fixture, el } = make({
       batches: more,
       pool: [{ id: 'g', label: 'later', steps }],
+      allLines: true,
     });
     fixture.detectChanges();
     // B-040 (deliberate change): the lines are the shared dependency-line part's (lit, not data-strong)
@@ -1075,7 +1120,11 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
       disconnect() {}
     } as unknown as typeof ResizeObserver;
     try {
-      const { fixture, el } = make({ batches: more, pool: [{ id: 'g', label: 'later', steps }] });
+      const { fixture, el } = make({
+        batches: more,
+        pool: [{ id: 'g', label: 'later', steps }],
+        allLines: true,
+      });
       fixture.detectChanges();
       expect(el.querySelectorAll('.bx-wg-line').length).toBe(0);
       report!();
@@ -1091,7 +1140,10 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
 // its lines with bx-work-graph's line part: the arrowhead marker, the edge and hit paths, a label and the keyboard.
 describe('BxRiver dependency lines (B-040)', () => {
   it("draws each line with the shared arrowhead and edge, lights the selection's lines and names each line", () => {
-    const { fixture, el } = make({ labels: { lineFrom: 'Linea da', lineTo: 'a' } });
+    const { fixture, el } = make({
+      labels: { lineFrom: 'Linea da', lineTo: 'a' },
+      allLines: true,
+    });
     const picked: { from: string; to: string }[] = [];
     fixture.componentInstance.lineSelect.subscribe((l) => picked.push(l));
     const lines = [...el.querySelectorAll<SVGGElement>('.bx-rv-lines .bx-wg-line')];
@@ -1321,7 +1373,7 @@ describe('BxRiver lines after a live switch (B-052)', () => {
       return rect((id && layout[id]) || [0, 0, 0, 0]);
     });
     try {
-      const { fixture, el } = make();
+      const { fixture, el } = make({ allLines: true });
       fixture.detectChanges();
       expect(within(ends(el, 'a2->b1').last, layout['b1']!)).toBe(true);
       // The stacked look: taller cards, b1 lower down.
@@ -1454,7 +1506,7 @@ describe('BxRiver folds (F-033-T15)', () => {
       return { left, top, width, height, right: left! + width!, bottom: top! + height! } as DOMRect;
     });
     try {
-      const { fixture, el } = make({ pool, openGroups: [] });
+      const { fixture, el } = make({ pool, openGroups: [], allLines: true });
       fixture.detectChanges();
       fixture.detectChanges();
       const d = el.querySelector('.bx-wg-line[data-line="a2->S-2"] .bx-wg-edge')?.getAttribute('d');

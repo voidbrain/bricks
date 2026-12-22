@@ -603,6 +603,7 @@ export function riverAllLinks(
             [parked]="parked()"
             [trains]="trains()"
             [labels]="labels()"
+            [allLines]="allLines()"
             [tools]="tools()"
             [(zoom)]="zoom"
           />
@@ -668,6 +669,10 @@ export function riverAllLinks(
         [attr.data-returns]="goesBack() ? '' : null"
         [attr.data-phone-board]="phoneBoard() ? '' : null"
         (wheel)="wheel($event)"
+        (pointerover)="pointAt($event)"
+        (pointerleave)="pointed.set(null)"
+        (focusin)="focusAt($event.target)"
+        (focusout)="focusAt($event.relatedTarget)"
       >
         @for (half of halves; track $index; let queues = $last) {
           @if (queues && landing().length) {
@@ -2223,16 +2228,42 @@ export class BxRiver {
   private readonly links = computed(() =>
     riverLinks(this.batches(), this.selected(), this.poolSteps()),
   );
-  /** F-033-T05: the selection's lines, strong, then every other line, thin. */
+  /**
+   * F-033-T55 (the owner's picture has no grey lines): every dependency line and every line between a queue's batches,
+   * for a host with a switch; else only those of the card picked, focused or under the pointer.
+   */
+  readonly allLines = input(false);
+  protected readonly pointed = signal<string | null>(null);
+  private readonly focused = signal<string | null>(null);
+  /** The card an event is on, null beside every card; undefined on a line, which keeps the card it is drawn for. */
+  private cardAt(target: EventTarget | null): string | null | undefined {
+    const at = target instanceof Element && this.host.contains(target) ? target : null;
+    if (at?.closest('.bx-wg-line')) return undefined;
+    const card = at?.closest('[data-batch-id], [data-pool-step]');
+    return card?.getAttribute('data-batch-id') ?? card?.getAttribute('data-pool-step') ?? null;
+  }
+  protected pointAt(event: PointerEvent): void {
+    const id = event.pointerType === 'touch' ? null : this.cardAt(event.target);
+    if (id !== undefined) this.pointed.set(id);
+  }
+  protected focusAt(target: EventTarget | null): void {
+    const id = this.cardAt(target);
+    if (id !== undefined) this.focused.set(id);
+  }
+
+  /** F-033-T05: the selection's lines, strong, then the others, thin. */
   private readonly drawn = computed(() => {
     const strong = this.links();
     const keys = new Set(strong.map((l) => `${l.from}>${l.to}`));
     const thin = riverAllLinks(this.batches(), this.poolSteps()).filter(
       (l) => !keys.has(`${l.from}>${l.to}`),
     );
+    const of = (id: string | null) => thin.filter((l) => l.from === id || l.to === id);
+    // The pointer's come last, so a line that has the focus keeps its place.
+    const looked = new Set([...of(this.selected()), ...of(this.focused()), ...of(this.pointed())]);
     return [
       ...strong.map((l) => ({ ...l, strong: true })),
-      ...thin.map((l) => ({ ...l, strong: false })),
+      ...(this.allLines() ? thin : [...looked]).map((l) => ({ ...l, strong: false })),
     ];
   });
   protected readonly paths = signal<readonly DependencyLine[]>([]);
