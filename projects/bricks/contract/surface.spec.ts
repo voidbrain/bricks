@@ -280,7 +280,13 @@ describe('surface contract', () => {
   });
 
   it('still takes a path of the page, and another scheme only when the host allows it (B-101)', () => {
-    for (const url of ['/api/photos/c1', 'images/c1.png', '../c1.png?w=2#a', '/a//b.png'])
+    for (const url of [
+      '/api/photos/c1',
+      'images/c1.png',
+      '../c1.png?w=2#a',
+      '/a//b.png',
+      '/[è]~1.png',
+    ])
       expect(validateSurfaceResult(withImage(url)).ok, url).toBe(true);
     const data = withImage('data:image/svg+xml,%3Csvg%3E');
     expect(validateSurfaceResult(data).ok).toBe(false);

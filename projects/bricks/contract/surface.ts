@@ -352,8 +352,10 @@ export type Surface =
  * pattern through SurfaceValidationOptions (NERV: same-origin `/api/…`), so the card loads no third-party image.
  */
 export const DEFAULT_IMAGE_URL_PATTERN =
-  /^(?!\/\/)(?![A-Za-z][A-Za-z0-9+.-]*:)[^\s\\\u0000-\u001f\u007f-\u009f]+$/;
+  /^(?!\/\/)(?![A-Za-z][A-Za-z0-9+.-]*:)(?!.*\s)[!-[\]-~\u00a1-\uffff]+$/;
 
+/** Printable characters only, without the backslash (`!` to `~`, then past the control characters) and no space. */
+const IMAGE_URL_CHARACTERS = /^(?!.*\s)[!-[\]-~\u00a1-\uffff]+$/;
 const RECIPE_PHOTO_PATTERN = /^\/api\/photos\/[A-Za-z0-9-]+$/;
 
 /**
@@ -362,7 +364,7 @@ const RECIPE_PHOTO_PATTERN = /^\/api\/photos\/[A-Za-z0-9-]+$/;
  * that: a path keeps the origin of any page it is resolved against, and `//host` or `/\host` keeps none.
  */
 function imageUrlAllowed(url: string, pattern: RegExp): boolean {
-  if (/[\s\\\u0000-\u001f\u007f-\u009f]/.test(url) || !pattern.test(url)) return false;
+  if (!IMAGE_URL_CHARACTERS.test(url) || !pattern.test(url)) return false;
   if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url)) return true;
   const page = 'https://page.invalid';
   return URL.canParse(url, page) && new URL(url, page).origin === page;
