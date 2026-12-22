@@ -22,6 +22,8 @@ export interface DependencyLine {
   readonly dashed?: boolean;
   /** F-017-T29: the line's tone: its token, weight or dash and arrowhead, and its word after the name. */
   readonly tone?: DependencyLineTone | null;
+  /** F-017-T28: a line that selects nothing (it stands for several): a named picture, not a button or a focus stop. */
+  readonly plain?: boolean;
 }
 
 /** F-017-T29: `ok` in --bx-ok, `decision` in --bx-warn, `dim` in --bx-text-muted, `faded` in --bx-border. */
@@ -35,7 +37,7 @@ let nextId = 0;
  * B-040: the one dependency-line style, shared by `bx-work-graph` and `bx-river` (STYLE-GUIDE, "Dependency lines").
  * Put it on an SVG group inside the host's SVG (`<svg:g bxDependencyLines [lines]="…" />`): each line is an edge
  * path with an arrowhead, a 12 px transparent hit path, and a focusable button named "from … to …" that emits
- * `lineSelect` on a click, Enter or Space.
+ * `lineSelect` on a click, Enter or Space; a `plain` line is a named picture instead.
  */
 @Component({
   selector: 'g[bxDependencyLines]',
@@ -81,9 +83,10 @@ let nextId = 0;
       <svg:g
         class="bx-wg-line"
         part="line"
-        role="button"
-        cursor="pointer"
-        tabindex="0"
+        [attr.role]="l.plain ? 'img' : 'button'"
+        [attr.cursor]="l.plain ? null : 'pointer'"
+        [attr.tabindex]="l.plain ? null : 0"
+        [class.bx-dependency-lines-plain]="l.plain"
         [class.bx-dependency-lines-lit]="l.lit"
         [class.bx-dependency-lines-quiet]="l.quiet"
         [attr.data-role]="l.role ?? null"
@@ -121,6 +124,9 @@ let nextId = 0;
     }
     .bx-wg-line.bx-dependency-lines-quiet:not(:hover, :focus-visible) {
       opacity: 0.25;
+    }
+    .bx-dependency-lines-plain path {
+      pointer-events: none;
     }
     .bx-wg-edge {
       fill: none;
@@ -209,6 +215,6 @@ export class BxDependencyLines {
   }
 
   protected pick(l: DependencyLine): void {
-    this.lineSelect.emit({ from: l.from, to: l.to });
+    if (!l.plain) this.lineSelect.emit({ from: l.from, to: l.to });
   }
 }

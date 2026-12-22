@@ -44,6 +44,7 @@ import { CatChatInlineAndInAFloatingPopoverSection } from './sections/chat-inlin
 import { CatLayoutSection } from './sections/layout';
 import { CatIconsSection } from './sections/icons';
 import { CatCardSection } from './sections/card';
+import { CatDockSection } from './sections/dock';
 import { CatFloatingPanelSection } from './sections/floating-panel';
 import { CatLiveViewHelperSection } from './sections/live-view-helper';
 import { CatStepCardFiveSizesSection } from './sections/step-card-five-sizes';
@@ -139,6 +140,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatIconsSection,
     CatCardSection,
     CatFloatingPanelSection,
+    CatDockSection,
     CatLiveViewHelperSection,
     CatStepCardFiveSizesSection,
     CatDraftBarSection,
@@ -197,7 +199,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <section class="variants" aria-labelledby="theme-variants" data-testid="variants">
           <h2 id="theme-variants">Theme · Mode · Accent</h2>
           <p class="flush">
-            Every theme takes a mode and an accent, simple and eva also take mono (greys only), and blueprint draws in its own blue ink: 46 combinations. Pick one to see every component in it.
+            Every theme takes a mode and an accent, simple and eva also take mono (greys only), blueprint draws in its own blue ink, and hobo keeps its teal: 48 combinations. Pick one to see every component in it.
           </p>
           <bx-theme-switch
             class="controls"
@@ -347,6 +349,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-floating-panel-section [key]="key" />
+      }
+      @defer (on immediate) {
+        <cat-dock-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-live-view-helper-section />
