@@ -32,7 +32,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 599,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
