@@ -4527,21 +4527,27 @@ test.describe('catalogue', () => {
       };
       for (const width of [1440, 1024, 390]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const language of ['en', 'it']) {
-          for (const count of [1, 2, 6, 4]) {
+        let top: number | null = null;
+        for (const [language, names] of [
+          ['en', 'short'],
+          ['en', 'long'],
+          ['it', 'long'],
+          ['it', 'short'],
+        ]) {
+          for (const count of [1, 2, 3, 6, 4]) {
             await root.getByRole('button', { name: `Queues: ${count}` }).click();
-            const what = `${width} px, ${count} queues, ${language}`;
+            const what = `${width} px, ${count} queues, ${language}, ${names} names`;
             await expect(river.locator('.bx-rv-status'), what).toHaveCount(
               width === 390 ? 1 : count,
             );
-            const bad = await river.evaluate((el) => {
+            const bad = await river.evaluate((el, short) => {
               const out: string[] = [];
               const box = (n: Element) => n.getBoundingClientRect();
               const heads = [...el.querySelectorAll('.bx-rv-head')];
               heads.forEach((head, i) => {
                 const parts = [
                   ...head.querySelectorAll(
-                    '.bx-rv-head-name, .bx-rv-head-meta, .bx-rv-more, .bx-rv-status',
+                    '.bx-rv-head-name, .bx-rv-head-start, .bx-rv-head-meta, .bx-rv-more, .bx-rv-status',
                   ),
                 ];
                 for (const [a, part] of parts.entries()) {
@@ -4564,16 +4570,41 @@ test.describe('catalogue', () => {
                 const menu = head.querySelector('.bx-rv-more');
                 const runnerText = document.createRange();
                 if (runner) runnerText.selectNodeContents(runner);
-                if (runner && menu && box(menu).left - runnerText.getBoundingClientRect().right > 8)
+                if (
+                  short &&
+                  runner &&
+                  menu &&
+                  box(menu).left - runnerText.getBoundingClientRect().right > 8
+                )
                   out.push(`${i} the runner is away from the ⋯`);
                 const name = head.querySelector('.bx-rv-head-name');
-                if (name && name.scrollWidth > name.clientWidth) out.push(`${i} name cut`);
+                if (short && name && name.scrollWidth > name.clientWidth) out.push(`${i} name cut`);
               });
               return out;
-            });
+            }, names === 'short');
             expect(bad, what).toEqual([]);
+            // No card moves, a later queue's dashed head (the sixth) included. Six tabs take two rows on a phone.
+            const y = await river.evaluate(
+              (el) =>
+                el.querySelector('bx-batch-band')!.getBoundingClientRect().top -
+                el.getBoundingClientRect().top,
+            );
+            if (width > 390) expect(Math.abs(y - (top ??= y)), what).toBeLessThan(0.5);
           }
-          await root.getByRole('button', { name: 'English / Italiano' }).click();
+          if (names === 'long' && language === 'en')
+            await root.getByRole('button', { name: 'English / Italiano' }).click();
+          else await root.getByRole('button', { name: 'Short / long names' }).click();
+        }
+        await root.getByRole('button', { name: 'Short / long names' }).click();
+        await root.getByRole('button', { name: 'English / Italiano' }).click();
+        if (width === 390) {
+          // Each other queue's state shows on its own tab: a mark, and its words.
+          const tab = river.getByRole('tab', { name: 'Q-03 stuck since 10:08' });
+          await expect(tab.locator('bx-icon')).toBeVisible();
+          await expect(
+            river.getByRole('tab', { name: 'Q-04 needs you since 10:08' }),
+          ).toBeVisible();
+          await river.getByRole('tab', { name: 'Q-04' }).click();
         }
         // The last queue's whole status, by keyboard; Escape closes it and focus stays on the opener.
         const status = river.locator('.bx-rv-status').last();
@@ -4591,6 +4622,36 @@ test.describe('catalogue', () => {
         await page.keyboard.press('Escape');
         await expect(panel).toHaveCount(0);
         await expect(status).toBeFocused();
+        // The focus ring stays under the name and the runner.
+        const ring = await status.evaluate((el) => {
+          const line = el.closest('.bx-rv-head')!.querySelector('.bx-rv-head-name');
+          if (!line) return null;
+          const words = document.createRange();
+          words.selectNodeContents(line);
+          const own = getComputedStyle(el);
+          const inner = getComputedStyle(el, '::after');
+          const drawn = own.outlineStyle !== 'none' ? own : inner;
+          const inset = drawn === inner ? parseFloat(inner.top) : 0;
+          return {
+            style: drawn.outlineStyle,
+            top:
+              el.getBoundingClientRect().top +
+              inset -
+              parseFloat(drawn.outlineWidth) -
+              parseFloat(drawn.outlineOffset),
+            words: words.getBoundingClientRect().bottom,
+          };
+        });
+        if (width > 390) {
+          expect(ring!.style).toBe('solid');
+          expect(ring!.top, `${width} px: the ring`).toBeGreaterThanOrEqual(ring!.words - 0.5);
+        }
+        // Tab away closes it, so it hides nothing that has the focus.
+        await page.keyboard.press('Enter');
+        await expect(panel).toHaveCount(1);
+        await page.keyboard.press('Tab');
+        await expect(status).not.toBeFocused();
+        await expect(panel).toHaveCount(0);
         const note = river.locator('.bx-bb-note-text').last();
         await note.focus();
         await page.keyboard.press('Enter');

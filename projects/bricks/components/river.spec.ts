@@ -2034,6 +2034,21 @@ describe('BxRiver queue status (F-033-T44)', () => {
     river.width.set(390);
     fixture.detectChanges();
     expect([...el.querySelectorAll('.bx-rv-status')].map(flat)).toEqual(['working']);
+    // Each queue's tab has its mark, and its words for a screen reader and in the tooltip.
+    const tabs = [...el.querySelectorAll('[role="tab"]')];
+    expect(tabs.map(flat)).toEqual([
+      'Queue A working',
+      'Queue B stuck since 12:54',
+      'Queue C waiting since 13:40',
+      'Queue D',
+    ]);
+    expect(tabs.map((t) => t.querySelector('bx-icon path')?.getAttribute('d'))).toEqual([
+      iconPaths('dot')![0],
+      iconPaths('warning')![0],
+      iconPaths('clock')![0],
+      undefined,
+    ]);
+    expect(tabs[1]!.getAttribute('title')).toBe('Queue B stuck since 12:54');
     (fixture.componentInstance as unknown as { tab: { set(q: string): void } }).tab.set('Queue B');
     fixture.detectChanges();
     expect([...el.querySelectorAll('.bx-rv-status')].map(flat)).toEqual(['stuck since 12:54']);

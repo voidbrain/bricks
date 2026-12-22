@@ -66,6 +66,22 @@ describe('BxPopover', () => {
     expect(heard).toBe(1);
   });
 
+  // F-033-T44: an open panel hid the next controls focus went to, and Escape there did not close it.
+  it('closes when focus leaves its parent, and stays open while focus moves inside it', () => {
+    const { fixture, pop, q, open } = setup();
+    q('.opener').focus();
+    open();
+    q('.inside').focus();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(false);
+    // A press on its words focuses the panel, not something behind it.
+    expect(pop.getAttribute('tabindex')).toBe('-1');
+    q('.elsewhere').focus();
+    fixture.detectChanges();
+    expect(pop.hidden).toBe(true);
+    expect(document.activeElement).toBe(q('.elsewhere'));
+  });
+
   it('closes on a click outside its parent, not on one inside', () => {
     const { fixture, pop, q, open } = setup();
     open();
