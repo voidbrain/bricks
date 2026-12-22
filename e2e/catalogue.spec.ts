@@ -4688,6 +4688,62 @@ test.describe('catalogue', () => {
     expect(from.height).toBeGreaterThan(30);
   });
 
+  // Second review of #603, 2026-12-22: at 240 px the ellipsis ate the finish time.
+  for (const theme of THEMES)
+    test(`landing board beside a panel (F-033-T52): the finish time whole beside short checks, a cut reason leaves its run link in reach, in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"]`;
+      const river = page.locator(`${at} [data-testid="river-fit"] bx-river`);
+      await river.scrollIntoViewIfNeeded();
+      const heads = await river
+        .locator('.bx-lb-train[data-state="running"], .bx-lb-train[data-state="passed"]')
+        .evaluateAll((cards) =>
+          cards.map((card) => {
+            const meta = card.querySelector('.bx-lb-meta')!;
+            const time = meta.querySelector('.bx-lb-time')!;
+            const box = time.getBoundingClientRect();
+            return {
+              short: getComputedStyle(meta.querySelector('.bx-lb-checks')!, '::before').content,
+              whole:
+                time.scrollWidth <= time.clientWidth + 1 &&
+                box.right <= card.getBoundingClientRect().right &&
+                box.width > 20,
+              read: meta.textContent!.replace(/\s+/g, ' ').trim(),
+            };
+          }),
+        );
+      expect(heads.map((h) => h.whole)).toEqual([true, true]);
+      expect(heads.map((h) => h.short.split(' / ')[0])).toEqual(['"12/14"', '"3/14"']);
+      expect(heads.map((h) => h.read)).toEqual([
+        'checks 12 of 14 · ~11:20',
+        'checks 3 of 14 · ~11:45',
+      ]);
+      const row = river.locator('.bx-lb-row[data-state="sent-back"]');
+      const hit = await row.evaluate((el) => {
+        el.querySelector('.bx-lb-why')!.textContent = 'a very long reason '.repeat(9);
+        const name = el.querySelector('.bx-lb-checked')!.getBoundingClientRect();
+        const under = document.elementFromPoint(name.right - 4, (name.top + name.bottom) / 2);
+        return {
+          inside: name.right <= el.getBoundingClientRect().right + 0.5 && name.width > 10,
+          reached: !!under?.closest('.bx-lb-checked'),
+        };
+      });
+      expect(hit).toEqual({ inside: true, reached: true });
+      // With the room of a phone's whole width, the checks in words.
+      await page.setViewportSize({ width: 390, height: 900 });
+      await expect
+        .poll(() =>
+          page
+            .locator(`${at} [data-testid="river-landing-board"] .bx-lb-checks`)
+            .first()
+            .evaluate((el) => getComputedStyle(el, '::before').content),
+        )
+        .toBe('none');
+    });
+
   // F-033-T51 (phone drawing approved 2026-12-22): one repository at a time, trains over lander over the now line.
   for (const theme of THEMES)
     test(`river with a landing board on a phone (F-033-T51): one repository by tabs, trains above the lander, the now line, then the queue tabs; no sideways scroll, axe at 390 px in ${theme} @one-theme`, async ({

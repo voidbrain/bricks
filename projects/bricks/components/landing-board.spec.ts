@@ -426,6 +426,25 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     expect([words(more), more.getAttribute('aria-expanded')]).toEqual(['mostra meno', 'true']);
   });
 
+  // Second review of #603, 2026-12-22.
+  it('says how many of the PRs behind "+N more" need work', () => {
+    const list = (bad: number) =>
+      Array.from({ length: 12 }, (_, i) => ({
+        label: `#${i + 1}`,
+        why: 'x',
+        state: i < bad ? ('sent-back' as const) : ('waiting' as const),
+      }));
+    const more = (bad: number) =>
+      words(
+        make({
+          landers: [{ ...landers[0]!, waiting: list(bad), trains: [] }],
+        }).nativeElement.querySelector('.bx-lb-more'),
+      );
+    expect(more(5)).toBe('+7 more');
+    expect(more(6)).toBe('+7 more · 1 needs work');
+    expect(more(8)).toBe('+7 more · 3 need work');
+  });
+
   it('gives a PR sent back another icon than a failed one, and a cut text its whole words', () => {
     const el: HTMLElement = make({
       landers: one(
