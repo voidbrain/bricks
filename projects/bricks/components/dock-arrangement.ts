@@ -112,22 +112,28 @@ export interface DockRoom {
 }
 
 /**
- * The open panels to fold so that the rest fit in `room`: those that are always there from the top, then the one that
- * fills the column, then those the app opened from the bottom; never `front`, the one just opened.
+ * The open panels to fold so that the rest fit in `room`: those already folded for it (`before`), so a change
+ * elsewhere swaps nothing; then those that are always there from the top, the one that fills the column, and those
+ * the app opened from the bottom. Never one of `keep`: the one just opened and the one in use.
  */
 export function foldForRoom(
   panels: readonly DockRoom[],
   room: number,
-  front: string | null,
+  keep: readonly (string | null)[],
+  before: ReadonlySet<string> = new Set(),
 ): ReadonlySet<string> {
   const folded = new Set<string>();
   if (room <= 0) return folded;
   let used = roomTaken(panels);
-  const others = panels.filter((p) => p.open && p.id !== front);
-  for (const p of [
+  const others = panels.filter((p) => p.open && !keep.includes(p.id));
+  const ranked = [
     ...others.filter((o) => !o.closable && !o.fill),
     ...others.filter((o) => !o.closable && o.fill),
     ...others.filter((o) => o.closable).reverse(),
+  ];
+  for (const p of [
+    ...ranked.filter((o) => before.has(o.id)),
+    ...ranked.filter((o) => !before.has(o.id)),
   ]) {
     if (used <= room) break;
     folded.add(p.id);

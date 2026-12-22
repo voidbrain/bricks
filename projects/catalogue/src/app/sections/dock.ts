@@ -1,5 +1,12 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
-import { BxButton, BxDock, BxDockPanel, BxStepCard } from '@voidbrain/bricks/components';
+import { Component, DestroyRef, inject, input, signal, viewChild } from '@angular/core';
+import {
+  BxButton,
+  BxIcon,
+  BxMenu,
+  BxDock,
+  BxDockPanel,
+  BxStepCard,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
 const WIDE = '(min-width: 900px)';
@@ -7,7 +14,7 @@ const WIDE = '(min-width: 900px)';
 /** The catalogue's "Dock" section, loaded lazily with the page (B-020): F-056-T05, the approved River panels. */
 @Component({
   selector: 'cat-dock-section',
-  imports: [BxButton, BxDock, BxDockPanel, BxStepCard],
+  imports: [BxButton, BxIcon, BxMenu, BxDock, BxDockPanel, BxStepCard],
   styles: [
     ':host { display: contents; }',
     CATALOGUE_STYLES,
@@ -39,6 +46,19 @@ const WIDE = '(min-width: 900px)';
         align-content: start;
         gap: var(--bx-space-2);
         min-inline-size: 0;
+      }
+      .dock-view {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--bx-space-1);
+        min-block-size: 24px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--bx-text-muted);
+        font: inherit;
+        font-size: var(--bx-font-size-xs);
+        cursor: pointer;
       }
       .dock-week {
         display: grid;
@@ -94,13 +114,13 @@ const WIDE = '(min-width: 900px)';
     @if (wide()) {
       <div class="dock-stage" data-testid="dock-stage">
         <div class="dock-page" data-testid="dock-page">
-          <bx-button size="sm" (pressed)="batch.set('Q-01·14')">Open the batch</bx-button>
+          <bx-button size="sm" (pressed)="openBatch()">Open the batch</bx-button>
           <div class="dock-queues">
             @for (queue of queues; track queue.name) {
               <div class="dock-queue">
                 <strong>{{ queue.name }}</strong>
                 @for (item of queue.steps; track item.id) {
-                  <bx-step-card [item]="item" size="row" (open)="step.set(item.id)" />
+                  <bx-step-card [item]="item" size="row" (open)="openStep(item.id)" />
                 }
               </div>
             }
@@ -141,7 +161,7 @@ const WIDE = '(min-width: 900px)';
           <ng-template bxDockPanel="run" heading="Run" summary="4 agents until 07:00" folded>
             Four agents work until 07:00.
           </ng-template>
-          <ng-template bxDockPanel="calendar" heading="Calendar" summary="Week">
+          <ng-template bxDockPanel="calendar" heading="Calendar" summary="Thu 11 Dec" [control]="viewMenu">
             <div class="dock-week">
               @for (day of days; track day.date) {
                 <span>{{ day.name }}</span>
@@ -166,7 +186,31 @@ const WIDE = '(min-width: 900px)';
               <div class="dock-slot">{{ item }}</div>
             }
           </ng-template>
+          <ng-template bxDockPanel="notes" heading="Notes" summary="how the shore is marked" folded>
+            @for (note of notes; track $index) {
+              <p>{{ note }}</p>
+            }
+          </ng-template>
         </bx-dock>
+        <ng-template #viewMenu>
+          <button
+            #viewButton
+            type="button"
+            class="dock-view"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="viewOpen()"
+            (click)="viewOpen.set(true)"
+          >
+            {{ view() }} <bx-icon name="chevron-down" />
+          </button>
+          <bx-menu
+            label="Calendar view"
+            [items]="views"
+            [anchor]="viewButton"
+            [(open)]="viewOpen"
+            (chosen)="view.set($event)"
+          />
+        </ng-template>
       </div>
     } @else {
       <p class="flush" data-testid="dock-narrow">Under 900 px an app shows each panel full screen, without the dock.</p>
@@ -178,6 +222,16 @@ export class CatDockSection {
   protected readonly step = signal<string | null>(null);
   protected readonly batch = signal<string | null>(null);
   protected readonly wide = signal(typeof matchMedia === 'undefined' || matchMedia(WIDE).matches);
+
+  protected readonly view = signal('Week');
+  protected readonly viewOpen = signal(false);
+  protected readonly views = ['Week', 'Month'].map((label) => ({ label, value: label }));
+  private readonly dock = viewChild(BxDock);
+  protected readonly notes = Array.from(
+    { length: 8 },
+    (_, i) =>
+      `Marker ${i + 1} stands above the high-water line. Its number faces the path, and its photo is taken from the side of the lake in the morning.`,
+  );
 
   protected readonly queues = ['Q-01', 'Q-02', 'Q-03', 'Q-04'].map((name, i) => ({
     name,
@@ -204,6 +258,16 @@ export class CatDockSection {
     'S-124 · night run',
     'S-133 · night run',
   ];
+
+  protected openStep(id: string): void {
+    this.step.set(id);
+    this.dock()?.show('step');
+  }
+
+  protected openBatch(): void {
+    this.batch.set('Q-01·14');
+    this.dock()?.show('batch');
+  }
 
   constructor() {
     if (typeof matchMedia === 'undefined') return;

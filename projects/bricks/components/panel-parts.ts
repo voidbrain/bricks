@@ -9,11 +9,13 @@ const KEY_STEP = 10;
 export class PanelDrag {
   private press: { id: number; x: number; y: number; from: FloatingPanelPlace } | null = null;
   private dragged = false;
+  private aborted = false;
 
   start(event: PointerEvent, from: FloatingPanelPlace): void {
     if (event.button !== 0) return;
     this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, from };
     this.dragged = false;
+    this.aborted = false;
     // From the press on, or a quick first move that leaves the bar is lost; the click still reaches what was pressed.
     (event.target as Element).setPointerCapture?.(event.pointerId);
   }
@@ -21,7 +23,7 @@ export class PanelDrag {
   /** Where the drag has the panel now; null while the press is still a click. */
   move(event: PointerEvent): FloatingPanelPlace | null {
     const press = this.press;
-    if (!press || event.pointerId !== press.id) return null;
+    if (!press || this.aborted || event.pointerId !== press.id) return null;
     const dx = event.clientX - press.x;
     const dy = event.clientY - press.y;
     if (!this.dragged && Math.hypot(dx, dy) < DRAG_START) return null;
@@ -35,7 +37,12 @@ export class PanelDrag {
     this.press = null;
     // The click that ends a drag comes at once, or never: the next one counts.
     setTimeout(() => (this.dragged = false));
-    return this.dragged;
+    return this.dragged && !this.aborted;
+  }
+
+  /** Ends the drag with the pointer still down: what it does until it is released counts for nothing. */
+  abort(): void {
+    this.aborted = true;
   }
 
   /** No click follows a cancelled drag: the next one is a key or a new press, and it counts (F-056-T04). */

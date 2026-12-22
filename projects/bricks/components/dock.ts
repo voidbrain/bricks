@@ -69,6 +69,8 @@ export interface DockLabels {
   floated: string;
   docked: string;
   resized: string;
+  /** `{panel}` lists the headings. */
+  madeRoom: string;
   wasReset: string;
 }
 
@@ -95,6 +97,7 @@ const ENGLISH: DockLabels = {
   floated: '{panel} floats over the page.',
   docked: '{panel} is back in the column, position {position} of {count}.',
   resized: '{panel}: {size} pixels.',
+  madeRoom: '{panel} folded to make room.',
   wasReset: 'Panels are back as they were at first.',
 };
 
@@ -110,6 +113,12 @@ interface DockMeasure {
   readonly bar: number;
   readonly height: number;
   readonly natural: number;
+}
+
+/** What a move puts back after the render: the focus on a part of a panel, and where things were scrolled. */
+interface DockPlace {
+  readonly focus: HTMLElement | null;
+  readonly scrolled: readonly { el: Element; top: number; left: number }[];
 }
 
 /**
@@ -129,6 +138,8 @@ export class BxDockPanel {
   readonly fill = input(false, { transform: booleanAttribute });
   /** Folded to one line until the reader opens it. */
   readonly folded = input(false, { transform: booleanAttribute });
+  /** A small control for the bar (`Week ▾`), shown while the panel is open in place of the summary. */
+  readonly control = input<TemplateRef<unknown> | null>(null);
   readonly closed = output<void>();
   readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 }
@@ -146,9 +157,12 @@ let nextDockId = 0;
 @Component({
   selector: 'bx-dock',
   imports: [BxIcon, BxIconButton, BxMenu, BxResizeHandle, NgTemplateOutlet],
-  host: { '(window:resize)': 'view.set(viewSize())' },
+  host: {
+    '(window:resize)': 'view.set(viewSize())',
+    '(document:keydown.escape)': 'cancelDrag($event)',
+  },
   template: `
-    <div class="bx-dock" role="group" [attr.aria-label]="label()" [style.inline-size.px]="width()">
+    <div class="bx-dock" role="group" tabindex="-1" [attr.aria-label]="label()" [style.inline-size.px]="width()">
       <div
         class="bx-dock-width"
         [bxResizeHandle]="width()"
@@ -170,7 +184,6 @@ let nextDockId = 0;
             [class.bx-dock-floating]="row.over"
             [class.bx-dock-front]="row.id === front()"
             [class.bx-dock-fill]="row.fill"
-            [class.bx-dock-dropping]="row.lifted && drop()"
             [class.bx-dock-sized]="row.basis !== null"
             [attr.data-panel]="row.id"
             [attr.aria-labelledby]="uid + row.id"
@@ -178,6 +191,7 @@ let nextDockId = 0;
             [style.top.px]="row.over?.y"
             [style.inline-size.px]="row.over?.width"
             [style.block-size.px]="row.open ? row.over?.height : null"
+            [style.max-block-size]="row.over && !row.over.height ? '70dvh' : null"
             [style.flex-basis.px]="row.basis"
             [style.min-block-size.px]="row.over || !row.open ? null : row.need"
             (keydown.escape)="escape($event, row)"
@@ -212,8 +226,11 @@ let nextDockId = 0;
               >
                 <span class="bx-dock-heading" [id]="uid + row.id">{{ row.panel.heading() }}</span
                 >&ngsp;<span class="bx-dock-summary">{{ row.summary }}</span>
-                <bx-icon [name]="row.open ? 'chevron-down' : 'chevron-right'" />
               </button>
+              @if (row.control; as control) {
+                <span class="bx-dock-control"><ng-container [ngTemplateOutlet]="control" /></span>
+              }
+              <bx-icon [name]="row.open ? 'chevron-down' : 'chevron-right'" />
               @if (row.panel.closable()) {
                 <bx-icon-button
                   icon="close"
@@ -223,7 +240,14 @@ let nextDockId = 0;
                 />
               }
             </div>
-            <div class="bx-dock-body" [id]="uid + row.id + '-body'" [hidden]="!row.open">
+            <div
+              class="bx-dock-body"
+              [id]="uid + row.id + '-body'"
+              [hidden]="!row.open"
+              [attr.tabindex]="row.scrolls ? 0 : null"
+              [attr.role]="row.scrolls ? 'group' : null"
+              [attr.aria-labelledby]="row.scrolls ? uid + row.id : null"
+            >
               <div class="bx-dock-content">
                 <ng-container [ngTemplateOutlet]="row.panel.template" />
               </div>
@@ -268,9 +292,10 @@ let nextDockId = 0;
       [(open)]="menuOpen"
       (chosen)="choose($event)"
     />
-    <span class="bx-sr-only" [id]="uid + 'docked'">{{ words().dockedHint }}</span>
-    <span class="bx-sr-only" [id]="uid + 'floating'">{{ words().floatingHint }}</span>
-    <div class="bx-sr-only" role="status" aria-live="polite">{{ announcement() }}</div>
+    <span hidden [id]="uid + 'docked'">{{ words().dockedHint }}</span>
+    <span hidden [id]="uid + 'floating'">{{ words().floatingHint }}</span>
+    <div class="bx-sr-only bx-dock-said" role="status" aria-live="polite">{{ announcement() }}</div>
+    <div class="bx-sr-only bx-dock-room" role="status" aria-live="polite">{{ roomNews() }}</div>
   `,
   styles: `
     /* The gutter holds the width handle, so the dock never covers the content beside it. */
@@ -330,19 +355,18 @@ let nextDockId = 0;
     .bx-dock-floating.bx-dock-front {
       z-index: 16;
     }
-    /* The drop place shows through the panel over it. */
-    .bx-dock-dropping {
-      opacity: 0.75;
-    }
     .bx-dock-menu {
       --bx-combobox-popover-z: 17;
     }
     .bx-dock-bar {
+      position: relative;
       display: flex;
       align-items: center;
       flex: none;
+      gap: var(--bx-space-2);
       min-block-size: 28px;
       padding-inline-end: var(--bx-space-1);
+      --bx-icon-size: 12px;
       border-radius: inherit;
       background: color-mix(in srgb, var(--bx-text) 4%, var(--bx-surface-raised));
       cursor: grab;
@@ -370,19 +394,38 @@ let nextDockId = 0;
       flex: none;
       justify-content: center;
       inline-size: 24px;
+      margin-inline-end: calc(-1 * var(--bx-space-2));
       color: var(--bx-text-muted);
       --bx-icon-size: 14px;
     }
     .bx-dock-title {
-      flex: 1;
       gap: var(--bx-space-2);
       min-inline-size: 0;
       text-align: start;
       white-space: nowrap;
-      --bx-icon-size: 12px;
+    }
+    /* The whole bar presses the title, except the grip, the control and the close button above it. */
+    .bx-dock-title::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    .bx-dock-grip,
+    .bx-dock-control,
+    .bx-dock-bar > bx-icon-button {
+      position: relative;
+      z-index: 1;
+    }
+    .bx-dock-control {
+      flex: none;
+      cursor: auto;
+    }
+    .bx-dock-bar > bx-icon {
+      margin-inline-start: auto;
     }
     .bx-dock-grip:focus-visible,
     .bx-dock-title:focus-visible,
+    .bx-dock-body:focus-visible,
     .bx-dock-width:focus-visible,
     .bx-dock-height:focus-visible,
     .bx-dock-side:focus-visible {
@@ -458,7 +501,10 @@ let nextDockId = 0;
       inline-size: var(--bx-space-2);
       cursor: col-resize;
     }
+    /* Over the dragged panel, so its words are always readable. */
     .bx-dock-drop {
+      position: relative;
+      z-index: 17;
       flex: none;
       display: grid;
       place-content: center;
@@ -517,6 +563,9 @@ export class BxDock {
   );
   /** The panel last opened, unfolded, docked or dragged: it keeps its room and lies over other floating ones. */
   protected readonly front = signal<string | null>(null);
+  /** The panel that holds the focus, or had it last: it never folds for room. */
+  private readonly inUse = signal<string | null>(null);
+  protected readonly roomNews = signal('');
   /** The panel being dragged, and the docked panel it would drop before (null: at the end). */
   private readonly lifted = signal<(DockFloat & { id: string }) | null>(null);
   protected readonly drop = signal<{ before: string | null } | null>(null);
@@ -529,12 +578,11 @@ export class BxDock {
   protected readonly maxFloatWidth = computed(() => Math.max(DOCK_WIDTH.min, this.view().width));
   protected readonly width = computed(() => Math.min(this.arrangement().width, this.maxWidth()));
 
-  protected readonly rows = computed(() => {
+  private readonly claims = computed(() => {
     const byId = new Map(this.panels().map((p) => [p.id(), p]));
-    const { order, folded, heights, floats } = this.arrangement();
-    const { room, panels: measures } = this.measures();
-    const lifted = this.lifted();
-    const claims = order.flatMap((id): (DockRoom & { panel: BxDockPanel })[] => {
+    const { order, folded, heights } = this.arrangement();
+    const { panels: measures } = this.measures();
+    return order.flatMap((id): (DockRoom & { panel: BxDockPanel })[] => {
       const panel = byId.get(id);
       if (!panel) return [];
       const m = measures[id];
@@ -551,9 +599,31 @@ export class BxDock {
         },
       ];
     });
-    const docked = claims.filter((c) => !floats[c.id]);
-    const short = foldForRoom(docked, room, this.front());
-    const fitted = docked.map((c) => ({ ...c, open: c.open && !short.has(c.id) }));
+  });
+
+  /** The docked panels folded for room, not by the reader. */
+  private readonly short = linkedSignal<
+    { docked: readonly DockRoom[]; room: number; keep: readonly (string | null)[] },
+    ReadonlySet<string>
+  >({
+    source: () => ({
+      docked: this.claims().filter((c) => !this.arrangement().floats[c.id]),
+      room: this.measures().room,
+      keep: [this.front(), this.inUse()],
+    }),
+    computation: ({ docked, room, keep }, previous) =>
+      foldForRoom(docked, room, keep, previous?.value),
+  });
+
+  protected readonly rows = computed(() => {
+    const claims = this.claims();
+    const { heights, floats } = this.arrangement();
+    const { room, panels: measures } = this.measures();
+    const lifted = this.lifted();
+    const short = this.short();
+    const fitted = claims
+      .filter((c) => !floats[c.id])
+      .map((c) => ({ ...c, open: c.open && !short.has(c.id) }));
     return claims.map((claim) => {
       const { id, panel } = claim;
       const kept = floats[id];
@@ -561,12 +631,15 @@ export class BxDock {
       const floating = kept ? this.inView(kept, height) : null;
       const open = claim.open && (!!kept || !short.has(id));
       const others = fitted.filter((c) => c.id !== id);
+      const control = open ? panel.control() : null;
       return {
         ...claim,
         open,
         height,
         floating,
-        lifted: lifted?.id === id,
+        control,
+        /** Longer than it shows: the keyboard needs a stop to scroll it. */
+        scrolls: open && (measures[id]?.natural ?? 0) > height + 1,
         /** Where it lies over the page, dragged or floating. */
         over: lifted?.id === id ? lifted : floating,
         basis: kept || !open ? null : (heights[id] ?? null),
@@ -576,7 +649,7 @@ export class BxDock {
             floating ? this.view().height - floating.y : room - roomTaken(others) - DOCK_GAP,
           ),
         ),
-        summary: [panel.summary(), ...(floating ? [this.words().floating] : [])]
+        summary: [control ? '' : panel.summary(), ...(floating ? [this.words().floating] : [])]
           .filter(Boolean)
           .join(' · '),
       };
@@ -615,11 +688,11 @@ export class BxDock {
   });
 
   private known: readonly { id: string; closable: boolean }[] | null = null;
-  /** The panel that holds the focus, and what had it before each panel did. */
-  private focused: string | null = null;
+  /** What had the focus before each panel did. */
   private readonly openers = new Map<string, HTMLElement>();
-  /** The part of a panel a move re-rendered, which gets its focus back. */
-  private refocus: { id: string; part: string } | null = null;
+  private place: DockPlace | null = null;
+  /** The panels folded for room when last announced; null until the column is measured. */
+  private announced: ReadonlySet<string> | null = null;
   private readonly sizes =
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.measure());
 
@@ -633,16 +706,34 @@ export class BxDock {
       this.arrangement();
       // Now, not at the next frame: a panel opened where room is short never pushes the others out of sight.
       this.measure();
-      // A move re-orders the page's elements, which can drop the focus.
-      const back = this.refocus;
-      this.refocus = null;
-      if (back) this.part(back.id, back.part)?.focus({ preventScroll: true });
+      const place = this.place;
+      this.place = null;
+      if (!place) return;
+      for (const { el, top, left } of place.scrolled) el.scrollTo({ top, left });
+      place.focus?.focus({ preventScroll: true });
     });
+    afterRenderEffect(() => {
+      const short = this.short();
+      const { room } = this.measures();
+      untracked(() => this.announceRoom(short, room));
+    });
+  }
+
+  /**
+   * Opens a panel the app has already given: unfolds it, brings it to the front and focuses it. For a click on another
+   * step while the step's panel is there; a closable panel that just appears does all this by itself.
+   */
+  show(id: string): void {
+    if (!this.known?.some((p) => p.id === id)) return;
+    this.front.set(id);
+    this.keepPlace(id, '.bx-dock-title');
+    this.arrange({ folded: { ...this.arrangement().folded, [id]: false } });
   }
 
   /** Puts every panel back as the app first gave it, and forgets what was kept. */
   reset(): void {
     this.front.set(null);
+    this.place ??= { focus: null, scrolled: this.scrolled() };
     const fresh = repairArrangement(null);
     writeKept(this.storageKey(), fresh);
     this.arrangement.set({ ...fresh, order: placePanels([], this.known ?? [], []) });
@@ -662,12 +753,13 @@ export class BxDock {
 
   protected close(row: DockRow): void {
     // Safari does not focus a clicked button: the panel being closed is the one in use all the same.
-    this.focused = row.id;
+    this.inUse.set(row.id);
     row.panel.closed.emit();
   }
 
   protected escape(event: Event, row: DockRow): void {
-    if (event.defaultPrevented || !row.panel.closable()) return;
+    // During a drag it only cancels the drag, which the document's handler does.
+    if (event.defaultPrevented || this.lifted() || !row.panel.closable()) return;
     event.preventDefault();
     this.close(row);
   }
@@ -718,6 +810,7 @@ export class BxDock {
       case 'narrower':
         return this.widen(row, -SIZE_STEP);
       case 'reset':
+        this.keepPlace(row.id, '.bx-dock-grip');
         return this.reset();
     }
   }
@@ -742,7 +835,7 @@ export class BxDock {
   }
 
   protected dragStart(event: PointerEvent, row: DockRow): void {
-    if ((event.target as Element).closest('bx-icon-button')) return;
+    if ((event.target as Element).closest('bx-icon-button, .bx-dock-control')) return;
     const { left, top } = this.part(row.id)!.getBoundingClientRect();
     this.drag.start(event, { x: left, y: top });
   }
@@ -761,16 +854,34 @@ export class BxDock {
     const lifted = this.lifted();
     const drop = this.drop();
     if (!this.drag.end(event) || !lifted) return;
-    this.lifted.set(null);
-    this.drop.set(null);
-    if (drop) return this.putIn(row, drop.before);
-    const { x, y } = lifted;
-    this.setFloat(row, row.floating ? { ...row.floating, x, y } : { x, y, width: lifted.width });
+    this.putDown();
+    if (drop) {
+      this.keepPlace(row.id, '.bx-dock-title');
+      return this.putIn(row, drop.before);
+    }
+    const { x, y, width, height } = lifted;
+    this.setFloat(row, {
+      ...(row.floating ?? { width, ...(row.open && { height }) }),
+      x,
+      y,
+    });
     if (!row.floating) this.tell('floated', row);
   }
 
   protected dragCancel(event: PointerEvent): void {
     this.drag.cancel(event);
+    this.putDown();
+  }
+
+  /** Escape, wherever the focus is: the panel goes back to where it was. */
+  protected cancelDrag(event: Event): void {
+    if (!this.lifted()) return;
+    event.preventDefault();
+    this.drag.abort();
+    this.putDown();
+  }
+
+  private putDown(): void {
     this.lifted.set(null);
     this.drop.set(null);
   }
@@ -811,7 +922,7 @@ export class BxDock {
     const docked = this.docked();
     const at = docked.indexOf(row.id);
     if (at + by < 0 || at + by >= docked.length) return;
-    this.refocus = { id: row.id, part: focus };
+    this.keepPlace(row.id, focus);
     this.putIn(row, docked[by < 0 ? at - 1 : at + 2] ?? null);
   }
 
@@ -831,7 +942,11 @@ export class BxDock {
     const { left, top } = this.part(row.id)!.getBoundingClientRect();
     const width = this.width();
     this.front.set(row.id);
-    this.setFloat(row, this.inView({ x: left - width - SNAP, y: top, width }, row.height));
+    const height = row.open ? { height: row.height } : {};
+    this.setFloat(
+      row,
+      this.inView({ x: left - width - SNAP, y: top, width, ...height }, row.height),
+    );
     this.tell('floated', row);
   }
 
@@ -868,14 +983,39 @@ export class BxDock {
   }
 
   protected focusIn(event: FocusEvent, id: string): void {
-    this.focused = id;
+    this.inUse.set(id);
     const from = event.relatedTarget;
-    if (from instanceof HTMLElement && !this.host.contains(from)) this.openers.set(id, from);
+    if (!(from instanceof HTMLElement) || this.part(id)!.contains(from)) return;
+    // Walking between panels does not change who opened one.
+    if (!this.host.contains(from) || !this.openers.has(id)) this.openers.set(id, from);
   }
 
   protected focusOut(event: FocusEvent): void {
     // Without a target the panel may be going away with the focus in it.
-    if (event.relatedTarget) this.focused = null;
+    if (event.relatedTarget) this.inUse.set(null);
+  }
+
+  /** Before the page's elements change order, which drops the focus and scroll positions. */
+  private keepPlace(id: string, part: string): void {
+    this.place = { focus: this.part(id, part), scrolled: this.scrolled() };
+  }
+
+  private scrolled(): DockPlace['scrolled'] {
+    return [...this.host.querySelectorAll('.bx-dock-list, .bx-dock-panel *')]
+      .filter((el) => el.scrollTop || el.scrollLeft)
+      .map((el) => ({ el, top: el.scrollTop, left: el.scrollLeft }));
+  }
+
+  private announceRoom(short: ReadonlySet<string>, room: number): void {
+    const before = this.announced;
+    if (!room) return;
+    this.announced = short;
+    if (!before) return;
+    const folded = this.claims().filter((c) => short.has(c.id) && !before.has(c.id));
+    const names = folded.map((c) => c.panel.heading()).join(', ');
+    // Emptied when one opens again, so the same words are announced the next time.
+    if (names || [...before].some((id) => !short.has(id)))
+      this.roomNews.set(names && this.words().madeRoom.replaceAll('{panel}', () => names));
   }
 
   private opened(
@@ -892,6 +1032,7 @@ export class BxDock {
     this.sizes?.disconnect();
     for (const el of this.host.querySelectorAll('.bx-dock-list, .bx-dock-panel, .bx-dock-content'))
       this.sizes?.observe(el);
+    if (!panels.some((p) => p.id === this.lifted()?.id)) this.putDown();
     if (!before) return;
     const [opened] = this.opened(panels, before);
     if (opened) {
@@ -899,13 +1040,25 @@ export class BxDock {
       this.part(opened, '.bx-dock-title')?.focus({ preventScroll: true });
       return;
     }
-    const closed = this.focused;
+    const closed = this.inUse();
     if (closed === null || panels.some((p) => p.id === closed)) return;
-    this.focused = null;
+    this.inUse.set(null);
     const active = document.activeElement;
-    if (!active || active === document.body)
-      this.openers.get(closed)?.focus({ preventScroll: true });
+    if (!active || active === document.body) this.focusBack(this.openers.get(closed));
     this.openers.delete(closed);
+  }
+
+  /** The focus to what opened a closed panel; when that is gone or folded away, to a panel's title, never nowhere. */
+  private focusBack(opener: HTMLElement | undefined): void {
+    for (const el of [
+      opener,
+      opener?.closest('[data-panel]')?.querySelector<HTMLElement>('.bx-dock-title'),
+      this.host.querySelector<HTMLElement>('.bx-dock-title'),
+      this.host.querySelector<HTMLElement>('.bx-dock'),
+    ]) {
+      el?.focus({ preventScroll: true });
+      if (el && document.activeElement === el) return;
+    }
   }
 
   private measure(): void {
