@@ -3,14 +3,16 @@
   "id": "B-107-T01",
   "parent": "B-107",
   "title": "An action row fills the timeline's width: a short one stays on one line, its time at the end",
-  "goal": "An action row fills the timeline's width: a short one stays on one line, its time at the end",
-  "status": "planned",
+  "goal": "Read a job's actions one per line, with the times in one column",
+  "status": "implemented",
   "acceptance": [
     "The browser test of B-107-T01 passes in every layout theme; it fails on main at 65f04e05"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "changelog/unreleased/B-107-action-row-width.md",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/components/timeline.ts"
   ],
   "capabilities": [
     "bounded-edit"

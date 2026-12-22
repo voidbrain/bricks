@@ -1057,7 +1057,7 @@ test.describe('catalogue', () => {
             const mark = getComputedStyle(b, '::before');
             return [
               (b as HTMLElement).dataset['state'],
-              [mark.height, mark.borderRadius, mark.borderStyle].join(' '),
+              [mark.height, mark.borderRadius, mark.borderWidth].join(' '),
             ];
           }),
         ),
@@ -1090,6 +1090,11 @@ test.describe('catalogue', () => {
       .poll(() => strip.evaluate((el) => Math.round(el.scrollWidth - el.scrollLeft - 48)))
       .toBeLessThanOrEqual(1);
     expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // With room, the compact picture's ticks keep their full width.
+    const small = demo.getByRole('img', { name: /^Coding job F-141-T03: \d+ actions, 1 failed$/ });
+    expect(
+      await small.locator('[data-state]').evaluateAll((els) => els.map((t) => t.clientWidth)),
+    ).toEqual(Array(10).fill(8));
     await strip.evaluate((el) => (el.style.inlineSize = ''));
 
     await list.evaluate((el) => (el.scrollTop = 0));

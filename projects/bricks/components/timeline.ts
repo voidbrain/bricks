@@ -1,8 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   Directive,
+  ElementRef,
+  Injector,
   TemplateRef,
+  afterNextRender,
+  afterRenderEffect,
+  booleanAttribute,
   computed,
   contentChild,
   forwardRef,
@@ -10,7 +16,9 @@ import {
   input,
   model,
   signal,
+  untracked,
 } from '@angular/core';
+import { BxButton } from './button';
 import { BxDisclosure } from './disclosure';
 import { BxIcon } from './icon';
 import { BxIconButton } from './icon-button';
@@ -60,6 +68,8 @@ export interface TimelineAction {
   readonly result?: string;
   readonly time: string;
   readonly datetime?: string;
+  /** F-058-T02: the action has not ended: "running" in place of its result; the same `id` gets the result later. */
+  readonly running?: boolean;
 }
 
 /** The words of action rows (English by default): each kind's name, the problem words, a fold's line, the buttons. */
@@ -71,6 +81,13 @@ export interface TimelineActionLabels {
   readonly fold: (kind: TimelineActionKind, count: number) => string;
   readonly expandAll: string;
   readonly collapseAll: string;
+  readonly running: string;
+  /** The button back to the newest row, with how many actions came meanwhile (0: none). */
+  readonly latest: (count: number) => string;
+  /** What a screen reader hears of `count` new actions; `last` is the newest, "Edit src/a.ts". */
+  readonly added: (count: number, last: string) => string;
+  /** The words of a compact tick strip: its rows, and how many of them failed. */
+  readonly summary: (count: number, failed: number) => string;
 }
 
 export const TIMELINE_ACTION_LABELS: TimelineActionLabels = {
@@ -109,7 +126,16 @@ export const TIMELINE_ACTION_LABELS: TimelineActionLabels = {
     })[kind],
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
+  running: 'running',
+  latest: (n) => (n ? `Jump to latest (${n} new)` : 'Jump to latest'),
+  added: (n, last) => (n === 1 ? last : `${n} new actions, latest: ${last}`),
+  summary: (n, failed) => `${n} actions${failed ? `, ${failed} failed` : ''}`,
 };
+
+/** New actions are said at most this often. */
+const SAY_EVERY_MS = 5000;
+/** This close to the end of the list counts as being there. */
+const AT_END_PX = 24;
 
 const isProblem = (kind: TimelineActionKind) => kind === 'error' || kind === 'test-fail';
 
@@ -123,13 +149,18 @@ type ActionEntry =
       readonly actions: readonly TimelineAction[];
     };
 
-/** Folds runs of two or more actions of one kind (never problems) into one entry each. */
+/** An entry's id: its action's, or its fold's. */
+export const timelineEntryId = (entry: ActionEntry): string =>
+  entry.fold ? entry.id : entry.action.id;
+
+/** Folds runs of two or more actions of one kind (never problems or a running one) into one entry each. */
 export function foldTimelineActions(actions: readonly TimelineAction[]): ActionEntry[] {
   const out: ActionEntry[] = [];
   for (let i = 0; i < actions.length;) {
     const a = actions[i]!;
     let j = i + 1;
-    if (!isProblem(a.kind)) while (j < actions.length && actions[j]!.kind === a.kind) j++;
+    if (!isProblem(a.kind) && !a.running)
+      while (j < actions.length && actions[j]!.kind === a.kind && !actions[j]!.running) j++;
     out.push(
       j - i > 1
         ? { fold: true, id: `fold:${a.id}`, kind: a.kind, actions: actions.slice(i, j) }
@@ -153,7 +184,7 @@ export class BxTimelineDetail {
  */
 @Component({
   selector: 'bx-timeline',
-  imports: [NgTemplateOutlet, BxIconButton, forwardRef(() => BxTimelineItem)],
+  imports: [NgTemplateOutlet, BxButton, BxIconButton, forwardRef(() => BxTimelineItem)],
   host: {
     '[attr.role]': "actions() ? null : 'list'",
     '[attr.aria-label]': 'actions() ? null : label() || null',
@@ -165,11 +196,18 @@ export class BxTimelineDetail {
         <bx-icon-button icon="expand-all" size="sm" [label]="words().expandAll" (pressed)="setAll(true)" />
         <bx-icon-button icon="collapse-all" size="sm" [label]="words().collapseAll" (pressed)="setAll(false)" />
       </div>
-      <div class="bx-tl-list" role="list" [attr.aria-label]="label() || null">
+      <div
+        class="bx-tl-list"
+        role="list"
+        [class.bx-tl-follow]="follow()"
+        [attr.tabindex]="follow() ? 0 : null"
+        [attr.aria-label]="label() || null"
+        (scroll)="onScroll($event)"
+      >
         @for (entry of entries(); track entryId(entry)) {
           @if (entry.fold) {
             <bx-timeline-item
-              data-fold
+              [attr.data-fold]="entry.id"
               [kind]="entry.kind"
               [kindLabel]="kindWord(entry.kind)"
               [headline]="words().fold(entry.kind, entry.actions.length)"
@@ -190,6 +228,14 @@ export class BxTimelineDetail {
           }
         }
       </div>
+      @if (follow()) {
+        @if (!atEnd()) {
+          <div class="bx-tl-latest">
+            <bx-button size="sm" (pressed)="toLatest()">{{ words().latest(fresh()) }}</bx-button>
+          </div>
+        }
+        <span class="bx-tl-said bx-sr-only" aria-live="polite">{{ said() }}</span>
+      }
     } @else {
       <ng-content />
     }
@@ -199,7 +245,7 @@ export class BxTimelineDetail {
         [kind]="a.kind"
         [kindLabel]="kindWord(a.kind)"
         [headline]="a.title"
-        [result]="a.result ?? ''"
+        [result]="a.running ? words().running : (a.result ?? '')"
         [problem]="problemWord(a.kind)"
         [time]="a.time"
         [datetime]="a.datetime ?? ''"
@@ -250,6 +296,14 @@ export class BxTimelineDetail {
       gap: var(--bx-timeline-gap);
       min-inline-size: 0;
     }
+    .bx-tl-follow {
+      max-block-size: var(--bx-log-max-height);
+      overflow-y: auto;
+    }
+    .bx-tl-latest {
+      display: flex;
+      justify-content: center;
+    }
   `,
 })
 export class BxTimeline {
@@ -261,14 +315,120 @@ export class BxTimeline {
   readonly actions = input<readonly TimelineAction[] | null>(null);
   readonly labels = input<Partial<TimelineActionLabels>>({});
 
+  /**
+   * F-058-T02: a live job: the actions scroll in a box of `--bx-log-max-height` that keeps the newest in view while
+   * the reader is at the end. Scrolled up, it stays, and a button leads back to the newest. New actions are said politely.
+   */
+  readonly follow = input(false, { transform: booleanAttribute });
+
   protected readonly detail = contentChild(BxTimelineDetail);
   protected readonly words = computed(() => ({ ...TIMELINE_ACTION_LABELS, ...this.labels() }));
   protected readonly entries = computed(() => foldTimelineActions(this.actions() ?? []));
   /** Open state per row and fold id; unset, a problem row is open and every other row closed. */
   private readonly opened = signal<ReadonlyMap<string, boolean>>(new Map());
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  protected readonly atEnd = signal(true);
+  protected readonly said = signal('');
+  /** The actions the reader has had in view at the end. */
+  private readonly seen = signal<ReadonlySet<string>>(new Set());
+  protected readonly fresh = computed(
+    () => (this.actions() ?? []).filter((a) => !this.seen().has(a.id)).length,
+  );
+  /** The ids of the last list drawn; the actions not said yet; the pause between two announcements. */
+  private known: ReadonlySet<string> = new Set();
+  private unsaid: TimelineAction[] = [];
+  private pause: ReturnType<typeof setTimeout> | null = null;
+  private lastTop = 0;
+
+  constructor() {
+    afterRenderEffect(() => {
+      const actions = this.actions();
+      if (this.follow() && actions) untracked(() => this.onActions(actions));
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.pause ?? undefined));
+  }
+
+  /** Opens an action's row (and the run it is folded in), or a folded run, brings it into view and focuses it. */
+  reveal(id: string): void {
+    const entry = this.entries().find(
+      (e) => this.entryId(e) === id || (e.fold && e.actions.some((a) => a.id === id)),
+    );
+    if (!entry) return;
+    this.setOpen(this.entryId(entry), true);
+    this.setOpen(id, true);
+    afterNextRender(
+      () => {
+        const row = [...this.host.querySelectorAll<HTMLElement>('bx-timeline-item')].find(
+          (r) => r.dataset['actionId'] === id || r.dataset['fold'] === id,
+        );
+        const target = row?.querySelector<HTMLElement>('summary') ?? row;
+        if (!target) return;
+        if (target === row) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView?.({ block: 'nearest' });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** New actions, or a new result: keep the end in view for a reader who is there, and say what is new. */
+  private onActions(actions: readonly TimelineAction[]): void {
+    const added = actions.filter((a) => !this.known.has(a.id));
+    // Nothing in common with the last list: the first draw, or another job.
+    const other = added.length === actions.length;
+    this.known = new Set(actions.map((a) => a.id));
+    if (other) {
+      this.unsaid = [];
+      this.said.set('');
+    } else if (added.length) {
+      this.unsaid.push(...added);
+      if (!this.pause) this.say();
+    }
+    if (other || this.atEnd()) this.scrollToEnd(!other);
+  }
+
+  private say(): void {
+    this.pause = null;
+    const last = this.unsaid.at(-1);
+    if (!last) return;
+    this.said.set(
+      this.words().added(this.unsaid.length, `${this.kindWord(last.kind)} ${last.title}`),
+    );
+    this.unsaid = [];
+    this.pause = setTimeout(() => this.say(), SAY_EVERY_MS);
+  }
+
+  private scrollToEnd(smooth: boolean): void {
+    this.atEnd.set(true);
+    this.seen.set(this.known);
+    const list = this.host.querySelector<HTMLElement>('.bx-tl-list');
+    if (!list) return;
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    if (smooth && !still) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+    else list.scrollTop = list.scrollHeight;
+  }
+
+  protected toLatest(): void {
+    this.scrollToEnd(true);
+    // The button goes away: the focus stays with the list.
+    this.host.querySelector<HTMLElement>('.bx-tl-list')?.focus({ preventScroll: true });
+  }
+
+  /** Only a move up leaves the end: a list that grows, or is still scrolling down to its end, has not left it. */
+  protected onScroll(event: Event): void {
+    const list = event.target as HTMLElement;
+    const top = list.scrollTop;
+    if (list.scrollHeight - top - list.clientHeight <= AT_END_PX) {
+      this.atEnd.set(true);
+      this.seen.set(this.known);
+    } else if (top < this.lastTop) this.atEnd.set(false);
+    this.lastTop = top;
+  }
+
   protected entryId(entry: ActionEntry): string {
-    return entry.fold ? entry.id : entry.action.id;
+    return timelineEntryId(entry);
   }
 
   protected kindWord(kind: TimelineActionKind): string {
@@ -282,6 +442,9 @@ export class BxTimeline {
   protected isOpen(id: string): boolean {
     const set = this.opened().get(id);
     if (set !== undefined) return set;
+    // A run that folds a row the reader had opened stays open.
+    const run = this.entries().find((e) => e.fold && e.id === id);
+    if (run?.fold) return run.actions.some((a) => this.opened().get(a.id));
     const action = this.actions()?.find((a) => a.id === id);
     return !!action && isProblem(action.kind) && !!this.detail();
   }
@@ -420,6 +583,7 @@ export class BxTimeline {
       flex-wrap: wrap;
       align-items: center;
       gap: var(--bx-space-1) var(--bx-space-2);
+      flex: 1;
       min-inline-size: 0;
       font-weight: var(--bx-font-weight-regular, 400);
     }
