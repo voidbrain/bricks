@@ -4,11 +4,12 @@
   "parent": "F-017",
   "title": "bx-work-graph: pick order on the checkbox and per-card select and menu",
   "goal": "bx-work-graph: pick order on the checkbox and per-card select and menu",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found 2026-12-19 by 𖣂 NERV:F-235-T01 (NERV#1858, docs/design/graph-bricks-mapping.md) against 0.36.0: NERV numbers the cards in the order the owner picked them, and a done card shows no checkbox or ⋯ button; selectedIds is a set with no order, and selectable and menu apply to every card (move buttons are already hidden on done cards: work-graph.ts l.532 in 0.36.0, l.598 on main)",
     "An optional ordered selection (or a selectionOrder number per id) shows its number on the checkbox; a node can turn off its own checkbox and menu (for example WorkGraphNode.locked or per-node flags); keyboard and screen-reader names follow",
-    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased"
+    "A spec committed failing first; catalogue entry in every theme; axe clean; CHANGELOG under Unreleased",
+    "Look, 2026-12-22: the number is plain bold text beside the checkbox, as in 𖣂 NERV (wg-pick-n), with no badge. It stays at the top right, not NERV's bottom left: there a Bricks card has its state icon and words, and the number belongs beside the checkbox, which already sits at the top right with the handle and the ⋯ menu. The owner has not approved a drawing of it"
   ],
   "dependsOn": [],
   "resources": [

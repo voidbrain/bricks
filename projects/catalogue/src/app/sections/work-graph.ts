@@ -41,6 +41,7 @@ import { CatalogueState } from '../catalogue-state';
       [nodes]="s.workGraphNodes"
       [edges]="s.workGraphEdges"
       [selectedIds]="s.workGraphSelected()"
+      [pickOrder]="true"
       [handleTemplate]="workGraphHandle"
       (nodeOpen)="s.workGraphEvent.set('nodeOpen: ' + $event)"
       (selectionToggle)="s.toggleWorkGraph($event.id)"
