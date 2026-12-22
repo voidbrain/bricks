@@ -15,7 +15,8 @@
     "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
     "2026-12-22, implemented: --bx-button-bg, --bx-button-bg-hover, --bx-button-danger-bg, --bx-button-danger-border, --bx-button-danger-fg. They are not declared anywhere (as --bx-card-title-size): each falls back to the token used before, so a page that changes --bx-surface-raised on an inner element still changes its buttons. The hover fill falls back to the plain fill; it is for the plain button only, not a pressed one",
     "bx-icon-button does not read them: it has no fill of its own at rest, so nothing differs on one bar",
-    "e2e/button-colours.spec.ts checks, in every theme, the computed colours unset and set, under the pointer, in md and sm, and axe on the sample; it compares colours, no pictures of before and after were made. Remaining: review, CI and a release"
+    "e2e/button-colours.spec.ts checks, in every theme, the computed colours unset and set, under the pointer, in md and sm, and axe on the sample. Remaining: review, CI and a release",
+    "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It compared before and after, in five themes, light and dark: colours and height of 116 buttons, pictures of the variant row and the window layout; all the same"
   ],
   "dependsOn": [],
   "resources": [
