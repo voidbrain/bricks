@@ -1075,6 +1075,15 @@ export class BxWiringBoard {
     if (event.detail === 0) this.follow(id);
   }
 
+  /** The part of the board in the frame: more than the view box when the frame is wider or taller than it. */
+  private seen(): Extent {
+    const [x, y, w, h] = this.viewBox().split(' ').map(Number) as [number, number, number, number];
+    const frame = this.host.querySelector('svg.bx-wiring-board-board')!.getBoundingClientRect();
+    const all = Math.max(w, frame.width * this.unit());
+    const tall = Math.max(h, frame.height * this.unit());
+    return { x: x - (all - w) / 2, y: y - (tall - h) / 2, w: all, h: tall };
+  }
+
   /** The view follows the keyboard: it moves as little as shows the wire, part or pad that has the focus. */
   protected onFocus(event: FocusEvent): void {
     const at = event.target as Element;
@@ -1086,15 +1095,17 @@ export class BxWiringBoard {
       wire?.points ??
       (pad ? [pad] : part ? [part, { x: part.x + part.w, y: part.y + part.h }] : null);
     if (!points) return;
-    const [x, y, w, h] = this.viewBox().split(' ').map(Number) as [number, number, number, number];
-    // What is larger than the view shows its middle.
+    const { x, y, w, h } = this.seen();
+    // What is larger than the frame shows its middle.
     const middle = wire
       ? halfway(wire.points)
       : { x: part ? part.x + part.w / 2 : 0, y: part ? part.y + part.h / 2 : 0 };
     const by = (k: 'x' | 'y', from: number, size: number) => {
       const all = points.map((p) => p[k]);
-      let [low, high] = [Math.min(...all) - SHOWN, Math.max(...all) + SHOWN];
-      if (high - low > size) [low, high] = [middle[k] - SHOWN, middle[k] + SHOWN];
+      let [low, high] = [Math.min(...all), Math.max(...all)];
+      if (high - low > size) low = high = middle[k];
+      const room = Math.min(SHOWN, (size - high + low) / 2);
+      [low, high] = [low - room, high + room];
       return low < from ? low - from : high > from + size ? high - from - size : 0;
     };
     const move = { x: by('x', x, w), y: by('y', y, h) };

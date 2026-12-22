@@ -285,7 +285,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
   test('F-090-T03: zoomed in, the view follows the wire, part or pad the keyboard is on, and a press moves nothing', async ({
     page,
   }) => {
-    /** Whether the focused thing is inside the board's frame: a wire by its middle, the rest whole. */
+    /** Whether the focused thing is in the board's frame: whole; a wire, or what is larger than the frame, by its middle. */
     const inView = (board: Locator) =>
       board.evaluate((svg: SVGSVGElement) => {
         const at = document.activeElement!;
@@ -298,11 +298,12 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
             .matrixTransform(at.getScreenCTM()!);
           b = { left: p.x, right: p.x, top: p.y, bottom: p.y };
         } else b = (at.querySelector('rect, circle') ?? at).getBoundingClientRect();
+        const within = (low: number, high: number, from: number, to: number) =>
+          high - low > to - from
+            ? (low + high) / 2 >= from && (low + high) / 2 <= to
+            : low >= from - 1 && high <= to + 1;
         const seen =
-          b.left >= f.left - 1 &&
-          b.right <= f.right + 1 &&
-          b.top >= f.top - 1 &&
-          b.bottom <= f.bottom + 1;
+          within(b.left, b.right, f.left, f.right) && within(b.top, b.bottom, f.top, f.bottom);
         return seen ? 'seen' : `${at.getAttribute('aria-label')} is out of view`;
       });
     const wide = await open(page, 1440);
@@ -312,7 +313,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     for (let n = 0; n < 41; n++) {
-      expect.soft(await inView(drawing)).toBe('seen');
+      await expect.soft.poll(() => inView(drawing), { timeout: 2_000 }).toBe('seen');
       await page.keyboard.press('ArrowDown');
     }
 
@@ -327,7 +328,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     expect(stops).toBeGreaterThan(5);
     for (let n = 0; n < stops; n++) {
       await page.keyboard.press('Tab');
-      expect.soft(await inView(board)).toBe('seen');
+      await expect.soft.poll(() => inView(board), { timeout: 2_000 }).toBe('seen');
     }
 
     // A press on what is in view moves nothing under the pointer.
