@@ -2470,6 +2470,12 @@ export class BxRiver {
         Array.from({ length: Math.max(0, Math.floor(gap / 4) - 1) }, (_, k) => from + 4 * (k + 1)),
       ),
     );
+    // F-033-T54: and between the title and the switches of the pool's head, for a line on its way to a chip.
+    const head = [...this.host.querySelectorAll('.bx-rv-pool-head > *')].map((e) =>
+      local(e.getBoundingClientRect()),
+    );
+    for (const [i, h] of head.slice(1).entries())
+      if (h.left - head[i]!.right > 8) gutters.push(head[i]!.right + 4, h.left - 4);
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
@@ -2503,7 +2509,7 @@ const RIVER_CARDS =
 
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
-  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head, .bx-rv-flow-label, ' +
+  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head > *, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
   '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 

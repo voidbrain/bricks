@@ -4794,6 +4794,44 @@ test.describe('catalogue', () => {
       }
     });
 
+  test('river compact (F-033-T54): no line runs through the head of the steps in no batch, stacked or in full, at 1440 and 390 px @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-fit"] bx-river');
+    for (const width of [1440, 390])
+      for (const look of ['one', 'other']) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page
+          .locator('section[data-bx-theme="base"] [data-stack-all]')
+          .evaluate((b: HTMLElement) => b.click());
+        await river.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        const seen = await river.evaluate((el) => {
+          const origin = el.querySelector('.bx-rv')!.getBoundingClientRect();
+          const texts = [...el.querySelectorAll('.bx-rv-pool-head > *')].map((n) =>
+            n.getBoundingClientRect(),
+          );
+          return [...el.querySelectorAll('.bx-rv-lines .bx-wg-line')].map((g) => {
+            const p = g.querySelector<SVGPathElement>('.bx-wg-edge')!;
+            let hits = 0;
+            for (let at = 0; at < p.getTotalLength(); at += 2) {
+              const q = p.getPointAtLength(at);
+              const [x, y] = [origin.left + q.x, origin.top + q.y];
+              if (texts.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) hits++;
+            }
+            return `${g.getAttribute('data-line')} ${hits}`;
+          });
+        });
+        // On a phone a card fills the width: no line leaves its side.
+        if (width === 1440) expect(seen, look).toContain('lb-a->S-91 0');
+        expect(
+          seen.filter((s) => !s.endsWith(' 0')),
+          `${width} ${look}`,
+        ).toEqual([]);
+      }
+  });
+
   // B-096 (owner, 2026-12-22, on the live River): the past loaded late pushed the now line down.
   test.describe('river keeps the place (B-096)', () => {
     const open = async (page: Page, width: number) => {
