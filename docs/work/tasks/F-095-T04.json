@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-095-T04",
+  "parent": "F-095",
+  "title": "bx-window-layout: the active window is clearly marked",
+  "goal": "The reader sees at a glance which window they type in",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 𖣂 NERV: NERV:F-174-T03. Its owner, 2026-12-23 about 00:38 in chat: \"code page windows, will the one with focus be more evident?\". Today only a window whose own frame has the keyboard focus gets a ring; typing inside one marks nothing",
+    "Condition: build it once the owner has said yes to the picture coding-page-active-1440.png (the approved Coding page with the Claude Code terminal active). No answer is recorded here yet",
+    "The active window is the last one clicked, typed or focused in, anywhere inside it. It gets a 2 px frame in `--bx-accent`, and its title stands out: the full text colour on a tinted bar. The titles of the others take `--bx-text-muted`; their content is not dimmed",
+    "Nothing moves by a pixel when the active window changes: the frame is drawn over the window's border and takes no pointer events",
+    "It stays marked while the focus is on the page's own bar, elsewhere on the page or in another browser tab. When it goes away, the window that gets the focus is the active one, else none; before the first click or focus none is marked and all titles look as today",
+    "`--bx-accent` and `--bx-focus` are the same colour in every theme, so shape tells them apart: the frame's keyboard ring (`:focus-visible`) stands inside the active frame with a gap between them, and a snap line (F-095-T01) runs across the whole area, only during a drag",
+    "Not by colour alone: the frame is thicker and the title bar filled; in forced colours the frame stays. For screen readers the active window's section has `aria-current=\"true\"`, not announced at each change",
+    "Below `narrowWidth`, with tabs, there is no mark: the selected tab says it",
+    "Only existing tokens; the title keeps 4.5:1 and the frame 3:1 in every theme and mode",
+    "Failing tests first, one of them with a real terminal that has the focus and one that measures every window before and after a change; axe clean, 320 px; existing tests unchanged; catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "projects/bricks/components/window-layout.ts",
+    "projects/bricks/components/window-layout.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
