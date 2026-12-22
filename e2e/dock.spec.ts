@@ -1,0 +1,356 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { THEMES } from '../projects/bricks/themes/themes';
+
+const KEY = 'bricks-catalogue-dock-simple';
+
+const box = async (l: Locator) => (await l.boundingBox())!;
+
+async function open(page: Page, theme = 'simple') {
+  await page.goto(`/?theme=${theme}`);
+  const stage = page.locator('[data-testid="dock-stage"]');
+  await expect(stage.locator('[data-panel]')).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  // The sections above load lazily and push this one down: wait until it stands still.
+  let y = NaN;
+  await expect.poll(async () => y === (y = (await box(stage)).y), { intervals: [150] }).toBe(true);
+  // The dock fits the window: 900 px tall, the stage 794.
+  await stage.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 40));
+  return parts(stage);
+}
+
+function parts(stage: Locator) {
+  const panel = (id: string) => stage.locator(`[data-panel="${id}"]`);
+  return {
+    stage,
+    panel,
+    dock: stage.locator('.bx-dock'),
+    beside: stage.getByTestId('dock-page'),
+    title: (id: string) => panel(id).locator('.bx-dock-title'),
+    body: (id: string) => panel(id).locator('.bx-dock-body'),
+    drop: stage.locator('.bx-dock-drop'),
+    said: stage.locator('bx-dock [role="status"]').last(),
+    order: () =>
+      stage
+        .locator('[data-panel]')
+        .evaluateAll((all) => all.map((p) => p.getAttribute('data-panel'))),
+  };
+}
+
+/** Presses on `from`, moves to a point and holds; the caller releases. */
+async function dragTo(page: Page, from: Locator, x: number, y: number): Promise<void> {
+  // hover waits until the panel stands still: opening another one moves it a frame later.
+  await from.hover({ position: { x: 36, y: 14 } });
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 8 });
+}
+
+test.describe('bx-dock (F-056-T05)', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('one 320 px column; the filling panel takes the free height; a click folds a panel to one line', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    for (const id of ['run', 'calendar', 'planned', 'unplanned'])
+      expect((await box(d.panel(id))).width, id).toBe(320);
+    expect((await box(d.panel('run'))).height).toBeLessThanOrEqual(32);
+    const column = await box(d.dock);
+    const last = await box(d.panel('unplanned'));
+    expect(Math.abs(last.y + last.height - (column.y + column.height))).toBeLessThanOrEqual(1);
+    const planned = await box(d.panel('planned'));
+    await d.title('calendar').click();
+    await expect(d.body('calendar')).toBeHidden();
+    await expect(d.title('calendar')).toContainText('Week');
+    expect((await box(d.panel('calendar'))).height).toBeLessThanOrEqual(32);
+    // What the folded panel gave up goes to the one that fills.
+    await expect
+      .poll(async () => (await box(d.panel('planned'))).height)
+      .toBeGreaterThan(planned.height + 30);
+  });
+
+  test('opening and closing a panel leaves the content beside the column where it was, the same size', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    const before = await box(d.beside);
+    const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    const card = d.beside.getByRole('button', { name: /S-106/ }).first();
+    await card.click();
+    await expect(d.panel('step')).toBeVisible();
+    await expect(d.title('step')).toBeFocused();
+    await d.beside.getByRole('button', { name: 'Open the batch' }).click();
+    await expect(d.panel('batch')).toBeVisible();
+    expect((await d.order()).slice(0, 2)).toEqual(['batch', 'step']);
+    expect(await box(d.beside)).toEqual(before);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(pageHeight);
+    // Room is short with both open: another panel folds, every one still shows its line inside the column.
+    await expect(d.body('calendar')).toBeHidden();
+    const column = await box(d.dock);
+    for (const id of await d.order()) {
+      const b = await box(d.panel(id!));
+      expect(b.y + b.height, id!).toBeLessThanOrEqual(column.y + column.height + 1);
+    }
+    await expect(d.body('step')).toBeVisible();
+    // Closing them gives the room, and the focus, back.
+    await d.panel('batch').getByRole('button', { name: 'Close Batch' }).click();
+    await expect(d.beside.getByRole('button', { name: 'Open the batch' })).toBeFocused();
+    await d.title('step').focus();
+    await page.keyboard.press('Escape');
+    await expect(d.panel('step')).toHaveCount(0);
+    await expect(d.body('calendar')).toBeVisible();
+    expect(await box(d.beside)).toEqual(before);
+  });
+
+  test('a panel opened where room is short never pushes another out of the column, not for one frame', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    await d.beside.getByRole('button', { name: 'Open the batch' }).click();
+    await expect(d.title('batch')).toBeFocused();
+    const lowest = await d.stage.evaluate(async (stage) => {
+      const bottom = (el: Element) => el.getBoundingClientRect().bottom;
+      const card = [...stage.querySelectorAll('button')].find((b) => /S-106/.test(b.textContent!))!;
+      card.click();
+      let most = -Infinity;
+      for (let frame = 0; frame < 10; frame++) {
+        await new Promise(requestAnimationFrame);
+        for (const p of stage.querySelectorAll('[data-panel]'))
+          most = Math.max(most, bottom(p) - bottom(stage.querySelector('.bx-dock')!));
+      }
+      return most;
+    });
+    await expect(d.panel('step')).toBeVisible();
+    expect(lowest).toBeLessThanOrEqual(1);
+  });
+
+  test('dragged by its bar, a panel shows its drop place and lands there', async ({ page }) => {
+    const d = await open(page);
+    const run = await box(d.panel('run'));
+    await dragTo(page, d.title('unplanned'), run.x + 100, run.y + 4);
+    await expect(d.drop).toHaveText('Drop here: Unplanned snaps back');
+    await page.mouse.up();
+    await expect.poll(d.order).toEqual(['unplanned', 'run', 'calendar', 'planned']);
+    await expect(d.drop).toHaveCount(0);
+    await expect(d.said).toHaveText('Unplanned moved to position 1 of 4.');
+    await expect(d.body('unplanned')).toBeVisible();
+    // The next press of a key on the title counts.
+    await d.title('unplanned').focus();
+    await page.keyboard.press('Enter');
+    await expect(d.body('unplanned')).toBeHidden();
+  });
+
+  test('dragged out it floats inside the window, resizes, and snaps back near the column', async ({
+    page,
+  }) => {
+    const d = await open(page);
+    const beside = await box(d.beside);
+    await dragTo(page, d.title('planned'), 700, 300);
+    await expect(d.drop).toHaveCount(0);
+    await page.mouse.up();
+    const planned = d.panel('planned');
+    await expect(planned).toHaveClass(/bx-dock-floating/);
+    await expect(d.title('planned')).toContainText('6 slots · floating');
+    expect(await box(d.beside)).toEqual(beside);
+    const was = await box(planned);
+    expect(Math.round(was.x + 60)).toBeGreaterThan(660);
+
+    // Resize: the end edge and the bottom edge.
+    await page.mouse.move(was.x + was.width - 4, was.y + 150);
+    await page.mouse.down();
+    await page.mouse.move(was.x + was.width + 46, was.y + 150, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(async () => Math.round((await box(planned)).width)).toBe(370);
+    await page.mouse.move(was.x + 160, was.y + was.height - 6);
+    await page.mouse.down();
+    await page.mouse.move(was.x + 160, was.y + was.height - 106, { steps: 4 });
+    await page.mouse.up();
+    await expect
+      .poll(async () => Math.round((await box(planned)).height))
+      .toBe(Math.round(was.height) - 100);
+    // Its content scrolls inside it.
+    expect(await d.body('planned').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
+
+    // Far off the window it stays inside.
+    await dragTo(page, d.title('planned'), 200, 5000);
+    await page.mouse.up();
+    const low = await box(planned);
+    expect(low.y + low.height).toBeLessThanOrEqual(900);
+
+    // Near the column (40 px before it) it drops in, at the marked place, 320 px wide again.
+    const column = await box(d.dock);
+    const calendar = await box(d.panel('calendar'));
+    await dragTo(page, d.title('planned'), column.x - 40, calendar.y + calendar.height - 5);
+    await expect(d.drop).toHaveText('Drop here: Planned snaps back');
+    await page.mouse.up();
+    await expect(planned).not.toHaveClass(/bx-dock-floating/);
+    await expect.poll(d.order).toEqual(['run', 'calendar', 'planned', 'unplanned']);
+    expect((await box(planned)).width).toBe(320);
+    await expect(d.said).toHaveText('Planned is back in the column, position 3 of 4.');
+  });
+
+  test('the column and a docked panel resize at their edges, within limits', async ({ page }) => {
+    const d = await open(page);
+    const column = await box(d.dock);
+    await page.mouse.move(column.x - 8, column.y + 300);
+    await page.mouse.down();
+    await page.mouse.move(column.x - 88, column.y + 300, { steps: 4 });
+    await expect.poll(async () => (await box(d.panel('run'))).width).toBe(400);
+    await page.mouse.move(100, column.y + 300, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(async () => (await box(d.panel('run'))).width).toBe(560);
+
+    const calendar = await box(d.panel('calendar'));
+    const edge = d.panel('calendar').getByRole('separator', { name: 'Calendar height' });
+    const e = await box(edge);
+    await page.mouse.move(e.x + e.width / 2, e.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(e.x + e.width / 2, e.y + 85, { steps: 4 });
+    await page.mouse.up();
+    await expect
+      .poll(async () => Math.round((await box(d.panel('calendar'))).height - calendar.height))
+      .toBe(80);
+    // As tall as it goes, the others are still there to read.
+    await edge.focus();
+    await page.keyboard.press('End');
+    await expect(d.body('planned')).toBeVisible();
+    await expect(d.body('unplanned')).toBeVisible();
+    const last = await box(d.panel('unplanned'));
+    expect(last.y + last.height).toBeLessThanOrEqual(column.y + column.height + 1);
+    expect(await d.body('planned').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
+  });
+
+  test('the arrangement comes back after a reload, and a smaller window or a damaged one is repaired', async ({
+    page,
+  }) => {
+    let d = await open(page);
+    await d.title('unplanned').click();
+    await d.title('calendar').focus();
+    await page.keyboard.press('ArrowUp');
+    await dragTo(page, d.title('planned'), 760, 500);
+    await page.mouse.up();
+    await expect(d.panel('planned')).toHaveClass(/bx-dock-floating/);
+    const floated = await box(d.panel('planned'));
+
+    d = await open(page);
+    expect(await d.order()).toEqual(['calendar', 'run', 'planned', 'unplanned']);
+    await expect(d.body('unplanned')).toBeHidden();
+    await expect
+      .poll(async () => {
+        const b = await box(d.panel('planned'));
+        return [Math.round(b.x), Math.round(b.y)];
+      })
+      .toEqual([Math.round(floated.x), Math.round(floated.y)]);
+
+    // A smaller window: inside it. Under 900 px the app draws no dock; wide again, the arrangement is as it was.
+    await page.setViewportSize({ width: 950, height: 600 });
+    await expect
+      .poll(async () => {
+        const b = await box(d.panel('planned'));
+        return b.x + b.width <= 950 && b.y + b.height <= 600;
+      })
+      .toBe(true);
+    await page.setViewportSize({ width: 800, height: 600 });
+    await expect(page.locator('bx-dock')).toHaveCount(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(d.panel('planned')).toBeVisible();
+    await expect
+      .poll(async () => Math.round((await box(d.panel('planned'))).x))
+      .toBe(Math.round(floated.x));
+
+    await page.evaluate(
+      ([key]) =>
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            width: 1e6,
+            order: ['ghost', 'unplanned', 'unplanned', 3],
+            folded: { run: 'no' },
+            heights: { calendar: -40 },
+            floats: { ghost: { x: 0, y: 0, width: 300 }, planned: { x: -9e5, y: 9e5, width: 9e5 } },
+          }),
+        ),
+      [KEY],
+    );
+    d = await open(page);
+    await expect(d.stage.locator('[data-panel]')).toHaveCount(4);
+    await expect.poll(async () => (await box(d.dock)).width).toBe(560);
+    await expect
+      .poll(async () => {
+        const b = await box(d.panel('planned'));
+        return b.x >= 0 && b.x + b.width <= 1440 && b.y + b.height <= 900;
+      })
+      .toBe(true);
+  });
+
+  test('all of it works from the keyboard, announced', async ({ page }) => {
+    const d = await open(page);
+    const choose = async (id: string, item: string) => {
+      await d.panel(id).locator('.bx-dock-grip').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('menu')).toBeVisible();
+      const option = page.getByRole('menuitem', { name: item, exact: true });
+      for (let i = 0; i < 8 && !(await option.evaluate((o) => o === document.activeElement)); i++)
+        await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('menu')).toHaveCount(0);
+      await expect(d.panel(id).locator('.bx-dock-grip')).toBeFocused();
+    };
+    await d.title('run').focus();
+    await page.keyboard.press('Space');
+    await expect(d.body('run')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(d.order).toEqual(['calendar', 'run', 'planned', 'unplanned']);
+    await expect(d.said).toHaveText('Run moved to position 2 of 4.');
+    await expect(d.title('run')).toBeFocused();
+
+    await choose('planned', 'Float over the page');
+    await expect(d.said).toHaveText('Planned floats over the page.');
+    const at = await box(d.panel('planned'));
+    await page.keyboard.press('Tab');
+    await expect(d.title('planned')).toBeFocused();
+    await page.keyboard.press('Shift+ArrowLeft');
+    await expect.poll(async () => Math.round((await box(d.panel('planned'))).x - at.x)).toBe(-50);
+    const side = d.panel('planned').getByRole('separator', { name: 'Planned width' });
+    await side.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await box(d.panel('planned'))).width).toBe(336);
+    await choose('planned', 'Shorter');
+    await expect(d.said).toHaveText(/^Planned: \d+ pixels\.$/);
+    await choose('planned', 'Put back in the column');
+    await expect(d.panel('planned')).not.toHaveClass(/bx-dock-floating/);
+
+    await choose('calendar', 'Wider');
+    await expect.poll(async () => (await box(d.panel('run'))).width).toBe(368);
+    await choose('calendar', 'Reset all panels');
+    await expect.poll(async () => (await box(d.panel('run'))).width).toBe(320);
+    await expect.poll(d.order).toEqual(['run', 'calendar', 'planned', 'unplanned']);
+    await expect(d.body('run')).toBeHidden();
+  });
+
+  for (const theme of THEMES)
+    test(`axe clean in ${theme}, docked, floating and with the menu open`, async ({ page }) => {
+      const d = await open(page, theme);
+      const axe = async (what: string) => {
+        const results = await new AxeBuilder({ page })
+          .include('[data-testid="dock-stage"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+          what,
+        ).toEqual([]);
+      };
+      await axe('docked');
+      await d.beside.getByRole('button', { name: /S-106/ }).first().click();
+      await dragTo(page, d.title('planned'), 700, 300);
+      await page.mouse.up();
+      await expect(d.panel('planned')).toHaveClass(/bx-dock-floating/);
+      await axe('floating');
+      await d.panel('planned').locator('.bx-dock-grip').click();
+      await expect(page.getByRole('menu')).toBeVisible();
+      await axe('menu');
+    });
+});

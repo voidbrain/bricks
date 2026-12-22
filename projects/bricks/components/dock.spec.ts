@@ -44,7 +44,8 @@ async function render() {
     el,
     panel,
     title,
-    names: () => [...el.querySelectorAll<HTMLElement>('[data-panel]')].map((p) => p.dataset['panel']),
+    names: () =>
+      [...el.querySelectorAll<HTMLElement>('[data-panel]')].map((p) => p.dataset['panel']),
     body: (id: string) => panel(id).querySelector<HTMLElement>('.bx-dock-body')!,
     said: () => el.querySelector('bx-dock [role="status"]')!.textContent!.trim(),
     act: async (what: () => void) => {

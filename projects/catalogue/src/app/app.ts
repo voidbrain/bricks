@@ -44,6 +44,7 @@ import { CatChatInlineAndInAFloatingPopoverSection } from './sections/chat-inlin
 import { CatLayoutSection } from './sections/layout';
 import { CatIconsSection } from './sections/icons';
 import { CatCardSection } from './sections/card';
+import { CatDockSection } from './sections/dock';
 import { CatFloatingPanelSection } from './sections/floating-panel';
 import { CatLiveViewHelperSection } from './sections/live-view-helper';
 import { CatStepCardFiveSizesSection } from './sections/step-card-five-sizes';
@@ -136,6 +137,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatIconsSection,
     CatCardSection,
     CatFloatingPanelSection,
+    CatDockSection,
     CatLiveViewHelperSection,
     CatStepCardFiveSizesSection,
     CatDraftBarSection,
@@ -341,6 +343,9 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
       }
       @defer (on immediate) {
         <cat-floating-panel-section [key]="key" />
+      }
+      @defer (on immediate) {
+        <cat-dock-section [key]="key" />
       }
       @defer (on immediate) {
         <cat-live-view-helper-section />

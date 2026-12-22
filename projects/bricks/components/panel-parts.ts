@@ -14,6 +14,8 @@ export class PanelDrag {
     if (event.button !== 0) return;
     this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, from };
     this.dragged = false;
+    // From the press on, or a quick first move that leaves the bar is lost; the click still reaches what was pressed.
+    (event.target as Element).setPointerCapture?.(event.pointerId);
   }
 
   /** Where the drag has the panel now; null while the press is still a click. */
@@ -23,7 +25,6 @@ export class PanelDrag {
     const dx = event.clientX - press.x;
     const dy = event.clientY - press.y;
     if (!this.dragged && Math.hypot(dx, dy) < DRAG_START) return null;
-    if (!this.dragged) (event.currentTarget as Element).setPointerCapture?.(press.id);
     this.dragged = true;
     return { x: press.from.x + dx, y: press.from.y + dy };
   }
@@ -32,7 +33,7 @@ export class PanelDrag {
   end(event: PointerEvent): boolean {
     if (event.pointerId !== this.press?.id) return false;
     this.press = null;
-    // The click that ends a drag comes at once, or never when the capturing bar takes it: the next one counts.
+    // The click that ends a drag comes at once, or never: the next one counts.
     setTimeout(() => (this.dragged = false));
     return this.dragged;
   }
