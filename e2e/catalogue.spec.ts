@@ -1232,14 +1232,15 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in every theme', async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    const text =
-      'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`copy block (F-047-T01): the copy button puts exactly the text on the clipboard and says Copied; long lines scroll inside at 320 px; axe in ${theme} @one-theme`, async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      const text =
+        'npm run check:fast && npm test && npm run build && npm run test:browser -- --grep calendar';
+      await openTheme(page, theme);
       const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="copy-block"]`);
       await expect(demo.locator('pre')).toHaveText(text);
       await expect(demo.locator('pre')).toHaveCSS('white-space', 'pre');
@@ -1256,22 +1257,21 @@ test.describe('catalogue', () => {
         results.violations.map((v) => v.id),
         theme,
       ).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const pre = page.locator('[data-testid="copy-block"] pre').first();
-    expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-    await pre.focus();
-    // B-081-T01: on a loaded runner Chromium drops the first arrow key's scroll after the resize (the keydown
-    // reaches the focused pre, unprevented, and nothing scrolls); a second press scrolls. Press until it scrolls.
-    await expect(async () => {
-      await page.keyboard.press('ArrowRight');
-      expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    }).toPass({ timeout: 15_000 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      await page.setViewportSize({ width: 320, height: 800 });
+      const pre = demo.locator('pre').first();
+      expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      await pre.focus();
+      // B-081-T01: on a loaded runner Chromium drops the first arrow key's scroll after the resize (the keydown
+      // reaches the focused pre, unprevented, and nothing scrolls); a second press scrolls. Press until it scrolls.
+      await expect(async () => {
+        await page.keyboard.press('ArrowRight');
+        expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      }).toPass({ timeout: 15_000 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test('icon buttons name themselves on hover and focus, toggle by keyboard, keep a 24 px target and stay when disabled (F-006-T14) @one-theme', async ({
     page,
@@ -1845,11 +1845,12 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in every theme', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 900 });
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`toolbar overflow (F-006-T22): one row at 390 px, ⋯ opens a popover under it at the inline end, Escape or a click outside closes it; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await openTheme(page, theme);
       const toolbar = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="toolbar-overflow"]`,
       );
@@ -1890,12 +1891,11 @@ test.describe('catalogue', () => {
       await more.click();
       await page.mouse.click(2, 2);
       await expect(pop).toBeHidden();
-    }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test.describe('B-046-T01: short table cells stay on one line and only the wrap column wraps, at 1440 and 390 px, axe in every theme', () => {
     failPastHalfBudget();
@@ -2640,15 +2640,16 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-074-T01: owner steps by kind on queue step icons and pool chips, 🧑‍🔧 to do and 🤔 to decide, in English and Italian; axe in every theme and at 320 px', async ({
-    page,
-  }) => {
-    const axe = (selector: string) =>
-      new AxeBuilder({ page })
-        .include(selector)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`F-074-T01: owner steps by kind on queue step icons and pool chips, 🧑‍🔧 to do and 🤔 to decide, in English and Italian; axe in ${theme} and at 320 px @one-theme`, async ({
+      page,
+    }) => {
+      const axe = (selector: string) =>
+        new AxeBuilder({ page })
+          .include(selector)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+      await openTheme(page, theme);
       const selector = `section[data-bx-theme="${theme}"] [data-testid="river-owner-kinds"]`;
       const [en, it] = [0, 1].map((i) => page.locator(selector).locator('bx-river').nth(i));
       // B-074-T01 (deliberate change, owner 2026-12-17, "title on hover of tick, tick as link"): every tick is a button named
@@ -2679,19 +2680,9 @@ test.describe('catalogue', () => {
       expect((await ticks(it))[2]).toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
       await expect(it.getByRole('button', { name: /^S-75 .*tuo da fare$/ })).toBeVisible();
       expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-    expect(
-      (await axe('section[data-bx-theme="base"] [data-testid="river-owner-kinds"]')).violations.map(
-        (v) => v.id,
-      ),
-    ).toEqual([]);
-  });
+      await fits320(page);
+      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+    });
 
   // One test per theme, and the narrow page apart: together they took 26 of 30 s under load.
   test.describe('river Next band (F-033-T41)', () => {
@@ -4269,10 +4260,11 @@ test.describe('catalogue', () => {
       ).toBeLessThanOrEqual(0);
     });
 
-  test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
-    page,
-  }) => {
-    for (const theme of LAYOUT_THEMES) {
+  for (const theme of LAYOUT_THEMES)
+    test(`river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in ${theme}, no horizontal scroll at 320 px @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const river = page.locator(`section[data-bx-theme="${theme}"] [data-testid="river"]`);
       const landing = river.getByRole('group', { name: 'Landing' });
       await expect(landing.locator('.bx-rv-train-head')).toHaveText(/Train 4\s*running/);
@@ -4305,16 +4297,13 @@ test.describe('catalogue', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
         .analyze();
       expect(results.violations.map((v) => v.id)).toEqual([]);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect(
-      page.locator('[data-testid="river"]').first().getByRole('group', { name: 'Landing' }),
-    ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(landing).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
 
   test.describe('river trains (F-033-T17)', () => {
     failPastHalfBudget();
@@ -9099,9 +9088,10 @@ test.describe('catalogue', () => {
       });
   });
 
-  test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017)', async ({
+  test('bx-work-graph lays cards out in queue order, navigates by keyboard, toggles the text list, and uses one column on phone width (F-017) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const graph = page.locator('section[data-bx-theme="base"] bx-work-graph:not([data-testid])');
     const firstNode = graph.locator('.bx-wg-title').first();
     await firstNode.focus();
@@ -9564,9 +9554,10 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003)', async ({
+  test('bx-list-row selects by click and keyboard, keeps trailing actions separate, axe while selected (F-003) @one-theme', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const section = page.locator('section[data-bx-theme="base"]');
     const rows = section.locator('[data-testid="list-rows"]');
     const emitted = section.locator('[data-testid="list-row-selected"]');

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-084-T18",
+  "parent": "B-084",
+  "title": "CI says when a browser or unit test takes more than half its limit",
+  "goal": "CI says when a browser or unit test takes more than half its limit",
+  "status": "ready",
+  "acceptance": [
+    "Every CI run lists the browser and unit tests that took more than half their own limit, with their seconds, in the job's summary: also when every test passes, which leaves no times today",
+    "A shard that passes saves its tests' times too (a small file, not the whole report), so no shard is without times: on 2026-12-22 shards 2 and 3 had none",
+    "Decide warn or fail with a week of those lists: `failPastHalfBudget` in e2e/catalogue.spec.ts already fails the parts that call it, and on 2026-12-22 that stopped #630 at 67 of 120 s on a slow machine",
+    "A test proves it: one slow test is listed, a quick one is not"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".github/workflows/ci.yml",
+    "docs/work/records/B-084.md",
+    "docs/work/tasks/B-084-T18.json",
+    "playwright.config.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": []
+}
