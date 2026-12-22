@@ -4036,42 +4036,77 @@ test.describe('catalogue', () => {
     });
   });
 
-  test('river (F-033-T03, F-033-T11): the Zoom select and Ctrl-wheel, axe in every theme, no horizontal scroll at 320 px', async ({
-    page,
-  }) => {
-    for (const theme of THEMES) {
-      const section = page.locator(`section[data-bx-theme="${theme}"]`);
-      const river = section.locator('[data-testid="river"]');
-      const zoom = river.getByRole('combobox', { name: 'Zoom' });
-      await expect(zoom).toHaveValue('day');
-      await zoom.selectOption({ label: 'Week' });
-      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'week');
-      await river.locator('.bx-rv').hover();
-      await page.keyboard.down('Control');
-      await page.mouse.wheel(0, -100);
-      await page.keyboard.up('Control');
-      await expect(river.locator('.bx-rv')).toHaveAttribute('data-zoom', 'day');
-      await zoom.selectOption({ label: 'Month' });
+  // F-033-T56 (owner 2026-12-22, deliberate change): the Zoom select and Ctrl-wheel tests of F-033-T03 and T11 go.
+  for (const theme of THEMES)
+    test(`river list (F-033-T56): Group by on its head, Day by default; a change moves neither the now line nor what stands above the list; a small select on a phone; axe in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="river"]`;
+      const river = page.locator(at);
+      const area = river.locator('.bx-rv-scroll');
+      const group = river.getByRole('group', { name: 'Group by' });
+      await expect(river.getByRole('combobox')).toHaveCount(0);
+      await expect(group.getByRole('button', { name: 'Day' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const places = () =>
+        river.evaluate((el) =>
+          ['.bx-rv-now', '.bx-rv-pool-head'].map(
+            (s) =>
+              el.querySelector(s)!.getBoundingClientRect().top -
+              el.querySelector('.bx-rv-scroll')!.getBoundingClientRect().top,
+          ),
+        );
+      const axe = async () => {
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      };
+      // With the list at the end of a short area, where a shorter list leaves less to scroll, and in a tall one.
+      for (const height of ['320px', '2000px']) {
+        await river.evaluate(
+          (el, h) => (el as HTMLElement).style.setProperty('--bx-river-max-height', h),
+          height,
+        );
+        await group.scrollIntoViewIfNeeded();
+        await area.evaluate((el) => (el.scrollTop = 100000));
+        await group.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+        await page.waitForTimeout(150);
+        for (const name of ['Month', 'All', 'Week', 'Day']) {
+          const before = await places();
+          await group.getByRole('button', { name }).click();
+          await expect(group.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+          await page.waitForTimeout(100);
+          const after = await places();
+          for (const i of [0, 1])
+            expect(Math.abs(after[i]! - before[i]!), `${name}, ${height}`).toBeLessThanOrEqual(1);
+          if (name === 'All') await expect(river.locator('[data-pool-step]')).toHaveCount(0);
+        }
+      }
+      await axe();
+      await page.setViewportSize({ width: 390, height: 800 });
+      const select = river.getByRole('combobox', { name: 'Group by' });
+      await expect(select).toHaveValue('day');
+      await expect(group).toHaveCount(0);
+      await select.selectOption({ label: 'Month' });
       await expect(river.locator('[data-pool-step]')).toHaveCount(0);
-      const results = await new AxeBuilder({ page })
-        .include(`section[data-bx-theme="${theme}"] [data-testid="river"]`)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
-      await zoom.selectOption({ label: 'Day' });
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect(
-      page
-        .locator('[data-testid="river"]')
-        .first()
-        .getByRole('group', { name: 'Not in a batch yet' }),
-    ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      const head = (await river.locator('.bx-rv-pool-head').boundingBox())!;
+      const box = (await select.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(head.x + head.width + 1);
+      await axe();
+      await page.setViewportSize({ width: 320, height: 800 });
+      await expect(river.getByRole('group', { name: 'Not in a batch yet' })).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
 
   test('river (F-033-T07): a Landing zone with the train and its PR cells, the past by train under a day line, axe in every theme, no horizontal scroll at 320 px', async ({
     page,

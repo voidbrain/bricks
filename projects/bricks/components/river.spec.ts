@@ -4,12 +4,10 @@ import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import { iconPaths } from '@voidbrain/bricks/foundations';
 import { BxBatchBand } from './batch-band';
-import { GANTT_ZOOMS } from './gantt';
 import {
   BxRiver,
   RIVER_JOB_STATES,
   RIVER_ZONES,
-  RIVER_ZOOMS,
   riverAllLinks,
   riverLinks,
   type RiverBatch,
@@ -216,98 +214,75 @@ describe('BxRiver', () => {
     }
   });
 
-  // F-033-T03: the time zoom (F-033-T08 removed the future's days: the pool's day lines replace them).
-  const futureBatches: readonly RiverBatch[] = [
-    ...batches,
-    batch('a4', 'Queue A', 'future'),
-    batch('b3', 'Queue B', 'future'),
+  // F-033-T56 (owner 2026-12-22, deliberate change, replaces F-033-T03's and F-033-T11's zoom): the zoom only regrouped
+  // the list of steps in no batch, so it is that list's "Group by", on its own head.
+  const pooled: RiverPoolGroup[] = [
+    {
+      id: 'g-1',
+      label: '~22:00 today',
+      steps: [
+        { id: 'S-1', title: 'One' },
+        { id: 'S-2', title: 'Two' },
+      ],
+    },
+  ];
+  const groups = (el: HTMLElement) => [
+    ...el.querySelectorAll<HTMLButtonElement>('.bx-rv-pool-head .bx-rv-group button'),
   ];
 
-  // F-033-T11 (owner 2026-12-11, deliberate change): the zoom takes bx-gantt's six levels as a select named Zoom;
-  // Hours and the genes view go.
-  const zoomSelect = (el: HTMLElement) =>
-    el.querySelector('.bx-rv-zoom select') as HTMLSelectElement;
-  const pick = (el: HTMLElement, value: string) => {
-    const select = zoomSelect(el);
-    select.value = value;
-    select.dispatchEvent(new Event('change'));
-  };
-
-  it("zooms through bx-gantt's six levels with a select named Zoom, Day by default; no genes bands", () => {
-    expect(RIVER_ZOOMS).toEqual(GANTT_ZOOMS.map((z) => z.id));
-    const { fixture, el } = make({ batches: futureBatches });
-    const level = () => el.querySelector('.bx-rv')!.getAttribute('data-zoom');
-    expect(level()).toBe('day');
-    const select = zoomSelect(el);
-    expect(select.getAttribute('aria-label')).toBe('Zoom');
-    expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
-      'Day',
-      'Week',
-      'Month',
-      '3 months',
-      '6 months',
-      'All',
-    ]);
-    expect(el.querySelector('.bx-rv-zoom')?.textContent).toContain('Zoom:');
-    expect(el.querySelector('[data-zoom-step]')).toBeNull();
-    pick(el, 'week');
+  it('groups the list by day, week, month or all, on its head beside Flow and List, Day by default', () => {
+    const { fixture, el } = make({ pool: pooled });
+    expect(el.querySelector('bx-select')).toBeNull();
+    expect(flat(el.querySelector('.bx-rv-group'))).toBe('Group by: Day Week Month All');
+    expect(el.querySelector('.bx-rv-group')!.getAttribute('aria-label')).toBe('Group by');
+    const pressed = () => groups(el).map((b) => b.getAttribute('aria-pressed'));
+    expect(pressed()).toEqual(['true', 'false', 'false', 'false']);
+    groups(el)[1]!.click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.zoom()).toBe('week');
-    expect(level()).toBe('week');
-    expect(el.querySelector('[data-genes]')).toBeNull();
-  });
-
-  it('zooms with Ctrl and the wheel or a pinch, and leaves a plain scroll alone', () => {
-    const { fixture, el } = make();
-    const wheel = (deltaY: number, ctrlKey: boolean) => {
-      const e = new WheelEvent('wheel', { deltaY, ctrlKey, cancelable: true, bubbles: true });
-      el.querySelector('.bx-rv')!.dispatchEvent(e);
+    expect(fixture.componentInstance.groupBy()).toBe('week');
+    expect(pressed()).toEqual(['false', 'true', 'false', 'false']);
+    expect(el.querySelectorAll('[data-pool-step]').length).toBe(2);
+    for (const far of [2, 3]) {
+      groups(el)[far]!.click();
       fixture.detectChanges();
-      return e;
-    };
-    expect(wheel(40, false).defaultPrevented).toBe(false);
-    expect(fixture.componentInstance.zoom()).toBe('day');
-    expect(wheel(40, true).defaultPrevented).toBe(true);
-    expect(fixture.componentInstance.zoom()).toBe('week');
-    wheel(-40, true);
-    wheel(-40, true);
-    expect(fixture.componentInstance.zoom()).toBe('day');
-    for (let i = 0; i < 8; i++) wheel(40, true);
-    expect(fixture.componentInstance.zoom()).toBe('all');
-  });
-
-  it('keeps the selected batch in view when zooming, else the now line', () => {
-    const spy = vi.fn();
-    const real = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = spy;
-    try {
-      const { fixture, el } = make({ batches: futureBatches });
-      pick(el, 'week');
-      fixture.detectChanges();
-      expect(spy.mock.contexts.at(-1)).toBe(el.querySelector('.bx-rv-now'));
-      (el.querySelector('[data-batch-id="b3"] button') as HTMLButtonElement).click();
-      fixture.detectChanges();
-      spy.mockClear();
-      pick(el, 'month');
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy.mock.contexts[0]).toBe(el.querySelector('[data-batch-id="b3"]'));
-    } finally {
-      Element.prototype.scrollIntoView = real;
+      expect(el.querySelectorAll('[data-pool-step]').length).toBe(0);
+      expect(flat(el.querySelector('[data-pool-group="g-1"] .bx-rv-pool-label'))).toContain(
+        '2 steps',
+      );
     }
   });
 
-  it('names the zoom and its levels from labels', () => {
-    const { el } = make({
-      labels: { zoom: 'Zoom tempo', zoomLevels: { day: 'Giorno', '3m': '3 mesi' } },
+  it('reads an older or unknown value as All', () => {
+    for (const old of ['3m', '6m', 'hours', '']) {
+      const { el } = make({ pool: pooled, groupBy: old });
+      expect(groups(el).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+        'false',
+        'false',
+        'false',
+        'true',
+      ]);
+    }
+  });
+
+  it("leaves Ctrl and the wheel, or a pinch, to the browser's own zoom", () => {
+    const { fixture, el } = make({ pool: pooled });
+    const e = new WheelEvent('wheel', {
+      deltaY: 40,
+      ctrlKey: true,
+      cancelable: true,
+      bubbles: true,
     });
-    const select = zoomSelect(el);
-    expect(select.getAttribute('aria-label')).toBe('Zoom tempo');
-    expect(el.querySelector('.bx-rv-zoom')?.textContent).toContain('Zoom tempo:');
-    const words = [...select.options].map((o) => o.textContent?.trim());
-    expect(words[0]).toBe('Giorno');
-    expect(words[3]).toBe('3 mesi');
-    expect(words[1]).toBe('Week');
+    el.querySelector('.bx-rv')!.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.groupBy()).toBe('day');
+  });
+
+  it('names the groups from labels', () => {
+    const { el } = make({
+      pool: pooled,
+      labels: { groupBy: 'Raggruppa per', groupLevels: { day: 'Giorno' } },
+    });
+    expect(flat(el.querySelector('.bx-rv-group'))).toBe('Raggruppa per: Giorno Week Month All');
   });
 
   it('passes the band words from labels to every band, English by default', () => {
@@ -967,18 +942,14 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     }
   });
 
-  // B-054-T01 (𖣂 NERV:B-352): a host draws Zoom and Now in its own toolbar.
-  it('tools: false leaves the tools row out, [(zoom)] still drives the river, and the river says where Now is', () => {
+  // B-054-T01 (𖣂 NERV:B-352): a host draws Now in its own toolbar.
+  it('tools: false leaves the Now button out, and the river says where Now is', () => {
     const spy = vi.fn();
     const real = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = spy;
     try {
       const { fixture, el } = make({ tools: false });
       expect(el.querySelector('.bx-rv-tools')).toBeNull();
-      expect(el.querySelector('bx-select')).toBeNull();
-      fixture.componentRef.setInput('zoom', 'week');
-      fixture.detectChanges();
-      expect(el.querySelector('.bx-rv')!.getAttribute('data-zoom')).toBe('week');
       expect(fixture.componentInstance.nowAway()).toBe(false);
       const area = el.querySelector('.bx-rv-scroll') as HTMLElement;
       const now = el.querySelector('.bx-rv-now') as HTMLElement;
@@ -995,11 +966,6 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     }
   });
 
-  it('the default river keeps its tools row with the Zoom select', () => {
-    const { el } = make();
-    expect(el.querySelector('.bx-rv-tools bx-select')).not.toBeNull();
-  });
-
   it('from Month out the pool folds each group to its label and count; milestones stay', () => {
     const pool: RiverPoolGroup[] = [
       {
@@ -1014,10 +980,10 @@ describe('BxRiver queues, Stack and Now (F-033-T11)', () => {
     const { fixture, el } = make({
       pool,
       milestones: [{ id: 'm', label: 'Docs complete', group: 'g-1' }],
-      zoom: 'week',
+      groupBy: 'week',
     });
     expect(el.querySelectorAll('[data-pool-step]').length).toBe(2);
-    fixture.componentRef.setInput('zoom', 'month');
+    fixture.componentRef.setInput('groupBy', 'month');
     fixture.detectChanges();
     expect(el.querySelectorAll('[data-pool-step]').length).toBe(0);
     expect(el.querySelector('[data-pool-group="g-1"] .bx-rv-pool-label')?.textContent).toContain(
