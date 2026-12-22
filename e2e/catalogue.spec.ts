@@ -4392,6 +4392,49 @@ test.describe('catalogue', () => {
   });
 
   for (const theme of THEMES)
+    test(`landing board details (F-033-T50): PR links, failed checks by name, a train opened and closed by click and keyboard; axe at 1440 and 390 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
+      const at = `section[data-bx-theme="${theme}"] [data-testid="landing-board-details"]`;
+      const demo = page.locator(at);
+      const link = demo.getByRole('link', { name: '#502 opens in a new tab' });
+      await expect(link).toHaveAttribute('href', 'https://git.example.test/pull/502');
+      await expect(link).toHaveAttribute('rel', 'noopener');
+      await expect(demo.locator('[data-train-id="t-failed"]')).toContainText(
+        '#504 opens in a new tab · failed · failed checks: unit tests, build',
+      );
+      const open = demo.getByRole('button', { name: 'train #51 details' });
+      const panel = demo.locator('bx-train-panel');
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(panel).toHaveCount(0);
+        expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+        await open.click();
+        await expect(panel).toContainText('train #51');
+        const results = await new AxeBuilder({ page })
+          .include(at)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+          `${width}`,
+        ).toEqual([]);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+        await panel.getByRole('button', { name: 'Close' }).click();
+        await expect(open).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(panel).toHaveCount(1);
+        await panel.getByRole('button', { name: 'Close' }).focus();
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveCount(0);
+        await expect(open).toBeFocused();
+      }
+    });
+
+  for (const theme of THEMES)
     test(`river with a landing board (F-033-T49, B-093): under the queues and before the pool, spaced dots, lines behind it and re-routed when it grows, axe at 1440 and 390 px in ${theme} @one-theme`, async ({
       page,
     }) => {

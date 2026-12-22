@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-033-T50",
+  "parent": "F-033",
+  "title": "bx-landing-board: PR links, failed checks by name, and a train that opens its details",
+  "goal": "bx-landing-board: PR links, failed checks by name, and a train that opens its details",
+  "status": "implemented",
+  "acceptance": [
+    "All optional and additive: a waiting or train PR with an http or https address is a link that opens a new tab with rel noopener, any other address stays plain text; a waiting PR, a train and a train's PR name their failed checks in the host's words; with trainDetails each train's name is a button (click and keyboard) that emits trainOpen for the host's bx-train-panel, and focusTrain puts focus back; without links and trainDetails nothing is focusable. Spec failing first; catalogue sample; axe at 390 and 1440 px in every theme; style-guide row and changelog fragment. For 𖣂 NERV:F-238-T04: the owner confirmed 2026-12-22 a landing section and a train section, the layout of 2026-12-18, and NERV's older Landing zone has these three",
+    "2026-12-22: implemented, spec committed failing first (48b185f8). The link check is bx-edit-table's isLink; the link, its new-tab words and the train's button follow bx-river's Landing zone. A train's failed jobs were already named by `jobs`; the run link a failed job has in the Landing zone (RiverTrainJob.href) is not on the board."
+  ],
+  "dependsOn": [
+    "F-033-T49"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

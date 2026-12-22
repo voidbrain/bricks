@@ -1,5 +1,11 @@
-import { Component } from '@angular/core';
-import { BxLandingBoard, type LandingLander, type RiverTrain } from '@voidbrain/bricks/components';
+import { Component, signal } from '@angular/core';
+import {
+  BxLandingBoard,
+  BxTrainPanel,
+  type LandingLander,
+  type LandingTrain,
+  type RiverTrain,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 
 function train(id: string, label: string, first: number): RiverTrain {
@@ -50,10 +56,46 @@ const TWO_TRAINS: LandingLander = {
   noTrain: 'no train yet',
 };
 
+/** F-033-T50: PR links, failed checks by name, and trains that open their details. */
+const DETAILED: LandingLander = {
+  id: 'detailed',
+  repository: 'repo-amber',
+  queues: ['Queue A', 'Queue B'],
+  waiting: [
+    { label: '#501', why: 'checks running', href: 'https://git.example.test/pull/501' },
+    {
+      label: '#502',
+      why: 'sent back',
+      href: 'https://git.example.test/pull/502',
+      failedChecks: ['lint'],
+    },
+  ],
+  trains: [
+    {
+      id: 't-failed',
+      label: 'train #51',
+      state: 'failed',
+      started: '22:10',
+      failedChecks: ['browser tests'],
+      prs: [
+        { label: '#503', state: 'passed', href: 'https://git.example.test/pull/503' },
+        {
+          label: '#504',
+          state: 'failed',
+          href: 'https://git.example.test/pull/504',
+          failedChecks: ['unit tests', 'build'],
+        },
+      ],
+    },
+    train('t-next', 'train #52', 505),
+  ],
+  noTrain: 'no train yet',
+};
+
 /** The catalogue's "Landing board" section (F-033-T43): 0, 1 and 2 trains, and two repositories. */
 @Component({
   selector: 'cat-landing-board-section',
-  imports: [BxLandingBoard],
+  imports: [BxLandingBoard, BxTrainPanel],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Landing board</h3>
@@ -66,10 +108,30 @@ const TWO_TRAINS: LandingLander = {
       <h4>Under a heading of its own</h4>
       <bx-landing-board [queues]="queues" [landers]="oneTrain" [headingLevel]="5" />
     </div>
+    <h4>With PR links, failed checks and train details</h4>
+    <p class="hint">A train's name opens its panel; Close and Escape put focus back on the name.</p>
+    <div class="bx-stack bx-gap-2" data-testid="landing-board-details">
+      <bx-landing-board
+        #detailed
+        [queues]="queues"
+        [landers]="withDetails"
+        trainDetails
+        (trainOpen)="openTrain.set($event)"
+      />
+      @if (openTrain(); as t) {
+        <bx-train-panel
+          [train]="t"
+          project="repo-amber"
+          (closed)="openTrain.set(null); detailed.focusTrain(t.id)"
+        />
+      }
+    </div>
   `,
 })
 export class CatLandingBoardSection {
   protected readonly queues = QUEUES;
   protected readonly twoRepos: readonly LandingLander[] = [NO_TRAIN, TWO_TRAINS];
+  protected readonly withDetails: readonly LandingLander[] = [DETAILED];
+  protected readonly openTrain = signal<LandingTrain | null>(null);
   protected readonly oneTrain: readonly LandingLander[] = [ONE_TRAIN];
 }
