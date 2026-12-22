@@ -163,6 +163,77 @@ describe('boardRoutes (F-054-T07)', () => {
     for (const r of runs(routes)) expect(r.straight).toBe(true);
   });
 
+  it('reaches a frame far outside the cards, from edge to edge, through no card', () => {
+    const cards = [card('a', 0, 0), card('b', 300, 0), card('c', 600, 0)];
+    const frame: BoardItem = { ...card('f', 1500, -700, 300, 200), kind: 'group' };
+    const low: BoardItem = { ...card('g', -900, 900, 300, 200), kind: 'group' };
+    const map = [...cards, frame, low];
+    const routes = boardRoutes(map, [
+      link('a', 'f', 'e', 'w'),
+      link('g', 'c', 'e', 's'),
+      link('b', 'f'),
+    ]);
+    const lines = runs(routes);
+    expect(lines.filter((r) => !r.straight)).toEqual([]);
+    expect(through(lines, map)).toEqual([]);
+    expect(onTop(lines)).toEqual([]);
+    expect(routes.get('a-f-e')![0]!.x).toBe(190);
+    expect(routes.get('a-f-e')!.at(-1)!.x).toBe(1500);
+    expect(routes.get('g-c-e')![0]!.x).toBe(-600);
+    expect(routes.get('g-c-e')!.at(-1)!.y).toBe(62);
+  });
+
+  it('keeps a crowded side straight and apart, and routes nothing when it has no room', () => {
+    const many = (n: number) => {
+      const far = Array.from({ length: n }, (_, i) => card(`t${i}`, i * 160 - 900, 400, 120, 40));
+      const map = [card('top', 0, 0, 120, 50), ...far];
+      return {
+        map,
+        routes: boardRoutes(
+          map,
+          far.map((t) => link('top', t.id, 's', 'n')),
+        ),
+      };
+    };
+    for (const n of [12, 18]) {
+      const { map, routes } = many(n);
+      expect(routes.size, `${n}`).toBe(n);
+      const lines = runs(routes);
+      expect(lines.filter((r) => !r.straight)).toEqual([]);
+      expect(onTop(lines)).toEqual([]);
+      expect(through(lines, map)).toEqual([]);
+    }
+    expect(many(30).routes.size).toBe(0);
+  });
+
+  it.each([0, 6, 12, 20])('joins cards %i units apart without a loop', (gap) => {
+    const map = [card('a', 0, 0), card('b', 190 + gap, 20), card('c', 0, 62 + gap)];
+    const routes = boardRoutes(map, [link('a', 'b'), link('b', 'a'), link('a', 'c')]);
+    const lines = runs(routes);
+    expect(lines.filter((r) => !r.straight)).toEqual([]);
+    expect(through(lines, map)).toEqual([]);
+    for (const p of routes.get('a-b-')!) {
+      expect(p.x).toBeGreaterThanOrEqual(190);
+      expect(p.x).toBeLessThanOrEqual(190 + gap);
+    }
+    for (const p of routes.get('a-c-')!) {
+      expect(p.y).toBeGreaterThanOrEqual(62);
+      expect(p.y).toBeLessThanOrEqual(62 + gap);
+    }
+  });
+
+  it('gives up on a map that takes too long to route, so the page does not wait for it', () => {
+    const grid = Array.from({ length: 60 }, (_, i) =>
+      card(`n${i}`, (i % 10) * 240, Math.floor(i / 10) * 160),
+    );
+    const some = Array.from({ length: 400 }, (_, i) => ({
+      id: `k${i}`,
+      from: `n${i % 60}`,
+      to: `n${(i * 7 + 13 + Math.floor(i / 60)) % 60}`,
+    })).filter((l) => l.from !== l.to);
+    expect(boardRoutes(grid, some).size).toBe(0);
+  });
+
   it('routes nothing on a map too large to do quickly', () => {
     const far = [card('a', 0, 0), card('b', 90000, 90000)];
     expect(boardRoutes(far, [link('a', 'b')]).size).toBe(0);

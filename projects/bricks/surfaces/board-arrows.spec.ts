@@ -370,4 +370,23 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     expect(plain.style.aspectRatio).toBe('');
     expect(plain.getAttribute('preserveAspectRatio')).toBeNull();
   });
+
+  it('routes the arrows after a pause in the arrow keys, not at each key (F-054-T07)', () => {
+    vi.useFakeTimers();
+    const { el, f } = mount(diagram());
+    const path = () => el.querySelector('path[data-link-id]')!.getAttribute('d');
+    const before = path();
+    const item = el.querySelector<SVGGElement>('[data-board-id="b"]')!;
+    for (let i = 0; i < 3; i++) {
+      item.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      vi.advanceTimersByTime(100);
+      f.detectChanges();
+      expect(path()).toBe(before);
+    }
+    expect(el.querySelector('[data-board-id="b"] rect')!.getAttribute('y')).toBe('190');
+    vi.advanceTimersByTime(200);
+    f.detectChanges();
+    expect(path()).toMatch(/ 190$/);
+    vi.useRealTimers();
+  });
 });

@@ -233,6 +233,9 @@ test.describe('the diagram look (F-054-T07, F-054-T08)', () => {
       const narrow = await read();
       expect(narrow.scale).toBeGreaterThanOrEqual(0.69);
       expect(narrow.smallest).toBeGreaterThanOrEqual(11);
+      // There is page beside the board for a finger to scroll by.
+      const frame = (await card.locator('.bx-board-card-frame').boundingBox())!;
+      expect(frame.height).toBeLessThanOrEqual(844 * 0.6 + 1);
       const left = () => board.evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.x);
       const was = await left();
       const b = (await board.boundingBox())!;

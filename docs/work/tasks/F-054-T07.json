@@ -4,7 +4,7 @@
   "parent": "F-054",
   "title": "Board: the diagram look, right-angle arrows, each alone from one card to another",
   "goal": "Board: the diagram look, right-angle arrows, each alone from one card to another",
-  "status": "implemented",
+  "status": "ready",
   "acceptance": [
     "Owner 2026-12-22 (chat, via the coordinator), on the drawing: 'preview is quite nice but different from' the board page; 'All the lines: every link now goes from one card to another. really?'. So lines of one kind do not share a line (an earlier version of this step had them share)",
     "A version 2 board takes an optional `look: 'diagram'`: arrows run at right angles with rounded corners. Without it a board looks as before",
