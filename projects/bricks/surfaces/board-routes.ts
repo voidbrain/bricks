@@ -267,7 +267,7 @@ interface Wire {
 }
 
 /** The tracks, what each step costs beside the cards, and what the routes already drawn use. */
-class Grid {
+export class Grid {
   private readonly x0: number;
   private readonly y0: number;
   private readonly w: number;
@@ -318,6 +318,19 @@ class Grid {
     };
     for (const i of cards) mark(i, CLEAR - 1, 1);
     for (const i of cards) mark(i, 0, 2);
+  }
+
+  /** F-090-T03: routes keep off a line already drawn there, or cross it. */
+  shade(line: readonly RoutePoint[]): void {
+    line.slice(1).forEach((q, n) => {
+      const p = line[n]!;
+      const count = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / this.track) * 2);
+      for (let k = 0; k <= count; k++) {
+        const x = Math.round(this.col(p.x + ((q.x - p.x) * k) / count));
+        const y = Math.round(this.row(p.y + ((q.y - p.y) * k) / count));
+        this.near[y * this.w + x] ||= 1;
+      }
+    });
   }
 
   private col(x: number): number {
