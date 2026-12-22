@@ -4615,7 +4615,8 @@ test.describe('catalogue', () => {
       await expect(link).toHaveAttribute('rel', 'noopener');
       const failed = river.locator('[data-train-id="lb-512"]');
       await expect(failed.locator('.bx-lb-head')).toContainText('1 check failed');
-      await expect(failed.locator('.bx-lb-failed')).toContainText('failed checks: browser 3');
+      // Named once, on its PR (review of #601).
+      await expect(failed.getByText('browser 3')).toHaveCount(1);
       // F-033-T53: a failed check links to its run, as the Landing zone's failed job.
       const run = failed
         .locator('.bx-lb-row')
@@ -4644,6 +4645,44 @@ test.describe('catalogue', () => {
       await expect(panel).toHaveCount(0);
       await expect(open).toBeFocused();
     });
+
+  // Reviews of #600 and #603, 2026-12-22: a long reason cut the PR's number; long queue names were cut on a phone.
+  test('landing board (F-033-T49, F-033-T51): a long reason leaves the PR number whole; "fed by" wraps at 390 px', async ({
+    page,
+  }) => {
+    const river = page.locator('section[data-bx-theme="base"] [data-testid="river-landing-board"]');
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = river.locator('.bx-lb-row');
+      await expect(rows.first()).toBeVisible();
+      const cut = await rows.evaluateAll((els) =>
+        els.map((row) => {
+          row.querySelector('.bx-lb-word')!.textContent = 'a very long reason '.repeat(9);
+          row.querySelector('.bx-lb-origin')!.textContent = 'a long queue name '.repeat(4);
+          const label = row.querySelector('.bx-lb-label')!.getBoundingClientRect();
+          const box = row.getBoundingClientRect();
+          const probe = document.createRange();
+          probe.selectNodeContents(row.querySelector('.bx-lb-label')!.firstChild!);
+          const text = probe.getBoundingClientRect();
+          return (
+            text.right > label.right + 0.5 ||
+            row.lastElementChild!.getBoundingClientRect().right > box.right + 0.5
+          );
+        }),
+      );
+      expect(cut.length).toBeGreaterThan(2);
+      expect(cut, String(width)).not.toContain(true);
+    }
+    const from = await river.locator('.bx-lb-from').evaluate((p) => {
+      p.textContent = 'fed by ' + 'a long queue name, '.repeat(8);
+      const now = p.closest('.bx-rv')!.querySelector('.bx-rv-now')!.getBoundingClientRect();
+      const b = p.getBoundingClientRect();
+      return { cut: p.scrollWidth > p.clientWidth, over: b.bottom > now.top, height: b.height };
+    });
+    expect(from.cut).toBe(false);
+    expect(from.over).toBe(false);
+    expect(from.height).toBeGreaterThan(30);
+  });
 
   // F-033-T51 (phone drawing approved 2026-12-22): one repository at a time, trains over lander over the now line.
   for (const theme of THEMES)

@@ -166,19 +166,34 @@ describe('BxLandingBoard', () => {
 @Component({
   imports: [BxLandingBoard, BxRiver],
   template: `
-    <bx-river [queues]="queues" [batches]="[]" [trains]="trains" nowLabel="now">
+    <bx-river [queues]="queues" [batches]="[]" [trains]="trains()" nowLabel="now">
       <bx-landing-board bx-river-landing [landers]="landers()" />
     </bx-river>
   `,
 })
 class RiverHost {
   readonly queues = ['Queue A', { name: 'Queue B', start: 'tomorrow' }, 'Queue C', 'Queue D'];
-  readonly trains: readonly RiverTrain[] = [train('t1', 'Train 1')];
+  readonly trains = signal<readonly RiverTrain[]>([train('t1', 'Train 1')]);
   readonly landers = signal(landers);
 }
 
 // F-033-T49: the board replaces the river's Landing zone, and stands between the past and the now line.
 describe('BxLandingBoard in a river (F-033-T49)', () => {
+  // Review of #600, 2026-12-22: any lander hid the train of a repository without one.
+  it('leaves the Landing zone the trains no lander on the board has', () => {
+    const f = TestBed.createComponent(RiverHost);
+    f.componentInstance.trains.set([train('t1', 'Train 1'), train('t9', 'Train 9')]);
+    f.detectChanges();
+    f.detectChanges();
+    const zone = (f.nativeElement as HTMLElement).querySelector('[data-zone="landing"]')!;
+    expect(zone).not.toBeNull();
+    expect(
+      [...zone.querySelectorAll('[data-train-id]')].map((t) => t.getAttribute('data-train-id')),
+    ).toEqual(['t9']);
+    expect(words(zone.querySelector('.bx-rv-landing-count'))).toContain('Train 9');
+    expect(words(zone.querySelector('.bx-rv-landing-count'))).not.toContain('Train 1');
+  });
+
   it('takes the place of the Landing zone while it has a lander, and gives it back', () => {
     const f = TestBed.createComponent(RiverHost);
     f.detectChanges();
@@ -339,16 +354,15 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     }).nativeElement;
     const links = [...el.querySelectorAll('a')];
     expect(links.map((a) => [a.getAttribute('href'), a.target, a.rel, words(a)])).toEqual(
-      Array.from({ length: 3 }, () => [
+      Array.from({ length: 2 }, () => [
         'https://git.example.test/runs/3',
         '_blank',
         'noopener',
         'browser 3 opens in a new tab',
       ]),
     );
-    expect(words(el.querySelector('.bx-lb-failed'))).toBe(
-      'failed checks: browser 3 opens in a new tab, lint',
-    );
+    // Its PR names both, so the train does not say them again (review of #601).
+    expect(el.querySelector('.bx-lb-failed')).toBeNull();
     expect([...el.querySelectorAll('li.bx-lb-row')].map(words)).toEqual([
       '#1 failed checks: lint, browser 3 opens in a new tab',
       '#9 sent back · failed checks: browser 3 opens in a new tab, build',
@@ -356,6 +370,79 @@ describe('BxLandingBoard details (F-033-T50)', () => {
     expect(words(el.querySelector('[data-train-id="t1"] .bx-lb-head'))).toContain(
       '2 checks failed',
     );
+  });
+
+  // Review of #601, 2026-12-22: a list that changed gave the focused link to another PR.
+  it('keeps a focused link on its own PR as the list before it changes', () => {
+    const w = (n: number) => ({
+      label: `#${n}`,
+      why: 'in review',
+      href: `https://git.example.test/pull/${n}`,
+    });
+    const p = (n: number) => pr({ label: `#${n}`, href: `https://git.example.test/pull/${n}` });
+    const board = (waiting: number[], prs: number[]) => [
+      {
+        ...landers[0]!,
+        waiting: waiting.map(w),
+        trains: [{ ...train('t1', 'Train 1'), prs: prs.map(p) }],
+      },
+    ];
+    const f = make({ landers: board([1, 2, 3], [4, 5]) });
+    const el: HTMLElement = f.nativeElement;
+    document.body.append(el);
+    for (const n of [2, 5]) {
+      f.componentRef.setInput('landers', board([1, 2, 3], [4, 5]));
+      f.detectChanges();
+      el.querySelector<HTMLElement>(`a[href$="/${n}"]`)!.focus();
+      f.componentRef.setInput('landers', board([2, 3], [5]));
+      f.detectChanges();
+      expect(document.activeElement?.getAttribute('href')).toBe(
+        `https://git.example.test/pull/${n}`,
+      );
+    }
+    el.remove();
+  });
+
+  it('shows five PRs of a long list, those needing work among them, and the rest on demand', () => {
+    const many = Array.from({ length: 200 }, (_, i) => ({
+      label: `#${i + 1}`,
+      why: i === 150 ? 'sent back' : 'in review',
+      state: i === 150 ? ('sent-back' as const) : ('waiting' as const),
+    }));
+    const f = make({
+      labels: { more: 'altre {count}', less: 'mostra meno' },
+      landers: [{ ...landers[0]!, waiting: many, trains: [] }],
+    });
+    const el: HTMLElement = f.nativeElement;
+    const rows = () => [...el.querySelectorAll('.bx-lb-row')].map((r) => words(r)!.split(' ')[0]);
+    expect(rows()).toEqual(['#1', '#2', '#3', '#4', '#151']);
+    expect(words(el.querySelector('.bx-lb-meta'))).toBe('200 waiting');
+    const more = el.querySelector<HTMLButtonElement>('button.bx-lb-more')!;
+    expect([words(more), more.getAttribute('aria-expanded')]).toEqual(['altre 195', 'false']);
+    more.click();
+    f.detectChanges();
+    expect(rows().length).toBe(200);
+    expect(el.querySelector('button.bx-lb-more')).toBe(more);
+    expect([words(more), more.getAttribute('aria-expanded')]).toEqual(['mostra meno', 'true']);
+  });
+
+  it('gives a PR sent back another icon than a failed one, and a cut text its whole words', () => {
+    const el: HTMLElement = make({
+      landers: one(
+        { state: 'sent-back', from: 'Queue A', failedChecks: ['lint'] },
+        { prs: [pr({ state: 'failed', from: 'Queue B' })] },
+      ),
+    }).nativeElement;
+    const sent = el.querySelector('.bx-lb-row[data-state="sent-back"]')!;
+    const failed = el.querySelector('.bx-lb-row[data-state="failed"]')!;
+    const drawn = (row: Element) => row.querySelector('bx-icon svg')!.innerHTML;
+    expect(drawn(sent)).not.toBe(drawn(failed));
+    expect(sent.querySelector('.bx-lb-word')!.getAttribute('title')).toBe(
+      'sent back · failed checks: lint',
+    );
+    expect(sent.querySelector('.bx-lb-origin')!.getAttribute('title')).toBe('Queue A');
+    expect(failed.querySelector('.bx-lb-word')!.getAttribute('title')).toBe('failed');
+    expect(el.querySelector('.bx-lb-lander .bx-lb-name')!.getAttribute('title')).toBe('repo-red');
   });
 
   it('says nothing of failed checks for an empty list', () => {
@@ -423,7 +510,7 @@ describe('BxLandingBoard on a phone (F-033-T51)', () => {
       const repos = () =>
         [...el.querySelectorAll('[data-repo]')].map((r) => r.getAttribute('data-repo'));
       const tabs = [...tablist(el, 'Landers').querySelectorAll<HTMLElement>('[role="tab"]')];
-      expect(tabs.map(words)).toEqual(['◆ repo-red', 'repo-blue ✗', 'repo-green']);
+      expect(tabs.map(words)).toEqual(['◆ repo-red', 'repo-blue ✗ failed', 'repo-green']);
       expect(repos()).toEqual(['red']);
       tabs[1]!.click();
       f.detectChanges();
@@ -459,7 +546,68 @@ describe('BxLandingBoard on a phone (F-033-T51)', () => {
     });
   });
 
-  it('has no tabs for one repository, and leaves the phone as it was without a board', () => {
+  // Reviews of #600 and #603, 2026-12-22.
+  it('ties both rows of tabs to the panel they change, and says a failed train in words', () => {
+    phone((f) => {
+      const el: HTMLElement = f.nativeElement;
+      document.body.append(el);
+      for (const [name, inside] of [
+        ['Landers', '[data-repo]'],
+        ['Queues', '[data-zone="running"]'],
+      ] as const) {
+        for (const tab of tablist(el, name).querySelectorAll<HTMLElement>('[role="tab"]')) {
+          tab.click();
+          f.detectChanges();
+          const panel = document.getElementById(tab.getAttribute('aria-controls')!)!;
+          expect(panel.getAttribute('role')).toBe('tabpanel');
+          expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
+          expect(panel.querySelector(inside)).not.toBeNull();
+          expect(panel.contains(tab)).toBe(false);
+        }
+      }
+      expect(words(tablist(el, 'Landers').querySelectorAll('[role="tab"]')[1])).toBe(
+        'repo-blue ✗ failed',
+      );
+      el.remove();
+    });
+  });
+
+  it('keeps focus on a queue tab as the last lander leaves and the first one comes', () => {
+    phone((f) => {
+      const el: HTMLElement = f.nativeElement;
+      document.body.append(el);
+      const tab = tablist(el, 'Queues').querySelector<HTMLElement>('[role="tab"]')!;
+      tab.focus();
+      for (const next of [[], landers]) {
+        f.componentInstance.landers.set(next);
+        f.detectChanges();
+        f.detectChanges();
+        expect(document.activeElement).toBe(tab);
+      }
+      el.remove();
+    });
+  });
+
+  it('folds the PRs of the second train into one line, but not those of a failed one', () => {
+    phone((f) => {
+      const el: HTMLElement = f.nativeElement;
+      const card = (id: string) => el.querySelector(`[data-train-id="${id}"]`)!;
+      expect(card('t1').querySelector('details')).toBeNull();
+      expect(card('t2').querySelector('details')!.open).toBe(false);
+      expect(words(card('t2').querySelector('summary'))).toBe('2 PRs · from Queue A');
+      f.componentInstance.landers.set([
+        {
+          ...landers[0]!,
+          trains: [train('t1', 'Train 1'), { ...train('t2', 'Train 2'), state: 'failed' }],
+        },
+      ]);
+      f.detectChanges();
+      expect(card('t2').querySelector('details')!.open).toBe(true);
+    });
+  });
+
+  // Changed on purpose by the review of #603: the queue tabs stay under the now line as the last lander leaves.
+  it('has no tabs for one repository, and keeps its place without a lander', () => {
     phone((f) => {
       const el: HTMLElement = f.nativeElement;
       f.componentInstance.landers.set([landers[0]!]);
@@ -468,9 +616,7 @@ describe('BxLandingBoard on a phone (F-033-T51)', () => {
       f.componentInstance.landers.set([]);
       f.detectChanges();
       expect(el.querySelector('[data-zone="landing"]')).not.toBeNull();
-      expect(tablist(el, 'Queues').compareDocumentPosition(el.querySelector('.bx-rv')!)).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
+      expect(el.querySelector('.bx-rv')!.contains(tablist(el, 'Queues'))).toBe(true);
     });
   });
 });
