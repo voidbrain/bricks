@@ -22,7 +22,7 @@ export const BROWSER_JOBS = [
 /**
  * @param {{ event?: string, ref?: string, headRef?: string, files?: string[] | null, sameTreeRun?: number | null }} run
  *   `files`: what the merge changes, null when unknown; `sameTreeRun`: the full run that passed this very tree
- * @returns {{ browser: 'full' | 'none', reason: string }}
+ * @returns {{ browser: 'full' | 'none', reason: string, narrow?: true }} `narrow`: tools/select-tests.mjs may choose less
  */
 export function browserPlan({ event, ref, headRef = '', files = null, sameTreeRun = null }) {
   const full = (reason) => ({ browser: 'full', reason });
@@ -35,7 +35,7 @@ export function browserPlan({ event, ref, headRef = '', files = null, sameTreeRu
   if (!files?.length) return full('the changed files are not known');
   const other = files.find((file) => !DOCS_ONLY.test(file));
   return other
-    ? full(`${JSON.stringify(other)} is not a record, a guide or the changelog`)
+    ? { ...full(`${JSON.stringify(other)} is not a record, a guide or the changelog`), narrow: true }
     : { browser: 'none', reason: `only records, guides or the changelog change (${files.length} files)` };
 }
 
@@ -86,6 +86,6 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   }
   const line = `Browser jobs: ${plan.browser} (${plan.reason})`;
   console.log(line);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `browser=${plan.browser}\n`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `browser=${plan.browser}\nnarrow=${plan.narrow === true}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
 }

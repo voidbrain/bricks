@@ -8,10 +8,13 @@
   "acceptance": [
     "Shared files, an unmapped file, spec lines outside a known test and any error run everything; the run's summary says what was chosen and why",
     "Replayed on the last 20 merged PRs, and proved by a PR that must run everything; an independent review before landing",
-    "Settled before it lands: the lander merges a single ready PR directly (merge-when-green.mjs, a train of one), so that PR would reach main on its selected tests only and get its full run afterwards, on main"
+    "Not before project-harness:B-206-T01: the lander merges a single ready PR directly (merge-when-green.mjs, a train of one), so that PR would reach main on its selected tests only and get its full run afterwards, on main",
+    "2026-12-22, built on branch ci/b-084-t08-selected-tests, on top of #608 and #610 (tools/select-tests.mjs, verification in .harness.json, ci.yml), tests first; no PR until B-206 is settled. Replay on the last 20 merged PRs: 8 no browser job, 2 selected (#593: 109 of 690 tests in 2 jobs; #557: 384 of 677 in 5), 10 everything. Runner minutes 3007 to 1877, jobs 280 to 177; part 1 alone gives about 948 of those minutes. Most component PRs also change catalogue-state.ts, a package file or an entry point, which run everything. The components of #561 alone select its test that really failed"
   ],
   "dependsOn": [
-    "B-084-T07"
+    "B-084-T07",
+    "B-084-T10",
+    "project-harness:B-206-T01"
   ],
   "resources": [
     "AGENTS.md"
@@ -28,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "estimate": "0.5 h agent",
+    "basis": "Left 2026-12-22: the PR, its independent review and its first runs. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 3
+    "agentHours": 0.5
   },
   "category": "code",
   "prs": [

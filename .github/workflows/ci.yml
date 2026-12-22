@@ -27,9 +27,11 @@ jobs:
   # and every doubt run them all; `check` accepts skipped browser jobs only with this job's own `none`.
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
-      browser: ${{ steps.plan.outputs.browser }}
+      browser: ${{ steps.select.outputs.browser || steps.plan.outputs.browser }}
+      parts: ${{ steps.select.outputs.parts || '[1, 2, 3, 4, 5, 6, 7, "other"]' }}
+      tests: ${{ steps.select.outputs.tests }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +46,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }} # reads this public repository's runs; without an answer everything runs
         run: node tools/browser-plan.mjs
+
+      # B-084-T08: a PR that is neither records nor a train may run only the browser tests of what it changes.
+      - if: steps.plan.outputs.narrow == 'true'
+        run: npm ci
+
+      - name: Which browser tests
+        id: select
+        if: steps.plan.outputs.narrow == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/select-tests.mjs plan
 
   verify:
     runs-on: ubuntu-latest
@@ -198,15 +211,17 @@ jobs:
   browser:
     needs: plan
     if: needs.plan.outputs.browser != 'none'
-    name: browser (${{ matrix.part == 'other' && 'other spec files' || format('catalogue {0} of 7', matrix.part) }})
+    name: browser (${{ needs.plan.outputs.browser == 'some' && format('selected {0} of {1}', matrix.part, strategy.job-total) || matrix.part == 'other' && 'other spec files' || format('catalogue {0} of 7', matrix.part) }})
     runs-on: ubuntu-latest
     timeout-minutes: 40 # about 1.5 times a catalogue shard's 16-26 min (B-079, B-080); seven shards since the fifth theme (B-080-T02)
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, other]
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # what the merge commit changes, for a selected run
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -223,14 +238,21 @@ jobs:
 
       - name: Browser suite (axe in every theme, tokens, keyboard, 320 px), part ${{ matrix.part }}
         env:
+          CHOICE: ${{ needs.plan.outputs.browser }}
+          TESTS: ${{ needs.plan.outputs.tests }}
+          PARTS: ${{ strategy.job-total }}
           PART: ${{ matrix.part }}
           PLAYWRIGHT_HTML_OPEN: never
         run: |
-          if [ "$PART" = other ]; then
+          if [ "$CHOICE" = some ]; then
+            node tools/select-tests.mjs list "$RUNNER_TEMP/selected.list" "$TESTS"
+            node tools/deal-tests.mjs "$PART" "$PARTS" "$RUNNER_TEMP/shard.list" --test-list "$RUNNER_TEMP/selected.list"
+            select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
+          elif [ "$PART" = other ]; then
             echo catalogue.spec.ts > "$RUNNER_TEMP/catalogue.list"
             select=(--test-list-invert "$RUNNER_TEMP/catalogue.list")
           else
-            node tools/deal-tests.mjs "$PART" 7 catalogue.spec.ts "$RUNNER_TEMP/shard.list"
+            node tools/deal-tests.mjs "$PART" 7 "$RUNNER_TEMP/shard.list" catalogue.spec.ts
             select=(--test-list "$RUNNER_TEMP/shard.list" --fully-parallel)
           fi
           npm run test:browser -- "${select[@]}" --reporter=line,html --trace=retain-on-failure

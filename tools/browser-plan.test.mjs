@@ -126,7 +126,7 @@ const job = (name) => {
 test('the browser jobs run unless the plan says none, and are the ones a full run is known by', () => {
   assert.match(job('browser'), /^ {4}needs: plan$/m);
   assert.match(job('browser'), /^ {4}if: needs\.plan\.outputs\.browser != 'none'$/m);
-  const parts = job('browser').match(/part: \[(.*)\]/)[1].split(', ');
+  const parts = JSON.parse(job('plan').match(/^ {6}parts: .*'(\[.*\])' \}\}$/m)[1]);
   assert.deepEqual(
     parts.map((p) => (p === 'other' ? 'browser (other spec files)' : `browser (catalogue ${p} of 7)`)),
     BROWSER_JOBS,

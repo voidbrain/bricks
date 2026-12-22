@@ -40,8 +40,8 @@ test('a shard that does not exist, or that would be empty, is refused', () => {
 
 test('CI runs each catalogue shard from its dealt list, as many shards as the matrix has', () => {
   const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /part: \[1, 2, 3, 4, 5, 6, 7, other\]/);
-  assert.match(workflow, /node tools\/deal-tests\.mjs "\$PART" 7 catalogue\.spec\.ts "\$RUNNER_TEMP\/shard\.list"/);
+  assert.match(workflow, /parts \|\| '\[1, 2, 3, 4, 5, 6, 7, "other"\]'/);
+  assert.match(workflow, /node tools\/deal-tests\.mjs "\$PART" 7 "\$RUNNER_TEMP\/shard\.list" catalogue\.spec\.ts/);
   assert.match(workflow, /--test-list "\$RUNNER_TEMP\/shard\.list" --fully-parallel\)/);
   assert.doesNotMatch(workflow, /--shard=/);
 });

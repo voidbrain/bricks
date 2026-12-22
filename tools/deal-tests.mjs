@@ -2,7 +2,7 @@
 // B-084-T10: writes one CI shard of a spec file's browser tests as a Playwright --test-list, the tests dealt in turn.
 // Playwright's own --shard cuts the list into blocks of neighbours, and neighbours cost alike: its shards took 5.5 to
 // 16.4 min. Refuses to go on when Playwright reads back another set of tests than the one dealt.
-// Usage: node tools/deal-tests.mjs <shard> <shards> <spec file> <output file>
+// Usage: node tools/deal-tests.mjs <shard> <shards> <output file> <spec file | --test-list file>
 import { execFileSync } from 'node:child_process';
 import { realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +19,15 @@ export function listed(output) {
   return tests;
 }
 
+/** The tests Playwright finds, all of them or those of a selection. */
+export const listTests = (...selection) =>
+  listed(
+    execFileSync('npx', ['playwright', 'test', '--list', '--reporter=list', ...selection], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    }),
+  );
+
 /** Shard `shard` (from 1) of `shards`: every `shards`-th test. */
 export function deal(tests, shard, shards) {
   if (!Number.isInteger(shard) || shard < 1 || shard > shards) throw Error(`no shard ${shard} of ${shards}`);
@@ -28,17 +37,10 @@ export function deal(tests, shard, shards) {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [shard, shards, spec, out] = process.argv.slice(2);
-  const list = (...args) =>
-    listed(
-      execFileSync('npx', ['playwright', 'test', '--list', '--reporter=list', ...args], {
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-      }),
-    );
-  const own = deal(list(spec), Number(shard), Number(shards));
+  const [shard, shards, out, ...selection] = process.argv.slice(2);
+  const own = deal(listTests(...selection), Number(shard), Number(shards));
   writeFileSync(out, own.join('\n') + '\n');
-  if (list('--test-list', out).join('\n') !== own.join('\n'))
+  if (listTests('--test-list', out).join('\n') !== own.join('\n'))
     throw Error(`Playwright reads other tests from ${out} than the ${own.length} dealt`);
-  console.log(`Shard ${shard} of ${shards}: ${own.length} tests of ${spec}`);
+  console.log(`Shard ${shard} of ${shards}: ${own.length} tests of ${selection.at(-1)}`);
 }

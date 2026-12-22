@@ -290,7 +290,28 @@
     "runner": "claude -p --permission-mode acceptEdits --allowedTools \"Bash(git:*)\" \"Bash(npm:*)\" \"Bash(node:*)\" -- \"$(cat \"$HARNESS_TASK_FILE\")\""
   },
   "verification": {
-    "enabled": false
+    "enabled": true,
+    "workflow": "ci.yml",
+    "fullJob": "browser (catalogue 1 of 7)",
+    "groups": [
+      {
+        "id": "browser",
+        "paths": [
+          "projects/bricks/components/*.ts",
+          "projects/bricks/surfaces/*.ts",
+          "projects/bricks/patterns/*.ts",
+          "projects/bricks/live/*.ts",
+          "projects/bricks/terminal/*.ts",
+          "projects/bricks/code-view/*.ts",
+          "projects/bricks/model-viewer/*.ts",
+          "projects/catalogue/src/app/sections/*.ts",
+          "e2e/*.spec.ts"
+        ]
+      }
+    ],
+    "risk": ["projects/bricks/*/public-api.ts", "tools/**"],
+    "sources": [],
+    "documentation": ["docs/**", "changelog/**", "*.md", "LICENSE", "projects/**/*.spec.ts", "projects/**/*.md"]
   },
   "workItems": {
     "enabled": true,
