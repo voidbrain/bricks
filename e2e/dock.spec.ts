@@ -361,13 +361,12 @@ test.describe('bx-dock (F-056-T05)', () => {
     const d = await open(page);
     const edge = d.panel('planned').getByRole('separator', { name: 'Planned height' });
     await edge.focus();
-    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowUp');
-    const was = Math.round((await box(d.panel('planned'))).height);
-    expect(await d.body('planned').evaluate((b) => b.scrollHeight > b.clientHeight)).toBe(true);
+    await page.keyboard.press('Home');
+    await expect.poll(async () => (await box(d.panel('planned'))).height).toBe(80);
     await dragTo(page, d.title('planned'), 700, 300);
     await page.mouse.up();
     await expect(d.panel('planned')).toHaveClass(/bx-dock-floating/);
-    expect(Math.round((await box(d.panel('planned'))).height)).toBe(was);
+    expect((await box(d.panel('planned'))).height).toBe(80);
   });
 
   test('a long heading ends in an ellipsis before the arrow and the close button', async ({

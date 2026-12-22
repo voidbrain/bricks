@@ -105,6 +105,8 @@ const ENGLISH: DockLabels = {
 const OPEN_ROOM = 200;
 /** A panel dragged this close to the column (px) drops into it. */
 const SNAP = 48;
+/** A floating panel is as tall as its content, up to this share of the window, until the reader resizes it. */
+const FLOAT_SHARE = 0.7;
 /** What a menu choice adds to or takes from a size (px). */
 const SIZE_STEP = 48;
 
@@ -191,7 +193,7 @@ let nextDockId = 0;
             [style.top.px]="row.over?.y"
             [style.inline-size.px]="row.over?.width"
             [style.block-size.px]="row.open ? row.over?.height : null"
-            [style.max-block-size]="row.over && !row.over.height ? '70dvh' : null"
+            [style.max-block-size.px]="row.cap"
             [style.flex-basis.px]="row.basis"
             [style.min-block-size.px]="row.over || !row.open ? null : row.need"
             (keydown.escape)="escape($event, row)"
@@ -221,6 +223,7 @@ let nextDockId = 0;
                 [attr.aria-expanded]="row.open"
                 [attr.aria-controls]="uid + row.id + '-body'"
                 [attr.aria-describedby]="uid + (row.floating ? 'floating' : 'docked')"
+                [title]="row.tip"
                 (click)="toggle(row)"
                 (keydown)="key($event, row)"
               >
@@ -433,6 +436,9 @@ let nextDockId = 0;
       outline-offset: calc(-1 * var(--bx-focus-width));
     }
     .bx-dock-heading {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-weight: var(--bx-font-weight-bold);
     }
     .bx-dock-summary {
@@ -620,6 +626,7 @@ export class BxDock {
     const { heights, floats } = this.arrangement();
     const { room, panels: measures } = this.measures();
     const lifted = this.lifted();
+    const view = this.view();
     const short = this.short();
     const fitted = claims
       .filter((c) => !floats[c.id])
@@ -628,9 +635,11 @@ export class BxDock {
       const { id, panel } = claim;
       const kept = floats[id];
       const height = measures[id]?.height ?? 0;
-      const floating = kept ? this.inView(kept, height) : null;
+      const floating = kept ? this.inView(kept, claim) : null;
       const open = claim.open && (!!kept || !short.has(id));
       const others = fitted.filter((c) => c.id !== id);
+      /** Where it lies over the page, dragged or floating. */
+      const over: DockFloat | null = lifted?.id === id ? lifted : floating;
       const control = open ? panel.control() : null;
       return {
         ...claim,
@@ -640,15 +649,20 @@ export class BxDock {
         control,
         /** Longer than it shows: the keyboard needs a stop to scroll it. */
         scrolls: open && (measures[id]?.natural ?? 0) > height + 1,
-        /** Where it lies over the page, dragged or floating. */
-        over: lifted?.id === id ? lifted : floating,
+        over,
+        /** Never past the window's bottom; short of it while the reader has not resized a floating panel. */
+        cap:
+          over && view.height
+            ? Math.floor(
+                Math.min(view.height - over.y, over.height ? Infinity : view.height * FLOAT_SHARE),
+              )
+            : null,
         basis: kept || !open ? null : (heights[id] ?? null),
         maxHeight: Math.max(
           DOCK_MIN_HEIGHT,
-          Math.floor(
-            floating ? this.view().height - floating.y : room - roomTaken(others) - DOCK_GAP,
-          ),
+          Math.floor(floating ? view.height - floating.y : room - roomTaken(others) - DOCK_GAP),
         ),
+        tip: [panel.heading(), panel.summary()].filter(Boolean).join(' · '),
         summary: [control ? '' : panel.summary(), ...(floating ? [this.words().floating] : [])]
           .filter(Boolean)
           .join(' · '),
@@ -769,7 +783,7 @@ export class BxDock {
       const to = keyMove(event, row.floating);
       if (!to) return;
       event.preventDefault();
-      this.setFloat(row, this.inView({ ...row.floating, ...to }, row.height));
+      this.setFloat(row, this.inView({ ...row.floating, ...to }, row));
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       this.moveBy(row, event.key === 'ArrowUp' ? -1 : 1, '.bx-dock-title');
@@ -846,7 +860,9 @@ export class BxDock {
     const size = this.lifted() ?? this.part(row.id)!.getBoundingClientRect();
     const { width, height } = size as { width: number; height: number };
     this.front.set(row.id);
-    this.lifted.set({ id: row.id, height, ...this.inView({ ...to, width }, height) });
+    // Held at the height it has; dropped, it takes its content's or the one the reader gave it.
+    const place = this.inView({ ...this.resized(row), ...to, width }, row);
+    this.lifted.set({ ...place, id: row.id, height });
     this.drop.set(this.dropAt(event, row.id));
   }
 
@@ -859,12 +875,8 @@ export class BxDock {
       this.keepPlace(row.id, '.bx-dock-title');
       return this.putIn(row, drop.before);
     }
-    const { x, y, width, height } = lifted;
-    this.setFloat(row, {
-      ...(row.floating ?? { width, ...(row.open && { height }) }),
-      x,
-      y,
-    });
+    const { x, y, width } = lifted;
+    this.setFloat(row, { ...this.resized(row), x, y, width });
     if (!row.floating) this.tell('floated', row);
   }
 
@@ -942,11 +954,8 @@ export class BxDock {
     const { left, top } = this.part(row.id)!.getBoundingClientRect();
     const width = this.width();
     this.front.set(row.id);
-    const height = row.open ? { height: row.height } : {};
-    this.setFloat(
-      row,
-      this.inView({ x: left - width - SNAP, y: top, width, ...height }, row.height),
-    );
+    const place = { ...this.resized(row), x: left - width - SNAP, y: top, width };
+    this.setFloat(row, this.inView(place, row));
     this.tell('floated', row);
   }
 
@@ -954,10 +963,17 @@ export class BxDock {
     this.arrange({ floats: { ...this.arrangement().floats, [row.id]: float } });
   }
 
-  /** A floating panel brought inside the window. */
-  private inView(float: DockFloat, height: number): DockFloat {
+  /** The height the reader gave the panel, if any. */
+  private resized(row: DockRow): { height?: number } {
+    const height = row.floating ? row.floating.height : this.arrangement().heights[row.id];
+    return height === undefined ? {} : { height };
+  }
+
+  /** A floating panel brought inside the window; one the reader has not resized may end at its bottom edge. */
+  private inView(float: DockFloat, { open, need, bar }: DockRoom): DockFloat {
     const view = this.view();
     const width = view.width ? Math.min(float.width, view.width) : float.width;
+    const height = open ? (float.height ?? need) : bar;
     return { ...float, width, ...clampFloatingPanel(float, { width, height }, view) };
   }
 
