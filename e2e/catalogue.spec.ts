@@ -4558,7 +4558,9 @@ test.describe('catalogue', () => {
                 // The approved drawing: the runner at the column's right end, right before the ⋯.
                 const runner = head.querySelector('.bx-rv-head-meta');
                 const menu = head.querySelector('.bx-rv-more');
-                if (runner && menu && box(menu).left - box(runner).right > 8)
+                const runnerText = document.createRange();
+                if (runner) runnerText.selectNodeContents(runner);
+                if (runner && menu && box(menu).left - runnerText.getBoundingClientRect().right > 8)
                   out.push(`${i} the runner is away from the ⋯`);
                 const name = head.querySelector('.bx-rv-head-name');
                 if (name && name.scrollWidth > name.clientWidth) out.push(`${i} name cut`);
