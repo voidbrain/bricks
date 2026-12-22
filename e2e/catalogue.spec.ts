@@ -4347,6 +4347,108 @@ test.describe('catalogue', () => {
         expect(covered).toEqual([]);
       });
 
+      // B-106-T03, review: the words, their place and the lit line are the latest input's, and none stays behind.
+      for (const width of [1440, 390])
+        test(`a line's reason goes with a tap beside it, a press outside, a scroll and Escape; by keyboard it is that line's (${width} px) @one-theme`, async ({
+          page,
+        }) => {
+          const river = await open(page, 'base');
+          await page.setViewportSize({ width, height: 900 });
+          const tip = river.locator('.bx-rv-tip');
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+          const tap = async (x: number, y: number) => {
+            await cdp.send('Input.dispatchTouchEvent', {
+              type: 'touchStart',
+              touchPoints: [{ x, y }],
+            });
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          };
+          const line = river.locator('[data-line="live-a1->live-a2"]');
+          const place = () =>
+            line.locator('.bx-wg-edge').evaluate(async (p: SVGPathElement) => {
+              p.scrollIntoView({ block: 'center' });
+              await new Promise((done) => setTimeout(done, 100));
+              const { x, y } = p
+                .getPointAtLength(p.getTotalLength() / 2)
+                .matrixTransform(p.getScreenCTM()!);
+              return { x, y };
+            });
+          const said = /^\s*starts when A·11 ends/;
+          const say = async () => {
+            const at = await place();
+            await tap(at.x, at.y);
+            await expect(tip).toHaveText(said);
+            return at;
+          };
+          const at = await say();
+          await tap(at.x + 60, at.y);
+          await expect(tip).toHaveCount(0);
+          // Outside the river: the page's own heading, brought beside it.
+          await say();
+          await page.evaluate(() => {
+            const out = document.createElement('h2');
+            out.id = 'outside';
+            out.textContent = 'Outside';
+            out.style.cssText = 'position: fixed; inset: 0 auto auto 0; margin: 0; z-index: 9';
+            document.body.append(out);
+          });
+          await tap(10, 10);
+          await expect(tip).toHaveCount(0);
+          await say();
+          await page.evaluate(() => scrollBy(0, 150));
+          await expect(tip).toHaveCount(0);
+
+          // The pointer rests on one line, the focus goes to another: the words and the light are the focus's.
+          await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+          const rest = await place();
+          await page.mouse.move(rest.x, rest.y);
+          await expect(tip).toHaveText(said);
+          const other = river.locator('.bx-wg-line[data-edge-kind="queue"]').nth(1);
+          const near = async () => {
+            const box = (await tip.boundingBox())!;
+            const mid = await other.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+              const { x, y } = p
+                .getPointAtLength(p.getTotalLength() / 2)
+                .matrixTransform(p.getScreenCTM()!);
+              return { x, y };
+            });
+            return Math.min(Math.abs(box.y - mid.y), Math.abs(box.y + box.height - mid.y));
+          };
+          await other.evaluate((l: SVGElement) => {
+            l.focus({ focusVisible: true } as FocusOptions);
+          });
+          const name = (await other.getAttribute('aria-label'))!;
+          await expect
+            .poll(async () => name.includes((await tip.innerText()).trim().split('\n')[0]!))
+            .toBe(true);
+          await expect(tip).not.toHaveText(said);
+          await expect(other).toHaveClass(/bx-dependency-lines-lit/);
+          await expect(line).toHaveClass(/bx-dependency-lines-quiet/);
+          await expect.poll(near).toBeLessThan(30);
+          // It goes with its line as the page scrolls, and comes back when the pointer has been elsewhere.
+          await page.evaluate(() => scrollBy(0, 40));
+          await expect.poll(near).toBeLessThan(30);
+          const again = await line.locator('.bx-wg-edge').evaluate((p: SVGPathElement) => {
+            const { x, y } = p
+              .getPointAtLength(p.getTotalLength() / 2)
+              .matrixTransform(p.getScreenCTM()!);
+            return { x, y };
+          });
+          await page.mouse.move(again.x, again.y);
+          await expect(tip).toHaveText(said);
+          await page.mouse.move(1, 60);
+          await expect(tip).not.toHaveText(said);
+          await expect.poll(near).toBeLessThan(30);
+          await other.evaluate((l: SVGElement) => l.blur());
+          await expect(tip).toHaveCount(0);
+          // Escape, with the focus outside the river.
+          await page.mouse.move(again.x, again.y);
+          await expect(tip).toHaveText(said);
+          await page.keyboard.press('Escape');
+          await expect(tip).toHaveCount(0);
+        });
+
       test('the lines follow a card that grows by itself, and the stacked look @one-theme', async ({
         page,
       }) => {

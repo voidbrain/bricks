@@ -743,7 +743,6 @@ export function riverAllLinks(
         (pointermove)="overLines($event)"
         (pointerleave)="pointed.set(null); offLines()"
         (click)="tapLine($event)"
-        (keydown.escape)="tipAt.set(null)"
         (focusin)="focusAt($event.target)"
         (focusout)="focusAt($event.relatedTarget)"
       >
@@ -2620,16 +2619,38 @@ export class BxRiver {
     if (id !== undefined) this.focused.set(id);
     const line = target instanceof Element ? target.closest('.bx-wg-line') : null;
     this.lineFocused.set(line?.getAttribute('data-line') ?? '');
-    // The keyboard's: at the middle of the line. A press focuses a line too, but there the pointer has the tip.
-    const way = line?.querySelector<SVGPathElement>('.bx-wg-edge');
-    const at = way?.getScreenCTM?.();
-    if (!line?.matches(':focus-visible') || !way || !at) {
-      if (!this.lineAt()) this.tipAt.set(null);
-      return;
+    // A press focuses a line too, but there the pointer has the tip.
+    this.keyLine = line?.matches(':focus-visible') ? line : null;
+    if (this.keyLine) {
+      // The latest input has the words, the place and the light: the pointer resting elsewhere gives way.
+      this.lineAt.set('');
+      this.pointed.set(null);
     }
-    const p = way.getPointAtLength(way.getTotalLength() / 2).matrixTransform(at);
-    this.tipAt.set({ x: p.x, y: p.y });
+    if (!this.lineAt()) this.tipAt.set(this.keyPlace());
   }
+  /** B-106-T03: the line the keyboard is on, until Escape puts its words away. */
+  private keyLine: Element | null = null;
+  /** The middle of that line. */
+  private keyPlace(): { readonly x: number; readonly y: number } | null {
+    const way = this.keyLine?.querySelector<SVGPathElement>('.bx-wg-edge');
+    const at = way?.getScreenCTM?.();
+    if (!way || !at) return null;
+    const { x, y } = way.getPointAtLength(way.getTotalLength() / 2).matrixTransform(at);
+    return { x, y };
+  }
+  /** B-106-T03: the page or the river scrolled: the pointer is on another place, the keyboard's line has moved. */
+  private readonly moved = () => {
+    if (this.lineAt()) this.offLines();
+    else if (this.keyLine && this.tipAt()) this.tipAt.set(this.keyPlace());
+  };
+  private readonly pressed = (event: Event) => {
+    if (!(event.target instanceof Node && this.host.contains(event.target))) this.offLines();
+  };
+  private readonly escaped = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    this.keyLine = null;
+    this.tipAt.set(null);
+  };
   /** B-106: the lines under the pointer, one per row: where they share a way, all of them. */
   private readonly lineAt = signal('');
   private readonly lineFocused = signal('');
@@ -2658,7 +2679,7 @@ export class BxRiver {
   protected offLines(): void {
     if (!this.lineAt()) return;
     this.lineAt.set('');
-    this.tipAt.set(null);
+    this.tipAt.set(this.keyPlace());
   }
   protected lineId(l: LineEnds): string {
     return l.key === undefined ? `${l.from}->${l.to}` : `back ${l.key}`;
@@ -2717,6 +2738,11 @@ export class BxRiver {
     if (!at || !tip) return;
     // Without the top layer (a test's page) it stands where it is.
     if (tip.showPopover && !tip.matches(':popover-open')) tip.showPopover();
+    // The keyboard's line may be scrolled out of view: its words wait there.
+    const view = this.scrollArea()?.nativeElement.getBoundingClientRect();
+    const out =
+      !!view && (at.y < Math.max(0, view.top) || at.y > Math.min(innerHeight, view.bottom));
+    tip.style.visibility = out ? 'hidden' : '';
     const [w, h] = [tip.offsetWidth, tip.offsetHeight];
     const below = at.y + 16;
     tip.style.left = `${Math.max(4, Math.min(at.x + 12, innerWidth - w - 4))}px`;
@@ -2783,9 +2809,9 @@ export class BxRiver {
   protected backLit(l: LineEnds): boolean {
     return this.lineAt().split('\n').includes(this.lineId(l));
   }
-  /** B-106-T03: a line of the river is pointed at: every arrow of the landing board steps back. */
+  /** B-106-T03: a line of the river is pointed at or has the focus: every arrow of the landing board steps back. */
   readonly arrowsQuiet = computed(() => {
-    const at = this.lineAt();
+    const at = this.lineAt() || this.lineFocused();
     return !!at && !at.split('\n').some((id) => this.boardLines().has(id));
   });
   /** B-106-T03: for the landing board's arrows: whether this one is pointed at, or another line is. */
@@ -2936,6 +2962,17 @@ export class BxRiver {
   }
 
   constructor() {
+    effect((onCleanup) => {
+      // Wherever the page scrolls, and whatever has the focus.
+      document.addEventListener('scroll', this.moved, { capture: true, passive: true });
+      document.addEventListener('pointerdown', this.pressed, { capture: true, passive: true });
+      document.addEventListener('keydown', this.escaped);
+      onCleanup(() => {
+        document.removeEventListener('scroll', this.moved, { capture: true });
+        document.removeEventListener('pointerdown', this.pressed, { capture: true });
+        document.removeEventListener('keydown', this.escaped);
+      });
+    });
     effect((onCleanup) => {
       if (typeof ResizeObserver === 'undefined') return;
       const slot = this.landingSlot()?.nativeElement;
@@ -3117,7 +3154,6 @@ export class BxRiver {
   }
 
   protected scrolled(): void {
-    this.offLines();
     const top = this.scrollArea()?.nativeElement.scrollTop ?? 0;
     const from = this.held;
     if (Math.abs(top - from) >= 1) {
