@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "B-084-T05",
+  "parent": "B-084",
+  "title": "F-051-T01's bx-toolbar browser test opens one theme per page",
+  "goal": "The toolbar test stays inside its 120 s budget on CI with the same coverage",
+  "status": "implemented",
+  "acceptance": [
+    "The test's themes, widths (1440, 390 and 320 px), states and assertions are the same as before, one theme per page load; no timeout raised, nothing skipped or loosened; the cases before and after are listed in the PR",
+    "The cause is measured from the traces of the failed CI runs before the change; CI's shards pass, with the new tests' times recorded in B-084",
+    "2026-12-22: implemented: one test per theme (base, plain, eva, simple, blueprint), each at 1440, 390 and 320 px on its own page with the same assertions, plus one test for the variant preview's page width at the three widths, which the whole page used to cover. Cause from the five failed runs' traces: the whole page makes every action slow, no hang (B-084). Decided by the coordinator session, not the owner. Not claimed: the step was not on main. Open: the new tests' times on CI."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
