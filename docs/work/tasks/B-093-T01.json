@@ -4,10 +4,11 @@
   "parent": "B-093",
   "title": "bx-landing-board: the host sets the heading level of the repository names",
   "goal": "bx-landing-board: the host sets the heading level of the repository names",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "bx-landing-board takes headingLevel (2 to 6, 4 by default and for any other value, checked at run time) and draws each repository's name as a heading of that level; spec failing first; axe with best-practice in every theme",
-    "2026-12-22: implemented. The first version checked the level by type only (review of 7645b757); a run-time check was added with F-033-T49's rework."
+    "2026-12-22: implemented. The first version checked the level by type only (review of 7645b757); a run-time check was added with F-033-T49's rework.",
+    "2026-12-23, closed (derived closing, F-034-T02): #614 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,17 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 614,
       "note": "recorded"
+    },
+    {
+      "pr": 631,
+      "note": "derived closing 2026-12-23"
     }
   ],
   "areas": [
