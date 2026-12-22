@@ -1285,6 +1285,7 @@ class RowHost {
     mkNode('A', { rank: 1, state: 'done' }),
     mkNode('B', { rank: 2 }),
     mkNode('C', { rank: 3 }),
+    mkNode('D', { rank: 4, menu: false }),
   ];
   readonly edges: WorkGraphEdge[] = [
     { from: 'A', to: 'B' },
@@ -1315,6 +1316,9 @@ describe('BxWorkGraph tree and list rows take the host body, move and menu (F-01
       expect(more.getAttribute('aria-label')).toBe('More actions for C Task C');
       more.click();
       expect(f.componentInstance.asked).toEqual(['C']);
+      // F-017-T32: a step whose own menu is off has none on its row either.
+      expect(row('D').querySelector('.bx-wg-row-more')).toBeNull();
+      expect(row('D').querySelector('[data-testid="bx-wg-move-later"]')).not.toBeNull();
     });
   }
 
