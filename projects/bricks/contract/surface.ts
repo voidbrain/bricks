@@ -244,6 +244,13 @@ export type BoardRules = BoardVersion | 'wiring';
 /** F-043-T03: the item kinds of a wiring board: a part (`box`, which carries pads) and a note. */
 export const WIRING_ITEM_KINDS = ['box', 'note'] as const;
 
+/**
+ * F-090-T02: what a wiring board's wire carries, as the host knows it: battery or supply plus, ground, signal and data,
+ * a motor phase, or not sure. The board draws each with its own colour and line.
+ */
+export const WIRE_KINDS = ['plus', 'ground', 'signal', 'motor', 'unsure'] as const;
+export type WireKind = (typeof WIRE_KINDS)[number];
+
 /** F-043-T03: a labelled connection point on one side of a wiring board's part; a side's pads share it evenly. */
 export interface BoardPad {
   id: string;
@@ -330,6 +337,10 @@ export interface BoardLink {
   fromPad?: string;
   /** … to this pad of `to`. */
   toPad?: string;
+  /** What a wiring board's wire carries (F-090-T02). */
+  kind?: WireKind;
+  /** What is wrong with a wiring board's wire, in the host's words (F-090-T02). */
+  warning?: string;
   by?: string;
 }
 

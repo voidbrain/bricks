@@ -1,4 +1,4 @@
-import type { BoardPad, BoardSide } from '@voidbrain/bricks/contract';
+import type { BoardPad, BoardSide, WireKind } from '@voidbrain/bricks/contract';
 
 /** A part of the invented toy quad: where it stands, and its pads by side as `id=label` words. */
 type Part = [
@@ -84,15 +84,25 @@ const WIRES: [from: string, first: number, to: string, first: number, count: num
   ['esc', 20, 'm1', 1, 3],
 ];
 
+/** The pad's name on the flight controller or the ESC, which say what a wire carries. */
+function padName(parts: Part[], from: string, pad: string, to: string): string {
+  const words = Object.values(parts.find(([id]) => id === from)![6])
+    .join(' ')
+    .split(' ');
+  const name = words.find((word) => word.startsWith(`${pad}=`))!.split('=')[1]!;
+  return from === 'buz' && to === 'fc' ? `BZ${name}` : name;
+}
+
 /**
  * F-090: an invented toy quad's wiring, read-only, as the drawing the owner approved (🏗️ Blueprints:F-005-T02,
  * 2026-12-22): 12 parts and 41 wires, laid out for a wide page or a phone.
  */
 export function wiringDrawing(title: string, narrow: boolean) {
+  const parts = narrow ? NARROW : WIDE;
   return {
     title,
     readOnly: true,
-    items: (narrow ? NARROW : WIDE).map(([id, x, y, w, h, label, sides]) => ({
+    items: parts.map(([id, x, y, w, h, label, sides]) => ({
       id,
       kind: 'box' as const,
       x,
@@ -114,7 +124,52 @@ export function wiringDrawing(title: string, narrow: boolean) {
         to,
         fromPad: `p${first + n}`,
         toPad: `p${start + n}`,
+        kind: kindOf(padName(parts, from, `p${first + n}`, to)),
       })),
     ),
+  };
+}
+
+/** What an invented wire carries, read from its pad's name (F-090-T02); a host works it out itself. */
+function kindOf(pad: string): WireKind {
+  if (/^(BAT|\d+V|B\+|\+)$/.test(pad)) return 'plus';
+  if (/^(GND|B-|-)$/.test(pad)) return 'ground';
+  if (/^M\d[ABC]$/.test(pad)) return 'motor';
+  return pad.startsWith('BZ') ? 'unsure' : 'signal';
+}
+
+/** F-090-T02: an invented wrong wire, plus to ground, with the host's warning. */
+export function wiringWarning(title: string) {
+  const pads = (side: BoardSide): BoardPad[] => [
+    { id: 'plus', label: '5V', side },
+    { id: 'minus', label: 'GND', side },
+    { id: 'data', label: 'LED', side },
+  ];
+  const part = (id: string, x: number, label: string, side: BoardSide) => ({
+    id,
+    kind: 'box' as const,
+    x,
+    y: 0,
+    w: 110,
+    h: 110,
+    label,
+    pads: pads(side),
+  });
+  const wire = { from: 'fc', to: 'led' };
+  return {
+    title,
+    readOnly: true,
+    items: [part('fc', 0, 'Flight controller', 'e'), part('led', 190, 'Lights', 'w')],
+    links: [
+      {
+        ...wire,
+        id: 'short',
+        fromPad: 'plus',
+        toPad: 'minus',
+        kind: 'plus' as const,
+        warning: 'Plus goes to ground: a short circuit if soldered',
+      },
+      { ...wire, id: 'data', fromPad: 'data', toPad: 'data', kind: 'signal' as const },
+    ],
   };
 }

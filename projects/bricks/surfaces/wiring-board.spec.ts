@@ -225,4 +225,50 @@ describe('bx-wiring-board (F-043-T03)', () => {
     await key(svg, 'ArrowRight');
     expect(box()[0]).toBeGreaterThan(left!);
   });
+
+  it('F-090-T02: a legend names only the kinds the board has, and each wire says its kind', async () => {
+    const plain = await render();
+    expect(plain.el.querySelector('.bx-wiring-board-legend')).toBeNull();
+    expect(plain.el.querySelector('[data-wire-id]')!.getAttribute('data-kind')).toBeNull();
+    TestBed.resetTestingModule();
+    const { el } = await render(
+      wiring({
+        links: [
+          { id: 'w1', from: 'fc', to: 'esc', fromPad: 'm1', toPad: 's1', kind: 'signal' },
+          { id: 'w2', from: 'fc', to: 'esc', fromPad: 'gnd', toPad: 'gnd', kind: 'ground' },
+        ],
+      }),
+    );
+    const legend = [...el.querySelectorAll('.bx-wiring-board-legend li')];
+    expect(legend.map((li) => li.textContent?.trim())).toEqual(['Ground', 'Signal and data']);
+    const wire = el.querySelector('path[data-wire-id="w1"]')!;
+    expect(wire.getAttribute('data-kind')).toBe('signal');
+    expect(wire.getAttribute('aria-label')).toBe('Flight controller M1 to ESC S1: signal and data');
+    expect(el.querySelector('.bx-wiring-board-wiring-list')!.textContent).toContain(
+      'Flight controller GND → ESC GND: ground',
+    );
+  });
+
+  it("F-090-T02: a wire's warning shows with its mark and in words, above the other wires, without picking it", async () => {
+    const warning = 'Plus goes to ground: a short circuit if soldered';
+    const { el } = await render(
+      wiring({
+        links: [
+          { id: 'w1', from: 'fc', to: 'esc', fromPad: 'm1', toPad: 'gnd', kind: 'plus', warning },
+          { id: 'w2', from: 'fc', to: 'esc', fromPad: 'gnd', toPad: 's1', kind: 'signal' },
+        ],
+      }),
+    );
+    const wires = [...el.querySelectorAll('path.bx-wiring-board-wire')];
+    expect(wires.at(-1)!.getAttribute('data-wire-id')).toBe('w1');
+    expect(wires.at(-1)!.getAttribute('aria-label')).toBe(
+      `Flight controller M1 to ESC GND: plus. Warning: ${warning}`,
+    );
+    expect(el.querySelectorAll('.bx-wiring-board-warning-mark')).toHaveLength(1);
+    expect(el.querySelector('.bx-wiring-board-warnings')!.textContent).toContain(warning);
+    expect(el.querySelector('.bx-wiring-board-warnings')!.textContent).toContain(
+      'Flight controller M1 to ESC GND',
+    );
+    expect(el.querySelector('.bx-wiring-board-wiring-list')!.textContent).toContain(warning);
+  });
 });

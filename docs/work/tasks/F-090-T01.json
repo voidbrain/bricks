@@ -21,7 +21,16 @@
     "e2e/wiring-drawing.spec.ts",
     "docs/work/records/F-090.md",
     "docs/work/tasks/F-090-T01.json",
-    "changelog/unreleased/F-090-T01-wiring-board.md"
+    "changelog/unreleased/F-090-T01-wiring-board.md",
+    "projects/bricks/contract/surface.ts",
+    "projects/bricks/contract/wiring.spec.ts",
+    "docs/work/tasks/F-090-T02.json",
+    "changelog/unreleased/F-090-T02-wiring-board.md",
+    "projects/bricks/surfaces/wiring-lanes.ts",
+    "projects/bricks/surfaces/wiring-lanes.spec.ts",
+    "projects/bricks/surfaces/board-routes.ts",
+    "docs/work/tasks/F-090-T03.json",
+    "changelog/unreleased/F-090-T03-wiring-board.md"
   ],
   "capabilities": [
     "bounded-edit"

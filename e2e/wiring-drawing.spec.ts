@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { MODES } from '../projects/bricks/themes/themes';
+import { MODES, THEMES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
 
 /** Opens the variant preview alone, and gives a drawing a page's width, as in a host. */
@@ -90,6 +90,62 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
     await context.close();
   });
 
+  test('F-090-T02: every kind has its own line, and it, the warning and its mark read at 3:1 or more in every theme and mode', async ({
+    page,
+  }) => {
+    const demo = await open(page, 1440);
+    const kinds = demo.locator('.bx-wiring-board-legend li');
+    await expect(kinds).toHaveText([
+      'Plus',
+      'Ground',
+      'Signal and data',
+      'Motor phase',
+      'Not sure',
+    ]);
+    for (const theme of THEMES)
+      for (const mode of MODES) {
+        await page.selectOption('#variant-theme', theme);
+        await page.selectOption('#variant-mode', mode);
+        const preview = page.locator('[data-testid="variant-preview"]');
+        await expect(preview).toHaveAttribute('data-bx-theme', theme);
+        await expect(preview).toHaveAttribute('data-bx-mode', mode);
+        const seen = await preview.evaluate((el) => {
+          const g = document.createElement('canvas').getContext('2d', {
+            willReadFrequently: true,
+          })!;
+          const light = (colour: string) => {
+            g.fillStyle = colour;
+            g.fillRect(0, 0, 1, 1);
+            const [r, gr, b] = [...g.getImageData(0, 0, 1, 1).data].map((v) => {
+              const c = v / 255;
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r! + 0.7152 * gr! + 0.0722 * b!;
+          };
+          const ground = light(
+            getComputedStyle(el.querySelector('.bx-wiring-board-board')!).backgroundColor,
+          );
+          const line = (n: Element) => {
+            const s = getComputedStyle(n);
+            const l = light(s.stroke);
+            const ratio = (Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05);
+            return { look: `${s.strokeDasharray} ${s.strokeWidth}`, ratio };
+          };
+          const wide = el.querySelector('[data-testid="wiring-drawing-wide"]')!;
+          return {
+            kinds: ['plus', 'ground', 'signal', 'motor', 'unsure'].map((k) =>
+              line(wide.querySelector(`path[data-kind="${k}"]`)!),
+            ),
+            warning: line(el.querySelector('[data-testid="wiring-warning"] path[data-warning]')!),
+          };
+        });
+        const about = `${theme} ${mode}: ${JSON.stringify(seen)}`;
+        expect.soft(new Set(seen.kinds.map((k) => k.look)).size, about).toBe(5);
+        for (const l of [...seen.kinds, seen.warning])
+          expect.soft(l.ratio, about).toBeGreaterThanOrEqual(3);
+      }
+  });
+
   for (const theme of LAYOUT_THEMES)
     test(`axe passes on the drawing, wide and phone, in ${theme}, light and dark`, async ({
       page,
@@ -105,6 +161,7 @@ test.describe('bx-wiring-board, a read-only drawing (F-090)', () => {
         const results = await new AxeBuilder({ page })
           .include('[data-testid="variant-preview"] [data-testid="wiring-drawing-wide"]')
           .include('[data-testid="variant-preview"] [data-testid="wiring-drawing-phone"]')
+          .include('[data-testid="variant-preview"] [data-testid="wiring-warning"]')
           .analyze();
         expect(
           results.violations.map((v) => `${v.id}: ${v.nodes[0]!.target.join(' ')}`),

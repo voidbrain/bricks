@@ -177,4 +177,26 @@ describe('wiring board rules (F-043-T03)', () => {
     expect(p.items.items.properties.kind.enum).toEqual(['box', 'note']);
     expect(p.links.items.required).toEqual(['id', 'from', 'to', 'fromPad', 'toPad']);
   });
+
+  it('F-090-T02: a wire may carry a kind of the five and a warning, kept as given; the sketch board takes neither', () => {
+    const wire = { id: 'w1', from: 'fc', to: 'esc', fromPad: 'm1', toPad: 's1' };
+    for (const kind of ['plus', 'ground', 'signal', 'motor', 'unsure']) {
+      const board = wiring({ links: [{ ...wire, kind, warning: 'Check it' }] });
+      expect(boardProps(board, 'wiring')).toEqual(board);
+    }
+    const refuse = (patch: object) => () =>
+      boardProps(wiring({ links: [{ ...wire, ...patch }] }), 'wiring');
+    expect(refuse({ kind: 'hot' })).toThrow(/wire kind/);
+    expect(refuse({ warning: '' })).toThrow(/warning/);
+    expect(refuse({ warning: 'x'.repeat(201) })).toThrow(/warning/);
+    const plain = { ...wiring(), items: wiring().items.map(({ pads: _, ...i }) => i) };
+    const link = { id: 'w1', from: 'fc', to: 'esc' };
+    expect(() => boardProps({ ...plain, links: [{ ...link, kind: 'plus' }] }, 2)).toThrow();
+    expect(() => boardProps({ ...plain, links: [{ ...link, warning: 'x' }] }, 2)).toThrow();
+    const schema = wiringBoardSchema.properties.links.items.properties;
+    expect(schema).toMatchObject({
+      kind: { enum: ['plus', 'ground', 'signal', 'motor', 'unsure'] },
+      warning: { type: 'string', minLength: 1, maxLength: 200 },
+    });
+  });
 });
