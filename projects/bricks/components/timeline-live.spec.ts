@@ -28,7 +28,18 @@ class Host {
   readonly actions = signal<readonly TimelineAction[]>(ACTIONS);
 }
 
+/** jsdom has no ResizeObserver: the test says when a size changed. */
+let resized: () => void = () => undefined;
+class Observer {
+  constructor(done: () => void) {
+    resized = done;
+  }
+  observe() {}
+  disconnect() {}
+}
+
 function setup() {
+  let extra = 0;
   const f = TestBed.createComponent(Host);
   document.body.append(f.nativeElement);
   f.detectChanges();
@@ -41,7 +52,8 @@ function setup() {
     scrollHeight: {
       get: () =>
         40 * list.querySelectorAll('bx-timeline-item').length +
-        60 * list.querySelectorAll('details[open]').length,
+        60 * list.querySelectorAll('details[open]').length +
+        extra,
     },
     scrollTop: {
       get: () => top,
@@ -71,6 +83,12 @@ function setup() {
     details.dispatchEvent(new Event('toggle'));
     f.detectChanges();
   };
+  /** The rows take more room with no new action: a style or font that loads late, a narrower panel. */
+  const grow = (px: number) => {
+    extra += px;
+    resized();
+    f.detectChanges();
+  };
   const change = (id: string, to: Partial<TimelineAction>) => {
     f.componentInstance.actions.update((all) =>
       all.map((a) => (a.id === id ? { ...a, ...to } : a)),
@@ -78,12 +96,16 @@ function setup() {
     f.detectChanges();
   };
   scroll(list.scrollHeight);
-  return { f, el, list, add, scroll, atEnd, latest, said, ticks, row, open, change };
+  return { f, el, list, add, scroll, atEnd, latest, said, ticks, row, open, change, grow };
 }
 
 describe('bx-timeline that follows a live job (F-058-T02)', () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('ResizeObserver', Observer);
+  });
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
     document.body.replaceChildren();
   });
@@ -115,6 +137,49 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
     add(NEXT);
     // Up 30 px from the new end, still below where the end was before.
     scroll(list.scrollTop - 30);
+    expect(latest()).not.toBeNull();
+  });
+
+  it('keeps the end in view when the rows grow without a new action, unless the reader is elsewhere', () => {
+    const { list, scroll, atEnd, latest, grow } = setup();
+    grow(80);
+    expect(atEnd()).toBe(true);
+    expect(latest()).toBeNull();
+    scroll(20);
+    grow(80);
+    expect(list.scrollTop).toBe(20);
+  });
+
+  it('stays with a row the reader opens, though the browser reports its height first', () => {
+    const { list, atEnd, latest, row, open } = setup();
+    const top = list.scrollTop;
+    row('5').querySelector('summary')!.click();
+    row('5').querySelector('details')!.open = true;
+    resized();
+    expect(list.scrollTop).toBe(top);
+    open('5');
+    vi.advanceTimersByTime(5000);
+    expect(list.scrollTop).toBe(top);
+    expect(atEnd()).toBe(false);
+    expect(latest()).not.toBeNull();
+  });
+
+  it('goes back to following when a click in the list opened nothing', () => {
+    const { list, atEnd, grow } = setup();
+    list.click();
+    grow(80);
+    vi.advanceTimersByTime(1000);
+    expect(atEnd()).toBe(true);
+  });
+
+  it('notices a reader who scrolls up in the same frame as the jump to the end', () => {
+    const { list, add, scroll, latest } = setup();
+    const top = list.scrollTop;
+    add(NEXT);
+    list.dispatchEvent(new WheelEvent('wheel', { deltaY: -40 }));
+    // One report for the jump down and the move up: lower than the last one, and short of the end.
+    scroll(top + 10);
+    expect(list.scrollHeight - 100 - list.scrollTop).toBeGreaterThan(24);
     expect(latest()).not.toBeNull();
   });
 

@@ -1138,6 +1138,23 @@ test.describe('catalogue', () => {
       .toBeLessThanOrEqual(1);
   });
 
+  test('F-058-T02: rows that grow with no new action keep the newest one in view @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const list = page.locator('[data-testid="timeline-live"] .bx-tl-list').first();
+    await list.scrollIntoViewIfNeeded();
+    const short = () => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(short).toBeLessThanOrEqual(1);
+    const before = await list.evaluate((el) => el.scrollHeight);
+    await page.addStyleTag({ content: '.bx-tl-list bx-timeline-item { min-block-size: 5rem; }' });
+    await expect.poll(() => list.evaluate((el) => el.scrollHeight)).toBeGreaterThan(before + 100);
+    await expect.poll(short).toBeLessThanOrEqual(1);
+    // A narrower panel wraps the rows: the same.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(short).toBeLessThanOrEqual(1);
+  });
+
   test('F-058-T02: every tick shows in forced colours (Windows high contrast)', async ({
     page,
   }) => {
