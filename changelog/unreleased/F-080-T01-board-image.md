@@ -1,0 +1,2 @@
+### Added
+- Board surface, version 2 (F-080-T01, for 🗿 Clay:F-002-T07): an `image` item with a `src` and an `alt` text, in `boardSurfaceSchemaV2`, `boardProps` and `applyBoardOps`. `src` takes the same image-URL pattern as the image-choice card (relative paths by default; `bx-surface` and `bx-board-card` take `imageUrlPattern`). `bx-board-card` draws the picture named by its alt text; arrow keys move and resize it like any item. A new version 2 operation `remove` takes an image item out with its links. Version 1 and the other kinds are unchanged; nothing breaks.

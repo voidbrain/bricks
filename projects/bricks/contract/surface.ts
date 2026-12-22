@@ -232,6 +232,7 @@ export const BOARD_ITEM_KINDS_V2 = [
   'project',
   'ellipse',
   'line',
+  'image',
 ] as const;
 export type BoardItemKind = (typeof BOARD_ITEM_KINDS_V2)[number];
 /** A board's surface version: 1 (F-021-T07, frozen) or 2 (F-054: resize, text, project cards). */
@@ -273,6 +274,10 @@ export interface BoardItem {
   description?: string;
   /** A line's style, solid when missing (version 2, F-054-T05). */
   style?: BoardLinkStyle;
+  /** An image item's source: a path the image-URL pattern accepts (version 2, F-080-T01). */
+  src?: string;
+  /** An image item's alt text, drawn as its accessible name (version 2, F-080-T01). */
+  alt?: string;
   /** A wiring board part's pads (F-043-T03); their ids are unique on the part. */
   pads?: BoardPad[];
   by?: string;
@@ -325,6 +330,9 @@ export const BOARD_LIMITS = {
   /** A project card's icon and description (version 2). */
   icon: 16,
   description: 500,
+  /** An image item's source and alt text (version 2, F-080-T01). */
+  src: 500,
+  alt: 200,
   /** A wiring board part's pads and a pad's label (F-043-T03). */
   pads: 32,
   padLabel: 40,
@@ -850,6 +858,8 @@ export const boardSurfaceSchemaV2 = {
               icon: { type: 'string', minLength: 1, maxLength: 16 },
               description: { type: 'string', maxLength: 500 },
               style: { enum: [...BOARD_LINK_STYLES] },
+              src: { type: 'string', minLength: 1, maxLength: 500 },
+              alt: { type: 'string', minLength: 1, maxLength: 200 },
             },
           },
         },
@@ -1286,7 +1296,11 @@ function boardPad(raw: unknown): BoardPad {
   };
 }
 
-function boardItem(raw: unknown, version: BoardRules): BoardItem {
+function boardItem(
+  raw: unknown,
+  version: BoardRules,
+  imageUrlPattern: RegExp = DEFAULT_IMAGE_URL_PATTERN,
+): BoardItem {
   const f = fields(
     raw,
     'board item',
@@ -1294,7 +1308,7 @@ function boardItem(raw: unknown, version: BoardRules): BoardItem {
     version === 1
       ? ['group', 'by']
       : version === 2
-        ? ['group', 'icon', 'description', 'style', 'by']
+        ? ['group', 'icon', 'description', 'style', 'src', 'alt', 'by']
         : ['pads', 'by'],
   );
   const { place, minSize, maxSize } = BOARD_LIMITS;
@@ -1318,6 +1332,15 @@ function boardItem(raw: unknown, version: BoardRules): BoardItem {
     );
   if (kind !== 'line' && 'style' in f)
     throw new PropsError('Invalid surface props: only a line has a style.');
+  if (kind === 'image' ? !('src' in f && 'alt' in f) : 'src' in f || 'alt' in f)
+    throw new PropsError(
+      'Invalid surface props: an image item has a src and an alt, and no other item does.',
+    );
+  const src = 'src' in f ? text(f['src'], 'item src', 1, BOARD_LIMITS.src) : undefined;
+  if (src !== undefined && !imageUrlPattern.test(src))
+    throw new PropsError(
+      'Invalid surface props: item src does not match the allowed image URL pattern.',
+    );
   // F-054-T05: a line's w and h run from its start to its end, either way.
   const least = kind === 'line' ? -maxSize : minSize;
   const w = boardNumber(f['w'], 'w', least, maxSize);
@@ -1338,6 +1361,7 @@ function boardItem(raw: unknown, version: BoardRules): BoardItem {
       ? { description: text(f['description'], 'item description', 0, BOARD_LIMITS.description) }
       : {}),
     ...('style' in f ? { style: oneOf(f['style'], 'item style', BOARD_LINK_STYLES) } : {}),
+    ...(src !== undefined ? { src, alt: text(f['alt'], 'item alt', 1, BOARD_LIMITS.alt) } : {}),
     ...(pads ? { pads } : {}),
     ...('by' in f ? { by: text(f['by'], 'by', 1, 60) } : {}),
   };
@@ -1372,10 +1396,14 @@ function boardLink(raw: unknown, version: BoardRules): BoardLink {
  * A board's props, checked: limits, unique ids, links between existing items, groups one level deep. Version 1 takes
  * only version 1's kinds and fields; `'wiring'` takes the wiring board's (F-043-T03), each wire's pads on its parts.
  */
-export function boardProps(p: unknown, version: BoardRules = 1): BoardSurface['props'] {
+export function boardProps(
+  p: unknown,
+  version: BoardRules = 1,
+  imageUrlPattern?: RegExp,
+): BoardSurface['props'] {
   const props = fields(p, 'board', ['title', 'readOnly', 'items', 'links']);
   const items = list(props['items'], 'items', 0, BOARD_LIMITS.items).map((i) =>
-    boardItem(i, version),
+    boardItem(i, version, imageUrlPattern),
   );
   const links = list(props['links'], 'links', 0, BOARD_LIMITS.links).map((l) =>
     boardLink(l, version),
@@ -1418,6 +1446,8 @@ export type BoardOp =
   | { op: 'label'; by: string; id: string; label: string }
   | { op: 'resize'; by: string; id: string; w: number; h: number }
   | { op: 'describe'; by: string; id: string; description: string }
+  /** F-080-T01: removes an image item (version 2); the other kinds have no remove yet. */
+  | { op: 'remove'; by: string; id: string }
   /**
    * F-054-T03: a link's style and the sides its ends meet; a side set to null aims at the centre again. F-054-T05: on a
    * line item it sets the style only.
@@ -1435,8 +1465,17 @@ export type BoardOp =
   | { op: 'unpad'; by: string; id: string; pad: string }
   | { op: 'disconnect'; by: string; id: string };
 export const BOARD_OP_KINDS = ['add', 'connect', 'move', 'group', 'label'] as const;
-/** F-054: a version 2 board also takes resize (any item), describe (a project card) and arrow (a link). */
-export const BOARD_OP_KINDS_V2 = [...BOARD_OP_KINDS, 'resize', 'describe', 'arrow'] as const;
+/**
+ * F-054: a version 2 board also takes resize (any item), describe (a project card) and arrow (a link); F-080-T01:
+ * remove (an image item).
+ */
+export const BOARD_OP_KINDS_V2 = [
+  ...BOARD_OP_KINDS,
+  'resize',
+  'describe',
+  'arrow',
+  'remove',
+] as const;
 /** F-043-T03: a wiring board takes add, move, label, resize and connect (pad to pad), and pad, unpad and disconnect. */
 export const BOARD_OP_KINDS_WIRING = [
   'add',
@@ -1451,7 +1490,7 @@ export const BOARD_OP_KINDS_WIRING = [
 /** At most this many operations in one call. */
 export const BOARD_OPS_MAX = 100;
 
-function boardOp(raw: unknown, version: BoardRules): BoardOp {
+function boardOp(raw: unknown, version: BoardRules, imageUrlPattern?: RegExp): BoardOp {
   const op = oneOf(
     fields(
       raw,
@@ -1487,6 +1526,7 @@ function boardOp(raw: unknown, version: BoardRules): BoardOp {
     resize: ['id', 'w', 'h'],
     describe: ['id', 'description'],
     arrow: ['id'],
+    remove: ['id'],
     pad: ['id', 'pad'],
     unpad: ['id', 'pad'],
     disconnect: ['id'],
@@ -1502,7 +1542,7 @@ function boardOp(raw: unknown, version: BoardRules): BoardOp {
   const { place } = BOARD_LIMITS;
   switch (op) {
     case 'add':
-      return { op, by, item: { ...boardItem(f['item'], version), by } };
+      return { op, by, item: { ...boardItem(f['item'], version, imageUrlPattern), by } };
     case 'connect':
       return { op, by, link: { ...boardLink(f['link'], version), by } };
     case 'move':
@@ -1557,6 +1597,7 @@ function boardOp(raw: unknown, version: BoardRules): BoardOp {
     case 'unpad':
       return { op, by, id: id(), pad: text(f['pad'], 'pad', 1, 120) };
     case 'disconnect':
+    case 'remove':
       return { op, by, id: id() };
   }
 }
@@ -1571,9 +1612,12 @@ export function applyBoardOps(
   props: BoardSurface['props'],
   ops: readonly unknown[],
   version: BoardRules = 1,
+  imageUrlPattern?: RegExp,
 ): { ok: true; props: BoardSurface['props'] } | { ok: false; reason: string } {
   try {
-    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) => boardOp(o, version));
+    const checked = list(ops, 'operations', 1, BOARD_OPS_MAX).map((o) =>
+      boardOp(o, version, imageUrlPattern),
+    );
     const items = props.items.map((i) => ({ ...i }));
     const links = props.links.map((l) => ({ ...l }));
     const find = <T extends { id: string }>(xs: T[], id: string): T => {
@@ -1595,7 +1639,14 @@ export function applyBoardOps(
           throw new PropsError(`Invalid operation: no pad '${o.pad}' on '${o.id}'.`);
         item.pads = item.pads.filter((p) => p.id !== o.pad);
       } else if (o.op === 'disconnect') links.splice(links.indexOf(find(links, o.id)), 1);
-      else if (o.op === 'describe') {
+      else if (o.op === 'remove') {
+        const image = find(items, o.id);
+        if (image.kind !== 'image')
+          throw new PropsError('Invalid operation: only an image item can be removed.');
+        items.splice(items.indexOf(image), 1);
+        for (let n = links.length - 1; n >= 0; n--)
+          if (links[n]!.from === o.id || links[n]!.to === o.id) links.splice(n, 1);
+      } else if (o.op === 'describe') {
         const item = find(items, o.id);
         if (item.kind !== 'project')
           throw new PropsError('Invalid operation: only a project card has a description.');
@@ -1626,7 +1677,7 @@ export function applyBoardOps(
         target.label = o.label;
       }
     }
-    return { ok: true, props: boardProps({ ...props, items, links }, version) };
+    return { ok: true, props: boardProps({ ...props, items, links }, version, imageUrlPattern) };
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
     throw e;
@@ -2174,7 +2225,14 @@ export function validateSurfaceResult(
       return { ok: true, surface: { version: 1, component: comp, props: listProps(p) } };
     if (comp === 'nerv-board-card') {
       const version = value['version'] as BoardVersion;
-      return { ok: true, surface: { version, component: comp, props: boardProps(p, version) } };
+      return {
+        ok: true,
+        surface: {
+          version,
+          component: comp,
+          props: boardProps(p, version, options?.imageUrlPattern),
+        },
+      };
     }
   } catch (e) {
     if (e instanceof PropsError) return { ok: false, reason: e.message };
