@@ -15,7 +15,7 @@
     "The lander lands in trains by default (project-harness:B-152, 12.7.0)",
     "2026-12-11: narrowed (review of bricks#260): the reconcile to 13.0.0 with built views, landing in trains and the code-scanning alert #1 fix landed in B-032-T01 (bricks#260); what remains is the UI baseline, project-harness F-139-T04, not in v13.0.0",
     "2026-12-13: project-harness:F-140-T01 met (externalMet): closed and shipped in Harness 13.0.0, which bricks runs (2026-12-13 gap review proposal 4, coordinator:F-039-T03, accepted by the owner in chat (\"accept all\"))",
-    "2026-12-22: 🦺 Harness:B-205-T01 (project-harness#688) stops counting roles in comments and selectors: the reconcile to the first release that carries it runs node tools/check-conventions.mjs --baseline and commits docs/ui-baseline.json, 12 to 6 on today's main (tool-palette.ts 4 and icon-button.ts 2 were only text), and sets conventions.uiReconciled to that release and total; without it check:conventions fails"
+    "2026-12-22: 🦺 Harness:B-205-T01 (project-harness#688) stops counting roles in comments and selectors: the reconcile to the first release that carries it runs node tools/check-conventions.mjs --baseline and commits docs/ui-baseline.json, 12 to 6 on today's main (tool-palette.ts 4 and icon-button.ts 2 were only text), and sets conventions.uiReconciled to that release and total, with \"previous\": 12 so the drop is on record; without the new baseline file check:conventions fails, and without the new uiReconciled check:freshness fails"
   ],
   "dependsOn": [
     "project-harness:F-140-T01"
