@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-105-T02",
+  "parent": "B-105",
+  "title": "One keyboard stop for a card, its lines read from there",
+  "goal": "One keyboard stop for a card, its lines read from there",
+  "status": "planned",
+  "acceptance": [
+    "With the keyboard a river's lines are no stops of their own (16 more with a live-size plan): a card is one stop, its lines light up with it, and where each goes and why is read from the card; a screen reader hears the same; browser tests with a live-size plan"
+  ],
+  "dependsOn": [
+    "B-106-T01"
+  ],
+  "resources": [
+    "projects/bricks/components/river.ts",
+    "projects/bricks/components/dependency-lines.ts",
+    "e2e/catalogue.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
