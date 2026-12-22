@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   input,
   model,
 } from '@angular/core';
@@ -63,6 +64,17 @@ export class BxPopover {
   /** Opens from the parent's end edge instead of its start edge. */
   readonly end = input(false);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+
+  private readonly injector = inject(Injector);
+
+  /** F-033-T44: opens or closes it; opened inside a scroll area, it is brought into view whole. */
+  toggle(): void {
+    this.open.set(!this.open());
+    if (!this.open()) return;
+    afterNextRender(() => this.host.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }), {
+      injector: this.injector,
+    });
+  }
 
   constructor() {
     const destroyRef = inject(DestroyRef);

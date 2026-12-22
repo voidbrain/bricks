@@ -1953,7 +1953,8 @@ describe('BxRiver queue status (F-033-T44)', () => {
     const { fixture, el } = make({ queues });
     const head = [...el.querySelectorAll('.bx-rv-head')][1]!;
     const button = head.querySelector<HTMLButtonElement>('button.bx-rv-status')!;
-    const panel = document.getElementById(button.getAttribute('aria-controls')!) ??
+    const panel =
+      document.getElementById(button.getAttribute('aria-controls')!) ??
       head.querySelector('bx-popover')!;
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect((panel as HTMLElement).hidden).toBe(true);

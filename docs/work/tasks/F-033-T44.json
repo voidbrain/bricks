@@ -4,10 +4,11 @@
   "parent": "F-033",
   "title": "bx-river queue head: an optional status line under the name, in the host's words, with a tone (working, waiting, stuck)",
   "goal": "bx-river queue head: an optional status line under the name, in the host's words, with a tone (working, waiting, stuck)",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Asked by NERV (🤖 NERV:B-441-T06, 2026-12-19): RiverQueue takes an optional status { text, tone } where tone is ok, waiting or stuck; bx-river draws it as a second line under the queue head (wrapping, never cut, its full text also in the head's title), the tone by a token colour and a word or mark, never colour alone. NERV shows each queue's health there (\"stuck since 12:54 · nerv has 21 open PRs (limit 20)\") in place of squeezing it into the one-line meta beside the runner, which overflows with four queues at 1440 px. Host words only; tokens only; catalogue story with the three tones and a long text; axe; 390 and 1440 px",
-    "Review of nerv#2074 (2026-12-19): the band note cut with an ellipsis (batch-band.ts:223) shows its full text to sighted keyboard users too: the part takes focus or the full text appears on focus, not only in a hover title; tested with the keyboard"
+    "Review of nerv#2074 (2026-12-19): the band note cut with an ellipsis (batch-band.ts:223) shows its full text to sighted keyboard users too: the part takes focus or the full text appears on focus, not only in a hover title; tested with the keyboard",
+    "2026-12-22: implemented on feat/f-033-t44-queue-head-status, on top of F-033-T56 (b5a1d827: land #603, #607, F-033-T54, T55 and T56 first); unit specs committed failing first. Differs from the ask above, by the coordinator's brief of 2026-12-22 (the approved River pictures stay the look, nothing else moves): the status is one line with its mark, and the reason and action (`detail`) are one press away in a popover and in the head's tooltip, not wrapped under the head. Browser test: 1, 2, 4 and 6 queues, long runner names, en and it, 1440, 1024 and 390 px, 5 themes, axe with the panels open. Compared before and after: at 1440 and 1024 px the head stays 29 px and no card moves; at 390 px the status is a new line of about 19 px. 𖣂 NERV then passes its health as `status` (NERV:B-441-T06)."
   ],
   "dependsOn": [],
   "resources": [

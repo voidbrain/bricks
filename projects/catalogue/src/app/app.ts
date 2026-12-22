@@ -56,6 +56,7 @@ import { CatPopoverSection } from './sections/popover';
 import { CatRiverSection } from './sections/river';
 import { CatRiverOwnerKindsSection } from './sections/river-owner-kinds';
 import { CatRiverLandingBoardSection } from './sections/river-landing-board';
+import { CatRiverQueueStatusSection } from './sections/river-queue-status';
 import { CatRiverStackedNoteSection } from './sections/river-stacked-note';
 import { CatRiverAsTheApprovedMockSection } from './sections/river-as-the-approved-mock';
 import { CatTopologyMapSection } from './sections/topology-map';
@@ -147,6 +148,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
     CatRiverSection,
     CatRiverOwnerKindsSection,
     CatRiverLandingBoardSection,
+    CatRiverQueueStatusSection,
     CatRiverStackedNoteSection,
     CatRiverAsTheApprovedMockSection,
     CatTopologyMapSection,
@@ -373,6 +375,7 @@ import { CatStatusCardInThePagesWordsSection } from './sections/status-card-in-t
         <cat-river-owner-kinds-section />
       }
       @defer (on immediate) {
+        <cat-river-queue-status-section />
         <cat-river-stacked-note-section />
         <cat-river-landing-board-section />
       }
