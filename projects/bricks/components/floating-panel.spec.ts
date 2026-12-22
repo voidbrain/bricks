@@ -70,6 +70,15 @@ describe('bx-floating-panel (F-056-T01)', () => {
     expect(f.componentInstance.min()).toBe(false);
   });
 
+  // F-056-T05: a quick first move leaves the title bar before the panel follows; the press must already hold the pointer.
+  it('holds the pointer from the press on, so a quick first move is not lost', () => {
+    const { title } = render();
+    const held: number[] = [];
+    title.setPointerCapture = (id) => held.push(id);
+    title.dispatchEvent(pointer('pointerdown', 100, 100));
+    expect(held).toEqual([1]);
+  });
+
   // F-056-T04: no click follows a pointercancel, so the next one is the keyboard's (Enter or Space on the button).
   it('after a cancelled drag, the next key on the title bar minimises the panel', () => {
     const { f, panel, title } = render();
