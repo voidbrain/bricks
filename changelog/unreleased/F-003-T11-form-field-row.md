@@ -1,0 +1,2 @@
+### Fixed
+- `bx-form-field`, `bx-input` and `bx-select` (F-003-T11, for 𖣂 NERV:F-181-T52): in a row of fields each field fills the row's height with its label on top and its control at the bottom, so controls line up under labels of different lengths, and a select and an input are both exactly 36 px tall (a select no longer draws a pixel taller). A host can drop its `::ng-deep` rules on the field. Nothing breaks.
