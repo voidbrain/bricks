@@ -2426,7 +2426,7 @@ export class BxRiver {
           ? 0
           : by - (this.pastHeight(river) - this.place.past);
       const moved = Math.abs(by) >= 0.5;
-      if (moved || area.style.maxBlockSize) this.fit(moved ? by : 0);
+      if (moved || area.style.blockSize) this.fit(moved ? by : 0);
       if (moved) {
         area.scrollTop += by;
         if (this.pan) this.pan.top += by;
@@ -2446,8 +2446,8 @@ export class BxRiver {
     const top = area.scrollTop + by;
     const frame = area.offsetHeight - area.clientHeight;
     const height = Math.floor(river.getBoundingClientRect().height - top) + frame;
-    area.style.maxBlockSize =
-      top > 0 && height > frame ? `min(var(--bx-river-max-height), ${height}px)` : '';
+    // Its `max-block-size` still caps it, whatever the host sets, `none` too.
+    area.style.blockSize = top > 0 && height > frame ? `${height}px` : '';
   }
 
   protected acted(event: Event): void {
@@ -2460,7 +2460,7 @@ export class BxRiver {
     const from = this.held;
     if (Math.abs(top - from) >= 1) {
       this.scrolledTo = true;
-      if (this.scrollArea()?.nativeElement.style.maxBlockSize) this.fit(0);
+      if (this.scrollArea()?.nativeElement.style.blockSize) this.fit(0);
       const upTo =
         top <= 0 && from > 0 && !this.pastPressed && !this.pastShown() && this.hasOlder();
       this.lookAt(null, upTo);
@@ -2625,6 +2625,12 @@ export class BxRiver {
         ),
       )
       .filter((x) => tracks.every((t) => Math.abs(t - x) > 3));
+    // F-033-T54: and between the title and the switches of the pool's head, for a line on its way to a chip.
+    const head = [...this.host.querySelectorAll('.bx-rv-pool-head > *')].map((e) =>
+      local(e.getBoundingClientRect()),
+    );
+    for (const [i, h] of head.slice(1).entries())
+      if (h.left - head[i]!.right > 8) gutters.push(head[i]!.right + 4, h.left - 4);
     const bounds = { left: 0, top: 0, right: origin.width, bottom: origin.height };
     const obstacles = [...texts, ...axes];
     // B-056: equal inputs from the host leave every card where it was: the lines routed for them stay.
@@ -2739,7 +2745,7 @@ const RIVER_CARDS =
 
 /** F-033-T16: the river's words a line never crosses. */
 const RIVER_TEXTS =
-  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head, .bx-rv-flow-label, ' +
+  '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-rail, .bx-rv-axisday > span, .bx-rv-pool-head > *, .bx-rv-flow-label, ' +
   '.bx-rv-flow-day > span, .bx-rv-flow-fold, .bx-rv-mschip, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, ' +
   '.bx-rv-now > span, .bx-rv-head, .bx-rv-train-head, .bx-rv-lands, .bx-rv-landing-slot .bx-lb-card';
 

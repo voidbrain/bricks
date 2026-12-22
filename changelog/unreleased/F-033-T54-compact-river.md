@@ -6,3 +6,7 @@
 ### Changed
 
 - `bx-batch-band`: the Stack button stands on the title line instead of on a row of its own, and the hours left are never cut: in a narrow column the start time goes first and they read "3 h" (F-033-T54).
+
+### Fixed
+
+- `bx-river`: a dependency line to a step in no batch passes beside the words and switches of that list's head, not through them (F-033-T54).
