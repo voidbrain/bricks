@@ -3797,7 +3797,7 @@ test.describe('catalogue', () => {
         const range = document.createRange();
         const texts = [
           ...root.querySelectorAll(
-            '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span',
+            '.bx-rv-zone-label, .bx-rv-dayline, .bx-rv-pool-label, .bx-rv-milestone, .bx-rv-start, .bx-rv-lane, .bx-rv-now > span, .bx-rv-change',
           ),
         ].flatMap((t) => {
           range.selectNodeContents(t);
@@ -4004,6 +4004,39 @@ test.describe('catalogue', () => {
         return color;
       });
       await expect(line).toHaveCSS('stroke', muted);
+    });
+
+    test('river follow lines (B-105): in a what-if none runs through the words on a batch that moves, in narrow columns too @one-theme', async ({
+      page,
+    }) => {
+      await openTheme(page, 'base');
+      const river = page.locator('section[data-bx-theme="base"] [data-testid="river-whatif"]');
+      for (const width of [1440, 700]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await river.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        await expect(river.locator('.bx-rv-change').first()).toBeVisible();
+        const { lines, texts } = await geometry(river);
+        const follow = lines.filter((l) => l.kind === 'queue');
+        expect(follow.length).toBeGreaterThan(0);
+        const through = follow.filter((l) =>
+          l.points
+            .slice(1)
+            .some(([x, y], i) =>
+              texts.some(
+                (t) =>
+                  Math.max(x, l.points[i]![0]) > t.left &&
+                  Math.min(x, l.points[i]![0]) < t.right &&
+                  Math.max(y, l.points[i]![1]) > t.top &&
+                  Math.min(y, l.points[i]![1]) < t.bottom,
+              ),
+            ),
+        );
+        expect(
+          through.map((l) => `${l.from}->${l.to}`),
+          `${width} px`,
+        ).toEqual([]);
+      }
     });
 
     // F-033-T52 (𖣂 NERV:F-238-T04, owner drawing 2026-12-22): four queues beside a 320 px panel at 1440 px.

@@ -1012,6 +1012,27 @@ describe('BxRiver lines without a selection (F-033-T05)', () => {
     ]);
   });
 
+  it('joins the batches of a queue in the order they start, as they are drawn, not as the host lists them', () => {
+    const at = (id: string, zone: RiverBatch['zone'], start: number) => ({
+      ...batch(id, 'Queue A', zone),
+      start,
+    });
+    const now = batch('now', 'Queue A', 'running');
+    const joined = (list: readonly RiverBatch[]) =>
+      riverAllLinks(list).map((l) => `${l.from}->${l.to}`);
+    expect(joined([at('21:00', 'queued', 21), at('19:00', 'future', 19), now])).toEqual([
+      'now->19:00',
+      '19:00->21:00',
+    ]);
+    // One batch with no start: they are drawn zone by zone, in the host's order.
+    const loose = batch('loose', 'Queue A', 'queued');
+    expect(joined([at('21:00', 'queued', 21), loose, at('19:00', 'queued', 19), now])).toEqual([
+      'now->21:00',
+      '21:00->loose',
+      'loose->19:00',
+    ]);
+  });
+
   // B-105: the owner of the first host, on a real plan: "where are the follow lines?".
   it('always joins each batch to the next of its queue, also where the later one needs the earlier (4 queues, 20 batches)', () => {
     const queues = ['A', 'B', 'C', 'D'];
