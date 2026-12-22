@@ -1537,10 +1537,20 @@ test.describe('catalogue', () => {
     }
   });
 
-  test('F-003-T09: group rows fold the rows under them by keyboard, Collapse all and Expand all, axe in every theme and at 320 px', async ({
-    page,
-  }) => {
-    for (const theme of LAYOUT_THEMES) {
+  // B-084-T13: one theme per page; the four together took 120 s of their 120 on CI (run 51148721645).
+  const fits320 = async (page: Page) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const widths = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      window: window.innerWidth,
+    }));
+    expect(widths.page).toBeLessThanOrEqual(widths.window);
+  };
+  for (const theme of LAYOUT_THEMES) {
+    test(`F-003-T09: group rows fold the rows under them by keyboard, Collapse all and Expand all, axe and 320 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const demo = page.locator(
         `section[data-bx-theme="${theme}"] [data-testid="table-group-demo"]`,
       );
@@ -1566,25 +1576,19 @@ test.describe('catalogue', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
       await demo.getByRole('button', { name: 'Expand all' }).click();
       await expect.poll(names).toEqual(['Build', 'Web', 'Core', 'Run', 'Ops']);
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-  });
+      await fits320(page);
+    });
 
-  test('B-071-T01: a subtotal row with an empty first cell names its fold from a column or groupLabel; axe in every theme and at 320 px', async ({
-    page,
-  }) => {
-    const axe = (selector: string) =>
-      new AxeBuilder({ page })
-        .include(selector)
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        .analyze();
-    for (const theme of LAYOUT_THEMES) {
+    test(`B-071-T01: a subtotal row with an empty first cell names its fold from a column or groupLabel; axe and 320 px in ${theme} @one-theme`, async ({
+      page,
+    }) => {
+      await openTheme(page, theme);
       const selector = `section[data-bx-theme="${theme}"] [data-testid="table-group-label-demo"]`;
+      const axe = () =>
+        new AxeBuilder({ page })
+          .include(selector)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
       const demo = page.locator(selector);
       await expect(demo.getByRole('button', { name: 'Build', exact: true })).toHaveAttribute(
         'aria-expanded',
@@ -1593,19 +1597,12 @@ test.describe('catalogue', () => {
       const run = demo.getByRole('button', { name: 'Run subtotal', exact: true });
       await run.click();
       await expect(run).toHaveAttribute('aria-expanded', 'false');
-      expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
+      expect((await axe()).violations.map((v) => v.id)).toEqual([]);
       await run.click();
-    }
-    await page.setViewportSize({ width: 320, height: 800 });
-    const widths = await page.evaluate(() => ({
-      page: document.documentElement.scrollWidth,
-      window: window.innerWidth,
-    }));
-    expect(widths.page).toBeLessThanOrEqual(widths.window);
-    expect(
-      (await axe('[data-testid="table-group-label-demo"]')).violations.map((v) => v.id),
-    ).toEqual([]);
-  });
+      await fits320(page);
+      expect((await axe()).violations.map((v) => v.id)).toEqual([]);
+    });
+  }
 
   test('F-044-T03: meter cells keep 3:1 between bar and track, sort by value, and at 320 px the bar shrinks before the number wraps', async ({
     page,
