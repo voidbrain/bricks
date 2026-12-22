@@ -671,12 +671,12 @@ function path(
       }
     }
     /* F-033-T55: narrower still beside a Stack button: the count and the finish time closer together, with no dot. */
-    @container (max-width: 13.6rem) {
+    @container (max-width: 14.8rem) {
       .bx-lb-head:has(.bx-lb-stack) {
         gap: 2px;
       }
       .bx-lb-head:has(.bx-lb-stack) > .bx-lb-meta {
-        gap: var(--bx-space-1);
+        gap: 3px;
         font-size: var(--bx-font-size-xs);
       }
       .bx-lb-head:has(.bx-lb-stack) .bx-lb-checks + .bx-lb-time > .bx-lb-dot {
