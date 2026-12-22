@@ -4,10 +4,11 @@
   "parent": "B-062",
   "title": "Treemap step cards fill their tiles",
   "goal": "Treemap step cards fill their tiles",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each treemap step card fills its tile (block size 100% down to .bx-sc), a browser test compares a card's box to its tile's in every theme, axe clean",
-    "2026-12-21: implemented on branch queue/q1-b193 (not pushed; NERV pushes and opens the PR): the test commit came first, then the fix (.bx-sc[data-size='box'] block-size 100%, min-block-size min(72px, 100%)); the browser test was not run in the job (no browser), CI runs it; check:fast passes"
+    "2026-12-21: implemented on branch queue/q1-b193 (not pushed; NERV pushes and opens the PR): the test commit came first, then the fix (.bx-sc[data-size='box'] block-size 100%, min-block-size min(72px, 100%)); the browser test was not run in the job (no browser), CI runs it; check:fast passes",
+    "2026-12-22, closed (closing sweep): #554 merged 2026-12-21; released in Bricks v0.39.0 (Release run 50881004212), so also in 0.40.0. The browser test compares each card's box with its tile's in every theme (within 1 px) and F-017-T19's runs axe on the same treemap in every theme: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs)"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,17 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 554,
       "note": "opened by NERV"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

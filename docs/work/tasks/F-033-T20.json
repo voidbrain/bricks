@@ -4,13 +4,14 @@
   "parent": "F-033",
   "title": "bx-river: a time axis on the left of the queues, with day lines across",
   "goal": "The queues read against the clock as in the mock",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Asked by 𖣂 NERV:F-181-T33 (Queue A batch 56): the River against the mock the owner approved (NERV docs/design/river-v2/mock2-1440.png, docs/design/river-v2.md \"Second pass\"). bx-river has no time axis; the mock draws times on the left of the queue columns (22:30 at the running band, 01:00 at a later queue's start, 07:30 at the next batches) and a day line with its calendar icon (\"Fri 12\") across the queues where the day changes",
     "A RiverBatch takes an optional start time (epoch ms) and bx-river draws a narrow left rail with each band's start in host words and a day line where the day changes; bands keep their order, or sit at their times when every band has one; no rail when no band has a time",
     "A spec committed failing first; every theme and mode axe clean, 320 px, a catalogue sample; CHANGELOG; released only with the owner's OK",
     "2026-12-14, kept implemented (closing sweep): UI against an approved mock/visual: no accepted screenshot comparison recorded",
-    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded"
+    "2026-12-21, kept implemented (closing sweep): UI built to an approved mock or owner visual check: no accepted side-by-side screenshot comparison recorded",
+    "2026-12-22, closed (closing sweep): #307 merged 2026-12-13; released in Bricks v0.32.0 (Release run 49132023840), so also in 0.40.0. The F-033-T20 tests pass at 1440 and 320 px: main CI run 51005522242 on 6d1b6e6c passed on its first attempt (verify and all eight browser jobs). Compared with the mock in this sweep: the rail's times beside the bands (side-by-side-2026-12-21-sweep-en-dark-1440.png) and the day line with its calendar icon across the queues (built-2026-12-13-1440-flow.png), both in NERV docs/design/river-v2"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,7 +32,7 @@
     "estimate": "3 h agent",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
     "reviewed": "2026-12-13",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -50,6 +51,10 @@
     {
       "pr": 568,
       "note": "closing sweep"
+    },
+    {
+      "pr": 611,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
