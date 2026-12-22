@@ -473,12 +473,15 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     .bx-bb-count {
       flex: none;
     }
-    /* "4 done, 2 skipped of 6" is long: "4/6", and the ticks say which were skipped. */
+    /* "4 done, 2 skipped of 6" is long: "4/6 · 3 h", and the ticks say which were skipped. Both are short together:
+       "h left" after a count that is not drawn would not be a part of the button's name in its order. */
     @container (max-width: 20rem) {
-      .bx-bb-count[data-skipped]::before {
+      .bx-bb-count[data-skipped]::before,
+      .bx-bb-count[data-skipped] ~ .bx-bb-hours [data-short]::before {
         content: attr(data-short);
       }
-      .bx-bb-count[data-skipped] > span {
+      .bx-bb-count[data-skipped] > span,
+      .bx-bb-count[data-skipped] ~ .bx-bb-hours [data-short] > span {
         display: none;
       }
     }
@@ -498,14 +501,21 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
         display: none;
       }
     }
-    /* Narrower still: "3/6" without its word, no dot, a smaller status word. */
+    /* Narrower still: "3/6" without its word, a smaller status word; hours that do not fit wrap out of the line whole,
+       so half a number is never read. */
     @container (max-width: 12.5rem) {
       .bx-bb-count::before {
         content: attr(data-short);
       }
-      .bx-bb-count > span,
-      .bx-bb-dot {
+      .bx-bb-count > span {
         display: none;
+      }
+      .bx-bb-dot {
+        margin-inline-end: -3px;
+      }
+      .bx-bb-meta {
+        flex-wrap: wrap;
+        block-size: 1lh;
       }
       .bx-bb-head > bx-badge {
         --bx-badge-padding: 0 3px;

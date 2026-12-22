@@ -4881,6 +4881,9 @@ test.describe('catalogue', () => {
                 const head = n.closest('.bx-bb-head')!;
                 const right = head.getBoundingClientRect().right;
                 const end = right - parseFloat(getComputedStyle(head).paddingInlineEnd);
+                const hours = head.querySelector('.bx-bb-hours');
+                if (hours && hours.getBoundingClientRect().top > n.getBoundingClientRect().top + 2)
+                  cut.push(`hours not drawn ${head.textContent}`);
                 for (const part of [n, head.querySelector('.bx-bb-hours')])
                   if (
                     part &&
