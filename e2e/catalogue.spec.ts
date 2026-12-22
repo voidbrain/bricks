@@ -4532,7 +4532,7 @@ test.describe('catalogue', () => {
   });
 
   // F-033-T44 (asked by 𖣂 NERV:B-441-T06): a queue's runner and state ran over the next head and its ⋯ covered it.
-  for (const theme of THEMES)
+  for (const theme of LAYOUT_THEMES)
     test(`river queue status (F-033-T44): name, status and ⋯ never overlap with 1 to 6 queues, no card moves, all of it opens in full; axe (${theme}) @one-theme`, async ({
       page,
     }) => {
