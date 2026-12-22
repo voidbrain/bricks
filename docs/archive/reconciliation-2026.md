@@ -235,6 +235,11 @@ Full audit 2026-12-21 ([#553](https://github.com/voidbrain/bricks/pull/553)) on 
 
 Merge train #566: #538, #562, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
 
+## 2026-12-21 — closing sweep #568
+
+Closing sweep ([#568](https://github.com/voidbrain/bricks/pull/568)) against main `1d3ba61`: 86 implemented steps closed on green PR CI, each in a release tag (release run named per step), with 22 consecutive first-attempt green main CI runs as flake evidence; F-029-T07 closed as superseded; 35 kept implemented with a reason (30 mock or visual, F-033-T28 owner visual check, F-006-T11 and F-045-T02 unreleased, F-017-T29 flake with B-072-T02, F-056-T02 unchecked fit); B-077-T02, B-020-T01 and B-080-T01 reconciled to implemented. The 64 records with every step closed stay in place, as Harness 14.9.0 (F-154) keeps them; reconciling to 14.9.0 is separate.
+
+2026-12-22, main merged in (970a6fe6): F-051-T01 is kept implemented after all (its browser test timed out four times since, B-084), and so is F-017-T28 (its code is only in draft #436; #468 merged the record alone), so the sweep closes 84 implemented steps and keeps 37; F-006-T11 and F-045-T02 shipped in 0.39.0 since.
 ## 2026-12-21 — 🦺 Harness 14.8.2 → 14.9.1 reconcile ([#572](https://github.com/voidbrain/bricks/pull/572))
 
 F-085-T03: reconciled to Harness 14.9.1, taking 14.9.0 with it. Copied from the tag byte for byte (each was byte-equal to its v14.8.2 source before): tools/merge-when-green.mjs (records-only PRs land in their own trains first, F-159-T01; fork PRs never join, B-199-T01), tools/work-items.mjs and tools/task-claims.mjs (B-197-T01; a claim never holds the AGENTS.md placeholder resource `npm run new` writes, B-201-T01), tools/check-conventions.mjs (F-157-T01/T02; inert until a docs/entities.json registry exists), docs/agents/audit.md, audit-findings.md, audit-outputs.md, session-start.md, architecture-review.md, parallel-work-landing.md and parallel-work-tasks.md. Adapted from the template diff, project lines kept: the F-154-T01 closing rule (a closed record stays in place from F-154-T02; the year archive is frozen; until then `work:close` archives as before) in BACKLOG-RULES, the Closed row of docs/work/layout.json (docs/BACKLOG.md is git-ignored and built from it), docs/archive/README.md and docs/backlog/closure.md, ledger-header.md, ordering.md, records-json.md, records.md, review.md, steps.md; docs/agents/angular.md. Nine applied cleanly; BACKLOG-RULES took the two template lines by hand (its header differs). Nothing stays forked; no conflicting rule left for the owner. CI runs tests on every PR, so no records-only path list to align with the lander. Maintenance review recorded (inputs changed by template copies only). Run on the coordinator's order although the template backlog is not empty (18 open records), so the B-201 claims fix reaches parallel agents.
@@ -258,3 +263,7 @@ Merge train #587: #586, #583, merged together from main and tested by one CI run
 ## 2026-12-21 — merge train #590
 
 Merge train #590: #582, #588, #563, #561, #558, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-22 — merge train #598
+
+Merge train #598: #597, #568, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
