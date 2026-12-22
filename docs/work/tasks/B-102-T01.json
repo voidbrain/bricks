@@ -14,7 +14,6 @@
   "resources": [
     "changelog/unreleased/B-102-chat-popover.md",
     "changelog/unreleased/B-103-chat-popover.md",
-    "docs/STYLE-GUIDE.md",
     "docs/work/records/B-102.md",
     "docs/work/records/B-103.md",
     "docs/work/tasks/B-102-T01.json",
@@ -22,7 +21,8 @@
     "e2e/chat-popover.spec.ts",
     "projects/bricks/components/chat.spec.ts",
     "projects/bricks/components/chat.ts",
-    "projects/catalogue/src/app/chat-demo.ts"
+    "projects/catalogue/src/app/chat-demo.ts",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "bounded-edit"

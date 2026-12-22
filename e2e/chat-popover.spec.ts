@@ -26,8 +26,21 @@ test.describe('bx-chat-popover on a phone (B-102)', () => {
       const size = (await button.boundingBox())!;
       expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
       // A long chat scrolls under it: it stays in reach.
-      await panel.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      await panel.evaluate((el) => {
+        const long = document.createElement('p');
+        long.style.blockSize = '2000px';
+        el.append(long);
+        // The sample's box is lower than a phone and would cut a full sheet.
+        el.style.maxBlockSize = '300px';
+        el.scrollTop = el.scrollHeight;
+      });
       await expect(button).toBeInViewport({ ratio: 1 });
+      // No text shows above its row: that starts at the sheet's top edge, inside the border.
+      const gap = await panel.evaluate((el) => {
+        const row = el.querySelector('.bx-chat-close-row')!.getBoundingClientRect();
+        return row.top - el.getBoundingClientRect().top - el.clientTop;
+      });
+      expect(Math.abs(gap)).toBeLessThanOrEqual(0.5);
       await button.tap();
       await expect(panel).toHaveCount(0);
       await expect(fab).toBeFocused();

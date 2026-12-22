@@ -253,7 +253,7 @@ export class BxChat {
       /* It stays at the top while a long chat scrolls under it. */
       .bx-chat-close-row {
         position: sticky;
-        inset-block-start: 0;
+        inset-block-start: calc(-1 * var(--bx-space-3));
         z-index: 1;
         display: flex;
         justify-content: flex-end;
