@@ -4579,24 +4579,24 @@ test.describe('catalogue', () => {
 
   // F-033-T44 (asked by 𖣂 NERV:B-441-T06): a queue's runner and state ran over the next head and its ⋯ covered it.
   for (const theme of LAYOUT_THEMES)
-    test(`river queue status (F-033-T44): name, status and ⋯ never overlap with 1 to 6 queues, no card moves, all of it opens in full; axe (${theme}) @one-theme`, async ({
-      page,
-    }) => {
-      test.setTimeout(process.env['CI'] ? 120_000 : 90_000);
-      await openTheme(page, theme);
-      const root = page.locator('[data-testid="river-queue-status"]');
-      const river = root.locator('bx-river');
-      const axe = async (what: string) => {
-        const results = await new AxeBuilder({ page })
-          .include('[data-testid="river-queue-status"]')
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        expect(
-          results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`),
-          what,
-        ).toEqual([]);
-      };
-      for (const width of [1440, 1024, 390]) {
+    for (const width of [1440, 1024, 390])
+      test(`river queue status (F-033-T44): name, status and ⋯ never overlap with 1 to 6 queues, no card moves, all of it opens in full; axe (${theme}, ${width} px) @one-theme`, async ({
+        page,
+      }) => {
+        test.setTimeout(process.env['CI'] ? 120_000 : 90_000);
+        await openTheme(page, theme);
+        const root = page.locator('[data-testid="river-queue-status"]');
+        const river = root.locator('bx-river');
+        const axe = async (what: string) => {
+          const results = await new AxeBuilder({ page })
+            .include('[data-testid="river-queue-status"]')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(
+            results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`),
+            what,
+          ).toEqual([]);
+        };
         await page.setViewportSize({ width, height: 900 });
         let top: number | null = null;
         for (const [language, names] of [
@@ -4774,8 +4774,7 @@ test.describe('catalogue', () => {
         await axe(`${width} px, note open`);
         await page.keyboard.press('Escape');
         await expect(whole).toHaveCount(0);
-      }
-    });
+      });
 
   // F-033-T49 (owner layout approved 2026-12-22): from the bottom up the queues, the now line, the landers, the trains.
   for (const theme of THEMES)
