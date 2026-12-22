@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES } from '../projects/bricks/themes/themes';
+import { LAYOUT_THEMES } from './layout-themes';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -84,7 +85,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
     await drop(demo('eva').locator('.bx-file-drop').nth(1), ['part.stl']);
     await expect(taken('eva')).toHaveText('Taken: rover.glb');
 
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       expect(
         await axe(page, `section[data-bx-theme="${theme}"] [data-testid="file-drop"]`),
         theme,
@@ -97,7 +98,7 @@ test.describe('bx-file-drop (F-043-T01)', () => {
     // The variant preview alone (B-084-T02): on the whole page, with each section its own lazy component (B-020), the
     // eight runs passed CI's 120 s once; the samples checked are the same.
     await page.goto('/?theme=variant');
-    for (const theme of THEMES)
+    for (const theme of LAYOUT_THEMES)
       for (const mode of ['light', 'dark']) {
         await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
