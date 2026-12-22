@@ -16,7 +16,7 @@ import { BxPopover } from './popover';
         <button type="button" class="inside">Newest first</button>
       </bx-popover>
     </span>
-    <div role="dialog" aria-label="Rename">
+    <div role="dialog" aria-modal="true" aria-label="Rename">
       <button type="button" class="in-dialog">Save</button>
     </div>
   `,
@@ -86,7 +86,7 @@ describe('BxPopover', () => {
   });
 
   // F-033-T44: a dialog opened from the panel gives the focus back to the panel's button when it closes.
-  it('stays open while focus or a click is in a dialog over the page', () => {
+  it('stays open while focus or a click is in a modal dialog', () => {
     const { fixture, pop, q, open } = setup();
     open();
     q('.inside').focus();
@@ -102,7 +102,7 @@ describe('BxPopover', () => {
 
   it('inside a dialog, still closes when focus or a click goes elsewhere in that dialog', () => {
     const { fixture, pop, q, open } = setup();
-    q('.parent').parentElement!.setAttribute('role', 'dialog');
+    q('.parent').parentElement!.setAttribute('aria-modal', 'true');
     open();
     q('.inside').focus();
     q('.elsewhere').focus();

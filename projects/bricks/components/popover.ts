@@ -14,7 +14,7 @@ import {
  * `bx-filter-chip`). It opens from the parent's start edge, or its end edge with `end`; a group named by `label`,
  * hidden while `open` is false, on `--bx-combobox-popover-z`. Escape anywhere in the parent closes it and goes no
  * further; a click outside the parent closes it, and so does focus leaving the parent (F-033-T44), but not into a
- * dialog over the page, which gives the focus back when it closes; focus inside it goes back to the opener, the
+ * modal dialog, which gives the focus back when it closes; focus inside it goes back to the opener, the
  * parent's element whose `aria-controls` is this panel's `id`. The parent sets the `id`; its opener sets `open` on a template reference
  * (`#pop`, `pop.open.set(...)`), so the state changes at once, before change detection. The parent must be
  * positioned (`position: relative`): the panel is placed against it.
@@ -116,10 +116,10 @@ export class BxPopover {
     }
   }
 
-  /** Outside the parent, and not in a dialog the parent itself is not in. */
+  /** Outside the parent, and not in a modal dialog the parent itself is not in. */
   private leaves(to: Element): boolean {
     const parent = this.host.parentElement!;
-    const dialog = to.closest?.('dialog, [role="dialog"], [role="alertdialog"]');
+    const dialog = to.closest?.('dialog, [aria-modal="true"]');
     return !parent.contains(to) && (!dialog || dialog.contains(parent));
   }
 }

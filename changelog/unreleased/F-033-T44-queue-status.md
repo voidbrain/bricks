@@ -6,7 +6,7 @@
 
 ### Changed
 
-- `bx-popover` (`bx-toolbar-overflow`, `bx-filter-chip`): it closes when focus leaves its parent, so it hides nothing that has the focus; a dialog opened from it leaves it open and gives the focus back (F-033-T44).
+- `bx-popover` (`bx-toolbar-overflow`, `bx-filter-chip`): it closes when focus leaves its parent, so it hides nothing that has the focus; a modal dialog opened from it leaves it open and gives the focus back (F-033-T44).
 - `bx-river`: a queue head's `meta` (its runner) stands at the right end of the column, right before the ⋯ (F-033-T44).
 
 ### Fixed
