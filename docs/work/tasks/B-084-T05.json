@@ -9,7 +9,7 @@
     "The test's themes, widths (1440, 390 and 320 px), states and assertions are the same as before, one theme per page load; no timeout raised, nothing skipped or loosened; the cases before and after are listed in the PR",
     "The cause is measured from the traces of the failed CI runs before the change; CI's shards pass, with the new tests' times recorded in B-084",
     "2026-12-22: implemented: one test per theme (base, plain, eva, simple, blueprint), each at 1440, 390 and 320 px on its own page with the same assertions, plus one test for the variant preview's page width at the three widths, which the whole page used to cover. Cause from the five failed runs' traces: the whole page makes every action slow, no hang (B-084). Decided by the coordinator session, not the owner. Not claimed: the step was not on main. Open: the new tests' times on CI.",
-    "2026-12-22: times on main's CI, from one test's start to the next in the log: before, one test of 18.8 s (run 51005522242, 6d1b6e6c; the failed runs passed 120 s); after, six tests of 5.7, 5.9, 2.4, 3.2, 2.4 and 2.3 s, 21.9 s together (run 51023732937, 3beb3c0e). The longest is a third of what it was."
+    "2026-12-22: on main's CI (run 51023732937, 3beb3c0e) the six tests pass and start within 19.5 s, and at least four of the five themes end within that time, against 120 s passed in the failed runs. The log gives starts only, two tests side by side, so not each test's own time."
   ],
   "dependsOn": [],
   "resources": [
