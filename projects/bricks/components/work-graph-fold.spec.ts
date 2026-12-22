@@ -2,7 +2,12 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { BxWorkGraph, type WorkGraphLabels } from './work-graph';
-import { foldWorkGraphAreas, workGraphFoldId, type WorkGraphNode } from './work-graph-layout';
+import {
+  foldWorkGraphAreas,
+  workGraphFoldId,
+  type WorkGraphEdge,
+  type WorkGraphNode,
+} from './work-graph-layout';
 
 const node = (id: string, area: string, rank: number, patch: Partial<WorkGraphNode> = {}) =>
   ({
@@ -136,5 +141,151 @@ describe('bx-work-graph area folds (F-017-T28)', () => {
     host.folded.set(['Tools']);
     await fixture.whenStable();
     expect(heads().map((h) => h.dataset['count'])).toEqual(['1']);
+  });
+});
+
+// The review of #436 (2026-12-17) and what the join with main showed: a head is not a step, so no head id leaves the graph.
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      #g
+      label="Work"
+      [nodes]="nodes()"
+      [edges]="edges()"
+      [movable]="true"
+      [(foldedAreas)]="folded"
+      [(focus)]="kept"
+      (lassoSelect)="lassoed.set($event.ids)"
+      (visibleNodes)="seen.set($event)"
+      (lineSelect)="lines.set([...lines(), $event])"
+    />
+  `,
+})
+class HeadHost {
+  readonly nodes = signal<readonly WorkGraphNode[]>(nodes);
+  readonly edges = signal<readonly WorkGraphEdge[]>(edges);
+  readonly folded = signal<readonly string[]>(['Library']);
+  readonly kept = signal<string | null>(null);
+  readonly lassoed = signal<readonly string[]>([]);
+  readonly seen = signal<readonly string[]>([]);
+  readonly lines = signal<readonly { from: string; to: string }[]>([]);
+  readonly graph = viewChild.required<BxWorkGraph>('g');
+}
+
+describe('a folded area head is not a step (F-017-T28 review)', () => {
+  async function render() {
+    const fixture = TestBed.createComponent(HeadHost);
+    document.body.append(fixture.nativeElement);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const head = () => el.querySelector<HTMLButtonElement>('.bx-wg-fold-head')!;
+    const title = (id: string) =>
+      el.querySelector<HTMLButtonElement>(`.bx-wg-node[data-node-id="${id}"] .bx-wg-title`)!;
+    const key = (target: HTMLElement, name: string) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+    return { fixture, el, head, title, key, host: fixture.componentInstance };
+  }
+
+  it('names a line to the head by its area and never selects it by the head id', async () => {
+    const { fixture, el, host } = await render();
+    const lines = [...el.querySelectorAll('.bx-wg-stage [aria-label^="Line from"]')];
+    expect(lines.map((l) => l.getAttribute('aria-label'))).toEqual([
+      'Line from Library to B-01',
+      'Line from B-01 to C-01',
+    ]);
+    for (const line of lines) line.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(host.lines()).toEqual([{ from: 'B-01', to: 'C-01' }]);
+  });
+
+  it('says a merged line tone only when every line under it has it', () => {
+    const toned = (a: WorkGraphEdge['tone'], b: WorkGraphEdge['tone']) =>
+      foldWorkGraphAreas(
+        nodes,
+        [
+          { from: 'A-01', to: 'B-01', tone: a },
+          { from: 'A-02', to: 'B-01', tone: b },
+        ],
+        ['Library'],
+      ).edges.map((e) => e.tone);
+    expect(toned('decision', 'decision')).toEqual(['decision']);
+    expect(toned('decision', undefined)).toEqual([undefined]);
+    expect(toned(undefined, 'decision')).toEqual([undefined]);
+  });
+
+  it('reports no cycle that only the fold makes, and still names a real one by its steps', async () => {
+    const { fixture, el, host } = await render();
+    host.edges.set([
+      { from: 'A-01', to: 'B-01' },
+      { from: 'B-01', to: 'A-02' },
+    ]);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="bx-wg-problems"]')).toBeNull();
+    host.edges.set([
+      { from: 'A-01', to: 'A-02' },
+      { from: 'A-02', to: 'A-01' },
+    ]);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="bx-wg-problems"]')?.textContent).toContain('A-01');
+  });
+
+  it('leaves the head out of the lasso and of the steps on screen', async () => {
+    const { fixture, el, host } = await render();
+    const stage = el.querySelector<HTMLElement>('.bx-wg-stage')!;
+    const width = parseFloat(stage.style.width);
+    const height = parseFloat(stage.style.height);
+    stage.getBoundingClientRect = () =>
+      ({ top: 0, left: 0, bottom: height, right: width, width, height, x: 0, y: 0 }) as DOMRect;
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await fixture.whenStable();
+    expect(host.seen()).toEqual(['B-01', 'C-01']);
+    const at = (type: string, x: number, y: number) =>
+      stage.dispatchEvent(
+        new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', clientX: x, clientY: y }),
+      );
+    at('pointerdown', 0, 0);
+    at('pointermove', width, height);
+    at('pointerup', width, height);
+    await fixture.whenStable();
+    expect(host.lassoed()).toEqual(['B-01', 'C-01']);
+  });
+
+  it('opening an area from its head moves focus to its first step', async () => {
+    const { fixture, head, title } = await render();
+    head().focus();
+    head().click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(title('A-01'));
+  });
+
+  it('arrow keys reach the head and go on from it, and scrollTo a folded step lands on its head', async () => {
+    const { head, title, key, host } = await render();
+    head().focus();
+    key(head(), 'ArrowRight');
+    expect(document.activeElement).toBe(title('B-01'));
+    key(title('B-01'), 'ArrowLeft');
+    expect(document.activeElement).toBe(head());
+    title('C-01').focus();
+    host.graph().scrollTo('A-02');
+    expect(document.activeElement).toBe(head());
+  });
+
+  it('keeps the other cards queue numbers, their move ends and a kept focus while an area is folded', async () => {
+    const { fixture, el, host } = await render();
+    const rank = (id: string) =>
+      el.querySelector(`.bx-wg-node[data-node-id="${id}"] .bx-wg-rank`)?.textContent?.trim();
+    expect([rank('B-01'), rank('C-01')]).toEqual(['2', '4']);
+    const earlier = el.querySelector(
+      '[data-node-id="B-01"] [data-testid="bx-wg-move-earlier"] button',
+    );
+    // A-01 is before B-01 in the queue, folded or not.
+    expect(earlier?.getAttribute('aria-disabled')).not.toBe('true');
+    host.kept.set('A-02');
+    await fixture.whenStable();
+    expect(
+      [...el.querySelectorAll('[data-highlight="dim"]')].map((n) => n.getAttribute('data-node-id')),
+    ).not.toContain('B-01');
   });
 });
