@@ -22,45 +22,82 @@ test.describe('board arrow colours (F-054-T06)', () => {
         'Shared screens (dashed: planned)',
         'Runs each part',
       ]);
-      const arrow = card.locator('line[data-link-id="notes"]');
-      const plain = await arrow.evaluate((el) => getComputedStyle(el).stroke);
+      const arrow = card.locator('line[data-link-id="garden-notes"]');
 
       await card.locator('summary').focus();
       await page.keyboard.press('Enter');
-      const colour = card
-        .getByRole('group', { name: 'Garden → Notes, solid' })
-        .getByRole('combobox', { name: 'Colour' });
-      // Every colour of the closed list, on the line and its head, at 3:1 or more on the board (WCAG 1.4.11).
-      const seen = new Set([plain]);
-      for (const name of ['green', 'orange', 'blue', 'violet', 'neutral', 'red']) {
-        await card.locator('[data-link-row="notes"] [data-field="color"]').selectOption(name);
+      // Every colour of the closed list, in light and dark: the line and its head in one colour, 3:1 or more on the
+      // board (WCAG 1.4.11), and no two colours near each other (OKLab distance; the closest pair is 0.073).
+      const section = page.locator(`section[data-bx-theme="${theme}"]`);
+      const own = await section.getAttribute('data-bx-mode');
+      const names = await card
+        .locator('[data-link-row="garden-notes"] [data-field="color"] option')
+        .evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+      expect(names).toHaveLength(11);
+      const seen: Record<string, { name: string; lab: number[] }[]> = { light: [], dark: [] };
+      for (const name of names) {
+        await card
+          .locator('[data-link-row="garden-notes"] [data-field="color"]')
+          .selectOption(name);
         await expect(arrow).toHaveAttribute('data-color', name);
-        const read = await arrow.evaluate((el) => {
-          const board = el.closest('svg')!;
-          const head = board.querySelector(el.getAttribute('marker-end')!.slice(4, -1) + ' path')!;
-          const ctx = document.createElement('canvas').getContext('2d')!;
-          const lum = (c: string) => {
-            ctx.fillStyle = c;
-            ctx.fillRect(0, 0, 1, 1);
-            const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data]
-              .map((v) => v / 255)
-              .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-          };
-          const stroke = getComputedStyle(el).stroke;
-          const [hi, lo] = [lum(stroke), lum(getComputedStyle(board).backgroundColor)].sort(
-            (a, b) => b - a,
-          );
-          return { stroke, head: getComputedStyle(head).fill, ratio: (hi! + 0.05) / (lo! + 0.05) };
-        });
-        expect(read.head, name).toBe(read.stroke);
-        expect(read.ratio, name).toBeGreaterThanOrEqual(3);
-        seen.add(read.stroke);
+        for (const mode of ['light', 'dark']) {
+          await section.evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+          const read = await arrow.evaluate((el) => {
+            const board = el.closest('svg')!;
+            const head = board.querySelector(
+              el.getAttribute('marker-end')!.slice(4, -1) + ' path',
+            )!;
+            const ctx = document.createElement('canvas').getContext('2d')!;
+            const linear = (c: string) => {
+              ctx.fillStyle = c;
+              ctx.fillRect(0, 0, 1, 1);
+              return [...ctx.getImageData(0, 0, 1, 1).data]
+                .slice(0, 3)
+                .map((v) => v / 255)
+                .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [
+                number,
+                number,
+                number,
+              ];
+            };
+            const light = ([r, g, b]: number[]) => 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+            const stroke = getComputedStyle(el).stroke;
+            const [r, g, b] = linear(stroke);
+            const [hi, lo] = [
+              light([r, g, b]),
+              light(linear(getComputedStyle(board).backgroundColor)),
+            ].sort((x, y) => y - x);
+            const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b);
+            const m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b);
+            const s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+            return {
+              stroke,
+              head: getComputedStyle(head).fill,
+              ratio: (hi! + 0.05) / (lo! + 0.05),
+              lab: [
+                0.2105 * l + 0.7936 * m - 0.0041 * s,
+                1.978 * l - 2.4286 * m + 0.4506 * s,
+                0.0259 * l + 0.7828 * m - 0.8087 * s,
+              ],
+            };
+          });
+          expect(read.head, `${name}, ${mode}`).toBe(read.stroke);
+          expect(read.ratio, `${name}, ${mode}`).toBeGreaterThanOrEqual(3);
+          for (const other of seen[mode]!)
+            expect(
+              Math.hypot(...read.lab.map((v, n) => v - other.lab[n]!)),
+              `${name} and ${other.name}, ${mode}`,
+            ).toBeGreaterThan(0.07);
+          seen[mode]!.push({ name, lab: read.lab });
+        }
       }
-      expect(seen.size, 'six colours, none the plain one').toBe(7);
+      await section.evaluate(
+        (el, m) => (m ? el.setAttribute('data-bx-mode', m) : el.removeAttribute('data-bx-mode')),
+        own,
+      );
 
       // By keyboard: a colour gets its meaning, and the list says it.
-      const meaning = card.getByRole('textbox', { name: 'red means' });
+      const meaning = card.getByRole('textbox', { name: 'strong means' });
       await meaning.focus();
       await page.keyboard.type('Leaves notes');
       await page.keyboard.press('Tab');
@@ -68,7 +105,6 @@ test.describe('board arrow colours (F-054-T06)', () => {
       await expect(
         card.getByRole('group', { name: 'Garden → Notes, solid, Leaves notes' }),
       ).toBeVisible();
-      await expect(colour).toHaveCount(0);
 
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });

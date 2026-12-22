@@ -50,8 +50,8 @@ describe('board arrow colours (F-054-T06)', () => {
   it.each([
     ['a free colour', link({ color: '#ff0000' })],
     ['a token name', link({ color: 'var(--bx-ok)' })],
-    ['an unknown name', link({ color: 'pink' })],
-    ['a legend for an unknown colour', map({ legend: [{ color: 'pink', label: 'x' }] })],
+    ['an unknown name', link({ color: 'brown' })],
+    ['a legend for an unknown colour', map({ legend: [{ color: 'brown', label: 'x' }] })],
     ['an empty legend text', map({ legend: [{ color: 'green', label: '' }] })],
     [
       'a legend text over 80 characters',
@@ -92,7 +92,19 @@ describe('board arrow colours (F-054-T06)', () => {
       links: { items: { properties: { color: { enum: string[] } } } };
       legend: { items: { properties: { color: { enum: string[] } } } };
     };
-    const names = ['green', 'orange', 'blue', 'violet', 'neutral', 'red'];
+    const names = [
+      'green',
+      'orange',
+      'blue',
+      'violet',
+      'neutral',
+      'red',
+      'teal',
+      'pink',
+      'yellow',
+      'lime',
+      'strong',
+    ];
     expect(p.links.items.properties.color.enum).toEqual(names);
     expect(p.legend.items.properties.color.enum).toEqual(names);
   });
@@ -132,7 +144,7 @@ describe('board arrow colours (F-054-T06)', () => {
       { op: 'arrow', by: 'owner', id: 'l', style: 'solid', color: 'red' },
     ],
     ['a legend without a text', { op: 'legend', by: 'owner', color: 'green' }],
-    ['a legend for an unknown colour', { op: 'legend', by: 'owner', color: 'pink', label: 'x' }],
+    ['a legend for an unknown colour', { op: 'legend', by: 'owner', color: 'brown', label: 'x' }],
   ])('refuses an operation with %s', (_, op) => {
     expect(applyBoardOps(props(), [op], 2).ok).toBe(false);
   });
@@ -178,9 +190,29 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
     );
     expect(texts('.bx-board-card-legend li')).toEqual(['Rules for each part', 'orange']);
     expect(el.querySelector('.bx-board-card-legend')!.getAttribute('aria-label')).toBe('Legend');
+    // The orange arrow is dashed, so its sample is.
+    const samples = [...el.querySelectorAll('.bx-board-card-swatch')];
+    expect(samples.map((s) => s.getAttribute('data-style'))).toEqual(['solid', 'dashed']);
     expect(
       mount(map({ links: [], legend: [] })).el.querySelector('.bx-board-card-legend'),
     ).toBeNull();
+  });
+
+  it('draws an arrow to a group frame, on its side, with its words', () => {
+    const surface = map({
+      items: [
+        ...map().props.items.slice(0, 1),
+        { id: 'g', kind: 'group', x: 200, y: 100, w: 300, h: 200, label: 'Projects' },
+      ],
+      links: [{ id: 'ag', from: 'a', to: 'g', color: 'red', label: 'gives rules to', toSide: 'n' }],
+      legend: [],
+    });
+    const { line, texts } = mount(surface);
+    expect([line('ag').getAttribute('x2'), line('ag').getAttribute('y2')]).toEqual(['350', '100']);
+    expect(texts('.bx-board-card-link-label')).toEqual(['gives rules to']);
+    expect(texts('.bx-board-card-connection-text')).toEqual([
+      'Rules → Projects: gives rules to, solid, red',
+    ]);
   });
 
   it('says the meaning of each arrow in the connections list', () => {
@@ -216,6 +248,11 @@ describe('bx-board-card arrow colours (F-054-T06)', () => {
       'violet',
       'neutral',
       'red',
+      'teal',
+      'pink',
+      'yellow',
+      'lime',
+      'strong',
     ]);
     choose(colour(2), 'blue');
     choose(colour(0), '');

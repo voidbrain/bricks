@@ -20,8 +20,10 @@ import {
   type BoardSurface,
   type BoardVersion,
   type BoardSide,
+  type BoardLinkColor,
   type BoardLinkStyle,
   BOARD_LIMITS,
+  BOARD_LINK_COLORS,
   BOARD_LINK_STYLES,
   BOARD_SIDES,
 } from '@voidbrain/bricks/contract';
@@ -56,6 +58,23 @@ export interface BoardLabels {
   dashed: string;
   dotted: string;
   styleField: string;
+  /** The arrow colours' names, their select, its empty choice and the legend (F-054-T06). */
+  green: string;
+  orange: string;
+  blue: string;
+  violet: string;
+  neutral: string;
+  red: string;
+  teal: string;
+  pink: string;
+  yellow: string;
+  lime: string;
+  strong: string;
+  colorField: string;
+  noColor: string;
+  legend: string;
+  /** The field that says what a colour means, after the colour's name. */
+  means: string;
   fromSideField: string;
   toSideField: string;
   centre: string;
@@ -95,6 +114,21 @@ const ENGLISH: BoardLabels = {
   dashed: 'dashed',
   dotted: 'dotted',
   styleField: 'Style',
+  green: 'green',
+  orange: 'orange',
+  blue: 'blue',
+  violet: 'violet',
+  neutral: 'neutral',
+  red: 'red',
+  teal: 'teal',
+  pink: 'pink',
+  yellow: 'yellow',
+  lime: 'lime',
+  strong: 'strong',
+  colorField: 'Colour',
+  noColor: 'None',
+  legend: 'Legend',
+  means: 'means',
   fromSideField: 'Start side',
   toSideField: 'End side',
   centre: 'Centre',
@@ -105,7 +139,7 @@ const ENGLISH: BoardLabels = {
   instructions:
     'Arrow keys move an item (Shift: further), Space selects it, C connects the selected item to this one, Enter edits its label, Escape clears the selection. On the board itself, arrow keys pan.',
   instructionsV2:
-    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style and the sides it meets.",
+    "Arrow keys move an item (Shift: further), Alt with arrow keys resizes it or moves a line's end, Space selects it, C connects the selected item to this one, Enter edits its label, D a project card's description, S a line's style, Escape clears the selection. On the board itself, arrow keys pan; with the Lasso on, drawing around items selects them (Shift adds). The Connections list under the board sets each arrow's style, colour and the sides it meets.",
   readOnlyInstructions: 'On the board, arrow keys pan.',
   invalid: 'Invalid surface',
 };
@@ -121,6 +155,20 @@ const SIZES: Record<Exclude<BoardItemKind, 'group'>, { w: number; h: number }> =
   ellipse: { w: 140, h: 80 },
   /** A line from its start to 120 units right (F-054-T05). */
   line: { w: 120, h: 0 },
+};
+/** F-054-T06: the theme token each arrow colour is drawn with. */
+const COLOR_TOKENS: Record<BoardLinkColor, string> = {
+  green: 'var(--bx-series-green)',
+  orange: 'var(--bx-series-orange)',
+  blue: 'var(--bx-series-blue)',
+  violet: 'var(--bx-series-violet)',
+  neutral: 'var(--bx-series-neutral)',
+  red: 'var(--bx-danger)',
+  teal: 'var(--bx-series-teal)',
+  pink: 'var(--bx-series-pink)',
+  yellow: 'var(--bx-series-yellow)',
+  lime: 'var(--bx-series-lime)',
+  strong: 'var(--bx-text)',
 };
 /** The resize handle's side, in board units. */
 const HANDLE = 12;
@@ -207,6 +255,11 @@ function clampSize(i: BoardItem, v: number): number {
             <marker [attr.id]="arrowId" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
               <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
             </marker>
+            @for (c of legend(); track c.color) {
+              <marker [attr.id]="arrowId + '-' + c.color" [style.--bx-board-arrow]="tokens[c.color]" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path class="bx-board-card-arrow" d="M0 0L10 5L0 10z" />
+              </marker>
+            }
           </defs>
           @for (i of groups(); track i.id) {
             <g
@@ -228,12 +281,14 @@ function clampSize(i: BoardItem, v: number): number {
               class="bx-board-card-link"
               [attr.data-link-id]="k.id"
               [attr.data-style]="k.style"
+              [attr.data-color]="k.color"
+              [style.--bx-board-arrow]="k.color ? tokens[k.color] : null"
               [attr.stroke-dasharray]="dashes[k.style]"
               [attr.x1]="k.x1"
               [attr.y1]="k.y1"
               [attr.x2]="k.x2"
               [attr.y2]="k.y2"
-              [attr.marker-end]="'url(#' + arrowId + ')'"
+              [attr.marker-end]="'url(#' + arrowId + (k.color ? '-' + k.color : '') + ')'"
             />
             @if (k.label) {
               <text class="bx-board-card-link-label" [attr.x]="k.mx" [attr.y]="k.my - 4" text-anchor="middle" aria-hidden="true">
@@ -356,12 +411,41 @@ function clampSize(i: BoardItem, v: number): number {
         <p class="bx-sr-only" [id]="helpId">{{
             b.readOnly ? l.readOnlyInstructions : version() === 2 ? l.instructionsV2 : l.instructions
           }}</p>
-        @if (version() === 2 && !b.readOnly) {
+        @if (legend().length) {
+          <ul class="bx-board-card-legend" [attr.aria-label]="l.legend">
+            @for (c of legend(); track c.color) {
+              <li>
+                <span class="bx-board-card-swatch" [attr.data-style]="c.style" [style.--bx-board-arrow]="tokens[c.color]" aria-hidden="true"></span>
+                {{ c.text }}
+              </li>
+            }
+          </ul>
+        }
+        @if (version() === 2 && (!b.readOnly || legend().length)) {
           <details class="bx-board-card-connections-panel">
             <summary>{{ l.connections }} ({{ lines().length }})</summary>
+            @if (!b.readOnly && legend().length) {
+              <div class="bx-board-card-meanings">
+                @for (c of legend(); track c.color) {
+                  <label>
+                    {{ l[c.color] }} {{ l.means }}
+                    <input
+                      type="text"
+                      maxlength="80"
+                      [attr.data-legend]="c.color"
+                      [value]="c.label"
+                      (change)="setMeaning(c.color, $event)"
+                    />
+                  </label>
+                }
+              </div>
+            }
             <ul class="bx-board-card-connections" [attr.aria-label]="l.connections">
               @for (k of lines(); track k.id) {
-                <li>
+                <li [attr.data-link-row]="k.id">
+                  @if (b.readOnly) {
+                    {{ k.text }}
+                  } @else {
                   <fieldset>
                   <legend class="bx-board-card-connection-text">{{ k.text }}</legend>
                   <label>
@@ -390,7 +474,17 @@ function clampSize(i: BoardItem, v: number): number {
                       }
                     </select>
                   </label>
+                  <label>
+                    {{ l.colorField }}
+                    <select data-field="color" (change)="setArrow(k.id, 'color', $event)">
+                      <option value="" [selected]="!k.color">{{ l.noColor }}</option>
+                      @for (c of colors; track c) {
+                        <option [value]="c" [selected]="k.color === c">{{ l[c] }}</option>
+                      }
+                    </select>
+                  </label>
                 </fieldset>
+                  }
                 </li>
               }
             </ul>
@@ -539,6 +633,42 @@ function clampSize(i: BoardItem, v: number): number {
       flex: 1 1 12rem;
       overflow-wrap: anywhere;
     }
+    .bx-board-card-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-1) var(--bx-space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--bx-font-size-sm);
+      overflow-wrap: anywhere;
+    }
+    .bx-board-card-legend li {
+      display: flex;
+      align-items: center;
+      gap: var(--bx-space-2);
+    }
+    .bx-board-card-swatch {
+      flex: none;
+      inline-size: 24px;
+      border-block-start: 2px solid var(--bx-board-arrow);
+    }
+    .bx-board-card-swatch[data-style='dashed'] {
+      border-block-start-style: dashed;
+    }
+    .bx-board-card-swatch[data-style='dotted'] {
+      border-block-start-style: dotted;
+    }
+    .bx-board-card-meanings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-2) var(--bx-space-3);
+      margin-block-start: var(--bx-space-2);
+    }
+    .bx-board-card-meanings input {
+      max-inline-size: 100%;
+    }
+    .bx-board-card-meanings input,
     .bx-board-card-connections-panel select {
       min-block-size: 32px;
       border: var(--bx-line-width) solid var(--bx-control-border);
@@ -572,12 +702,15 @@ function clampSize(i: BoardItem, v: number): number {
       font-size: var(--bx-font-size-sm);
     }
     .bx-board-card-link {
-      stroke: var(--bx-text-muted);
+      stroke: var(--bx-board-arrow, var(--bx-text-muted));
       stroke-width: 1.5;
       stroke-linecap: round;
     }
+    .bx-board-card-link[data-color] {
+      stroke-width: 2;
+    }
     .bx-board-card-arrow {
-      fill: var(--bx-text-muted);
+      fill: var(--bx-board-arrow, var(--bx-text-muted));
     }
     .bx-board-card-link-label {
       fill: var(--bx-text-muted);
@@ -613,6 +746,8 @@ export class BxBoardCard {
   protected readonly zooms = ZOOMS;
   protected readonly handle = HANDLE;
   protected readonly styles = BOARD_LINK_STYLES;
+  protected readonly colors = BOARD_LINK_COLORS;
+  protected readonly tokens = COLOR_TOKENS;
   protected readonly sides = BOARD_SIDES;
   /** F-054-T03: the line pattern of each arrow style; the connections list says the style in words too. */
   protected readonly dashes: Record<BoardLinkStyle, string | null> = {
@@ -679,6 +814,18 @@ export class BxBoardCard {
         ?.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)
         .join(' ') ?? null,
   );
+  /** F-054-T06: the colours the arrows use, each with the board's text for it (`text`: its name when it has none). */
+  protected readonly legend = computed(() => {
+    const b = this.board();
+    const used = new Set(b?.links.map((k) => k.color));
+    return BOARD_LINK_COLORS.filter((c) => used.has(c)).map((color) => {
+      const label = b?.legend?.find((e) => e.color === color)?.label ?? '';
+      // The sample line is dashed or dotted when every arrow of its colour is.
+      const styles = new Set(b!.links.filter((k) => k.color === color).map((k) => k.style));
+      const style = styles.size === 1 ? ([...styles][0] ?? 'solid') : 'solid';
+      return { color, label, style, text: label || this.words()[color] };
+    });
+  });
   protected readonly lines = computed(() => {
     const b = this.board();
     if (!b) return [];
@@ -686,6 +833,7 @@ export class BxBoardCard {
     const ends = linkEnds(b.items, b.links);
     const l = this.words();
     const v2 = this.version() === 2;
+    const meaning = new Map(this.legend().map((c) => [c.color, c.text]));
     return b.links.map((k) => {
       const from = byId.get(k.from)!;
       const to = byId.get(k.to)!;
@@ -694,6 +842,7 @@ export class BxBoardCard {
       return {
         id: k.id,
         style,
+        color: k.color ?? null,
         fromSide: k.fromSide,
         toSide: k.toSide,
         label: k.label ?? '',
@@ -703,7 +852,7 @@ export class BxBoardCard {
         y2: tip.y,
         mx: (start.x + tip.x) / 2,
         my: (start.y + tip.y) / 2,
-        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}`,
+        text: `${from.label || from.id} → ${to.label || to.id}${k.label ? `: ${k.label}` : ''}${v2 ? `, ${l[style]}` : ''}${k.color ? `, ${meaning.get(k.color)}` : ''}`,
       };
     });
   });
@@ -933,12 +1082,22 @@ export class BxBoardCard {
     };
   }
 
-  protected setArrow(id: string, key: 'style' | 'fromSide' | 'toSide', event: Event): void {
+  /** F-054-T06: what a colour means; an empty field takes the text off. */
+  protected setMeaning(color: BoardLinkColor, event: Event): void {
+    const label = (event.target as HTMLInputElement).value.trim() || null;
+    this.edit({ op: 'legend', by: this.author(), color, label });
+  }
+
+  protected setArrow(
+    id: string,
+    key: 'style' | 'color' | 'fromSide' | 'toSide',
+    event: Event,
+  ): void {
     const value = (event.target as HTMLSelectElement).value;
     this.edit(
       key === 'style'
         ? { op: 'arrow', by: this.author(), id, style: value as BoardLinkStyle }
-        : { op: 'arrow', by: this.author(), id, [key]: value ? (value as BoardSide) : null },
+        : ({ op: 'arrow', by: this.author(), id, [key]: value || null } as BoardOp),
     );
   }
 
