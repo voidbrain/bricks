@@ -4608,6 +4608,7 @@ test.describe('catalogue', () => {
         }
         // The last queue's whole status, by keyboard; Escape closes it and focus stays on the opener.
         const status = river.locator('.bx-rv-status').last();
+        await expect(status).toHaveAccessibleName('Q-04: needs you since 10:08');
         await status.focus();
         await page.keyboard.press('Enter');
         const panel = river.locator('bx-popover.bx-rv-status-pop:visible');

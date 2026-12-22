@@ -60,7 +60,10 @@ export type RiverZone = (typeof RIVER_ZONES)[number];
 /** F-033-T44: how a queue does: it works, it waits on something that ends by itself, or it is stuck. */
 export type RiverQueueTone = 'ok' | 'waiting' | 'stuck';
 
-/** F-033-T44: a queue's state in the host's words ("stuck since 12:54"); `detail` says why and what happens next. */
+/**
+ * F-033-T44: a queue's state in the host's words; `detail` says why and what happens next, one press away. So `text`
+ * alone says when the reader must act: "stuck since 10:08" for a limit, "needs you since 10:08" for their decision.
+ */
 export interface RiverQueueStatus {
   readonly text: string;
   readonly tone: RiverQueueTone;
@@ -1209,7 +1212,6 @@ export function riverAllLinks(
     .bx-rv-past-open:focus-visible,
     .bx-rv-nowbtn:focus-visible,
     .bx-rv-more:focus-visible,
-    .bx-rv-status:focus-visible,
     .bx-rv-chip:focus-visible,
     .bx-rv-whatif-btn:focus-visible,
     .bx-rv-scroll:focus-visible {
@@ -1611,6 +1613,7 @@ export function riverAllLinks(
     }
     /* F-033-T44: as the approved drawing, the runner stands at the right end, right before the ⋯. */
     .bx-rv-head-meta {
+      max-inline-size: 100%;
       margin-inline-start: auto;
     }
     .bx-rv-head .bx-rv-head-meta ~ .bx-rv-more {
@@ -1634,6 +1637,7 @@ export function riverAllLinks(
       grid-column: 4;
     }
     .bx-rv-status {
+      position: relative;
       grid-column: 1 / 4;
       justify-self: start;
       max-inline-size: 100%;
@@ -1652,13 +1656,29 @@ export function riverAllLinks(
       font-weight: normal;
       cursor: pointer;
     }
-    /* A dashed line under a later queue's head, or no head at all (a phone): the status takes its own room. */
-    .bx-rv-head[data-later] .bx-rv-status,
-    .bx-rv-head-phone .bx-rv-status {
-      margin-block: -6px 0;
+    /* The ring goes round the words, not round the 24 px target, which reaches into the line above. */
+    .bx-rv-status:focus-visible::after {
+      content: '';
+      position: absolute;
+      inset: 5px -2px 4px 0;
+      outline: var(--bx-focus-width) solid var(--bx-focus);
     }
+    .bx-rv-status:focus-visible {
+      outline: none;
+    }
+    /* A later queue's dashed line goes under its status, in the same room. */
+    .bx-rv-head[data-later]:has(.bx-rv-status) {
+      border-block-end: var(--bx-line-width) solid transparent;
+    }
+    .bx-rv-head[data-later]:has(.bx-rv-status)::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -10px;
+      border-block-end: var(--bx-line-width) dashed var(--bx-text-muted);
+    }
+    /* A phone has no head: the status takes its own room. */
     .bx-rv-head-phone .bx-rv-status {
-      margin-block-end: -8px;
+      margin-block: -6px -8px;
     }
     .bx-rv-head-phone {
       margin-block-end: calc(-1 * var(--bx-space-2));
@@ -2348,7 +2368,12 @@ export class BxRiver {
   private readonly names = computed(() => this.queueItems().map((q) => q.name));
   protected readonly tab = linkedSignal(() => this.names()[0] ?? '');
   protected readonly tabs = computed(() =>
-    this.names().map((q) => ({ id: q, label: q, controls: this.panelId })),
+    this.queueItems().map(({ name, status }) => ({
+      id: name,
+      label: name,
+      controls: this.panelId,
+      ...(status ? { icon: QUEUE_TONE_ICON[status.tone], note: status.text } : {}),
+    })),
   );
   protected readonly columns = computed(() => (this.narrow() ? [this.tab()] : this.names()));
 

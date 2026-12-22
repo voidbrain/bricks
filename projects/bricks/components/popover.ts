@@ -13,7 +13,7 @@ import {
  * F-061-T02: a panel under its anchor, the opener beside it in the same parent (`bx-toolbar-overflow`,
  * `bx-filter-chip`). It opens from the parent's start edge, or its end edge with `end`; a group named by `label`,
  * hidden while `open` is false, on `--bx-combobox-popover-z`. Escape anywhere in the parent closes it and goes no
- * further; a click outside the parent closes it; focus inside it goes back to the opener, the parent's element whose
+ * further; a click outside the parent closes it, and so does focus leaving the parent (F-033-T44); focus inside it goes back to the opener, the parent's element whose
  * `aria-controls` is this panel's `id`. The parent sets the `id`; its opener sets `open` on a template reference
  * (`#pop`, `pop.open.set(...)`), so the state changes at once, before change detection. The parent must be
  * positioned (`position: relative`): the panel is placed against it.
@@ -22,6 +22,7 @@ import {
   selector: 'bx-popover',
   host: {
     role: 'group',
+    tabindex: '-1',
     '[attr.aria-label]': 'label()',
     '[attr.data-end]': "end() ? '' : null",
     '[hidden]': '!open()',
@@ -47,6 +48,7 @@ import {
       border-radius: var(--bx-radius);
       background: var(--bx-surface-raised);
       color: var(--bx-text);
+      outline: none;
     }
     :host([data-end]) {
       inset-inline-start: auto;
@@ -83,8 +85,18 @@ export class BxPopover {
       const key = (event: KeyboardEvent) => {
         if (event.key === 'Escape') this.close(event);
       };
+      // F-033-T44: an open panel never hides what has the focus. No next element (another window, a press on plain
+      // text) leaves it open; `tabindex` keeps a press on the panel's own words inside it.
+      const left = (event: FocusEvent) => {
+        const next = event.relatedTarget as Node | null;
+        if (next && !parent.contains(next)) this.open.set(false);
+      };
       parent.addEventListener('keydown', key);
-      destroyRef.onDestroy(() => parent.removeEventListener('keydown', key));
+      parent.addEventListener('focusout', left);
+      destroyRef.onDestroy(() => {
+        parent.removeEventListener('keydown', key);
+        parent.removeEventListener('focusout', left);
+      });
     });
   }
 
