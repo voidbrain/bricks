@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 230.25 h agent + 0.25 h owner across 155 open steps of 36 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 230.25 h agent + 0.25 h owner across 156 open steps of 36 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1939,6 +1939,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-119-T01: [PR #648](https://github.com/voidbrain/bricks/pull/648) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-122"></a>[🐞 B-122](#top)
+
+**A step card's edge with a pattern looks dashed, as if it were a state**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-122-T01 — A step card's edge: 8 px, patterns as a paler tone with no gaps, and the area in its name (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The two-line and one-line rows of `bx-step-card` draw an area's pattern as gaps in the edge's colour, 4 px wide. The NERV owner took the "band" edge for a dashed state. On 2026-12-23 he chose pattern A of NERV's picture (no gaps, a paler tone of the same colour) and 8 px ("try 8px"). |
+| **Reproduce** | The catalogue's step card section, "The edge: an area's colour and pattern" |
+| **Check** | No pattern has a gap and each differs from the others in every theme, dark, light and mono; the edge is 8 px wide |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-122-t01"></a>B-122-T01 — A step card's edge: 8 px, patterns as a paler tone with no gaps, and the area in its name | — | 0 h | 0 h | Implemented; verification pending | library | [PR #652](https://github.com/voidbrain/bricks/pull/652) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-122.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-122-T01: [PR #652](https://github.com/voidbrain/bricks/pull/652) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |

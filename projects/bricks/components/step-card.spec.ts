@@ -114,6 +114,24 @@ describe('BxStepCard', () => {
     fixture.destroy();
   });
 
+  it("says the host's words for its area, which the edge stands for, in the name of a row (B-122)", () => {
+    const fixture = TestBed.createComponent(BxStepCard);
+    fixture.componentRef.setInput('size', 'row');
+    fixture.componentRef.setInput('twoLines', true);
+    fixture.componentRef.setInput('item', {
+      id: 'S-1',
+      title: 'One',
+      stateWord: 'to do',
+      areaLabel: 'Area: Garden · 5 steps left',
+    });
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button.bx-sc-row-btn')!;
+    expect(button.getAttribute('aria-label')).toBe(
+      'S-1 · One · to do · Area: Garden · 5 steps left',
+    );
+    expect(button.textContent).not.toContain('Garden');
+  });
+
   it('renders bar and block aria-labels with dates and subtitle', () => {
     const barFixture = TestBed.createComponent(BxStepCard);
     barFixture.componentRef.setInput('item', SAMPLE);
