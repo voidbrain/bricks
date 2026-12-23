@@ -126,6 +126,30 @@ for (const [width, height] of SIZES)
       expect(moved).toBeLessThanOrEqual(1);
     });
 
+    test('drawn for the first time with its landers, it starts at its head line, with no empty room above, and where it starts with a past', async ({
+      page,
+    }) => {
+      const river = await open(page, width, height);
+      const head = () =>
+        river
+          .locator('.bx-rv-past-head')
+          .evaluate(
+            (el) =>
+              el.getBoundingClientRect().top -
+              el.closest('.bx-rv-scroll')!.getBoundingClientRect().top,
+          );
+      await during(page, 'landers');
+      await during(page, 'again');
+      const start = await head();
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(start).toBeLessThanOrEqual(12);
+      await during(page, 'past');
+      await during(page, 'more');
+      await during(page, 'again');
+      await expect(rows(river)).toHaveCount(13);
+      expect(Math.abs((await head()) - start)).toBeLessThanOrEqual(1);
+    });
+
     test('the reader at the very top keeps the row they read, and the now line in view, as older days arrive', async ({
       page,
     }) => {
@@ -150,8 +174,8 @@ for (const [width, height] of SIZES)
       const river = await open(page, width, height);
       await during(page, 'landers');
       await during(page, 'again');
-      expect(await area(river).evaluate((el) => el.scrollTop)).toBe(0);
       await scrollTo(river, 0);
+      expect(await area(river).evaluate((el) => el.scrollTop)).toBe(0);
       const at = await river
         .locator(NOW)
         .evaluate(

@@ -358,10 +358,8 @@ export interface RiverLabels {
   readonly hoursLeft: string;
   /** Names the Landing zone (F-033-T07). */
   readonly landing: string;
-  /** B-096: in the past's head, how many trains landed (`{count}` filled in), and the button that shows them all. */
+  /** B-096: in the past's head, how many trains landed (`{count}` filled in). */
   readonly pastCount: string;
-  readonly pastOpen: string;
-  readonly pastClose: string;
   /** F-033-T55: on a batch: what it fixes, and the step it took from another batch or left to one. */
   readonly fixing: string;
   readonly carriedFrom: string;
@@ -457,8 +455,6 @@ const DEFAULT_LABELS: RiverLabels = {
   hoursLeft: 'h left',
   landing: 'Landing',
   pastCount: '{count} landed',
-  pastOpen: 'open',
-  pastClose: 'close',
   fixing: 'fixing {what}',
   carriedFrom: '{what} carried from {batch}',
   carriedTo: '{what} carried to {batch}',
@@ -837,36 +833,14 @@ export function riverAllLinks(
             [attr.data-zone]="zone"
             [attr.aria-label]="zone === 'queued' && nextBand() ? next() : words()[zone]"
           >
-            @if (zone === 'past') {
-              <!-- B-096: one line, and under it the last landed train or its empty place: the same height from the first paint. -->
-              <div class="bx-rv-past-head">
-                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>
-                @if (landed().length; as count) {
-                  &ngsp;<span class="bx-rv-past-count">· {{ words().pastCount.replace('{count}', '' + count) }}</span>
-                }
-                @if (hasOlder()) {
-                  &ngsp;<button
-                    type="button"
-                    class="bx-rv-past-open"
-                    [attr.aria-expanded]="pastShown()"
-                    (click)="pressPast()"
-                  >
-                    {{ pastShown() ? words().pastClose : words().pastOpen }}<span class="bx-sr-only"> · {{ words().past }}</span>&ngsp;
-                    <span aria-hidden="true">{{ pastShown() ? '▾' : '▸' }}</span>
-                  </button>
-                }
-              </div>
-              @if (!landed().length) {
-                <p class="bx-rv-past-row" data-empty aria-hidden="true">–</p>
-              }
-            } @else if (zone === 'queued' && nextBand()) {
+            @if (zone === 'queued' && nextBand()) {
               <!-- F-033-T41: the timed bands after the running ones, under the host's Next words. -->
               <p class="bx-rv-next" aria-hidden="true"><span>{{ next() }}</span></p>
-            } @else if ((zone !== 'running' || !timed()) && (zone !== 'future' || !pool().length)) {
+            } @else if (zone !== 'past' && (zone !== 'running' || !timed()) && (zone !== 'future' || !pool().length)) {
               <span class="bx-rv-zone-label" aria-hidden="true">{{ words()[zone] }}</span>
             }
             @if (zone === 'past') {
-              @for (g of pastRows(); track g.key) {
+              @for (g of pastGroups(); track g.key) {
                 @if (g.dayLine) {
                   <p class="bx-rv-dayline">
                     <bx-icon name="calendar" /><span>{{ g.day }}</span>
@@ -900,8 +874,6 @@ export function riverAllLinks(
                     [attr.aria-expanded]="g.open"
                     [attr.title]="pastTitle(g.train)"
                     (click)="togglePast(g.train); trainOpen.emit(g.train)"
-                    (focus)="pastFocus.set(g.train.id)"
-                    (blur)="pastFocus.set(null)"
                   >
                     <ng-container *ngTemplateOutlet="project; context: { $implicit: g.train }" />{{ pastText(g.train) }}
                   </button>
@@ -935,7 +907,7 @@ export function riverAllLinks(
                 </p>
               }
             }
-            @for (row of zone === 'past' && !pastShown() ? [] : rows()[zone]; track row.key) {
+            @for (row of rows()[zone]; track row.key) {
               @if (row.dayLine) {
                 <p class="bx-rv-axisday">
                   <bx-icon name="calendar" /><span>{{ row.dayLine }}</span>
@@ -958,6 +930,15 @@ export function riverAllLinks(
                       }
                     }
                   </div>
+                }
+              </div>
+            }
+            @if (zone === 'past') {
+              <!-- B-096-T02: under the past, so that it is the first line in view and the past is above it, a scroll away. -->
+              <div class="bx-rv-past-head">
+                <span class="bx-rv-zone-label"><span aria-hidden="true">▲</span> {{ words().past }}</span>
+                @if (landed().length; as count) {
+                  &ngsp;<span class="bx-rv-past-count">· {{ words().pastCount.replace('{count}', '' + count) }}</span>
                 }
               </div>
             }
@@ -1291,7 +1272,6 @@ export function riverAllLinks(
     }
     .bx-rv-train-open:focus-visible,
     .bx-rv-past-row:focus-visible,
-    .bx-rv-past-open:focus-visible,
     .bx-rv-nowbtn:focus-visible,
     .bx-rv-more:focus-visible,
     .bx-rv-chip:focus-visible,
@@ -1442,21 +1422,6 @@ export function riverAllLinks(
       color: var(--bx-text-muted);
       font-size: var(--bx-font-size-sm);
     }
-    .bx-rv-past-open {
-      flex: none;
-      min-block-size: 24px;
-      margin-inline-start: auto;
-      padding: 0;
-      border: none;
-      background: none;
-      color: var(--bx-text);
-      font: inherit;
-      font-size: var(--bx-font-size-sm);
-      cursor: pointer;
-    }
-    .bx-rv-past-open:hover {
-      text-decoration: underline;
-    }
     .bx-rv-past-loose {
       margin: 0;
       padding-block-start: var(--bx-space-1);
@@ -1479,12 +1444,6 @@ export function riverAllLinks(
       font-size: var(--bx-font-size-sm);
       text-align: start;
       cursor: pointer;
-    }
-    .bx-rv-past-row[data-empty] {
-      align-content: center;
-      border-style: dashed;
-      color: var(--bx-text-muted);
-      cursor: inherit;
     }
   `,
     `
@@ -2238,7 +2197,7 @@ export class BxRiver {
     const earliest = (bs: readonly RiverBatch[]) =>
       bs.filter((b) => b.start !== undefined).sort((a, b) => a.start! - b.start!)[0]?.time;
     const out: Record<RiverZone, RiverRow[]> = {
-      past: [{ key: 'past', batches: z.past }],
+      past: z.past.length ? [{ key: 'past', batches: z.past }] : [],
       running: [{ key: 'running', time: now, batches: z.running }],
       queued: [],
       future: [],
@@ -2451,30 +2410,6 @@ export class BxRiver {
       day = g.day ?? day;
       return { ...g, dayLine };
     });
-  });
-  /** B-096: whether the past shows more than its last train: once opened, or scrolled up to. */
-  protected readonly pastShown = signal(false);
-  /** The reader pressed open or close: scrolling up to the past then no longer opens it. */
-  private pastPressed = false;
-  protected pressPast(): void {
-    this.pastPressed = true;
-    this.pastShown.update((open) => !open);
-  }
-  private readonly lastTrain = computed(() => this.landed().at(-1)?.id);
-  /** The landed train whose row has the focus: it stays as a newer one lands. */
-  protected readonly pastFocus = signal<string | null>(null);
-  protected readonly hasOlder = computed(
-    () =>
-      this.pastGroups().length > (this.lastTrain() === undefined ? 0 : 1) ||
-      this.byZone().past.length > 0,
-  );
-  protected readonly pastRows = computed(() => {
-    const groups = this.pastGroups();
-    if (this.pastShown()) return groups;
-    const kept = [this.lastTrain(), this.pastFocus()];
-    return groups
-      .filter((g) => g.train && kept.includes(g.train.id))
-      .map((g) => ({ ...g, dayLine: false }));
   });
   protected readonly blockerItems = computed(() => this.blockers().map(blockerItem));
   protected readonly parkedItems = computed(() => this.parked().map(blockerItem));
@@ -3009,7 +2944,7 @@ export class BxRiver {
         this.poolView();
         this.milestones();
         this.trains();
-        this.pastRows();
+        this.pastGroups();
         this.rows();
         this.blockers();
         this.parked();
@@ -3049,106 +2984,127 @@ export class BxRiver {
   }
 
   /**
-   * B-096: what the reader looks at, with its place in the river: what they just pressed, else the now line, else the
-   * cards in view, from the top; the first still there is kept. `held`: the scroll position after the last render or
-   * scroll; `scrolledTo`: whether the reader ever scrolled.
+   * B-096: what the reader looks at, with its place in the river: the now line while it is in view, else what they just
+   * pressed, else the cards in view, from the top; the first still there is kept. `held`: the scroll position after the
+   * last render or scroll; `rest`: the part of a pixel the last step could not scroll.
    */
   private readonly scrollArea = viewChild<ElementRef<HTMLElement>>('scrollArea');
   private place: {
     readonly marks: readonly (readonly [Element, number])[];
-    readonly past: number;
     readonly height: number;
-    readonly pinned: boolean;
   } | null = null;
   private held = 0;
-  private scrolledTo = false;
+  private rest = 0;
 
-  private lookAt(pressed: Element | null = null, pinned = pressed !== null): void {
+  private lookAt(pressed: Element | null = null): void {
     const area = this.scrollArea()?.nativeElement;
     const river = area?.querySelector('.bx-rv');
     const now = area?.querySelector('.bx-rv-now');
     if (!area || !river || !now) return;
     const frame = area.getBoundingClientRect();
-    const origin = river.getBoundingClientRect().top;
+    const { top: origin, height } = river.getBoundingClientRect();
+    // Not shown, in a host's closed tab: the place it had holds.
+    if (!height) return;
     const seen = (el: Element) => {
       const r = el.getBoundingClientRect();
       return r.height > 0 && r.bottom > frame.top && r.top < frame.bottom;
     };
     const marks = [
-      ...(pressed ? [pressed] : []),
       ...(seen(now) ? [now] : []),
+      ...(pressed ? [pressed] : []),
       ...[...area.querySelectorAll(RIVER_CARDS)].filter(seen),
       now,
     ];
     this.place = {
       marks: marks.map((el) => [el, el.getBoundingClientRect().top - origin]),
-      past: this.pastHeight(river),
-      height: river.getBoundingClientRect().height,
-      pinned,
+      height,
     };
     this.held = area.scrollTop;
-  }
-
-  private pastHeight(river: Element): number {
-    return river.querySelector('[data-zone="past"]')?.getBoundingClientRect().height ?? 0;
+    this.starting = null;
   }
 
   /**
    * B-096: what arrived or grew above moved the reader's place in the river: the area scrolls by as much, at once. The
-   * step is relative, so it never undoes a scroll or a drag under way. At the very top, new past pulls no one away.
+   * step is relative, so it never undoes a scroll under way, and a drag goes on from where the pointer is. A river drawn
+   * for the first time starts under its past (B-096-T02), where its now line would be without one.
    */
   private keepPlace(): void {
     const area = this.scrollArea()?.nativeElement;
     const river = area?.querySelector('.bx-rv');
     if (!area || !river) return;
+    const { top: origin, height } = river.getBoundingClientRect();
+    if (!height) return;
     const mark = this.place?.marks.find(([el]) => river.contains(el));
-    if (this.place && mark) {
-      const origin = river.getBoundingClientRect().top;
-      let by = mark[0].getBoundingClientRect().top - origin - mark[1];
-      if (this.scrolledTo && area.scrollTop <= 0 && !this.place.pinned)
-        by = mark[0].closest('[data-zone="past"]')
-          ? 0
-          : by - (this.pastHeight(river) - this.place.past);
-      const moved = Math.abs(by) >= 0.5;
-      if (moved || area.style.blockSize) this.fit(moved ? by : 0);
-      this.room(moved ? by : 0);
-      if (moved) {
-        area.scrollTop += by;
-        if (this.pan) this.pan.top += by;
-      }
+    if (!mark) {
+      this.settle(this.pastAbove(river), true);
+      this.held = area.scrollTop;
+      if (this.starting !== river) this.whenStill((this.starting = river));
+      return;
     }
+    const by = mark[0].getBoundingClientRect().top - origin - mark[1] + this.rest;
+    const moved = Math.abs(by) >= 0.5;
+    const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
+    // Content that got shorter: the browser has already scrolled back by what was missing.
+    const cut = height < this.place!.height - 0.5 && area.scrollTop < this.held - 0.5;
+    if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
+      const to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
+      this.settle(to, moved || !!blockSize);
+      if (moved) this.rest = to - (area.scrollTop - this.spareAbove(area));
+      if (moved && this.pan) Object.assign(this.pan, { y: this.pan.at, top: area.scrollTop });
+    } else this.rest = by;
     this.lookAt();
   }
 
   /**
-   * B-096: an area with room to spare would grow by what arrived above, with nothing left to scroll: it ends where the
-   * river ends once scrolled `by`, and takes its room back as the reader scrolls up.
+   * The first draw takes some frames: the widths are read, and a phone's layout replaces the wide one. Until its height
+   * has held for two frames (or for ten in all), or the reader scrolls, each render starts under the past anew.
    */
-  private fit(by: number): void {
-    const area = this.scrollArea()?.nativeElement;
-    const river = area?.querySelector('.bx-rv');
-    if (!area || !river) return;
-    const top = area.scrollTop + by;
-    const frame = area.offsetHeight - area.clientHeight;
-    const height = Math.floor(river.getBoundingClientRect().height - top) + frame;
-    // Its `max-block-size` still caps it, whatever the host sets, `none` too.
-    area.style.blockSize = top > 0 && height > frame ? `${height}px` : '';
+  private starting: Element | null = null;
+  private whenStill(river: Element, height = 0, still = 0, frames = 0): void {
+    requestAnimationFrame(() => {
+      if (this.starting !== river) return;
+      const now = river.getBoundingClientRect().height;
+      const held = now === height ? still + 1 : 0;
+      if (now && held < 2 && frames < 10) return this.whenStill(river, now, held, frames + 1);
+      this.starting = null;
+      if (now) this.lookAt();
+    });
+  }
+
+  /** The height of the past's rows, which its head line stands under. */
+  private pastAbove(river: Element): number {
+    const head = river.querySelector('.bx-rv-past-head');
+    const first = head?.parentElement?.firstElementChild;
+    return head && first ? head.getBoundingClientRect().top - first.getBoundingClientRect().top : 0;
+  }
+
+  private spareAbove(area: HTMLElement): number {
+    return parseFloat(area.style.paddingBlockStart) || 0;
   }
 
   /**
-   * F-033-T56: content that got shorter under the reader (the list grouped by month) leaves the area too little to
-   * scroll, and the browser moves everything down: the missing room is kept under the river until the reader scrolls up.
+   * B-096: draws the river from `to` down, whatever its height. Less above than the reader's place needs (landers that
+   * go with no past): the missing room stands empty above. An area with room to spare (`fit`) would grow by what is
+   * above, with nothing left to scroll: it ends where the river ends, and takes its room back as the reader scrolls up;
+   * its `max-block-size` still caps it, whatever the host sets, `none` too. F-033-T56: content that got shorter leaves
+   * the area too little to scroll: the missing room is kept under the river until the reader scrolls up.
    */
-  private room(by: number): void {
+  private settle(to: number, fit: boolean): void {
     const area = this.scrollArea()?.nativeElement;
-    const height = area?.querySelector('.bx-rv')?.getBoundingClientRect().height;
-    if (!area || height === undefined || !this.place) return;
-    const cut = height < this.place.height - 0.5 && area.scrollTop < this.held - 0.5;
-    if (!cut && !area.style.paddingBlockEnd) return;
-    const top = cut ? this.held : area.scrollTop;
-    const spare = Math.ceil(top + by + area.clientHeight - height);
-    area.style.paddingBlockEnd = spare > 0 ? `${spare}px` : '';
-    if (cut) area.scrollTop = top;
+    const river = area?.querySelector('.bx-rv');
+    if (!area || !river) return;
+    const above = Math.max(0, -to);
+    const top = Math.max(0, to);
+    const height = river.getBoundingClientRect().height + above;
+    area.style.paddingBlockStart = above ? `${above}px` : '';
+    if (fit) {
+      const frame = area.offsetHeight - area.clientHeight;
+      const rest = Math.floor(height - top) + frame;
+      area.style.blockSize = top > 0 && rest > frame ? `${rest}px` : '';
+    }
+    const below = Math.ceil(top + area.clientHeight - height - 0.5);
+    area.style.paddingBlockEnd = below > 0 ? `${below}px` : '';
+    if (area.scrollTop !== top) area.scrollTop = top;
   }
 
   protected acted(event: Event): void {
@@ -3157,16 +3113,15 @@ export class BxRiver {
   }
 
   protected scrolled(): void {
-    const top = this.scrollArea()?.nativeElement.scrollTop ?? 0;
-    const from = this.held;
-    if (Math.abs(top - from) >= 1) {
-      this.scrolledTo = true;
-      if (this.scrollArea()?.nativeElement.style.blockSize) this.fit(0);
-      this.room(0);
-      const upTo =
-        top <= 0 && from > 0 && !this.pastPressed && !this.pastShown() && this.hasOlder();
-      this.lookAt(null, upTo);
-      if (upTo) this.pastShown.set(true);
+    const area = this.scrollArea()?.nativeElement;
+    if (area && Math.abs(area.scrollTop - this.held) >= 1) {
+      this.rest = 0;
+      const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
+      const to = area.scrollTop - this.spareAbove(area);
+      // The empty room above goes once the reader has scrolled past it.
+      if (to >= 0 && (paddingBlockStart || paddingBlockEnd || blockSize))
+        this.settle(to, !!blockSize);
+      this.lookAt();
     }
     this.checkNow();
   }
@@ -3192,7 +3147,15 @@ export class BxRiver {
   }
 
   /** A press that moves 4 px or more on empty river space (not a band or control) pans the area; touch scrolls natively. */
-  private pan: { id: number; x: number; y: number; left: number; top: number } | null = null;
+  private pan: {
+    id: number;
+    x: number;
+    y: number;
+    /** Where the pointer is now. */
+    at: number;
+    left: number;
+    top: number;
+  } | null = null;
   protected readonly panning = signal(false);
 
   protected panStart(event: PointerEvent): void {
@@ -3210,6 +3173,7 @@ export class BxRiver {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      at: event.clientY,
       left: area.scrollLeft,
       top: area.scrollTop,
     };
@@ -3218,6 +3182,7 @@ export class BxRiver {
   protected panMove(event: PointerEvent): void {
     const pan = this.pan;
     if (!pan || pan.id !== event.pointerId) return;
+    pan.at = event.clientY;
     const dx = event.clientX - pan.x;
     const dy = event.clientY - pan.y;
     if (!this.panning()) {
