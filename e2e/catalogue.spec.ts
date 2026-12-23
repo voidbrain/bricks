@@ -918,15 +918,24 @@ test.describe('catalogue', () => {
       });
     await expect.poll(async () => (await look()).strip).toBeLessThanOrEqual(10);
     expect((await look()).page).toBeLessThanOrEqual(0);
-    // The long line's end is reached inside the view.
-    await view.locator('.editor.modified').hover();
-    await page.mouse.wheel(900, 0);
-    const left = () =>
+    // The long line's end is out of the view, and a sideways scroll in the view brings it in.
+    const hidden = () =>
       view.evaluate((el) => {
-        const lines = el.querySelector('.editor.modified .lines-content')!;
-        return -Number.parseFloat(getComputedStyle(lines).left);
+        const code = el.querySelector('.editor.modified')!;
+        const ends = [...code.querySelectorAll('.view-line > span')].map(
+          (s) => s.getBoundingClientRect().right,
+        );
+        return Math.round(Math.max(...ends) - code.getBoundingClientRect().right);
       });
-    await expect.poll(left).toBeGreaterThan(50);
+    expect(await hidden()).toBeGreaterThan(20);
+    await view.locator('.editor.modified').hover();
+    // Monaco takes one wheel event, however long, as one short move.
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(120, 0);
+        return hidden();
+      })
+      .toBeLessThanOrEqual(0);
     expect((await look()).page).toBeLessThanOrEqual(0);
   });
 
