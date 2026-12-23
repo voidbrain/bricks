@@ -20,6 +20,7 @@ export * from './heartbeat-trace';
 export * from './disclosure';
 export * from './alert';
 export * from './timeline';
+export * from './timeline-ticks';
 export * from './avatar';
 export * from './message';
 export * from './listbox';

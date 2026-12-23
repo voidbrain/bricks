@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-23T00:33:47.917Z",
+  "reviewed": "2026-12-23T02:24:27.558Z",
   "policy": "82171fbc8240488f20675854ab2a0e439391d0e15b94e5a5031e18e5ca728f8b",
   "inputs": {
     "AGENTS.md": "dec04c45de7ef32f4a6402029fae05576c9c18dc99142a3f4ae4236e486f3fd0",
     "docs/BACKLOG-RULES.md": "712f1303bfa2587bbf396ddf16acfccf48b74eb2105005fbbd2436713a46d762",
     "docs/agents/architecture-review.md": "85b25c304497685212f58599b92df3d85bf0d947ec231736feab00ae63610fb6",
-    "docs/agents/areas.md": "b6e245fab257215d0be8ba83730dc87b59312213b9ab4772605d134af724e702",
+    "docs/agents/areas.md": "9aba31640eb93dfb6e4a33c78de91a9d5c92debbd82faa4a1b5eac6fe2e3a25c",
     "docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
@@ -129,6 +129,12 @@
       "disposition": "implemented",
       "target": "tools/docs-index.test.mjs",
       "evidence": "B-088-T01 (#591, 2026-12-22): AGENTS.md Architecture and the Area notes row now name all twelve entry points and the five themes, and tools/docs-index.test.mjs fails when an export or a theme is missing from README or AGENTS.md; facts only, every rule in AGENTS.md is unchanged (diff read line by line)"
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "docs/agents/areas.md",
+      "evidence": "B-114-T01 (2026-12-23): Consumers and releases says that a next build is kept for at least 14 days, and the newest 10 longer; the prune step does so, tests first; no rule removed"
     }
   ]
 }
