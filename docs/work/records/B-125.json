@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "id": "B-123",
+  "id": "B-125",
   "kind": "bug",
   "title": "The tests leave their temporary folders on the Mac",
   "priority": "P3",
