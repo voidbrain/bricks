@@ -4,6 +4,7 @@ import {
   Directive,
   ElementRef,
   TemplateRef,
+  afterRenderEffect,
   contentChildren,
   inject,
   input,
@@ -42,13 +43,18 @@ let nextTabsId = 0;
  * `selectedChange`; panels come from `bxTabPanel` templates. The consumer decides what a selection does.
  * `tablistOnly` (F-003-T10) draws the tablist alone, so a host places it on a title line and draws the views
  * itself: each tab's `aria-controls` names the host panel id in `controls`, and the host labels its panels with
- * `tabId(id)`.
+ * `tabId(id)`. With `oneLine` the tabs never wrap: the line scrolls to the selected one (F-095-T05).
  */
 @Component({
   selector: 'bx-tabs',
   imports: [NgTemplateOutlet, BxIcon],
   template: `
-    <div class="bx-tabs-tablist" role="tablist" [attr.aria-label]="label()">
+    <div
+      class="bx-tabs-tablist"
+      role="tablist"
+      [class.bx-tabs-one-line]="oneLine()"
+      [attr.aria-label]="label()"
+    >
       @for (tab of tabs(); track tab.id) {
         <button
           type="button"
@@ -99,6 +105,19 @@ let nextTabsId = 0;
       flex-wrap: wrap;
       gap: var(--bx-tabs-gap);
     }
+    /* The padding keeps the focus ring of a tab, which the scrolling line would cut off. */
+    .bx-tabs-one-line {
+      --bx-tabs-ring: calc(var(--bx-focus-width) + var(--bx-focus-offset));
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: var(--bx-tabs-ring);
+      margin-block: calc(-1 * var(--bx-tabs-ring));
+      scrollbar-width: none;
+    }
+    .bx-tabs-one-line .bx-tabs-tab {
+      flex: none;
+      white-space: nowrap;
+    }
     .bx-tabs-tab {
       padding: var(--bx-tabs-tab-padding);
       border: var(--bx-line-width) solid var(--bx-tabs-tab-border);
@@ -143,10 +162,31 @@ export class BxTabs {
   readonly selected = model.required<string>();
   /** Draws the tablist without panels; the host draws the views (F-003-T10). */
   readonly tablistOnly = input(false);
+  /** F-095-T05: the tabs stand on one line that scrolls sideways, instead of wrapping. */
+  readonly oneLine = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly uid = nextTabsId++;
   private readonly panels = contentChildren(BxTabPanel);
+
+  constructor() {
+    afterRenderEffect(() => {
+      const [oneLine, id] = [this.oneLine(), this.selected()];
+      this.tabs();
+      if (oneLine) this.reveal(id);
+    });
+  }
+
+  /** Scrolls the line, never the page, until the tab stands in it with its focus ring. */
+  private reveal(id: string): void {
+    const tab = this.host.querySelector<HTMLElement>(`#${CSS.escape(this.tabId(id))}`);
+    const line = tab?.parentElement;
+    if (!tab || !line) return;
+    const ring = parseFloat(getComputedStyle(line).paddingInlineStart) || 0;
+    const [t, l] = [tab.getBoundingClientRect(), line.getBoundingClientRect()];
+    if (t.left - ring < l.left) line.scrollLeft += t.left - ring - l.left;
+    else if (t.right + ring > l.right) line.scrollLeft += t.right + ring - l.right;
+  }
 
   // B-014: encoded, so an id with a space ("Queue 1") stays one valid IDREF; distinct ids stay distinct.
   /** The DOM id of the tab with this id, for a host panel's `aria-labelledby`. */

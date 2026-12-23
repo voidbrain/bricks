@@ -325,7 +325,13 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
   imports: [NgTemplateOutlet, BxTabs, BxTabPanel],
   template: `
     @if (narrow()) {
-      <bx-tabs [tabs]="tabs()" [label]="label()" [(selected)]="tab" (focusin)="focused = tab()">
+      <bx-tabs
+        [tabs]="tabs()"
+        [label]="label()"
+        [oneLine]="true"
+        [(selected)]="tab"
+        (focusin)="focused = tab()"
+      >
         @for (w of windows(); track w.bxWindow()) {
           <ng-template [bxTabPanel]="w.bxWindow()">
             @if (w.bxWindowState() || w.bxWindowActions()) {
