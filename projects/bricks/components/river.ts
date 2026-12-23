@@ -3207,7 +3207,9 @@ export class BxRiver {
     const top = to + above;
     const height = river.getBoundingClientRect().height + above;
     area.style.paddingBlockStart = above > 0 ? `${above}px` : '';
-    river.style.marginBlockStart = above < 0 ? `${above}px` : '';
+    // Written only as it changes: a write alone makes the browser lay out every row of the river again.
+    const lift = above < 0 ? `${above}px` : '';
+    if (river.style.marginBlockStart !== lift) river.style.marginBlockStart = lift;
     if (fit) {
       const frame = area.offsetHeight - area.clientHeight;
       const rest = Math.floor(height - top) + frame;
