@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "ui-roles.json at the package root: { version: 1, roles: [{ role, part, match }] }, match a tag (\"dialog\") or an ARIA role (\"[role=tablist]\"), one entry per role bricks provides (tablist, switch, dialog, disclosure, sortable list, chart, step card, panel shell, as far as each has markup to match), each part an exported selector; a test checks every part exists; in the tarball of the next release; bricks sets conventions.uiRoles to its own file so only the part itself may build its role",
-    "Owner decision 2026-12-19 (option B): Bricks keeps docs/ui-baseline.json for hand-built roles only (tablist, switch, dialog, disclosure, menu, listbox, combobox, toolbar: may move between files, never grow) and counts no --bx- token assignments, because Bricks is the token source: .harness.json conventions.uiTokenMap is [\"projects/\"] (a project setting; the list form needs harness 14.8.2, B-198-T01, so #421 lands after the 14.8.2 reconcile #475)"
+    "Owner decision 2026-12-19 (option B): Bricks keeps docs/ui-baseline.json for hand-built roles only (tablist, switch, dialog, disclosure, menu, listbox, combobox, toolbar: may move between files, never grow) and counts no --bx- token assignments, because Bricks is the token source: .harness.json conventions.uiTokenMap is [\"projects/\"] (a project setting; the list form needs harness 14.8.2, B-198-T01, so #421 lands after the 14.8.2 reconcile #475)",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

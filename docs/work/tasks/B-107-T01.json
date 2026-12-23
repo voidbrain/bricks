@@ -6,7 +6,8 @@
   "goal": "The hidden start time takes back the gap that is there",
   "status": "implemented",
   "acceptance": [
-    "Browser test over every theme: no count starts left of its box"
+    "Browser test over every theme: no count starts left of its box",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

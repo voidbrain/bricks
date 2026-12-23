@@ -10,7 +10,8 @@
     "A version 2 link gains an optional `color` from a closed list of names (green, orange, blue, violet, neutral, red, teal, pink, yellow, lime, strong: the text colour), each drawn with a theme token, never a free colour; the arrow head takes it too; no colour draws as before. The `arrow` operation sets it and null takes it off. Version 1 and the wiring board refuse it",
     "The board gains an optional `legend`: one text per colour, set by a `legend` operation. Under the board a legend shows each colour in use; colour is never the only sign: the connections list says each arrow's meaning (or its colour's name), and a read-only board with colours shows that list too",
     "Old version 2 boards stay valid and look the same. Teal, pink, yellow and lime are four new series tokens in every theme, light and dark, and in the mono accent: the owner's drawing has eleven meanings, each with its own colour (2026-12-22: 'are all the \"same meaning\" lines same color and style?'). Dashed keeps one meaning",
-    "Failing specs committed first; one browser test per theme with axe at 1440 and 390 px and 3:1 contrast for each colour, any two apart (OKLab distance above 0.07) in light and dark; the mono accent has greys only, so there the words carry the meaning; catalogue demo; changelog; style guide"
+    "Failing specs committed first; one browser test per theme with axe at 1440 and 390 px and 3:1 contrast for each colour, any two apart (OKLab distance above 0.07) in light and dark; the mono accent has greys only, so there the words carry the meaning; catalogue demo; changelog; style guide",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-054-T05"

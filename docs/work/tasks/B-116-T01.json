@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "e2e/timeline-row-end.spec.ts: where a row wraps, note and time go together, at the row's end",
-    "A long note with no spaces (a path at 390 px) wraps inside the row and keeps its beginning"
+    "A long note with no spaces (a path at 390 px) wraps inside the row and keeps its beginning",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

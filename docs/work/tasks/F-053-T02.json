@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-13 ~21:45 in chat: 'blueprint style like paper, report, typewriter, technical drawings'",
     "Under data-bx-theme='blueprint', theme styles only (no new component unless named as a Bricks step first): a title block (title, revision, date, sheet) for page headers, numbered report sections, ruled tables, hairline drawing borders, and dimension marks (extension lines, arrows and a measure label) on cards and figures, decorative and hidden from screen readers",
-    "Light and dark, axe clean, contrast of lines and marks 3:1; catalogue pages show a report page and a drawing sheet in the theme; style guide Themes section and CHANGELOG; published in a release that 🏗️ Blueprints adopts"
+    "Light and dark, axe clean, contrast of lines and marks 3:1; catalogue pages show a report page and a drawing sheet in the theme; style guide Themes section and CHANGELOG; published in a release that 🏗️ Blueprints adopts",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-053-T01"

@@ -8,7 +8,8 @@
   "acceptance": [
     "Below 480 px the open panel shows a Close button of at least 44 px, named by a `closeLabel` input (default \"Close\"); it closes the panel and gives the focus back to the round button",
     "At 480 px and wider nothing changes: the round button closes the panel and no second Close button shows",
-    "A browser test at 390 px taps it closed and fails first; axe in every theme; Italian label in the catalogue; style guide and changelog"
+    "A browser test at 390 px taps it closed and fails first; axe in every theme; Italian label in the catalogue; style guide and changelog",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

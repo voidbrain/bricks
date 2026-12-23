@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "In every row the PR, where it comes from and its state are apart, drawn and in the text a screen reader reads; spec failing first",
-    "2026-12-22: the middle dot got its spaces in 3078ae1a; F-033-T49's approved layout then took the dot away: the state stands at the row's right end, with a space in the text between the parts. The specs of the rows' words cover it."
+    "2026-12-22: the middle dot got its spaces in 3078ae1a; F-033-T49's approved layout then took the dot away: the state stands at the row's right end, with a space in the text between the parts. The specs of the rows' words cover it.",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A failing browser test first: at 390 px the strip beside an inline diff is at most 10 px wide or absent; long lines scroll inside the diff or wrap, and the page never scrolls sideways",
-    "B-091's order at closing still holds: its test passes unchanged"
+    "B-091's order at closing still holds: its test passes unchanged",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

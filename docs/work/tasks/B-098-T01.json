@@ -6,7 +6,8 @@
   "goal": "bx-ring-meter: the threshold tick reads at 3:1 on the filled arc too",
   "status": "implemented",
   "acceptance": [
-    "A browser test, committed failing first, measures the tick against what is next to it, on the arc and on the track, at 3:1 or more in every tone, theme and mode (for example with a thin outline around the tick in the surface colour); the value and threshold geometry is unchanged; axe clean; the catalogue has an example with the tick on the arc; the tick of bx-meter (.bx-meter-mark) is checked for the same fault, and fixed or recorded"
+    "A browser test, committed failing first, measures the tick against what is next to it, on the arc and on the track, at 3:1 or more in every tone, theme and mode (for example with a thin outline around the tick in the surface colour); the value and threshold geometry is unchanged; axe clean; the catalogue has an example with the tick on the arc; the tick of bx-meter (.bx-meter-mark) is checked for the same fault, and fixed or recorded",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

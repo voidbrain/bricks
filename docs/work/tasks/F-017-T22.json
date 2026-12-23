@@ -11,7 +11,8 @@
     "A spec committed failing first; catalogue entry in every theme; axe clean; 320 px; CHANGELOG under Unreleased; style-guide line",
     "2026-12-22: implemented on branch queue/q2-b180 (Queue 2 batch 180), not pushed or merged: spec committed alone first (2b3fc4f4), then `rowTemplate`, the row ⋯ menu and the row move buttons on Tree and List rows, the lanes catalogue sample, a changelog fragment and a style-guide row. Not yet run: the unit spec (`ng test` cannot load its config in the job sandbox, so the spec was never seen failing or passing here), the browser axe, theme and 320 px checks (CI). Title search marks inside the row card's own title are not done: they need a step-card change.",
     "2026-12-23: PR #627 was red for two reasons, both in the change itself: a row's menu said the ID twice (\"More actions for C C\") and the lanes sample's row template took away the queue marks that F-017-T16's test reads. Fixed: the menu is named by ID and title as on the card and follows a node's own `menu: false` (F-017-T32), the row template sample moved to the board graph, and e2e/work-graph-rows.spec.ts checks List and Tree rows, axe and 320 px. Search marks inside the row card's title stay out (a step-card change).",
-    "2026-12-23, on today's main (with area folds, F-017-T28): the 1,437 unit tests and e2e/work-graph-rows.spec.ts pass, 20 browser runs of the ten row tests; the row's focus ring now takes `--bx-focus` (the others of that kind: B-078-T02)"
+    "2026-12-23, on today's main (with area folds, F-017-T28): the 1,437 unit tests and e2e/work-graph-rows.spec.ts pass, 20 browser runs of the ten row tests; the row's focus ring now takes `--bx-focus` (the others of that kind: B-078-T02)",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "B-021-T01"

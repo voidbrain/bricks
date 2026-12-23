@@ -8,7 +8,8 @@
   "acceptance": [
     "docs/adoption/hobo.md; a hobo theme when the owner chose one",
     "Released in a published version named here",
-    "NERV owner 2026-12-04, choosing Hobo's look: \"B\": the note and release carry the hobo theme; its dark mode joins the variant themes (data-bx-mode), following the device by default (F-025-T02); the visual shifts (focus ring 3 px, body 14 px, breakpoint 768 px) are listed for the owner to accept or tune"
+    "NERV owner 2026-12-04, choosing Hobo's look: \"B\": the note and release carry the hobo theme; its dark mode joins the variant themes (data-bx-mode), following the device by default (F-025-T02); the visual shifts (focus ring 3 px, body 14 px, breakpoint 768 px) are listed for the owner to accept or tune",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-007-T02",

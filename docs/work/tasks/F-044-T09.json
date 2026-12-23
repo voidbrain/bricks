@@ -8,7 +8,8 @@
   "acceptance": [
     "Needed by NERV F-216-T09 (approved by the owner on 2026-12-22): the reason of a result is in the cell's hover and keyboard focus. Today `hint` is a mouse title and a hidden line for screen readers",
     "`tip` on a text cell makes it focusable and shows its `hint` in a tip on hover and focus, in the browser's top layer, so the table's scroll box never cuts it; it moves along when the page or the table scrolls; Escape and the row going away close it; the pointer can go on to it (WCAG 1.4.13). Without `tip` nothing changes",
-    "Failing tests first; every theme at 1440 and 390 px; axe; catalogue; changelog; style guide"
+    "Failing tests first; every theme at 1440 and 390 px; axe; catalogue; changelog; style guide",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

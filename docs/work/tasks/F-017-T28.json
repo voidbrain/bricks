@@ -9,7 +9,8 @@
     "Asked by 𖣂 NERV:F-205-T01 (owner 2026-12-11: Collapse all / Expand all fold groups, never hide results): the graph view folds an area into one head that keeps its steps counted, opens it again, and takes a consumer's fold-all / open-all; keyboard; Italian and English labels from the consumer; axe; a browser test committed failing first",
     "2026-12-15, implemented on branch queue/by-1215 (Queue BY, no PR yet; PR freeze): bx-work-graph graph view (queue and situation layouts) folds an area into one counted head (foldWorkGraphAreas: lines to the head once, none inside), [(foldedAreas)], an areaFolding bar of fold buttons, foldAll()/openAll() for a host's Collapse all / Expand all, words areas/step/steps from labels (Italian in the unit test). Browser test committed failing first (6bb55bf0), now passing: click and Enter, Collapse all and Expand all count every step, axe in every theme. Not yet released.",
     "2026-12-15 adopted: queue/by-1215 also carries Queue BA, Queue BN (#419) and F-078-T01, F-079-T01, F-080-T01, so F-017-T28's four commits were cherry-picked onto main as branch feat/f017-t28-area-fold; the changelog line became the fragment changelog/unreleased/F-017-T28-work-graph-area-fold.md (B-064). Work-graph unit specs pass on it",
-    "2026-12-22, kept implemented (closing sweep): the code is not on main or in any release. #468 recorded the step only; the code is in draft PR #436, whose review of 2026-12-17 asked for changes"
+    "2026-12-22, kept implemented (closing sweep): the code is not on main or in any release. #468 recorded the step only; the code is in draft PR #436, whose review of 2026-12-17 asked for changes",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

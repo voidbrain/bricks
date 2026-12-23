@@ -10,7 +10,8 @@
     "A read-only board takes the height of its drawing at the width it is given, so the drawing is neither cut nor padded with empty space; at 390 px every pad label stays readable without sideways page scrolling. An editable board keeps its height unless the host asks",
     "The host gives the title's heading level (h2 to h6; h3 when it says nothing), the way other Bricks parts take one if they do",
     "A read-only board lets a finger scroll the page over it; an editable board keeps its own drag",
-    "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources"
+    "Approved by the owner 2026-12-22 in chat (\"yes\", passed on by the coordinating session): wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png (an invented toy build), kept in voidbrain/Blueprints docs/design/wiring/ with their page.json sources",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

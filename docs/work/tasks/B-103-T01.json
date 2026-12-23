@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A popover that is open at its first draw leaves the focus where it is; opening it later, by the button or by `[(open)]`, still moves the focus to the panel's first field",
-    "A unit test for each case; the first fails before the change; style guide and changelog"
+    "A unit test for each case; the first fails before the change; style guide and changelog",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [

@@ -8,7 +8,8 @@
   "acceptance": [
     "Asked by the owner on 2026-12-22 for NERV's coding jobs list (NERV F-216-T09): \"maybe an icon for state/result\". Today a cell has text and marks after it, a mark of four fixed states, or an icon with no visible word",
     "The text cell takes an optional icon (a bx-icon name) and a tone (ok, danger, warn, accent, muted), drawn before the text and hidden from screen readers; the word always stays and names and sorts the cell",
-    "Failing tests first; the icon has 3:1 against the table in every theme; axe; catalogue; CHANGELOG"
+    "Failing tests first; the icon has 3:1 against the table in every theme; axe; catalogue; CHANGELOG",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
