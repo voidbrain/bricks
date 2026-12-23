@@ -4,10 +4,11 @@
   "parent": "B-084",
   "title": "A theme loop in a helper that a test calls is refused too",
   "goal": "A theme loop in a helper that a test calls is refused too",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Review of B-084-T22 (#640): tools/theme-loops.mjs reads the test's own body only, so a loop over the themes in a function of the same file that a test on the whole page calls goes unseen",
-    "Such a call is refused with the test's line and title; a helper that no whole-page test calls is not. A failing test first"
+    "Such a call is refused with the test's line and title; a helper that no whole-page test calls is not. A failing test first",
+    "2026-12-23, closed (closing sweep): #642 merged on green CI; tests, CI or documentation only, so it needs no published release"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "areas": [
@@ -40,6 +41,10 @@
     {
       "pr": 642,
       "note": "recorded"
+    },
+    {
+      "pr": 645,
+      "note": "closing sweep 2026-12-23"
     }
   ]
 }

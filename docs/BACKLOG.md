@@ -1,9 +1,9 @@
 # <a id="top"></a>bricks backlog
 
-Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 241.5 h agent + 0.25 h owner across 167 open steps of 38 features and 29 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 229.75 h agent + 0.25 h owner across 153 open steps of 36 features and 27 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -435,47 +435,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-114"></a>[🐞 B-114](#top)
-
-**A next build that a project pins is deleted after ten newer builds**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-114-T01 — The prune step keeps every next build younger than 14 days (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-23, 01:35: the build of main at 74555fb pushed next-054ae9a out of the newest 10, about ten hours after it was made. 𖣂 NERV's main pinned it, so npm ci failed with a 404 on every machine without the file in its cache, in all of its PRs. The coordinator session put the release back by hand from a cached file whose hash equals NERV's lock file. |
-| **Reproduce** | Pin the oldest next build, merge one change to main here, run npm ci in the consumer with an empty cache: 404. |
-| **Check** | The prune step deletes no next build published less than 14 days ago, and keeps the newest 10 whatever their age. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-114-t01"></a>B-114-T01 — The prune step keeps every next build younger than 14 days (failing test first) | — | 0 h | 1 h | Implemented; verification pending | adoption | [PR #634](https://github.com/voidbrain/bricks/pull/634) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-114.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-114-T01: [PR #634](https://github.com/voidbrain/bricks/pull/634) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
-
-</details>
-
----
-
 ### <a id="b-056"></a>[🐞 B-056](#top)
 
 **bx-river 0.32.0 takes about twice as long as 0.31.0 to draw NERV's River (line routing)**
@@ -584,47 +543,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-07 |
 | Verification | Pending |
 | Reviewed | 2026-12-07 |
-
-</details>
-
----
-
-### <a id="f-092"></a>[✨ F-092](#top)
-
-**Reconcile Harness 14.14.0 (from 14.9.1)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | [F-093-T01](#f-093-t01) | 🤖 | — | — |
-
-💻 **→** Next: F-092-T01 — Copy the changed files from v14.14.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 🦺 Harness 14.14.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps, a sweep that loses no commit. Bricks is on 14.9.1. |
-| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.1. |
-| **Check** | check-harness --strict matches v14.14.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-092-t01"></a>F-092-T01 — Copy the changed files from v14.14.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | — | [F-093-T01](#f-093-t01) | maintenance | [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-092.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-092-T01: [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -2039,6 +1957,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-040"></a>[✨ F-040](#top)
+
+**Reconcile Bricks with project-harness v12.4.0, and bring the backlog ledger up to main**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-040-T02 — Bring the backlog ledger up to main: every merged PR named (Planned).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-D): `check:freshness` says Bricks sits on template v10.27.0 while v12.4.0 is out (34 copied or adapted files flagged, AGENTS.md and BACKLOG-RULES.md among them), and the ledger is behind main by 141 merged PRs (#208 back). The open code-scanning alert #1 (js/regex-injection, `tools/work-usage.mjs:975`, a copied tool) is the template's 🦺 project-harness:B-142, so it closes with the copied fix. Bricks has no `new.mjs` yet: records are written by hand. |
+| **Reproduce** | `npm run check:freshness` in Bricks. |
+| **Check** | `F-040-T01`: copied files match v12.4.0, adapted files reconciled by hand from the template diff, `.harness.json` names v12.4.0, `check:freshness` lists no template drift. `F-040-T02`: the ledger names every merged PR (`npm run reconcile:draft`), `check:freshness` reports no merged PR missing. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 1 h | Planned | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
+| 🟢 Small | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-040-t01"></a>F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it | 3 h | 0 h | Completed | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-040.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-09 |
+| Verification | Pending |
+| Reviewed | 2026-12-09 |
+
+</details>
+
+---
+
 ### <a id="f-044"></a>[✨ F-044](#top)
 
 **bx-data-table: a cell that starts with a colour square in an area's colour**
@@ -2894,48 +2861,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-040"></a>[✨ F-040](#top)
-
-**Reconcile Bricks with project-harness v12.4.0, and bring the backlog ledger up to main**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-09 full audit (docs/audits/2026-12-09-full.md, FD-D): `check:freshness` says Bricks sits on template v10.27.0 while v12.4.0 is out (34 copied or adapted files flagged, AGENTS.md and BACKLOG-RULES.md among them), and the ledger is behind main by 141 merged PRs (#208 back). The open code-scanning alert #1 (js/regex-injection, `tools/work-usage.mjs:975`, a copied tool) is the template's 🦺 project-harness:B-142, so it closes with the copied fix. Bricks has no `new.mjs` yet: records are written by hand. |
-| **Reproduce** | `npm run check:freshness` in Bricks. |
-| **Check** | `F-040-T01`: copied files match v12.4.0, adapted files reconciled by hand from the template diff, `.harness.json` names v12.4.0, `check:freshness` lists no template drift. `F-040-T02`: the ledger names every merged PR (`npm run reconcile:draft`), `check:freshness` reports no merged PR missing. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — The UI baseline (project-harness F-139-T04) once a harness release carries it | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-040-T02](#f-040-t02) | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded |
-| 🟢 Small | <a id="f-040-t02"></a>F-040-T02 — Bring the backlog ledger up to main: every merged PR named | 1 h | 0 h | 1 h | Planned | [F-040-T01](#f-040-t01) | — | maintenance | [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-040.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-040-T01: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit; [PR #217](https://github.com/voidbrain/bricks/pull/217) recorded; [PR #322](https://github.com/voidbrain/bricks/pull/322) 2026-12-13 gap review proposals 4; [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded · F-040-T02: [PR #210](https://github.com/voidbrain/bricks/pull/210) recorded by the full audit. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-09 |
-| Verification | Pending |
-| Reviewed | 2026-12-09 |
-
-</details>
-
----
-
 ### <a id="f-050"></a>[✨ F-050](#top)
 
 **bx-trace: a run's steps as a tree and a waterfall**
@@ -3202,7 +3127,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟣 Very large | 15.75 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 10.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-084-T04 — Measure the catalogue shard CI median from a CI report and count ten train runs within budget (Planned).
 
@@ -3214,29 +3139,20 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-084-t04"></a>B-084-T04 — Measure the catalogue shard CI median from a CI report and count ten train runs within budget | — | 0 h | 0.5 h | Planned | — | — | maintenance | [PR #597](https://github.com/voidbrain/bricks/pull/597) recorded |
-| 🟢 Small | <a id="b-084-t06"></a>B-084-T06 — 🤔 Owner decision: run fewer browser tests per PR (by what changed), drop repeated theme checks, deal the shards evenly | — | 0 h | 0.25 h | Planned | — | — | maintenance | [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded |
-| 🟢 Small | <a id="b-084-t07"></a>B-084-T07 — Records and docs PRs run no browser job; main skips a tree its train or PR passed in full; trains run everything | — | 0 h | 0 h | Implemented; verification pending | — | [B-084-T08](#b-084-t08), [B-084-T10](#b-084-t10) | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
-| 🟡 Medium | <a id="b-084-t09"></a>B-084-T09 — Drop the repeated theme checks listed in B-084-T06, nothing more | — | 0 h | 1.5 h | Planned | — | — | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
-| 🟢 Small | <a id="b-084-t14"></a>B-084-T14 — The batch band and river Next band browser tests open one theme per page | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded |
-| 🟢 Small | <a id="b-084-t15"></a>B-084-T15 — The river queue status browser test runs one width per page | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
-| 🟢 Small | <a id="b-084-t16"></a>B-084-T16 — The board route unit tests have room under coverage | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
-| 🟢 Small | <a id="b-084-t17"></a>B-084-T17 — The browser tests over half their limit open one theme per page | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded |
-| 🟢 Small | <a id="b-084-t18"></a>B-084-T18 — CI says when a browser or unit test takes more than half its limit | — | 0 h | 1 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded |
-| 🟡 Medium | <a id="b-084-t19"></a>B-084-T19 — No browser test waits on the whole catalogue page for something that appears later | — | 0 h | 1.5 h | Ready | — | — | library | — |
-| 🟢 Small | <a id="b-084-t20"></a>B-084-T20 — A spec file on fake time gives the next one its frames back | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded |
-| 🟢 Small | <a id="b-084-t21"></a>B-084-T21 — The treemap size test opens one theme and reads both sizes at once | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded |
-| 🟡 Medium | <a id="b-084-t22"></a>B-084-T22 — No browser test goes through the themes on the whole catalogue page | — | 0 h | 2 h | Implemented; verification pending | — | — | library | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded |
-| 🟢 Small | <a id="b-084-t23"></a>B-084-T23 — A theme loop in a helper that a test calls is refused too | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🟢 Small | <a id="b-084-t25"></a>B-084-T25 — The browser tests at 45 to 67 s open one theme per page | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded |
-| 🟢 Small | <a id="b-084-t26"></a>B-084-T26 — Compare a test's time with a week of its own times | — | 0 h | 1 h | Planned | — | — | library | [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded |
-| 🟡 Medium | <a id="b-084-t08"></a>B-084-T08 — Component PRs run the browser tests of what they change and of what uses it, through the shared planner | — | 0 h | 3 h | Planned | [B-084-T07](#b-084-t07) | — | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
-| 🟢 Small | <a id="b-084-t10"></a>B-084-T10 — Deal the catalogue's browser tests in turn over the seven shards | — | 0 h | 1 h | Planned | [B-084-T07](#b-084-t07) | — | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 25 steps recorded) | 15.75 h | 7 of 25 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-084-t04"></a>B-084-T04 — Measure the catalogue shard CI median from a CI report and count ten train runs within budget | — | 0 h | 0.5 h | Planned | maintenance | [PR #597](https://github.com/voidbrain/bricks/pull/597) recorded |
+| 🟢 Small | <a id="b-084-t06"></a>B-084-T06 — 🤔 Owner decision: run fewer browser tests per PR (by what changed), drop repeated theme checks, deal the shards evenly | — | 0 h | 0.25 h | Planned | maintenance | [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded |
+| 🟡 Medium | <a id="b-084-t08"></a>B-084-T08 — Component PRs run the browser tests of what they change and of what uses it, through the shared planner | — | 0 h | 3 h | Planned | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
+| 🟡 Medium | <a id="b-084-t09"></a>B-084-T09 — Drop the repeated theme checks listed in B-084-T06, nothing more | — | 0 h | 1.5 h | Planned | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
+| 🟢 Small | <a id="b-084-t10"></a>B-084-T10 — Deal the catalogue's browser tests in turn over the seven shards | — | 0 h | 1 h | Planned | maintenance | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded |
+| 🟢 Small | <a id="b-084-t18"></a>B-084-T18 — CI says when a browser or unit test takes more than half its limit | — | 0 h | 1 h | Implemented; verification pending | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded |
+| 🟡 Medium | <a id="b-084-t19"></a>B-084-T19 — No browser test waits on the whole catalogue page for something that appears later | — | 0 h | 1.5 h | Ready | library | — |
+| 🟢 Small | <a id="b-084-t25"></a>B-084-T25 — The browser tests at 45 to 67 s open one theme per page | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded |
+| 🟢 Small | <a id="b-084-t26"></a>B-084-T26 — Compare a test's time with a week of its own times | — | 0 h | 1 h | Planned | library | [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 25 steps recorded) | 10.25 h | 16 of 25 completed | | |
 
-<details><summary>Done steps (7)</summary>
+<details><summary>Done steps (16)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -3244,9 +3160,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="b-084-t02"></a>B-084-T02 — Catalogue loads one theme per test: ?theme= renders only that section; per-theme tests and the axe batches use it | — | 0 h | Completed | [PR #518](https://github.com/voidbrain/bricks/pull/518) ?theme= in the catalogue; 517 of 644 catalogue tests open one theme; [PR #522](https://github.com/voidbrain/bricks/pull/522) derived closing 2026-12-19 |
 | — | <a id="b-084-t03"></a>B-084-T03 — Close the review notes of #518: a guard for @one-theme tests, the variant overflow check, the swipe axe message, the median | — | 0 h | Completed | [PR #520](https://github.com/voidbrain/bricks/pull/520) recorded; [PR #524](https://github.com/voidbrain/bricks/pull/524) items 1-3; item 4 (CI median) open; [PR #551](https://github.com/voidbrain/bricks/pull/551) derived closing 2026-12-20 |
 | — | <a id="b-084-t05"></a>B-084-T05 — F-051-T01's bx-toolbar browser test opens one theme per page | — | 0 h | Completed | [PR #599](https://github.com/voidbrain/bricks/pull/599) recorded; [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 |
+| — | <a id="b-084-t07"></a>B-084-T07 — Records and docs PRs run no browser job; main skips a tree its train or PR passed in full; trains run everything | — | 0 h | Completed | [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
 | — | <a id="b-084-t11"></a>B-084-T11 — F-033-T08's river flow browser test opens one theme per page | — | 0 h | Completed | [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 |
 | — | <a id="b-084-t12"></a>B-084-T12 — The accessibility test of the page around the theme sections runs in two parts | — | 0 h | Completed | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 |
 | — | <a id="b-084-t13"></a>B-084-T13 — The table's group row browser tests open one theme per page | — | 0 h | Completed | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 |
+| — | <a id="b-084-t14"></a>B-084-T14 — The batch band and river Next band browser tests open one theme per page | — | 0 h | Completed | [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t15"></a>B-084-T15 — The river queue status browser test runs one width per page | — | 0 h | Completed | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t16"></a>B-084-T16 — The board route unit tests have room under coverage | — | 0 h | Completed | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t17"></a>B-084-T17 — The browser tests over half their limit open one theme per page | — | 0 h | Completed | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t20"></a>B-084-T20 — A spec file on fake time gives the next one its frames back | — | 0 h | Completed | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t21"></a>B-084-T21 — The treemap size test opens one theme and reads both sizes at once | — | 0 h | Completed | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t22"></a>B-084-T22 — No browser test goes through the themes on the whole catalogue page | — | 0 h | Completed | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
+| — | <a id="b-084-t23"></a>B-084-T23 — A theme loop in a helper that a test calls is refused too | — | 0 h | Completed | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 |
 
 </details>
 
@@ -3257,7 +3182,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-084-T01: [PR #516](https://github.com/voidbrain/bricks/pull/516) recorded; [PR #518](https://github.com/voidbrain/bricks/pull/518) axe batched in the calendar tests; cause measured; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · B-084-T02: [PR #518](https://github.com/voidbrain/bricks/pull/518) ?theme= in the catalogue; 517 of 644 catalogue tests open one theme; [PR #522](https://github.com/voidbrain/bricks/pull/522) derived closing 2026-12-19 · B-084-T03: [PR #520](https://github.com/voidbrain/bricks/pull/520) recorded; [PR #524](https://github.com/voidbrain/bricks/pull/524) items 1-3; item 4 (CI median) open; [PR #551](https://github.com/voidbrain/bricks/pull/551) derived closing 2026-12-20 · B-084-T04: [PR #597](https://github.com/voidbrain/bricks/pull/597) recorded · B-084-T05: [PR #599](https://github.com/voidbrain/bricks/pull/599) recorded; [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 · B-084-T06: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded · B-084-T07: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T08: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T09: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T10: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T11: [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 · B-084-T12: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 · B-084-T13: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 · B-084-T14: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded · B-084-T15: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · B-084-T16: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · B-084-T17: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded · B-084-T18: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded · B-084-T20: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded · B-084-T21: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded · B-084-T22: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded · B-084-T23: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · B-084-T25: [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded · B-084-T26: [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded. — |
+| PR / evidence | Steps: B-084-T01: [PR #516](https://github.com/voidbrain/bricks/pull/516) recorded; [PR #518](https://github.com/voidbrain/bricks/pull/518) axe batched in the calendar tests; cause measured; [PR #568](https://github.com/voidbrain/bricks/pull/568) closing sweep · B-084-T02: [PR #518](https://github.com/voidbrain/bricks/pull/518) ?theme= in the catalogue; 517 of 644 catalogue tests open one theme; [PR #522](https://github.com/voidbrain/bricks/pull/522) derived closing 2026-12-19 · B-084-T03: [PR #520](https://github.com/voidbrain/bricks/pull/520) recorded; [PR #524](https://github.com/voidbrain/bricks/pull/524) items 1-3; item 4 (CI median) open; [PR #551](https://github.com/voidbrain/bricks/pull/551) derived closing 2026-12-20 · B-084-T04: [PR #597](https://github.com/voidbrain/bricks/pull/597) recorded · B-084-T05: [PR #599](https://github.com/voidbrain/bricks/pull/599) recorded; [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #611](https://github.com/voidbrain/bricks/pull/611) closing sweep 2026-12-22 · B-084-T06: [PR #606](https://github.com/voidbrain/bricks/pull/606) recorded · B-084-T07: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T08: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T09: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T10: [PR #608](https://github.com/voidbrain/bricks/pull/608) recorded · B-084-T11: [PR #614](https://github.com/voidbrain/bricks/pull/614) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 · B-084-T12: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 · B-084-T13: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #631](https://github.com/voidbrain/bricks/pull/631) derived closing 2026-12-23 · B-084-T14: [PR #621](https://github.com/voidbrain/bricks/pull/621) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T15: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T16: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T17: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T18: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded · B-084-T20: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T21: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T22: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T23: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #645](https://github.com/voidbrain/bricks/pull/645) closing sweep 2026-12-23 · B-084-T25: [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded · B-084-T26: [PR #643](https://github.com/voidbrain/bricks/pull/643) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
@@ -5227,47 +5152,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-113"></a>[🐞 B-113](#top)
-
-**README describes blocks and the npm package as they are**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-113-T01 — README describes blocks and the npm package as they are (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | README.md names Hobo as a user (it has no dependency on Bricks; Clay and Blueprints do), says the blocks repository will be created later (it exists and publishes @voidbrain/web-push) and introduces the usage section with "once published on npm" (it is published). |
-| **Reproduce** | Read README.md beside the code, npm and the step records on origin/main (2026-12-23); compare with the package.json files of the projects and npm. |
-| **Check** | None of the three sentences is left; the documentation index test (npm run test:tools) passes. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-113-t01"></a>B-113-T01 — README describes blocks and the npm package as they are | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-113.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-113-T01: [PR #640](https://github.com/voidbrain/bricks/pull/640) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="b-116"></a>[🐞 B-116](#top)
 
 **A timeline row that wraps leaves its time alone under the icon**
@@ -6115,47 +5999,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-091-T01: [PR #622](https://github.com/voidbrain/bricks/pull/622) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-093"></a>[✨ F-093](#top)
-
-**A PR that changes only records skips every heavy CI step, not only the browser jobs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | [F-092-T01](#f-092-t01), `project-harness:F-164-T01` | — | 🤖 | — | — |
-
-💻 **→** Next: F-093-T01 — The records level of the verification planner in the verify job (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The browser jobs already skip on a records-only PR (B-084-T07), but the verify job still runs the unit tests, coverage, type check, both builds and the consumer test: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
-| **Reproduce** | Open a PR that changes only docs/work/**: verify runs every step. |
-| **Check** | A records-only PR skips the heavy steps of verify, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything in verify. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-093-t01"></a>F-093-T01 — The records level of the verification planner in the verify job | — | 0 h | 1 h | Implemented; verification pending | `project-harness:F-164-T01`, [F-092-T01](#f-092-t01) | — | maintenance | [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-093.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-093-T01: [PR #637](https://github.com/voidbrain/bricks/pull/637) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
