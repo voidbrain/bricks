@@ -75,6 +75,10 @@ import { CatalogueState } from '../catalogue-state';
         selectedRow="antenna"
       />
     </div>
+    <!-- F-044-T08: a word with an icon in a status colour; F-044-T09: its reason on hover and focus. -->
+    <div data-testid="table-runs-demo">
+      <bx-data-table [label]="'Test runs (' + key() + ')'" [columns]="s.runColumns" [rows]="s.runRows" />
+    </div>
     <div data-testid="table-records-demo">
       <bx-data-table
         [label]="'Records (' + key() + ')'"

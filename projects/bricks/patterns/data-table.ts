@@ -1,6 +1,19 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, model, output, signal, type TemplateRef } from '@angular/core';
-import { isIconName } from '@voidbrain/bricks/foundations';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+  type TemplateRef,
+} from '@angular/core';
+import { isIconName, type IconName } from '@voidbrain/bricks/foundations';
 import {
   AREA_COLOR_TOKEN,
   BxIcon,
@@ -88,12 +101,18 @@ export interface TableTextMark {
 /**
  * F-044-T05: text that keeps a longer form: `label` is the visible text (it sorts the cell unless the row's `sort`
  * says otherwise), `hint` the full form as its title and a visually hidden line, `marks` follow the text, each
- * named. Without a hint or marks it draws as a string cell does.
+ * named. Without a hint, marks or an icon it draws as a string cell does.
  */
 export interface TableTextCell {
   readonly kind: 'text';
   readonly label: string;
+  /** F-044-T08: an icon before the text, hidden from screen readers: the word says the same. */
+  readonly icon?: IconName;
+  /** The icon's status colour, muted by default. */
+  readonly tone?: 'ok' | 'danger' | 'warn' | 'accent' | 'muted';
   readonly hint?: string;
+  /** F-044-T09: the cell takes focus and shows its `hint` in a tip on hover and focus, instead of as its title. */
+  readonly tip?: boolean;
   readonly marks?: readonly TableTextMark[];
 }
 
@@ -176,10 +195,12 @@ function cellSortKey(cell: TableCell | undefined): string | number {
   return typeof cell === 'object' && cell.kind === 'meter' ? cell.value : cellSortText(cell);
 }
 
-/** The text of a cell that draws as a string: a string, or a text cell with no hint and no marks; else null. */
+/** The text of a cell that draws as a string: a string, or a text cell with no hint, marks or icon; else null. */
 function plainText(cell: TableCell | undefined): string | null {
   if (cell === undefined || typeof cell === 'string') return cell ?? '';
-  return cell.kind === 'text' && cell.hint === undefined && !cell.marks?.length ? cell.label : null;
+  return cell.kind === 'text' && cell.hint === undefined && !cell.marks?.length && !cell.icon
+    ? cell.label
+    : null;
 }
 
 function tokenColor(token: string | undefined): string | null {
@@ -279,7 +300,18 @@ function tokenColor(token: string | undefined): string | null {
                   @if (cell && typeof cell !== 'string' && plain === null) {
                     @switch (cell.kind) {
                       @case ('text') {
-                        <span class="bx-data-table-text-cell" [attr.title]="cell.hint ?? null">
+                        <span
+                          class="bx-data-table-text-cell"
+                          [attr.title]="cell.tip ? null : (cell.hint ?? null)"
+                          [attr.tabindex]="cell.tip && cell.hint ? 0 : null"
+                          (mouseenter)="openCellTip($event, cell)"
+                          (focus)="openCellTip($event, cell)"
+                          (mouseleave)="leaveCellTip($event)"
+                          (blur)="cellTip.set(null)"
+                        >
+                          @if (cell.icon) {
+                            <bx-icon [name]="cell.icon" [attr.data-tone]="cell.tone ?? 'muted'" />
+                          }
                           {{ cell.label }}
                           @if (cell.hint) {
                             <span class="bx-data-table-sr-only">{{ cell.hint }}</span>
@@ -446,6 +478,9 @@ function tokenColor(token: string | undefined): string | null {
         </tbody>
       </table>
     </div>
+    @if (cellTip(); as shown) {
+      <div class="bx-data-table-tip" popover="manual" aria-hidden="true" #tip (mouseleave)="leaveCellTip($event)">{{ shown.hint }}</div>
+    }
     <!-- F-044-T06: an icon head shows the icon alone; its label is read, and label and hint show in a tooltip. -->
     <ng-template #headLabel let-column>
       @if (column.icon) {
@@ -641,6 +676,42 @@ function tokenColor(token: string | undefined): string | null {
     .bx-data-table-text-mark {
       flex: none;
     }
+    .bx-data-table-text-cell bx-icon {
+      flex: none;
+      color: var(--bx-text-muted);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='ok'] {
+      color: var(--bx-ok);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='danger'] {
+      color: var(--bx-danger);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='warn'] {
+      color: var(--bx-warn);
+    }
+    .bx-data-table-text-cell bx-icon[data-tone='accent'] {
+      color: var(--bx-accent);
+    }
+    .bx-data-table-text-cell:focus-visible {
+      outline: var(--bx-focus-width) solid var(--bx-focus);
+      outline-offset: var(--bx-focus-offset);
+    }
+    /* F-044-T09: in the browser's top layer, so the table's scroll box never cuts it; drawn as an icon head's tip. */
+    .bx-data-table-tip {
+      position: fixed;
+      inset: auto;
+      box-sizing: border-box;
+      inline-size: max-content;
+      max-inline-size: min(22rem, calc(100vw - 2 * var(--bx-space-2)));
+      margin: 0;
+      padding: var(--bx-space-1) var(--bx-space-2);
+      border: var(--bx-line-width) solid var(--bx-border);
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-raised);
+      color: var(--bx-text);
+      font-size: var(--bx-font-size-sm);
+      overflow-wrap: anywhere;
+    }
     /* F-042-T02: a tone swatch before the icon, bordered as the area square so it keeps 3:1 on the surface. */
     .bx-data-table-icon-tone {
       flex: none;
@@ -804,11 +875,59 @@ export class BxDataTable {
 
   /** WCAG 1.4.13: Escape anywhere hides a shown tooltip without moving the pointer or focus; nothing else hears it. */
   protected hideTip(event: Event): void {
+    if (this.cellTip()) {
+      this.cellTip.set(null);
+      event.stopPropagation();
+      return;
+    }
     const open = this.tipOpen();
     if (open === null || this.tipHidden() === open) return;
     this.tipHidden.set(open);
     event.stopPropagation();
   }
+
+  /** F-044-T09: the text cell whose hint shows as a tip. */
+  protected readonly cellTip = signal<{ cell: HTMLElement; hint: string } | null>(null);
+  private readonly tip = viewChild<ElementRef<HTMLElement>>('tip');
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.sortedRows();
+      this.placeTip();
+    });
+    // Any scroll moves the cell: the page's, the table's, or a box's around it.
+    const move = () => this.placeTip();
+    document.addEventListener('scroll', move, { capture: true, passive: true });
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('scroll', move, true));
+  }
+
+  protected openCellTip(event: Event, cell: TableTextCell): void {
+    if (cell.tip && cell.hint)
+      this.cellTip.set({ cell: event.currentTarget as HTMLElement, hint: cell.hint });
+  }
+
+  /** The pointer may go from the cell to its tip and back; the focused cell keeps it. */
+  protected leaveCellTip(event: MouseEvent): void {
+    const to = event.relatedTarget as Node | null;
+    const cell = this.cellTip()?.cell;
+    if (cell?.contains(to) || this.tip()?.nativeElement.contains(to)) return;
+    if (cell !== document.activeElement) this.cellTip.set(null);
+  }
+
+  /** Under its cell, or above it where there is no room, inside the window; gone with its row. */
+  private placeTip(): void {
+    const cell = this.cellTip()?.cell;
+    const tip = this.tip()?.nativeElement;
+    if (!cell || !tip) return;
+    if (!cell.isConnected) return this.cellTip.set(null);
+    // Without the top layer (a test's page) it stands where it is.
+    if (tip.showPopover && !tip.matches(':popover-open')) tip.showPopover();
+    const at = cell.getBoundingClientRect();
+    const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+    tip.style.left = `${Math.max(4, Math.min(at.left, innerWidth - w - 4))}px`;
+    tip.style.top = `${at.bottom + h > innerHeight - 4 ? at.top - h : at.bottom}px`;
+  }
+
   protected readonly isIcon = isIconName;
   private readonly tableUid = `bx-dt-${++nextTableId}`;
   private panelTrigger: HTMLElement | null = null;
