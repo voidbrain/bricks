@@ -115,7 +115,7 @@
       "when": [
         "projects/bricks/contract/surface.ts"
       ],
-      "then": "The genUI contract changed: version 1 stays identical to NERV's shared/surface.ts; a change is a new version with its tests, a changelog fragment (changelog/unreleased/) and a note in each consumer's adoption record.",
+      "then": "The genUI contract changed: a new component id with its own schema stays version 1, a change to an existing schema or its validation is a new version; both come with tests, a changelog fragment (changelog/unreleased/) and a note in each consumer's adoption record.",
       "run": "npm test",
       "checked": "Validator unit tests in CI",
       "after": [
@@ -161,9 +161,9 @@
   "couplings": [],
   "outside": [
     {
-      "what": "NERV's genUI surface contract (voidbrain/nerv shared/surface.ts)",
+      "what": "NERV's use of the genUI surface contract (voidbrain/nerv imports @voidbrain/bricks/contract)",
       "affects": "contract/surface.ts version 1: component ids, schemas and validation",
-      "noticed": "By review when NERV changes its contract; NERV adoption (F-006) switches NERV to bricks"
+      "noticed": "By NERV's type check and tests when it takes a new Bricks version"
     }
   ],
   "pages": [

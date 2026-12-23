@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 232 h agent + 0.25 h owner across 154 open steps of 36 features and 28 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 232.25 h agent + 0.25 h owner across 155 open steps of 36 features and 29 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1903,6 +1903,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-119"></a>[🐞 B-119](#top)
+
+**Agent rules and the impact map describe Bricks and its consumers as they are on main**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-119-T01 — Agent rules and the impact map describe Bricks as it is on main (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The impact map says version 1 of the genUI contract must stay identical to a NERV file that is gone, against the rule that a new component id stays version 1; the rules also name the wrong Angular folder, leave out two consumers, make FPVBuddy wait for a finished upgrade and call the built F-003 parts planned. |
+| **Reproduce** | Read .harness.json (impact row surfaces, first outside entry), AGENTS.md (procedures and area tables) and docs/agents/areas.md at 3cd9f207 (prompt audit, 2026-12-23). |
+| **Check** | Each of these lines matches main and the consumers' package.json; the impact map page is built from the rows. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-119-t01"></a>B-119-T01 — Agent rules and the impact map describe Bricks as it is on main | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #648](https://github.com/voidbrain/bricks/pull/648) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-119.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-119-T01: [PR #648](https://github.com/voidbrain/bricks/pull/648) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
