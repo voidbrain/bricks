@@ -1,7 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { BxDataTable, type TableColumn, type TableRow, type TableSort } from './data-table';
+import {
+  BxDataTable,
+  type TableCell,
+  type TableColumn,
+  type TableRow,
+  type TableSort,
+} from './data-table';
 
 const COLUMNS: readonly TableColumn[] = [
   { id: 'name', label: 'Relay', sortable: true },
@@ -1001,6 +1007,157 @@ describe('BxDataTable text cell with a hint and marks (F-044-T05)', () => {
     fixture.detectChanges();
     // The hidden hint follows the label in the cell's text.
     expect(names()).toEqual(['late Dec', 'early Jan', 'mid Dec 14 Dec']);
+  });
+});
+
+describe('BxDataTable text cell with an icon and a tip (F-044-T08, F-044-T09)', () => {
+  const failed = {
+    kind: 'text',
+    label: 'Failed',
+    icon: 'error',
+    tone: 'danger',
+    hint: 'The build stops on a type error.',
+    tip: true,
+  } as const;
+  function setupCell(cell: TableCell) {
+    const all = setup();
+    all.fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'Relay', channel: cell, queue: '1' } },
+    ]);
+    all.fixture.detectChanges();
+    const text = () => all.el.querySelector<HTMLElement>('.bx-data-table-text-cell')!;
+    const tip = () => all.el.querySelector<HTMLElement>('.bx-data-table-tip');
+    const send = (event: Event) => {
+      text().dispatchEvent(event);
+      all.fixture.detectChanges();
+    };
+    return { ...all, text, tip, send };
+  }
+
+  it('draws the icon in its tone before the word, hidden from screen readers; the word stays', () => {
+    const { text } = setupCell({ kind: 'text', label: 'Failed', icon: 'error', tone: 'danger' });
+    const icon = text().firstElementChild!;
+    expect(icon.matches('bx-icon[data-tone="danger"]')).toBe(true);
+    expect(icon.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    expect(text().textContent!.trim()).toBe('Failed');
+    expect(text().hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('an icon with no tone is muted, and the cell sorts by its word', () => {
+    const { fixture, headerButton, names } = setup();
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: { kind: 'text', label: 'Stopped', icon: 'stop' } } },
+      { id: 'b', cells: { name: { kind: 'text', label: 'Finished', icon: 'check', tone: 'ok' } } },
+    ]);
+    fixture.detectChanges();
+    headerButton('Relay').click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Finished', 'Stopped']);
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('tbody tr:last-child bx-icon')!.getAttribute('data-tone')).toBe(
+      'muted',
+    );
+  });
+
+  it('a tip shows its hint on focus and on hover, in place of a title; the hidden line stays', () => {
+    const { text, tip, send } = setupCell(failed);
+    expect(text().hasAttribute('title')).toBe(false);
+    expect(text().getAttribute('tabindex')).toBe('0');
+    expect(text().querySelector('.bx-data-table-sr-only')!.textContent!.trim()).toBe(failed.hint);
+    expect(tip()).toBeNull();
+    send(new FocusEvent('focus'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+    expect(tip()!.getAttribute('aria-hidden')).toBe('true');
+    send(new FocusEvent('blur'));
+    expect(tip()).toBeNull();
+    send(new MouseEvent('mouseenter'));
+    expect(tip()).not.toBeNull();
+    // The pointer can go on to the tip itself (WCAG 1.4.13).
+    send(new MouseEvent('mouseleave', { relatedTarget: tip() }));
+    expect(tip()).not.toBeNull();
+    send(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+    expect(tip()).toBeNull();
+  });
+
+  it('an open tip says what its row says now, and closes when the row has no reason any more', () => {
+    const { fixture, tip, send } = setupCell(failed);
+    const now = (cell: TableCell) => {
+      fixture.componentInstance.rows.set([
+        { id: 'a', cells: { name: 'Relay', channel: cell, queue: '1' } },
+      ]);
+      fixture.detectChanges();
+    };
+    send(new FocusEvent('focus'));
+    now({ ...failed, hint: 'One test fails.' });
+    expect(tip()!.textContent!.trim()).toBe('One test fails.');
+    now({ kind: 'text', label: 'Finished', icon: 'check', tone: 'ok' });
+    expect(tip()).toBeNull();
+  });
+
+  /** Two rows with a reason each, and one with only an icon. */
+  const threeCells = () => {
+    const { fixture, el, tip } = setupCell(failed);
+    fixture.componentInstance.rows.set([
+      { id: 'a', cells: { name: 'Relay', channel: failed, queue: '1' } },
+      { id: 'b', cells: { name: 'Mast', channel: { ...failed, hint: 'No signal.' }, queue: '2' } },
+      {
+        id: 'c',
+        cells: {
+          name: 'Tent',
+          channel: { kind: 'text', label: 'Finished', icon: 'check', tone: 'ok' },
+          queue: '3',
+        },
+      },
+    ]);
+    fixture.detectChanges();
+    const [one, two, plain] = [...el.querySelectorAll<HTMLElement>('.bx-data-table-text-cell')];
+    const send = (to: HTMLElement, event: Event) => {
+      to.dispatchEvent(event);
+      fixture.detectChanges();
+    };
+    return { one, two, plain, tip, send };
+  };
+
+  it('a pointer resting on a cell with no reason leaves the focused cell its tip', () => {
+    const { one, two, plain, tip, send } = threeCells();
+    send(one!, new FocusEvent('focus'));
+    send(plain!, new MouseEvent('mouseenter'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+    send(one!, new FocusEvent('blur'));
+    expect(tip()).toBeNull();
+    send(two!, new FocusEvent('focus'));
+    expect(tip()!.textContent!.trim()).toBe('No signal.');
+  });
+
+  it('the cell reached last shows its tip, by pointer or by focus', () => {
+    const { one, two, tip, send } = threeCells();
+    send(one!, new MouseEvent('mouseenter'));
+    send(two!, new FocusEvent('focus'));
+    expect(tip()!.textContent!.trim()).toBe('No signal.');
+    send(two!, new FocusEvent('blur'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+  });
+
+  it("when the pointer leaves, the focused cell's tip is back", () => {
+    const { one, two, tip, send } = threeCells();
+    send(two!, new FocusEvent('focus'));
+    send(one!, new MouseEvent('mouseenter'));
+    expect(tip()!.textContent!.trim()).toBe(failed.hint);
+    send(one!, new MouseEvent('mouseleave', { relatedTarget: document.body }));
+    expect(tip()!.textContent!.trim()).toBe('No signal.');
+  });
+
+  it('Escape anywhere and the row going away each close the tip', () => {
+    const { fixture, tip, send } = setupCell(failed);
+    send(new FocusEvent('focus'));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(tip()).toBeNull();
+    send(new FocusEvent('focus'));
+    fixture.componentInstance.rows.set([]);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(tip()).toBeNull();
   });
 });
 
