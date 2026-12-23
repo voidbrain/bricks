@@ -192,6 +192,22 @@ describe('bx-timeline that follows a live job (F-058-T02)', () => {
     expect(latest()).not.toBeNull();
   });
 
+  it('goes on following when a new action joins the run the reader opened', () => {
+    const { add, row, open, list, atEnd, latest, scroll } = setup();
+    add(NEXT, { ...NEXT, id: '8' });
+    open('6');
+    scroll(list.scrollHeight);
+    vi.advanceTimersByTime(1000);
+    let height = 100;
+    row('6').getBoundingClientRect = () => ({ top: 0, width: 300, height }) as DOMRect;
+    add({ ...NEXT, id: '9' });
+    height = 140;
+    resized();
+    expect(row('9')).not.toBeNull();
+    expect(atEnd()).toBe(true);
+    expect(latest()).toBeNull();
+  });
+
   it('goes back to following when a click in the list opened nothing', () => {
     const { list, atEnd, grow } = setup();
     list.click();
