@@ -246,7 +246,7 @@ jobs:
         run: npm run build
 
       - name: Browser for the axe suite
-        # B-096-T03: river-past-scroll.spec.ts, among the other spec files, also runs in WebKit (Safari, iPhone).
+        # B-096-T03: the river's past, among the other spec files, is also tested in WebKit (Safari, iPhone).
         run: npx playwright install --with-deps chromium ${{ matrix.part == 'other' && 'webkit' || '' }}
 
       - name: Browser suite (axe in every theme, tokens, keyboard, 320 px), part ${{ matrix.part }}

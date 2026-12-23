@@ -582,9 +582,13 @@ export function riverAllLinks(
   return [...follows, ...needs];
 }
 
-/** B-096-T03: how long nothing scrolls before a waiting step is taken, and how long after it WebKit may lose it, in ms. */
+/**
+ * B-096-T03, in ms: how long nothing scrolls before a waiting step is taken, how long after an arrival a scroll that
+ * began meanwhile shows, and how long after the step WebKit may lose it.
+ */
 const QUIET = 200;
-const LOST = 250;
+const ARRIVED = 100;
+const LOST = 120;
 
 /**
  * The batch river (F-033-T02; NERV's batch river, layout A): time runs downward through the zones past, running,
@@ -730,7 +734,7 @@ const LOST = 250;
         tabindex="0"
         [attr.aria-label]="words().river"
         [attr.data-panning]="panning() ? '' : null"
-        (scroll)="scrolled()"
+        (scroll)="scrolled($event)"
         (click)="acted($event)"
         #scrollArea
         (pointerdown)="panStart($event)"
@@ -2944,7 +2948,7 @@ export class BxRiver {
     effect((onCleanup) => {
       const area = this.scrollArea()?.nativeElement;
       if (!area || !this.waits) return;
-      const kinds = ['wheel', 'touchstart', 'touchend', 'touchcancel'];
+      const kinds = ['wheel', 'keydown', 'touchstart', 'touchend', 'touchcancel'];
       for (const kind of kinds) area.addEventListener(kind, this.stir, { passive: true });
       onCleanup(() => {
         for (const kind of kinds) area.removeEventListener(kind, this.stir);
@@ -3033,6 +3037,8 @@ export class BxRiver {
   private place: {
     readonly marks: readonly (readonly [Element, number])[];
     readonly height: number;
+    /** The area was scrolled to its end. */
+    readonly end: boolean;
   } | null = null;
   private held = 0;
   private rest = 0;
@@ -3059,6 +3065,7 @@ export class BxRiver {
     this.place = {
       marks: marks.map((el) => [el, el.getBoundingClientRect().top - origin]),
       height,
+      end: area.scrollTop + area.clientHeight >= area.scrollHeight - 1,
     };
     this.held = area.scrollTop;
     this.starting = null;
@@ -3086,7 +3093,11 @@ export class BxRiver {
     const moved = Math.abs(by) >= 0.5;
     const { paddingBlockStart, paddingBlockEnd, blockSize } = area.style;
     // Content that got shorter: the browser has already scrolled back by what was missing.
-    const cut = height < this.place!.height - 0.5 && area.scrollTop < this.held - 0.5;
+    // B-096-T03: WebKit also does so when it is shorter only while a render swaps its rows; no scroll of the reader's.
+    const cut =
+      area.scrollTop < this.held - 0.5 &&
+      (height < this.place!.height - 0.5 ||
+        (this.waits && this.place!.end && performance.now() > this.until));
     if (moved || cut || paddingBlockStart || paddingBlockEnd || blockSize) {
       let to = (cut ? this.held : area.scrollTop) - this.spareAbove(area) + (moved ? by : 0);
       // All the reader looked at has gone, and too little is left above to hold their place: the now line comes back
@@ -3141,11 +3152,12 @@ export class BxRiver {
    * B-096-T03: WebKit (Safari, and every browser on an iPhone) scrolls on a thread of its own: a scroll position set
    * while the reader scrolls loses their step, or is lost itself and throws them far up. There the river first moves
    * in its area by a margin, with the scroll position and the height to scroll as they were; the step follows once
-   * nothing has scrolled for `QUIET` ms and no finger is down. Until then the top of what arrived is out of reach.
+   * nothing has scrolled for a moment and no finger is down. Until then the top of what arrived is out of reach.
    */
   private readonly waits = 'GestureEvent' in globalThis;
   private touched = false;
   private quiet: ReturnType<typeof setTimeout> | undefined;
+  private until = 0;
   /** The last step taken at rest: WebKit may still lose it to a scroll that began in the same moment. */
   private step: { readonly from: number; readonly to: number; readonly at: number } | null = null;
 
@@ -3157,11 +3169,12 @@ export class BxRiver {
   private readonly stir = (event?: Event): void => {
     if (event?.type.startsWith('touch')) this.touched = !!(event as TouchEvent).touches.length;
     clearTimeout(this.quiet);
-    this.quiet = undefined;
+    const now = performance.now();
+    this.until = Math.max(this.until, now + (event ? QUIET : ARRIVED));
     const area = this.scrollArea()?.nativeElement;
     if (!area || this.touched) return;
     if (this.spareAbove(area) === Math.max(0, -this.inRiver(area))) return;
-    this.quiet = setTimeout(() => this.takeStep(), QUIET);
+    this.quiet = setTimeout(() => this.takeStep(), this.until - now);
   };
 
   private takeStep(): void {
@@ -3197,7 +3210,7 @@ export class BxRiver {
     if (fit) {
       const frame = area.offsetHeight - area.clientHeight;
       const rest = Math.floor(height - top) + frame;
-      area.style.blockSize = top > 0 && rest > frame ? `${rest}px` : '';
+      area.style.blockSize = to > 0 && rest > frame ? `${rest}px` : '';
     }
     const below = Math.ceil(top + area.clientHeight - height - 0.5);
     area.style.paddingBlockEnd = below > 0 ? `${below}px` : '';
@@ -3210,7 +3223,7 @@ export class BxRiver {
     if (pressed) this.lookAt(pressed);
   }
 
-  protected scrolled(): void {
+  protected scrolled(event: Event): void {
     const area = this.scrollArea()?.nativeElement;
     if (area && Math.abs(area.scrollTop - this.held) >= 1) {
       this.rest = 0;
@@ -3228,7 +3241,7 @@ export class BxRiver {
       else if (to >= 0 && (paddingBlockStart || paddingBlockEnd || blockSize))
         this.settle(to, !!blockSize);
       this.lookAt();
-      if (this.waits) this.stir();
+      if (this.waits) this.stir(event);
     }
     this.checkNow();
   }
@@ -3251,6 +3264,7 @@ export class BxRiver {
   /** B-054-T01: scrolls the now line into view; a host with its own Now button calls it. */
   toNow(): void {
     this.step = null;
+    this.until = performance.now() + QUIET;
     this.host.querySelector('.bx-rv-now')?.scrollIntoView?.({ block: 'center' });
   }
 

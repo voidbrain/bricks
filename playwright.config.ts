@@ -22,7 +22,9 @@ export default defineConfig({
       ? [
           {
             name: 'webkit',
-            testMatch: 'river-past-scroll.spec.ts',
+            testMatch: ['river-past.spec.ts', 'river-past-scroll.spec.ts'],
+            // Playwright's mouse drags do not pan the river in WebKit, before B-096-T03 too; a finger scrolls it natively.
+            grepInvert: /a drag under way/,
             use: { ...devices['Desktop Safari'] },
           },
         ]
