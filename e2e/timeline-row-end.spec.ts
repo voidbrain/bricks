@@ -23,3 +23,25 @@ test('B-116: where an action row wraps, its note and time go together, at the ro
   expect(rows.some((r) => r.wraps)).toBe(true);
   expect(rows.filter((r) => !r.together || !r.atEnd)).toEqual([]);
 });
+
+test('B-116: a long note with no spaces keeps its beginning, inside the row', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?theme=base');
+  const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-actions"]');
+  await demo.scrollIntoViewIfNeeded();
+  const seen = await demo
+    .locator('.bx-tl-row:has(.bx-tl-result)')
+    .first()
+    .evaluate((row) => {
+      const note = row.querySelector('.bx-tl-result')!;
+      note.textContent = 'a_long_name_'.repeat(8);
+      const [outer, inner, title] = [row, note, row.querySelector('.bx-tl-title')!].map((e) =>
+        e.getBoundingClientRect(),
+      );
+      return {
+        inside: inner!.left >= outer!.left && inner!.right <= outer!.right + 1,
+        belowTitle: inner!.top >= title!.bottom - 1,
+      };
+    });
+  expect(seen).toEqual({ inside: true, belowTitle: true });
+});
