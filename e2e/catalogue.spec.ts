@@ -1894,6 +1894,70 @@ test.describe('catalogue', () => {
         });
   });
 
+  // B-122 (the owner of 𖣂 NERV, 2026-12-23): an edge with gaps was read as a dashed state.
+  test("a step card's edge has no gaps, and each area pattern is its own, in every theme, mode and mono (B-122) @one-theme", async ({
+    page,
+  }) => {
+    await openTheme(page, 'variant');
+    const cards = page.locator(
+      '[data-testid="variant-preview"] [data-testid="step-card-edges"] .bx-sc',
+    );
+    await expect(cards).toHaveCount(6);
+    const looks = THEME_COMBINATIONS.filter(
+      ({ theme, accent }) => accent === VARIANT_DEFAULTS[theme].accent || accent === 'mono',
+    );
+    for (const { theme, mode, accent } of looks) {
+      const at = `${theme}·${mode}·${accent}`;
+      await page.selectOption('#variant-theme', theme);
+      await page.selectOption('#variant-mode', mode);
+      await page.selectOption('#variant-accent', accent);
+      await expect(cards.first()).toBeVisible();
+      const edges: string[][] = [];
+      for (const card of await cards.all()) {
+        await card.scrollIntoViewIfNeeded();
+        const box = (await card.boundingBox())!;
+        // The edge without its rounded ends, pixel by pixel, and the card beside it.
+        const clip = { x: Math.round(box.x), y: Math.round(box.y) + 14, width: 12, height: 24 };
+        const png = (await page.screenshot({ clip, scale: 'css' })).toString('base64');
+        edges.push(
+          await page.evaluate(async (data) => {
+            const img = new Image();
+            img.src = `data:image/png;base64,${data}`;
+            await img.decode();
+            const g = Object.assign(document.createElement('canvas'), {
+              width: 12,
+              height: 24,
+            }).getContext('2d')!;
+            g.drawImage(img, 0, 0);
+            const at = (x: number, y: number) => [...g.getImageData(x, y, 1, 1).data].slice(0, 3);
+            const card = at(10, 12);
+            const far = (c: number[]) => Math.max(...c.map((v, i) => Math.abs(v - card[i]!)));
+            const out: string[] = [];
+            for (let y = 0; y < 24; y++)
+              for (let x = 1; x < 7; x++) out.push(far(at(x, y)) < 24 ? 'gap' : String(at(x, y)));
+            return out;
+          }, png),
+        );
+      }
+      expect(
+        edges.map((e) => e.filter((c) => c === 'gap').length),
+        at,
+      ).toEqual([0, 0, 0, 0, 0, 0]);
+      // Each differs from each other in a tenth of its pixels at least.
+      const same = edges.flatMap((a, i) =>
+        edges.slice(i + 1).flatMap((b, j) => {
+          const share = a.filter((c, k) => c !== b[k]).length / a.length;
+          return share < 0.1 ? [`${i} and ${i + 1 + j}: ${share.toFixed(2)}`] : [];
+        }),
+      );
+      expect(same, at).toEqual([]);
+      const widths = await cards.evaluateAll((els) =>
+        els.map((el) => getComputedStyle(el).borderInlineStartWidth),
+      );
+      expect(new Set(widths), at).toEqual(new Set(['8px']));
+    }
+  });
+
   test('F-044-T08, F-044-T09: a word with an icon in a status colour, and its reason on hover and focus, in every theme @one-theme', async ({
     page,
   }) => {

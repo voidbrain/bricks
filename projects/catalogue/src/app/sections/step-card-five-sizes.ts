@@ -1,5 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { BxStepCard, type StepCardItem } from '@voidbrain/bricks/components';
+import {
+  BxStepCard,
+  WORK_GRAPH_AREA_PATTERNS,
+  type StepCardItem,
+} from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
@@ -33,6 +37,18 @@ import { CatalogueState } from '../catalogue-state';
         <bx-step-card size="row" [item]="it" (open)="s.stepCardEvent.set('open: ' + $event)" />
       }
     </div>
+    <h4>The edge: an area's colour and pattern</h4>
+    <div class="bx-stack bx-gap-2" data-testid="step-card-edges" style="max-inline-size: 300px">
+      @for (p of patterns; track p) {
+        <bx-step-card
+          size="row"
+          [twoLines]="true"
+          [item]="{ id: 'S-70', title: 'Pattern ' + p, stateWord: 'code · to do', areaLabel: 'Area: Garden · ' + p }"
+          [attr.data-edge-pattern]="p"
+          style="--bx-sc-edge: var(--bx-series-blue)"
+        />
+      }
+    </div>
     <h4>Long words in a 300 px column</h4>
     <div class="bx-stack bx-gap-2" data-testid="step-card-long" style="max-inline-size: 300px">
       @for (it of long; track it.id) {
@@ -52,6 +68,7 @@ import { CatalogueState } from '../catalogue-state';
 })
 export class CatStepCardFiveSizesSection {
   protected readonly s = inject(CatalogueState);
+  protected readonly patterns = WORK_GRAPH_AREA_PATTERNS;
   /** B-077-T01: the words longer than the card, English and Italian. */
   protected readonly long: readonly StepCardItem[] = [
     {
