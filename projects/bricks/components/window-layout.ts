@@ -745,7 +745,9 @@ export class BxWindowLayout {
       content.focus({ preventScroll: true });
       if (document.activeElement !== content) frame.focus({ preventScroll: true });
     }
-    this.entered(document.activeElement ?? frame, id);
+    // Behind a modal dialog no window can take the focus, so none is marked.
+    const now = document.activeElement;
+    if (now && frame.contains(now)) this.entered(now, id);
   }
 
   /** F-095-T02: when the window with the focus is gone, the next one gets it (its tab, under tabs), else the area. */
