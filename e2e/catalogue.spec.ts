@@ -954,15 +954,18 @@ test.describe('catalogue', () => {
       [demo.getByTestId('code-view-inline'), 'Relay change, inline (variant)'],
     ] as const) {
       await view.scrollIntoViewIfNeeded();
-      for (const width of ['900px', '400px', '900px']) {
+      // Monaco draws one column up to 900 px; the strip of change marks goes under 480 px.
+      for (const width of ['950px', '850px', '400px', '850px', '950px']) {
         await view.evaluate((el, w) => ((el as HTMLElement).style.inlineSize = w), width);
         await page.waitForTimeout(400);
-        for (const side of ['before', 'after'])
+        // Monaco hides the side before in one column, but it keeps its name for when it shows again.
+        for (const [side, name] of [
+          ['original', 'before'],
+          ['modified', 'after'],
+        ])
           await expect(
-            view.locator(
-              `[role=textbox][aria-label="${label}, ${side}"], textarea[aria-label="${label}, ${side}"]`,
-            ),
-            `${label} ${side} ${width}`,
+            view.locator(`.editor.${side} [aria-label^="${label}, ${name}"]`),
+            `${label} ${name} ${width}`,
           ).toHaveCount(1);
       }
     }
