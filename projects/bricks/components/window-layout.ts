@@ -252,12 +252,18 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
         }
       </bx-tabs>
     } @else {
-      <div class="bx-wl-area" role="group" [attr.aria-label]="label()">
+      <div
+        class="bx-wl-area"
+        role="group"
+        [class.bx-wl-dragging]="dragged() !== null"
+        [attr.aria-label]="label()"
+      >
         @for (w of windows(); track w.bxWindow()) {
           @if (rectOf(w.bxWindow()); as r) {
             <section
               class="bx-wl-window"
               tabindex="0"
+              [class.bx-wl-top]="dragged() === w.bxWindow()"
               [attr.aria-label]="w.bxWindowTitle()"
               [attr.data-window-id]="w.bxWindow()"
               [style.left.%]="r.x * 100"
@@ -307,6 +313,15 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       background: var(--bx-surface-raised);
       color: var(--bx-text);
       overflow: hidden;
+    }
+    /* B-108: while a drag runs each window keeps its content's layers to itself and the dragged one is on top. Only
+       then: a menu or popover open in a window at rest still shows above its neighbours. */
+    .bx-wl-dragging,
+    .bx-wl-dragging .bx-wl-window {
+      isolation: isolate;
+    }
+    .bx-wl-dragging .bx-wl-top {
+      z-index: 1;
     }
     .bx-wl-window:focus-visible {
       outline: var(--bx-focus-width) solid var(--bx-focus);
@@ -388,6 +403,8 @@ export class BxWindowLayout {
   /** The rectangles shown while a drag runs (fractions); the layout itself changes on the drop. */
   private readonly live = linkedSignal<readonly WindowRect[]>(() => this.layout());
   private drag: Drag | null = null;
+  /** The window being moved or resized; it shows above the others (B-108). */
+  protected readonly dragged = signal<string | null>(null);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   protected readonly narrow = computed(() => {
@@ -497,6 +514,7 @@ export class BxWindowLayout {
     ev.preventDefault();
     (ev.target as Element).setPointerCapture?.(ev.pointerId);
     this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
+    this.dragged.set(id);
   }
 
   private dragTo(ev: PointerEvent): void {
@@ -517,6 +535,7 @@ export class BxWindowLayout {
     const d = this.drag;
     if (!d) return;
     this.drag = null;
+    this.dragged.set(null);
     const rects = this.apply(
       d.start,
       d.id,

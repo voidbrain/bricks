@@ -9,6 +9,8 @@ export interface DependencyLine {
   readonly role?: 'needs' | 'waits' | null;
   /** In the hovered, focused or selected chain: the accent, thicker. */
   readonly lit?: boolean;
+  /** Another line is looked at: this one steps back (B-106). */
+  readonly quiet?: boolean;
   /** On the critical path: the accent, thickest. */
   readonly critical?: boolean;
   /** The host's kind of line, as `data-edge-kind`. */
@@ -75,7 +77,7 @@ let nextId = 0;
         </svg:marker>
       }
     </svg:defs>
-    @for (l of lines(); track $index) {
+    @for (l of lines(); track l.from + '>' + l.to + '>' + l.kind) {
       <svg:g
         class="bx-wg-line"
         part="line"
@@ -83,6 +85,7 @@ let nextId = 0;
         cursor="pointer"
         tabindex="0"
         [class.bx-dependency-lines-lit]="l.lit"
+        [class.bx-dependency-lines-quiet]="l.quiet"
         [attr.data-role]="l.role ?? null"
         [attr.data-line]="l.from + '->' + l.to"
         [attr.data-edge-kind]="l.kind ?? null"
@@ -113,12 +116,15 @@ let nextId = 0;
   `,
   styles: `
     .bx-wg-line:is(.bx-dependency-lines-lit, :hover, :focus-visible) .bx-wg-edge {
-      stroke: var(--bx-accent);
+      stroke: var(--bx-dependency-line-lit-color, var(--bx-accent));
       stroke-width: 2.5;
+    }
+    .bx-wg-line.bx-dependency-lines-quiet:not(:hover, :focus-visible) {
+      opacity: 0.25;
     }
     .bx-wg-edge {
       fill: none;
-      stroke: var(--bx-border);
+      stroke: var(--bx-dependency-line-color, var(--bx-border));
       stroke-width: var(--bx-dependency-line-width, 1.5);
     }
     .bx-wg-edge.bx-dependency-lines-critical {
@@ -126,13 +132,13 @@ let nextId = 0;
       stroke-width: 3;
     }
     .bx-wg-arrow {
-      fill: var(--bx-border);
+      fill: var(--bx-dependency-line-color, var(--bx-border));
     }
     .bx-wg-arrow-crit {
-      fill: var(--bx-accent);
+      fill: var(--bx-dependency-line-lit-color, var(--bx-accent));
     }
     .bx-wg-line[data-role='waits'] .bx-wg-edge {
-      stroke-dasharray: 6 3;
+      stroke-dasharray: var(--bx-dependency-line-dash, 6 3);
     }
     .bx-wg-line[data-dashed] .bx-wg-edge {
       stroke-dasharray: 2 4;

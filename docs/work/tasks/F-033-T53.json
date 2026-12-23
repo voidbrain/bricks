@@ -4,10 +4,11 @@
   "parent": "F-033",
   "title": "bx-landing-board: a failed check's name links to its run",
   "goal": "bx-landing-board: a failed check's name links to its run",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failedChecks entry can be a name with an http or https href, which makes the name a link that opens a new tab, as the failed job in the river's Landing zone (for 𖣂 NERV:F-238-T04); any other address stays words. Spec failing first",
-    "2026-12-22: implemented; spec committed failing first (e1b10b58)."
+    "2026-12-22: implemented; spec committed failing first (e1b10b58).",
+    "2026-12-23, closed (derived closing, F-034-T02): #614 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-033-T50"
@@ -30,13 +31,17 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 614,
       "note": "recorded"
+    },
+    {
+      "pr": 631,
+      "note": "derived closing 2026-12-23"
     }
   ],
   "areas": [

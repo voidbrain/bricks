@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-107",
+  "kind": "bug",
+  "title": "bx-batch-band: on a card under 200 px the status covers the first digit of the count",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

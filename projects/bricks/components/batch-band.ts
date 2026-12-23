@@ -55,7 +55,8 @@ export interface BatchBandStep {
 
 /** F-033-T55: what came back to a batch (`fix`), or a step it took or left (`carry`), its words around `what`. */
 export interface BatchBandReturn {
-  readonly kind: 'fix' | 'carry';
+  /** `waits` (B-106): what the batch waits on, where a line has no room. */
+  readonly kind: 'fix' | 'carry' | 'waits';
   readonly before: string;
   readonly what: string;
   readonly after: string;
@@ -295,7 +296,10 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     <!-- F-033-T55: what came back to this batch, or went on from it. -->
     @for (n of returns(); track $index) {
       <p class="bx-bb-return" [class.bx-sr-only]="n.quiet" [attr.data-kind]="n.kind" [attr.title]="n.title">
-        <span aria-hidden="true">↩</span> {{ n.before }}
+        @if (n.kind !== 'waits') {
+          <span aria-hidden="true">↩</span>
+        }
+        {{ n.before }}
         @if (n.mark) {
           <span aria-hidden="true">{{ n.mark }}</span>&ngsp;
         }
@@ -396,6 +400,9 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     .bx-bb-return[data-kind='carry'] {
       color: var(--bx-warn);
+    }
+    .bx-bb-return[data-kind='waits'] {
+      color: var(--bx-text-muted);
     }
     /* F-033-T54: the Stack toggle at the end of the title line, which leaves it room (owner 2026-12-22). */
     .bx-bb-top:has(.bx-bb-stack-toggle) .bx-bb-head {
@@ -504,12 +511,14 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
     }
     /* In a narrow column the count and "3 h": the river's rail shows the start, the band's name says it all. */
     @container (max-width: 14.5rem) {
-      /* Clipped to the blank side of its first digit, not removed: the words drawn stay a part of the button's name,
+      /* Clipped to 2 px, not removed: the words drawn stay a part of the button's name,
          in its order (a box under 2 px counts as not drawn). */
       .bx-bb-time {
         flex: 0 0 2px;
         margin-inline-end: calc(-1 * var(--bx-space-1) - 2px);
         text-overflow: clip;
+        /* B-107: the 2 px stay blank, as the count stands on them. */
+        text-indent: 2px;
       }
       .bx-bb-hours [data-short]::before {
         content: attr(data-short);
@@ -532,9 +541,17 @@ const STATUS_TONE: Record<BatchBandStatus, BadgeTone & MeterTone> = {
       }
       .bx-bb-meta {
         flex-wrap: wrap;
-        gap: 3px;
+        gap: 2px;
         font-size: var(--bx-font-size-xs);
         block-size: 1lh;
+      }
+      /* B-107: its own 2 px and the gap above, no more. */
+      .bx-bb-time {
+        margin-inline-end: -4px;
+      }
+      /* B-106: a card gives 2 px to the lines beside it; ten hours still fit. */
+      .bx-bb-head > * + * {
+        margin-inline-start: -1px;
       }
       .bx-bb-head > bx-badge {
         --bx-badge-padding: 0 3px;

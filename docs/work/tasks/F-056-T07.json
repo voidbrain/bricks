@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-056-T07",
+  "parent": "F-056",
+  "title": "bx-floating-panel: docks inside its area",
+  "goal": "A small panel snaps to an edge of the panel it stands in, and comes loose again",
+  "status": "planned",
+  "acceptance": [
+    "Needed by 🏚️ OpenBando: request R5, its second half of its docs/agents/areas/bricks.md (openbando commit b3a77c99, openbando#362), for its 4 float boxes in the editor. No OpenBando step waits for it yet: openbando:F-059-T01 starts without it",
+    "First read how `app-float-box` (float-box.ts in openbando) docks today and write here which edges and what a docked box does to the content beside it; the points below are the least",
+    "A panel dragged near an edge of its area shows where it will dock and docks on release; dragged away, or by a key, it floats again at its earlier size",
+    "The page sets and reads the docked edge as it does place and size (F-056-T06)",
+    "Not a second bx-dock: that part (F-056-T05, Bricks#604) is one column of a page's panels. Share its drop place and handle where they fit",
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+  ],
+  "dependsOn": [
+    "F-056-T06"
+  ],
+  "resources": [
+    "projects/bricks/components/floating-panel.ts",
+    "projects/bricks/components/floating-panel.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 632,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

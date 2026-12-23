@@ -176,3 +176,155 @@ describe('BxMenu items change while open (B-063-T01)', () => {
     }
   });
 });
+
+@Component({
+  imports: [BxMenu],
+  template: `
+    @if (shown()) {
+      <bx-menu [items]="items()" [anchor]="own() ? mine : plain ? card : opener" [(open)]="open" />
+    }
+    <button #opener type="button" class="opener">Actions</button>
+    <button #mine type="button" class="mine" aria-expanded="true">Own state</button>
+    <article #card tabindex="0">A card</article>
+  `,
+})
+class AnchorHost {
+  readonly shown = signal(true);
+  readonly own = signal(false);
+  plain = false;
+  readonly open = signal(true);
+  readonly items = signal<MenuItem[]>([{ label: 'Move', value: 'move', disabled: true }]);
+}
+
+describe('BxMenu on its anchor (B-097-T01)', () => {
+  const mount = async (set: (h: AnchorHost) => void = () => {}) => {
+    const f = TestBed.createComponent(AnchorHost);
+    set(f.componentInstance);
+    document.body.append(f.nativeElement);
+    const settle = async () => {
+      f.detectChanges();
+      await f.whenStable();
+    };
+    await settle();
+    return { f, el: f.nativeElement as HTMLElement, settle };
+  };
+
+  it('takes its open state away from the button with it', async () => {
+    const { f, el, settle } = await mount();
+    const opener = el.querySelector('.opener')!;
+    expect(opener.getAttribute('aria-expanded')).toBe('true');
+    expect(opener.getAttribute('aria-haspopup')).toBe('menu');
+    f.componentInstance.shown.set(false);
+    await settle();
+    expect(opener.hasAttribute('aria-expanded')).toBe(false);
+    expect(opener.hasAttribute('aria-haspopup')).toBe(false);
+    el.remove();
+  });
+
+  it('leaves a button that says its own state, and an anchor that is no button, as they are', async () => {
+    const own = await mount((h) => h.own.set(true));
+    own.f.componentInstance.open.set(false);
+    await own.settle();
+    expect(own.el.querySelector('.mine')!.getAttribute('aria-expanded')).toBe('true');
+    own.el.remove();
+    const card = await mount((h) => (h.plain = true));
+    expect(card.el.querySelector('article')!.hasAttribute('aria-expanded')).toBe(false);
+    card.el.remove();
+  });
+
+  it('moves the focus from the menu to its first item that becomes enabled', async () => {
+    const { f, el, settle } = await mount();
+    expect(document.activeElement).toBe(el.querySelector('[role="menu"]'));
+    f.componentInstance.items.set([{ label: 'Move', value: 'move' }]);
+    await settle();
+    expect(document.activeElement).toBe(el.querySelector('[role="menuitem"]'));
+    el.remove();
+  });
+});
+
+@Component({
+  imports: [BxMenu],
+  template: `
+    <button #step type="button" class="step" aria-haspopup="dialog">Step</button>
+    <button #next type="button" class="next" aria-haspopup="dialog">Next step</button>
+    <article #card>
+      <button type="button" class="one">Open</button>
+      <button type="button" class="two" (click)="more.set(true)">More</button>
+    </article>
+    <button #both type="button" class="both">Both</button>
+    <bx-menu [items]="items" [anchor]="onNext() ? next : step" [(open)]="open" />
+    <bx-menu [items]="items" [anchor]="card" [(open)]="more" />
+    <bx-menu [items]="items" [anchor]="both" [(open)]="first" />
+    <bx-menu [items]="items" [anchor]="both" [(open)]="second" />
+  `,
+})
+class SharedHost {
+  readonly onNext = signal(false);
+  readonly open = signal(false);
+  readonly more = signal(false);
+  readonly first = signal(false);
+  readonly second = signal(false);
+  readonly items: MenuItem[] = [{ label: 'Move', value: 'move' }];
+}
+
+describe('BxMenu on buttons with another use (B-097-T01)', () => {
+  const mount = async () => {
+    const f = TestBed.createComponent(SharedHost);
+    document.body.append(f.nativeElement);
+    const settle = async () => {
+      f.detectChanges();
+      await f.whenStable();
+    };
+    await settle();
+    const said = (name: string) => {
+      const b = (f.nativeElement as HTMLElement).querySelector(name)!;
+      return [b.getAttribute('aria-haspopup'), b.getAttribute('aria-expanded')];
+    };
+    return { h: f.componentInstance, el: f.nativeElement as HTMLElement, settle, said };
+  };
+
+  it('leaves a button that opens a dialog as it is, also when the menu moves to another', async () => {
+    const { h, el, settle, said } = await mount();
+    for (const [open, onNext] of [
+      [true, false],
+      [true, true],
+      [false, true],
+    ] as const) {
+      h.open.set(open);
+      h.onNext.set(onNext);
+      await settle();
+      expect(said('.step')).toEqual(['dialog', null]);
+      expect(said('.next')).toEqual(['dialog', null]);
+    }
+    el.remove();
+  });
+
+  it('marks the button of a card that opened it, not the first one', async () => {
+    const { h, el, settle, said } = await mount();
+    const two = el.querySelector<HTMLButtonElement>('.two')!;
+    two.focus();
+    two.click();
+    await settle();
+    expect(said('.two')).toEqual(['menu', 'true']);
+    expect(said('.one')).toEqual([null, null]);
+    h.more.set(false);
+    await settle();
+    expect(said('.two')).toEqual(['menu', 'false']);
+    expect(said('.one')).toEqual([null, null]);
+    el.remove();
+  });
+
+  it('says open on a button while either of its two menus is', async () => {
+    const { h, el, settle, said } = await mount();
+    expect(said('.both')).toEqual(['menu', 'false']);
+    for (const menu of [h.first, h.second]) {
+      menu.set(true);
+      await settle();
+      expect(said('.both')).toEqual(['menu', 'true']);
+      menu.set(false);
+      await settle();
+      expect(said('.both')).toEqual(['menu', 'false']);
+    }
+    el.remove();
+  });
+});
