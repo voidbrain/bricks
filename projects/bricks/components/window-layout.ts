@@ -761,8 +761,9 @@ export class BxWindowLayout {
   private passOn(gone: string, before: readonly string[], asked?: Element): void {
     const at = document.activeElement;
     const modal = asked ?? modalOf(at);
-    // The page asked in a dialog that still stands: it gives the focus back to nothing once it closes.
-    if (modal?.isConnected && modal.getClientRects().length) {
+    // The page asked in a dialog that still stands: it gives the focus back to nothing once it closes. For a frame
+    // after that, its hidden button still counts as focused.
+    if (modal?.isConnected && (modal.getClientRects().length || modal.contains(at))) {
       requestAnimationFrame(() => this.host.isConnected && this.passOn(gone, before, modal));
       return;
     }
