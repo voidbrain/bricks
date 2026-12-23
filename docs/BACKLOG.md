@@ -3,7 +3,7 @@
 Current work ledger, reviewed 23 December 2026 against main `339c5ba5` ([log](archive/reconciliation-2026.md); closing sweep #645). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 236.75 h agent + 0.25 h owner across 161 open steps of 36 features and 31 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 230.25 h agent + 0.25 h owner across 155 open steps of 36 features and 30 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -3074,6 +3074,59 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-095"></a>[✨ F-095](#top)
+
+**bx-window-layout: snap lines while dragging, and a place in the title bar**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-095-T03 — bx-window-layout: a window maximizes, and minimizes to a small bar (Ready).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-22, from the drawing of 𖣂 NERV's Coding page (NERV:F-174): `bx-window-layout` (F-037-T02) snaps within 12 px, but nothing shows where; and its title bar takes only text (`bxWindowTitle`), so an agent's state, its last message and a close button have no place there. |
+| **Reproduce** | Read `projects/bricks/components/window-layout.ts` on main 8c2d2744; or drag a window in the catalogue's Window layout. |
+| **Check** | Every step's acceptance; NERV's Coding page beside the owner's pictures. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-095-t03"></a>F-095-T03 — bx-window-layout: a window maximizes, and minimizes to a small bar | — | 0 h | 2 h | Ready | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #654](https://github.com/voidbrain/bricks/pull/654) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 6 steps recorded) | 2 h | 5 of 6 completed | | |
+
+<details><summary>Done steps (5)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-095-t01"></a>F-095-T01 — bx-window-layout: snap lines while dragging | — | 0 h | Completed | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
+| — | <a id="f-095-t02"></a>F-095-T02 — bx-window-layout: a place at the end of the title bar for state and close | — | 0 h | Completed | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
+| — | <a id="f-095-t04"></a>F-095-T04 — bx-window-layout: the active window is clearly marked | — | 0 h | Completed | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
+| — | <a id="f-095-t05"></a>F-095-T05 — On a phone the window tabs are one line that scrolls | — | 0 h | Completed | [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
+| — | <a id="f-095-t06"></a>F-095-T06 — The page can bring a window to the front | — | 0 h | Completed | [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-095.md) · [Notes](work/notes/F-095/)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-095-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T03: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #654](https://github.com/voidbrain/bricks/pull/654) recorded · F-095-T04: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T05: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T06: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-090"></a>[✨ F-090](#top)
 
 **Wiring board: fits a phone and its drawing, draws wire kinds with a legend, and picks a wire in its own lane**
@@ -3108,52 +3161,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-090-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-090-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-090-T03: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-095"></a>[✨ F-095](#top)
-
-**bx-window-layout: snap lines while dragging, and a place in the title bar**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-095-T01 — bx-window-layout: snap lines while dragging (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 2026-12-22, from the drawing of 𖣂 NERV's Coding page (NERV:F-174): `bx-window-layout` (F-037-T02) snaps within 12 px, but nothing shows where; and its title bar takes only text (`bxWindowTitle`), so an agent's state, its last message and a close button have no place there. |
-| **Reproduce** | Read `projects/bricks/components/window-layout.ts` on main 8c2d2744; or drag a window in the catalogue's Window layout. |
-| **Check** | Every step's acceptance; NERV's Coding page beside the owner's pictures. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-095-t01"></a>F-095-T01 — bx-window-layout: snap lines while dragging | — | 0 h | 1.5 h | Implemented; verification pending | — | — | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
-| 🟡 Medium | <a id="f-095-t02"></a>F-095-T02 — bx-window-layout: a place at the end of the title bar for state and close | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-095-T03](#f-095-t03) | library | [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
-| 🟡 Medium | <a id="f-095-t04"></a>F-095-T04 — bx-window-layout: the active window is clearly marked | — | 0 h | 1.5 h | Implemented; verification pending | — | — | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
-| 🟢 Small | <a id="f-095-t05"></a>F-095-T05 — On a phone the window tabs are one line that scrolls | — | 0 h | 1 h | Implemented; verification pending | — | — | library | [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
-| 🟢 Small | <a id="f-095-t06"></a>F-095-T06 — The page can bring a window to the front | — | 0 h | 0.5 h | Implemented; verification pending | — | — | library | [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
-| 🟡 Medium | <a id="f-095-t03"></a>F-095-T03 — bx-window-layout: a window maximizes, and minimizes to a small bar | — | 0 h | 2 h | Planned | [F-095-T02](#f-095-t02) | — | library | [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded |
-| 🔴 Large | **Total** | — | 0 h (0 of 6 steps recorded) | 8 h | 0 of 6 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-095.md) · [Notes](work/notes/F-095/)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-095-T01: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T02: [PR #632](https://github.com/voidbrain/bricks/pull/632) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T03: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded · F-095-T04: [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded; [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T05: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded · F-095-T06: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -5228,47 +5235,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-116-T01: [PR #641](https://github.com/voidbrain/bricks/pull/641) recorded; [PR #642](https://github.com/voidbrain/bricks/pull/642) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
-
-</details>
-
----
-
-### <a id="b-117"></a>[🐞 B-117](#top)
-
-**bx-work-graph: in the Situation layout's Text view the move limits follow the tree, not the list**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-117-T01 — The move limits follow the list while it shows (failing test first) (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The text list stands in rank order, but the ends of 'Move earlier' and 'Move later' come from the situation tree's order: the first row cannot move later and the last still can. Found on 2026-12-23 in the review of F-017-T22 |
-| **Reproduce** | Four open steps ranked A, B, C, D and one line from D to A; layoutMode situation; press Text list: A cannot move later, B cannot move earlier, D can still move later |
-| **Check** | While the text list shows, only its first open row cannot move earlier and only its last open row cannot move later, in every layout; the drawn layouts are unchanged |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-117-t01"></a>B-117-T01 — The move limits follow the list while it shows (failing test first) | — | 0 h | 0.5 h | Implemented; verification pending | library | [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-117.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-117-T01: [PR #647](https://github.com/voidbrain/bricks/pull/647) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
