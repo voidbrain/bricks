@@ -907,13 +907,11 @@ test.describe('catalogue', () => {
       });
     expect(await hidden()).toBeGreaterThan(20);
     await view.locator('.editor.modified').hover();
-    // Monaco takes one wheel event, however long, as one short move.
-    await expect
-      .poll(async () => {
-        await page.mouse.wheel(120, 0);
-        return hidden();
-      })
-      .toBeLessThanOrEqual(0);
+    // Monaco takes one wheel event, however long, as one move of 50 px: twice as many as it needs, then the wait. Inside
+    // the poll its growing pauses left a slow machine no time for the last one (B-112-T05).
+    const events = 2 * Math.ceil((await hidden()) / 50);
+    for (let i = 0; i < events; i++) await page.mouse.wheel(120, 0);
+    await expect.poll(hidden).toBeLessThanOrEqual(0);
     expect((await look()).page).toBeLessThanOrEqual(0);
   });
 

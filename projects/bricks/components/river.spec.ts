@@ -1694,6 +1694,59 @@ describe('BxRiver lines after a live switch (B-052)', () => {
     }
   });
 
+  it('keeps the lines of two cards apart beside the words of the list (F-033-T61)', () => {
+    // One line of the picked batch, one of the batch under the pointer.
+    const steps = ['a2', 'b1'].map((id, i) => ({
+      id: `S-${i}`,
+      title: 'Step',
+      dependsOn: [id],
+    }));
+    const layout: Record<string, Box> = {
+      a2: [20, 0, 100, 40],
+      b1: [132, 0, 100, 40],
+      a3: [20, 60, 100, 40],
+      b2: [132, 60, 100, 40],
+      'S-0': [60, 200, 80, 20],
+      'S-1': [60, 230, 80, 20],
+      'S-2': [20, 260, 80, 20],
+      'S-3': [20, 290, 80, 20],
+    };
+    const mock = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.matches('.bx-rv')) return rect([0, 0, 900, 400]);
+      if (this.matches('.bx-rv-pool')) return rect([0, 180, 900, 140]);
+      if (this.matches('.bx-rv-pool-title')) return rect([0, 140, 438, 20]);
+      if (this.matches('.bx-rv-pool-head > :not(.bx-rv-pool-title)'))
+        return rect([700, 140, 200, 20]);
+      const id = this.getAttribute('data-batch-id') ?? this.getAttribute('data-pool-step');
+      return rect((id && layout[id]) || [0, 0, 0, 0]);
+    });
+    try {
+      const { fixture, el } = make({
+        selected: 'a2',
+        pool: [{ id: 'g', label: 'later', steps }],
+      });
+      fixture.detectChanges();
+      el.querySelector('[data-batch-id="b1"] button')!.dispatchEvent(
+        new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }),
+      );
+      fixture.detectChanges();
+      const passing = steps.map((s) => {
+        const d = el
+          .querySelector(`.bx-wg-line[data-line="${s.dependsOn[0]}->${s.id}"] .bx-wg-edge`)!
+          .getAttribute('d')!;
+        const p = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+        // The x of the run that passes the head's height.
+        return p.find((q, i) => p[i + 1] && q[1]! < 140 && p[i + 1]![1]! > 160)?.[0];
+      });
+      for (const x of passing) expect(x! > 438 && x! < 700, `at ${x}`).toBe(true);
+      expect(Math.abs(passing[0]! - passing[1]!)).toBeGreaterThanOrEqual(2);
+    } finally {
+      mock.mockRestore();
+    }
+  });
+
   it('routes the lines again on the new card boxes when the stacked look switches', () => {
     let layout: Record<string, Box> = {
       a2: [0, 0, 100, 40],

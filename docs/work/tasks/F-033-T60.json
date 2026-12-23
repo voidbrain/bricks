@@ -40,6 +40,12 @@
       "pr": 659,
       "train": 660,
       "commit": "82d7ca954b21e517833992fafdff71d7148a45c4"
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Correction: the entry for #659 is wrong here, copied from F-033-T59. This step landed with #661.",
+      "pr": 661,
+      "commit": "7798c895faa09f978f3504ff9883cce68b9d2254"
     }
   ],
   "validation": [
