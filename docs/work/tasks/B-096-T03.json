@@ -7,11 +7,11 @@
   "status": "implemented",
   "acceptance": [
     "Found by the review of NERV #2573, in WebKit only: with one wheel step as 120 trains arrived the now line ended about 6,590 px away; with one new train on a refresh it jumped 77 px for a frame.",
-    "Cause: WebKit scrolls on a thread of its own. A scroll position set while the reader scrolls is applied to the old place (WebKit 26: thrown up by all that arrived) or loses the reader's step (WebKit 27).",
+    "Cause: WebKit scrolls on a thread of its own. A scroll position set while the reader scrolls is applied to the old place (Safari 18.5: thrown up by all that arrived) or loses the reader's step (Safari 27.2).",
     "While something scrolls or a finger is down, what arrives above moves neither the scroll position nor the height to scroll: a margin takes it up. The scroll step follows 0.2 s after the last scroll; if WebKit loses that step too, the margin takes it up again.",
     "In WebKit at 390 px, with the now line out of view, the card the reader looked at moved 40 px as a train landed: the river was shorter for a moment while its rows were swapped, and WebKit cut the scroll position. The river takes that back. Two tests of e2e/river-past.spec.ts failed in WebKit because of it; CI now runs that file there too, but for the mouse drag.",
     "Browser tests, failing first, in Chromium and WebKit at 1440 and 390 px: one wheel step and scrolling on, as 400 trains arrive and as a refresh brings one: the river goes as far as the wheel, at every frame. CI runs them in WebKit.",
-    "Measured in the older WebKit (26), where the reader was thrown up: with one wheel step at 28 moments from 100 to 425 ms after 400 trains or one arrived, no frame was off.",
+    "Measured in the older WebKit (Safari 18.5), where the reader was thrown up: with one wheel step at 28 moments from 100 to 425 ms after 400 trains or one arrived, no frame was off.",
     "Open: seen by the owner on a real iPhone; Playwright's WebKit has no touch momentum."
   ],
   "dependsOn": [],

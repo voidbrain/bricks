@@ -3154,7 +3154,8 @@ export class BxRiver {
    * in its area by a margin, with the scroll position and the height to scroll as they were; the step follows once
    * nothing has scrolled for a moment and no finger is down. Until then the top of what arrived is out of reach.
    */
-  private readonly waits = 'GestureEvent' in globalThis;
+  // A property only WebKit knows, on Linux too, where CI tests it.
+  private readonly waits = !!globalThis.CSS?.supports?.('-webkit-nbsp-mode', 'space');
   private touched = false;
   private quiet: ReturnType<typeof setTimeout> | undefined;
   private until = 0;
