@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-120-T01",
+  "parent": "B-120",
+  "title": "Eva takes the old dashboard's type scale, spacing and letters; charts keep sizes of their own (failing test first)",
+  "goal": "Eva takes the old dashboard's type scale, spacing and letters; charts keep sizes of their own (failing test first)",
+  "status": "ready",
+  "acceptance": [
+    "e2e/eva-old-look.spec.ts: eva has the old page's sizes, corners, spacing and letters in dark and light; base is unchanged; chart text keeps B-005's sizes"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/B-120-eva-old-look.md",
+    "docs/STYLE-GUIDE.md",
+    "e2e/eva-old-look.spec.ts",
+    "projects/bricks/components/**",
+    "projects/bricks/styles/themes/eva.css",
+    "projects/bricks/styles/tokens.css",
+    "projects/bricks/tokens/tokens.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,0 +1,101 @@
+import { expect, test, type Page } from '@playwright/test';
+import { openTheme } from './open-theme';
+
+/**
+ * NERV:B-405: theme eva is NERV's old EVA dashboard: its type scale, corners, spacing and letters. The values are the
+ * old page's own computed ones (web/public/dashboard/index.html, measured on 2026-12-23).
+ */
+const styles = (page: Page, selector: string, names: readonly string[]) =>
+  page
+    .locator(`section.theme[data-bx-theme="eva"] ${selector}`)
+    .first()
+    .evaluate(
+      (el, props) =>
+        Object.fromEntries(props.map((p) => [p, getComputedStyle(el).getPropertyValue(p)])),
+      names,
+    );
+
+for (const mode of ['dark', 'light'] as const)
+  test(`eva ${mode} has the old EVA dashboard's sizes, corners and spacing (NERV:B-405) @one-theme`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTheme(page, 'eva');
+    await page
+      .locator('section.theme[data-bx-theme="eva"]')
+      .evaluate((el, m) => el.setAttribute('data-bx-mode', m), mode);
+
+    expect(await styles(page, '.bx-card-head', ['padding'])).toEqual({ padding: '5px 10px' });
+    expect(
+      await styles(page, '.bx-card-title', ['font-size', 'letter-spacing', 'line-height']),
+    ).toEqual({ 'font-size': '10px', 'letter-spacing': '1.2px', 'line-height': '14px' });
+    expect(await styles(page, 'bx-card:not(.bx-card-compact) .bx-card-body', ['padding'])).toEqual({
+      padding: '8px',
+    });
+
+    const button = ['font-size', 'padding', 'letter-spacing', 'border-radius'];
+    expect(await styles(page, '.bx-button[data-variant="secondary"]:not([data-size])', button)).toEqual({
+      'font-size': '11px',
+      padding: '4px 8px',
+      'letter-spacing': '0.44px',
+      'border-radius': '0px',
+    });
+    expect(await styles(page, '.bx-button[data-size="sm"]', button)).toEqual({
+      'font-size': '10px',
+      padding: '2px 6px',
+      'letter-spacing': '0.4px',
+      'border-radius': '0px',
+    });
+
+    expect(
+      await styles(page, 'bx-input input', ['font-size', 'padding', 'background-color', 'height']),
+    ).toEqual({
+      'font-size': '11px',
+      padding: '4px 8px',
+      'background-color': mode === 'dark' ? 'rgb(5, 5, 8)' : 'rgb(243, 241, 236)',
+      height: '26px',
+    });
+
+    expect(await styles(page, '.bx-badge', ['font-size', 'padding', 'border-radius'])).toEqual({
+      'font-size': '9px',
+      padding: '1px 6px',
+      'border-radius': '1px',
+    });
+
+    expect(await styles(page, 'bx-stat', ['padding'])).toEqual({ padding: '8px 10px' });
+    expect(
+      await styles(page, '.bx-stat-label', ['font-size', 'letter-spacing', 'text-transform']),
+    ).toEqual({ 'font-size': '9px', 'letter-spacing': '1.08px', 'text-transform': 'uppercase' });
+    expect(await styles(page, '.bx-stat-value', ['font-size', 'letter-spacing'])).toEqual({
+      'font-size': '18px',
+      'letter-spacing': '0.72px',
+    });
+    expect(await styles(page, '.bx-stat-detail', ['font-size'])).toEqual({ 'font-size': '10px' });
+  });
+
+test('eva on a phone keeps fields at 16 px, so iOS does not zoom, and controls 36 px high (NERV:B-405) @one-theme', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTheme(page, 'eva');
+  for (const field of ['bx-input input', 'bx-select select', 'bx-composer textarea'])
+    expect(await styles(page, field, ['font-size']), field).toEqual({ 'font-size': '16px' });
+  const height = await styles(page, '.bx-button[data-variant="secondary"]:not([data-size])', [
+    'min-height',
+  ]);
+  expect(height).toEqual({ 'min-height': '36px' });
+});
+
+test('base keeps its own sizes (NERV:B-405) @one-theme', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTheme(page, 'base');
+  const base = (selector: string, name: string) =>
+    page
+      .locator(`section.theme[data-bx-theme="base"] ${selector}`)
+      .first()
+      .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), name);
+  expect(await base('bx-input input', 'font-size')).toBe('14px');
+  expect(await base('bx-input input', 'height')).toBe('36px');
+  expect(await base('.bx-stat-label', 'text-transform')).toBe('none');
+  expect(await base('.bx-card-title', 'letter-spacing')).toBe('0.96px');
+});
