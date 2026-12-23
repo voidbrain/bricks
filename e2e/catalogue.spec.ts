@@ -1034,6 +1034,313 @@ test.describe('catalogue', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('B-111: an action row fills the timeline: a short one stays on one line, its time at the end @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(
+        `section[data-bx-theme="${theme}"] [data-testid="timeline-actions"]`,
+      );
+      const rows = await demo.evaluate((el) => {
+        const end = el.querySelector('.bx-tl-list')!.getBoundingClientRect().right;
+        return [...el.querySelectorAll('.bx-tl-list > bx-timeline-item')].map((row) => {
+          const icon = row.querySelector('.bx-tl-kind')!.getBoundingClientRect();
+          const time = row.querySelector('.bx-tl-time')!.getBoundingClientRect();
+          return { gap: Math.round(end - time.right), sameLine: time.top < icon.bottom };
+        });
+      });
+      expect(rows.length, theme).toBeGreaterThan(8);
+      for (const row of rows) {
+        expect(row.sameLine, theme).toBe(true);
+        expect(row.gap, theme).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test('F-058-T02: a live timeline follows its end, stops when scrolled up and jumps back; a tick opens its row; keyboard, axe @one-theme', async ({
+    page,
+  }) => {
+    for (const theme of LAYOUT_THEMES) {
+      await openTheme(page, theme);
+      const demo = page.locator(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`);
+      const list = demo.locator('.bx-tl-list').first();
+      const next = demo.getByRole('button', { name: 'Next action' });
+      const fromEnd = () =>
+        list.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+      expect(await list.evaluate((el) => el.scrollTop), theme).toBeGreaterThan(0);
+      await next.click();
+      await expect(demo.getByText('running', { exact: true })).toBeVisible();
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+
+      // Scrolled up by hand, it stays; the button counts what is new and leads back.
+      await list.hover();
+      await page.mouse.wheel(0, -120);
+      const latest = demo.getByRole('button', { name: /^Jump to latest/ });
+      await expect(latest).toBeVisible();
+      const kept = await list.evaluate((el) => el.scrollTop);
+      await next.click();
+      await next.click();
+      await expect(latest).toHaveText(/Jump to latest \(1 new\)/);
+      expect(await list.evaluate((el) => el.scrollTop), theme).toBe(kept);
+      await latest.click();
+      await expect(latest).toHaveCount(0);
+      await expect.poll(fromEnd, theme).toBeLessThanOrEqual(1);
+
+      // The strip is one tab stop; Enter on the failed tick opens its row and puts the focus there.
+      const strip = demo.getByRole('group', { name: /^Actions/ });
+      await strip.getByRole('button').last().focus();
+      await page.keyboard.press('Home');
+      await page.keyboard.press('ArrowRight');
+      const picked = strip.locator('button:focus');
+      await expect(picked).toHaveAttribute('data-state', 'danger');
+      await page.keyboard.press('Enter');
+      const failed = demo.locator('bx-timeline-item[data-action-id="l3"]');
+      await expect(failed.locator('summary')).toBeFocused();
+      await expect(failed.locator('details')).toHaveAttribute('open');
+      await expect(failed.locator('summary')).toBeInViewport();
+
+      // States differ in shape, not in colour alone.
+      const heights = await strip
+        .locator('button')
+        .evaluateAll((els) =>
+          Object.fromEntries(
+            els.map((b) => [
+              (b as HTMLElement).dataset['state'],
+              Math.round(parseFloat(getComputedStyle(b, '::before').height)),
+            ]),
+          ),
+        );
+      expect(Object.keys(heights).sort(), theme).toEqual([
+        'danger',
+        'neutral',
+        'ok',
+        'running',
+        'warn',
+      ]);
+      expect(new Set(Object.values(heights)).size, theme).toBe(5);
+
+      const results = await new AxeBuilder({ page })
+        .include(`section[data-bx-theme="${theme}"] [data-testid="timeline-live"]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(
+        results.violations.map((v) => v.id),
+        theme,
+      ).toEqual([]);
+    }
+  });
+
+  test('F-058-T02: a row opened near the end stays put as actions arrive @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    const next = demo.getByRole('button', { name: 'Next action' });
+    const row = demo.locator('bx-timeline-item[data-action-id="l9"]');
+    await row.locator('summary').click();
+    await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+    const top = () => list.evaluate((el) => el.scrollTop);
+    const kept = await top();
+    await next.click();
+    await next.click();
+    await expect(demo.getByRole('button', { name: 'Jump to latest (1 new)' })).toBeVisible();
+    expect(await top()).toBe(kept);
+  });
+
+  test('F-058-T02: a row the reader opened stays put when its details arrive late @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await list.scrollIntoViewIfNeeded();
+    // Its details come from the server: the row opens empty, so the end still shows.
+    await page.addStyleTag({
+      content: '.bx-tl-list details > :not(summary) { display: none; }',
+    });
+    const row = list.locator('bx-timeline-item').last();
+    await row.locator('summary').click();
+    await expect(row.locator('details')).toHaveAttribute('open');
+    const latest = demo.getByRole('button', { name: 'Jump to latest' });
+    await page.waitForTimeout(900);
+    await expect(latest).toHaveCount(0);
+    const top = () => row.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    const kept = await top();
+    const late = () =>
+      row.locator('details').evaluate((el) => {
+        const text = document.createElement('div');
+        text.style.cssText = 'display: block !important; block-size: 700px';
+        el.append(text);
+      });
+    await late();
+    await expect(latest).toBeVisible();
+    expect(await top()).toBe(kept);
+    // Back at the newest by their own choice, the reader follows again, whatever still arrives.
+    await latest.click();
+    await late();
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThanOrEqual(1);
+    await expect(latest).toHaveCount(0);
+  });
+
+  test('F-058-T02: a jump to the newest right after a scroll up goes on following @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await list.hover();
+    await page.mouse.wheel(0, -120);
+    const latest = demo.getByRole('button', { name: 'Jump to latest' });
+    await expect(latest).toBeVisible();
+    // In the page itself: the jump, and an action while the list still scrolls.
+    await demo.evaluate(async (el) => {
+      el.querySelector<HTMLElement>('.bx-tl-latest button')!.click();
+      await new Promise((done) => setTimeout(done, 80));
+      [...el.querySelectorAll('button')].at(-1)!.click();
+    });
+    await page.waitForTimeout(900);
+    await expect(latest).toHaveCount(0);
+    expect(
+      await list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
+    ).toBeLessThanOrEqual(1);
+  });
+
+  test('F-058-T02: the way back to the newest action moves nothing on the page @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const below = () =>
+      demo.evaluate((el) => {
+        const next = [...el.querySelectorAll('button')].at(-1)!;
+        return Math.round(next.getBoundingClientRect().top - el.getBoundingClientRect().top);
+      });
+    const start = await below();
+    await demo.locator('.bx-tl-list').first().hover();
+    await page.mouse.wheel(0, -120);
+    await expect(demo.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+    expect(await below()).toBe(start);
+  });
+
+  test('F-058-T02: a list first drawn in a hidden tab shows its newest row once the tab opens @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.addInitScript(() => {
+      const hide = document.createElement('style');
+      hide.id = 'hidden-tab';
+      hide.textContent = '[data-testid="timeline-live"] bx-timeline { display: none; }';
+      // Before the page draws anything: as soon as it has a head.
+      const early = new MutationObserver(() => {
+        if (!document.head) return;
+        early.disconnect();
+        document.head.append(hide);
+      });
+      early.observe(document, { childList: true, subtree: true });
+    });
+    await page.reload();
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    await expect(list).toBeHidden();
+    await page.evaluate(() => document.getElementById('hidden-tab')!.remove());
+    await expect(list).toBeVisible();
+    await expect
+      .poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThanOrEqual(1);
+  });
+
+  test('F-058-T02: rows that grow with no new action keep the newest one in view @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const list = page.locator('[data-testid="timeline-live"] .bx-tl-list').first();
+    await list.scrollIntoViewIfNeeded();
+    const short = () => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect.poll(short).toBeLessThanOrEqual(1);
+    const before = await list.evaluate((el) => el.scrollHeight);
+    await page.addStyleTag({ content: '.bx-tl-list bx-timeline-item { min-block-size: 5rem; }' });
+    await expect.poll(() => list.evaluate((el) => el.scrollHeight)).toBeGreaterThan(before + 100);
+    await expect.poll(short).toBeLessThanOrEqual(1);
+    // A narrower panel wraps the rows: the same.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(short).toBeLessThanOrEqual(1);
+  });
+
+  test('F-058-T02: every tick shows in forced colours (Windows high contrast) @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    await page.emulateMedia({ forcedColors: 'active' });
+    const marks = await demo.locator('.bx-tk-tick:not([data-state="running"])').evaluateAll((els) =>
+      els.map((t) => {
+        const probe = document.createElement('i');
+        probe.style.color = t.matches('button') ? 'ButtonFace' : 'Canvas';
+        t.parentElement!.append(probe);
+        const behind = getComputedStyle(probe).color;
+        probe.remove();
+        return [getComputedStyle(t, '::before').backgroundColor, behind];
+      }),
+    );
+    expect(marks.length).toBeGreaterThan(10);
+    for (const [mark, behind] of marks) expect(mark).not.toBe(behind);
+  });
+
+  test('F-058-T02: at 390 px, with reduced motion, the live timeline jumps at once and the strip stays inside @one-theme', async ({
+    page,
+  }) => {
+    await openTheme(page, 'base');
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const demo = page.locator('section[data-bx-theme="base"] [data-testid="timeline-live"]');
+    const list = demo.locator('.bx-tl-list').first();
+    // More ticks than fit even at their narrowest: still one line, its newest end in view.
+    const strip = demo.getByRole('group', { name: /^Actions/ });
+    await strip.evaluate((el) => (el.style.inlineSize = '48px'));
+    await demo.getByRole('button', { name: 'Next action' }).click();
+    await expect
+      .poll(() => strip.evaluate((el) => Math.round(el.scrollWidth - el.scrollLeft - 48)))
+      .toBeLessThanOrEqual(1);
+    expect(await strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // With room, the compact picture's ticks keep their full width.
+    const small = demo.getByRole('img', {
+      name: /^Coding job F-141-T03: 11 actions, 1 failed, 1 waiting, 1 running$/,
+    });
+    expect(
+      await small.locator('[data-state]').evaluateAll((els) => els.map((t) => t.clientWidth)),
+    ).toEqual(Array(10).fill(8));
+    // Without it, they stay wide enough to tell apart: the oldest are cut, the newest stays.
+    const crowded = await small.evaluate((el) => {
+      el.style.inlineSize = '30px';
+      const box = el.getBoundingClientRect();
+      const ticks = [...el.querySelectorAll('[data-state]')].map((t) => t.getBoundingClientRect());
+      return { width: ticks[0]!.width, last: Math.round(box.right - ticks.at(-1)!.right) };
+    });
+    expect(crowded).toEqual({ width: 5, last: 0 });
+    await strip.evaluate((el) => (el.style.inlineSize = ''));
+
+    await list.evaluate((el) => (el.scrollTop = 0));
+    await demo.getByRole('button', { name: 'Jump to latest' }).click();
+    expect(
+      await list.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight)),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      await demo.evaluate((el) =>
+        [...el.querySelectorAll('bx-timeline-ticks')].every(
+          (t) => t.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  });
+
   test('F-006-T12: bx-git-graph draws lanes with merge curves, scrolls a long history drawing only the rows in view, selects by keyboard, axe in every theme @one-theme', async ({
     page,
   }) => {
