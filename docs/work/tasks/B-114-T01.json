@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-114-T01",
+  "parent": "B-114",
+  "title": "The prune step keeps every next build younger than 14 days (failing test first)",
+  "goal": "A project can pin a next build for up to 14 days without it disappearing",
+  "status": "implemented",
+  "acceptance": [
+    "Tests that fail first run the prune step's own script with a fake gh: 30 builds of one day are all kept; of builds older than 14 days only the newest 10 stay; a build put back counts from the day it was put back; nothing but next-<shortsha> prereleases is deleted",
+    "The age is the publishing time: GitHub's createdAt is the date of the commit. The list is read up to 1,000 releases instead of 200, because 14 days of merges can be more than 200 builds",
+    "docs/agents/areas.md says how long a build is kept. A consumer's own limit (𖣂 NERV: 3 days, F-178-T18) stays below it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".github/workflows/next-build.yml",
+    "tools/next-build-workflow.test.mjs",
+    "docs/agents/areas.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 634,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "adoption"
+  ]
+}

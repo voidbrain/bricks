@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `054ae9a7` ([log](archive/reconciliation-2026.md); closing sweep #611). Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 206.5 h agent + 0.25 h owner across 127 open steps of 34 features and 20 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
+**Remaining effort:** 207.5 h agent + 0.25 h owner across 128 open steps of 34 features and 21 other records. 5.25 h of actual effort recorded on 5 steps. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -425,6 +425,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-114"></a>[🐞 B-114](#top)
+
+**A next build that a project pins is deleted after ten newer builds**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-114-T01 — The prune step keeps every next build younger than 14 days (failing test first) (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 2026-12-23, 01:35: the build of main at 74555fb pushed next-054ae9a out of the newest 10, about ten hours after it was made. 𖣂 NERV's main pinned it, so npm ci failed with a 404 on every machine without the file in its cache, in all of its PRs. The coordinator session put the release back by hand from a cached file whose hash equals NERV's lock file. |
+| **Reproduce** | Pin the oldest next build, merge one change to main here, run npm ci in the consumer with an empty cache: 404. |
+| **Check** | The prune step deletes no next build published less than 14 days ago, and keeps the newest 10 whatever their age. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-114-t01"></a>B-114-T01 — The prune step keeps every next build younger than 14 days (failing test first) | — | 0 h | 1 h | Implemented; verification pending | adoption | [PR #634](https://github.com/voidbrain/bricks/pull/634) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-114.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-114-T01: [PR #634](https://github.com/voidbrain/bricks/pull/634) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
