@@ -4,17 +4,20 @@
   "parent": "F-095",
   "title": "bx-window-layout: a place at the end of the title bar for state and close",
   "goal": "A window's title bar shows its state and closes it",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T05 (state, last message). There it holds a state badge, the last message, a \"read-only\" badge or a lock mark, and a close button. The usage bar stays inside the window",
-    "Condition: build it once the owner has said yes to 𖣂 NERV's Coding page pictures (at rest, dragging, phone; NERV:F-174). They were sent to the owner on 2026-12-22; no answer is recorded here yet",
     "Each `bxWindow` can give a template for the end of its title bar. The page owns what is in it; Bricks owns the place. The pictures show this row inside the window, under the title: that was the drawing's way around the missing place",
     "A press on a control there does not start a drag, the rest of the bar still does; the controls are reached by Tab and the window's Alt keys do not act from them",
     "In a narrow window the last message is cut first with an ellipsis, then the title; badge and close button always show",
     "Below `narrowWidth`, where windows are tabs and have no title bar, the same content stands above the shown window (the phone picture)",
     "The title bar is a `<header>`, so NERV's own `header` style changed its letter spacing: use an element that a page's style for page headers does not reach, or set the value",
     "Closing removes the page's `bxWindow`; the other windows keep their places and the focus goes to a window or to the area, never to nothing",
-    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change"
+    "Failing tests first; every theme and mode, axe clean, 320 px; without the new inputs nothing changes (existing tests unchanged); catalogue example, style guide and changelog in the same change",
+    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23",
+    "2026-12-23, built on feat/f-095-windows as two templates, bxWindowState after the title and bxWindowActions last, because Bricks' own buttons (F-095-T03) stand between them in the owner's picture preview-window-1440.png",
+    "2026-12-23, Review of ba26c4b6: a window that closes by itself no longer pulls the page to the next one once the reader has left, and one closed through a dialog gives the focus to the next one",
+    "2026-12-23, closed: #647 merged as 7b65d62e with every check green (CI run 51313336309) after two fresh-context reviews; in the next build next-7b65d62, and in the next release"
   ],
   "dependsOn": [],
   "resources": [
@@ -33,15 +36,19 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 647,
       "note": "recorded"
     }
   ],

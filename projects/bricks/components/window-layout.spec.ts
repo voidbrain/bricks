@@ -9,6 +9,7 @@ import {
   freePlace,
   presetLayout,
   resizeShared,
+  snapEdge,
   snapMove,
 } from './window-layout';
 
@@ -35,6 +36,14 @@ describe('window layout math (F-037-T02)', () => {
   it('snaps to a neighbour: its left edge to the other window’s right edge', () => {
     const other: PxRect = { x: 0, y: 0, width: 400, height: 600 };
     expect(snapMove({ x: 408, y: 100, width: 300, height: 300 }, [other], AREA, 12).x).toBe(400);
+  });
+
+  it('snaps only the dragged edge of a resized window, within the snap distance', () => {
+    const r: PxRect = { x: 9, y: 9, width: 500, height: 300 };
+    expect(snapEdge(r, 'left', [], AREA, 12)).toEqual({ x: 0, y: 9, width: 509, height: 300 });
+    const other: PxRect = { x: 518, y: 0, width: 400, height: 600 };
+    expect(snapEdge(r, 'right', [other], AREA, 12)).toEqual({ ...r, width: 509 });
+    expect(snapEdge(r, 'bottom', [other], AREA, 12)).toEqual(r);
   });
 
   it('moves two windows that share an edge together when the edge is dragged, keeping the minimum size', () => {

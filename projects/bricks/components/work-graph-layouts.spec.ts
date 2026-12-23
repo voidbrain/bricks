@@ -721,6 +721,35 @@ describe('BxWorkGraph move earlier and later on a card (F-017-T20)', () => {
 
 @Component({
   imports: [BxWorkGraph],
+  template: `<bx-work-graph [nodes]="nodes" [edges]="edges" [movable]="true" layoutMode="situation" />`,
+})
+class SituationMoveHost {
+  readonly nodes: WorkGraphNode[] = ['A', 'B', 'C', 'D'].map((id, i) => node(id, { rank: i + 1 }));
+  readonly edges: WorkGraphEdge[] = [{ from: 'D', to: 'A' }];
+}
+
+describe('BxWorkGraph move limits in the text list (B-117)', () => {
+  it('follow the list while it shows, not the situation tree', () => {
+    const f = TestBed.createComponent(SituationMoveHost);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    el.querySelector<HTMLElement>('[data-testid="bx-wg-view-text"]')!.click();
+    f.detectChanges();
+    const rows = [...el.querySelectorAll('[data-testid="bx-wg-text-list"] > li')];
+    const off = (dir: string) =>
+      rows
+        .filter((r) =>
+          r.querySelector(`[data-testid="bx-wg-move-${dir}"] button[aria-disabled="true"]`),
+        )
+        .map((r) => r.getAttribute('data-node-id'));
+    expect(rows.map((r) => r.getAttribute('data-node-id'))).toEqual(['A', 'B', 'C', 'D']);
+    expect(off('earlier')).toEqual(['A']);
+    expect(off('later')).toEqual(['D']);
+  });
+});
+
+@Component({
+  imports: [BxWorkGraph],
   template: `
     <bx-work-graph
       [nodes]="nodes"

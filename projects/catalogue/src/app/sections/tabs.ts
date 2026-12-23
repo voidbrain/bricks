@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { BxTabPanel, BxTabs } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
@@ -26,9 +26,32 @@ import { CatalogueState } from '../catalogue-state';
         <p class="flush">The log tab is disabled in this sample.</p>
       </ng-template>
     </bx-tabs>
+    <p class="hint">Many tabs on a phone: one line that scrolls to the selected one.</p>
+    <bx-tabs
+      [label]="'Relays (' + key() + ')'"
+      [tabs]="relays"
+      [(selected)]="relay"
+      [oneLine]="true"
+      data-testid="tabs-one-line"
+    >
+      @for (r of relays; track r.id) {
+        <ng-template [bxTabPanel]="r.id"><p class="flush">{{ r.label }} answers.</p></ng-template>
+      }
+    </bx-tabs>
   `,
 })
 export class CatTabsSection {
   readonly key = input.required<string>();
   protected readonly s = inject(CatalogueState);
+  protected readonly relays = [
+    'north',
+    'south',
+    'east',
+    'west',
+    'harbour',
+    'station',
+    'mill',
+    'bridge',
+  ].map((id) => ({ id, label: `Relay ${id}` }));
+  protected readonly relay = signal('north');
 }
