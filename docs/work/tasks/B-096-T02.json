@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "B-096-T02",
+  "parent": "B-096",
+  "title": "bx-river draws the whole past above the now line, which never moves because of it; no open button",
+  "goal": "bx-river draws the whole past above the now line, which never moves because of it; no open button",
+  "status": "ready",
+  "acceptance": [
+    "No open or close button and no folded past: every past row the host gives is in the river above the now line, and the reader sees it by scrolling up. The head line with the count stays.",
+    "The now line in view moves by at most 1 px, at every painted frame, at 1440 and 390 px, because of the past or the landers: first draw, late arrival, a later load of older days, a train that lands, a reader who has scrolled, a reader at the very top, a drag or wheel scroll under way, focus in the past, an area with room to spare, max-height none. With the now line out of view, what the reader looks at stays.",
+    "A landed train's row opens downwards only while the now line is out of view; with it in view the now line stays and the row grows upwards.",
+    "Hundreds of past rows are measured; they are drawn in steps only if that is needed.",
+    "The owner has seen the recordings of the past arriving late and the reader scrolling up, at 1440 and 390 px, and accepts them. Until then this step is not closed."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/B-096.md",
+    "docs/work/tasks/B-096-T01.json",
+    "docs/work/tasks/B-096-T02.json",
+    "e2e/catalogue.spec.ts",
+    "e2e/river-past.spec.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/catalogue/src/app/sections/river-landing-board.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
