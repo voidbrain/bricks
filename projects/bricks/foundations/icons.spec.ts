@@ -19,6 +19,10 @@ describe('icon foundations', () => {
     }
   });
 
+  it('has the icons of a window that maximizes and comes back (F-095-T03)', () => {
+    for (const name of ['maximize', 'restore']) expect(isIconName(name), name).toBe(true);
+  });
+
   it('has the Workshop toolbar and view icons (F-006-T14)', () => {
     for (const name of [
       'collapse-all',
