@@ -1257,3 +1257,83 @@ describe('BxWorkGraph pick order and per-card select and menu (F-017-T32)', () =
     expect(card(el, 'D').querySelector('.bx-sc-more')).toBeNull();
   });
 });
+
+@Component({
+  imports: [BxWorkGraph],
+  template: `
+    <bx-work-graph
+      [layoutMode]="mode()"
+      [nodes]="nodes"
+      [edges]="edges"
+      [movable]="movable()"
+      [menu]="menu()"
+      [rowTemplate]="rows() ? body : null"
+      (move)="moved.push($event)"
+      (menuRequest)="asked.push($event)"
+    />
+    <ng-template #body let-n>
+      <em class="host-body">{{ n.id }} body</em>
+    </ng-template>
+  `,
+})
+class RowHost {
+  readonly mode = signal<'tree' | 'list'>('list');
+  readonly movable = signal(true);
+  readonly menu = signal(true);
+  readonly rows = signal(true);
+  readonly nodes = [
+    mkNode('A', { rank: 1, state: 'done' }),
+    mkNode('B', { rank: 2 }),
+    mkNode('C', { rank: 3 }),
+    mkNode('D', { rank: 4, menu: false }),
+  ];
+  readonly edges: WorkGraphEdge[] = [
+    { from: 'A', to: 'B' },
+    { from: 'B', to: 'C' },
+  ];
+  readonly moved: { id: string; direction: string }[] = [];
+  readonly asked: string[] = [];
+}
+
+describe('BxWorkGraph tree and list rows take the host body, move and menu (F-017-T22)', () => {
+  for (const mode of ['list', 'tree'] as const) {
+    it(`${mode} rows show the host's row template, a move control and a card menu on open rows`, () => {
+      const f = TestBed.createComponent(RowHost);
+      f.componentInstance.mode.set(mode);
+      f.detectChanges();
+      const el = f.nativeElement as HTMLElement;
+      const row = (id: string) =>
+        el.querySelector<HTMLElement>(
+          `${mode === 'list' ? '[data-testid="bx-wg-text-list"]' : '[data-testid="bx-wg-tree"]'} li[data-node-id="${id}"]`,
+        )!;
+      expect(row('B').querySelector('.host-body')!.textContent).toContain('B body');
+      // Open rows offer both controls; a done row offers the menu only.
+      expect(row('A').querySelector('[data-testid="bx-wg-move-earlier"]')).toBeNull();
+      expect(row('A').querySelector('.bx-wg-row-more')).not.toBeNull();
+      row('B').querySelector<HTMLButtonElement>('[data-testid="bx-wg-move-later"] button')!.click();
+      expect(f.componentInstance.moved).toEqual([{ id: 'B', direction: 'later' }]);
+      const more = row('C').querySelector<HTMLButtonElement>('.bx-wg-row-more')!;
+      expect(more.getAttribute('aria-label')).toBe('More actions for C Task C');
+      more.click();
+      expect(f.componentInstance.asked).toEqual(['C']);
+      // F-017-T32: a step whose own menu is off has none on its row either.
+      expect(row('D').querySelector('.bx-wg-row-more')).toBeNull();
+      expect(row('D').querySelector('[data-testid="bx-wg-move-later"]')).not.toBeNull();
+    });
+  }
+
+  it('a row has no menu or move control when the host turns them off, and keeps its words without a template', () => {
+    const f = TestBed.createComponent(RowHost);
+    f.componentInstance.menu.set(false);
+    f.componentInstance.movable.set(false);
+    f.componentInstance.rows.set(false);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.bx-wg-row-more')).toBeNull();
+    expect(el.querySelector('[data-testid="bx-wg-move-later"]')).toBeNull();
+    expect(el.querySelector('.host-body')).toBeNull();
+    expect(el.querySelector('[data-testid="bx-wg-text-list"]')!.textContent).toContain(
+      'Depends on: A',
+    );
+  });
+});

@@ -6,7 +6,8 @@
   "goal": "bx-menu says on its anchor that it is open, and takes focus and closes on Escape with every item disabled",
   "status": "implemented",
   "acceptance": [
-    "A browser test, committed failing first, passes: with every item disabled the menu itself takes focus, closes on Escape and Tab, and gives focus back; the anchor has aria-haspopup and aria-expanded while the menu is open and correct values after it closes."
+    "A browser test, committed failing first, passes: with every item disabled the menu itself takes focus, closes on Escape and Tab, and gives focus back; the anchor has aria-haspopup and aria-expanded while the menu is open and correct values after it closes.",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -40,6 +41,10 @@
   "prs": [
     {
       "pr": 621,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

@@ -6,7 +6,8 @@
   "goal": "Read a job's actions one per line, with the times in one column",
   "status": "implemented",
   "acceptance": [
-    "The browser test of B-111-T01 passes in every layout theme; it fails on main at 65f04e05"
+    "The browser test of B-111-T01 passes in every layout theme; it fails on main at 65f04e05",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -35,6 +36,10 @@
   "prs": [
     {
       "pr": 636,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

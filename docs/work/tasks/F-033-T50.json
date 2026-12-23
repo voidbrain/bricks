@@ -8,7 +8,8 @@
   "acceptance": [
     "All optional and additive, on F-033-T49's layout: a waiting or train PR with an http or https address is a link that opens a new tab with rel noopener, any other address stays plain text; a waiting PR, a train and a train's PR name their failed checks in the host's words; with trainDetails each train's name is a button (click and keyboard) that emits trainOpen for the host's bx-train-panel, and focusTrain puts focus back; without links and trainDetails nothing is focusable. Spec first; catalogue sample; axe at 1440 px in every theme; style-guide row and changelog fragment. For 𖣂 NERV:F-238-T04: NERV's older Landing zone has these three",
     "2026-12-22: first built on the layout the owner then rejected (1563a507); moved onto the approved one the same day. A failed PR names its checks in place of the word failed, a train counts them beside its name and names them under its meter, as the approved picture. The run link a failed job has in the Landing zone (RiverTrainJob.href) is not on the board.",
-    "2026-12-22: reviewed (CHANGES on #601); fixed on #603, specs failing first (e2320c33): rows follow their PR, so focus never lands on another one; a failed check is named once, on its PR"
+    "2026-12-22: reviewed (CHANGES on #601); fixed on #603, specs failing first (e2320c33): rows follow their PR, so focus never lands on another one; a failed check is named once, on its PR",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-033-T49"
@@ -37,6 +38,10 @@
   "prs": [
     {
       "pr": 614,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

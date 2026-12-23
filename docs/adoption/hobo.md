@@ -2,7 +2,7 @@
 
 How 🗺️ Hobo moves its UI onto `@voidbrain/bricks`. This page is bricks' side only. The switch itself is Hobo's own work (its F-010).
 
-The note was written on 2026-12-15 and checked again on 2026-12-22. It describes bricks 0.40.0 plus the `hobo` theme, which is Unreleased. The release that carries this note and the theme is named here when it is published. The mapping comes from the [Hobo UI inventory](../inventories/2026-12-02-hobo-ui.md) (Hobo `4d38f2e`). The owner chose the look on 2026-12-04, option B: a `hobo` theme in light and dark.
+The note was written on 2026-12-15 and checked again on 2026-12-22. It describes bricks 0.41.0, the first release with the `hobo` theme. The mapping comes from the [Hobo UI inventory](../inventories/2026-12-02-hobo-ui.md) (Hobo `4d38f2e`). The owner chose the look on 2026-12-04, option B: a `hobo` theme in light and dark.
 
 ## 1. The one change: the `hobo` theme
 
@@ -47,7 +47,7 @@ Bricks' parts are not Hobo's hand-made ones. These differences remain after the 
 
 ## 3. Pieces
 
-Every piece the inventory marked ⏳ is published (0.40.0):
+Every piece the inventory marked ⏳ is published (0.41.0):
 
 | Hobo piece | Bricks |
 |---|---|

@@ -9,7 +9,8 @@
     "Found by blueprints:F-004-T01 (voidbrain/Blueprints#100, Bricks 0.40.0): at 1440 px, in a card about 1360 px wide, the table is about 760 px wide and every text, number and link input about 150 px, so a link is cut while half the card stays empty. Cause, read in projects/bricks/components/edit-table.ts: the table has no inline size of its own and each input is 100% of its cell with only a minimum",
     "Failing browser test first: in a wide container the table fills the container, the number and yes/no columns stay narrow, and the text and link columns share the rest; the widths follow from the column type, with nothing to set",
     "At 390 and 320 px the table still scrolls inside its own box and the page does not",
-    "Axe in every theme and the existing keyboard and paste tests pass unchanged"
+    "Axe in every theme and the existing keyboard and paste tests pass unchanged",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -40,6 +41,10 @@
   "prs": [
     {
       "pr": 621,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

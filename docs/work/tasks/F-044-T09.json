@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-044-T09",
+  "parent": "F-044",
+  "title": "bx-data-table: a text cell shows its longer form on hover and on keyboard focus",
+  "goal": "Read why a row ended as it did without a mouse",
+  "status": "implemented",
+  "acceptance": [
+    "Needed by NERV F-216-T09 (approved by the owner on 2026-12-22): the reason of a result is in the cell's hover and keyboard focus. Today `hint` is a mouse title and a hidden line for screen readers",
+    "`tip` on a text cell makes it focusable and shows its `hint` in a tip on hover and focus, in the browser's top layer, so the table's scroll box never cuts it; it moves along when the page or the table scrolls; Escape and the row going away close it; the pointer can go on to it (WCAG 1.4.13). Without `tip` nothing changes",
+    "Failing tests first; every theme at 1440 and 390 px; axe; catalogue; changelog; style guide",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/F-044-T08-table-icon.md",
+    "docs/STYLE-GUIDE.md",
+    "e2e/catalogue.spec.ts",
+    "projects/bricks/patterns/data-table.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at 1 h agent: one flag on an existing cell. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "prs": [
+    {
+      "pr": 642,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

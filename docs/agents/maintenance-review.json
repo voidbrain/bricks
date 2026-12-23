@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-23T04:57:04.054Z",
+  "reviewed": "2026-12-23T07:34:08.368Z",
   "policy": "82171fbc8240488f20675854ab2a0e439391d0e15b94e5a5031e18e5ca728f8b",
   "inputs": {
-    "AGENTS.md": "a8348c73d73931032bf7b023fcd76847351c95202391511d0b00a5f1554cb82a",
+    "AGENTS.md": "126abc864155f986b10570665c97ef90820e5ab87e10879461f1c8f291fdb613",
     "docs/BACKLOG-RULES.md": "712f1303bfa2587bbf396ddf16acfccf48b74eb2105005fbbd2436713a46d762",
     "docs/agents/architecture-review.md": "85b25c304497685212f58599b92df3d85bf0d947ec231736feab00ae63610fb6",
     "docs/agents/areas.md": "9aba31640eb93dfb6e4a33c78de91a9d5c92debbd82faa4a1b5eac6fe2e3a25c",
@@ -141,6 +141,12 @@
       "disposition": "no-change",
       "target": "AGENTS.md",
       "evidence": "#640 (F-007-T03, 2026-12-23): three facts in AGENTS.md: who uses Bricks today (NERV, Grover, FPVBuddy and Clay, read in their package.json files; Hobo has a theme and does not yet), and hobo as the sixth theme in the entry points and the Area notes row. tools/docs-index.test.mjs failed without the theme and passes with it. No rule added, changed or removed (diff read line by line)"
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "AGENTS.md",
+      "evidence": "2026-12-23 (combined PR for 0.41.0): one fact in AGENTS.md: Blueprints uses Bricks too (@voidbrain/bricks 0.40.0 in its package.json on main). No rule added, changed or removed (diff read line by line)"
     }
   ]
 }

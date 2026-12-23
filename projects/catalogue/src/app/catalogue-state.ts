@@ -2126,6 +2126,58 @@ export class CatalogueState {
   selectHealth(key: string, id: string): void {
     this.healthSelected.update((all) => ({ ...all, [key]: id }));
   }
+  readonly runColumns: readonly TableColumn[] = [
+    { id: 'run', label: 'Run' },
+    { id: 'result', label: 'Result', sortable: true },
+  ];
+  readonly runRows: readonly TableRow[] = [
+    {
+      id: 'run-5',
+      cells: {
+        run: 'Run 5',
+        result: { kind: 'text', label: 'Running', icon: 'play', tone: 'accent' },
+      },
+    },
+    {
+      id: 'run-4',
+      cells: {
+        run: 'Run 4',
+        result: { kind: 'text', label: 'Finished', icon: 'check', tone: 'ok' },
+      },
+    },
+    {
+      id: 'run-3',
+      cells: { run: 'Run 3', result: { kind: 'text', label: 'No changes', icon: 'minus' } },
+    },
+    {
+      id: 'run-2',
+      cells: {
+        run: 'Run 2',
+        result: {
+          kind: 'text',
+          label: 'Failed',
+          icon: 'error',
+          tone: 'danger',
+          hint: 'Two of the twelve relay tests fail.',
+          tip: true,
+        },
+      },
+    },
+    {
+      id: 'run-1',
+      cells: {
+        run: 'Run 1',
+        result: {
+          kind: 'text',
+          label: 'Stopped',
+          icon: 'stop',
+          tone: 'warn',
+          hint: 'Stopped by the owner before its tests ran.',
+          tip: true,
+        },
+      },
+    },
+  ];
   readonly projectColumns: readonly TableColumn[] = [
     { id: 'project', label: 'Project' },
     { id: 'area', label: 'Area' },

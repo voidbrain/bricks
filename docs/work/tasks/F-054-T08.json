@@ -11,7 +11,8 @@
     "A project card shows its icon and name centred, its `description` under them in the quiet text colour; it takes an optional named `color` for its border; a group is a plain frame whose title no arrow crosses",
     "At 1440 px the whole board fits and a name is at least 11 px high; at 390 px the board opens at a readable size on its middle and is panned, instead of shrinking the names",
     "Screenshots at 1440 and 390 px beside the drawing",
-    "The style guide's `bx-board-card` row and series token row say the colours, the legend and the diagram look (in since 2026-12-22, with #621)"
+    "The style guide's `bx-board-card` row and series token row say the colours, the legend and the diagram look (in since 2026-12-22, with #621)",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [
     "F-054-T07"
@@ -51,6 +52,10 @@
   "prs": [
     {
       "pr": 621,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

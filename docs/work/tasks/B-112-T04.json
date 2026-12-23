@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "A failing test first: Monaco writes no visible border for the line of the cursor, in a file and in a diff",
-    "NERV:F-216-T04 (the Changes tab) shows none on either side"
+    "NERV:F-216-T04 (the Changes tab) shows none on either side",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
   "prs": [
     {
       "pr": 638,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],

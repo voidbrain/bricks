@@ -11,7 +11,8 @@
     "Every window keeps the layers of its content to itself, and the window being dragged or resized is above the others; the state is a real one of the part, not the last place in the list. The drawing did it with `isolation: isolate` and a z-index on the dragged one",
     "Only while dragging: after a drop windows do not overlap. A menu or popover opened inside a window still shows as today (existing tests, plus one look at a menu near the edge)",
     "2026-12-22, implemented: e2e/window-layout-top.spec.ts, for every theme, drags the first window of the list over one that holds a part with a z-index. On the build from before the fix it fails (\"notes\" shows where \"build\" should); with the fix it passes. The layers are set only while a drag or a resize runs, so a menu or popover in a window at rest shows as before: its styles are the same as before. Remaining: review, CI and a release",
-    "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It also saw that a fixed box like bx-menu's, open in a window at rest, shows above its neighbour, and that a cancelled drag clears the layers. Its one wish, a check in the test that no layer stays after the drop, comes with the PR"
+    "2026-12-22, review in a fresh context: APPROVE at 46b439c7. It also saw that a fixed box like bx-menu's, open in a window at rest, shows above its neighbour, and that a cancelled drag clears the layers. Its one wish, a check in the test that no layer stays after the drop, comes with the PR",
+    "2026-12-23: ships in the 0.41.0 release (release PR in prs)."
   ],
   "dependsOn": [],
   "resources": [
@@ -40,6 +41,10 @@
   "prs": [
     {
       "pr": 632,
+      "note": "recorded"
+    },
+    {
+      "pr": 642,
       "note": "recorded"
     }
   ],
