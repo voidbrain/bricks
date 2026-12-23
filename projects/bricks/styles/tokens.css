@@ -165,6 +165,7 @@
   --bx-dialog-gap: var(--bx-space-3);
   --bx-dialog-width: 32rem;
   --bx-dialog-side-width: 28rem;
+  --bx-dock-height: 100dvh;
   --bx-dialog-backdrop: color-mix(in srgb, var(--bx-text) 45%, transparent);
   --bx-toast-bg: var(--bx-surface-raised);
   --bx-toast-fg: var(--bx-text);

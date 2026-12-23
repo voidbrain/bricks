@@ -23,15 +23,15 @@ Load the CSS once, in `angular.json` under `projects.<app>.architect.build.optio
 "styles": ["node_modules/@voidbrain/bricks/styles/bricks.css", "src/styles.css"]
 ```
 
-`bricks.css` holds the tokens, the five themes (`base`, `plain`, `eva`, `simple`, `blueprint`) with their accents, and the foundations (type, focus, motion, layout classes). A project that wants only one theme imports `tokens.css`, `themes/<name>.css` (with `themes/accents.css` for `simple` and `eva`) and `foundations.css` instead.
+`bricks.css` holds the tokens, the six themes (`base`, `plain`, `eva`, `simple`, `blueprint`, `hobo`) with their accents, and the foundations (type, focus, motion, layout classes). A project that wants only one theme imports `tokens.css`, `themes/<name>.css` (with `themes/accents.css` for `simple` and `eva`) and `foundations.css` instead.
 
 The theme comes from three attributes on one root element. Everything inside it reads the theme's tokens; the root itself gets the theme's font, text colour and page ground.
 
 | Attribute | Values | Start with |
 |---|---|---|
-| `data-bx-theme` | `base`, `plain`, `eva`, `simple`, `blueprint` | `simple` |
+| `data-bx-theme` | `base`, `plain`, `eva`, `simple`, `blueprint`, `hobo` | `simple` |
 | `data-bx-mode` | `dark`, `light` (set by `applyThemeChoice`, which also follows the system for `auto`) | `auto` through `applyThemeChoice` |
-| `data-bx-accent` | `orange`, `blue`, `green`, `violet`, `ochre`, `mono` (`blueprint` takes `blue` only; `mono` is for `simple` and `eva`) | `blue` |
+| `data-bx-accent` | `orange`, `blue`, `green`, `violet`, `ochre`, `mono` (`blueprint` takes `blue` only, `hobo` its own `teal` only; `mono` is for `simple` and `eva`) | `blue` |
 
 The app's own styles use the semantic tokens only, never a literal colour: `--bx-surface`, `--bx-surface-raised`, `--bx-surface-sunken`, `--bx-border`, `--bx-text`, `--bx-text-muted`, `--bx-accent`, `--bx-on-accent`, `--bx-focus`, the status tones `--bx-ok`, `--bx-warn`, `--bx-danger`, `--bx-info` with `--bx-on-status`, and spacing `--bx-space-1` to `--bx-space-8`. The full list and each token's use is in the [style guide](../STYLE-GUIDE.md), "Tokens" and "Foundations".
 

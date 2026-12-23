@@ -1413,6 +1413,32 @@ export class CatalogueState {
   readonly sparkMemory: readonly number[] = [
     52, 53, 53, 55, 58, 58, 60, 61, 61, 63, 66, 68, 69, 70, 72, 74,
   ];
+  /** F-017-T28: five invented steps in three areas, lines across them. */
+  readonly workGraphAreaNodes: readonly WorkGraphNode[] = (
+    [
+      ['A-01', 'Library', 'Draft the parts list'],
+      ['B-01', 'Docs', 'Write the guide'],
+      ['A-02', 'Library', 'Order the parts'],
+      ['C-01', 'Tools', 'Check the build'],
+      ['B-02', 'Docs', 'Review the guide'],
+    ] as const
+  ).map(([id, area, label], i) => ({
+    id,
+    label,
+    area,
+    rank: i + 1,
+    remainingHours: 1,
+    actualHours: null,
+    slack: 0,
+    state: 'available',
+    critical: false,
+  }));
+  readonly workGraphAreaEdges: readonly WorkGraphEdge[] = [
+    { from: 'A-01', to: 'A-02' },
+    { from: 'A-01', to: 'B-01' },
+    { from: 'B-01', to: 'B-02' },
+    { from: 'A-02', to: 'C-01' },
+  ];
   readonly workGraphNodes: readonly WorkGraphNode[] = [
     {
       id: 'S-01',

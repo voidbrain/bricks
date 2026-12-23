@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-029-T17",
+  "parent": "F-029",
+  "title": "Doc comment on calendar viewLabels",
+  "goal": "Review of #458: viewLabels in components/calendar.ts lacks the doc comment that #602 has",
+  "status": "planned",
+  "acceptance": [
+    "After #458 lands, viewLabels in projects/bricks/components/calendar.ts says in its doc comment what the words replace and their default; no behaviour change"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 606,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "library"
+  ]
+}

@@ -1,12 +1,12 @@
 import { Component, inject, input } from '@angular/core';
-import { BxWorkGraph } from '@voidbrain/bricks/components';
+import { BxButton, BxWorkGraph } from '@voidbrain/bricks/components';
 import { CATALOGUE_STYLES } from '../catalogue-styles';
 import { CatalogueState } from '../catalogue-state';
 
 /** The catalogue's "Work graph" section, loaded lazily with the page (B-020). */
 @Component({
   selector: 'cat-work-graph-section',
-  imports: [BxWorkGraph],
+  imports: [BxButton, BxWorkGraph],
   styles: [':host { display: contents; }', CATALOGUE_STYLES],
   template: `
     <h3>Work graph</h3>
@@ -186,6 +186,23 @@ import { CatalogueState } from '../catalogue-state';
       [nodes]="s.workGraphDrillNodes"
       [edges]="[]"
     />
+    <p class="hint">Graph by area: fold an area to one head with its step count; the host folds and opens them all.</p>
+    <div data-testid="work-graph-areas">
+      <p>
+        <bx-button size="sm" (pressed)="areaGraph.foldAll()">Collapse all</bx-button>
+        <bx-button size="sm" (pressed)="areaGraph.openAll()">Expand all</bx-button>
+      </p>
+      <bx-work-graph
+        #areaGraph
+        data-testid="work-graph-area-graph"
+        [label]="'Work by area (' + key() + ')'"
+        [nodes]="s.workGraphAreaNodes"
+        [edges]="s.workGraphAreaEdges"
+        [areaFolding]="true"
+        [selectable]="false"
+        [menu]="false"
+      />
+    </div>
   `,
 })
 export class CatWorkGraphSection {

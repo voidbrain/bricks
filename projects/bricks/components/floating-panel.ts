@@ -10,6 +10,7 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import { PanelDrag, keyMove, readKept, writeKept } from './panel-parts';
 
 export interface FloatingPanelPlace {
   x: number;
@@ -33,11 +34,6 @@ export function clampFloatingPanel(
     y: Math.max(0, Math.min(place.y, area.height - panel.height)),
   };
 }
-
-/** A press that moves this far (px) on the title bar is a drag, not a click. */
-const DRAG_START = 4;
-/** An arrow key moves the panel this far (px); with Shift, five times as far. */
-const KEY_STEP = 10;
 
 let nextTitleId = 0;
 
@@ -162,8 +158,7 @@ export class BxFloatingPanel implements OnInit {
   protected readonly titleId = `bx-fp-title-${nextTitleId++}`;
   protected readonly place = signal<FloatingPanelPlace>({ x: 16, y: 16 });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private press: { id: number; x: number; y: number; from: FloatingPanelPlace } | null = null;
-  private dragged = false;
+  private readonly drag = new PanelDrag();
 
   constructor() {
     // After the first render the panel has a size: keep it inside its area.
@@ -177,58 +172,33 @@ export class BxFloatingPanel implements OnInit {
   }
 
   protected dragStart(event: PointerEvent): void {
-    if (event.button !== 0) return;
-    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, from: this.place() };
-    this.dragged = false;
+    this.drag.start(event, this.place());
   }
 
   protected dragMove(event: PointerEvent): void {
-    const press = this.press;
-    if (!press || event.pointerId !== press.id) return;
-    const dx = event.clientX - press.x;
-    const dy = event.clientY - press.y;
-    if (!this.dragged && Math.hypot(dx, dy) < DRAG_START) return;
-    if (!this.dragged) (event.target as Element).setPointerCapture?.(press.id);
-    this.dragged = true;
-    this.place.set(this.clamp({ x: press.from.x + dx, y: press.from.y + dy }));
+    const to = this.drag.move(event);
+    if (to) this.place.set(this.clamp(to));
   }
 
   protected dragEnd(event: PointerEvent): void {
-    if (!this.press || event.pointerId !== this.press.id) return;
-    this.press = null;
-    if (this.dragged) this.write();
+    if (this.drag.end(event)) this.write();
   }
 
-  /** No click follows a cancelled drag: the next one is a key or a new press, and it counts (F-056-T04). */
   protected dragCancel(event: PointerEvent): void {
-    if (event.pointerId !== this.press?.id) return;
-    this.dragEnd(event);
-    this.dragged = false;
+    if (this.drag.cancel(event)) this.write();
   }
 
   protected toggle(): void {
-    // The click that ends a drag is not a click on the title bar.
-    if (this.dragged) {
-      this.dragged = false;
-      return;
-    }
+    if (this.drag.endsDrag()) return;
     this.minimized.set(!this.minimized());
     this.write();
   }
 
   protected key(event: KeyboardEvent): void {
-    const step = event.shiftKey ? KEY_STEP * 5 : KEY_STEP;
-    const by: Record<string, [number, number]> = {
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-      ArrowUp: [0, -step],
-      ArrowDown: [0, step],
-    };
-    const move = by[event.key];
-    if (!move) return;
+    const to = keyMove(event, this.place());
+    if (!to) return;
     event.preventDefault();
-    const { x, y } = this.place();
-    this.place.set(this.clamp({ x: x + move[0], y: y + move[1] }));
+    this.place.set(this.clamp(to));
     this.write();
   }
 
@@ -249,27 +219,15 @@ export class BxFloatingPanel implements OnInit {
   }
 
   private read(): (FloatingPanelPlace & { minimized: boolean }) | null {
-    const key = this.storageKey();
-    if (!key || typeof localStorage === 'undefined') return null;
-    try {
-      const v = JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
-      if (!v || typeof v !== 'object') return null;
-      const { x, y, minimized } = v as Record<string, unknown>;
-      return typeof x === 'number' && typeof y === 'number'
-        ? { x, y, minimized: minimized === true }
-        : null;
-    } catch {
-      return null;
-    }
+    const v = readKept(this.storageKey());
+    if (!v || typeof v !== 'object') return null;
+    const { x, y, minimized } = v as Record<string, unknown>;
+    return typeof x === 'number' && typeof y === 'number'
+      ? { x, y, minimized: minimized === true }
+      : null;
   }
 
   private write(): void {
-    const key = this.storageKey();
-    if (!key || typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(key, JSON.stringify({ ...this.place(), minimized: this.minimized() }));
-    } catch {
-      // A full or blocked storage keeps nothing; the panel still works.
-    }
+    writeKept(this.storageKey(), { ...this.place(), minimized: this.minimized() });
   }
 }

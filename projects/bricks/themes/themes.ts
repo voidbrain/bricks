@@ -1,13 +1,13 @@
 /**
  * The themes bricks ships (styles/themes/<name>.css). Projects restyle by theme, never by overriding a component.
- * `base` and `plain` are single palettes; `simple` and `eva` also take a mode and an accent (NERV's Theme · Mode ·
- * Accent selector, F-006-T02).
+ * Every theme takes a mode and an accent (NERV's Theme · Mode · Accent selector, F-006-T02; F-025-T01). `hobo` is
+ * 🗺️ Hobo's look (F-007-T03).
  */
-export const THEMES = ['base', 'plain', 'eva', 'simple', 'blueprint'] as const;
+export const THEMES = ['base', 'plain', 'eva', 'simple', 'blueprint', 'hobo'] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 /** The themes that take a mode and an accent (F-025-T01: every theme supports light and dark). */
-export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva', 'blueprint'] as const;
+export const VARIANT_THEMES = ['base', 'plain', 'simple', 'eva', 'blueprint', 'hobo'] as const;
 export type VariantTheme = (typeof VARIANT_THEMES)[number];
 
 export const MODES = ['dark', 'light'] as const;
@@ -16,18 +16,21 @@ export type Mode = (typeof MODES)[number];
 export const MODE_CHOICES = ['auto', 'dark', 'light'] as const;
 export type ModeChoice = (typeof MODE_CHOICES)[number];
 
-export const ACCENTS = ['orange', 'blue', 'green', 'violet', 'ochre', 'mono'] as const;
+export const ACCENTS = ['orange', 'blue', 'green', 'violet', 'ochre', 'mono', 'teal'] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 const HUES = ['orange', 'blue', 'green', 'violet', 'ochre'] as const;
+const HUES_AND_MONO = [...HUES, 'mono'] as const;
 /** The accents each theme takes (F-038-T01): mono, black, white and greys only, is for simple and eva. */
 export const THEME_ACCENTS: Readonly<Record<VariantTheme, readonly Accent[]>> = {
   base: HUES,
   plain: HUES,
-  simple: ACCENTS,
-  eva: ACCENTS,
+  simple: HUES_AND_MONO,
+  eva: HUES_AND_MONO,
   /** F-053-T01: the Blueprint theme draws in its own ink, so it takes one accent. */
   blueprint: ['blue'],
+  /** F-007-T03: Hobo's look keeps its one teal. */
+  hobo: ['teal'],
 };
 
 /** The attribute a theme's CSS is scoped to: `<body data-bx-theme="eva">`. */
@@ -50,11 +53,12 @@ export const VARIANT_DEFAULTS: Readonly<Record<VariantTheme, { mode: Mode; accen
   simple: { mode: 'dark', accent: 'orange' },
   eva: { mode: 'dark', accent: 'orange' },
   blueprint: { mode: 'light', accent: 'blue' },
+  hobo: { mode: 'light', accent: 'teal' },
 };
 
 /**
- * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus blueprint's 2 modes with
- * its one accent = 46 (the catalogue and the browser suite check each).
+ * Every variant combination: 4 themes × 2 modes × 5 accents, plus mono for simple and eva, plus the 2 modes of
+ * blueprint and of hobo with their one accent = 48 (the catalogue and the browser suite check each).
  */
 export const THEME_COMBINATIONS: readonly { theme: VariantTheme; mode: Mode; accent: Accent }[] =
   VARIANT_THEMES.flatMap((theme) =>

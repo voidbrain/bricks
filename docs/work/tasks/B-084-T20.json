@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-084-T20",
+  "parent": "B-084",
+  "title": "A spec file on fake time gives the next one its frames back",
+  "goal": "A spec file on fake time gives the next one its frames back",
+  "status": "implemented",
+  "acceptance": [
+    "Cause: all spec files of a worker share one jsdom window. F-058-T02's test moved the focus on fake time, so jsdom's frame clock was a fake timer that never fired again: every later test in that worker that waited for a frame ran out of time (F-017-T28's lasso test in 3 of about 17 full runs, 2026-12-23)",
+    "A test after the fake-time tests of timeline-live.spec.ts gets a real frame; it fails without the fix",
+    "No other spec leaves the frame clock on fake time (jsdom instrumented for one full run); ten full unit runs pass"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/B-084.md",
+    "docs/work/tasks/B-084-T20.json",
+    "projects/bricks/components/timeline-live.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "areas": [
+    "library"
+  ],
+  "prs": [
+    {
+      "pr": 640,
+      "note": "recorded"
+    }
+  ]
+}

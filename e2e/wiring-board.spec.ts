@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { MODES, THEMES } from '../projects/bricks/themes/themes';
+import { MODES } from '../projects/bricks/themes/themes';
 import { LAYOUT_THEMES } from './layout-themes';
+import { openTheme } from './open-theme';
 
 /** Axe on one sample only: section-wide runs are slow under load (B-036). */
 async function axe(page: Page, selector: string): Promise<string[]> {
@@ -21,14 +22,10 @@ async function openList(demo: Locator): Promise<void> {
 }
 
 test.describe('bx-wiring-board (F-043-T03)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('section.theme')).toHaveCount(THEMES.length);
-  });
-
   test('pads and wires work by keyboard and the wiring list works without the board', async ({
     page,
   }) => {
+    await openTheme(page, 'base');
     const demo = page.locator('section[data-bx-theme="base"] [data-testid="wiring-board"]');
     const event = demo.locator('p.hint');
     const wires = demo.locator('path.bx-wiring-board-wire');
@@ -74,6 +71,7 @@ test.describe('bx-wiring-board (F-043-T03)', () => {
       test(`axe passes on the wiring board, its list open, in ${theme}·${mode}`, async ({
         page,
       }) => {
+        await openTheme(page, 'variant');
         const preview = page.locator('[data-testid="variant-preview"]');
         await page.selectOption('#variant-theme', theme);
         await page.selectOption('#variant-mode', mode);
