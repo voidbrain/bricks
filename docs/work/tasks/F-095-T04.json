@@ -17,7 +17,8 @@
     "Below `narrowWidth`, with tabs, there is no mark: the selected tab says it",
     "Only existing tokens; the title keeps 4.5:1 and the frame 3:1 in every theme and mode",
     "Failing tests first, one of them with a real terminal that has the focus and one that measures every window before and after a change; axe clean, 320 px; existing tests unchanged; catalogue example, style guide and changelog in the same change",
-    "2026-12-23, built on feat/f-095-windows: a frame over the border drawn beside the window, checked with a focused terminal, every window's box before and after, contrast and axe in all six themes, light and dark; compared with coding-page-active-1440.png"
+    "2026-12-23, built on feat/f-095-windows: a frame over the border drawn beside the window, checked with a focused terminal, every window's box before and after, contrast and axe in all six themes, light and dark (set with data-bx-mode); compared with coding-page-active-1440.png",
+    "2026-12-23, Review of ba26c4b6: a press on another window's title bar marked it while the typing still went to the old one. Fixed: the mark follows the focus, and such a press takes the focus into the window, where it was last. The first light and dark test never changed the mode (it set the system's colour scheme, which these themes do not read); fixed. No other test has that mistake"
   ],
   "dependsOn": [],
   "resources": [

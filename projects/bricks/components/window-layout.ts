@@ -292,6 +292,9 @@ const EDGES = [
 const CONTROLS =
   'a[href], button, input, select, textarea, summary, label, [tabindex], [role="button"], [contenteditable]';
 
+/** A dialog the page opened over the windows, such as "Close it?": the reader has not left the window. */
+const DIALOG = 'dialog, [role="dialog"], [role="alertdialog"]';
+
 /** The window that takes over from `gone`: the next one of `before` that is still in `ids`, else the one before it. */
 function heir(before: readonly string[], gone: string, ids: readonly string[]): string | undefined {
   const at = before.indexOf(gone);
@@ -316,12 +319,13 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
  * (fractions of the area). Below `narrowWidth` px it shows one window at a time under `bx-tabs` and never changes the
  * layout. No animation.
  *
- * The active window, the last one clicked, typed or focused in, has an accent frame, a tinted title bar and
+ * The active window, the last one with the focus in it, so the one that takes the typing, has an accent frame, a tinted title bar and
  * `aria-current`; the other titles are muted (F-095-T04). When a window with the focus goes away, the focus goes to
  * the next one, or to the area (F-095-T02).
  */
 @Component({
   selector: 'bx-window-layout',
+  host: { '(focusout)': 'left($event)' },
   imports: [NgTemplateOutlet, BxTabs, BxTabPanel],
   template: `
     @if (narrow()) {
@@ -366,8 +370,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
               [style.top.%]="r.y * 100"
               [style.width.%]="r.width * 100"
               [style.height.%]="r.height * 100"
-              (focusin)="active.set(w.bxWindow()); focused = w.bxWindow()"
-              (pointerdown)="active.set(w.bxWindow())"
+              (focusin)="entered($event, w.bxWindow())"
               (keydown)="onKey($event, w.bxWindow())"
             >
               <div class="bx-wl-title" (pointerdown)="startDrag($event, w.bxWindow(), 'move')">
@@ -631,8 +634,10 @@ export class BxWindowLayout {
     const id = this.active();
     return id === null ? undefined : this.rectOf(id);
   });
-  /** The window that last had the focus, and the windows of the last render: for a window that goes away with it. */
+  /** The window with the focus, for when it goes away with it; null once the reader has left the windows. */
   protected focused: string | null = null;
+  /** Where the focus was last in each window's content: a press on its title bar takes it back there. */
+  private readonly lastIn = new Map<string, HTMLElement>();
   private rendered: readonly string[] = [];
 
   constructor() {
@@ -658,20 +663,60 @@ export class BxWindowLayout {
     });
   }
 
+  protected entered(ev: FocusEvent, id: string): void {
+    const at = ev.target as HTMLElement;
+    this.active.set(id);
+    this.focused = id;
+    if (at.closest('.bx-wl-body')) this.lastIn.set(id, at);
+  }
+
+  protected left(ev: FocusEvent): void {
+    const to = ev.relatedTarget as Element | null;
+    if (to) {
+      if (!this.host.contains(to) && !to.closest(DIALOG)) this.focused = null;
+      return;
+    }
+    // To nothing: the reader pressed the bare page, unless the window went away with the focus.
+    const from = ev.target as Element;
+    queueMicrotask(() => {
+      if (from.isConnected && document.hasFocus() && document.activeElement === document.body)
+        this.focused = null;
+    });
+  }
+
+  /** F-095-T04: takes the focus into the window, so that the marked window is the one that gets the typing. */
+  private enter(id: string): void {
+    const frame = this.frameOf(id);
+    if (!frame || frame.contains(document.activeElement)) return;
+    const last = this.lastIn.get(id);
+    if (last && frame.contains(last)) last.focus({ preventScroll: true });
+    if (!frame.contains(document.activeElement)) frame.focus({ preventScroll: true });
+  }
+
   /** F-095-T02: when the window with the focus is gone, the next one gets it (its tab, under tabs), else the area. */
   private keepFocus(ids: readonly string[]): void {
     const [gone, before] = [this.focused, this.rendered];
     this.rendered = ids;
+    for (const id of this.lastIn.keys()) if (!ids.includes(id)) this.lastIn.delete(id);
     if (gone === null || ids.includes(gone)) return;
     this.focused = null;
+    this.passOn(gone, before);
+  }
+
+  private passOn(gone: string, before: readonly string[]): void {
     const at = document.activeElement;
+    // The page asked in a dialog that still stands: it gives the focus back to nothing once it closes.
+    if (at?.closest(DIALOG)) {
+      requestAnimationFrame(() => this.host.isConnected && this.passOn(gone, before));
+      return;
+    }
     if (at && at !== document.body) return;
-    const next = this.narrow() ? null : heir(before, gone, ids);
+    const next = this.narrow() ? null : heir(before, gone, this.ids());
     const target =
       this.host.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
       (next ? this.frameOf(next) : null) ??
       this.host.querySelector<HTMLElement>('.bx-wl-area');
-    target?.focus();
+    target?.focus({ preventScroll: true });
   }
 
   private frameOf(id: string): HTMLElement | null {
@@ -778,7 +823,9 @@ export class BxWindowLayout {
     const bar = ev.currentTarget as Element;
     const control = (ev.target as Element).closest(CONTROLS);
     if (control && bar.contains(control)) return;
+    // This also keeps the browser from moving the focus, so the window takes it here.
     ev.preventDefault();
+    this.enter(id);
     (ev.target as Element).setPointerCapture?.(ev.pointerId);
     this.drag = { id, kind, startX: ev.clientX, startY: ev.clientY, start: this.px() };
     this.dragged.set(id);
