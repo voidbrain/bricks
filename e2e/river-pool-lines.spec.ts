@@ -173,6 +173,68 @@ for (const view of ['flow', 'list'])
     expect((await look(river)).places).toEqual(places);
   });
 
+/** The pool lines' upright runs beside the batches, with the gap each runs in and its distance to the nearest card. */
+const besideCards = (river: Locator) =>
+  river.evaluate((root) => {
+    const origin = root.querySelector('.bx-rv')!.getBoundingClientRect();
+    const cards = [...root.querySelectorAll('[data-batch-id]')].map((e) => {
+      const r = e.getBoundingClientRect();
+      return {
+        left: r.left - origin.left,
+        right: r.right - origin.left,
+        top: r.top - origin.top,
+        bottom: r.bottom - origin.top,
+      };
+    });
+    return [...root.querySelectorAll('.bx-rv-lines .bx-wg-line[data-line*="->S-"]')].flatMap(
+      (g) => {
+        const p = [
+          ...g
+            .querySelector('.bx-wg-edge')!
+            .getAttribute('d')!
+            .matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
+        ].map((m) => [Number(m[1]), Number(m[2])] as const);
+        return p.slice(1).flatMap(([x, y], i) => {
+          const [fx, fy] = p[i]!;
+          const [low, high] = [Math.min(fy, y), Math.max(fy, y)];
+          const level = cards.filter((c) => c.top < high && low < c.bottom);
+          if (fx !== x || !level.length) return [];
+          const left = Math.max(...level.filter((c) => c.right <= x).map((c) => c.right));
+          const right = Math.min(...level.filter((c) => c.left >= x).map((c) => c.left));
+          return [{ line: g.getAttribute('data-line')!, fromLeft: x - left, toRight: right - x }];
+        });
+      },
+    );
+  });
+
+for (const width of [1440, 390])
+  test(`a line runs down the middle of the gap beside a batch, two of them evenly around it, at ${width} px (F-033-T61) @one-theme`, async ({
+    page,
+  }) => {
+    const river = await open(page, width, 'flow');
+    const on = async (card: string, lines: number) => {
+      await river.locator(card).hover();
+      await expect.poll(async () => (await besideCards(river)).length).toBe(lines);
+      return besideCards(river);
+    };
+    if (width === 390) {
+      // One queue at a time: the line stands clear of its own batch.
+      for (const card of ['[data-batch-id="pl-a2"]', '[data-pool-step="S-204"]'])
+        for (const l of await on(card, 1)) expect(l.fromLeft, l.line).toBeGreaterThanOrEqual(6);
+      return;
+    }
+    for (const l of await on('[data-batch-id="pl-b2"]', 3))
+      expect(Math.abs(l.fromLeft - l.toRight), `${l.line} in the middle`).toBeLessThanOrEqual(1);
+    const [one, other] = (await on('[data-pool-step="S-204"]', 2)).sort(
+      (a, b) => a.fromLeft - b.fromLeft,
+    );
+    expect(one!.fromLeft).toBeGreaterThanOrEqual(6);
+    expect(other!.fromLeft - one!.fromLeft).toBeGreaterThanOrEqual(4);
+    expect(Math.abs(one!.fromLeft - other!.toRight), 'as far from each side').toBeLessThanOrEqual(
+      1,
+    );
+  });
+
 for (const theme of LAYOUT_THEMES)
   test(`a long date wraps beside the lane, and no line covers it, in ${theme} (F-033-T60) @one-theme`, async ({
     page,

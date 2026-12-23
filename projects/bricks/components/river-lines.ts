@@ -46,6 +46,9 @@ export interface PoolLane {
   /** The lane's upper end, and the bottom of what stands above it: a batch's line comes in between them. */
   readonly top: number;
   readonly above: number;
+  /** F-033-T61: the gaps between the columns, and the x of the other lines that run down them. */
+  readonly gaps: readonly { readonly left: number; readonly right: number }[];
+  readonly tracks: readonly number[];
 }
 
 /** One end of a line: its point and the move it leaves (a start) or arrives (an end) with. */

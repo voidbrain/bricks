@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "F-033-T61",
+  "parent": "F-033",
+  "title": "bx-river: a line to a step in no batch runs down the middle of the gap beside the batches",
+  "goal": "bx-river: a line to a step in no batch runs down the middle of the gap beside the batches",
+  "status": "ready",
+  "acceptance": [
+    "Found by the review of #661: a line to a step in no batch ran 1 px beside the batch it passed, so it looked as if it started there.",
+    "Such a line runs down the middle of the gap between two columns, several spread evenly around the middle, at least 6 px from any batch where there is room, and clear of a line that goes back; on a phone it stands clear of its own batch. The landing board's arrows, the return lines and the lines between batches keep their ways.",
+    "The lines of two cards keep apart beside the list's heading (unit test).",
+    "A fourth trunk in the lane beside the steps: only if it fits without a wider lane."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "changelog/unreleased/F-033-T61-gap-middle.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/tasks/F-033-T61.json",
+    "e2e/river-pool-lines.spec.ts",
+    "projects/bricks/components/river-lines.spec.ts",
+    "projects/bricks/components/river-lines.ts",
+    "projects/bricks/components/river.spec.ts",
+    "projects/bricks/components/river.ts",
+    "projects/catalogue/src/app/river-pool-lines.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "history": [
+    {
+      "date": "2026-12-23",
+      "text": "Landed in a merge train",
+      "pr": 659,
+      "train": 660,
+      "commit": "82d7ca954b21e517833992fafdff71d7148a45c4"
+    }
+  ],
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}

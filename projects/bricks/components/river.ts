@@ -3405,6 +3405,8 @@ export class BxRiver {
       trunks: [18, 22, 26].map((d) => edge - d),
       top,
       above: Math.max(0, ...head.map((h) => h.bottom)),
+      gaps: [],
+      tracks: [],
     };
   }
 
