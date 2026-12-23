@@ -3272,12 +3272,15 @@ test.describe('catalogue', () => {
               li.querySelector('.bx-bb-tick')!.getAttribute('aria-label'),
             ]),
           );
-      expect(await ticks(en), theme).toEqual([
-        [null, 'S-71: done'],
-        ['🧑‍🔧', 'S-72: to do, yours to do'],
-        ['🤔', 'S-73: to do, yours to decide'],
-        [null, 'S-74: to do, yours'],
-      ]);
+      // The river draws a moment after the page (F-074-T02).
+      await expect
+        .poll(() => ticks(en), theme)
+        .toEqual([
+          [null, 'S-71: done'],
+          ['🧑‍🔧', 'S-72: to do, yours to do'],
+          ['🤔', 'S-73: to do, yours to decide'],
+          [null, 'S-74: to do, yours'],
+        ]);
       await expect(
         en.locator('ul.bx-bb-steps').getByRole('button', { name: 'S-74: to do, yours' }),
       ).toHaveAttribute('title', 'S-74: to do, yours');
@@ -3286,7 +3289,9 @@ test.describe('catalogue', () => {
         '🤔',
       );
       await expect(en.getByRole('button', { name: /^S-77 .*yours$/ })).toContainText('🧑');
-      expect((await ticks(it))[2]).toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
+      await expect
+        .poll(async () => (await ticks(it))[2])
+        .toEqual(['🤔', 'S-73: da fare, tuo da decidere']);
       await expect(it.getByRole('button', { name: /^S-75 .*tuo da fare$/ })).toBeVisible();
       expect((await axe(selector)).violations.map((v) => v.id)).toEqual([]);
       await fits320(page);

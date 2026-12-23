@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "B-096-T03",
+  "parent": "B-096",
+  "title": "bx-river in WebKit: the past that arrives while the reader scrolls never throws them away from their place",
+  "goal": "bx-river in WebKit: the past that arrives while the reader scrolls never throws them away from their place",
+  "status": "implemented",
+  "acceptance": [
+    "Found by the review of NERV #2573, in WebKit only: with one wheel step as 120 trains arrived the now line ended about 6,590 px away; with one new train on a refresh it jumped 77 px for a frame.",
+    "Cause: WebKit scrolls on a thread of its own. A scroll position set while the reader scrolls is applied to the old place (WebKit 26: thrown up by all that arrived) or loses the reader's step (WebKit 27).",
+    "While something scrolls or a finger is down, what arrives above moves neither the scroll position nor the height to scroll: a margin takes it up. The scroll step follows 0.2 s after the last scroll; if WebKit loses that step too, the margin takes it up again.",
+    "Browser tests, failing first, in Chromium and WebKit at 1440 and 390 px: one wheel step and scrolling on, as 400 trains arrive and as a refresh brings one: the river goes as far as the wheel, at every frame. CI runs them in WebKit.",
+    "Open: seen by the owner on a real iPhone; Playwright's WebKit has no touch momentum."
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".github/workflows/ci.yml",
+    "changelog/unreleased/B-096-T03-webkit-scroll.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/agents/areas.md",
+    "docs/work/records/B-096.md",
+    "docs/work/tasks/B-096-T03.json",
+    "docs/work/tasks/F-074-T02.json",
+    "e2e/catalogue.spec.ts",
+    "e2e/river-past-scroll.spec.ts",
+    "playwright.config.ts",
+    "projects/bricks/components/river.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "library"
+  ]
+}
