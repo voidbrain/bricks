@@ -66,19 +66,51 @@ function lines(others: readonly PxRect[], area: AreaSize, axis: 'x' | 'y'): numb
   return [0, area[size], ...others.flatMap((o) => [o[axis], o[axis] + o[size]])];
 }
 
-/** The shift (≤ `snap`) that brings the nearer of `edges` onto a line; 0 when none is close enough. */
-function snapShift(edges: readonly number[], targets: readonly number[], snap: number): number {
-  let best = 0;
+/**
+ * The shift (≤ `snap`) that brings the nearer of `edges` onto a line, 0 when none is close enough; `on` holds the
+ * lines that edges lie on after it.
+ */
+function snapMatch(
+  edges: readonly number[],
+  targets: readonly number[],
+  snap: number,
+): { shift: number; on: number[] } {
+  let shift = 0;
   let bestDistance = snap + 1;
   for (const e of edges)
     for (const t of targets) {
       const d = Math.abs(t - e);
       if (d <= snap && d < bestDistance) {
-        best = t - e;
+        shift = t - e;
         bestDistance = d;
       }
     }
-  return best;
+  const on = edges.flatMap((e) => targets.find((t) => Math.abs(e + shift - t) <= EPSILON) ?? []);
+  return { shift, on };
+}
+
+/** Where a snapped edge lies on its axis: `x` is a vertical line, `y` a horizontal one (F-095-T01). */
+interface SnapLine {
+  readonly axis: 'x' | 'y';
+  readonly at: number;
+}
+
+function movedOnto(
+  r: PxRect,
+  others: readonly PxRect[],
+  area: AreaSize,
+  snap: number,
+): { rect: PxRect; on: SnapLine[] } {
+  const x = snapMatch([r.x, r.x + r.width], lines(others, area, 'x'), snap);
+  const y = snapMatch([r.y, r.y + r.height], lines(others, area, 'y'), snap);
+  const placed = { ...r, x: r.x + x.shift, y: r.y + y.shift };
+  const rect = clampInto(placed, area);
+  // Pushed back into the area, it left the lines of that axis.
+  const on = [
+    ...(rect.x === placed.x ? x.on.map((at): SnapLine => ({ axis: 'x', at })) : []),
+    ...(rect.y === placed.y ? y.on.map((at): SnapLine => ({ axis: 'y', at })) : []),
+  ];
+  return { rect, on };
 }
 
 /** A moved window, snapped: each axis shifts by the smallest move that puts one of its edges on a line within `snap`. */
@@ -88,9 +120,30 @@ export function snapMove(
   area: AreaSize,
   snap: number,
 ): PxRect {
-  const dx = snapShift([r.x, r.x + r.width], lines(others, area, 'x'), snap);
-  const dy = snapShift([r.y, r.y + r.height], lines(others, area, 'y'), snap);
-  return clampInto({ ...r, x: r.x + dx, y: r.y + dy }, area);
+  return movedOnto(r, others, area, snap).rect;
+}
+
+function edgeOnto(
+  r: PxRect,
+  edge: WindowEdge,
+  others: readonly PxRect[],
+  area: AreaSize,
+  snap: number,
+): { rect: PxRect; on: SnapLine[] } {
+  const axis = edge === 'left' || edge === 'right' ? 'x' : 'y';
+  const size = axis === 'x' ? 'width' : 'height';
+  const near = edge === 'left' || edge === 'top';
+  const { shift, on } = snapMatch(
+    [near ? r[axis] : r[axis] + r[size]],
+    lines(others, area, axis),
+    snap,
+  );
+  const rect = !shift
+    ? r
+    : near
+      ? { ...r, [axis]: r[axis] + shift, [size]: r[size] - shift }
+      : { ...r, [size]: r[size] + shift };
+  return { rect, on: on.map((at) => ({ axis, at })) };
 }
 
 /** A resized window, snapped: only the dragged edge moves onto a line within `snap`. */
@@ -101,14 +154,7 @@ export function snapEdge(
   area: AreaSize,
   snap: number,
 ): PxRect {
-  const axis = edge === 'left' || edge === 'right' ? 'x' : 'y';
-  const size = axis === 'x' ? 'width' : 'height';
-  const at = edge === 'left' || edge === 'top' ? r[axis] : r[axis] + r[size];
-  const d = snapShift([at], lines(others, area, axis), snap);
-  if (!d) return r;
-  return edge === 'left' || edge === 'top'
-    ? { ...r, [axis]: r[axis] + d, [size]: r[size] - d }
-    : { ...r, [size]: r[size] + d };
+  return edgeOnto(r, edge, others, area, snap).rect;
 }
 
 /**
@@ -264,7 +310,7 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
 /**
  * Windows with magnetic borders (F-037-T02): free windows (any projected `bxWindow` template) that move by their
  * title bar and resize from their edges and corners; an edge within `snap` px of the area's edge or another window's
- * snaps to it, two windows sharing an edge resize together, and a drop never overlaps (it moves to the nearest free
+ * snaps to it (a line across the area shows it while the drag runs, F-095-T01), two windows sharing an edge resize together, and a drop never overlaps (it moves to the nearest free
  * place). Each window is a focusable frame named by its title: Alt+arrows move it by `step` px, Alt+Shift+arrows
  * resize it, Alt+1…3 pick a preset (`one`, `side`, `grid`). The layout comes in and goes out as `[(layout)]`
  * (fractions of the area). Below `narrowWidth` px it shows one window at a time under `bx-tabs` and never changes the
@@ -346,6 +392,14 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
             [style.height.%]="r.height * 100"
           ></div>
         }
+        @for (l of snapLines(); track $index) {
+          <span
+            class="bx-wl-line"
+            aria-hidden="true"
+            [attr.data-axis]="l.axis"
+            [style.--at]="l.at + '%'"
+          ></span>
+        }
       </div>
     }
     <ng-template #barEnd let-w>
@@ -400,6 +454,23 @@ const KEY_DELTA: Readonly<Record<string, [number, number]>> = {
       border: 2px solid var(--bx-accent);
       border-radius: var(--bx-radius-sm);
       pointer-events: none;
+    }
+    /* F-095-T01: 2 px across the whole area, above the dragged window; at the area's ends just inside it. */
+    .bx-wl-line {
+      position: absolute;
+      z-index: 2;
+      background: var(--bx-accent);
+      pointer-events: none;
+    }
+    .bx-wl-line[data-axis='x'] {
+      inset-block: 0;
+      left: clamp(0px, var(--at) - 1px, 100% - 2px);
+      inline-size: 2px;
+    }
+    .bx-wl-line[data-axis='y'] {
+      inset-inline: 0;
+      top: clamp(0px, var(--at) - 1px, 100% - 2px);
+      block-size: 2px;
     }
     /* The accent and the focus colour are the same: the ring stands inside the frame, 2 px apart. */
     .bx-wl-active:focus-visible {
@@ -526,6 +597,8 @@ export class BxWindowLayout {
   private drag: Drag | null = null;
   /** The window being moved or resized; it shows above the others (B-108). */
   protected readonly dragged = signal<string | null>(null);
+  /** F-095-T01: the lines the dragged window's edges have snapped to, in % of the area. */
+  protected readonly snapLines = signal<readonly SnapLine[]>([]);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   protected readonly narrow = computed(() => {
@@ -643,7 +716,10 @@ export class BxWindowLayout {
     };
   }
 
-  /** Moves or resizes `id` by (dx, dy) px from `start`, snapped; `drop` also keeps it off the others. */
+  /**
+   * Moves or resizes `id` by (dx, dy) px from `start`, snapped, with the lines its edges lie on; `drop` also keeps it
+   * off the others.
+   */
   private apply(
     start: ReadonlyMap<string, PxRect>,
     id: string,
@@ -651,30 +727,44 @@ export class BxWindowLayout {
     dx: number,
     dy: number,
     drop: boolean,
-  ): Map<string, PxRect> {
+  ): { rects: Map<string, PxRect>; on: SnapLine[] } {
     const area = this.area();
     const self = start.get(id)!;
     const others = [...start].filter(([key]) => key !== id).map(([, r]) => r);
     if (kind === 'move') {
-      let r = snapMove({ ...self, x: self.x + dx, y: self.y + dy }, others, area, this.snap());
-      if (drop) r = freePlace(r, others, area);
-      return new Map(start).set(id, r);
+      const moved = { ...self, x: self.x + dx, y: self.y + dy };
+      const { rect, on } = movedOnto(moved, others, area, this.snap());
+      const r = drop ? freePlace(rect, others, area) : rect;
+      return { rects: new Map(start).set(id, r), on };
     }
     let rects = new Map(start);
+    const on: SnapLine[] = [];
     for (const edge of kind.split('-') as WindowEdge[]) {
       const delta = edge === 'left' || edge === 'right' ? dx : dy;
+      const before = rects;
       rects = resizeShared(rects, id, edge, delta, area, this.min());
-      const rest = [...rects].filter(([key]) => key !== id).map(([, r]) => r);
-      const snapped = snapEdge(rects.get(id)!, edge, rest, area, this.snap());
-      if (snapped !== rects.get(id) && !rest.some((o) => overlapsPx(snapped, o)))
-        rects.set(id, snapped);
+      const rest = [...rects].filter(([key]) => key !== id);
+      const snapped = edgeOnto(
+        rects.get(id)!,
+        edge,
+        rest.map(([, r]) => r),
+        area,
+        this.snap(),
+      );
+      if (snapped.rect !== rects.get(id)) {
+        if (rest.some(([, o]) => overlapsPx(snapped.rect, o))) continue;
+        rects.set(id, snapped.rect);
+      }
+      // A window that shares the edge moves along with it: that is no snap.
+      const still = rest.filter(([key, r]) => before.get(key) === r).map(([, r]) => r);
+      on.push(...snapped.on.filter((l) => lines(still, area, l.axis).includes(l.at)));
     }
     if (drop) {
       const r = rects.get(id)!;
       const rest = [...rects].filter(([key]) => key !== id).map(([, o]) => o);
-      if (rest.some((o) => overlapsPx(r, o))) return new Map(start);
+      if (rest.some((o) => overlapsPx(r, o))) return { rects: new Map(start), on: [] };
     }
-    return rects;
+    return { rects, on };
   }
 
   protected startDrag(ev: PointerEvent, id: string, kind: Drag['kind']): void {
@@ -691,7 +781,7 @@ export class BxWindowLayout {
   private dragTo(ev: PointerEvent): void {
     const d = this.drag;
     if (!d) return;
-    const rects = this.apply(
+    const { rects, on } = this.apply(
       d.start,
       d.id,
       d.kind,
@@ -700,6 +790,10 @@ export class BxWindowLayout {
       false,
     );
     this.live.set(this.toFractions(rects));
+    const { width, height } = this.area();
+    this.snapLines.set(
+      on.map((l) => ({ axis: l.axis, at: (l.at / (l.axis === 'x' ? width : height)) * 100 })),
+    );
   }
 
   private endDrag(ev: PointerEvent): void {
@@ -707,7 +801,8 @@ export class BxWindowLayout {
     if (!d) return;
     this.drag = null;
     this.dragged.set(null);
-    const rects = this.apply(
+    this.snapLines.set([]);
+    const { rects } = this.apply(
       d.start,
       d.id,
       d.kind,
@@ -734,6 +829,6 @@ export class BxWindowLayout {
     ev.preventDefault();
     const [dx, dy] = [delta[0] * this.step(), delta[1] * this.step()];
     const kind: Drag['kind'] = !ev.shiftKey ? 'move' : dx ? 'right' : 'bottom';
-    this.layout.set(this.toFractions(this.apply(this.px(), id, kind, dx, dy, true)));
+    this.layout.set(this.toFractions(this.apply(this.px(), id, kind, dx, dy, true).rects));
   }
 }

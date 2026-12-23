@@ -4,7 +4,7 @@
   "parent": "F-095",
   "title": "bx-window-layout: snap lines while dragging",
   "goal": "The reader sees where a window will snap",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Needed by 𖣂 NERV: NERV:F-174-T03 (windows with magnetic borders)",
     "While a window is dragged by its title bar or resized, each of its edges that has snapped to the edge of the area or of another window gets a line 2 px wide in the accent colour, across the whole area; at most one per edge",
@@ -12,7 +12,8 @@
     "They go away on release and on a cancelled drag, take no pointer events, are hidden from screen readers and do not move; moving by keys shows none",
     "Compared side by side with the dragging picture of NERV:F-174",
     "Failing tests first; every theme and mode, axe clean, 320 px; the existing tests stay unchanged; catalogue example, style guide and changelog in the same change",
-    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23"
+    "The owner said yes to all four steps, in chat: \"nice\" on 2026-12-22 to the complete Coding page picture with the windows in it, and \"seven Coding pictures ok\" on 2026-12-23",
+    "2026-12-23, built on feat/f-095-windows from the match snapMove and snapEdge find; an edge a neighbour shares and moves along with is no snap and has no line; compared with coding-page-dragging-1440.png"
   ],
   "dependsOn": [],
   "resources": [
